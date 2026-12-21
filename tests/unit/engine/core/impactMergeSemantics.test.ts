@@ -32,11 +32,12 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("impact merge semantics — Wave 6 contract pins", () => {
   it("entity updates compose — disjoint top-level fields compose", () => {
     const world = MockFactory.createWorld();
-    const r = MockFactory.createRikishi({ shikona: "Mergema" });
+    const r = mockRikishi("default_id", { shikona: "Mergema" });
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
 
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
@@ -226,7 +227,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2")
-      .addHeya(MockFactory.createHeya("h1"))
+      .addHeya(mockHeya("h1"))
       .build();
     const merged = mergeImpacts([del, add]);
     // Delete was superseded — the add survives, the delete is dropped.
@@ -236,7 +237,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("a later delete supersedes an earlier collection add of the same entity", () => {
     const add = createImpactBuilder("t1")
-      .addHeya(MockFactory.createHeya("h1"))
+      .addHeya(mockHeya("h1"))
       .build();
     const del = createImpactBuilder("t2").deleteHeya("h1").build();
     const merged = mergeImpacts([add, del]);
@@ -247,8 +248,8 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historicalRikishi updates are full replacement — last writer wins wholesale", () => {
-    const first = MockFactory.createRikishi("r1", { shikona: "First" });
-    const second = MockFactory.createRikishi("r1", { shikona: "Second" });
+    const first = mockRikishi("r1", { shikona: "First" });
+    const second = mockRikishi("r1", { shikona: "Second" });
     const i1 = createImpactBuilder("t1")
       .updateHistoricalRikishi("r1", first)
       .build();
@@ -320,7 +321,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {
     const world = MockFactory.createWorld();
-    const r = MockFactory.createRikishi("r-merge");
+    const r = mockRikishi("r-merge");
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
     const before = withR.rikishi.get(r.id);
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();

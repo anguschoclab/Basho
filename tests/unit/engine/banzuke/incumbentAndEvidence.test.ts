@@ -23,6 +23,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function entry(
   id: string,
@@ -103,7 +104,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division })
+        mockRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -118,7 +119,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division })
+        mockRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -134,7 +135,7 @@ describe("cross-division merit evidence", () => {
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division })
+        mockRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -167,7 +168,7 @@ describe("cross-division merit evidence", () => {
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division })
+        mockRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -186,10 +187,10 @@ describe("cross-division merit evidence", () => {
 describe("buildPerformanceList — crossover evidence wiring", () => {
   it("counts wins and the pulled-up flag from tagged crossover bouts", () => {
     const world = MockFactory.createWorld();
-    world.rikishi.set("j1", MockFactory.createRikishi("j1", { division: "juryo", rank: "juryo" }));
+    world.rikishi.set("j1", mockRikishi("j1", { division: "juryo", rank: "juryo" }));
     world.rikishi.set(
       "msA",
-      MockFactory.createRikishi("msA", { division: "makushita", rank: "makushita" })
+      mockRikishi("msA", { division: "makushita", rank: "makushita" })
     );
     world.competition.banzuke = undefined;
     world.activeRikishiIds = new Set(["j1", "msA"]);

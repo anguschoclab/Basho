@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -38,7 +39,7 @@ const VALID_TACTICS: readonly BoutTactic[] = [
 ];
 
 function makeRikishi(id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     heyaId,
     division: "makuuchi",
     rank: "maegashira",
@@ -97,9 +98,9 @@ function makeFixture(opts: FixtureOptions = {}): {
       ["west", west],
     ]),
     heyas: new Map([
-      ["heya-a", MockFactory.createHeya("heya-a", { rikishiIds: ["east"] })],
-      ["heya-b", MockFactory.createHeya("heya-b", { rikishiIds: ["west"] })],
-      ["player-heya", MockFactory.createHeya("player-heya", { rikishiIds: [] })],
+      ["heya-a", mockHeya("heya-a", { rikishiIds: ["east"] })],
+      ["heya-b", mockHeya("heya-b", { rikishiIds: ["west"] })],
+      ["player-heya", mockHeya("player-heya", { rikishiIds: [] })],
     ]),
     oyakata: new Map([
       ["oyakata_heya-a", MockFactory.createOyakata("oyakata_heya-a", { heyaId: "heya-a" })],
@@ -254,8 +255,8 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
           ["west", west],
         ]),
         heyas: new Map([
-          ["heya-a", MockFactory.createHeya("heya-a", { rikishiIds: ["east"] })],
-          ["heya-b", MockFactory.createHeya("heya-b", { rikishiIds: ["west"] })],
+          ["heya-a", mockHeya("heya-a", { rikishiIds: ["east"] })],
+          ["heya-b", mockHeya("heya-b", { rikishiIds: ["west"] })],
         ]),
         currentBasho: basho,
         cyclePhase: "active_basho",

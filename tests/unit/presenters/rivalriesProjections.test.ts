@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { projectRivalriesPage } from "@/presenters/projections/rivalriesProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
@@ -50,7 +51,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("categorizes pairs into player, hot, and cool correctly", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1", "r2"];
     const world = MockFactory.createWorld();
     world.playerHeyaId = "heya1";
@@ -106,8 +107,8 @@ describe("projectRivalriesPage", () => {
 
   it("builds stableRivalries from heyaRivalryPairs", () => {
     const world = MockFactory.createWorld();
-    world.heyas.set("heyaA", MockFactory.createHeya("heyaA"));
-    world.heyas.set("heyaB", MockFactory.createHeya("heyaB"));
+    world.heyas.set("heyaA", mockHeya("heyaA"));
+    world.heyas.set("heyaB", mockHeya("heyaB"));
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {},
@@ -132,13 +133,13 @@ describe("projectRivalriesPage", () => {
   });
 
   it("maps playerRikishiNames from player heya", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1", "r2"];
     const world = MockFactory.createWorld();
     world.playerHeyaId = "heya1";
     world.heyas.set("heya1", heya);
-    world.rikishi.set("r1", MockFactory.createRikishi("r1", { shikona: "Alpha" }));
-    world.rikishi.set("r2", MockFactory.createRikishi("r2", { shikona: "Beta" }));
+    world.rikishi.set("r1", mockRikishi("r1", { shikona: "Alpha" }));
+    world.rikishi.set("r2", mockRikishi("r2", { shikona: "Beta" }));
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r3": makePair("r1", "r3", 30) },

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -11,13 +12,13 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 function baseWorld(): WorldState {
   const oyakata = MockFactory.createOyakata("oya-p", { heyaId: "heya-p" });
-  const player = MockFactory.createHeya("heya-p", {
+  const player = mockHeya("heya-p", {
     oyakataId: "oya-p",
     rikishiIds: [],
     funds: 100_000_000,
     runwayBand: "secure",
   });
-  const rival = MockFactory.createHeya("heya-r", { rikishiIds: [], funds: 100_000_000 });
+  const rival = mockHeya("heya-r", { rikishiIds: [], funds: 100_000_000 });
   return MockFactory.createWorld({
     heyas: new Map([
       ["heya-p", player],
@@ -31,12 +32,12 @@ function baseWorld(): WorldState {
 describe("league-aware advisor recommendations", () => {
   it("warns when a rival leads the yusho race over the player's sekitori", () => {
     const world = baseWorld();
-    const mine = MockFactory.createRikishi("r-p", {
+    const mine = mockRikishi("r-p", {
       heyaId: "heya-p",
       division: "makuuchi",
       rank: "maegashira",
     });
-    const theirs = MockFactory.createRikishi("r-r", {
+    const theirs = mockRikishi("r-r", {
       heyaId: "heya-r",
       division: "makuuchi",
       rank: "ozeki",
@@ -64,7 +65,7 @@ describe("league-aware advisor recommendations", () => {
     const world = baseWorld();
     // Rival has a nearly empty roster → vacancies.
     world.heyas.get("heya-r")!.rikishiIds = ["x1"];
-    world.rikishi.set("x1", MockFactory.createRikishi("x1", { heyaId: "heya-r" }));
+    world.rikishi.set("x1", mockRikishi("x1", { heyaId: "heya-r" }));
     // Talent pool with a visible top recruit.
     world.recruitment.talentPool = MockFactory.createTalentPool();
     world.recruitment.talentPool.candidates["cand-1"] = MockFactory.createCandidate("cand-1", {
@@ -81,12 +82,12 @@ describe("league-aware advisor recommendations", () => {
 
   it("surfaces opponent-model intel for today's opponent", () => {
     const world = baseWorld();
-    const mine = MockFactory.createRikishi("r-p", {
+    const mine = mockRikishi("r-p", {
       heyaId: "heya-p",
       division: "makuuchi",
       rank: "maegashira",
     });
-    const theirs = MockFactory.createRikishi("r-r", {
+    const theirs = mockRikishi("r-r", {
       heyaId: "heya-r",
       division: "makuuchi",
       rank: "maegashira",

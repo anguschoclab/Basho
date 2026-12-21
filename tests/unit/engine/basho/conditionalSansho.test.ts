@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { KimariteId } from "@/engine/types/combat";
 
@@ -61,13 +62,13 @@ function eventPayloads(impact: ReturnType<typeof announceConditionalSansho>) {
 
 describe("conditionalSansho — day-15-AM provisional committee", () => {
   it("flags a 7-7 candidate as needing a win today on day 15", () => {
-    const candidate = MockFactory.createRikishi({
+    const candidate = mockRikishi("cand-1", {
       id: "cand-1",
       rank: "maegashira",
       rankNumber: 8,
       division: "makuuchi",
     });
-    const leader = MockFactory.createRikishi({
+    const leader = mockRikishi("yoko-1", {
       id: "yoko-1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -97,12 +98,12 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
   });
 
   it("announces a locked provisional winner outright on day 15", () => {
-    const strong = MockFactory.createRikishi({
+    const strong = mockRikishi("strong-1", {
       id: "strong-1",
       rank: "sekiwake",
       division: "makuuchi",
     });
-    const yushoLeader = MockFactory.createRikishi({
+    const yushoLeader = mockRikishi("yoko-1", {
       id: "yoko-1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -129,13 +130,13 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
   it("names the prize a needs_win candidate would cash with a win today (AA1)", () => {
     // 7 wins with a varied kimarite repertoire → a day-15 win makes him the
     // Gino-sho frontrunner (3+ distinct kimarite at 8 wins).
-    const candidate = MockFactory.createRikishi({
+    const candidate = mockRikishi("cand-1", {
       id: "cand-1",
       rank: "maegashira",
       rankNumber: 8,
       division: "makuuchi",
     });
-    const leader = MockFactory.createRikishi({
+    const leader = mockRikishi("yoko-1", {
       id: "yoko-1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -172,13 +173,13 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     // Monotone yorikiri wins, no yokozuna/yūshō-leader scalp, and 8 wins is
     // below the Kantō threshold — no prize is within reach, so the committee
     // stays silent.
-    const candidate = MockFactory.createRikishi({
+    const candidate = mockRikishi("cand-1", {
       id: "cand-1",
       rank: "maegashira",
       rankNumber: 8,
       division: "makuuchi",
     });
-    const leader = MockFactory.createRikishi({
+    const leader = mockRikishi("yoko-1", {
       id: "yoko-1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -202,7 +203,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
   });
 
   it("is a no-op on day 14 and after all day-15 bouts resolve", () => {
-    const r = MockFactory.createRikishi({ id: "cand-1", rank: "maegashira", division: "makuuchi" });
+    const r = mockRikishi("cand-1", { id: "cand-1", rank: "maegashira", division: "makuuchi" });
     const world = MockFactory.createWorld();
     world.rikishi.set(r.id, r);
 

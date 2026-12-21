@@ -10,22 +10,23 @@
 import { describe, it, expect } from "vitest";
 import { requestDegeiko, applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 
 function buildWorld(seed: string): WorldState {
-  const guestA = MockFactory.createRikishi("guest-a", { heyaId: "heya-g" });
-  const guestB = MockFactory.createRikishi("guest-b", { heyaId: "heya-g" });
-  const hostA = MockFactory.createRikishi("host-a", { heyaId: "heya-h" });
-  const hostB = MockFactory.createRikishi("host-b", { heyaId: "heya-h" });
+  const guestA = mockRikishi("guest-a", { heyaId: "heya-g" });
+  const guestB = mockRikishi("guest-b", { heyaId: "heya-g" });
+  const hostA = mockRikishi("host-a", { heyaId: "heya-h" });
+  const hostB = mockRikishi("host-b", { heyaId: "heya-h" });
   return MockFactory.createWorld({
     seed,
     year: 2026,
     week: 10,
     playerHeyaId: "heya-g",
     heyas: new Map([
-      ["heya-g", MockFactory.createHeya("heya-g", { rikishiIds: ["guest-a", "guest-b"] })],
-      ["heya-h", MockFactory.createHeya("heya-h", { rikishiIds: ["host-a", "host-b"] })],
+      ["heya-g", mockHeya("heya-g", { rikishiIds: ["guest-a", "guest-b"] })],
+      ["heya-h", mockHeya("heya-h", { rikishiIds: ["host-a", "host-b"] })],
     ]),
     rikishi: new Map([
       ["guest-a", guestA],

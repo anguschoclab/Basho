@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { checkNaturalizations } from "@/engine/lifecycle/naturalization";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { NATURALIZATION_CAREER_WINS_THRESHOLD } from "@/constants/engine/generation";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -10,8 +11,8 @@ describe("checkNaturalizations", () => {
     const world = MockFactory.createWorld();
     world.year = 2025;
 
-    const heya = MockFactory.createHeya("heya_24");
-    const rikishi = MockFactory.createRikishi({
+    const heya = mockHeya("heya_24");
+    const rikishi = mockRikishi("rikishi_24", {
       id: "rikishi_24",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD + 1,
@@ -37,8 +38,8 @@ describe("checkNaturalizations", () => {
     const world = MockFactory.createWorld();
     world.year = 2025;
 
-    const heya = MockFactory.createHeya("heya_fail_1");
-    const rikishi = MockFactory.createRikishi({
+    const heya = mockHeya("heya_fail_1");
+    const rikishi = mockRikishi("rikishi_fail_1", {
       id: "rikishi_fail_1",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD + 1,
@@ -60,8 +61,8 @@ describe("checkNaturalizations", () => {
     const world = MockFactory.createWorld();
     world.year = 2025;
 
-    const heya = MockFactory.createHeya("heya_ineligible");
-    const rikishi = MockFactory.createRikishi({
+    const heya = mockHeya("heya_ineligible");
+    const rikishi = mockRikishi("rikishi_24", {
       id: "rikishi_24",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD - 10,
@@ -84,8 +85,8 @@ describe("checkNaturalizations", () => {
     const world = MockFactory.createWorld();
     world.year = 2025;
 
-    const heya = MockFactory.createHeya("heya_yokozuna");
-    const rikishi = MockFactory.createRikishi({
+    const heya = mockHeya("heya_yokozuna");
+    const rikishi = mockRikishi("rikishi_24", {
       id: "rikishi_24",
       nationality: "Georgia",
       birthYear: 2025 - 32,

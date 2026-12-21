@@ -17,6 +17,7 @@ import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyn
 import { simulateBoutForToday } from "@/engine/core/world";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -74,25 +75,25 @@ function resetWorkerStore() {
 }
 
 function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }): WorldState {
-  const npcEast = MockFactory.createRikishi("npc-east", {
+  const npcEast = mockRikishi("npc-east", {
     shikona: "NpcEast",
     heyaId: "h-npc",
     side: "east",
     rankNumber: 3,
   });
-  const npcWest = MockFactory.createRikishi("npc-west", {
+  const npcWest = mockRikishi("npc-west", {
     shikona: "NpcWest",
     heyaId: "h-npc",
     side: "west",
     rankNumber: 4,
   });
-  const playerEast = MockFactory.createRikishi("player-east", {
+  const playerEast = mockRikishi("player-east", {
     shikona: "Playeruma",
     heyaId: "h-player",
     side: "east",
     rankNumber: 1,
   });
-  const playerWest = MockFactory.createRikishi("player-west", {
+  const playerWest = mockRikishi("player-west", {
     shikona: "Rivalwest",
     heyaId: "h-npc",
     side: "west",
@@ -128,10 +129,10 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
       ["player-west", playerWest],
     ]),
     heyas: new Map([
-      ["h-player", MockFactory.createHeya("h-player", { rikishiIds: ["player-east"] })],
+      ["h-player", mockHeya("h-player", { rikishiIds: ["player-east"] })],
       [
         "h-npc",
-        MockFactory.createHeya("h-npc", {
+        mockHeya("h-npc", {
           rikishiIds: ["npc-east", "npc-west", "player-west"],
         }),
       ],

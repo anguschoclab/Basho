@@ -1,14 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { calculateWeeklyWelfareDelta } from "@/engine/welfare/WelfareCalculations";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DIET_COSTS } from "@/constants/engine/economic";
 import type { DietRegimen } from "@/engine/types/economy";
 
 function mk(diets: Record<string, DietRegimen | undefined>, heyaDiet: DietRegimen) {
-  const heya = MockFactory.createHeya("h1", { funds: 10_000_000 });
+  const heya = mockHeya("h1", { funds: 10_000_000 });
   const rikishi = Object.keys(diets).map((id) => {
-    const r = MockFactory.createRikishi(id, { heyaId: "h1" });
+    const r = mockRikishi(id, { heyaId: "h1" });
     if (diets[id]) (r as { diet?: string }).diet = diets[id];
     return r;
   });
@@ -67,12 +68,12 @@ describe("expected-injury floor", () => {
     // stable ratcheted to the sanction threshold (25-yr run: 16/18 heyas
     // sanctioned → recruitment freeze → population collapse).
     const ids = Array.from({ length: 16 }, (_, i) => `r${i}`);
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
     const rikishi = ids.map((id, i) => {
-      const r = MockFactory.createRikishi(id, { heyaId: "h1" });
+      const r = mockRikishi(id, { heyaId: "h1" });
       if (i === 0) r.injured = true;
       return r;
     });
@@ -96,12 +97,12 @@ describe("expected-injury floor", () => {
 
   it("pressure beyond the allowance still accrues risk", () => {
     const ids = Array.from({ length: 16 }, (_, i) => `r${i}`);
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
     const rikishi = ids.map((id, i) => {
-      const r = MockFactory.createRikishi(id, { heyaId: "h1" });
+      const r = mockRikishi(id, { heyaId: "h1" });
       // 3 serious injuries = pressure 24, far above the 2-injury allowance
       if (i < 3) {
         r.injured = true;

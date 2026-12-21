@@ -13,7 +13,7 @@ describe("NarrativeAgent", () => {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      MockFactory.createRikishi("r1", { rank: "yokozuna", shikona: "Yokozuna A" }),
+      mockRikishi("r1", { rank: "yokozuna", shikona: "Yokozuna A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -36,7 +36,7 @@ describe("NarrativeAgent", () => {
     const oyakata = MockFactory.createOyakata("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [MockFactory.createRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
+    const topRikishi = [mockRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -58,7 +58,7 @@ describe("NarrativeAgent", () => {
     const oyakata = MockFactory.createOyakata("o1", {
       traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [MockFactory.createRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
+    const topRikishi = [mockRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -78,7 +78,7 @@ describe("NarrativeAgent", () => {
     const oyakata = MockFactory.createOyakata("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [MockFactory.createRikishi("r1", { isRetired: true, shikona: "Retired A" })];
+    const topRikishi = [mockRikishi("r1", { isRetired: true, shikona: "Retired A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -101,7 +101,7 @@ describe("NarrativeAgent", () => {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      MockFactory.createRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
+      mockRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -125,7 +125,7 @@ describe("NarrativeAgent", () => {
       traits: { ambition: 80, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      MockFactory.createRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
+      mockRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -145,7 +145,7 @@ describe("NarrativeAgent", () => {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
       managerFlags: { publicityHawk: true },
     });
-    const topRikishi = [MockFactory.createRikishi("r1", { shikona: "Star A" })];
+    const topRikishi = [mockRikishi("r1", { shikona: "Star A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -169,7 +169,7 @@ describe("NarrativeAgent", () => {
     });
     const topRikishi = [
       mockRikishi("fixture", {
-        ...MockFactory.createRikishi("r1", { shikona: "Veteran A" }),
+        ...mockRikishi("r1", { shikona: "Veteran A" }),
         stats: { experience: 120 },
       }),
     ];
@@ -194,7 +194,7 @@ describe("NarrativeAgent", () => {
     const oyakata = MockFactory.createOyakata("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [MockFactory.createRikishi("r1", { rank: "maegashira" })];
+    const topRikishi = [mockRikishi("r1", { rank: "maegashira" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,

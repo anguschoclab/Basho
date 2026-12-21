@@ -4,6 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -32,8 +33,8 @@ function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
   return MockFactory.createWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([
-      [PLAYER, MockFactory.createHeya(PLAYER)],
-      [RIVAL, MockFactory.createHeya(RIVAL)],
+      [PLAYER, mockHeya(PLAYER)],
+      [RIVAL, mockHeya(RIVAL)],
     ]),
     ...overrides,
   });
@@ -80,7 +81,7 @@ describe("V22-05 — exhibition commands are ownership-gated", () => {
 
 describe("V22-12 — exhibition acceptance validates the selected rikishi", () => {
   it("rejects an explicit rikishi outside the invited heya", () => {
-    const playerRikishi = MockFactory.createRikishi("r-player", { heyaId: PLAYER });
+    const playerRikishi = mockRikishi("r-player", { heyaId: PLAYER });
     const invite = invitation(RIVAL);
     const world = baseWorld({
       competition: { pendingExhibitions: [invite] },
@@ -90,7 +91,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     // invitation player-owned but supply a foreign rikishi to isolate validation.
     const playerInvite = invitation(PLAYER, { id: "ex-player" });
     world.competition.pendingExhibitions = [playerInvite];
-    const foreign = MockFactory.createRikishi("r-foreign", { heyaId: RIVAL });
+    const foreign = mockRikishi("r-foreign", { heyaId: RIVAL });
     world.rikishi.set(foreign.id, foreign);
     const rt = makeRt(world);
     metaCommands(rt).ACCEPT_EXHIBITION!({
@@ -104,7 +105,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
   });
 
   it("rejects a rikishi below the required rank", () => {
-    const low = MockFactory.createRikishi("r-low", {
+    const low = mockRikishi("r-low", {
       heyaId: PLAYER,
       rank: "maegashira",
       division: "makuuchi",
@@ -129,13 +130,13 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
 describe("V22-07 — succession cannot be forced on a rival stable", () => {
   it("TRIGGER_SUCCESSION for another heya is a no-op", () => {
     const world = baseWorld();
-    const successor = MockFactory.createRikishi("r-successor", { heyaId: RIVAL });
+    const successor = mockRikishi("r-successor", { heyaId: RIVAL });
     world.rikishi.set(successor.id, successor);
     const oldMaster = MockFactory.createOyakata("o-rival", { heyaId: RIVAL });
     world.oyakata.set(oldMaster.id, oldMaster);
     world.heyas.set(
       RIVAL,
-      MockFactory.createHeya(RIVAL, { oyakataId: oldMaster.id, rikishiIds: [successor.id] })
+      mockHeya(RIVAL, { oyakataId: oldMaster.id, rikishiIds: [successor.id] })
     );
     const rt = makeRt(world);
     metaCommands(rt).TRIGGER_SUCCESSION!({
@@ -151,7 +152,7 @@ describe("V22-07 — succession cannot be forced on a rival stable", () => {
 
 describe("V22-08 — player-less worlds keep retirement tooling unguarded", () => {
   it("RETIRE_RIKISHI applies when playerHeyaId is undefined", () => {
-    const rikishi = MockFactory.createRikishi("r-tooling", { heyaId: RIVAL });
+    const rikishi = mockRikishi("r-tooling", { heyaId: RIVAL });
     const world = baseWorld({ rikishi: new Map([[rikishi.id, rikishi]]) });
     world.playerHeyaId = undefined;
     const rt = makeRt(world);
@@ -223,11 +224,11 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
   });
 
   it("RESOLVE_CRISIS ignores registry crises that are not pending", () => {
-    const rikishi = MockFactory.createRikishi("r-fatigued", { heyaId: PLAYER, fatigue: 50 });
+    const rikishi = mockRikishi("r-fatigued", { heyaId: PLAYER, fatigue: 50 });
     const world = baseWorld({ rikishi: new Map([[rikishi.id, rikishi]]) });
     world.heyas.set(
       PLAYER,
-      MockFactory.createHeya(PLAYER, {
+      mockHeya(PLAYER, {
         rikishiIds: [rikishi.id],
         welfareState: {
           welfareRisk: 50,

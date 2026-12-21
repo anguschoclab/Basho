@@ -4,7 +4,7 @@ import { rollPotential } from "@/engine/generation/CandidateStats";
 import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
 import { applyPhysicalMaturationTick } from "@/engine/training/WeightJourney";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { CombatProfile } from "@/engine/types/combat";
@@ -65,7 +65,7 @@ describe("reachable ceiling — generated busts", () => {
     let eliteBusts = 0;
     let weakBusts = 0;
     const world = MockFactory.createWorld({ seed: "bust-roll" });
-    const profile: CombatProfile = assertDefined(MockFactory.createRikishi("prof").combatProfile);
+    const profile: CombatProfile = assertDefined(mockRikishi("prof").combatProfile);
     for (let i = 0; i < 400; i++) {
       const rng = rngForWorld(world, "gen", `bust-${i}`);
       const elite = rollPotential({
@@ -97,7 +97,7 @@ describe("reachable ceiling — generated busts", () => {
     // roll: `eliteCeiling` marks that draw directly.
     let busts = 0;
     const world = MockFactory.createWorld({ seed: "elite-ceiling-bust" });
-    const profile: CombatProfile = assertDefined(MockFactory.createRikishi("prof").combatProfile);
+    const profile: CombatProfile = assertDefined(mockRikishi("prof").combatProfile);
     for (let i = 0; i < 400; i++) {
       const rng = rngForWorld(world, "gen", `ceil-bust-${i}`);
       const pkg = rollPotential({
@@ -123,10 +123,10 @@ describe("reachable ceiling — injury derailment", () => {
   const match = MockFactory.createMatchSchedule(1, "r-east", "r-west");
 
   it("a serious in-bout injury permanently shaves the reachable ceiling", () => {
-    const victim = MockFactory.createRikishi("r-west", {
+    const victim = mockRikishi("r-west", {
       potential: { ...basePotential },
     });
-    const east = MockFactory.createRikishi("r-east");
+    const east = mockRikishi("r-east");
     const world = MockFactory.createWorld({
       rikishi: new Map([
         [east.id, east],
@@ -146,8 +146,8 @@ describe("reachable ceiling — injury derailment", () => {
   });
 
   it("a moderate injury does not derail", () => {
-    const victim = MockFactory.createRikishi("r-west", { potential: { ...basePotential } });
-    const east = MockFactory.createRikishi("r-east");
+    const victim = mockRikishi("r-west", { potential: { ...basePotential } });
+    const east = mockRikishi("r-east");
     const world = MockFactory.createWorld({
       rikishi: new Map([
         [east.id, east],
@@ -165,10 +165,10 @@ describe("reachable ceiling — injury derailment", () => {
   });
 
   it("recurring serious injuries compound the derailment", () => {
-    const victim = MockFactory.createRikishi("r-west", {
+    const victim = mockRikishi("r-west", {
       potential: { ...basePotential, injuryDerailment: 0.9 },
     });
-    const east = MockFactory.createRikishi("r-east");
+    const east = mockRikishi("r-east");
     const world = MockFactory.createWorld({
       rikishi: new Map([
         [east.id, east],
@@ -190,7 +190,7 @@ describe("reachable ceiling — injury derailment", () => {
 describe("derailment on the body — natural weight fill", () => {
   it("a derailed teen fills toward the truncated target, not full potential", () => {
     const W: WorldState = MockFactory.createWorld({ seed: "maturation", year: 2025 });
-    const HEYA = MockFactory.createHeya("heya-1", { funds: 100000 });
+    const HEYA = mockHeya("heya-1", { funds: 100000 });
     const r = mockRikishi("teen-1", {
       birthYear: 2025 - 16,
       stats: { height: 170, weight: 95, power: 40 },

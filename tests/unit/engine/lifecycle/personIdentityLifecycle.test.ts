@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -11,7 +12,7 @@ import { DynastyService } from "@/engine/legacy/DynastyService";
 describe("person identity lifecycle continuity", () => {
   it("carries the same canonical person identity from active rikishi into oyakata conversion", () => {
     const person = createPersonIdentity({ id: "p-life", seed: "lifecycle", birthYear: 1980 });
-    const retiree = MockFactory.createRikishi("r-life", {
+    const retiree = mockRikishi("r-life", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
@@ -22,7 +23,7 @@ describe("person identity lifecycle continuity", () => {
       nationality: "Japan",
       personId: "p-life",
     });
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ["r-life"] });
+    const heya = mockHeya("h1", { rikishiIds: ["r-life"] });
     const world = MockFactory.createWorld({
       year: 2025,
       rikishi: new Map([["r-life", retiree]]),
@@ -38,7 +39,7 @@ describe("person identity lifecycle continuity", () => {
   });
 
   it("mints canonical identity when NPC or player stable hires a named staff member", () => {
-    const heya = MockFactory.createHeya("h-staff", { funds: 10_000_000 });
+    const heya = mockHeya("h-staff", { funds: 10_000_000 });
     const world = MockFactory.createWorld({ heyas: new Map([["h-staff", heya]]) });
     const impact = hireStaff(world, "h-staff", "scout");
     const next = resolveImpacts(world, [impact]);
@@ -48,7 +49,7 @@ describe("person identity lifecycle continuity", () => {
   });
 
   it("keeps personId on archived retired career summaries", () => {
-    const rikishi = MockFactory.createRikishi("r-archive", {
+    const rikishi = mockRikishi("r-archive", {
       personId: "p-archive",
       birthYear: 1980,
       retirementYear: 2025,
@@ -60,7 +61,7 @@ describe("person identity lifecycle continuity", () => {
   });
   it("preserves rikishi person identity through heir succession and mints trustee identity when heirless", () => {
     const person = createPersonIdentity({ id: "p-heir", seed: "succession", birthYear: 1985 });
-    const successor = MockFactory.createRikishi("r-heir", {
+    const successor = mockRikishi("r-heir", {
       heyaId: "h-succession",
       rank: "ozeki",
       division: "makuuchi",
@@ -68,7 +69,7 @@ describe("person identity lifecycle continuity", () => {
       personId: "p-heir",
     });
     const oldOyakata = MockFactory.createOyakata("o-old", { heyaId: "h-succession", age: 66 });
-    const heya = MockFactory.createHeya("h-succession", {
+    const heya = mockHeya("h-succession", {
       oyakataId: "o-old",
       rikishiIds: ["r-heir"],
     });

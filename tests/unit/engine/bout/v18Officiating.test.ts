@@ -38,6 +38,7 @@ import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService"
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { MonoiiOutcome, Gyoji } from "@/engine/types/gyoji";
@@ -73,8 +74,8 @@ function makeMonoiiResult(boutId: string): BoutResult {
 }
 
 function officialsWorld(overrides: Partial<WorldState> = {}): WorldState {
-  const east = MockFactory.createRikishi("r-east", { shikona: "Alpha", side: "east" });
-  const west = MockFactory.createRikishi("r-west", { shikona: "Beta", side: "west" });
+  const east = mockRikishi("r-east", { shikona: "Alpha", side: "east" });
+  const west = mockRikishi("r-west", { shikona: "Beta", side: "west" });
   return MockFactory.createWorld({
     rikishi: new Map([
       [east.id, east],
@@ -166,8 +167,8 @@ describe("V18-O2 — mono-ii without a shimpan panel records no reversal", () =>
 
 describe("V18-O3 — double-absent bout must not award east a walkover", () => {
   it("resolveBout with both rikishi absent declares no winner", () => {
-    const east = MockFactory.createRikishi("e", { isKyujo: true, side: "east" });
-    const west = MockFactory.createRikishi("w", { isKyujo: true, side: "west" });
+    const east = mockRikishi("e", { isKyujo: true, side: "east" });
+    const west = mockRikishi("w", { isKyujo: true, side: "west" });
     const basho = MockFactory.createBasho({ day: 3 });
     const bout: BoutContext = {
       id: "v18-double-kyujo",
@@ -210,7 +211,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
   }
 
   function fixtureWorld(historyKimarite: string[]): WorldState {
-    const winner = MockFactory.createRikishi("w1", {
+    const winner = mockRikishi("w1", {
       heyaId: "heya-a",
       h2h: {
         l1: {
@@ -235,7 +236,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
         year: 2024,
       })),
     });
-    const loser = MockFactory.createRikishi("l1", { heyaId: "heya-b" });
+    const loser = mockRikishi("l1", { heyaId: "heya-b" });
     return MockFactory.createWorld({
       rikishi: new Map([
         [winner.id, winner],

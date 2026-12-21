@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { WorldCircuitService, manageAcademy } from "@/engine/worldCircuit/WorldCircuitService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("WorldCircuitService", () => {
   describe("generateYearlyInvitations", () => {
     it("should append invitations to pendingExhibitions", () => {
       const world = MockFactory.createWorld({
-        heyas: new Map([["h1", MockFactory.createHeya("h1")]]),
+        heyas: new Map([["h1", mockHeya("h1")]]),
       });
       const impact = WorldCircuitService.generateYearlyInvitations(world, "h1");
       const appends = impact.arrayAppends;
@@ -16,10 +17,10 @@ describe("WorldCircuitService", () => {
 
   describe("processExhibitionResult", () => {
     it("updates regional presence upon result", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         regionalPresence: { Mongolia: 10 },
       });
-      const rikishi = MockFactory.createRikishi("r1", {
+      const rikishi = mockRikishi("r1", {
         stats: {
           technique: 50,
           speed: 50,
@@ -51,7 +52,7 @@ describe("WorldCircuitService", () => {
 
   describe("applyStyleDrift", () => {
     it("applies style drift to trainingPhilosophy if presence is above threshold", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         regionalPresence: { Mongolia: 60 },
         trainingPhilosophy: {
           focusBias: "balanced",
@@ -108,7 +109,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       // Seed probed to deterministically pick East_Asia for year 2026/heya h1.
       const world = MockFactory.createWorld({
         seed: "eastasia-pin",
-        heyas: new Map([["h1", MockFactory.createHeya("h1")]]),
+        heyas: new Map([["h1", mockHeya("h1")]]),
       });
       const impact = WorldCircuitService.generateYearlyInvitations(world, "h1");
       const incidents = (impact.events ?? []).map(
@@ -124,9 +125,9 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
     const worldWithPresence = (presence: number) =>
       MockFactory.createWorld({
         heyas: new Map([
-          ["h1", MockFactory.createHeya("h1", { regionalPresence: { East_Asia: presence } })],
+          ["h1", mockHeya("h1", { regionalPresence: { East_Asia: presence } })],
         ]),
-        rikishi: new Map([["r1", MockFactory.createRikishi("r1", { stats: stats50 })]]),
+        rikishi: new Map([["r1", mockRikishi("r1", { stats: stats50 })]]),
       });
     const invitation = {
       id: "ex1",
@@ -173,7 +174,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
 
   describe("buildForeignAcademy", () => {
     it("formats the region in academy-established copy", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         regionalPresence: { East_Asia: 85 },
       });
       const world = MockFactory.createWorld({
@@ -188,7 +189,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
 
   describe("applyStyleDrift", () => {
     it("formats the region in the style-drift detail copy", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         regionalPresence: { East_Asia: 60 },
         trainingPhilosophy: {
           focusBias: "balanced",
@@ -214,7 +215,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
 
   describe("manageAcademy", () => {
     it("formats the region in the investment reason copy", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         regionalPresence: { East_Asia: 90 },
         foreignAcademies: [
           {

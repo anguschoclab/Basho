@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildPerceptionSnapshot } from "@/engine/npc/perception";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   HEAT_BLAZING_THRESHOLD,
   HEAT_HOT_THRESHOLD,
@@ -29,7 +30,7 @@ function makePair(aId: string, bId: string, heat: number): RivalryPairState {
 
 describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   it("returns dormant when no rivalriesState exists", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -40,7 +41,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("returns dormant when heya has no rikishi", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = [];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -54,7 +55,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("returns fierce when heat >= HEAT_BLAZING_THRESHOLD", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -68,7 +69,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("returns heated when heat >= HEAT_HOT_THRESHOLD but < HEAT_BLAZING_THRESHOLD", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -82,7 +83,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("returns simmering when heat >= HEAT_WARM_THRESHOLD but < HEAT_HOT_THRESHOLD", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -96,7 +97,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("returns dormant when heat below all thresholds", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -110,7 +111,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("only considers pairs involving heya's rikishi", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
@@ -127,7 +128,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
   });
 
   it("handles missing rivalriesState.pairs", () => {
-    const heya = MockFactory.createHeya("heya1");
+    const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);

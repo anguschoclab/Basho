@@ -7,7 +7,8 @@ import { TsukebitoPanel } from "@/components/training/TsukebitoPanel";
 import { SparringPanel } from "@/components/training/SparringPanel";
 import { MentorAssignmentPanel } from "@/components/training/MentorAssignmentPanel";
 import { DegeikoPanel } from "@/components/training/DegeikoPanel";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 import type { SparringPair } from "@/engine/types/training";
 
@@ -77,8 +78,8 @@ describe("training rikishi identity links", () => {
   });
 
   it("sparring pair identities link to both profiles", () => {
-    const a = MockFactory.createRikishi("r1", { shikona: "Aobajo" });
-    const b = MockFactory.createRikishi("r2", { shikona: "Wakamaro" });
+    const a = mockRikishi("r1", { shikona: "Aobajo" });
+    const b = mockRikishi("r2", { shikona: "Wakamaro" });
     const pair: SparringPair = { key: "r1|r2", aId: "r1", bId: "r2", chemistry: "neutral", weeksActive: 2, establishedWeek: 1 };
     render(
       <TooltipProvider>
@@ -91,8 +92,8 @@ describe("training rikishi identity links", () => {
   });
 
   it("the persistent current-mentor badge links to the mentor profile", () => {
-    const apprentice = MockFactory.createRikishi("apprentice", { shikona: "Apprentice" });
-    const mentor = MockFactory.createRikishi("mentor", { shikona: "Mentoruma" });
+    const apprentice = mockRikishi("apprentice", { shikona: "Apprentice" });
+    const mentor = mockRikishi("mentor", { shikona: "Mentoruma" });
     const { container } = render(
       <TooltipProvider>
         <MentorAssignmentPanel
@@ -117,8 +118,8 @@ describe("training rikishi identity links", () => {
     // swallows the toggle click (stopPropagation) and navigates away mid-task —
     // the exact regression the workstream e2e caught. Same exemption class as
     // transient select options.
-    const rikishi = MockFactory.createRikishi("r1", { shikona: "Aobajo", heyaId: "player" });
-    const host = MockFactory.createHeya("host", { name: "Host Stable" });
+    const rikishi = mockRikishi("r1", { shikona: "Aobajo", heyaId: "player" });
+    const host = mockHeya("host", { name: "Host Stable" });
     const { container } = render(
       <DegeikoPanel heyas={[host]} playerHeyaId="player" heyaRikishi={[rikishi]} />
     );

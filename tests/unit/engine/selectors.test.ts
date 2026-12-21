@@ -6,6 +6,7 @@ import {
   getStableFinances,
 } from "@/engine/core/selectors";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("Selectors", () => {
@@ -13,9 +14,9 @@ describe("Selectors", () => {
     it("should return only active rikishi and memoize result", () => {
       const world = MockFactory.createWorld();
 
-      const r1 = MockFactory.createRikishi("r1");
-      const r2 = MockFactory.createRikishi("r2", { isRetired: true });
-      const r3 = MockFactory.createRikishi("r3");
+      const r1 = mockRikishi("r1");
+      const r2 = mockRikishi("r2", { isRetired: true });
+      const r3 = mockRikishi("r3");
 
       world.rikishi.set("r1", r1);
       world.rikishi.set("r2", r2 as Rikishi); // Retired, not active
@@ -39,10 +40,10 @@ describe("Selectors", () => {
     it("should exclude injured, retired, and same-stable rikishi", () => {
       const world = MockFactory.createWorld();
 
-      const me = MockFactory.createRikishi("me", { heyaId: "heya1" });
-      const sameHeya = MockFactory.createRikishi("sameHeya", { heyaId: "heya1" });
-      const injured = MockFactory.createRikishi("injured", { heyaId: "heya2", injured: true });
-      const eligible = MockFactory.createRikishi("eligible", { heyaId: "heya2" });
+      const me = mockRikishi("me", { heyaId: "heya1" });
+      const sameHeya = mockRikishi("sameHeya", { heyaId: "heya1" });
+      const injured = mockRikishi("injured", { heyaId: "heya2", injured: true });
+      const eligible = mockRikishi("eligible", { heyaId: "heya2" });
 
       world.rikishi.set("me", me);
       world.rikishi.set("sameHeya", sameHeya);

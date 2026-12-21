@@ -11,6 +11,7 @@ import { describe, it, expect } from "vitest";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -28,7 +29,7 @@ function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
 }
 
 function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof MockFactory.createRikishi>[1] = {}) {
-  const r = MockFactory.createRikishi(id, {
+  const r = mockRikishi(id, {
     division: "makuuchi",
     rank: "yokozuna",
     heyaId: "heya-1",
@@ -54,7 +55,7 @@ function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Par
 describe("phase05 jungyō — yokozuna tour attendance", () => {
   it("an injured yokozuna sits out the tour and accrues a consecutive absence", () => {
     const world = jungyoWorld();
-    const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["y1"] });
+    const heya = mockHeya("heya-1", { rikishiIds: ["y1"] });
     world.heyas.set("heya-1", heya);
     addYokozuna(world, "y1", true);
 
@@ -66,7 +67,7 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("a healthy yokozuna attends — absence counter resets and attendance accrues", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", MockFactory.createHeya("heya-1", { rikishiIds: ["y1"] }));
+    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["y1"] }));
     addYokozuna(world, "y1", false, { consecutiveJungyoAbsences: 2 });
 
     const next = resolveImpacts(world, [phase05_monthly_boundary(world)]);
@@ -77,7 +78,7 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("the YDC issues a formal warning at the consecutive-absence threshold", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", MockFactory.createHeya("heya-1", { rikishiIds: ["y1"] }));
+    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["y1"] }));
     addYokozuna(world, "y1", true, { consecutiveJungyoAbsences: 1, councilWarnings: 0 });
 
     const impact = phase05_monthly_boundary(world);
@@ -93,8 +94,8 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("an injured juryo rikishi still tours — the YDC only tracks yokozuna", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", MockFactory.createHeya("heya-1", { rikishiIds: ["j1"] }));
-    const j = MockFactory.createRikishi("j1", {
+    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["j1"] }));
+    const j = mockRikishi("j1", {
       division: "juryo",
       rank: "juryo",
       heyaId: "heya-1",

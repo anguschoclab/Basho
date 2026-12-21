@@ -8,6 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
@@ -45,7 +46,7 @@ function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEnt
 
 describe("origin-first detection at banzuke publish", () => {
   it("flags the first makuuchi rikishi from an origin", () => {
-    const pioneer = MockFactory.createRikishi("r_pio", {
+    const pioneer = mockRikishi("r_pio", {
       division: "juryo",
       rank: "juryo",
       origin: "Tottori",
@@ -59,7 +60,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag when an active same-origin rikishi already reached makuuchi", () => {
-    const established = MockFactory.createRikishi("r_est", {
+    const established = mockRikishi("r_est", {
       division: "makuuchi",
       rank: "maegashira",
       origin: "Tottori",
@@ -72,7 +73,7 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const newcomer = MockFactory.createRikishi("r_new", {
+    const newcomer = mockRikishi("r_new", {
       division: "juryo",
       rank: "juryo",
       origin: "Tottori",
@@ -89,7 +90,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag when a historical same-origin rikishi peaked at makuuchi", () => {
-    const newcomer = MockFactory.createRikishi("r_new", {
+    const newcomer = mockRikishi("r_new", {
       division: "juryo",
       rank: "juryo",
       origin: "Shimane",
@@ -114,7 +115,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag a return to makuuchi (prior makuuchi bouts on record)", () => {
-    const returnee = MockFactory.createRikishi("r_ret", {
+    const returnee = mockRikishi("r_ret", {
       division: "juryo",
       rank: "juryo",
       origin: "Saga",
@@ -134,7 +135,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("flags the first san'yaku promotion from an origin", () => {
-    const pioneer = MockFactory.createRikishi("r_san", {
+    const pioneer = mockRikishi("r_san", {
       division: "makuuchi",
       rank: "maegashira",
       origin: "Wakayama",

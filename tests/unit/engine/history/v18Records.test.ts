@@ -26,6 +26,7 @@
 import { describe, it, expect } from "vitest";
 import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -46,8 +47,8 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     // Two active rikishi above the careerWins > 100 gate. Each
     // updateAllTimeRecords call snapshots world.records + its own rikishi;
     // the second snapshot lacks the first rikishi's entry and overwrites it.
-    const r1 = MockFactory.createRikishi("r1", { heyaId: "h1", careerWins: 300 });
-    const r2 = MockFactory.createRikishi("r2", { heyaId: "h1", careerWins: 200 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", careerWins: 300 });
+    const r2 = mockRikishi("r2", { heyaId: "h1", careerWins: 200 });
 
     const world = MockFactory.createWorld({
       year: 2027,
@@ -85,7 +86,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     const veteranCareer = Array.from({ length: 13 }, () =>
       mockCareerSnapshot({ division: "makuuchi", rank: "maegashira" })
     );
-    const sA = MockFactory.createRikishi("sA", {
+    const sA = mockRikishi("sA", {
       heyaId: "heyaA",
       division: "makuuchi",
       rank: "maegashira",
@@ -93,7 +94,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       careerWins: 0,
       careerHistory: veteranCareer,
     });
-    const sB = MockFactory.createRikishi("sB", {
+    const sB = mockRikishi("sB", {
       heyaId: "heyaB",
       division: "makuuchi",
       rank: "maegashira",
@@ -101,11 +102,11 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       careerWins: 0,
       careerHistory: veteranCareer,
     });
-    const heyaA = MockFactory.createHeya("heyaA", {
+    const heyaA = mockHeya("heyaA", {
       oyakataId: "oyaA",
       rikishiIds: ["sA"],
     });
-    const heyaB = MockFactory.createHeya("heyaB", {
+    const heyaB = mockHeya("heyaB", {
       oyakataId: "oyaB",
       rikishiIds: ["sB"],
     });

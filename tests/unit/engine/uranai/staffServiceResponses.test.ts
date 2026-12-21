@@ -1,18 +1,19 @@
 import { it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { tickStaffWeek } from "@/engine/economy/staff";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { assertDefined } from "@tests/helpers/assertions";
 
 it("staff service completion writes bounded social responses for staff and rikishi", () => {
-  const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
+  const rikishi = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
   const staff = MockFactory.createStaff("st1", {
     personId: "p-st1",
     careerPhase: "established",
     fatigue: 10,
     morale: 60,
   });
-  const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
+  const heya = mockHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-u20",
     heyas: new Map([["h1", heya]]),
@@ -44,14 +45,14 @@ it("staff service completion writes bounded social responses for staff and rikis
 });
 
 it("retired staff and staff without personId produce no responses", () => {
-  const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
+  const rikishi = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
   const retired = MockFactory.createStaff("st1", {
     personId: "p-st1",
     careerPhase: "retired",
     fatigue: 0,
     morale: 50,
   });
-  const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
+  const heya = mockHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-u20-b",
     heyas: new Map([["h1", heya]]),
@@ -83,15 +84,15 @@ it("cohort influence accumulates across all served rikishi — not just the last
   // scaled contribution survived. The documented design is cohort-scaled
   // ACCUMULATION: each pair contributes delta/rosterSize, summing to roughly
   // one interaction's influence across the whole cohort.
-  const r1 = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
-  const r2 = MockFactory.createRikishi("r2", { heyaId: "h1", personId: "p-r2" });
+  const r1 = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
+  const r2 = mockRikishi("r2", { heyaId: "h1", personId: "p-r2" });
   const staff = MockFactory.createStaff("st1", {
     personId: "p-st1",
     careerPhase: "established",
     fatigue: 10,
     morale: 60,
   });
-  const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"], staffIds: ["st1"] });
+  const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-accum",
     heyas: new Map([["h1", heya]]),

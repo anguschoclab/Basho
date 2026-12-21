@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
@@ -10,13 +11,13 @@ import type { WorldState } from "@/engine/types/world";
 
 function worldWithBirthdayPerson(): WorldState {
   const world = MockFactory.createWorld({ seed: "annual-observances" });
-  const rikishi = MockFactory.createRikishi("r1", {
+  const rikishi = mockRikishi("r1", {
     heyaId: "h",
     personId: "p1",
     shikona: "Observed",
   });
   world.rikishi.set("r1", rikishi);
-  world.heyas.set("h", MockFactory.createHeya("h", { rikishiIds: ["r1"] }));
+  world.heyas.set("h", mockHeya("h", { rikishiIds: ["r1"] }));
   world.playerHeyaId = "h";
   world.personIdentities = new Map([
     [
@@ -126,7 +127,7 @@ describe("annual cultural observances", () => {
     expanded.heyas.set("h", { ...world.heyas.get("h")!, rikishiIds: ["r1", "r2"] });
     expanded.rikishi.set(
       "r2",
-      MockFactory.createRikishi("r2", { heyaId: "h", personId: "p2", shikona: "Added" })
+      mockRikishi("r2", { heyaId: "h", personId: "p2", shikona: "Added" })
     );
     expanded.personIdentities!.set(
       "p2",
@@ -168,7 +169,7 @@ describe("annual cultural observances", () => {
     for (const [pid, month, day] of specs) {
       const rid = `r-${pid}`;
       rikishiIds.push(rid);
-      world.rikishi.set(rid, MockFactory.createRikishi(rid, { heyaId: "h", personId: pid }));
+      world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h", personId: pid }));
       persons.set(
         pid,
         createPersonIdentity({
@@ -180,7 +181,7 @@ describe("annual cultural observances", () => {
         })
       );
     }
-    world.heyas.set("h", MockFactory.createHeya("h", { rikishiIds }));
+    world.heyas.set("h", mockHeya("h", { rikishiIds }));
     world.playerHeyaId = "h";
     world.personIdentities = persons;
     world.narrative.culture = { version: 1, heyas: { h: {} } };
@@ -213,9 +214,9 @@ describe("annual cultural observances", () => {
     const leapWorld = MockFactory.createWorld({ seed: "sweep-leap" });
     leapWorld.rikishi.set(
       "r-leap",
-      MockFactory.createRikishi("r-leap", { heyaId: "h", personId: "p-leap" })
+      mockRikishi("r-leap", { heyaId: "h", personId: "p-leap" })
     );
-    leapWorld.heyas.set("h", MockFactory.createHeya("h", { rikishiIds: ["r-leap"] }));
+    leapWorld.heyas.set("h", mockHeya("h", { rikishiIds: ["r-leap"] }));
     leapWorld.playerHeyaId = "h";
     leapWorld.personIdentities = new Map([
       [

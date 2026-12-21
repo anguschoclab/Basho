@@ -3,6 +3,7 @@ import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -70,8 +71,8 @@ function params(
 
 describe("torinaoshi — rematch actually re-fights", () => {
   it("re-runs the bout and marks it torinaoshi", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     const result = monoiiResult();
 
     const { result: final } = applyMonoiiVerdict(params(result, east, west));
@@ -92,15 +93,15 @@ describe("torinaoshi — rematch actually re-fights", () => {
     const a = applyMonoiiVerdict(
       params(
         monoiiResult(),
-        MockFactory.createRikishi("r-east"),
-        MockFactory.createRikishi("r-west")
+        mockRikishi("r-east"),
+        mockRikishi("r-west")
       )
     ).result;
     const b = applyMonoiiVerdict(
       params(
         monoiiResult(),
-        MockFactory.createRikishi("r-east"),
-        MockFactory.createRikishi("r-west")
+        mockRikishi("r-east"),
+        mockRikishi("r-west")
       )
     ).result;
     expect(a.winnerRikishiId).toBe(b.winnerRikishiId);
@@ -109,8 +110,8 @@ describe("torinaoshi — rematch actually re-fights", () => {
   });
 
   it("the salted rerun diverges from a naive re-run (basho id reaches physics)", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     // Re-running physics with the SAME basho id must not be what happens —
     // the rematch is salted, so its log differs from a same-seed replay.
     const { result: final } = applyMonoiiVerdict(
@@ -120,8 +121,8 @@ describe("torinaoshi — rematch actually re-fights", () => {
   });
 
   it("only the rematch counts — one standings entry per rikishi", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     const world = MockFactory.createWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 5 }),

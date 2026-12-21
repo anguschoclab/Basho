@@ -18,7 +18,7 @@ import { executeMerger } from "@/engine/economy/mergers";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -43,7 +43,7 @@ function worldWithOccupiedForeignSlot(): WorldState {
   seedHeyaAndOyakata(world, ["r-foreign"]);
   world.rikishi.set(
     "r-foreign",
-    MockFactory.createRikishi({
+    mockRikishi("r-foreign", {
       id: "r-foreign",
       heyaId: HEYA,
       nationality: "Mongolia",
@@ -213,7 +213,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
     world.heyas.set("h-free", makeMockHeya("h-free", { rikishiIds: [], oyakataId: "o-f" }));
     world.rikishi.set(
       "r-foreign-t",
-      MockFactory.createRikishi({
+      mockRikishi("r-foreign-t", {
         id: "r-foreign-t",
         heyaId: "h-target",
         nationality: "Mongolia",
@@ -222,7 +222,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
     );
     world.rikishi.set(
       "r-foreign-s",
-      MockFactory.createRikishi({
+      mockRikishi("r-foreign-s", {
         id: "r-foreign-s",
         heyaId: "h-source",
         nationality: "Georgia",
@@ -231,7 +231,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
     );
     world.rikishi.set(
       "r-native-s",
-      MockFactory.createRikishi({
+      mockRikishi("r-native-s", {
         id: "r-native-s",
         heyaId: "h-source",
         nationality: "Japan",
@@ -353,7 +353,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     seedHeyaAndOyakata(world, ["r-nat"]);
     world.rikishi.set(
       "r-nat",
-      MockFactory.createRikishi({
+      mockRikishi("r-nat", {
         id: "r-nat",
         heyaId: HEYA,
         nationality: "Mongolia",
@@ -418,7 +418,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     seedHeyaAndOyakata(world, []); // rikishiIds intentionally EMPTY
     world.rikishi.set(
       "r-foreign",
-      MockFactory.createRikishi({
+      mockRikishi("r-foreign", {
         id: "r-foreign",
         heyaId: HEYA, // truth: rostered here
         nationality: "Mongolia",

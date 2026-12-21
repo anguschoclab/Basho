@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { AIRecommendation } from "@/engine/npc/types";
 
 describe("AdvisorService.generateRecommendations — return shape (Step 2 regression)", () => {
   it("returns an array of AIRecommendation objects with valid shape", () => {
-    const heya = MockFactory.createHeya("heya-1", { runwayBand: "desperate" });
-    const rikishi = MockFactory.createRikishi("r-1", { heyaId: "heya-1" });
+    const heya = mockHeya("heya-1", { runwayBand: "desperate" });
+    const rikishi = mockRikishi("r-1", { heyaId: "heya-1" });
     const world = MockFactory.createWorld({
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-1", rikishi]]),
@@ -31,7 +32,7 @@ describe("AdvisorService.generateRecommendations — return shape (Step 2 regres
   });
 
   it("sorts recommendations by priority (critical first)", () => {
-    const heya = MockFactory.createHeya("heya-1", { runwayBand: "desperate" });
+    const heya = mockHeya("heya-1", { runwayBand: "desperate" });
     const world = MockFactory.createWorld({
       heyas: new Map([["heya-1", heya]]),
       playerHeyaId: "heya-1",
@@ -72,14 +73,14 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
     const ids: string[] = [];
     for (let i = 0; i < 9; i++) {
       const id = `r-${i}`;
-      const r = MockFactory.createRikishi(id, { heyaId: "h1", isRetired: false });
+      const r = mockRikishi(id, { heyaId: "h1", isRetired: false });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     // Duplicate r-0 so raw length = 10 but unique = 9 (< threshold 10).
     ids.push("r-0");
 
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ids });
+    const heya = mockHeya("h1", { rikishiIds: ids });
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       rikishi: rikishiMap,
@@ -101,19 +102,19 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) {
       const id = `active-${i}`;
-      const r = MockFactory.createRikishi(id, { heyaId: "h1", isRetired: false, injured: false });
+      const r = mockRikishi(id, { heyaId: "h1", isRetired: false, injured: false });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     for (let i = 0; i < 2; i++) {
       const id = `injured-${i}`;
-      const r = MockFactory.createRikishi(id, { heyaId: "h1", isRetired: false, injured: true });
+      const r = mockRikishi(id, { heyaId: "h1", isRetired: false, injured: true });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     ids.push("injured-0"); // duplicate an injured ID
 
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ids });
+    const heya = mockHeya("h1", { rikishiIds: ids });
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       rikishi: rikishiMap,
@@ -129,7 +130,7 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
 
 describe("AdvisorService.generateRecommendations — recommendation id uniqueness", () => {
   it("emits unique ids when multiple ichimon factions target the player (React key regression)", () => {
-    const heya = MockFactory.createHeya("h1", {});
+    const heya = mockHeya("h1", {});
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",

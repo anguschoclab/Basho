@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import React from "react";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { makeUIRikishi as canonicalUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
@@ -54,8 +55,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
   });
 
   it("renders the always-public Injury & Availability section", () => {
-    const r1 = MockFactory.createRikishi("r1", { heyaId: "h1" });
-    const r2 = MockFactory.createRikishi("r2", { heyaId: "h2" });
+    const r1 = mockRikishi("r1", { heyaId: "h1" });
+    const r2 = mockRikishi("r2", { heyaId: "h2" });
     mockState.world = {
       recruitment: {},
       economy: {},
@@ -75,7 +76,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
   });
 
   it("shows honest 'No public record' for a prospect outside the world roster", () => {
-    const r1 = MockFactory.createRikishi("r1", { heyaId: "h1" });
+    const r1 = mockRikishi("r1", { heyaId: "h1" });
     mockState.world = { recruitment: {}, economy: {}, rikishi: new Map([["r1", r1]]) };
     const a = makeUIRikishi("r1");
     const b = makeUIRikishi("prospect-99"); // not in world.rikishi
@@ -86,7 +87,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
   });
 
   it("surfaces injured status publicly in header badge and section", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 4,
@@ -97,7 +98,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
         weeksRemaining: 4,
       },
     });
-    const r2 = MockFactory.createRikishi("r2", { heyaId: "h2" });
+    const r2 = mockRikishi("r2", { heyaId: "h2" });
     mockState.world = {
       recruitment: {},
       economy: {},
@@ -116,7 +117,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
   });
 
   it("reads stats from the nested rikishi.stats path, not flat properties", () => {
-    const rikishiA = MockFactory.createRikishi("r1", {
+    const rikishiA = mockRikishi("r1", {
       heyaId: "player_heya",
       stats: {
         power: 80,
@@ -131,7 +132,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
         weight: 140,
       },
     });
-    const rikishiB = MockFactory.createRikishi("r2", {
+    const rikishiB = mockRikishi("r2", {
       heyaId: "player_heya",
       stats: {
         power: 40,
@@ -171,8 +172,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
   });
 
   it("hides raw stats for rikishi not owned by the player heya (fog-of-war guard)", () => {
-    const own = MockFactory.createRikishi("r1", { heyaId: "player_heya" });
-    const rival = MockFactory.createRikishi("r2", { heyaId: "rival_heya" });
+    const own = mockRikishi("r1", { heyaId: "player_heya" });
+    const rival = mockRikishi("r2", { heyaId: "rival_heya" });
 
     mockState.world = {
       recruitment: {},

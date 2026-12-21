@@ -24,6 +24,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts, sequenceImpacts } from "@/engine/core/impactMerge";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
@@ -35,7 +36,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
     // batch fold discarded the first writer wholesale AND shallow apply
     // would have replaced the entity's economics object with the partial
     // patch. Deep batch union + deep entity apply compose both end-to-end.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -76,7 +77,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
     // no worse than shallow here (both reduce to the second writer), and
     // correct progressive sequencing is unaffected because superset-shaped
     // successive snapshots make union identical to latest.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -108,7 +109,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
   });
 
   it("heya welfareState disjoint writes off a frozen base compose (heya channels are equally covered)", () => {
-    const heya = MockFactory.createHeya("h1");
+    const heya = mockHeya("h1");
     const world = MockFactory.createWorld();
     world.heyas.set(heya.id, heya);
 
@@ -132,7 +133,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
     // Isolates apply semantics from batch semantics: even with no merging
     // involved, resolution must deep-merge entity patches — otherwise the
     // minimal-patch discipline would corrupt entities wholesale.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -159,7 +160,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
   it("explicit-undefined still clears a nested leaf at apply time", () => {
     // The deliberate-clearing idiom must survive deep apply: writers that
     // mean "remove this value" write undefined explicitly.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -183,7 +184,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
   });
 
   it("arrays inside entity nested objects still replace wholesale at apply time", () => {
-    const heya = MockFactory.createHeya("h1");
+    const heya = mockHeya("h1");
     const world = MockFactory.createWorld();
     world.heyas.set(heya.id, heya);
 
@@ -278,7 +279,7 @@ describe("sequenceImpacts — correct sequencing unchanged by deep batch union",
     // The canonical correct-composition pattern: each producer computes a
     // complete nested snapshot off the progressively-resolved world, so
     // union ≡ latest. Deep merge must be outcome-identical here.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
