@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { checkYearlyAchievements } from "@/engine/achievements/AchievementService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("checkYearlyAchievements (T1.5)", () => {
   it("awards first_sekitori when a makuuchi rikishi exists", () => {

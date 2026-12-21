@@ -7,7 +7,8 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { projectBanzukeUIDigest } from "@/presenters/projections/dashboardProjections";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@/presenters/rikishi/index", () => ({

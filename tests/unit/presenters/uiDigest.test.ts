@@ -13,7 +13,8 @@ import {
   getKadobanDrama,
 } from "@/presenters/uiDigest";
 import { enrichRikishiForUI } from "@/presenters/format";
-import { mockRikishi as generateMockRikishi, makeMockWorld, makeMockBasho, mockEngineEvent } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockEngineEvent } from "@tests/unit/engine/utils";
+import { createRikishiFixture as generateMockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 

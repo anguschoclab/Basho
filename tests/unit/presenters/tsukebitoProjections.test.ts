@@ -3,7 +3,8 @@ import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections"
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi as canonicalMockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { Rank } from "@/engine/types/banzuke";
 
 function makeRikishi(
@@ -13,7 +14,7 @@ function makeRikishi(
   shikona?: string,
   rank: Rank = "makushita"
 ): Rikishi {
-  return canonicalMockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: shikona ?? `Rikishi ${id}`,
     heyaId,
     rankNumber,

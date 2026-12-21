@@ -167,3 +167,40 @@ the test's actual requirement becomes visible.
 4. The allowlist shrinks every wave; the 4 stale entries are removed in the
    first wave; the legacy regex gate is superseded by the census AST classification.
 5. No production code changes. Ever. In this program.
+
+## Central wave landed (2026-12-21) — migration mechanics validated
+
+`tests/helpers/utils/factoryCore.ts` carries `createRikishiFixture` — the
+canonical unified-profile rikishi construction — with 8 contract tests
+(`factoryCore.test.ts`, written RED-first) and 13 legacy-facade
+characterization pins (`factoryCharacterization.test.ts`) guarding exact
+current behavior of both deletion-destined adapters. The facades deliberately
+do NOT delegate to the core: the drift probe showed their profiles diverge
+from the unified target in both directions, so no behavior-preserving
+delegation composition adds value — convergence happens at the consumer
+level.
+
+Pilot consumer migration (3 files, 27 tests, zero breakage, zero added
+overrides): tsukebitoProjections, uiDigest, dashboardProjections. Validated
+mechanics for the consumer waves:
+
+1. **Alias-preserving import swap** — `import { createRikishiFixture as
+   mockRikishi } from "@tests/helpers/utils/factoryCore"` — migrates a file
+   with zero call-site edits. The alias is transitional noise to be cleaned
+   in a final sweep; it keeps wave diffs minimal and reviewable.
+2. **Flat stat keys do not compile** against the core — `mockRikishi(id,
+   { power: 85 })` is a type error under `FixtureOverrides<Rikishi>`.
+   Migration rewrites them nested: `{ stats: { power: 85 } }`. The typecheck
+   catches every occurrence mechanically — no silent drift risk.
+3. **The legacy-default dependence audit is behavioral, not textual** — a
+   call site with explicit overrides for every field the test reads needs
+   no new overrides at all. Presenter-layer tests diverge least; engine
+   tests reading career/condition/stamina values are the honest audit
+   surface for the waves.
+4. Utils-facade consumers need no override for the stat fields where utils
+   already matched the unified profile (stamina 100, experience 50,
+   motivation 50, hybrid archetype) — the migration-relevant legacy deltas
+   are the identity/career fields: `Wrestler-x` naming, `heya-x` hyphenated
+   heyaId, JP nationality, birthYear 1995, rankNumber 5, careerWins 20/10,
+   condition 90, currentBashoWins 3/Losses 1 present.
+
