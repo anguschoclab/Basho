@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -29,14 +30,13 @@ describe("CandidatePoolService", () => {
     it("initializes candidatePool if missing", () => {
       const world = makeWorld();
       // WorldFactory now initializes candidatePool, so it should already exist
-      expect(world.recruitment.candidatePool).toBeDefined();
+      expect(typeof world.recruitment.candidatePool).toBe("object");
       const cp = ensureCandidatePoolState(world);
       expect(cp.version).toBe("1.0.0");
-      expect(cp.candidates).toBeDefined();
-      expect(cp.pools).toBeDefined();
-      expect(cp.pools.high_school).toBeDefined();
-      expect(cp.pools.university).toBeDefined();
-      expect(cp.pools.foreign).toBeDefined();
+      expect(typeof cp.candidates).toBe("object");
+      for (const pt of ["high_school", "university", "foreign"] as const) {
+        expect(Array.isArray(cp.pools[pt].candidatesVisible)).toBe(true);
+      }
     });
 
     it("returns existing candidatePool without re-initializing", () => {
@@ -85,9 +85,10 @@ describe("CandidatePoolService", () => {
       expect(visibleIds.length).toBeGreaterThan(0);
 
       const impact = simulateNPCInterest(world);
-      expect(impact.recruitmentUpdates?.candidatePool).toBeDefined();
-
-      const cp = impact.recruitmentUpdates?.candidatePool as TalentPoolWorldState;
+      const cp = assertDefined(
+        impact.recruitmentUpdates?.candidatePool,
+        "simulateNPCInterest candidatePool update"
+      ) as TalentPoolWorldState;
       // Should have at least some candidates in the candidate pool
       expect(Object.keys(cp.candidates).length).toBeGreaterThan(0);
     });
@@ -138,9 +139,9 @@ describe("CandidatePoolService", () => {
           hasSuitor = true;
           // Suitor should reference an NPC heya (not the player's heya)
           const suitor = candidate.competingSuitors[0];
-          expect(suitor.heyaId).toBeDefined();
+          expect(typeof suitor.heyaId).toBe("string");
           expect(suitor.heyaId).not.toBe(world.playerHeyaId);
-          expect(suitor.interestBand).toBeDefined();
+          expect(["low", "medium", "high", "all_in"]).toContain(suitor.interestBand);
           break;
         }
       }
@@ -155,7 +156,7 @@ describe("CandidatePoolService", () => {
       ensureCandidatePoolState(world);
       const result = poachCandidate(world, "nonexistent-id", world.playerHeyaId ?? "");
       expect(result.ok).toBe(false);
-      expect(result.reason).toBeDefined();
+      expect(result.reason).toBe("Candidate not found in watchlist");
     });
 
     it("rejects poaching from the player's own heya", () => {
@@ -204,7 +205,11 @@ describe("CandidatePoolService", () => {
 
       const result = poachCandidate(world, candidateId, playerHeyaId);
       expect(result.ok).toBe(true);
-      expect(result.impact).toBeDefined();
+      const updatedPool = result.impact?.recruitmentUpdates?.candidatePool as
+        | TalentPoolWorldState
+        | undefined;
+      const updated = updatedPool?.candidates[candidateId];
+      expect(updated?.competingSuitors.some((s) => s.heyaId === playerHeyaId)).toBe(true);
     });
   });
 
@@ -213,7 +218,6 @@ describe("CandidatePoolService", () => {
       const world = makeWorld();
       ensureCandidatePoolState(world);
       const impact = tickWeekCandidatePool(world);
-      expect(impact).toBeDefined();
       expect("metadata" in impact).toBe(true);
     });
 
@@ -247,7 +251,6 @@ describe("CandidatePoolService", () => {
       // WorldFactory initializes candidatePool, so manually delete it to test the no-op path
       world.recruitment.candidatePool = undefined;
       const impact = tickWeekCandidatePool(world);
-      expect(impact).toBeDefined();
       // Should be a no-op impact
       expect(Object.keys(impact.worldFields || {}).length).toBe(0);
     });

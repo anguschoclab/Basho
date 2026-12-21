@@ -53,8 +53,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
-    expect(result).toBeDefined();
-    expect(result.winner).toBeDefined();
+    expect(["r1", "r2"]).toContain(result.winner);
   });
 
   it("Test 14.2: resolves playoff with 3 rikishi", () => {
@@ -68,8 +67,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3"]);
-    expect(result).toBeDefined();
-    expect(result.winner).toBeDefined();
+    expect(["r1", "r2", "r3"]).toContain(result.winner);
   });
 
   it("Test 14.3: resolves playoff with 4 rikishi", () => {
@@ -83,8 +81,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3", "r4"]);
-    expect(result).toBeDefined();
-    expect(result.winner).toBeDefined();
+    expect(["r1", "r2", "r3", "r4"]).toContain(result.winner);
   });
 
   it("Test 14.4: sets match.result on playoff matches", () => {
@@ -102,7 +99,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
     expect(result.matches.length).toBeGreaterThan(0);
-    expect(result.matches[0].result).toBeDefined();
+    expect(["east", "west"]).toContain(result.matches[0].result?.winner);
   });
 
   it("Test 14.5: handles single rikishi (no playoff needed)", () => {
@@ -206,7 +203,6 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3", "r4", "r5"]);
-    expect(result.winner).toBeDefined();
     expect(["r1", "r2", "r3", "r4", "r5"]).toContain(result.winner);
   });
 });

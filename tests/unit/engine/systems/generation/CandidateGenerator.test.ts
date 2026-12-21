@@ -29,13 +29,10 @@ describe("CandidateGenerator", () => {
         currentYear: 2025,
       });
 
-      expect(result.divisionRecords).toBeDefined();
-      expect(result.divisionRecords.makuuchi).toBeDefined();
-      expect(result.divisionRecords.juryo).toBeDefined();
-      expect(result.divisionRecords.makushita).toBeDefined();
-      expect(result.divisionRecords.sandanme).toBeDefined();
-      expect(result.divisionRecords.jonidan).toBeDefined();
-      expect(result.divisionRecords.jonokuchi).toBeDefined();
+      for (const div of ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"] as const) {
+        expect(typeof result.divisionRecords[div].wins).toBe("number");
+        expect(typeof result.divisionRecords[div].losses).toBe("number");
+      }
     });
 
     it("should have division-specific win/loss records that sum to career totals", () => {

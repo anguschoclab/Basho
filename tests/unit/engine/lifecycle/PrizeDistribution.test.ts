@@ -144,7 +144,7 @@ describe("PrizeDistribution — W AA sanshō ordinals", () => {
 });
 
 describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
-  it("Test 12.1: distributes yusho prize to winner", () => {
+  it("Test 12.1: yokozuna yusho winner receives no sansho update (yusho prize handled in BashoHistory)", () => {
     const winner = makeRikishi("w1", { rank: "yokozuna" });
     const basho: BashoState = {
       id: "test-basho",
@@ -161,7 +161,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       currentBasho: basho,
     });
     const { impact } = distributePrizes(world, basho, "w1");
-    expect(impact).toBeDefined();
+    expect(impact.entities?.rikishiUpdates?.has("w1") ?? false).toBe(false);
   });
 
   it("Test 12.2: distributes sansho prizes with achievements", () => {
@@ -188,7 +188,6 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
     };
     const world = MockFactory.createWorld({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "y1");
-    expect(impact).toBeDefined();
     expect(prizes.shukunsho).toEqual(["m1"]);
   });
 
@@ -285,8 +284,8 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
     const world = MockFactory.createWorld({ rikishi: rikishiMap, currentBasho: basho });
     const { impact } = distributePrizes(world, basho, "y1");
     const m1Update = impact.entities?.rikishiUpdates?.get("m1");
-    expect(m1Update?.economics?.cash).toBeDefined();
-    expect(m1Update?.economics?.retirementFund).toBeDefined();
+    expect(m1Update?.economics?.cash ?? 0).toBeGreaterThan(0);
+    expect(m1Update?.economics?.retirementFund ?? 0).toBeGreaterThan(0);
   });
 
   it("Test 12.7: does not award sansho to yokozuna/ozeki", () => {
@@ -372,7 +371,6 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
     };
     const world = MockFactory.createWorld({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "y1");
-    expect(impact).toBeDefined();
     const count = [prizes.shukunsho, prizes.kantosho, prizes.ginoSho].filter(
       (ids) => ids.length > 0
     ).length;
@@ -519,7 +517,9 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
     };
     const world = MockFactory.createWorld({ currentBasho: basho });
     const result = distributePrizes(world, basho, "nobody");
-    expect(result.prizes).toBeDefined();
-    expect(result.impact).toBeDefined();
+    expect(Array.isArray(result.prizes.shukunsho)).toBe(true);
+    expect(Array.isArray(result.prizes.kantosho)).toBe(true);
+    expect(Array.isArray(result.prizes.ginoSho)).toBe(true);
+    expect(typeof result.impact).toBe("object");
   });
 });

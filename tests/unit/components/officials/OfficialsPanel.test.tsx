@@ -22,9 +22,9 @@ describe("OfficialsPanel", () => {
 
   it("renders the panel with gyoji and shimpan sections", () => {
     render(<OfficialsPanel projection={makeProjection()} />);
-    expect(screen.getByTestId("officials-panel")).toBeDefined();
-    expect(screen.getByText("Gyoji (Referees)")).toBeDefined();
-    expect(screen.getByText("Shimpan (Judges)")).toBeDefined();
+    const panel = screen.getByTestId("officials-panel");
+    expect(panel.textContent).toContain("Gyoji (Referees)");
+    expect(panel.textContent).toContain("Shimpan (Judges)");
   });
 
   it("renders gyoji rows with names", () => {
@@ -53,7 +53,7 @@ describe("OfficialsPanel", () => {
       },
     });
     render(<OfficialsPanel projection={proj} />);
-    expect(screen.getByTestId("gyoji-row-g1")).toBeDefined();
+    expect(screen.getByTestId("gyoji-row-g1").textContent).toContain("Kimura Shonosuke");
     // Name appears in both top-gyoji section and the row
     expect(screen.getAllByText("Kimura Shonosuke").length).toBeGreaterThanOrEqual(1);
   });
@@ -63,8 +63,7 @@ describe("OfficialsPanel", () => {
       shimpan: [{ id: "s1", name: "Iwai", accuracy: 75, consultations: 5 }],
     });
     render(<OfficialsPanel projection={proj} />);
-    expect(screen.getByTestId("shimpan-row-s1")).toBeDefined();
-    expect(screen.getByText("Iwai")).toBeDefined();
+    expect(screen.getByTestId("shimpan-row-s1").textContent).toContain("Iwai");
   });
 
   it("shows total bouts officiated and reversals", () => {
@@ -73,8 +72,8 @@ describe("OfficialsPanel", () => {
       totalReversals: 12,
     });
     render(<OfficialsPanel projection={proj} />);
-    expect(screen.getByText(/250 bouts officiated/)).toBeDefined();
-    expect(screen.getByText(/12 calls reversed/)).toBeDefined();
+    expect(screen.getByTestId("officials-panel").textContent).toContain("250 bouts officiated");
+    expect(screen.getByTestId("officials-panel").textContent).toContain("12 calls reversed");
   });
 
   it("shows top gyoji when available", () => {
@@ -91,6 +90,6 @@ describe("OfficialsPanel", () => {
       },
     });
     render(<OfficialsPanel projection={proj} />);
-    expect(screen.getByText(/Top Gyoji/)).toBeDefined();
+    expect(screen.getByTestId("officials-panel").textContent).toContain("Top Gyoji");
   });
 });

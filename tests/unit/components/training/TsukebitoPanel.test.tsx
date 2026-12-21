@@ -24,12 +24,12 @@ describe("TsukebitoPanel", () => {
 
   it("renders the panel", () => {
     render(<TsukebitoPanel projection={makeProjection()} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByTestId("tsukebito-panel")).toBeDefined();
+    expect(screen.getByTestId("tsukebito-panel").textContent?.length).toBeGreaterThan(0);
   });
 
   it("shows no-eligible message when no seniors", () => {
     render(<TsukebitoPanel projection={makeProjection()} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByText(/No eligible sekitori/)).toBeDefined();
+    expect(screen.getByTestId("tsukebito-panel").textContent).toMatch(/No eligible sekitori/);
   });
 
   it("renders current assignments", () => {
@@ -45,8 +45,7 @@ describe("TsukebitoPanel", () => {
       ],
     });
     render(<TsukebitoPanel projection={proj} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByTestId("tsukebito-assignment-s1")).toBeDefined();
-    expect(screen.getByText("Junior")).toBeDefined();
+    expect(screen.getByTestId("tsukebito-assignment-s1").textContent).toContain("Junior");
   });
 
   it("calls onClear when remove button is clicked", () => {
@@ -75,8 +74,8 @@ describe("TsukebitoPanel", () => {
       eligibleJuniors: [{ id: "j1", shikona: "Junior 1", rankLabel: "Sandanme", assignedTo: null }],
     });
     render(<TsukebitoPanel projection={proj} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByTestId("tsukebito-senior-s1")).toBeDefined();
-    expect(screen.getByTestId("set-tsukebito-s1-j1")).toBeDefined();
+    expect(screen.getByTestId("tsukebito-senior-s1").textContent).toContain("Ozeki");
+    expect((screen.getByTestId("set-tsukebito-s1-j1") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("calls onSet when assign button is clicked", () => {
@@ -100,6 +99,6 @@ describe("TsukebitoPanel", () => {
       eligibleJuniors: [{ id: "j1", shikona: "Junior 1", rankLabel: "Sandanme", assignedTo: null }],
     });
     render(<TsukebitoPanel projection={proj} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByText("At maximum capacity")).toBeDefined();
+    expect(screen.getByTestId("tsukebito-panel").textContent).toContain("At maximum capacity");
   });
 });

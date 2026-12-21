@@ -204,25 +204,21 @@ questions).
   doc's resolution entry records the fix — annotate the table as the
   pre-repair measurement it is.
 
-### D15 — Test type/assertion honesty continuation 🧪 OPEN — P2 incremental
+### D15 — Test type/assertion honesty continuation 🧪 SUPERSEDED 2026-12-20 — absorbed into the active consolidated plan
 
-D11's largest mess pocket is being burned down but is not finished. The
-committed baseline `docs/audit/test-quality-baseline.json` (1,376 files)
-still records: `assertionNever` 424, `unknownDoubleAssertion` 509,
-`anyParameter` 246, `nonNullAssertion` 2,481, `toBeDefined` 1,216 — while
-`positiveBareToHaveBeenCalled` is already at zero. Do not copy the original
-messiness-audit counts forward as current truth; the baseline file is the
-live source.
+The program has since been executed in large part: `positiveBareToHaveBeenCalled`,
+`assertionAny`, `assertionNever`, and every explicit-`any` metric are at zero;
+`toBeDefinedRedundantNarrowing` is extinct (`ddfd67c0a`); existence upgrades are
+landing in waves (`a7f439491`, `995b36bee` test portions). Scanner truth at
+2026-12-20 (baseline `f1cbd15db`, direct scan): `toBeDefined` ~696 and falling,
+`negativeBareToHaveBeenCalled` 99, `cardinalityOnlyInvocation` 155,
+`unknownDoubleAssertion` 27, `nonNullAssertion` 1,969, `assertionUnknown` 4.
 
-Note: the ratchet is red in the current tree — `245061977`'s typed-fixture
-improvements landed without a rebaseline (~263 decreases pending) — but
-that regeneration is live gate maintenance per `AGENTS.md`, not part of
-this item.
-
-Scope: continue targeted seam upgrades where type escapes hide real behavior
-(mock factories feeding engine boundaries first); do not crusade against
-legitimate narrowing assertions. The ratchet forbids increases, so
-incremental progress is self-enforcing once the baseline is truthful again.
+The residual program — scanner truth repairs, type-erasure tail, factory
+census/consolidation, invocation-seam audit, existence residual audit, mutation
+testing, static enforcement — is consolidated and actively executed under the
+current implementation plan (see `docs/plans/megaplan.md` test-honesty row).
+This item is closed as a tracking entry; the consolidated plan is the live source.
 
 ### D4 — Engine worker bundle weight ⏸ OPEN — P2 re-measure / P3 reduction
 

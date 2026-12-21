@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import {
   KIMARITE_REGISTRY,
   getKimarite,
@@ -24,15 +25,15 @@ describe("kimariteRegistry", () => {
 
     it("every entry has a name and nameJa", () => {
       for (const k of KIMARITE_REGISTRY) {
-        expect(k.name).toBeDefined();
-        expect(k.nameJa).toBeDefined();
+        expect(typeof k.name).toBe("string");
+        expect(k.name.length).toBeGreaterThan(0);
+        expect(assertDefined(k.nameJa, `nameJa for ${k.id ?? "unknown"}`).length).toBeGreaterThan(0);
       }
     });
 
     it("every entry has a description that is not the placeholder", () => {
       for (const k of KIMARITE_REGISTRY) {
-        expect(k.description).toBeDefined();
-        expect(k.description).not.toBe("");
+        expect(assertDefined(k.description, `description for ${k.id ?? "unknown"}`).length).toBeGreaterThan(0);
       }
     });
 
@@ -44,7 +45,8 @@ describe("kimariteRegistry", () => {
 
     it("every entry has a jsaCategory", () => {
       for (const k of KIMARITE_REGISTRY) {
-        expect(k.jsaCategory).toBeDefined();
+        expect(typeof k.jsaCategory).toBe("string");
+        expect(k.jsaCategory.length).toBeGreaterThan(0);
       }
     });
   });
@@ -139,9 +141,9 @@ describe("kimariteStrategies", () => {
 
     it("every strategy has name, japaneseName, category, and weight", () => {
       for (const s of KIMARITE_STRATEGIES) {
-        expect(s.name).toBeDefined();
-        expect(s.japaneseName).toBeDefined();
-        expect(s.category).toBeDefined();
+        expect(s.name.length).toBeGreaterThan(0);
+        expect(s.japaneseName.length).toBeGreaterThan(0);
+        expect(typeof s.category).toBe("string");
         expect(s.weight).toBeGreaterThanOrEqual(0);
       }
     });
@@ -165,7 +167,7 @@ describe("kimariteStrategies", () => {
     it("satisfies KimariteStrategy interface", () => {
       // Type-level check — if it compiles, the interface is satisfied
       const _typecheck: KimariteStrategy = KIMARITE_STRATEGIES[0];
-      expect(_typecheck).toBeDefined();
+      expect(typeof _typecheck).toBe("object");
     });
   });
 });
@@ -193,12 +195,12 @@ describe("registry/strategy parity", () => {
 describe("kimarite module surface (post-barrel)", () => {
   it("registry module exports all registry functions", async () => {
     const barrel = await import("@/engine/bout/kimarite/kimariteRegistry");
-    expect(barrel.KIMARITE_REGISTRY).toBeDefined();
-    expect(barrel.getKimarite).toBeDefined();
-    expect(barrel.getKimariteByJsaCategory).toBeDefined();
-    expect(barrel.getKimariteByClass).toBeDefined();
-    expect(barrel.getKimariteCount).toBeDefined();
-    expect(barrel.getKimariteForFamily).toBeDefined();
+    expect(Array.isArray(barrel.KIMARITE_REGISTRY)).toBe(true);
+    expect(typeof barrel.getKimarite).toBe("function");
+    expect(typeof barrel.getKimariteByJsaCategory).toBe("function");
+    expect(typeof barrel.getKimariteByClass).toBe("function");
+    expect(typeof barrel.getKimariteCount).toBe("function");
+    expect(typeof barrel.getKimariteForFamily).toBe("function");
   });
 
   it("strategies module exports KIMARITE_STRATEGIES", async () => {

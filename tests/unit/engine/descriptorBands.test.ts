@@ -5,6 +5,10 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 
+const VALID_STAT_BANDS = [
+  "exceptional", "outstanding", "strong", "capable", "developing", "limited", "struggling",
+];
+
 describe("toRikishiDescriptor", () => {
   function makeRikishi(overrides: Partial<Rikishi> = {}): Rikishi {
     return MockFactory.createRikishi("r1", {
@@ -18,20 +22,19 @@ describe("toRikishiDescriptor", () => {
     const r = makeRikishi();
     const rng = new SeededRNG("test-desc");
     const desc = toRikishiDescriptor(rng, r, r.descriptor);
-    expect(desc.powerBand).toBeDefined();
-    expect(desc.speedBand).toBeDefined();
-    expect(desc.balanceBand).toBeDefined();
-    expect(desc.techniqueBand).toBeDefined();
-    expect(desc.conditionBand).toBeDefined();
-    expect(desc.fatigueBand).toBeDefined();
-    expect(desc.momentumBand).toBeDefined();
+    for (const band of [desc.powerBand, desc.speedBand, desc.balanceBand, desc.techniqueBand]) {
+      expect(VALID_STAT_BANDS).toContain(band);
+    }
+    expect(desc.conditionBand).toBe("peak"); // production hardcodes the legacy field
+    expect(typeof desc.fatigueBand).toBe("string");
+    expect(typeof desc.momentumBand).toBe("string");
   });
 
   it("heightBand is populated when r.height is set", () => {
     const r = makeRikishi({ height: 185 });
     const rng = new SeededRNG("test-desc");
     const desc = toRikishiDescriptor(rng, r, r.descriptor);
-    expect(desc.heightBand).toBeDefined();
+    expect(typeof desc.heightBand).toBe("string");
   });
 
   it("powerBand correctly maps stats.power value (not exceptional for 50)", () => {

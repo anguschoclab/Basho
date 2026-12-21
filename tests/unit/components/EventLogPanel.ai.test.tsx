@@ -4,9 +4,14 @@ import { EventLogPanel } from "@/components/layout/EventLogPanel";
 import { useEventReadStore } from "@/state/stores/eventReadStore";
 import type { EngineEvent } from "@/engine/types/events";
 
+const dialogProps = vi.hoisted(() => ({
+  current: null as null | { isOpen?: boolean; event?: { title?: string } | null },
+}));
 vi.mock("@/components/shared/EventDetailDialog", () => ({
-  EventDetailDialog: ({ isOpen }: { isOpen: boolean }) =>
-    isOpen ? <div data-testid="event-detail-dialog" /> : null,
+  EventDetailDialog: (props: { isOpen: boolean; event: { title: string } | null }) => {
+    dialogProps.current = props;
+    return props.isOpen ? <div data-testid="event-detail-dialog" /> : null;
+  },
 }));
 
 function makeEvent(category: EngineEvent["category"], title: string, summary: string): EngineEvent {
@@ -53,8 +58,9 @@ describe("EventLogPanel AI events", () => {
         }}
       />
     );
-    expect(screen.getByText("AI Management Decision")).toBeDefined();
-    expect(screen.getByText("AI Decision")).toBeDefined();
+    const row = screen.getByLabelText("AI Management Decision");
+    expect(row.textContent).toContain("AI Management Decision");
+    expect(row.textContent).toContain("AI Decision");
   });
 
   it("renders AI plan change events", () => {
@@ -73,8 +79,9 @@ describe("EventLogPanel AI events", () => {
         }}
       />
     );
-    expect(screen.getByText("Strategic Plan Shift")).toBeDefined();
-    expect(screen.getByText("AI Plan")).toBeDefined();
+    const row = screen.getByLabelText("Strategic Plan Shift");
+    expect(row.textContent).toContain("Strategic Plan Shift");
+    expect(row.textContent).toContain("AI Plan");
   });
 
   it("opens the event detail dialog on Enter keydown of a row", () => {
@@ -90,7 +97,8 @@ describe("EventLogPanel AI events", () => {
       />
     );
     fireEvent.keyDown(screen.getByLabelText("AI Management Decision"), { key: "Enter" });
-    expect(screen.getByTestId("event-detail-dialog")).toBeDefined();
+    expect(dialogProps.current?.isOpen).toBe(true);
+    expect(dialogProps.current?.event?.title).toBe("AI Management Decision");
   });
 
   it("groups multiple same-week events under one week header", () => {
@@ -106,8 +114,8 @@ describe("EventLogPanel AI events", () => {
         }}
       />
     );
-    expect(screen.getByText("First")).toBeDefined();
-    expect(screen.getByText("Second")).toBeDefined();
+    expect(screen.getByLabelText("First").textContent).toContain("First");
+    expect(screen.getByLabelText("Second").textContent).toContain("Second");
     // One shared week label rather than two headers.
     expect(screen.getAllByText(/Week 1/)).toHaveLength(1);
   });
@@ -125,7 +133,7 @@ describe("EventLogPanel AI events", () => {
       />
     );
     for (const label of ["All", "My Stable", "World", "Tournament", "Rivals"]) {
-      expect(screen.getByLabelText(`Filter by ${label}`)).toBeDefined();
+      expect(screen.getByLabelText(`Filter by ${label}`).getAttribute("aria-pressed")).not.toBeNull();
     }
     expect(screen.getByLabelText("Filter by All").getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByLabelText("Filter by Tournament"));

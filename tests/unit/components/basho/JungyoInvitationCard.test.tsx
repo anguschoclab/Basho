@@ -25,17 +25,17 @@ describe("JungyoInvitationCard", () => {
     render(
       <JungyoInvitationCard invitation={makeInvitation()} onAccept={vi.fn()} onDecline={vi.fn()} />
     );
-    expect(screen.getByTestId("jungyo-card-ex-1")).toBeDefined();
-    expect(screen.getByText("Mongolia")).toBeDefined();
-    expect(screen.getByText("70")).toBeDefined();
+    const card = screen.getByTestId("jungyo-card-ex-1");
+    expect(card.textContent).toContain("Mongolia");
+    expect(card.textContent).toContain("70");
   });
 
   it("renders accept and decline buttons", () => {
     render(
       <JungyoInvitationCard invitation={makeInvitation()} onAccept={vi.fn()} onDecline={vi.fn()} />
     );
-    expect(screen.getByTestId("accept-jungyo-ex-1")).toBeDefined();
-    expect(screen.getByTestId("decline-jungyo-ex-1")).toBeDefined();
+    expect((screen.getByTestId("accept-jungyo-ex-1") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("decline-jungyo-ex-1") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("calls onAccept when accept button is clicked", () => {
@@ -68,7 +68,7 @@ describe("JungyoInvitationCard", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByText("Sekiwake")).toBeDefined();
+    expect(screen.getByTestId("jungyo-card-ex-1").textContent).toContain("Sekiwake");
   });
 
   // V22-16 — expiresAtWeek is an absolute world-week index, never a countdown.
@@ -81,7 +81,7 @@ describe("JungyoInvitationCard", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByText("Expires in 5 weeks")).toBeDefined();
+    expect(screen.getByTestId("jungyo-card-ex-1").textContent).toContain("Expires in 5 weeks");
     expect(screen.queryByText(/48/)).toBeNull();
   });
 
@@ -93,7 +93,7 @@ describe("JungyoInvitationCard", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByText("Expires in 1 week")).toBeDefined();
+    expect(screen.getByTestId("jungyo-card-ex-1").textContent).toContain("Expires in 1 week");
   });
 
   it("says 'Expires this week' when the expiry week is the current week", () => {
@@ -104,6 +104,6 @@ describe("JungyoInvitationCard", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByText("Expires this week")).toBeDefined();
+    expect(screen.getByTestId("jungyo-card-ex-1").textContent).toContain("Expires this week");
   });
 });

@@ -33,7 +33,7 @@ describe("KeshoMawashiGenerator", () => {
       expect(kesho.rikishiId).toBe(rikishi.id);
       expect(kesho.tier).toBe("juryo");
       expect(kesho.goldThreadDensity).toBeLessThan(0.5);
-      expect(kesho.mainSymbol).toBeDefined();
+      expect(typeof kesho.mainSymbol.value).toBe("string");
       expect(kesho.description).toContain("sekitori");
     });
 
@@ -168,7 +168,7 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionMakuuchi]);
 
-      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
+      expect(assertDefined(impacts.entities).rikishiUpdates?.size).toBeGreaterThan(0);
     });
 
     it("creates yokozuna tsuna on yokozuna promotion", () => {
@@ -185,12 +185,11 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionYokozuna]);
 
-      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
       const update = assertDefined(
         impacts.entities?.rikishiUpdates?.get("rikishi-4"),
         "expected rikishi-4 update"
       );
-      expect(update.yokozunaTsuna).toBeDefined();
+      expect(update.yokozunaTsuna?.conferredAt?.year).toBe(world.year);
     });
 
     it("generates no impacts for demotions", () => {
@@ -243,7 +242,7 @@ describe("KeshoMawashiGenerator", () => {
       const tsuna = generateYokozunaTsuna(world, rikishi);
 
       expect(tsuna.conferredAt.year).toBe(world.year);
-      expect(tsuna.conferredAt.basho).toBeDefined();
+      expect(typeof tsuna.conferredAt.basho).toBe("string");
     });
   });
 
@@ -269,7 +268,7 @@ describe("KeshoMawashiGenerator", () => {
       expect(upgraded.tier).toBe("makuuchi");
       expect(upgraded.goldThreadDensity).toBeGreaterThan(baseKesho.goldThreadDensity);
       expect(assertDefined(upgraded.updatedAt).year).toBe(world.year);
-      expect(assertDefined(upgraded.updatedAt).basho).toBeDefined();
+      expect(typeof assertDefined(upgraded.updatedAt).basho).toBe("string");
     });
 
     it("updates description to reflect new tier", () => {

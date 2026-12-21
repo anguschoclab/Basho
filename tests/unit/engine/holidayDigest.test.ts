@@ -110,7 +110,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(basho).toBeDefined();
+    expect(basho?.items).toContain("Yusho Award");
   });
 
   it("includes economy category events in economy category", () => {
@@ -193,9 +193,8 @@ describe("buildHolidayDigest", () => {
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(stable).toBeDefined();
-    expect(basho).toBeDefined();
     expect(stable?.items).toContain("Multi-category");
+    expect(basho?.items).toContain("Multi-category");
     expect(basho?.items).toContain("Multi-category");
   });
 

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { BASHO_NAMES, PHASE_LABELS } from "@/constants/ui/calendar";
 import { FINANCES_RUNWAY_CONFIG } from "@/constants/ui/finances";
 import {
@@ -35,7 +36,8 @@ describe("constants extraction — calendar.ts", () => {
     expect(PHASE_LABELS.active_basho.label).toBe("Tournament");
     expect(PHASE_LABELS.post_basho.label).toBe("Post-Basho");
     expect(PHASE_LABELS.banzuke_reveal.label).toBe("Banzuke Reveal");
-    expect(PHASE_LABELS.interim.dotClass).toBeDefined();
+    expect(typeof PHASE_LABELS.interim.dotClass).toBe("string");
+    expect(PHASE_LABELS.interim.dotClass.length).toBeGreaterThan(0);
   });
 });
 
@@ -43,12 +45,11 @@ describe("constants extraction — finances.ts", () => {
   it("FINANCES_RUNWAY_CONFIG has 5 bands with label, color, icon, bgAccent", () => {
     const keys = ["secure", "comfortable", "tight", "critical", "desperate"];
     for (const key of keys) {
-      const entry = FINANCES_RUNWAY_CONFIG[key];
-      expect(entry).toBeDefined();
+      const entry = assertDefined(FINANCES_RUNWAY_CONFIG[key], `runway config ${key}`);
       expect(typeof entry.label).toBe("string");
-      expect(entry.color).toBeDefined();
-      expect(entry.icon).toBeDefined();
-      expect(entry.bgAccent).toBeDefined();
+      expect(typeof entry.color).toBe("string");
+      expect(["function", "object"]).toContain(typeof entry.icon);
+      expect(typeof entry.bgAccent).toBe("string");
     }
   });
 });
@@ -98,12 +99,11 @@ describe("constants extraction — welfare.ts", () => {
   it("COMPLIANCE_DISPLAY has 4 states with label, color, description, icon", () => {
     const keys = ["compliant", "watch", "investigation", "sanctioned"];
     for (const key of keys) {
-      const entry = COMPLIANCE_DISPLAY[key];
-      expect(entry).toBeDefined();
-      expect(entry.label).toBeDefined();
-      expect(entry.color).toBeDefined();
-      expect(entry.description).toBeDefined();
-      expect(entry.icon).toBeDefined();
+      const entry = assertDefined(COMPLIANCE_DISPLAY[key], `compliance display ${key}`);
+      expect(typeof entry.label).toBe("string");
+      expect(typeof entry.color).toBe("string");
+      expect(typeof entry.description).toBe("string");
+      expect(["function", "object"]).toContain(typeof entry.icon);
     }
   });
 
@@ -125,11 +125,10 @@ describe("constants extraction — welfare.ts", () => {
   it("DIET_DISPLAY has 4 regimens with label, cost, desc", () => {
     const keys = ["austerity", "maintenance", "heavy_bulk", "premium"];
     for (const key of keys) {
-      const entry = DIET_DISPLAY[key as keyof typeof DIET_DISPLAY];
-      expect(entry).toBeDefined();
-      expect(entry.label).toBeDefined();
-      expect(entry.cost).toBeDefined();
-      expect(entry.desc).toBeDefined();
+      const entry = assertDefined(DIET_DISPLAY[key as keyof typeof DIET_DISPLAY], `diet display ${key}`);
+      expect(typeof entry.label).toBe("string");
+      expect(typeof entry.cost).toBe("string");
+      expect(typeof entry.desc).toBe("string");
     }
   });
 
@@ -146,9 +145,9 @@ describe("constants extraction — promotion.ts", () => {
   it("RANK_TIERS has 7 tiers with key, label, color", () => {
     expect(RANK_TIERS).toHaveLength(7);
     for (const tier of RANK_TIERS) {
-      expect(tier.key).toBeDefined();
-      expect(tier.label).toBeDefined();
-      expect(tier.color).toBeDefined();
+      expect(tier.key.length).toBeGreaterThan(0);
+      expect(tier.label.length).toBeGreaterThan(0);
+      expect(typeof tier.color).toBe("string");
     }
   });
 

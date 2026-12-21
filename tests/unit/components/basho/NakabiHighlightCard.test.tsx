@@ -44,8 +44,7 @@ describe("NakabiHighlightCard", () => {
 
   it("renders placeholder when nakabi day but no summary yet", () => {
     render(<NakabiHighlightCard projection={makeProjection({ isNakabiDay: true })} />);
-    expect(screen.getByTestId("nakabi-card")).toBeDefined();
-    expect(screen.getByText("Checkpoint summary not yet available.")).toBeDefined();
+    expect(screen.getByTestId("nakabi-card").textContent).toContain("Checkpoint summary not yet available.");
   });
 
   it("renders summary with leader and undefeated count", () => {
@@ -64,9 +63,9 @@ describe("NakabiHighlightCard", () => {
       },
     });
     render(<NakabiHighlightCard projection={proj} />);
-    expect(screen.getByTestId("nakabi-card")).toBeDefined();
-    expect(screen.getByText("3")).toBeDefined();
-    expect(screen.getByText("8-0")).toBeDefined();
+    const card = screen.getByTestId("nakabi-card");
+    expect(card.textContent).toContain("3");
+    expect(card.textContent).toContain("8-0");
   });
 
   it("renders notable performers", () => {
@@ -93,7 +92,6 @@ describe("NakabiHighlightCard", () => {
       },
     });
     render(<NakabiHighlightCard projection={proj} />);
-    expect(screen.getByTestId("nakabi-performer-r-2")).toBeDefined();
-    expect(screen.getByText("Young Hopeful")).toBeDefined();
+    expect(screen.getByTestId("nakabi-performer-r-2").textContent).toContain("Young Hopeful");
   });
 });
