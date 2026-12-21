@@ -7,7 +7,7 @@ Numbers are exact scanner measurements, not estimates.
 
 ## Reading the two columns
 
-- **Committed** = what `git grep` over `HEAD` shows — what CI scans.
+- **Committed** = the state of files at `HEAD` — what CI scans.
 - **Worktree** = the shared dirty tree including foreign in-flight work.
   The existence-assertion sweep (Phase 4) is foreign work that is real but
   **not yet landed** — the committed column is the honest one until it does.

@@ -153,5 +153,5 @@ the test's actual requirement becomes visible.
    overrides param), then drift adapters, then custom domain fixtures with
    documented justification or migration.
 4. The allowlist shrinks every wave; the 4 stale entries are removed in the
-   first wave; the gate migrates from regex to the census AST classification.
+   first wave; the legacy regex gate is superseded by the census AST classification.
 5. No production code changes. Ever. In this program.
