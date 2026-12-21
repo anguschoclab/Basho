@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
-import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined, assertString, assertStringArray } from "@tests/helpers/assertions";
 import { makeMinimalBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { MatchSchedule } from "@/engine/types/basho";

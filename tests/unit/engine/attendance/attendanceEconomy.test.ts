@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createInitialLeagueAttendanceState } from "@/engine/attendance/AttendanceService";
 import {
   computeGateRatio,
@@ -17,7 +16,7 @@ import { JSA_STABLE_WEEKLY_GRANT } from "@/constants/engine/economic";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithGate(trailing: number[]) {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     competition: {
       attendanceState: {
         ...createInitialLeagueAttendanceState(),
@@ -31,7 +30,7 @@ const NEUTRAL_BASHO_GATE = REFERENCE_ANNUAL_GATE_REVENUE / 6;
 
 describe("gate distribution ratios", () => {
   it("neutral trailing revenue produces a ratio of exactly 1.0", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       competition: { attendanceState: createInitialLeagueAttendanceState() },
     });
     expect(computeGateRatio(world)).toBeCloseTo(1, 5);
@@ -43,7 +42,7 @@ describe("gate distribution ratios", () => {
   });
 
   it("no attendance state at all degrades to neutral", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     expect(computeGateRatio(world)).toBeCloseTo(1, 5);
   });
 
@@ -57,7 +56,7 @@ describe("gate distribution ratios", () => {
 
 describe("weekly gate distribution", () => {
   it("neutral ratio pays exactly the ¥50,000 baseline", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       competition: { attendanceState: createInitialLeagueAttendanceState() },
     });
     expect(weeklyGateDistribution(world)).toBe(GATE_DISTRIBUTION_BASELINE_WEEKLY);
@@ -73,7 +72,7 @@ describe("weekly gate distribution", () => {
 
 describe("subsidy multiplier", () => {
   it("neutral ratio is exactly 1.0", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       competition: { attendanceState: createInitialLeagueAttendanceState() },
     });
     expect(gateSubsidyMultiplier(world)).toBeCloseTo(1, 5);
@@ -99,7 +98,7 @@ describe("FinanceCalculator integration", () => {
     });
     return {
       heya,
-      world: MockFactory.createWorld({
+      world: makeMockWorld({
         heyas: new Map([["h1", heya]]),
         ...(trailing
           ? {
@@ -179,7 +178,7 @@ describe("FinanceCalculator integration", () => {
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["player", playerHeya],
         ["npc", npcHeya],

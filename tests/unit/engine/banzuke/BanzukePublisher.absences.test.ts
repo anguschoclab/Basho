@@ -3,8 +3,7 @@ import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BashoName, BashoResult } from "@/engine/types/basho";
 import type { BanzukeSnapshot } from "@/engine/types/banzuke";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return mockRikishi(id, {
@@ -63,7 +62,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
     const r1 = makeRikishi("r1", { rank: "maegashira", rankNumber: 5 });
     const standings = new Map([["r1", { wins: 10, losses: 5 }]]);
     const basho = makeBasho(standings);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       history: [
@@ -78,7 +77,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
     const r1 = makeRikishi("r1", { rank: "maegashira", rankNumber: 5 });
     const standings = new Map([["r1", { wins: 5, losses: 5, absences: 5 }]]);
     const basho = makeBasho(standings);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       history: [
@@ -97,7 +96,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
     });
     const standings = new Map([["r1", { wins: 10, losses: 5 }]]);
     const basho = makeBasho(standings);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       activeRikishiIds: new Set(["r1"]),
@@ -115,7 +114,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
   it("Test 15.4: handles missing standings gracefully", () => {
     const r1 = makeRikishi("r1");
     const basho = makeBasho(new Map());
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       history: [],
@@ -125,7 +124,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
 
   it("Test 15.5: handles empty rikishi map gracefully", () => {
     const basho = makeBasho(new Map());
-    const world = MockFactory.createWorld({ rikishi: new Map(), currentBasho: basho, history: [] });
+    const world = makeMockWorld({ rikishi: new Map(), currentBasho: basho, history: [] });
     expect(() => publishBanzukeUpdate(world)).not.toThrow();
   });
 });
@@ -160,7 +159,7 @@ describe("BanzukePublisher — full absence accounting", () => {
     extras: Record<string, unknown> = {}
   ) {
     const basho = makeBasho(standings);
-    return MockFactory.createWorld({
+    return makeMockWorld({
       rikishi,
       currentBasho: basho,
       activeRikishiIds: new Set(rikishi.keys()),
@@ -202,7 +201,7 @@ describe("BanzukePublisher — full absence accounting", () => {
 
   it("does NOT synthesize for rikishi outside the active set", () => {
     const r1 = makeRikishi("r1");
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       currentBasho: makeBasho(new Map()),
       activeRikishiIds: new Set(), // r1 inactive/retired

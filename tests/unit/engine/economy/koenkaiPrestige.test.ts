@@ -6,8 +6,7 @@ import {
   adjustKoenkaiBandToPrestige,
 } from "@/engine/economy/SponsorshipService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Koenkai, Sponsor, SponsorPool } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";

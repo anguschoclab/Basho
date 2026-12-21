@@ -7,15 +7,15 @@
 import { describe, it, expect } from "vitest";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import { generateKeshoMawashi } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { SeededRNG } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Kesho-Mawashi Determinism", () => {
   describe("HeyaBrandIdentity generation", () => {
     it("produces identical brand identities for same seed", () => {
-      const world1 = makeMockWorld({ seed: "deterministic-test-123" });
-      const world2 = makeMockWorld({ seed: "deterministic-test-123" });
+      const world1 = makeMockWorld({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
+      const world2 = makeMockWorld({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
 
       const heya1 = makeMockHeya("heya-1");
       const heya2 = makeMockHeya("heya-2");
@@ -42,8 +42,8 @@ describe("Kesho-Mawashi Determinism", () => {
     });
 
     it("produces different brand identities for different seeds", () => {
-      const world1 = makeMockWorld({ seed: "seed-a" });
-      const world2 = makeMockWorld({ seed: "seed-b" });
+      const world1 = makeMockWorld({ seed: "seed-a", rng: new SeededRNG("seed-a") });
+      const world2 = makeMockWorld({ seed: "seed-b", rng: new SeededRNG("seed-b") });
 
       const heya = makeMockHeya("heya-1");
 
@@ -71,8 +71,8 @@ describe("Kesho-Mawashi Determinism", () => {
   describe("KeshoMawashi generation", () => {
     it("produces identical kesho for same seed and rikishi ID", () => {
       const seed = "kesho-determinism-test";
-      const world1 = makeMockWorld({ seed });
-      const world2 = makeMockWorld({ seed });
+      const world1 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
+      const world2 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
 
       const heya = makeMockHeya("heya-1");
       const rikishi = mockRikishi("rikishi-1", {
@@ -111,7 +111,7 @@ describe("Kesho-Mawashi Determinism", () => {
 
     it("produces different kesho for different rikishi IDs with same seed", () => {
       const seed = "kesho-determinism-test";
-      const world = makeMockWorld({ seed });
+      const world = makeMockWorld({ seed, rng: new SeededRNG(seed) });
 
       const heya = makeMockHeya("heya-1");
       const rikishi1 = mockRikishi("rikishi-1", {
@@ -145,7 +145,7 @@ describe("Kesho-Mawashi Determinism", () => {
 
     it("produces identical kesho when regenerated with same parameters", () => {
       const seed = "regenerate-test";
-      const world1 = makeMockWorld({ seed });
+      const world1 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
 
       const heya = makeMockHeya("heya-1");
       const rikishi = mockRikishi("rikishi-1", {
@@ -163,7 +163,7 @@ describe("Kesho-Mawashi Determinism", () => {
       const kesho1a = generateKeshoMawashi(world1, rikishi, "makuuchi");
 
       // Create new world with same seed and regenerate
-      const world2 = makeMockWorld({ seed });
+      const world2 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
       world2.heyas.set(heya.id, heya);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
       world2.heyaBrandIdentities = brands2;

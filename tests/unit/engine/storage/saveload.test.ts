@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { saveGame, loadGame, importSave, exportSave } from "@/engine/persistence/saveload";
 import { MAX_SAVE_BYTES, parseSave } from "@/engine/persistence/collectionCodec";
@@ -6,7 +7,6 @@ import {
   resetStorageProvider,
   type IStorageProvider,
 } from "@/engine/persistence/storageProvider";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { stubFileForSizeGate } from "@tests/helpers/utils/domStubs";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MigrationService } from "@/engine/persistence/MigrationService";

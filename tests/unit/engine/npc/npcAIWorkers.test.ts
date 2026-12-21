@@ -9,8 +9,7 @@ import {
   type PersonnelWorkerContext,
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
 import type { OyakataStyleProfile } from "@/engine/npc/personas/oyakataStylePreferences";
 

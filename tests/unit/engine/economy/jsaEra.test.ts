@@ -13,8 +13,7 @@ import {
 import { payBashoTeate, paySanyakuBashoAllowance } from "@/engine/lifecycle/PrizeDistribution";
 import { announceJsaBulletins } from "@/engine/media/MediaEventService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { RikishiEconomics } from "@/engine/types/economy";
 

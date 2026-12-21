@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyWeightJourneyTick, shouldEnterWeightJourney } from "@/engine/training/WeightJourney";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Weight Journey System (B3)", () => {

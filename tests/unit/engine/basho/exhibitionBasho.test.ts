@@ -11,8 +11,7 @@ import {
 } from "@/engine/basho/ExhibitionBashoService";
 import { EXHIBITION_INJURY_FATIGUE_PENALTY } from "@/constants/engine/exhibitionBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("isExhibitionBasho", () => {
   it("returns true for names ending in -jungyo", () => {

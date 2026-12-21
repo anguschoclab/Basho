@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_governance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { StateImpact } from "@/engine/core/StateImpact";
@@ -22,7 +21,7 @@ describe("phase01_week_governance", () => {
   it("decays scandal score by 1 each week for all heyas", () => {
     const heya1 = mockHeya("h1", { scandalScore: 5 });
     const heya2 = mockHeya("h2", { scandalScore: 0 });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["h1", heya1],
         ["h2", heya2],
@@ -42,7 +41,7 @@ describe("phase01_week_governance", () => {
       governanceStatus: "good_standing",
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -65,7 +64,7 @@ describe("phase01_week_governance", () => {
     const playerHeya = mockHeya("player", { scandalScore: startingScore });
     const npcHeya = mockHeya("npc", { scandalScore: startingScore });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["player", playerHeya],
         ["npc", npcHeya],
@@ -100,7 +99,7 @@ describe("phase01_week_governance", () => {
       politicalCapital: 10,
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2020,
       week: ELECTION_WEEK,
       heyas: new Map([
@@ -129,7 +128,7 @@ describe("phase01_week_governance", () => {
       scandalScore: SCANDAL_SCORE_LOW_THRESHOLD + 1,
       governanceStatus: "good_standing",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -145,7 +144,7 @@ describe("phase01_week_governance", () => {
       scandalScore: SCANDAL_SCORE_LOW_THRESHOLD,
       governanceStatus: "warning",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -160,7 +159,7 @@ describe("phase01_week_governance", () => {
     const playerHeya = mockHeya("player", {
       scandalScore: SCANDAL_SCORE_ALERT_THRESHOLD + 1,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["player", playerHeya]]),
       playerHeyaId: "player",
     });
@@ -179,7 +178,7 @@ describe("phase01_week_governance", () => {
     const playerHeya = mockHeya("player", {
       scandalScore: SCANDAL_SCORE_ALERT_THRESHOLD,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["player", playerHeya]]),
       playerHeyaId: "player",
     });

@@ -6,9 +6,8 @@
  */
 import type { MyosekiMarket } from "@/engine/types/myoseki";
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockOyakata, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SUCCESSION_UNDERPERFORMANCE_BASHO } from "@/constants/engine/succession";
@@ -118,7 +117,7 @@ describe("V17-F04 election cadence", () => {
   it("phase01_week_governance logs election participation at week 52 of an even year", async () => {
     const { phase01_week_governance } =
       await import("@/engine/tick/phases/phase01_week_governance");
-    const world = MockFactory.createWorld({ week: 52, year: 2024 });
+    const world = makeMockWorld({ week: 52, year: 2024 });
     const heya = mockHeya("h-elect", { ichimon: "Dewanoumi" });
     world.heyas.set("h-elect", heya);
     world.playerHeyaId = "player-x";
@@ -130,7 +129,7 @@ describe("V17-F04 election cadence", () => {
   it("does not log elections in an odd year", async () => {
     const { phase01_week_governance } =
       await import("@/engine/tick/phases/phase01_week_governance");
-    const world = MockFactory.createWorld({ week: 52, year: 2025 });
+    const world = makeMockWorld({ week: 52, year: 2025 });
     const heya = mockHeya("h-elect", { ichimon: "Dewanoumi" });
     world.heyas.set("h-elect", heya);
     world.playerHeyaId = "player-x";

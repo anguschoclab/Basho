@@ -9,8 +9,7 @@ import { tickSeriousIllness } from "@/engine/health/SeriousIllnessService";
 import { deceasedRikishi } from "@/engine/lifecycle/processRetirements";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { ILLNESS_WEEKS_TO_TERMINAL } from "@/constants/engine/illness";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 const illRikishi = (id: string, overrides: Record<string, unknown> = {}) =>
   mockRikishi(id, {

@@ -1,6 +1,6 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 /**
  * runAutoSim core-loop coverage — relocated from the unit suite because

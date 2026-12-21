@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { runCareerJournalUpdates } from "@/engine/lifecycle/RegistryService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { WorldState } from "@/engine/types/world";
 import { jsaYushoPrize, jsaSanshoPrize } from "@/constants/engine/jsaEra";
 

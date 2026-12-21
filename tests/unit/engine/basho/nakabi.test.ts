@@ -5,8 +5,7 @@ import {
   isNakabiDay,
   NAKABI_DAY,
 } from "@/engine/basho/NakabiService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeRikishi(id: string, wins: number, losses: number, rankNum: number): Rikishi {

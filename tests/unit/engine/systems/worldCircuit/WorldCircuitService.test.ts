@@ -1,12 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { WorldCircuitService, manageAcademy } from "@/engine/worldCircuit/WorldCircuitService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("WorldCircuitService", () => {
   describe("generateYearlyInvitations", () => {
     it("should append invitations to pendingExhibitions", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", mockHeya("h1")]]),
       });
       const impact = WorldCircuitService.generateYearlyInvitations(world, "h1");
@@ -34,7 +33,7 @@ describe("WorldCircuitService", () => {
           experience: 50,
         },
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map([["r1", rikishi]]),
       });
@@ -63,7 +62,7 @@ describe("WorldCircuitService", () => {
           speedBias: 0,
         },
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         settings: { archiveMode: "standard", enableStyleDrift: true },
       });
@@ -107,7 +106,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
   describe("generateYearlyInvitations", () => {
     it("formats East_Asia in the invitations incident copy", () => {
       // Seed probed to deterministically pick East_Asia for year 2026/heya h1.
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed: "eastasia-pin",
         heyas: new Map([["h1", mockHeya("h1")]]),
       });
@@ -123,7 +122,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
   describe("processExhibitionResult", () => {
     // Composes the canonical MockFactory builders — not a local factory.
     const worldWithPresence = (presence: number) =>
-      MockFactory.createWorld({
+      makeMockWorld({
         heyas: new Map([
           ["h1", mockHeya("h1", { regionalPresence: { East_Asia: presence } })],
         ]),
@@ -177,7 +176,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       const heya = mockHeya("h1", {
         regionalPresence: { East_Asia: 85 },
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
       });
       const impact = WorldCircuitService.buildForeignAcademy(world, "h1", "East_Asia");
@@ -200,7 +199,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
           speedBias: 0,
         },
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         week: 4,
       });
@@ -226,7 +225,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
           },
         ],
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
       });
       const impact = manageAcademy(world, "h1", "East_Asia", { budget: 100_000 });

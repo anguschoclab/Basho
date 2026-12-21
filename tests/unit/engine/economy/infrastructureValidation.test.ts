@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { validateConstruction } from "@/engine/economy/infrastructureValidation";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("infrastructureValidation", () => {
   it("returns ok=true when heya exists, funds sufficient, no conflicts", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", { funds: 100_000_000 });
     world.heyas.set(heya.id, heya);
 
@@ -18,14 +17,14 @@ describe("infrastructureValidation", () => {
   });
 
   it("returns ok=false when heya not found", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const result = validateConstruction(world, "nonexistent", "weights_room");
     expect(result.ok).toBe(false);
     expect(result.reason).toBe("heya_not_found");
   });
 
   it("returns ok=false when facility not found", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", { funds: 100_000_000 });
     world.heyas.set(heya.id, heya);
     const result = validateConstruction(world, heya.id, malformedInput<Parameters<typeof validateConstruction>[2]>("nonexistent", "facility-not-found branch requires an id outside the union"));
@@ -34,7 +33,7 @@ describe("infrastructureValidation", () => {
   });
 
   it("returns ok=false when already under construction", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", {
       funds: 100_000_000,
       infrastructure: {
@@ -48,7 +47,7 @@ describe("infrastructureValidation", () => {
   });
 
   it("returns ok=false when insufficient funds", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", { funds: 1_000_000 });
     world.heyas.set(heya.id, heya);
     const result = validateConstruction(world, heya.id, "weights_room");
@@ -57,7 +56,7 @@ describe("infrastructureValidation", () => {
   });
 
   it("scales cost with current level", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", {
       funds: 100_000_000,
       infrastructure: {
@@ -73,7 +72,7 @@ describe("infrastructureValidation", () => {
   });
 
   it("returns ok=false when regional presence insufficient", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", {
       funds: 100_000_000,
       regionalPresence: { Mongolia: 10 },
@@ -85,7 +84,7 @@ describe("infrastructureValidation", () => {
   });
 
   it("returns ok=true when regional presence meets requirement", () => {
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
     const heya = mockHeya("heya-1", {
       funds: 100_000_000,
       regionalPresence: { Mongolia: 85 },

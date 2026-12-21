@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 /**
  * P4.10: advanceDaysFast tests.

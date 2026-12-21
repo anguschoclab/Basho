@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { listVisibleCandidates } from "@/engine/generation/TalentPoolScouting";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, TalentPoolWorldState, TalentPoolType } from "@/engine/types/talent";
 
 function makeCandidate(id: string, overrides: Partial<TalentCandidate> = {}): TalentCandidate {

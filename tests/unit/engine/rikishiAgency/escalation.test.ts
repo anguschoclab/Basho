@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, emptyMediaState } from "@tests/helpers/utils/factoryCore";
 import {
   INCIDENT_PROBABILITY,
   INCIDENT_WELFARE_RISK_DELTA,
@@ -150,21 +150,6 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
     return world;
   }
 
-  const MEDIA_STATE_PRESENT = {
-    version: "1.0.0",
-    heyaPressure: {},
-    mediaHeat: {},
-    headlines: [],
-    bashoStreaks: {},
-    streakHeadlinesFired: {},
-    promoWatchFired: {},
-    retirementWatchFired: {},
-    titleRaceDayFired: {},
-    injuryWithdrawalFired: {},
-    mediaHeatHistory: {},
-    absenceAnnouncements: [],
-  } as never;
-
   function scandalBatch() {
     // discipline < INCIDENT_DISCIPLINE_SCANDAL_MAX → reportScandal path
     const probe = makeMockWorld({ cyclePhase: "interim", week: WEEK });
@@ -172,7 +157,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
     // economy.mediaState restored explicitly: the headline-composition pins
     // below require its presence (generateGovernanceHeadline no-ops without
     // it) — the MF-legacy world carried it as a convenience default.
-    (world.economy as { mediaState?: unknown }).mediaState = MEDIA_STATE_PRESENT;
+    (world.economy as { mediaState?: unknown }).mediaState = emptyMediaState();
     const impact = phase01_week_rikishi_agency(world);
     const fired = (impact.events ?? []).filter(
       (e) => e.type === "GOVERNANCE_RULING" && e.data?.incident === "scandal_reported"

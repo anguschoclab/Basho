@@ -423,3 +423,29 @@ rather than per-consumer:
    type-legal (calendar is optional), visible, and keeps the golden
    byte-identical without retraining. Documented as the canonical repair for
    pins whose values are artifacts of structural absence rather than logic.
+
+## World consumer migration COMPLETE — 708 files, failure-class harvest
+
+All cohorts landed: 14 golden + 447 light + 141 mid + 104 heavy + 2 collision
+manuals. Informative-failure harvest was small and highly concentrated —
+every class was a structural-presence consequence, zero logic regressions:
+
+1. **mediaState no-op class** (3 files) — generateGovernanceHeadline and
+   handleMediaEvent both early-return unless world.economy.mediaState
+   pre-exists. Tests whose subject is headline composition or media-event
+   resolution restored presence explicitly, now via the canonical
+   emptyMediaState() core helper. phaseOwnership's governance→mediaState
+   ownership edge stays pinned byte-identical.
+2. **world.rng consumer class** (2 files) — keshoMawashi tests passed
+   world.rng! into generateHeyaBrandIdentities. Restored as explicit
+   construction-site overrides preserving exact stream semantics (including
+   advancement across multiple draws).
+3. **Structural-artifact goldens** (1 file) — rivalryService lastMetWeek.
+4. **vi.mock coupling** (2 files) — fixture construction must not import
+   from mockable modules; default records are hand-enumerated in-core.
+
+The economy-segment algebra note: MF merged mediaState into economy
+overrides (`{mediaState, ...economyOverride}`); the unified shallow spread
+replaces wholesale. 41 MF-side files pass economy overrides — empirically
+only the mediaState-dependent subset cared (3 files), because most keys
+(governanceLog, factions) are orthogonal.

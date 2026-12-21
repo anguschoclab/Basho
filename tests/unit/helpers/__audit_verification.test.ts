@@ -14,8 +14,8 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { mockBoutResult, makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
+import { mockBoutResult } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { KimariteId } from "@/engine/types/combat";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = MockFactory.createWorld({ currentBasho: basho });
+    const world = makeMockWorld({ currentBasho: basho });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts).toEqual([]);
   });
@@ -147,7 +147,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       standings: new Map([["east", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = MockFactory.createWorld({ currentBasho: basho });
+    const world = makeMockWorld({ currentBasho: basho });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts.length).toBeGreaterThanOrEqual(0);
   });
@@ -163,13 +163,13 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = MockFactory.createWorld({ currentBasho: basho });
+    const world = makeMockWorld({ currentBasho: basho });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts).toEqual([]);
   });
 
   it("Test 10.4: handles missing currentBasho", () => {
-    const world = MockFactory.createWorld({ currentBasho: undefined });
+    const world = makeMockWorld({ currentBasho: undefined });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts).toEqual([]);
   });
@@ -189,7 +189,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       standings: new Map([["east", { wins: 14, losses: 1 }]]),
       isActive: true,
     };
-    const world = MockFactory.createWorld({ currentBasho: basho });
+    const world = makeMockWorld({ currentBasho: basho });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts.length).toBeGreaterThanOrEqual(0);
   });
@@ -209,7 +209,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       standings: new Map([["east", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = MockFactory.createWorld({ currentBasho: basho });
+    const world = makeMockWorld({ currentBasho: basho });
     const keyBouts = selectKeyBouts(world);
     expect(keyBouts.length).toBeGreaterThanOrEqual(0);
   });

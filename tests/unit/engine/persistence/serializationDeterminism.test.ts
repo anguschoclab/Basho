@@ -17,12 +17,12 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { SaveGame } from "@/engine/types/save";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 
 function fixtureSaveJson(): string {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   const save: SaveGame = {
     version: CURRENT_SAVE_VERSION,
     createdAtISO: "2026-01-01T00:00:00Z",
@@ -35,7 +35,7 @@ function fixtureSaveJson(): string {
 
 describe("serialization determinism", () => {
   it("serializing the same world twice produces byte-identical output", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const first = stringifySave({
       version: CURRENT_SAVE_VERSION,
       createdAtISO: "t",
@@ -68,7 +68,7 @@ describe("serialization determinism", () => {
   });
 
   it("Map-key ordering never depends on insertion order", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     // Rebuild the rikishi map in reverse insertion order — serialized bytes
     // must be identical either way.
     const reversed = new Map([...world.rikishi.entries()].reverse());
@@ -115,13 +115,13 @@ describe("scenario round-trips — critical resume state", () => {
         ],
       ],
     });
-    const world = MockFactory.createWorld({ cyclePhase: "active_basho", currentBasho: basho });
+    const world = makeMockWorld({ cyclePhase: "active_basho", currentBasho: basho });
     const { original, resaved } = roundTripBytes(world);
     expect(resaved).toBe(original);
   });
 
   it("pending decisions, chains, and scout missions round-trip to identical bytes", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       pendingDecisions: [
         {
           id: "pd-1",
@@ -155,7 +155,7 @@ describe("scenario round-trips — critical resume state", () => {
   });
 
   it("nested Map fields (trainingState, sparringPairs) round-trip to identical bytes", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       trainingState: new Map([
         [
           "heya-1",
@@ -214,7 +214,7 @@ describe("scenario round-trips — critical resume state", () => {
         },
       ],
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([[rikishi.id, rikishi]]),
     });
     const { original, resaved } = roundTripBytes(world);

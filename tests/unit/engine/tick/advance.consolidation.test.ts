@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   advanceOneDay,
@@ -5,7 +6,6 @@ import {
   advanceDays,
   type AdvanceOptions,
 } from "@/engine/tick/tickDaily";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 /**
  * P4.15: Advance consolidation tests.

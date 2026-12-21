@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -18,7 +17,7 @@ describe("processHeyaEconomics", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     builder = createImpactBuilder("test");
   });
 
@@ -72,7 +71,7 @@ describe("processHeyaEconomics — exact salary amounts", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("credits yokozuna exactly RANK_HIERARCHY.yokozuna.salary to cash and totalEarnings", () => {
@@ -109,7 +108,7 @@ describe("processHeyaEconomics — non-sekitori only roster", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("deducts NON_SEKITORI_OVERHEAD_MONTHLY per rikishi and credits no salaries", () => {
@@ -139,7 +138,7 @@ describe("processHeyaEconomics — empty roster", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("returns totalBurn=0 and leaves heya funds unchanged", () => {
@@ -160,7 +159,7 @@ describe("processHeyaEconomics — missing economics object", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("creates default economics and credits salary to it", () => {
@@ -188,7 +187,7 @@ describe("processHeyaEconomics — per-rank overhead verification", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   const sekitoriRanks: Array<{
@@ -223,7 +222,7 @@ describe("processHeyaEconomics — phantom rikishi ID", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("skips rikishi IDs not in map or world without error", () => {
@@ -247,7 +246,7 @@ describe("processHeyaEconomics — undefined heya.funds", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("handles undefined heya.funds and heyaUpdates.funds by defaulting to 0", () => {
@@ -275,7 +274,7 @@ describe("processHeyaEconomics — getRikishi fallback (defensive contract)", ()
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   // NOTE: The real call site (phase05_monthly_boundary.ts:51) always passes
@@ -324,7 +323,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   // RANK_HIERARCHY is exhaustive over Rank. The codec layer rejects invalid
@@ -393,7 +392,7 @@ describe("processHeyaEconomics — duplicate rikishiIds (target behavior: dedupe
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   // If heya.rikishiIds contains the same ID twice, the current source iterates
@@ -439,7 +438,7 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("credits each sekitori individually and sums overhead across the full roster", () => {
@@ -501,7 +500,7 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
   });
 
   it("populates breakdown with jsaSalaries and heyaOverhead separately for a mixed roster", () => {

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, emptyMediaState } from "@tests/helpers/utils/factoryCore";
 import { applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
 import { handleMediaEvent } from "@/engine/media/MediaEventService";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
@@ -64,10 +63,12 @@ function worldWithRuling(): { world: WorldState; ruling: GovernanceRuling } {
     reason: "curfew violation",
     effects: { scandalScoreDelta: 10 },
   };
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     playerHeyaId: "player-heya",
     heyas: new Map([["player-heya", mockHeya("player-heya", { scandalScore: 40 })]]),
-    economy: { governanceLog: [ruling] },
+    // mediaState restored explicitly — handleMediaEvent no-ops without it
+    // (MediaEventService early-return); MF-legacy carried it as a default.
+    economy: { governanceLog: [ruling], mediaState: emptyMediaState() },
   });
   return { world, ruling };
 }
@@ -117,7 +118,7 @@ describe("governance projection — media-resolved ruling must leave BOTH surfac
 describe("projectHeya — fabricated fields must reflect real world state (V18-S8-1)", () => {
   it("achievements.yushoCount reflects heya.historicalYusho", () => {
     const heya = mockHeya("heya-1", { historicalYusho: 4 });
-    const world = MockFactory.createWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
     expect(
       projectHeya(heya, world).achievements.yushoCount,
       "yushoCount is hardcoded 0 — must come from heya.historicalYusho"
@@ -135,7 +136,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
       mochikyukinPoints: 0,
     };
     const heya = mockHeya("heya-1", { rikishiIds: ["r1"] });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r1", r1]]),
     });
@@ -148,7 +149,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
   it("rivalStableIds reflects world.narrative.rivalriesState.heyaRivalryPairs", () => {
     const heyaA = mockHeya("heya-a");
     const heyaB = mockHeya("heya-b");
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["heya-a", heyaA],
         ["heya-b", heyaB],
@@ -181,7 +182,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
       facilities: { training: 30, recovery: 20, nutrition: 15 },
       staffIds: ["s1", "s2"],
     });
-    const world = MockFactory.createWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
 
     const expectedMonthlyBurn = Math.round(calculateHeyaWeeklyFinances(heya, world).totalBurn * 4);
     expect(expectedMonthlyBurn, "fixture must carry real upkeep").toBeGreaterThan(0);
@@ -216,7 +217,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
       birthYear: 2000,
       careerWins: 50,
     });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       year: YEAR,
       rikishi: new Map([
         ["r-active", active],
@@ -265,7 +266,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
       birthYear: 2000,
       careerWins: 40,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: YEAR,
       rikishi: new Map([["r-last", retiree]]),
       heyas: new Map([["h1", mockHeya("h1", { rikishiIds: ["r-last"] })]]),

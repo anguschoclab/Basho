@@ -8,8 +8,7 @@ import {
   EVENT_LOG_TRIM_SLACK,
   isDurableEvent,
 } from "@/engine/events/events";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineEventType, EventsState } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -22,7 +21,7 @@ describe("events.test.ts - Core Bus", () => {
       // missing the required events state (corrupted save / legacy payload).
       // NOTE: production reads world.narrative.events — the dead top-level
       // 'events' key this test once poked was vacuous theater.
-      const base = MockFactory.createWorld();
+      const base = makeMockWorld();
       const narrative: Partial<typeof base.narrative> = { ...base.narrative };
       delete narrative.events;
       const world = malformedInput<WorldState>(
@@ -41,7 +40,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("returns existing events state if already present", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       const existingState: EventsState = { version: "1.0.0", log: [], dedupe: {} };
       world.narrative.events = existingState;
 
@@ -52,7 +51,7 @@ describe("events.test.ts - Core Bus", () => {
 
   describe("logEngineEvent", () => {
     it("appends a new event and returns it", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const event = logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
@@ -72,7 +71,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("prevents duplicates based on dedupe key", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const event1 = logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
@@ -97,7 +96,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("generates predictable default dedupe keys avoiding double logging in same week", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const event1 = logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
@@ -122,7 +121,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("returns undefined when deduped original has rolled off the log", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       world.dayIndexGlobal = 1;
 
       const originalEvent = logEngineEvent(world, {
@@ -153,7 +152,7 @@ describe("events.test.ts - Core Bus", () => {
 
   describe("queryEvents", () => {
     it("filters and sorts events newest-first", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       world.year = 2025;
 
       // Older event
@@ -195,7 +194,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("filters by category", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
         category: "injury",
@@ -219,7 +218,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("filters by minImportance", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
         category: "injury",
@@ -245,7 +244,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("filters by types array and scope correctly", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       logEngineEvent(world, {
         type: "BOUT_RESOLVED",
         category: "match",
@@ -283,7 +282,7 @@ describe("events.test.ts - Core Bus", () => {
     });
 
     it("filters by heyaId and rikishiId simultaneously and preserves sort order", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       world.year = 2026;
       if (world.calendar) {
         world.calendar.currentWeek = 5;
@@ -338,7 +337,7 @@ describe("events.test.ts - Core Bus", () => {
 describe("events.test.ts - Helpers & Cleanup", () => {
   describe("EventBus", () => {
     it("wraps logEngineEvent correctly for standard domains", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const injuryEvent = EventBus.medicalReportBase(
         world,
@@ -380,7 +379,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("bounds unprotected events while retaining durable classes", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       ensureEventsState(world);
       const events = world.narrative.events;
 
@@ -444,7 +443,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
 
   describe("EventBus - Expanded Factories", () => {
     it("emits OYAKATA_MOOD_SHIFT via oyakataMoodShift factory", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.oyakataMoodShift(world, "h1", { oldMood: "content", newMood: "furious" });
 
       const events = queryEvents(world, { category: "narrative" });
@@ -454,7 +453,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("emits NPC_MANAGER_DECISION via managementDecision factory", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.managementDecision(
         world,
         "h1",
@@ -469,7 +468,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("emits FACILITY_UPGRADED via facilityUpdate factory", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.facilityUpdate(world, "h1", { axis: "training", newLevel: 50 }, "UPGRADED");
 
       const events = queryEvents(world, { category: "facility" });
@@ -479,7 +478,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("emits LIFECYCLE_EVENT via lifecycleAction factory", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.lifecycleAction(
         world,
         { rikishiId: "r1", status: "naturalization" },
@@ -493,7 +492,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("emits GOVERNANCE_RULING via governanceRuling factory", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       world.heyas = new Map([["h1", mockHeya("h1", { name: "MockHeya" })]]);
       EventBus.governanceRuling(world, "h1", {
         decision: "ban",
@@ -507,7 +506,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("governanceRuling event has correct heyaId in scope", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.governanceRuling(world, "h1", {
         decision: "suspension",
         reason: "Misconduct",
@@ -521,7 +520,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("governanceRuling event title and summary are non-empty strings", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       EventBus.governanceRuling(world, "h1", {
         decision: "warning",
         reason: "Tardiness",
@@ -537,7 +536,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     });
 
     it("governanceRuling enriches context with heya name and oyakata name", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([
           ["h1", mockHeya("h1", { name: "Isegahama", oyakataId: "o1" })],
         ]),

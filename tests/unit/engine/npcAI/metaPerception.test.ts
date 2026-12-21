@@ -14,8 +14,7 @@ import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -28,7 +27,7 @@ const PUSH_HEAVY_STATS = {
 
 describe("buildMetaPerception", () => {
   it("exposes banded meta signals only — no raw drift factors or counts", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: { oshidashi: 1.4 },
@@ -59,7 +58,7 @@ describe("buildMetaPerception", () => {
   });
 
   it("reads only completed yearly assessments — live mid-year stats do not leak", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "classic",
         drift: {},
@@ -86,7 +85,7 @@ describe("buildMetaPerception", () => {
   });
 
   it("detects a strengthening trend when the dominant family grows across years", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: {},
@@ -112,7 +111,7 @@ describe("buildMetaPerception", () => {
   });
 
   it("detects a reversing trend when the dominant family share collapses", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: {},
@@ -137,7 +136,7 @@ describe("buildMetaPerception", () => {
   });
 
   it("reports no dominant family and unclear dominance on empty history", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: { tone: "classic", drift: {} },
     });
 
@@ -148,7 +147,7 @@ describe("buildMetaPerception", () => {
   });
 
   it("bands injury climate from active roster injury counts", () => {
-    const healthy = MockFactory.createWorld({
+    const healthy = makeMockWorld({
       rikishi: toIdMap(
         Array.from({ length: 10 }, (_, i) =>
           mockRikishi(`r${i}`, { id: `r${i}`, injured: false, isKyujo: false })
@@ -158,7 +157,7 @@ describe("buildMetaPerception", () => {
     });
     expect(buildMetaPerception(healthy).injuryClimate).toBe("low");
 
-    const battered = MockFactory.createWorld({
+    const battered = makeMockWorld({
       rikishi: toIdMap(
         Array.from({ length: 10 }, (_, i) =>
           mockRikishi(`r${i}`, { id: `r${i}`, injured: i < 4, isKyujo: i < 4 })
@@ -172,7 +171,7 @@ describe("buildMetaPerception", () => {
 
 describe("EraDriftService meta history", () => {
   it("appends a history entry with computed family shares on yearly assessment", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2031,
       meta: { tone: "classic", drift: {} },
       globalKimariteStats: { ...PUSH_HEAVY_STATS },
@@ -194,7 +193,7 @@ describe("EraDriftService meta history", () => {
   });
 
   it("preserves prior history across the yearly meta overwrite and caps the window", () => {
-    let world = MockFactory.createWorld({
+    let world = makeMockWorld({
       year: 2025,
       meta: { tone: "classic", drift: {} },
       globalKimariteStats: { ...PUSH_HEAVY_STATS },
@@ -215,7 +214,7 @@ describe("EraDriftService meta history", () => {
 
 describe("meta serialization", () => {
   it("meta.history survives a serialize/deserialize round-trip", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: { oshidashi: 1.2 },
@@ -241,7 +240,7 @@ describe("meta serialization", () => {
 
 describe("buildLeaguePerception", () => {
   it("includes the meta perception snapshot", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: {},

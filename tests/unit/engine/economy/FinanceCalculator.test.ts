@@ -24,8 +24,7 @@ import { KOENKAI_INCOME_POWERFUL, KOENKAI_INCOME_NONE } from "@/constants/engine
 // none-band supporter floor — heya portion, weekly. Mocks default to the
 // none band, so this income is present in every calculation below.
 const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";

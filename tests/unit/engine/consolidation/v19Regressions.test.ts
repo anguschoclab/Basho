@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { computeTargetBasho } from "@/engine/simulation/AutoSimService";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { scoreDrama } from "@/engine/matchmaking/DramaMatchmaker";
@@ -47,7 +47,7 @@ describe("S7-23a — computeTargetBasho days→world-days contract", () => {
 // on the wrong MatchSchedule.day while every other division uses the arg.
 describe("S7-23b — juryo crossover honors caller's day", () => {
   it("schedules juryo bouts on the requested day, not basho.day", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const e = mockRikishi("j-e1", { division: "juryo", rankNumber: 1, side: "east" });
     const w = mockRikishi("j-w1", { division: "juryo", rankNumber: 2, side: "west" });
     world.rikishi.set(e.id, e);
@@ -169,7 +169,7 @@ describe("S7-39 — tickRikishiRecovery is pure", () => {
 // their own ceiling.
 describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
   it("does not push technique past the rikishi's personal ceiling", () => {
-    const world = MockFactory.createWorld({ year: 2024 });
+    const world = makeMockWorld({ year: 2024 });
     const mentor = mockRikishi("men1", {
       heyaId: "h1",
       rank: "juryo", // sekitori mentor
@@ -215,7 +215,7 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
 // slams the window shut while a better suitor is still deciding.
 describe("S7-35 — per-suitor deadline semantics", () => {
   it("does not resolve while an unexpired suitor remains", () => {
-    const world = MockFactory.createWorld({ week: 3 });
+    const world = makeMockWorld({ week: 3 });
     const generated = generateCandidate({
       id: "c1",
       rng: rngFromSeed("s7-35-candidate", "test", "candidate"),
@@ -291,7 +291,7 @@ describe("char — double-fusenpai records losses, no winner", () => {
   it("both absent sides take a fusenpai loss and no standings win", () => {
     const e = mockRikishi("e1", {});
     const w = mockRikishi("w1", {});
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
     const basho = MockFactory.createBasho({ standings: new Map() });
@@ -330,7 +330,7 @@ describe("char — double-fusenpai records losses, no winner", () => {
 describe("S5-5 — meta-era record ids unique per record", () => {
   it("a repeated tone within one year mints distinct record ids", async () => {
     const { processYearlyEraDrift } = await import("@/engine/history/EraDriftService");
-    const world = MockFactory.createWorld({ year: 2024 });
+    const world = makeMockWorld({ year: 2024 });
     world.economy.mediaState = {
       version: "1.0.0",
       headlines: [],
@@ -376,7 +376,7 @@ describe("S5-5 — meta-era record ids unique per record", () => {
 // budget silently decrements it (or costs nothing).
 describe("S7-24 — manageAcademy budget sanity", () => {
   const mkWorld = () => {
-    const w = MockFactory.createWorld();
+    const w = makeMockWorld();
     w.heyas.set(
       "h1",
       mockHeya("h1", {
@@ -411,7 +411,7 @@ describe("S7-24 — manageAcademy budget sanity", () => {
 describe("S7-28 — evaluateCandidate uses real championship records", () => {
   it("14 wins without the yusho is not a championship", async () => {
     const { YokozunaService } = await import("@/engine/governance/services/YokozunaService");
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const ozeki = mockRikishi("oz1", {
       rank: "ozeki",
       currentBashoWins: 14,
@@ -437,7 +437,7 @@ describe("S7-31 — gomenfuda record persists beyond log pruning", () => {
     const { recordGomenfuda, hasSanctionWarning } =
       await import("@/engine/governance/services/GomenfudaService");
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
-    let world = MockFactory.createWorld({ year: 2024 });
+    let world = makeMockWorld({ year: 2024 });
     const heya = mockHeya("h1", {});
     world.heyas.set("h1", heya);
     const r = mockRikishi("r1", { heyaId: "h1" });
@@ -459,7 +459,7 @@ describe("S7-36 — sparring pair survives injury (paused)", () => {
   it("keeps the pair and weeksActive when a member is injured", async () => {
     const { applyWeeklySparring } = await import("@/engine/training/SparringService");
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
-    const world = MockFactory.createWorld({ week: 5 });
+    const world = makeMockWorld({ week: 5 });
     const a = mockRikishi("a1", { heyaId: "h1", injured: true });
     const b = mockRikishi("b1", { heyaId: "h1", injured: false });
     world.rikishi.set("a1", a);
@@ -494,7 +494,7 @@ describe("S7-36 — sparring pair survives injury (paused)", () => {
 describe("S7-38 — promoteIntake roster cap", () => {
   it("does not promote into a full roster", async () => {
     const { promoteIntake } = await import("@/engine/recruitment/YouthAcademyService");
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("h1", {
       rikishiIds: Array.from({ length: 30 }, (_, i) => `r${i}`),
       youthAcademy: {
@@ -562,7 +562,7 @@ describe("arch — unsupported save versions rejected, not migrated", () => {
 // equivalence sweep AND these property assertions).
 describe("#1201 — allocateVacancies invariants", () => {
   const mkWorld = () => {
-    const w = MockFactory.createWorld({ playerHeyaId: "player" });
+    const w = makeMockWorld({ playerHeyaId: "player" });
     w.heyas.set("player", mockHeya("player", { rikishiIds: [] }));
     w.heyas.set(
       "h-a",

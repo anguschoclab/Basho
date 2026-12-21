@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll, type Mock } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
@@ -55,7 +55,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => MockFactory.createWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -111,7 +111,7 @@ describe("engine.worker", () => {
   });
 
   it("should handle LOAD_WORLD command", async () => {
-    const world = MockFactory.createWorld({ seed: "loaded-seed" });
+    const world = makeMockWorld({ seed: "loaded-seed" });
     await triggerMessage({
       type: "LOAD_WORLD",
       clientRevision: 0,
@@ -133,13 +133,13 @@ describe("engine.worker", () => {
     // Protocol v2: clientRevision is a required part of the command shape —
     // unversioned legacy loads are a compile-time impossibility, so there is
     // no runtime negative case to pin.
-    const world = MockFactory.createWorld({ seed: "revisioned-load" });
+    const world = makeMockWorld({ seed: "revisioned-load" });
     await triggerMessage({ type: "LOAD_WORLD", world, clientRevision: 7 });
     expect(mockPostMessage).toHaveBeenCalledWith({ type: "WORLD_SYNCED", clientRevision: 7 });
   });
 
   it("posts COMMAND_RESULT for migrated (meta-domain) commands", async () => {
-    const world = MockFactory.createWorld({ seed: "result-seed" });
+    const world = makeMockWorld({ seed: "result-seed" });
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
@@ -156,7 +156,7 @@ describe("engine.worker", () => {
 
   it("should handle TICK_DAY command", async () => {
     // First load a world
-    const world = MockFactory.createWorld({ seed: "tick-seed" });
+    const world = makeMockWorld({ seed: "tick-seed" });
     await triggerMessage({
       type: "LOAD_WORLD",
       clientRevision: 0,
@@ -181,7 +181,7 @@ describe("engine.worker", () => {
   });
 
   it("should emit WORLD_UPDATED after TICK_DAY (sync world to main thread)", async () => {
-    const world = MockFactory.createWorld({ seed: "tick-sync-seed" });
+    const world = makeMockWorld({ seed: "tick-sync-seed" });
     await triggerMessage({
       type: "LOAD_WORLD",
       clientRevision: 0,
@@ -206,7 +206,7 @@ describe("engine.worker", () => {
   });
 
   it("tags WORLD_UPDATED clearsPendingTick only inside a tick command", async () => {
-    const world = MockFactory.createWorld({ seed: "tagged-seed" });
+    const world = makeMockWorld({ seed: "tagged-seed" });
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 

@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
   ensureRikishiFamilyNetwork,
@@ -22,7 +22,7 @@ function worldWithSubject(seed: string) {
     rank: "maegashira",
     realName: "Takeshi Tanaka",
   });
-  const world = MockFactory.createWorld({ seed, rikishi: new Map([[rikishi.id, rikishi]]) });
+  const world = makeMockWorld({ seed, rikishi: new Map([[rikishi.id, rikishi]]) });
   world.year = 2026;
   world.personIdentities = new Map([
     [
@@ -64,7 +64,7 @@ describe("family birthplace coherence", () => {
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed: `kyodai-place-${i}`,
         heyas: new Map([
           ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
@@ -104,7 +104,7 @@ describe("kyodai graph unification", () => {
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed: `kyodai-graph-${i}`,
         heyas: new Map([
           ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
@@ -149,7 +149,7 @@ describe("kyodai graph unification", () => {
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed: `kyodai-shared-${i}`,
         heyas: new Map([
           ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
@@ -232,7 +232,7 @@ describe("sibling edge resolution in the network builder", () => {
     let youngerVersion: import("@/engine/types/person").PersonIdentity | undefined;
     for (const suffix of ["", "-b", "-c", "-d", "-e", "-f"]) {
       const seed = `byte-ident${suffix}`;
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed,
         rikishi: new Map([
           [elder.id, elder],
@@ -317,7 +317,7 @@ describe("blood type inheritance", () => {
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         seed: `blood-${i}`,
         heyas: new Map([
           ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],

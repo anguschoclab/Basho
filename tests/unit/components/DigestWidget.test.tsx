@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
@@ -27,7 +28,6 @@ vi.mock("@/components/ui/scroll-area", () => ({
 
 import { DigestWidget } from "@/components/dashboard/DigestWidget";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { DigestItem, UIDigest } from "@/engine/worker/digestProjections";
 import { useGame } from "@/state/game/useGame";
 import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";

@@ -1,6 +1,7 @@
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
+import type { MediaState } from "@/engine/types/media";
 import type { BashoResult } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -211,6 +212,32 @@ export function createHeyaFixture(
     historicalYusho: 0,
   } as Heya;
   return mergeFixture<Heya>(base, overrides);
+}
+
+/**
+ * The empty-but-present mediaState segment — the canonical restoration input
+ * for tests whose subject requires headline/media machinery. Production
+ * genesis does NOT initialize mediaState (it is lazy-built downstream), so
+ * createWorldFixture omits it — but several engine paths no-op without it
+ * (generateGovernanceHeadline, handleMediaEvent). MF-legacy carried it as a
+ * convenience default; tests migrating off that facade write it explicitly:
+ * `economy: { mediaState: emptyMediaState() }`.
+ */
+export function emptyMediaState(): MediaState {
+  return {
+    version: "1.0.0",
+    heyaPressure: {},
+    mediaHeat: {},
+    headlines: [],
+    bashoStreaks: {},
+    streakHeadlinesFired: {},
+    promoWatchFired: {},
+    retirementWatchFired: {},
+    titleRaceDayFired: {},
+    injuryWithdrawalFired: {},
+    mediaHeatHistory: {},
+    absenceAnnouncements: [],
+  };
 }
 
 // ── World builder ──────────────────────────────────────────────────────────

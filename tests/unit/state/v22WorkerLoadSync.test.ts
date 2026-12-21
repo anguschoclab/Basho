@@ -26,7 +26,7 @@ import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { gameReducer } from "@/state/game/gameReducer";
@@ -69,7 +69,7 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
   it("a WORLD_UPDATED older than the newest UI revision is dropped, not applied", () => {
     const { result } = renderHook(() => useGame(), { wrapper: GameProvider });
     // Seed a live world — UPDATE_WORLD does not bump uiWorldRevision.
-    act(() => result.current.updateWorld(MockFactory.createWorld()));
+    act(() => result.current.updateWorld(makeMockWorld()));
     workerPostMessage.mockClear();
 
     // A tick goes in flight — sendCommand drops commands while pendingTick.
@@ -79,13 +79,13 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
 
     // The player imports a save mid-tick: reducer LOAD_WORLD replaces the
     // world and bumps uiWorldRevision; the sync effect defers on pendingTick.
-    const loaded: WorldState = MockFactory.createWorld({ year: 2099 });
+    const loaded: WorldState = makeMockWorld({ year: 2099 });
     act(() => result.current.loadWorldDirect(loaded));
     expect(result.current.state.world).toBe(loaded);
     expect(result.current.state.uiWorldRevision ?? 0).toBeGreaterThan(0);
 
     // The in-flight tick completes and posts its stale pre-load world.
-    const staleTickWorld = MockFactory.createWorld({ year: 2001 });
+    const staleTickWorld = makeMockWorld({ year: 2001 });
     act(() => {
       useGameStore.getState().onWorldUpdated?.(staleTickWorld);
     });
@@ -109,11 +109,11 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
 
   it("control: with no pending UI revision, a tick result applies normally", () => {
     const { result } = renderHook(() => useGame(), { wrapper: GameProvider });
-    act(() => result.current.updateWorld(MockFactory.createWorld()));
+    act(() => result.current.updateWorld(makeMockWorld()));
     workerPostMessage.mockClear();
 
     // Normal tick flow — no UI-side bump outstanding.
-    const ticked = MockFactory.createWorld({ year: 2031 });
+    const ticked = makeMockWorld({ year: 2031 });
     act(() => {
       useGameStore.getState().onWorldUpdated?.(ticked);
     });
@@ -156,7 +156,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
   });
 
   it("SYNC_WORLD bumps uiWorldRevision and leaves world + phase untouched", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const state = mockGameState({
       uiWorldRevision: 3,
       phase: "interim",
@@ -172,7 +172,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
 
   it("updateWorld + syncWorld retries the push until the worker gets the new world", () => {
     const { result } = renderHook(() => useGame(), { wrapper: GameProvider });
-    act(() => result.current.updateWorld(MockFactory.createWorld()));
+    act(() => result.current.updateWorld(makeMockWorld()));
     workerPostMessage.mockClear();
 
     // Tick in flight — a raw sendCommand(LOAD_WORLD) here is dropped with no
@@ -207,7 +207,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
 
 describe("reducer/worker command namespace separation", () => {
   it("the reducer save-import action does not reuse the worker LOAD_WORLD command name", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const action = actions.loadWorld(world);
     // Two different message shapes sharing one type name across the
     // worker/reducer boundary is how the mid-tick graft confusion started.

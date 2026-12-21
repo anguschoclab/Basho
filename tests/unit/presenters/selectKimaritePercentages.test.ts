@@ -1,10 +1,10 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   selectAllTimeKimaritePercentages,
   selectKimariteObservedShare,
   selectKimaritePercentages,
 } from "@/presenters/selectors";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
 import { KIMARITE_REGISTRY } from "@/engine/bout/kimarite/kimariteRegistry";
 

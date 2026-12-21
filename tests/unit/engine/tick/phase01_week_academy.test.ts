@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_academy } from "@/engine/tick/phases/phase01_week_academy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { YouthProspect } from "@/engine/types/academy";
@@ -23,7 +23,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("promotes a ceilinged NPC prospect (parity: academy grads were zero)", () => {
     const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-npc", [ceilinged]);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-autograd",
       year: 2027,
       playerHeyaId: "h-player",
@@ -46,7 +46,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
       age: 16,
     });
     const heya = heyaWithAcademy("h-npc", [agedOut]);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-ageout",
       year: 2030,
       playerHeyaId: "h-player",
@@ -61,7 +61,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("keeps an underdeveloped young prospect in the academy", () => {
     const young = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
     const heya = heyaWithAcademy("h-npc", [young]);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-young",
       year: 2027,
       playerHeyaId: "h-player",
@@ -77,7 +77,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("never auto-graduates the player heya — manual control is the player's decision", () => {
     const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-player", [ceilinged]);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-player",
       year: 2027,
       playerHeyaId: "h-player",
@@ -106,7 +106,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-noheadroom",
       year: 2027,
       playerHeyaId: "h-player",
@@ -135,7 +135,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-washout",
       year: 2030,
       playerHeyaId: "h-player",
@@ -163,7 +163,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "academy-thin",
       year: 2027,
       playerHeyaId: "h-player",

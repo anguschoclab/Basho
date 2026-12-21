@@ -10,8 +10,8 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const tdCandidate = (overrides: Partial<TalentCandidate> = {}): TalentCandidate =>

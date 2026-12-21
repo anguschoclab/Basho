@@ -23,8 +23,7 @@ import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts, sequenceImpacts } from "@/engine/core/impactMerge";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
@@ -47,7 +46,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const base = world.rikishi.get(r.id)!;
@@ -88,7 +87,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const base = world.rikishi.get(r.id)!;
@@ -110,7 +109,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
 
   it("heya welfareState disjoint writes off a frozen base compose (heya channels are equally covered)", () => {
     const heya = mockHeya("h1");
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set(heya.id, heya);
 
     const dietWriter = createImpactBuilder("diet")
@@ -144,7 +143,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const impact = createImpactBuilder("sole")
@@ -171,7 +170,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const impact = createImpactBuilder("reset")
@@ -185,7 +184,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
 
   it("arrays inside entity nested objects still replace wholesale at apply time", () => {
     const heya = mockHeya("h1");
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set(heya.id, heya);
 
     const impact = createImpactBuilder("arr")
@@ -236,7 +235,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     // advanceBashoDay deletes consumed tactics by writing a filtered-down
     // object. Resolution applies segment values wholesale — batch union
     // must not change that, or consumed tactics would resurrect.
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
@@ -258,7 +257,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     // unaffected by batch composition entirely — apply-time replacement
     // governs it. Pin the interaction explicitly so the contract is
     // unambiguous: a single filtered write in the batch deletes at apply.
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
@@ -290,7 +289,7 @@ describe("sequenceImpacts — correct sequencing unchanged by deep batch union",
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const credit = (amount: number) => (w: WorldState): StateImpact => {

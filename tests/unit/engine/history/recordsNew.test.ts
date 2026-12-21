@@ -10,8 +10,7 @@
  *   leaves allTime intact.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createDefaultRecords } from "@/engine/history/records";
 import { onBashoEnded, onRikishiRetired } from "@/engine/history/records";
@@ -55,7 +54,7 @@ describe("onBashoEnded — new leaderboards", () => {
         },
       },
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2030,
       rikishi: new Map([["r_iron", ironman]]),
     });
@@ -73,7 +72,7 @@ describe("onBashoEnded — new leaderboards", () => {
       heyaId: "h1",
       consecutiveBashoFought: 55,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2030,
       rikishi: new Map([["r_vet", vet]]),
     });
@@ -95,7 +94,7 @@ describe("onBashoEnded — new leaderboards", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = MockFactory.createWorld({ year: 2030, rikishi: new Map([["r_m", r]]) });
+    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_m", r]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
     expect(next.history.records.allTime.makuuchiBouts[0]?.value).toBe(200);
@@ -118,7 +117,7 @@ describe("onBashoEnded — new leaderboards", () => {
         },
       },
     });
-    const world = MockFactory.createWorld({ year: 2030, rikishi: new Map([["r_y", yoko]]) });
+    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_y", yoko]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
     expect(next.history.records.allTime.kinboshiConceded[0]?.value).toBe(9);
@@ -146,7 +145,7 @@ describe("onBashoEnded — new leaderboards", () => {
       currentBashoWins: 7,
       currentBashoLosses: 8,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2030,
       rikishi: new Map([
         ["r_old_mk", vetMakuuchi],
@@ -194,7 +193,7 @@ describe("onRikishiRetired — active-board cleanup", () => {
         },
       },
     });
-    const world = MockFactory.createWorld({ year: 2030, rikishi: new Map([["r_ret", r]]) });
+    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_ret", r]]) });
 
     const afterBasho = resolveImpacts(world, [onBashoEnded(world)]);
     const afterRetire = resolveImpacts(afterBasho, [onRikishiRetired(afterBasho, "r_ret")]);

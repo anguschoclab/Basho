@@ -22,7 +22,7 @@ import type {
   SponsorRelationship,
 } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngFromSeed } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -129,7 +129,7 @@ describe("SponsorshipService", () => {
       const rikishi = mockRikishi("r1", {
         economics: { popularity: 10 },
       });
-      const world = MockFactory.createWorld({ rikishi: new Map([["r1", rikishi]]) });
+      const world = makeMockWorld({ rikishi: new Map([["r1", rikishi]]) });
 
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
       const resolved = resolveImpacts(world, [impact]);
@@ -148,7 +148,7 @@ describe("SponsorshipService", () => {
       const rikishi = mockRikishi("r1", {
         economics: { popularity: 90 },
       });
-      const world = MockFactory.createWorld({ rikishi: new Map([["r1", rikishi]]) });
+      const world = makeMockWorld({ rikishi: new Map([["r1", rikishi]]) });
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
       const resolved = resolveImpacts(world, [impact]);
       expect(resolved.rikishi.get("r1")?.economics?.popularity).toBe(100);
@@ -157,7 +157,7 @@ describe("SponsorshipService", () => {
 
   describe("computeStarPower", () => {
     it("computes star power based on rikishi ranks", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })], // +30
           ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })], // +20
@@ -175,7 +175,7 @@ describe("SponsorshipService", () => {
     });
 
     it("caps star power at 100", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna" })],
           ["r2", mockRikishi("r2", { rank: "yokozuna" })],
@@ -257,7 +257,7 @@ describe("SponsorshipService", () => {
       return { sponsors, koenkais };
     };
     it("returns empty values if no sponsors pool", () => {
-      const result = processSponsorChurn(MockFactory.createWorld());
+      const result = processSponsorChurn(makeMockWorld());
       expect(result.metadata?.churned).toEqual([]);
       expect(result.metadata?.retained).toBe(0);
     });
@@ -272,7 +272,7 @@ describe("SponsorshipService", () => {
       });
       const { sponsors, koenkais } = createSponsorsAndKoenkai();
 
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: { sponsorPool: { sponsors, koenkais } },
@@ -320,7 +320,7 @@ describe("SponsorshipService", () => {
 
       const { sponsors, koenkais } = createSponsorsAndKoenkai(true);
 
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
@@ -395,7 +395,7 @@ describe("SponsorshipService", () => {
         koenkaiId: "k1",
       });
 
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -437,7 +437,7 @@ describe("SponsorshipService", () => {
     });
 
     it("returns empty impact when no sponsorPool", () => {
-      const world = MockFactory.createWorld({ heyas: new Map(), rikishi: new Map() });
+      const world = makeMockWorld({ heyas: new Map(), rikishi: new Map() });
       const impact = recruitSponsor(world, "h1", "sp1", rng);
       expect(impact.events ?? []).toHaveLength(0);
     });
@@ -497,7 +497,7 @@ describe("SponsorshipService", () => {
 
   describe("computeHeyaPrestigeScore", () => {
     it("sums prestige weights for roster ranks", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
           ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
@@ -509,7 +509,7 @@ describe("SponsorshipService", () => {
     });
 
     it("caps at 100", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna" })],
           ["r2", mockRikishi("r2", { rank: "yokozuna" })],
@@ -522,7 +522,7 @@ describe("SponsorshipService", () => {
     });
 
     it("returns 0 for non-sekitori roster", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([["r1", mockRikishi("r1", { rank: "makushita", division: "makushita" })]]),
       });
       const heya = mockHeya("h1", { rikishiIds: ["r1"] });
@@ -561,7 +561,7 @@ describe("SponsorshipService", () => {
 
   describe("recalculateKoenkaiBand", () => {
     it("returns band derived from heya prestige", () => {
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
           ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })],
@@ -583,7 +583,7 @@ describe("SponsorshipService", () => {
         strengthBand: "none",
         members: [],
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -626,7 +626,7 @@ describe("SponsorshipService", () => {
         strengthBand: "strong",
         members,
       });
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -703,7 +703,7 @@ describe("SponsorshipService", () => {
         members: opts.existingMembers ?? [],
       });
 
-      const world = MockFactory.createWorld({
+      const world = makeMockWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: rikishiMap,
         economy: {
@@ -1052,7 +1052,7 @@ describe("V22-20 — genesis mirror invariant and startedAtTick units", () => {
       strengthBand: "none",
       members: [],
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       week: 20,
       dayIndexGlobal: 100,
       heyas: new Map([["h1", heya]]),

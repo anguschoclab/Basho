@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectRivalriesPage } from "@/presenters/projections/rivalriesProjections";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
@@ -31,7 +30,7 @@ function makePair(
 
 describe("projectRivalriesPage", () => {
   it("returns empty state when no rivalriesState", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = undefined;
     const result = projectRivalriesPage(world);
     expect(result.playerRivalries).toEqual([]);
@@ -44,7 +43,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("returns empty state when pairs is undefined", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = { version: "1.0.0", pairs: malformedInput<Record<string, never>>(undefined, "corrupted save: rivalriesState present but pairs missing") };
     const result = projectRivalriesPage(world);
     expect(result.stats.total).toBe(0);
@@ -53,7 +52,7 @@ describe("projectRivalriesPage", () => {
   it("categorizes pairs into player, hot, and cool correctly", () => {
     const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1", "r2"];
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "heya1";
     world.heyas.set("heya1", heya);
     world.narrative.rivalriesState = {
@@ -72,7 +71,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("counts inferno (heat >= 80) and hot (heat >= 55) correctly", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {
@@ -89,7 +88,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("sorts by heat descending in each category", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {
@@ -106,7 +105,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("builds stableRivalries from heyaRivalryPairs", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set("heyaA", mockHeya("heyaA"));
     world.heyas.set("heyaB", mockHeya("heyaB"));
     world.narrative.rivalriesState = {
@@ -135,7 +134,7 @@ describe("projectRivalriesPage", () => {
   it("maps playerRikishiNames from player heya", () => {
     const heya = mockHeya("heya1");
     heya.rikishiIds = ["r1", "r2"];
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "heya1";
     world.heyas.set("heya1", heya);
     world.rikishi.set("r1", mockRikishi("r1", { shikona: "Alpha" }));
@@ -151,7 +150,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("handles missing heyaRivalryPairs gracefully", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", 30) },
@@ -162,7 +161,7 @@ describe("projectRivalriesPage", () => {
   });
 
   it("totalPairs count matches number of pairs", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {

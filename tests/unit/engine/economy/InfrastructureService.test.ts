@@ -1,14 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import { isUnexpectedFailureReason } from "@/engine/economy/infrastructureValidation";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 
 describe("InfrastructureService", () => {
   describe("startConstruction", () => {
     it("should successfully queue construction and deduct funds", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         funds: 100_000_000,
       });
@@ -22,7 +21,7 @@ describe("InfrastructureService", () => {
     });
 
     it("should reject construction if already under construction", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         funds: 100_000_000,
         infrastructure: {
@@ -41,7 +40,7 @@ describe("InfrastructureService", () => {
     });
 
     it("should scale cost with current level", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         funds: 100_000_000,
         infrastructure: {
@@ -60,7 +59,7 @@ describe("InfrastructureService", () => {
     });
 
     it("should fail if requirements are not met (e.g. regional presence)", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         funds: 100_000_000,
         regionalPresence: { mongolia: 10 }, // Insufficient, requires 80? Let's check registry
@@ -77,7 +76,7 @@ describe("InfrastructureService", () => {
 
   describe("processCompletionTick", () => {
     it("should activate completed facilities and remove them from the queue", () => {
-      const world = MockFactory.createWorld({ year: 2026 });
+      const world = makeMockWorld({ year: 2026 });
       const heya = mockHeya("heya-1", {
         constructionQueue: [
           {
@@ -100,7 +99,7 @@ describe("InfrastructureService", () => {
     });
 
     it("should ignore projects not yet ready to complete", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         constructionQueue: [
           {
@@ -177,7 +176,7 @@ describe("InfrastructureService", () => {
 
   describe("startConstruction — regional presence failure logs event", () => {
     it("logs CONSTRUCTION_STARTED with failed_requirements for unexpected reason", () => {
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       const heya = mockHeya("heya-1", {
         funds: 100_000_000,
         regionalPresence: { mongolia: 10 },

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { formatMetaTrends, formatRadarData } from "@/presenters/format";
-import { makeMockWorld, mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { mockBashoResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("formatRadarData", () => {
   it("maps zero stats to tier 1, not tier 3", () => {

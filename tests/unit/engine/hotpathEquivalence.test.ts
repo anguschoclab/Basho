@@ -21,7 +21,7 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
@@ -123,7 +123,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
       ]),
       isActive: true,
     };
-    return MockFactory.createWorld({
+    return makeMockWorld({
       rikishi: new Map([
         ["east", east],
         ["west", west],
@@ -206,7 +206,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
       staffIds.push(id);
     }
     heya.staffIds = staffIds;
-    return MockFactory.createWorld({
+    return makeMockWorld({
       heyas: new Map([["h1", heya]]),
       staff,
     });
@@ -235,7 +235,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
 
 describe("createPlan planHistory failure penalty (PR #939)", () => {
   function makeCtx(failures: number): AIContext {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["h1", mockHeya("h1", { rikishiIds: [] })]]),
       week: 10,
     });
@@ -369,7 +369,7 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
       careerHistory: Array.from({ length: 5 }, () => snap("makuuchi")),
       heyaHistory: [{ heyaId: "h1", joinWeek: 1 }],
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["in-1", inside],
         ["al-1", alum],
@@ -399,7 +399,7 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
       rank: "ozeki",
       isRetired: true,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["h1", mockHeya("h1")],
         ["h2", mockHeya("h2")],
@@ -432,7 +432,7 @@ describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
       careerWins: 500,
       milestones: [mkMilestone("100 Career Wins")],
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2030,
       rikishi: new Map([
         ["r-new", fresh],
@@ -453,7 +453,7 @@ describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
 
 describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => {
   function worldWithPolicies(policies: string[]): WorldState {
-    return MockFactory.createWorld({
+    return makeMockWorld({
       heyas: new Map([["h1", mockHeya("h1", { rikishiIds: [] })]]),
       economy: {
         rikishiCouncil: {
@@ -476,7 +476,7 @@ describe("BloodlineService.applyHeritageBonus (perf-audit B2)", () => {
   function worldWithBloodline(power: number): WorldState {
     const r = mockRikishi("r1", { id: "r1", stats: { power } as Rikishi["stats"] });
     r.lineage = { bloodlineTraitId: "strong" };
-    return MockFactory.createWorld({
+    return makeMockWorld({
       rikishi: new Map([["r1", r]]),
       bloodlineRegistry: {
         traits: {
@@ -511,7 +511,7 @@ describe("applyWeeklyDegeiko host selection (perf-audit B3)", () => {
       heyaId: "heya-h",
       isRetired: true,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["heya-g", mockHeya("heya-g", { rikishiIds: ["guest-a"] })],
         ["heya-h", mockHeya("heya-h", { rikishiIds: ["host-a", "host-ret"] })],
@@ -550,7 +550,7 @@ describe("projectCornerAdvice match selection (perf-audit B4)", () => {
       { boutId: "m1", day: 5, eastRikishiId: "p1", westRikishiId: "o1" } as MatchSchedule,
       { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" } as MatchSchedule,
     ];
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["p1", p1],
         ["o1", o1],

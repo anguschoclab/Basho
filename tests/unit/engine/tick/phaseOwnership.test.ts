@@ -17,7 +17,7 @@
  * is the baseline-scenario inventory, not a proof of exhaustive ownership.
  */
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, emptyMediaState } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
@@ -102,20 +102,7 @@ function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
     // behavior once any media phase has lazy-created the segment — so the
     // presence is written explicitly.
     economy: {
-      mediaState: {
-        version: "1.0.0",
-        heyaPressure: {},
-        mediaHeat: {},
-        headlines: [],
-        bashoStreaks: {},
-        streakHeadlinesFired: {},
-        promoWatchFired: {},
-        retirementWatchFired: {},
-        titleRaceDayFired: {},
-        injuryWithdrawalFired: {},
-        mediaHeatHistory: {},
-        absenceAnnouncements: [],
-      },
+      mediaState: emptyMediaState(),
     } as never,
   });
 }

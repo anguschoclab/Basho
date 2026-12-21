@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { SimTuningService } from "@/engine/simulation/SimTuningService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("SimTuningService.topKimarite (for...in optimization)", () => {
   it("correctly sorts by count descending", () => {

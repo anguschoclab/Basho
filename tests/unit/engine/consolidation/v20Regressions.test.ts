@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -36,7 +36,7 @@ const playoff = isPlayoffScenario;
 
 describe("V20-E1 — cross-division standings leak", () => {
   const mkWorld = () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const jLeader = mockRikishi("j-lead", { division: "juryo" });
     const mE = mockRikishi("m-e1", { division: "makuuchi" });
     const mW = mockRikishi("m-w1", { division: "makuuchi" });
@@ -72,7 +72,7 @@ describe("V20-E1 — cross-division standings leak", () => {
 // end; over enough seeds the probability roll must fire at least once.
 describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
   const buildWorld = (seed: string) => {
-    const world = MockFactory.createWorld({ seed });
+    const world = makeMockWorld({ seed });
     const heya = mockHeya("heya_a");
     const oyakata = MockFactory.createOyakata(heya.oyakataId, {
       heyaId: heya.id,
@@ -131,7 +131,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
 // activeRikishiIds with no isMaezumo guard.
 describe("V20-E5 — maezumo exclusion", () => {
   it("maezumo bout results do not write standings or career counters", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const filler = mockRikishi("mz-1", {
       division: "jonokuchi",
       isMaezumo: true,
@@ -166,7 +166,7 @@ describe("V20-E5 — maezumo exclusion", () => {
   });
 
   it("maezumo rikishi do not land on record boards", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const filler = mockRikishi("mz-1", {
       isMaezumo: true,
       careerWins: 40,
@@ -187,7 +187,7 @@ describe("V20-E5 — maezumo exclusion", () => {
 // eighth bout, so a day-3 fill is narrated as having seven bouts complete.
 describe("V20-E7 — eighth-bout flag is day-gated", () => {
   it("does not set eighthBoutForRikishiId for a mid-basho callup", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const ids: string[] = [];
     // Odd makushita roster → bottom man needs a fixed callup bout; the donor
     // comes from a lower division in cascade order.
@@ -240,7 +240,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
     // 0.04 mint chance → brute-force world seeds until a sibling appears.
     let verified = false;
     for (let i = 0; i < 300 && !verified; i++) {
-      const world = MockFactory.createWorld({ seed: `v20-e13-${i}` });
+      const world = makeMockWorld({ seed: `v20-e13-${i}` });
       const playerHeya = mockHeya("heya_p");
       const npcHeya = mockHeya("heya_n");
       // Replace the roster wholesale: with only player+NPC heyas the sibling
@@ -287,7 +287,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
 // candidates the NPC path already consumed — pool zombies.
 describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
   it("candidate minted by the NPC fill is absent after finalize merges", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const npcHeya = mockHeya("heya_n");
     world.heyas.set(npcHeya.id, npcHeya);
     // Bidding requires the heya's oyakata to exist in world.oyakata.
@@ -361,7 +361,7 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
 describe("PR#1202 — getHeyaRoster contract", () => {
   it("returns all and only non-retired heya members", async () => {
     const { EntityCollection } = await import("@/engine/core/EntityCollection");
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("h1", { rikishiIds: ["a1", "a2", "r1"] });
     world.heyas.set(heya.id, heya);
     const active1 = mockRikishi("a1", { heyaId: heya.id });
@@ -378,7 +378,7 @@ describe("PR#1202 — getHeyaRoster contract", () => {
 
     // Edges: unknown heya → empty; all-retired heya → empty.
     expect(EntityCollection.getHeyaRoster(world, "nope")).toEqual([]);
-    const world2 = MockFactory.createWorld();
+    const world2 = makeMockWorld();
     const h2 = mockHeya("h2");
     world2.heyas.set(h2.id, h2);
     const onlyRetired = mockRikishi("rr", {
@@ -398,7 +398,7 @@ describe("PR#1202 — getHeyaRoster contract", () => {
 describe("PR#1203 — oyakata incident dedup semantics", () => {
   it("dedupes within the same tick only", async () => {
     const { consolidateOyakataMemoryPure } = await import("@/engine/tick/phases/npc_ai/memory");
-    const world = MockFactory.createWorld({ week: 10 });
+    const world = makeMockWorld({ week: 10 });
     const oyakata = MockFactory.createOyakata("oy1", { heyaId: "h1" });
     let evSeq = 0;
     const mkEvent = (summary: string) =>
