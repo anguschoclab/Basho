@@ -153,9 +153,9 @@ describe("S7-39 — tickRikishiRecovery is pure", () => {
       injuryStatus: { type: "sprain", severity: "moderate", weeksRemaining: 1 },
     });
     const before = JSON.parse(JSON.stringify(r));
-    const out = tickRikishiRecovery(r, 1.0) as unknown;
+    const out = tickRikishiRecovery(r, 1.0);
     expect(r).toEqual(before);
-    const updated = (out as { rikishi?: typeof r }).rikishi ?? r;
+    const updated = out.rikishi;
     expect(updated.injured).toBe(false);
     expect(updated.injuryWeeksRemaining).toBe(0);
     expect(updated.recentlyReturnedFromInjury).toBe(true);
@@ -364,7 +364,7 @@ describe("S5-5 — meta-era record ids unique per record", () => {
     world.history.globalKimariteStats = pushStats;
     const i3 = processYearlyEraDrift(world);
     const id3 = findEraId(i3);
-    expect(id3).toBeDefined();
+    expect(typeof id3).toBe("string");
     // Same year + same tone must NOT re-mint the identical record id.
     expect(id3).not.toBe(id1);
   });

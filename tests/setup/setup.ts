@@ -35,7 +35,12 @@ beforeAll(() => {
 });
 
 // jsdom does not implement matchMedia, but useIsMobile (sidebar, breadcrumbs,
-// nav search) relies on it. Shape mirrors the defensive stub in sonner.test.tsx.
+// nav search) relies on it.
+// SEAM: partial MediaQueryList factory → full `typeof window.matchMedia`.
+// BOUNDARY: jsdom — matchMedia is unimplemented. MISSING SURFACE: the real
+// implementation's change-event dispatch and listener bookkeeping; consumers
+// under test only read `matches`/`media` and register no-op listeners.
+// Centralized here — component tests must NOT restub matchMedia locally.
 beforeAll(() => {
   if (!hasDOM) return;
   if (!window.matchMedia) {
@@ -53,6 +58,11 @@ beforeAll(() => {
 });
 
 // jsdom does not implement ResizeObserver, but recharts ResponsiveContainer relies on it.
+// SEAM: no-op class → full `typeof ResizeObserver`. BOUNDARY: jsdom —
+// ResizeObserver is unimplemented. MISSING SURFACE: observation callbacks and
+// box-type reporting; ResponsiveContainer only needs construction plus the
+// three lifecycle methods to exist. Centralized here — component tests must
+// NOT restub ResizeObserver locally.
 beforeAll(() => {
   if (!hasDOM) return;
   if (typeof globalThis.ResizeObserver === "undefined") {

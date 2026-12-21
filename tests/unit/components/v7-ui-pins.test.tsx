@@ -54,6 +54,12 @@ function mockUseGame(world: Partial<WorldState> | null) {
 }
 
 function mockStore(world: Partial<WorldState> | null) {
+  // SEAM: partial selector-driven implementation → full `typeof useGameStore`.
+  // BOUNDARY: zustand — the real store is a curried create() hybrid with
+  // overloads (selector form, no-arg form) plus statics (getState/setState/
+  // subscribe). MISSING SURFACE: everything except the single-selector call
+  // shape these components exercise. vi.mocked replaces the module binding
+  // entirely, so no statics are reachable in this file by design.
   vi.mocked(useGameStore).mockImplementation(((sel: (s: unknown) => unknown) =>
     sel({
       workerWorld: malformedInput<WorldState | null>(world, "vestigial store slice — components read the canonical UI world via useGame post-WS4"),

@@ -7,6 +7,7 @@ import {
   type IStorageProvider,
 } from "@/engine/persistence/storageProvider";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import { stubFileForSizeGate } from "@tests/helpers/utils/domStubs";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MigrationService } from "@/engine/persistence/MigrationService";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
@@ -459,7 +460,7 @@ describe("saveload - oversized input rejection", () => {
     // Stub only the File shape importSave touches — no need to allocate a
     // real multi-MB payload in a unit test.
     const textSpy = vi.fn();
-    const oversized = { size: MAX_SAVE_BYTES + 1, text: textSpy } as unknown as File;
+    const oversized = stubFileForSizeGate({ size: MAX_SAVE_BYTES + 1, text: textSpy });
 
     const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
     const result = await importSave(oversized);
@@ -471,7 +472,7 @@ describe("saveload - oversized input rejection", () => {
 
   it("rejects a file whose size is not a finite number", async () => {
     const textSpy = vi.fn();
-    const bogus = { size: Number.NaN, text: textSpy } as unknown as File;
+    const bogus = stubFileForSizeGate({ size: Number.NaN, text: textSpy });
 
     const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
     const result = await importSave(bogus);

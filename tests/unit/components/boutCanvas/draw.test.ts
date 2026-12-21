@@ -4,6 +4,7 @@
  * values, arc y-offset, and family/isLoser params.
  */
 import { describe, it, expect, vi } from "vitest";
+import { stubCanvasContext2D } from "@tests/helpers/utils/domStubs";
 import { drawRikishi } from "@/components/basho/boutReplay/boutCanvas/draw";
 import type { RikishiState, BodyPhase } from "@/components/basho/boutReplay/boutCanvas/types";
 import type { UIRikishi } from "@/presenters/rikishi/types";
@@ -68,9 +69,7 @@ function makeMockCtx() {
     fillText: vi.fn(),
     measureText: vi.fn(() => ({ width: 50 })),
   };
-  // SEAM: the partial canvas mock is structurally unrelated to the real
-  // CanvasRenderingContext2D — the single documented DOM-mock conversion.
-  return ctx as unknown as CanvasRenderingContext2D & typeof ctx;
+  return stubCanvasContext2D(ctx);
 }
 
 function makeState(overrides: Partial<RikishiState> = {}): RikishiState {

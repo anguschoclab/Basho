@@ -6,15 +6,16 @@
 import { describe, it, expect, vi } from "vitest";
 import type { KeyboardEvent } from "react";
 import { activationKeyHandler } from "@/lib/a11y";
+import { stubKeyboardEvent } from "@tests/helpers/utils/domStubs";
 
 function fakeKeyEvent(key: string, target?: HTMLElement, currentTarget?: HTMLElement) {
   const preventDefault = vi.fn();
-  const event = {
+  const event = stubKeyboardEvent({
     key,
     preventDefault,
     target: target ?? null,
     currentTarget: currentTarget ?? null,
-  } as unknown as KeyboardEvent<HTMLElement>;
+  });
   return { event, preventDefault };
 }
 

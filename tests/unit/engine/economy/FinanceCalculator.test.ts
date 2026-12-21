@@ -25,6 +25,7 @@ import { KOENKAI_INCOME_POWERFUL, KOENKAI_INCOME_NONE } from "@/constants/engine
 // none band, so this income is present in every calculation below.
 const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -162,21 +163,19 @@ describe("FinanceCalculator — income components", () => {
   });
 
   it("includes sponsor tier income from koenkai members", () => {
-    const sponsor1 = { sponsorId: "s1", tier: "T2", active: true } as unknown as Sponsor;
-    const sponsor2 = { sponsorId: "s2", tier: "T3", active: true } as unknown as Sponsor;
-    const koenkai = {
-      koenkaiId: "k1",
+    const sponsor1 = MockFactory.createSponsor("s1", { tier: "T2" });
+    const sponsor2 = MockFactory.createSponsor("s2", { tier: "T3" });
+    const koenkai = MockFactory.createKoenkai("k1", {
       heyaId: "h1",
-      strengthBand: "moderate",
       members: [{ sponsorId: "s1" }, { sponsorId: "s2" }],
-    } as unknown as Koenkai;
-    const sponsorPool = {
+    } as Partial<Koenkai>);
+    const sponsorPool = MockFactory.createSponsorPool({
       sponsors: new Map([
         ["s1", sponsor1],
         ["s2", sponsor2],
       ]),
       koenkais: new Map([["k1", koenkai]]),
-    };
+    } as Partial<SponsorPool>);
 
     const heya = makeMockHeya("h1", {
       funds: 50_000_000,
@@ -196,6 +195,51 @@ describe("FinanceCalculator — income components", () => {
     const weeklySponsor = monthlySponsor / 4;
     const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY;
     expect(result.revenue).toBeCloseTo(weeklySponsor + otherIncome, 0);
+  });
+
+  it("characterizes production sponsor reads: inactive members and unknown koenkai pay nothing", () => {
+    const activeSponsor = MockFactory.createSponsor("s-active", { tier: "T2" });
+    const inactiveSponsor = MockFactory.createSponsor("s-inactive", { tier: "T5", active: false });
+    const koenkai = MockFactory.createKoenkai("k1", {
+      heyaId: "h1",
+      members: [{ sponsorId: "s-active" }, { sponsorId: "s-inactive" }],
+    } as Partial<Koenkai>);
+    const heya = makeMockHeya("h1", {
+      funds: 50_000_000,
+      koenkaiBand: "none",
+      koenkaiId: "k1",
+      facilities: { training: 0, recovery: 0, nutrition: 0 },
+      staffIds: [],
+      rikishiIds: [],
+    });
+    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    world.economy.sponsorPool = MockFactory.createSponsorPool({
+      sponsors: new Map([
+        ["s-active", activeSponsor],
+        ["s-inactive", inactiveSponsor],
+      ]),
+      koenkais: new Map([["k1", koenkai]]),
+    } as Partial<SponsorPool>);
+
+    const withKoenkai = calculateHeyaWeeklyFinances(heya, world);
+    // Only the active T2 sponsor pays — the inactive T5 contributes nothing
+    // despite the higher tier.
+    expect(withKoenkai.revenue).toBeCloseTo(
+      SPONSOR_TIER_INCOME.T2 / 4 + JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY,
+      0,
+    );
+
+    // A dangling koenkaiId (no koenkai record) pays no sponsor income at all.
+    const orphanWorld = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    orphanWorld.economy.sponsorPool = MockFactory.createSponsorPool({
+      sponsors: new Map([["s-active", activeSponsor]]),
+      koenkais: new Map(),
+    } as Partial<SponsorPool>);
+    const orphaned = calculateHeyaWeeklyFinances(heya, orphanWorld);
+    expect(orphaned.revenue).toBeCloseTo(
+      JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY,
+      0,
+    );
   });
 
   it("includes JSA base weekly grant", () => {
@@ -410,16 +454,16 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
       economy: {
         sponsorPool: {
           sponsors: new Map([
-            ["s1", { id: "s1", tier: "gold" } as unknown as Sponsor],
-            ["s2", { id: "s2", tier: "bronze" } as unknown as Sponsor],
+            ["s1", MockFactory.createSponsor("s1", { tier: "T2" })],
+            ["s2", MockFactory.createSponsor("s2", { tier: "T3" })],
           ]),
           koenkais: new Map([
             [
               "koen-1",
-              {
-                id: "koen-1",
+              MockFactory.createKoenkai("koen-1", {
+                heyaId: "heya-bd",
                 members: [{ sponsorId: "s1" }, { sponsorId: "s2" }],
-              } as unknown as Koenkai,
+              } as Partial<Koenkai>),
             ],
           ]),
         },
@@ -437,10 +481,7 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
           "komusubi" as keyof typeof JSA_PER_WRESTLER_SUBSIDY_MONTHLY
         ] ?? 0)) /
       4;
-    const expectedSponsor =
-      ((SPONSOR_TIER_INCOME["gold" as keyof typeof SPONSOR_TIER_INCOME] ?? 0) +
-        (SPONSOR_TIER_INCOME["bronze" as keyof typeof SPONSOR_TIER_INCOME] ?? 0)) /
-      4;
+    const expectedSponsor = (SPONSOR_TIER_INCOME.T2 + SPONSOR_TIER_INCOME.T3) / 4;
 
     expect(result.income.koenkai).toBeCloseTo(expectedKoenkai);
     expect(result.income.jsaSubsidy).toBeCloseTo(expectedJsa);

@@ -16,6 +16,7 @@
  * sendCommand uses.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
 import { renderHook } from "@testing-library/react";
 import { useFlowActions } from "@/state/game/provider/useFlowActions";
 import { useGameStore } from "@/state/stores/gameStore";
@@ -40,9 +41,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     useGameStore.setState({
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
-      // SEAM: the store holds a real Worker reference; tests only need postMessage —
-      // single documented conversion for the structurally-unrelated stub.
-      worker: { postMessage: vi.fn() } as unknown as Worker,
+      worker: mockWorker().worker,
     });
   });
 
@@ -85,9 +84,7 @@ describe("useFlowActions — mutation dispatch acceptance is reported", () => {
     useGameStore.setState({
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
-      // SEAM: the store holds a real Worker reference; tests only need postMessage —
-      // single documented conversion for the structurally-unrelated stub.
-      worker: { postMessage: vi.fn() } as unknown as Worker,
+      worker: mockWorker().worker,
     });
   });
 

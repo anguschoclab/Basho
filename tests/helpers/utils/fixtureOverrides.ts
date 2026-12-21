@@ -35,7 +35,18 @@ function mergeUnknown(base: unknown, override: unknown): unknown {
   return merged;
 }
 
-/** Return a fixture with plain-object overrides deeply merged into `base`. */
+/**
+ * Return a fixture with plain-object overrides deeply merged into `base`.
+ *
+ * TESTED FIXTURE INFRASTRUCTURE: the terminal `as T` is the single sanctioned
+ * generic cast in the fixture system — `mergeUnknown` operates on erased
+ * plain objects and the `FixtureOverrides<T>` input type is what actually
+ * constrains callers. The merge semantics themselves (replacement atoms,
+ * undefined-clears, deep plain-object merge) are pinned exhaustively in
+ * tests/unit/helpers/fixtureOverrides.test.ts. Do not widen this cast or
+ * copy it into test files — construct fixtures through typed factory
+ * contracts instead.
+ */
 export function mergeFixture<T>(base: T, overrides: FixtureOverrides<T> = {} as FixtureOverrides<T>): T {
   return mergeUnknown(base, overrides) as T;
 }

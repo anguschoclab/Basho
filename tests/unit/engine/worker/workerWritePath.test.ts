@@ -15,6 +15,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { MediaState } from "@/engine/types/media";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 import type { WorldState } from "@/engine/types/world";
 
 const originalSelf = globalThis.self;
@@ -22,13 +23,6 @@ const originalPostMessage = globalThis.postMessage;
 const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
-
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: unknown;
-}
-
 
 function mockMediaState(heyaPressure: Record<string, number>): MediaState {
   return {
@@ -47,20 +41,27 @@ function mockMediaState(heyaPressure: Record<string, number>): MediaState {
   };
 }
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) mockGlobal.self = globalThis;
 
 afterAll(() => {
-  if (originalPostMessage === undefined)
-    delete (globalThis as unknown as Record<string, unknown>).postMessage;
-  else mockGlobal.postMessage = originalPostMessage;
-  if (originalOnmessage === undefined)
-    delete (globalThis as unknown as Record<string, unknown>).onmessage;
-  else mockGlobal.onmessage = originalOnmessage;
-  if (originalSelf === undefined) delete (globalThis as unknown as Record<string, unknown>).self;
-  else mockGlobal.self = originalSelf;
+  if (originalPostMessage === undefined) {
+    delete (globalThis as { postMessage?: unknown }).postMessage;
+  } else {
+    mockGlobal.postMessage = originalPostMessage;
+  }
+  if (originalOnmessage === undefined) {
+    delete (globalThis as { onmessage?: unknown }).onmessage;
+  } else {
+    mockGlobal.onmessage = originalOnmessage;
+  }
+  if (originalSelf === undefined) {
+    delete (globalThis as { self?: unknown }).self;
+  } else {
+    mockGlobal.self = originalSelf;
+  }
 });
 
 vi.mock("@/engine/worker/digestProjections", () => ({

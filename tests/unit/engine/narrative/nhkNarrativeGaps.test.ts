@@ -221,9 +221,11 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       }) as WorldState;
       const impact = withdrawRikishi(world, r.id);
       const withdrawEvent = impact.events?.find((e) => e.data?.status === "withdrawn_kyujo");
-      expect(assertDefined(withdrawEvent).data?.narrative).toBeDefined();
-      expect(Array.isArray(assertDefined(withdrawEvent).data?.narrative)).toBe(true);
-      expect((assertDefined(withdrawEvent).data?.narrative as unknown[])?.length ?? 0).toBeGreaterThan(0);
+      const narrative = assertDefined(withdrawEvent).data?.narrative;
+      expect(Array.isArray(narrative)).toBe(true);
+      if (Array.isArray(narrative)) {
+        expect(narrative.length).toBeGreaterThan(0);
+      }
     });
   });
 
@@ -350,13 +352,15 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       );
       // If prizes were awarded, there should be a ceremony event
       if (ceremonyEvent) {
-        const narrative = ceremonyEvent.data?.narrative as unknown;
-        expect(narrative).toBeDefined();
+        const narrative = ceremonyEvent.data?.narrative;
         expect(Array.isArray(narrative)).toBe(true);
-        const narrativeLines = narrative as Array<{ text: string }>;
-        expect(narrativeLines?.length ?? 0).toBeGreaterThan(0);
-        for (const line of narrativeLines) {
-          expect(hasMissingTokens(line.text)).toBe(false);
+        if (Array.isArray(narrative)) {
+          expect(narrative.length).toBeGreaterThan(0);
+          for (const line of narrative) {
+            expect(typeof line).toBe("object");
+            expect(typeof line.text).toBe("string");
+            expect(hasMissingTokens(line.text)).toBe(false);
+          }
         }
       }
     });
