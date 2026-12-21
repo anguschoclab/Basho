@@ -21,6 +21,9 @@ export default defineConfig({
       "**/*.e2e.test.ts",
       "tests/perf/**",
       "tests/slow/**",
+      // Stryker sandboxes contain full copies of the suite — a crashed
+      // mutation run leaves them behind and they re-run as stale duplicates.
+      ".stryker-tmp/**",
     ],
     testTimeout: 30000,
     // Flag individual tests slower than this in run output — early warning

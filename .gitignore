@@ -95,3 +95,5 @@ test-list.txt
 test-results.json
 consistency-check-*
 scripts/sim/*.txt
+reports/
+.stryker-tmp/
