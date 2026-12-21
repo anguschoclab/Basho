@@ -653,7 +653,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
       westLeadFoot: -0.5, // near center — kosotogari's positional gate
     });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     // kosotogari: deep victim lean or drive-overcommit + nearCenter + non-oshi
     expect(kosotogari.condition(w, l, ctx, st, "east", "west")).toBe(true);
@@ -680,7 +680,7 @@ describe("leg-family step-phase composition — ketaguri/kirikaeshi (C3)", () =>
   it("ketaguri stays OPEN mid-stride (T-C3k1)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -688,7 +688,7 @@ describe("leg-family step-phase composition — ketaguri/kirikaeshi (C3)", () =>
   it("ketaguri is CLOSED when the advancing foot is planted (T-C3k2)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.05 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -728,7 +728,7 @@ describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
   it("sotogake stays OPEN when the victim's lead leg is loaded (T-C3t1)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -736,7 +736,7 @@ describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
   it("sotogake is CLOSED when the victim's weight is off the lead leg (T-C3t2)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -744,7 +744,7 @@ describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
   it("uchigake is CLOSED when the victim's weight is off the lead leg (T-C3t3)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.45 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(uchigake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -788,7 +788,7 @@ describe("leg-family load composition — omata/chongake (C3)", () => {
   it("chongake stays OPEN when the victim's lead leg is loaded (T-C3c1)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -796,7 +796,7 @@ describe("leg-family load composition — omata/chongake (C3)", () => {
   it("chongake is CLOSED when the victim's weight is off the lead leg (T-C3c2)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -838,7 +838,7 @@ describe("susoharai/tsumatori — frequency-draw passenger repair", () => {
   });
 
   it("susoharai is CLOSED under belt grip — sweeping leg cannot swing (T-SH3)", () => {
-    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, eastGrip: "hidari_yotsu" as never });
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, eastGrip: "uwate" });
     const st = makeEngineState();
     const w = mockRikishi("w");
     const l = mockRikishi("l");
@@ -886,7 +886,7 @@ describe("nimaigeri — loaded-leg kick-out composition", () => {
   it("nimaigeri stays OPEN when the victim's supporting leg is loaded (T-NM1)", () => {
     const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -894,7 +894,7 @@ describe("nimaigeri — loaded-leg kick-out composition", () => {
   it("nimaigeri is CLOSED when the victim's leg is unweighted (T-NM2)", () => {
     const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" as never });
+    const w = mockRikishi("w", { style: "yotsu" });
     const l = mockRikishi("l");
     expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
