@@ -1,4 +1,5 @@
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
+import type { Heya } from "@/engine/types/heya";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
 /**
@@ -161,3 +162,50 @@ export function createRikishiFixture(
 
   return mergeFixture<Rikishi>(base, mergedOverrides);
 }
+
+/**
+ * Construct a type-complete Heya on the unified neutral profile.
+ *
+ * Unified-default choices, evidence-grounded:
+ * - facilities 50/50/50: production genesis stables land in the 25-50 range
+ *   (genesisFacilityLevel scales 18+rosterTarget capped at HEYA_FACILITIES_DEFAULT),
+ *   so mid-scale is the representative neutral. MockFactory's 10/10/10 is a
+ *   low-end outlier; utils happened to match but for no principled reason.
+ * - riskIndicators omits the optional welfare key, matching production
+ *   (HeyaFactory writes exactly financial/governance/rivalry).
+ * - All five band fields + oyakataId + prestige present — the type-incomplete
+ *   dishonesty of utils.makeMockHeya (hidden by `as Heya`) is extinguished.
+ *
+ * mergeFixture deep-merge algebra throughout: nested partial overrides compose
+ * with sibling defaults — the shallow-spread destruction behavior of
+ * utils.makeMockHeya does NOT exist here.
+ */
+export function createHeyaFixture(
+  id: string,
+  overrides: FixtureOverrides<Heya> = {}
+): Heya {
+  const base = {
+    id,
+    name: `Heya ${id}`,
+    oyakataId: `oyakata_${id}`,
+    rikishiIds: [],
+    staffIds: [],
+    statureBand: "established",
+    prestigeBand: "respected",
+    facilitiesBand: "adequate",
+    koenkaiBand: "moderate",
+    runwayBand: "comfortable",
+    reputation: 50,
+    prestige: 50,
+    funds: 5_000_000,
+    scandalScore: 0,
+    governanceStatus: "good_standing",
+    politicalCapital: 50,
+    facilities: { training: 50, recovery: 50, nutrition: 50 },
+    riskIndicators: { financial: false, governance: false, rivalry: false },
+    lineage: [],
+    historicalYusho: 0,
+  } as Heya;
+  return mergeFixture<Heya>(base, overrides);
+}
+

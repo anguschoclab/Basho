@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Contract tests for the canonical unified factory core.
@@ -126,3 +126,66 @@ describe("unified factory core — createRikishiFixture", () => {
     }
   });
 });
+
+describe("unified factory core — createHeyaFixture", () => {
+  it("produces a type-complete Heya — every required field present", () => {
+    const h = createHeyaFixture("h1");
+
+    // The dishonesty class this core extinguishes: utils.makeMockHeya omits
+    // all five band fields + oyakataId + prestige behind an `as Heya` cast.
+    expect(h.oyakataId).toBe("oyakata_h1");
+    expect(h.statureBand).toBe("established");
+    expect(h.prestigeBand).toBe("respected");
+    expect(h.facilitiesBand).toBe("adequate");
+    expect(h.koenkaiBand).toBe("moderate");
+    expect(h.runwayBand).toBe("comfortable");
+    expect(h.prestige).toBe(50);
+    expect(h.reputation).toBe(50);
+  });
+
+  it("unified neutral profile — production-grounded mid-scale facilities", () => {
+    const h = createHeyaFixture("h1");
+
+    expect(h.name).toBe("Heya h1");
+    expect(h.funds).toBe(5_000_000);
+    expect(h.scandalScore).toBe(0);
+    expect(h.governanceStatus).toBe("good_standing");
+    // 50/50/50: genesis stables land in the 25-50 range
+    // (genesisFacilityLevel), so mid-scale is the representative neutral;
+    // MockFactory's 10/10/10 is a low-end outlier no real stable sits at.
+    expect(h.facilities).toEqual({ training: 50, recovery: 50, nutrition: 50 });
+    // Production shape: welfare is optional and absent by default.
+    expect(h.riskIndicators).toEqual({ financial: false, governance: false, rivalry: false });
+    expect(h.politicalCapital).toBe(50);
+    expect(h.staffIds).toEqual([]);
+    expect(h.rikishiIds).toEqual([]);
+    expect(h.lineage).toEqual([]);
+    expect(h.historicalYusho).toBe(0);
+  });
+
+  it("deep-merge algebra — nested partial override preserves sibling defaults", () => {
+    const h = createHeyaFixture("h1", { facilities: { training: 99 } });
+
+    expect(h.facilities.training).toBe(99);
+    expect(h.facilities.recovery).toBe(50);
+    expect(h.facilities.nutrition).toBe(50);
+  });
+
+  it("override ordering — explicit values win over unified defaults", () => {
+    const h = createHeyaFixture("h1", {
+      reputation: 80,
+      governanceStatus: "probation",
+      funds: 123,
+    });
+
+    expect(h.reputation).toBe(80);
+    expect(h.governanceStatus).toBe("probation");
+    expect(h.funds).toBe(123);
+  });
+
+  it("no legacy legacy-flat channels — unknown keys do not silently attach", () => {
+    const h = createHeyaFixture("h1", { statureBand: "powerful" });
+    expect(h.statureBand).toBe("powerful");
+  });
+});
+

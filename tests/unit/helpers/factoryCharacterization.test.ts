@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 
 /**
  * Characterization pins for the two legacy rikishi facades.
@@ -146,3 +146,76 @@ describe("legacy facade characterization — utils.mockRikishi", () => {
     expect(r.stats.power).toBe(85);
   });
 });
+
+describe("legacy facade characterization — MockFactory.createHeya", () => {
+  it("pins exact default field surface", () => {
+    const h = MockFactory.createHeya("h1");
+
+    expect(h.name).toBe("Heya h1");
+    expect(h.oyakataId).toBe("oyakata_h1");
+    expect(h.statureBand).toBe("established");
+    expect(h.prestigeBand).toBe("respected");
+    expect(h.facilitiesBand).toBe("adequate");
+    expect(h.koenkaiBand).toBe("moderate");
+    expect(h.runwayBand).toBe("comfortable");
+    expect(h.reputation).toBe(50);
+    expect(h.prestige).toBe(50);
+    expect(h.funds).toBe(5_000_000);
+    expect(h.facilities).toEqual({ training: 10, recovery: 10, nutrition: 10 });
+    expect(h.riskIndicators).toEqual({ financial: false, governance: false, rivalry: false });
+    expect(h.lineage).toEqual([]);
+    expect(h.historicalYusho).toBe(0);
+    expect("politicalCapital" in h).toBe(false);
+    expect("staffIds" in h).toBe(false);
+  });
+
+  it("pins deep-merge algebra on nested overrides", () => {
+    const h = MockFactory.createHeya("h1", { facilities: { training: 99 } });
+
+    // mergeFixture deep-merges: sibling defaults survive a partial nested override.
+    expect(h.facilities.training).toBe(99);
+    expect(h.facilities.recovery).toBe(10);
+    expect(h.facilities.nutrition).toBe(10);
+  });
+});
+
+describe("legacy facade characterization — utils.makeMockHeya", () => {
+  it("pins exact default field surface including type-incomplete gaps", () => {
+    const h = makeMockHeya("h1");
+
+    expect(h.name).toBe("Heya-h1");
+    expect(h.funds).toBe(5_000_000);
+    expect(h.reputation).toBe(50);
+    expect(h.scandalScore).toBe(0);
+    expect(h.governanceStatus).toBe("good_standing");
+    expect(h.politicalCapital).toBe(50);
+    expect(h.koenkaiBand).toBe("moderate");
+    expect(h.staffIds).toEqual([]);
+    expect(h.facilities).toEqual({ training: 50, recovery: 50, nutrition: 50 });
+    expect(h.riskIndicators).toEqual({ financial: false, welfare: false, governance: false, rivalry: false });
+
+    // The type-incomplete dishonesty surface, pinned exactly: five required
+    // Heya fields are ABSENT (the `as Heya` cast hides them). Tests reading
+    // these through a utils heya see undefined where production never
+    // produces it.
+    expect(h.oyakataId).toBeUndefined();
+    expect(h.statureBand).toBeUndefined();
+    expect(h.prestigeBand).toBeUndefined();
+    expect(h.facilitiesBand).toBeUndefined();
+    expect(h.runwayBand).toBeUndefined();
+    expect(h.prestige).toBeUndefined();
+  });
+
+  it("pins shallow-spread algebra — nested partial override DESTROYS siblings", () => {
+    const h = makeMockHeya("h1", { facilities: { training: 99 } as never });
+
+    // `...overrides` shallow spread replaces the whole nested object —
+    // recovery/nutrition become undefined. This is the sharpest behavioral
+    // difference between the two facades and must be preserved exactly
+    // until convergence.
+    expect(h.facilities.training).toBe(99);
+    expect(h.facilities.recovery).toBeUndefined();
+    expect(h.facilities.nutrition).toBeUndefined();
+  });
+});
+
