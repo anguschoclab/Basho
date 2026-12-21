@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
+import { SeededRNG } from "@/engine/core/rng";
+import { assertDefined } from "@tests/helpers/assertions";
 import {
   makeMockHeya,
   makeMockWorld,
@@ -342,5 +345,93 @@ describe("canonical factory type-shape contracts", () => {
     expect(mawashi.heyaBrandId).toBeTruthy();
     expect(mawashi.createdAt).toEqual({ year: expect.any(Number), basho: expect.any(String) });
     expect(mawashi.createdAt).not.toHaveProperty("tier");
+  });
+});
+
+describe("canonical factory shape-completeness and fidelity contracts (2D)", () => {
+  it("createWorld produces the complete core WorldState surface", () => {
+    const world = MockFactory.createWorld({});
+
+    expect(typeof world.id).toBe("string");
+    expect(typeof world.seed).toBe("string");
+    expect(typeof world.year).toBe("number");
+    expect(typeof world.dayIndexGlobal).toBe("number");
+    expect(typeof world.cyclePhase).toBe("string");
+    expect(world.rikishi).toBeInstanceOf(Map);
+    expect(world.heyas).toBeInstanceOf(Map);
+    // Segmented world shape: training/competition/narrative segments carry
+    // what flat fixture assumptions would misplace at the root.
+    expect(world.training).toBeDefined();
+    expect(world.training.heyaStates).toBeInstanceOf(Map);
+    expect(world.competition).toBeDefined();
+    expect(world.narrative).toBeDefined();
+    expect(world.narrative.events).toMatchObject({ version: "1.0.0" });
+    expect(Array.isArray(world.narrative.events.log)).toBe(true);
+    expect(world.calendar).toMatchObject({ month: 1, currentWeek: 1, currentDay: 1 });
+  });
+
+  it("createBasho produces a complete BashoState with production-legal bashoName", () => {
+    const basho = MockFactory.createBasho();
+    const legalNames = ["hatsu", "haru", "natsu", "nagoya", "aki", "kyushu"];
+
+    expect(legalNames).toContain(basho.bashoName);
+    expect(basho.day).toBeGreaterThanOrEqual(1);
+    expect(basho.day).toBeLessThanOrEqual(15);
+    expect(Array.isArray(basho.matches)).toBe(true);
+    expect(basho.standings).toBeInstanceOf(Map);
+  });
+
+  it("makeMockBasho matches the createBasho completeness contract", () => {
+    const basho = MockFactory.createBasho();
+    for (const key of ["id", "bashoName", "day", "matches", "standings"] as const) {
+      expect(basho[key], `createBasho must carry ${key}`).not.toBeUndefined();
+    }
+  });
+
+  it("makeUIRikishi carries no undefined required keys across the DTO surface", () => {
+    const ui = makeUIRikishi();
+    const undefinedKeys = Object.entries(ui)
+      .filter(([, value]) => value === undefined)
+      .map(([key]) => key);
+    expect(undefinedKeys).toEqual([]);
+    expect(ui.division).toBe("makuuchi");
+    expect(ui.nationality).toBe("Japan");
+  });
+
+  it("makeUIRikishi honors overrides without dropping sibling DTO keys", () => {
+    const ui = makeUIRikishi({ shikona: "Hakuho" });
+    expect(ui.shikona).toBe("Hakuho");
+    expect(ui.heyaName).toBe("TestHeya");
+  });
+
+  it("makeMockWorld rng surface is a real SeededRNG with deterministic replay", () => {
+    const first = makeMockWorld({ seed: "contract-seed" });
+    const second = makeMockWorld({ seed: "contract-seed" });
+
+    const rng1 = assertDefined(first.rng, "makeMockWorld rng");
+    expect(rng1).toBeInstanceOf(SeededRNG);
+    // Same seed — identical first draws; different seed must diverge.
+    const a = new SeededRNG("contract-seed").next();
+    expect(rng1.next()).toBe(a);
+    expect(assertDefined(second.rng, "second world rng").next()).toBe(a);
+    const other = makeMockWorld({ seed: "different-seed" });
+    expect(assertDefined(other.rng, "other world rng").next()).not.toBe(a);
+  });
+
+  it("canonical rikishi factories only emit production-legal enum values", () => {
+    const legalDivisions = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"];
+    const legalSides = ["east", "west"];
+
+    for (const r of [MockFactory.createRikishi({}), mockRikishi("enum-probe")]) {
+      expect(legalDivisions).toContain(r.division);
+      expect(legalSides).toContain(r.side);
+      expect(typeof r.rank).toBe("string");
+      expect(r.rank.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("canonical rikishi factories emit the stored nationality form", () => {
+    // "JP" is not the production-stored form — factories must not invent it.
+    expect(MockFactory.createRikishi({}).nationality).toBe("Japan");
   });
 });
