@@ -6,7 +6,8 @@
  */
 import { describe, it, expect } from "vitest";
 import { generateCareerSnapshot } from "@/engine/history/history";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { RikishiEconomics } from "@/engine/types/economy";
 
 describe("generateCareerSnapshot — totalEarningsAtBasho", () => {

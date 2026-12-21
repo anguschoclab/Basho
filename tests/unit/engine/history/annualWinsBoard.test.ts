@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { onBashoEnded } from "@/engine/history/records";
 import { createDefaultRecords } from "@/engine/history/records";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 const snap = (basho: string, wins: number) => ({
   id: `s-${basho}`,

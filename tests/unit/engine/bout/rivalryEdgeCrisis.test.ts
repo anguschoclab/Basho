@@ -15,11 +15,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { applyRivalryToRikishi } from "@/engine/bout/boutResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("applyRivalryToRikishi — spite boosts mental for edge crisis", () => {
   it("boosts mental by up to 20% when spite is at max (100)", () => {
-    const r = mockRikishi("r", { mental: 50, aggression: 50 });
+    const r = mockRikishi("r", { stats: { mental: 50, aggression: 50 } });
     const boosted = applyRivalryToRikishi(r, { heat: 100, spite: 100 });
 
     expect(boosted.stats.mental).toBeGreaterThan(r.stats.mental);
@@ -28,14 +28,14 @@ describe("applyRivalryToRikishi — spite boosts mental for edge crisis", () => 
   });
 
   it("does not modify mental when spite is 0", () => {
-    const r = mockRikishi("r", { mental: 50, aggression: 50 });
+    const r = mockRikishi("r", { stats: { mental: 50, aggression: 50 } });
     const boosted = applyRivalryToRikishi(r, { heat: 50, spite: 0 });
 
     expect(boosted.stats.mental).toBe(r.stats.mental);
   });
 
   it("still boosts aggression via heat (existing behavior)", () => {
-    const r = mockRikishi("r", { mental: 50, aggression: 50 });
+    const r = mockRikishi("r", { stats: { mental: 50, aggression: 50 } });
     const boosted = applyRivalryToRikishi(r, { heat: 100, spite: 0 });
 
     expect(boosted.stats.aggression).toBeGreaterThan(r.stats.aggression);

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";

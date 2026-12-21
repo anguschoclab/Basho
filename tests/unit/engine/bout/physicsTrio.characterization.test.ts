@@ -20,7 +20,7 @@ import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { BoutLogEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeBout(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -75,18 +75,18 @@ type RikishiOverrides = Parameters<typeof mockRikishi>[1];
 const MATCHUPS: Array<[label: string, east: RikishiOverrides, west: RikishiOverrides]> = [
   [
     "balanced-50s",
-    { power: 50, speed: 50, balance: 50, technique: 50 },
-    { power: 50, speed: 50, balance: 50, technique: 50 },
+    { stats: { power: 50, speed: 50, balance: 50, technique: 50 } },
+    { stats: { power: 50, speed: 50, balance: 50, technique: 50 } },
   ],
   [
     "power-vs-speed",
-    { power: 90, speed: 30, balance: 60, technique: 40 },
-    { power: 30, speed: 90, balance: 50, technique: 70 },
+    { stats: { power: 90, speed: 30, balance: 60, technique: 40 } },
+    { stats: { power: 30, speed: 90, balance: 50, technique: 70 } },
   ],
   [
     "oshi-vs-yotsu",
-    { power: 80, speed: 70, technique: 50, style: "oshi" },
-    { power: 75, speed: 40, technique: 80, style: "yotsu" },
+    { stats: { power: 80, speed: 70, technique: 50 }, style: "oshi" },
+    { stats: { power: 75, speed: 40, technique: 80 }, style: "yotsu" },
   ],
 ];
 

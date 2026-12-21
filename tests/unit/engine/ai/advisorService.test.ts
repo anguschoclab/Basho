@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, mockRikishi, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 
 const PLAYER_HEYA_ID = "player-heya";

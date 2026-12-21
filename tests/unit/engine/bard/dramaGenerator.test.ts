@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { processDramaTick } from "@/engine/bard/dramaGenerator";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("dramaGenerator", () => {

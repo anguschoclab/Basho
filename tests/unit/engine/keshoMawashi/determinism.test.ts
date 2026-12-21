@@ -7,7 +7,8 @@
 import { describe, it, expect } from "vitest";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import { generateKeshoMawashi } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Kesho-Mawashi Determinism", () => {

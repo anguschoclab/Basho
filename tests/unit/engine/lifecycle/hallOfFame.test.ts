@@ -6,7 +6,8 @@ import {
   type HoFInductee,
   type HallOfFameState,
 } from "@/engine/history/hallOfFame";
-import { mockRikishi, makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 

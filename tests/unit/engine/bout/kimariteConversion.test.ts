@@ -25,12 +25,8 @@
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { rollKimariteAttempt } from "@/engine/bout/physics/battleShared";
-import {
-  mockRikishi,
-  scriptedRng,
-  makeEngineStateV2,
-  makePushBattleState,
-} from "@tests/unit/engine/utils";
+import { scriptedRng, makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { PhysicalBody } from "@/engine/types/combat-spatial";
 import type { KimariteAttempt } from "@/engine/types/combat-spatial";
 
@@ -54,16 +50,10 @@ function makeOvercommitFixture(
   opts: { pullerTech?: number; victimBalance?: number } = {}
 ) {
   const east = mockRikishi("east-puller", {
-    power: 60,
-    speed: 65,
-    technique: opts.pullerTech ?? 70,
-    balance: 65,
+    stats: { power: 60, speed: 65, technique: opts.pullerTech ?? 70, balance: 65 },
   });
   const west = mockRikishi("west-charger", {
-    power: 65,
-    speed: 60,
-    technique: 55,
-    balance: opts.victimBalance ?? 60,
+    stats: { power: 65, speed: 60, technique: 55, balance: opts.victimBalance ?? 60 },
   });
   const base = makeEngineStateV2({
     phase: { tag: "push_battle", state: makePushBattleState() },
@@ -225,8 +215,8 @@ describe("failed-pull cost (WS1)", () => {
     let displaced = 0;
     for (let g = 0; g < 40; g++) {
       const x = g / 40;
-      const east = mockRikishi("east-charger", { power: 65, speed: 60, technique: 55, balance: 60 });
-      const west = mockRikishi("west-puller", { power: 60, speed: 65, technique: 70, balance: 65 });
+      const east = mockRikishi("east-charger", { stats: { power: 65, speed: 60, technique: 55, balance: 60 } });
+      const west = mockRikishi("west-puller", { stats: { power: 60, speed: 65, technique: 70, balance: 65 } });
       const base = makeEngineStateV2({
         phase: { tag: "push_battle", state: makePushBattleState() },
       });

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 const rng = new SeededRNG("grip-depth-test");

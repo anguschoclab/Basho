@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { initPhysicalBody, isBodyFalling } from "@/engine/bout/boutSpatial";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
 describe("boutSpatial", () => {

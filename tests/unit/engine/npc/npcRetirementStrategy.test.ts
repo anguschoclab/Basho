@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { DefaultRetirementStrategy } from "@/engine/npc/strategy/npcRetirementStrategy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { createDefaultRecords } from "@/engine/history/records";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -23,7 +24,7 @@ function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
 describe("npcRetirementStrategy — year source and force-retire guard", () => {
   it("stamps retirementYear from world.year (2050), not calendar.year (2026)", () => {
     // Rikishi born 2005 => age 45 at world.year 2050 => mandatory retirement
-    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", power: 60 });
+    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
     const heya = makeMockHeya("heya-1", { rikishiIds: ["r45"] });
     const world = makeMockWorld({
       year: 2050,
@@ -41,7 +42,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
   });
 
   it("NPC retirements emit the full unified bookkeeping (events + records cleanup)", () => {
-    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", power: 60 });
+    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
     const heya = makeMockHeya("heya-1", { rikishiIds: ["r45"] });
     const world = makeMockWorld({
       year: 2050,
@@ -84,7 +85,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
     for (let i = 0; i < 16; i++) {
       const id = `young_${i}`;
       ids.push(id);
-      world.rikishi.set(id, mockRikishi(id, { birthYear: 2030, rank: "jonokuchi", power: 30 }));
+      world.rikishi.set(id, mockRikishi(id, { birthYear: 2030, rank: "jonokuchi", stats: { power: 30 } }));
     }
     const heya = makeMockHeya("heya-1", { rikishiIds: ids });
     const oyakata = mockOyakata({

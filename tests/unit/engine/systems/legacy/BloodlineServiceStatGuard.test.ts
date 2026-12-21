@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";

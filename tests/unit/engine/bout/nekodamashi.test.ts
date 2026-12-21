@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { TACTIC_PROFILES, getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { TACTIC_TO_FAMILY, resolveCounterTacticBonus } from "@/engine/types/combat";
 import { resolveTacticalClash, determineCPUTactic } from "@/engine/bout/h2h";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { rngFromSeed } from "@/engine/core/rng";
 
 describe("Nekodamashi tactic — profile", () => {
@@ -80,8 +80,7 @@ describe("Nekodamashi tactic — counter bonus", () => {
 describe("Nekodamashi tactic — NPC selection", () => {
   it("can be selected by high-tech, high-speed NPC (replaces HENKA)", () => {
     const cpu = mockRikishi("r-cpu", {
-      technique: 80,
-      speed: 75,
+      stats: { technique: 80, speed: 75 },
       style: "yotsu",
     });
 
@@ -99,8 +98,7 @@ describe("Nekodamashi tactic — NPC selection", () => {
 
   it("is never selected by low-tech rikishi", () => {
     const cpu = mockRikishi("r-cpu", {
-      technique: 40,
-      speed: 40,
+      stats: { technique: 40, speed: 40 },
     });
 
     for (let i = 0; i < 500; i++) {

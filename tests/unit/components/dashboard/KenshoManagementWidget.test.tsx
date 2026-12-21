@@ -6,7 +6,8 @@ import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

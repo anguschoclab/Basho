@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { EntityCollection } from "@/engine/core/EntityCollection";
-import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("EntityCollection", () => {
   const activeRikishi = mockRikishi("r1", { heyaId: "h1", isRetired: false });

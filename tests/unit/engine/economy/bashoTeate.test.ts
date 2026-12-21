@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { payBashoTeate } from "@/engine/lifecycle/PrizeDistribution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank, Division } from "@/engine/types/banzuke";

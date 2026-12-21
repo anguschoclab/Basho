@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { applyOfficiating } from "@/engine/bout/resolution/officiating";
 import { applyGyojiOfficiation } from "@/engine/bout/resolution/gyoji";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mockRikishi, makeMockBasho, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoState, KinjiteFoul } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutUtils";
@@ -67,8 +68,7 @@ function makePhysicsResult(): BoutResult {
 function makeDesperateEast() {
   return mockRikishi("r-east", {
     shikona: "Alpha",
-    aggression: 95,
-    technique: 25,
+    stats: { aggression: 95, technique: 25 },
     heyaId: "heya-r-east",
   });
 }
@@ -92,14 +92,13 @@ function runOfficiating(
 ) {
   const east = mockRikishi("r-east", {
     shikona: "Alpha",
-    aggression: 95,
-    technique: 25,
+    stats: { aggression: 95, technique: 25 },
     heyaId: "heya-r-east",
     ...eastOverrides,
   });
   const west = mockRikishi("r-west", {
     shikona: "Beta",
-    technique: 70,
+    stats: { technique: 70 },
     heyaId: "heya-r-west",
     ...westOverrides,
   });

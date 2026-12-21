@@ -4,7 +4,8 @@ import {
   payMochikyukinBonuses,
 } from "@/engine/economy/MochikyukinService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeSekitori(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
   return mockRikishi(id, {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { makeMockBasho, makeMockHeya, makeMockWorld, mockBashoResult, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockHeya, makeMockWorld, mockBashoResult, mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";

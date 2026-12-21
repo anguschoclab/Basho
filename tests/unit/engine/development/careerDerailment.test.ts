@@ -4,7 +4,7 @@ import { rollPotential } from "@/engine/generation/CandidateStats";
 import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
 import { applyPhysicalMaturationTick } from "@/engine/training/WeightJourney";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { CombatProfile } from "@/engine/types/combat";

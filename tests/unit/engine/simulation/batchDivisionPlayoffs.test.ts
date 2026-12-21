@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBatchDivisionPlayoffs, simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 

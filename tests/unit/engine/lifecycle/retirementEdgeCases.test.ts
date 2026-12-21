@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("checkRetirement — no debug logging, young guard", () => {
   it("does not call console.error when blocking a young rikishi", () => {
@@ -19,7 +19,7 @@ describe("checkRetirement — no debug logging, young guard", () => {
 
 describe("checkRetirement — mandatory and natural aging", () => {
   it("forces mandatory retirement at age 45 regardless of seed", () => {
-    const r = mockRikishi("m1", { birthYear: 1975, rank: "maegashira", power: 60 }); // 45 at 2020
+    const r = mockRikishi("m1", { birthYear: 1975, rank: "maegashira", stats: { power: 60 } }); // 45 at 2020
     expect(checkRetirement(r, 2020, "any-seed-A", 1)).toBe("Mandatory Age Retirement");
     expect(checkRetirement(r, 2020, "any-seed-B", 1)).toBe("Mandatory Age Retirement");
   });
@@ -30,7 +30,7 @@ describe("checkRetirement — mandatory and natural aging", () => {
   // pre-conversion single-eval frame these tests used was an artifact of the
   // year-keyed rng era (one effective draw/yr made single-eval == annual).
   function retiresWithinYear(id: string, birthYear: number, seedPrefix: string): boolean {
-    const r = mockRikishi(id, { birthYear, rank: "maegashira", power: 60 });
+    const r = mockRikishi(id, { birthYear, rank: "maegashira", stats: { power: 60 } });
     for (let week = 1; week <= 52; week++) {
       if (checkRetirement(r, 2020, `${seedPrefix}-${id}`, week) !== null) return true;
     }

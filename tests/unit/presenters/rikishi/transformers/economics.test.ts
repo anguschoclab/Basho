@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { toEconomicsDTO } from "@/presenters/rikishi/transformers/economics";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { RikishiEconomics } from "@/engine/types/economy";
 
 describe("toEconomicsDTO — cumulative earnings fields", () => {

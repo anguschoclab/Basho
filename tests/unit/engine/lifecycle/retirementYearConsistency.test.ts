@@ -2,12 +2,13 @@ import { describe, it, expect } from "vitest";
 import { CareerService } from "@/engine/lifecycle/CareerService";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("retirementYearConsistency — all paths stamp world.year", () => {
   it("CareerService.processRetirements stamps retirementYear = world.year (2050)", () => {
-    const r = mockRikishi("r45a", { birthYear: 2005, rank: "maegashira", power: 60 });
+    const r = mockRikishi("r45a", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
     const heya = makeMockHeya("heya-1", { rikishiIds: ["r45a"] });
     const world = makeMockWorld({
       year: 2050,
@@ -26,7 +27,7 @@ describe("retirementYearConsistency — all paths stamp world.year", () => {
   });
 
   it("runRetirements stamps retirementYear = world.year (2050)", () => {
-    const r = mockRikishi("r45b", { birthYear: 2005, rank: "maegashira", power: 60 });
+    const r = mockRikishi("r45b", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
     const heya = makeMockHeya("heya-2", { rikishiIds: ["r45b"] });
     const world = makeMockWorld({
       year: 2050,
@@ -50,7 +51,7 @@ describe("retirementYearConsistency — all paths stamp world.year", () => {
     const r = mockRikishi("intai1", {
       birthYear: 2030,
       rank: "juryo",
-      power: 60,
+      stats: { power: 60 },
       pendingIntaiReason: "Career-ending injury",
     });
     const heya = makeMockHeya("heya-3", { rikishiIds: ["intai1"] });

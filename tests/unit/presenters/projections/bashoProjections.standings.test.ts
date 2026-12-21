@@ -10,7 +10,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { projectRikishi } from "@/presenters/rikishi/index";
-import { makeMockWorld, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@/presenters/rikishi/index", () => ({

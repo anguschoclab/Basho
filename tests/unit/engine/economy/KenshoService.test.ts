@@ -7,7 +7,8 @@ import {
 import { rngFromSeed } from "@/engine/core/rng";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeBanners(count: number): import("@/engine/types/sponsors").KenshoBannerSlot[] {

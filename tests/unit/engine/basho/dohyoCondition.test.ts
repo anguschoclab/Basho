@@ -3,7 +3,8 @@ import { rollDohyoCondition, applyDohyoCondition } from "@/engine/basho/dohyo";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { rngFromSeed } from "@/engine/core/rng";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoName } from "@/engine/types/basho";
 
 /**
@@ -43,7 +44,7 @@ describe("rollDohyoCondition", () => {
 
 describe("applyDohyoCondition — bout-clone modifiers", () => {
   it("slick clay lowers balance for both sides equally", () => {
-    const base = mockRikishi("r-1", { balance: 70, speed: 60 });
+    const base = mockRikishi("r-1", { stats: { balance: 70, speed: 60 } });
     const out = applyDohyoCondition(base, "slick");
     expect(out.stats!.balance!).toBeLessThan(70);
     // Original untouched — venue penalty lives on the bout clone only.
@@ -51,14 +52,14 @@ describe("applyDohyoCondition — bout-clone modifiers", () => {
   });
 
   it("heavy clay slows tempo (speed + stamina)", () => {
-    const base = mockRikishi("r-2", { speed: 60, stamina: 80 });
+    const base = mockRikishi("r-2", { stats: { speed: 60, stamina: 80 } });
     const out = applyDohyoCondition(base, "heavy");
     expect(out.stats!.speed!).toBeLessThan(60);
     expect(out.stats!.stamina!).toBeLessThan(80);
   });
 
   it("firm clay is a no-op", () => {
-    const base = mockRikishi("r-3", { balance: 70, speed: 60, stamina: 80 });
+    const base = mockRikishi("r-3", { stats: { balance: 70, speed: 60, stamina: 80 } });
     const out = applyDohyoCondition(base, "firm");
     expect(out.stats!.balance).toBe(70);
     expect(out.stats!.speed).toBe(60);
@@ -66,7 +67,7 @@ describe("applyDohyoCondition — bout-clone modifiers", () => {
   });
 
   it("all venue modifiers stay within the 10% plan cap", () => {
-    const base = mockRikishi("r-4", { balance: 50, speed: 50, stamina: 50, mental: 50 });
+    const base = mockRikishi("r-4", { stats: { balance: 50, speed: 50, stamina: 50, mental: 50 } });
     for (const c of ["slick", "heavy"] as const) {
       const out = applyDohyoCondition(base, c);
       for (const k of ["balance", "speed", "stamina", "mental", "power", "technique"] as const) {

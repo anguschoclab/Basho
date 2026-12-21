@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { spawnNarrativeAgent } from "@/engine/npc/agents/NarrativeAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {
