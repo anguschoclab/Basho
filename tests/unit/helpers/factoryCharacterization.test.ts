@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 /**
  * Characterization pins for the two legacy rikishi facades.
@@ -219,3 +219,63 @@ describe("legacy facade characterization — utils.makeMockHeya", () => {
   });
 });
 
+// ── World builders ─────────────────────────────────────────────────────────
+
+describe("legacy facade characterization — utils.makeMockWorld", () => {
+  it("pins the exact structural divergences vs MockFactory.createWorld", () => {
+    const w = makeMockWorld();
+    // utils carries a live mutable rng stream; MF does not
+    expect(w.rng).toBeDefined();
+    // utils omits calendar entirely
+    expect(w.calendar).toBeUndefined();
+    // utils id / cyclePhase
+    expect(w.id).toBe("world-test");
+    expect(w.cyclePhase).toBe("interim");
+    // utils economy is an empty object — no mediaState convenience
+    expect(w.economy).toEqual({});
+    // utils meta carries no history key
+    expect(w.meta).toEqual({ tone: "classic", drift: {} });
+    expect((w.meta as Record<string, unknown>).history).toBeUndefined();
+  });
+
+  it("pins the segmented channel synthesis — flat keys route into nested segments", () => {
+    const w = makeMockWorld({ currentBashoName: "haru", trainingState: new Map([["h1", {}]]) as never });
+    expect(w.competition?.bashoName).toBe("haru");
+    expect(w.training?.heyaStates?.has("h1")).toBe(true);
+    // narrative gets a versioned events channel even with no overrides
+    expect(w.narrative?.events).toEqual({ version: "1.0.0", log: [], dedupe: {} });
+  });
+
+  it("pins the activeRikishiIds sync patching of the rikishi map", () => {
+    const w = makeMockWorld();
+    expect(w.activeRikishiIds.size).toBe(0);
+    w.rikishi.set("r1", mockRikishi("r1"));
+    expect(w.activeRikishiIds.has("r1")).toBe(true);
+    w.rikishi.set("r1", { ...mockRikishi("r1"), isRetired: true });
+    expect(w.activeRikishiIds.has("r1")).toBe(false);
+  });
+});
+
+describe("legacy facade characterization — MockFactory.createWorld", () => {
+  it("pins the exact structural divergences vs utils.makeMockWorld", () => {
+    const w = MockFactory.createWorld();
+    // MF carries NO rng
+    expect((w as { rng?: unknown }).rng).toBeUndefined();
+    // MF carries a calendar
+    expect(w.calendar).toEqual({ year: 2026, month: 1, currentDay: 1, currentWeek: 1 });
+    // MF id / cyclePhase
+    expect(w.id).toBe("world_default");
+    expect(w.cyclePhase).toBe("pre_basho");
+    // MF economy carries the full mediaState convenience shape
+    const eco = w.economy as { mediaState?: { version?: string; headlines?: unknown[] } };
+    expect(eco.mediaState?.version).toBe("1.0.0");
+    expect(eco.mediaState?.headlines).toEqual([]);
+    // MF meta carries an empty history array
+    expect((w.meta as unknown as Record<string, unknown>).history).toEqual([]);
+  });
+
+  it("pins shared channel synthesis — same flat-key routing as utils", () => {
+    const w = MockFactory.createWorld({ currentBashoName: "aki" });
+    expect(w.competition?.bashoName).toBe("aki");
+  });
+});

@@ -1,5 +1,9 @@
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
+import type { WorldState } from "@/engine/types/world";
+import type { BashoResult } from "@/engine/types/basho";
+import type { Id } from "@/engine/types/common";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
 /**
@@ -209,3 +213,254 @@ export function createHeyaFixture(
   return mergeFixture<Heya>(base, overrides);
 }
 
+// ── World builder ──────────────────────────────────────────────────────────
+
+/**
+ * Segmented world-overrides type — byte-identical to the type both legacy
+ * facades export, so consumer migration is type-transparent. Flat convenience
+ * keys (currentBasho, trainingState, events, …) are synthesized into the
+ * nested competition/training/narrative/decisions/history segments.
+ */
+export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
+  history?: Partial<WorldState["history"]> | BashoResult[];
+  historyIndex?: WorldState["history"]["historyIndex"];
+  hallOfFame?: WorldState["history"]["hallOfFame"];
+  awardLog?: WorldState["history"]["awardLog"];
+  almanacSnapshots?: WorldState["history"]["almanacSnapshots"];
+  records?: WorldState["history"]["records"];
+  globalKimariteStats?: WorldState["history"]["globalKimariteStats"];
+  allTimeKimariteStats?: WorldState["history"]["allTimeKimariteStats"];
+  objectivesState?: WorldState["history"]["objectivesState"];
+  achievements?: WorldState["history"]["achievements"];
+  training?: Partial<WorldState["training"]>;
+  trainingState?: WorldState["training"]["heyaStates"];
+  sparringPairs?: WorldState["training"]["sparringPairs"];
+  bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
+  customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+  currentBasho?: WorldState["competition"]["basho"];
+  yokozunaVacancyStreak?: WorldState["competition"]["yokozunaVacancyStreak"];
+  ozekiKadoban?: WorldState["competition"]["ozekiKadoban"];
+  lastBoutResult?: WorldState["competition"]["lastBoutResult"];
+  boutTactics?: WorldState["competition"]["boutTactics"];
+  matchmakingOverride?: WorldState["competition"]["matchmakingOverride"];
+  globalCup?: WorldState["competition"]["globalCup"];
+  attendanceState?: WorldState["competition"]["attendanceState"];
+  pendingExhibitions?: WorldState["competition"]["pendingExhibitions"];
+  pendingCrisis?: WorldState["decisions"]["pendingCrisis"];
+  pendingDecisions?: WorldState["decisions"]["pendingDecisions"];
+  resolvedDecisionIds?: WorldState["decisions"]["resolvedDecisionIds"];
+  pendingRikishiRequests?: WorldState["decisions"]["pendingRikishiRequests"];
+  pendingDegeikoInvites?: WorldState["decisions"]["pendingDegeikoInvites"];
+  events?: WorldState["narrative"]["events"];
+  activeChains?: WorldState["narrative"]["activeChains"];
+  chainCooldowns?: WorldState["narrative"]["chainCooldowns"];
+  chronicle?: WorldState["narrative"]["chronicle"];
+  rivalriesState?: WorldState["narrative"]["rivalriesState"];
+  culture?: WorldState["narrative"]["culture"];
+  currentBashoName?: WorldState["competition"]["bashoName"];
+  currentBanzuke?: WorldState["competition"]["banzuke"];
+};
+
+function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
+  const {
+    history: historyOverride,
+    historyIndex,
+    hallOfFame,
+    awardLog,
+    almanacSnapshots,
+    records,
+    globalKimariteStats,
+    allTimeKimariteStats,
+    objectivesState,
+    achievements,
+  } = overrides;
+  const nested: Partial<WorldState["history"]> = Array.isArray(historyOverride)
+    ? { ledger: historyOverride }
+    : { ...(historyOverride ?? {}) };
+  if (historyIndex !== undefined) nested.historyIndex = historyIndex;
+  if (hallOfFame !== undefined) nested.hallOfFame = hallOfFame;
+  if (awardLog !== undefined) nested.awardLog = awardLog;
+  if (almanacSnapshots !== undefined) nested.almanacSnapshots = almanacSnapshots;
+  if (records !== undefined) nested.records = records;
+  if (globalKimariteStats !== undefined) nested.globalKimariteStats = globalKimariteStats;
+  if (allTimeKimariteStats !== undefined) nested.allTimeKimariteStats = allTimeKimariteStats;
+  if (objectivesState !== undefined) nested.objectivesState = objectivesState;
+  if (achievements !== undefined) nested.achievements = achievements;
+  return nested as WorldState["history"];
+}
+
+function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
+  const nested: Partial<WorldState["training"]> = { ...(overrides.training ?? {}) };
+  if (overrides.trainingState !== undefined) nested.heyaStates = overrides.trainingState;
+  if (overrides.sparringPairs !== undefined) nested.sparringPairs = overrides.sparringPairs;
+  if (overrides.bashoNpcPosture !== undefined) nested.bashoNpcPosture = overrides.bashoNpcPosture;
+  if (overrides.customKeshoConfigs !== undefined)
+    nested.customKeshoConfigs = overrides.customKeshoConfigs;
+  return {
+    heyaStates: new Map(),
+    ...nested,
+  };
+}
+
+function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["competition"] {
+  const nested: Partial<WorldState["competition"]> = { ...(overrides.competition ?? {}) };
+  if (overrides.currentBasho !== undefined) nested.basho = overrides.currentBasho;
+  if (overrides.yokozunaVacancyStreak !== undefined)
+    nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
+  if (overrides.ozekiKadoban !== undefined) nested.ozekiKadoban = overrides.ozekiKadoban;
+  if (overrides.lastBoutResult !== undefined) nested.lastBoutResult = overrides.lastBoutResult;
+  if (overrides.boutTactics !== undefined) nested.boutTactics = overrides.boutTactics;
+  if (overrides.matchmakingOverride !== undefined)
+    nested.matchmakingOverride = overrides.matchmakingOverride;
+  if (overrides.globalCup !== undefined) nested.globalCup = overrides.globalCup;
+  if (overrides.attendanceState !== undefined) nested.attendanceState = overrides.attendanceState;
+  if (overrides.pendingExhibitions !== undefined)
+    nested.pendingExhibitions = overrides.pendingExhibitions;
+  if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
+  if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
+  return nested;
+}
+
+function narrativeFromOverrides(overrides: MockWorldOverrides): WorldState["narrative"] {
+  const nested = {
+    events: { version: "1.0.0" as const, log: [], dedupe: {} },
+    ...(overrides.narrative ?? {}),
+  } as WorldState["narrative"];
+  if (overrides.events !== undefined) nested.events = overrides.events;
+  if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
+  if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
+  if (overrides.chronicle !== undefined) nested.chronicle = overrides.chronicle;
+  if (overrides.rivalriesState !== undefined) nested.rivalriesState = overrides.rivalriesState;
+  if (overrides.culture !== undefined) nested.culture = overrides.culture;
+  return nested;
+}
+
+function decisionsFromOverrides(overrides: MockWorldOverrides): WorldState["decisions"] {
+  const nested: Record<string, unknown> = { ...(overrides.decisions ?? {}) };
+  if (overrides.pendingCrisis !== undefined) nested.pendingCrisis = overrides.pendingCrisis;
+  if (overrides.pendingDecisions !== undefined)
+    nested.pendingDecisions = overrides.pendingDecisions;
+  if (overrides.resolvedDecisionIds !== undefined)
+    nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
+  if (overrides.pendingRikishiRequests !== undefined)
+    nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
+  if (overrides.pendingDegeikoInvites !== undefined)
+    nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
+  return nested as WorldState["decisions"];
+}
+
+/**
+ * Construct a type-complete WorldState on the production-shaped structural
+ * profile, measured against src/engine/generation/WorldFactory.ts:
+ *
+ * - cyclePhase "interim" — production genesis value (preflight walks
+ *   interim → banzuke_reveal → pre_basho → active_basho). MockFactory's
+ *   "pre_basho" is the legacy divergence, dropped.
+ * - calendar present — production initializes it; utils' omission is the
+ *   legacy divergence, dropped.
+ * - NO live world.rng — production derives rng from world.seed everywhere
+ *   (rngForWorld), and TrainingNarrative documents draining a mutable
+ *   world.rng as a defect class. utils' inclusion is the divergence, dropped.
+ *   Consumers that need one write it explicitly as an override.
+ * - meta without a history key — production shape. MockFactory's
+ *   meta.history convenience is the divergence, dropped.
+ * - economy without the mediaState convenience — production genesis does not
+ *   initialize mediaState (it is lazy-built downstream). MockFactory's
+ *   inclusion is the divergence, dropped.
+ *
+ * Override algebra is the legacy shallow spread for top-level keys — both
+ * facades agree on it, so convergence preserves it exactly — plus the shared
+ * segmented channel synthesis and the activeRikishiIds sync patching.
+ */
+export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldState {
+  const {
+    history: _historyOverride,
+    historyIndex: _historyIndex,
+    hallOfFame: _hallOfFame,
+    awardLog: _awardLog,
+    almanacSnapshots: _almanacSnapshots,
+    records: _records,
+    globalKimariteStats: _globalKimariteStats,
+    allTimeKimariteStats: _allTimeKimariteStats,
+    objectivesState: _objectivesState,
+    achievements: _achievements,
+    training: _trainingOverride,
+    trainingState: _trainingState,
+    sparringPairs: _sparringPairs,
+    bashoNpcPosture: _bashoNpcPosture,
+    customKeshoConfigs: _customKeshoConfigs,
+    competition: _competitionOverride,
+    currentBasho: _currentBasho,
+    currentBashoName: _currentBashoName,
+    currentBanzuke: _currentBanzuke,
+    yokozunaVacancyStreak: _yokozunaVacancyStreak,
+    ozekiKadoban: _ozekiKadoban,
+    lastBoutResult: _lastBoutResult,
+    boutTactics: _boutTactics,
+    matchmakingOverride: _matchmakingOverride,
+    globalCup: _globalCup,
+    attendanceState: _attendanceState,
+    pendingExhibitions: _pendingExhibitions,
+    pendingCrisis: _pendingCrisis,
+    pendingDecisions: _pendingDecisions,
+    resolvedDecisionIds: _resolvedDecisionIds,
+    pendingRikishiRequests: _pendingRikishiRequests,
+    pendingDegeikoInvites: _pendingDegeikoInvites,
+    decisions: _decisionsOverride,
+    narrative: _narrativeOverride,
+    events: _events,
+    activeChains: _activeChains,
+    chainCooldowns: _chainCooldowns,
+    chronicle: _chronicle,
+    rivalriesState: _rivalriesState,
+    culture: _culture,
+    ...worldOverrides
+  } = overrides;
+  const seed = overrides.seed || "test-seed";
+  const rikishi = overrides.rikishi ?? new Map<Id, Rikishi>();
+  // The engine derives the active roster from `activeRikishiIds`; keep it
+  // defined and in sync with the rikishi map (excluding retired), including
+  // post-construction `.set(...)`.
+  const activeRikishiIds =
+    overrides.activeRikishiIds ??
+    new Set(
+      Array.from(rikishi.entries())
+        .filter(([, r]) => !(r as Rikishi | undefined)?.isRetired)
+        .map(([k]) => k)
+    );
+  if (!(rikishi as { __activeSyncPatched?: boolean }).__activeSyncPatched) {
+    const baseSet = rikishi.set.bind(rikishi);
+    rikishi.set = (k: Id, v: Rikishi) => {
+      if (v && !v.isRetired) activeRikishiIds.add(k);
+      else activeRikishiIds.delete(k);
+      return baseSet(k, v);
+    };
+    (rikishi as { __activeSyncPatched?: boolean }).__activeSyncPatched = true;
+  }
+  return {
+    id: "world-test",
+    seed,
+    year: DEFAULT_START_YEAR,
+    week: 1,
+    dayIndexGlobal: 0,
+    cyclePhase: "interim",
+    rikishi,
+    activeRikishiIds,
+    heyas: new Map(),
+    oyakata: new Map(),
+    staff: new Map(),
+    runtime: {},
+    recruitment: {},
+    calendar: { year: DEFAULT_START_YEAR, month: 1, currentDay: 1, currentWeek: 1 },
+    historicalRikishi: new Map(),
+    meta: { tone: "classic", drift: {} },
+    settings: { archiveMode: "standard" },
+    economy: {},
+    ...worldOverrides,
+    history: historyFromOverrides(overrides),
+    training: trainingFromOverrides(overrides),
+    competition: competitionFromOverrides(overrides),
+    narrative: narrativeFromOverrides(overrides),
+    decisions: decisionsFromOverrides(overrides),
+  } as WorldState;
+}

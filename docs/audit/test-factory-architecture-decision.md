@@ -359,3 +359,35 @@ Wave mechanics that differed from the utils program:
 
 Wave 1: 149 files (144 light + 5 golden), 0 compile errors, 1 informative
 (the census meta-test). Wave evidence appended as waves land.
+
+## World central wave — production-shaped structural profile
+
+createWorldFixture lands the hardest convergence: the two legacy world
+builders diverged on six structural fields, and the production WorldFactory
+evidence arbitrated every one of them:
+
+| field | utils | MockFactory | production | unified |
+|---|---|---|---|---|
+| cyclePhase | interim | pre_basho | **interim** | interim |
+| calendar | absent | present | **present** | present |
+| world.rng | present | absent | **absent** | absent |
+| meta.history | absent | present-empty | **absent** | absent |
+| economy.mediaState | absent | present | **absent** (lazy downstream) | absent |
+| id | world-test | world_default | rng uuid | world-test |
+
+Both legacies share byte-identical MockWorldOverrides types and structurally
+identical segmented channel synthesizers — convergence copies them verbatim.
+Override algebra is the shallow spread both facades agree on (NOT
+mergeFixture — the world builder is the exception, documented).
+
+rng evidence: rngForWorld derives from world.seed and never reads world.rng;
+the sole consumer (digestProjections) treats it as optional fallback, and
+TrainingNarrative documents draining a mutable world.rng as a defect class.
+utils including it was the divergence — consumers needing one write it
+explicitly.
+
+Migration risk profile differs by population: utils consumers gain calendar
+presence and lose rng; MF consumers flip cyclePhase pre_basho->interim and
+lose the mediaState/meta.history conveniences. Both surfaces are behavioral
+in engine-adjacent tests — expect a richer informative-failure harvest than
+the rikishi/heya waves.

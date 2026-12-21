@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Contract tests for the canonical unified factory core.
@@ -189,3 +189,68 @@ describe("unified factory core — createHeyaFixture", () => {
   });
 });
 
+describe("unified factory core — createWorldFixture", () => {
+  it("adopts the production-shaped structural profile", () => {
+    const w = createWorldFixture();
+    // production WorldFactory: cyclePhase interim, calendar present,
+    // NO live rng on world, meta without history key, economy without
+    // the mediaState convenience
+    expect(w.cyclePhase).toBe("interim");
+    expect(w.calendar).toEqual({ year: 2026, month: 1, currentDay: 1, currentWeek: 1 });
+    expect((w as { rng?: unknown }).rng).toBeUndefined();
+    expect((w.meta as unknown as Record<string, unknown>).history).toBeUndefined();
+    expect((w.economy as { mediaState?: unknown }).mediaState).toBeUndefined();
+    expect(w.year).toBe(2026);
+    expect(w.week).toBe(1);
+    expect(w.seed).toBe("test-seed");
+  });
+
+  it("synthesizes segmented channels from flat convenience keys", () => {
+    const w = createWorldFixture({
+      currentBashoName: "natsu",
+      ozekiKadoban: ["r1"] as never,
+      trainingState: new Map([["h1", {}]]) as never,
+      pendingCrisis: [{ id: "c1" }] as never,
+      activeChains: [{ id: "ch1" }] as never,
+    });
+    expect(w.competition?.bashoName).toBe("natsu");
+    expect(w.competition?.ozekiKadoban).toEqual(["r1"]);
+    expect(w.training?.heyaStates?.has("h1")).toBe(true);
+    expect((w.decisions as { pendingCrisis?: unknown[] }).pendingCrisis).toEqual([{ id: "c1" }]);
+    expect((w.narrative as { activeChains?: unknown[] }).activeChains).toEqual([{ id: "ch1" }]);
+  });
+
+  it("keeps activeRikishiIds in sync with post-construction rikishi.set", () => {
+    const w = createWorldFixture();
+    w.rikishi.set("r1", createRikishiFixture("r1"));
+    expect(w.activeRikishiIds.has("r1")).toBe(true);
+    w.rikishi.set("r1", { ...createRikishiFixture("r1"), isRetired: true });
+    expect(w.activeRikishiIds.has("r1")).toBe(false);
+  });
+
+  it("derives initial activeRikishiIds excluding retired", () => {
+    const rikishi = new Map([
+      ["a", createRikishiFixture("a")],
+      ["b", { ...createRikishiFixture("b"), isRetired: true }],
+    ]);
+    const w = createWorldFixture({ rikishi });
+    expect(w.activeRikishiIds.has("a")).toBe(true);
+    expect(w.activeRikishiIds.has("b")).toBe(false);
+  });
+
+  it("honors array-form history override as the ledger", () => {
+    const w = createWorldFixture({ history: [{ id: "br1" }] as never });
+    expect((w.history as { ledger?: unknown[] }).ledger).toEqual([{ id: "br1" }]);
+  });
+
+  it("applies top-level overrides with legacy shallow-spread algebra", () => {
+    const w = createWorldFixture({ year: 2030, week: 40 });
+    expect(w.year).toBe(2030);
+    expect(w.week).toBe(40);
+  });
+
+  it("seeds narrative.events with the versioned empty channel", () => {
+    const w = createWorldFixture();
+    expect(w.narrative?.events).toEqual({ version: "1.0.0", log: [], dedupe: {} });
+  });
+});
