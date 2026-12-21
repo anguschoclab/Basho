@@ -21,8 +21,8 @@ operational prerequisite for measurement-driven sign-off of the P1 items.
 | Tier | Items | Why |
 | --- | --- | --- |
 | **P1** — next substantive work | D12 · D6 | ~~D13~~ resolved 2026-12-20 with calibration residuals; D12 is a measured superlinear sim cost with a defined structural fix's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
-| **P2** — cheap enabling work | D14 · D15 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D15 is an incremental ratcheted burn-down; D4's next step is a cheap re-measurement that either closes or properly scopes it. |
-| **P3** — realism/calibration tail | D16 · D7 · D10 | Calibration decisions and realism texture; none are core-loop critical. |
+| **P2** — cheap enabling work | D14 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D4's next step is a cheap re-measurement that either closes or properly scopes it. (D15 superseded 2026-12-20 — absorbed into the active consolidated test-quality plan.) |
+| **P3** — realism/calibration tail | D16 · D7 · D10 · D17 | Calibration decisions and realism texture, plus the measured event-presentation coverage tail; none are core-loop critical. |
 | **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
 | **Watch only** | late-run NPC wealth accumulation · batch-harness compression | Monitor; no scheduled work. |
 
@@ -286,6 +286,22 @@ Verified 2026-12-19: `scripts/sim/measure-attendance.ts` covers the
 healthy-era targets only; no scenario-seeded crisis-tail harness exists.
 Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
 the healthy-era calibration without paired measurements.
+
+### D17 — Event-presentation coverage tail 📰 OPEN — P3 presentation coverage
+
+Measured 2026-12-20 (probe over 3 deterministic bashos, seed
+`e2e-year-of-bashos-v1`, after `dd8aa5ede`): 878 events still render
+bare-type titles because their producer shapes are not covered by
+`eventPresentation.ts` type+status policy. Concentration:
+`BASHO_STATUS` `banzuke_movement` 264, `DEGEIKO_COMPLETED` 197,
+`BASHO_STATUS` `kyujo_return` 194, `POLITICAL_FAVOR_REDEEMED` 128,
+plus a gomenfuda/playoffs/kesho/training tail.
+
+Scope: extend the central type+status presentation policy to these producer
+shapes with factual entity-aware titles/summaries, in the same pattern as
+`5f40a30b3` — measurement-first, per-shape tests, then policy entries.
+None of these are the telemetry flood (importance calibration already
+holds), so this is polish-tier coverage, not a firehose regression.
 
 ## Horizon expansions (deliberately out of the actionable backlog)
 
