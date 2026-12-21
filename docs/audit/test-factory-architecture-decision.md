@@ -1,0 +1,157 @@
+# Test factory architecture decision
+
+Date: 2026-12-20. Evidence: `docs/audit/test-factory-census.json` (AST census,
+reconciled exactly against the quality scanner: 214 exact-name factory
+definitions outside canonical infrastructure, splitting into 123 non-wrapper
+duplicates/customs and 91 canonical-named forwarding wrappers, plus 141
+non-canonical composition helpers), and direct comparative reading of both
+canonical factory sources.
+
+## Decision
+
+**Option 1 — one canonical factory core with a compatibility facade.**
+
+`tests/helpers/utils/MockFactory.ts` becomes the single construction core:
+every entity is built in exactly one place, with one documented default
+profile and one (`mergeFixture`) override algebra. `tests/unit/engine/utils.ts`
+becomes a thin compatibility facade — its factory functions (`mockRikishi`,
+`makeMockWorld`, `makeMockHeya`, `makeMockBasho`, …) forward to the core,
+initially preserving their historical signatures (flattened stat conveniences,
+id-first calling) so existing consumers compile unchanged, then wave-migrated
+per the consolidated plan.
+
+Rejected alternatives:
+
+- **Full convergence on MockFactory** — 604 engine/utils consumers vs 399
+  MockFactory consumers (111 use both). Rewriting 604 consumer files is the
+  largest possible diff for no behavioral gain over the facade, and the
+  engine/utils flattened-stat ergonomics are genuinely better for engine
+  tests. Cost-rejected, not merely deferred.
+- **Deliberately separate factories** — falsified by the world-factory
+  evidence below: the two world builders are already structurally identical
+  twins maintained in parallel. That is not a deliberate-separation shape;
+  it is pure drift. Separation would only be honest if the factories served
+  different fixture domains, and they manifestly do not.
+
+## Evidence
+
+### 1. The world factories are already converged twins
+
+`MockFactory.createWorld` and `makeMockWorld` implement the same segmented
+`WorldState` assembly with the same override-flattening machinery
+(`historyFromOverrides`/`trainingFromOverrides`/`competitionFromOverrides`/
+`narrativeFromOverrides`/`decisionsFromOverrides`), the same
+`activeRikishiIds` derivation, and the same monkey-patched `rikishi.set`
+active-sync. They are near-verbatim copies diverging only in small defaults.
+Parallel maintenance of identical machinery is the exact defect class the
+architecture must end — every world-shape migration (e.g. the segmentation
+migration) had to be performed twice, once per copy, and any missed half is
+a silent fixture lie.
+
+### 2. The entity factories diverge in simulation-significant defaults
+
+| field | `MockFactory.createRikishi` | `utils.mockRikishi` |
+| --- | --- | --- |
+| shikona | `Rikishi ${id}` | `Wrestler-${id}` |
+| heyaId | `heya_${id}` | `heya-${id}` |
+| nationality | `"Japan"` | `"JP"` |
+| birthYear | 2000 | 1995 |
+| rankNumber | 1 | 5 |
+| condition | 100 | 90 |
+| motivation | 70 | 50 |
+| stats.stamina | 50 | 100 |
+| stats.experience | 10 | 50 |
+| combatProfile.archetype | `"oshi"` | `"hybrid"` |
+| familyPreferences | push 10, rest 0 | 25/25/25/25 |
+| careerWins/careerLosses | 0/0 | 20/10 |
+| currentBashoWins/Losses | absent | 3/1 |
+| nested potential/economics | not pre-merged | pre-merged against typed bases |
+| override algebra | `mergeFixture` deep | `mergeFixture` deep + flattened stat conveniences |
+
+These are not cosmetic: `combatProfile` archetype and family preferences feed
+bout physics; stamina/experience/condition feed injury and performance paths.
+A test's implicit physics expectations depend on which factory built its
+rikishi. Unification must therefore pick defaults deliberately per field
+(chosen profile below) and migrate in verified waves — never bulk-swap.
+
+Heya comparison:
+
+| field | `MockFactory.createHeya` | `utils.makeMockHeya` |
+| --- | --- | --- |
+| name | `Heya ${id}` | `Heya-${id}` |
+| facilities | 10/10/10 | 50/50/50 |
+| politicalCapital | absent | 50 |
+| staffIds | absent | `[]` |
+| band fields (stature/prestige/facilities/runway) | present | absent |
+| prestige | 50 | absent |
+| riskIndicators | lacks `welfare` key | includes `welfare` |
+| override algebra | `mergeFixture` deep | shallow `...overrides` spread |
+
+`createOyakata` in MockFactory uses a shallow spread while `mockOyakata` uses
+`mergeFixture` — the two canonical sources are not even internally consistent.
+
+### 3. Census shape (exact, reconciled)
+
+- 214 exact-name factory definitions outside canonical infrastructure:
+  123 non-wrapper duplicates/customs + 91 canonical-named forwarding wrappers
+  (drift adapters — bodies forward to canonical factories, often baking extra
+  defaults, e.g. `boutResultApplier.dailyOverride`'s local `makeRikishi`).
+- Non-wrapper duplicates by entity: world 55, match 15, rikishi 14,
+  oyakata 14, candidate 7, bout 5, heya 4, basho 4, sponsor 3, gyoji 1,
+  staff 1. **World duplication dominates** — and world is exactly where the
+  two canonical sources are already identical, making those 55 the cheapest
+  and safest migrations.
+- Only 37/123 non-wrapper factories accept an overrides parameter; 86 are
+  fixed-shape constructors, mechanically replaceable with canonical calls
+  plus explicit overrides.
+- 170 files carry exact-name factories; the factoryDiscipline allowlist holds
+  174 entries, of which 4 are AST-stale (`unit/engine/utils.ts` — canonical
+  infrastructure misclassified by the legacy regex gate — plus
+  `useSaveSlotManager`, `HistoryPage`, `heyaUI`).
+
+### 4. Consumer gravity
+
+engine/utils 604 consumers, MockFactory 399, both 111. Engine-adjacent tests
+already overwhelmingly use engine/utils ergonomics; the facade preserves that
+while the construction converges.
+
+## The chosen unified default profile
+
+Per-field choice favors the value production-shaped tests most often need,
+documenting every deliberate pick:
+
+| field | chosen | rationale |
+| --- | --- | --- |
+| shikona | `Rikishi ${id}` | human-readable; id still recoverable |
+| heyaId | `heya_${id}` | underscore matches heya factory `Heya ${id}` conventions |
+| nationality | `"Japan"` | production-legal value; `"JP"` is not the stored form |
+| combatProfile.archetype | `"hybrid"` + 25/25/25/25 | neutral physics — no implicit push bias in tests that do not care |
+| stats.stamina | 100 | un-fatigued baseline; fatigue paths opt in explicitly |
+| stats.experience | 50 | mid-career neutral |
+| condition | 100 | unimpaired baseline |
+| motivation | 50 | neutral |
+| careerWins/Losses | 0/0 | explicit career construction per test |
+| currentBashoWins/Losses | absent (0) | basho state belongs to basho fixtures |
+| rankNumber | 1 | deterministic |
+| birthYear | 2000 | consistent with genesis-era fixtures |
+| heya facilities | 50/50/50 | mid-band neutral |
+| heya override algebra | `mergeFixture` deep everywhere | shallow spreads lose nested override merges silently |
+
+Per-test dependence on any divergent legacy default is migrated by writing
+the needed value explicitly as an override — which is the honesty upgrade:
+the test's actual requirement becomes visible.
+
+## Migration contract
+
+1. Contract tests first (plan phase 2D): complete-shape pins for every entity,
+   nested override merge semantics, enum validity, RNG surface fidelity, and
+   the unified defaults table above — RED before any core edit.
+2. Facade signatures compile-compatible at every step; no consumer file is
+   touched in the central-infrastructure wave.
+3. Migration waves ordered by census evidence: world duplicates first
+   (structurally converged, cheapest), then fixed-shape factories (no
+   overrides param), then drift adapters, then custom domain fixtures with
+   documented justification or migration.
+4. The allowlist shrinks every wave; the 4 stale entries are removed in the
+   first wave; the gate migrates from regex to the census AST classification.
+5. No production code changes. Ever. In this program.
