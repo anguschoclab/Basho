@@ -172,4 +172,29 @@ describe("invocationAssertions extractor fixtures", () => {
     const second = extractInvocationAssertions(source, "tests/unit/example.test.ts");
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
   });
+
+  it("detects negative-control companion evidence for positive cardinality assertions", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("fires selectively", () => {
+        fire("Enter");
+        expect(action).toHaveBeenCalledTimes(1);
+        fire("Tab");
+        expect(action).not.toHaveBeenCalledTimes(2);
+        expect(otherSpy).not.toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    const occ = report.occurrences.find((o) => o.form === "cardinality-only");
+    expect(occ).toBeDefined();
+    expect(occ!.companions.negativeControl).toBe(true);
+
+    const bare = extractInvocationAssertions(
+      `it("x", () => { expect(s).toHaveBeenCalledTimes(1); });`,
+      "tests/unit/example.test.ts",
+    );
+    expect(bare.occurrences[0].companions.negativeControl).toBe(false);
+  });
 });

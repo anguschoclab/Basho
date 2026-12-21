@@ -21,6 +21,9 @@ export interface SiblingMatcher {
 export interface CompanionEvidence {
   /** A positive invocation assertion exists in the same test (same or other mock). */
   positiveControl: boolean;
+  /** A negative invocation assertion exists in the same test — the exact
+   *  alternative-invocation control for positive cardinality assertions. */
+  negativeControl: boolean;
   /** A non-invocation sibling assertion exists (state/return/rejection evidence). */
   stateEvidence: boolean;
   /** An exact-args invocation assertion exists in the same test. */
@@ -248,6 +251,9 @@ export function extractInvocationAssertions(source: string, fileName = "inline.t
     const positiveControl = siblings.some(
       (sib) => INVOCATION_MATCHERS.has(sib.matcher) && !sib.negative,
     );
+    const negativeControl = siblings.some(
+      (sib) => INVOCATION_MATCHERS.has(sib.matcher) && sib.negative,
+    );
     const exactArgs = siblings.some(
       (sib) =>
         sib.matcher === "toHaveBeenCalledWith" ||
@@ -268,6 +274,7 @@ export function extractInvocationAssertions(source: string, fileName = "inline.t
       siblingMatchers: siblings,
       companions: {
         positiveControl,
+        negativeControl,
         stateEvidence,
         exactArgs,
         siblingAssertionCount: siblings.length,

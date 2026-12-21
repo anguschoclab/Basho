@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "totals": {
     "negativeBare": 100,
-    "cardinalityOnly": 167,
+    "cardinalityOnly": 180,
     "invocationAnyMatcher": 0,
-    "withPositiveControl": 130,
-    "withStateEvidence": 126,
-    "withExactArgs": 84,
-    "isolated": 52
+    "withPositiveControl": 157,
+    "withStateEvidence": 135,
+    "withExactArgs": 89,
+    "isolated": 25
   },
   "files": {
     "tests/unit/build/bootstrap-deferred.test.tsx": {
@@ -25,6 +25,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -47,6 +48,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -60,7 +62,7 @@
       "occurrences": [
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 52,
+          "line": 54,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -79,6 +81,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -86,7 +89,7 @@
         },
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 55,
+          "line": 57,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -105,6 +108,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -112,24 +116,30 @@
         },
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 69,
+          "line": 72,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
           "calleeText": "mockRender",
           "testName": "renders <App/> after loadDomains() resolves",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 87,
+          "line": 92,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -148,6 +158,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -155,7 +166,7 @@
         },
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 88,
+          "line": 93,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -174,6 +185,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -181,7 +193,7 @@
         },
         {
           "file": "tests/unit/build/bootstrap.test.ts",
-          "line": 97,
+          "line": 102,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -196,6 +208,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -216,12 +229,41 @@
           "calleeText": "parentHandler",
           "testName": "calls e.stopPropagation() on click",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/components/ClickableName.test.tsx",
+          "line": 116,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "parentHandler",
+          "testName": "calls e.stopPropagation() on click",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -247,6 +289,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -269,6 +312,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -292,6 +336,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -320,6 +365,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -343,6 +389,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -371,6 +418,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -393,6 +441,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -421,6 +470,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -443,6 +493,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -457,12 +508,18 @@
           "calleeText": "mockNavigate",
           "testName": "does not call navigate when world exists",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledWith",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
-            "exactArgs": false,
-            "siblingAssertionCount": 0
+            "exactArgs": true,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -496,6 +553,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -518,6 +576,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -544,6 +603,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -570,6 +630,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -596,6 +657,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -610,17 +672,46 @@
           "calleeText": "mockImportSave",
           "testName": "no file selected → importSave not called",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/components/SaveSlotManager.test.tsx",
-          "line": 244,
+          "line": 217,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "mockImportSave",
+          "testName": "no file selected → importSave not called",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/components/SaveSlotManager.test.tsx",
+          "line": 250,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -635,6 +726,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -642,7 +734,7 @@
         },
         {
           "file": "tests/unit/components/SaveSlotManager.test.tsx",
-          "line": 245,
+          "line": 251,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -657,6 +749,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -701,6 +794,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -739,6 +833,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -767,6 +862,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -789,6 +885,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -821,6 +918,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -843,6 +941,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -860,6 +959,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -877,6 +977,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -891,12 +992,41 @@
           "calleeText": "onInteract",
           "testName": "ignores Enter bubbled up from a child button",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/components/dashboard/BaseWidget.test.tsx",
+          "line": 145,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "onInteract",
+          "testName": "ignores Enter bubbled up from a child button",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -922,6 +1052,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -950,6 +1081,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -964,12 +1096,18 @@
           "calleeText": "onBoutClick",
           "testName": "ignores clicks on matches without a resolvable boutId",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledWith",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
-            "exactArgs": false,
-            "siblingAssertionCount": 0
+            "exactArgs": true,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -990,6 +1128,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1013,6 +1152,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1041,6 +1181,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -1067,6 +1208,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -1103,6 +1245,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -1133,6 +1276,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -1140,19 +1284,48 @@
         },
         {
           "file": "tests/unit/components/layout/GlobalEntitySearch.test.tsx",
-          "line": 275,
+          "line": 276,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "spy",
+          "testName": "onFocusGlobalSearch subscription is cleaned up on unmount",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/components/layout/GlobalEntitySearch.test.tsx",
+          "line": 281,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "spy",
           "testName": "onFocusGlobalSearch subscription is cleaned up on unmount",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -1173,6 +1346,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1205,6 +1379,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -1231,6 +1406,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -1257,6 +1433,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -1279,6 +1456,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1301,6 +1479,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1327,6 +1506,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -1349,6 +1529,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1372,6 +1553,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1389,6 +1571,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1403,12 +1586,41 @@
           "calleeText": "onClick",
           "testName": "ignores non-activation keys on rows",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/components/layout/page-shell/ListCard.test.tsx",
+          "line": 112,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "onClick",
+          "testName": "ignores non-activation keys on rows",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -1434,6 +1646,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -1474,6 +1687,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -1497,6 +1711,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1514,6 +1729,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1542,6 +1758,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -1564,6 +1781,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -1592,6 +1810,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1614,6 +1833,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1636,6 +1856,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1658,6 +1879,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1678,12 +1900,18 @@
           "calleeText": "onParentClick",
           "testName": "stops click propagation",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -1704,6 +1932,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1744,6 +1973,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -1778,6 +2008,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -1806,6 +2037,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1829,6 +2061,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -1842,36 +2075,48 @@
       "occurrences": [
         {
           "file": "tests/unit/contexts/bashoSlice.autosave.test.ts",
-          "line": 61,
+          "line": 65,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "mockAutosave",
           "testName": "ADVANCE_DAY does not call autosaveWithSignal (reducer purity)",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": true
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/contexts/bashoSlice.autosave.test.ts",
-          "line": 68,
+          "line": 75,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "mockAutosave",
           "testName": "SIMULATE_ALL_BOUTS does not call autosaveWithSignal",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": true
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -1897,6 +2142,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -1935,6 +2181,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -1965,6 +2212,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -1991,6 +2239,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -2019,6 +2268,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -2033,17 +2283,23 @@
           "calleeText": "dispatch",
           "testName": "dispatches %s normally when no tick is pending",
           "parameterized": true,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/contexts/flowActionsPendingTick.test.tsx",
-          "line": 105,
+          "line": 109,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2062,6 +2318,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -2069,7 +2326,7 @@
         },
         {
           "file": "tests/unit/contexts/flowActionsPendingTick.test.tsx",
-          "line": 113,
+          "line": 117,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2092,6 +2349,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -2128,6 +2386,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2158,6 +2417,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2188,6 +2448,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2226,6 +2487,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -2264,6 +2526,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -2302,6 +2565,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -2324,6 +2588,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -2354,6 +2619,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -2384,6 +2650,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -2404,17 +2671,23 @@
           "calleeText": "debugSpy",
           "testName": "debug does NOT log by default (level=info)",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledWith",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
-            "exactArgs": false,
-            "siblingAssertionCount": 0
+            "exactArgs": true,
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/electron/logger.test.ts",
-          "line": 67,
+          "line": 72,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2433,6 +2706,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -2440,7 +2714,7 @@
         },
         {
           "file": "tests/unit/electron/logger.test.ts",
-          "line": 68,
+          "line": 73,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2459,6 +2733,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -2482,6 +2757,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -2504,6 +2780,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -2526,6 +2803,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -2543,6 +2821,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -2565,6 +2844,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -2587,6 +2867,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -2604,6 +2885,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -2642,6 +2924,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -2678,6 +2961,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -2700,6 +2984,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -2728,6 +3013,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -2751,6 +3037,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -2768,6 +3055,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -2804,6 +3092,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2834,6 +3123,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2864,6 +3154,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2894,6 +3185,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2924,6 +3216,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2954,6 +3247,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -2984,6 +3278,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3012,6 +3307,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -3052,6 +3348,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -3086,6 +3383,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -3099,19 +3397,25 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/scoutingStore.test.ts",
-          "line": 46,
+          "line": 49,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "warnSpy",
           "testName": "does not warn when rikishi exists",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBeDefined",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -3145,6 +3449,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -3167,6 +3472,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -3205,6 +3511,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -3243,6 +3550,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -3281,6 +3589,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -3319,6 +3628,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -3345,6 +3655,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3371,6 +3682,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3401,6 +3713,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3431,6 +3744,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3461,6 +3775,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3491,6 +3806,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3521,6 +3837,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3551,6 +3868,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3581,6 +3899,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -3607,6 +3926,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -3633,6 +3953,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -3663,6 +3984,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -3695,6 +4017,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3702,7 +4025,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 99,
+          "line": 103,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -3712,19 +4035,24 @@
           "siblingMatchers": [
             {
               "matcher": "toHaveBeenCalled",
+              "negative": false
+            },
+            {
+              "matcher": "toHaveBeenCalled",
               "negative": true
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 100,
+          "line": 104,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -3734,19 +4062,24 @@
           "siblingMatchers": [
             {
               "matcher": "toHaveBeenCalled",
+              "negative": false
+            },
+            {
+              "matcher": "toHaveBeenCalled",
               "negative": true
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 124,
+          "line": 128,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3769,6 +4102,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -3776,7 +4110,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 142,
+          "line": 146,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -3791,6 +4125,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -3798,7 +4133,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 153,
+          "line": 157,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3817,6 +4152,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3824,7 +4160,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 159,
+          "line": 163,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -3843,6 +4179,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3850,7 +4187,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 170,
+          "line": 174,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3865,6 +4202,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -3872,7 +4210,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 226,
+          "line": 230,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3895,6 +4233,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -3902,7 +4241,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 254,
+          "line": 258,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3921,6 +4260,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3928,7 +4268,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 260,
+          "line": 264,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -3947,6 +4287,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -3954,7 +4295,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 271,
+          "line": 275,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3969,6 +4310,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -3976,7 +4318,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 329,
+          "line": 333,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3995,6 +4337,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4002,7 +4345,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 363,
+          "line": 367,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4025,6 +4368,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -4032,7 +4376,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 391,
+          "line": 395,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4051,6 +4395,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4058,7 +4403,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 397,
+          "line": 401,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4077,6 +4422,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4084,7 +4430,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 408,
+          "line": 412,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4099,6 +4445,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -4106,7 +4453,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 463,
+          "line": 467,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4129,6 +4476,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -4136,7 +4484,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 491,
+          "line": 495,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4155,6 +4503,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4162,7 +4511,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 497,
+          "line": 501,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4181,6 +4530,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4188,7 +4538,7 @@
         },
         {
           "file": "tests/unit/engine/storage/electronArchive.test.ts",
-          "line": 508,
+          "line": 512,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4203,6 +4553,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -4247,6 +4598,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 5
@@ -4273,6 +4625,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4307,6 +4660,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -4333,6 +4687,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -4367,6 +4722,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -4401,6 +4757,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 4
@@ -4423,6 +4780,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -4451,6 +4809,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -4495,6 +4854,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -4529,6 +4889,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -4567,6 +4928,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 5
@@ -4589,6 +4951,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -4615,6 +4978,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4641,6 +5005,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4663,6 +5028,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -4685,6 +5051,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -4717,6 +5084,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4743,6 +5111,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4769,6 +5138,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4795,6 +5165,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4825,6 +5196,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -4855,6 +5227,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -4887,6 +5260,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4913,6 +5287,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4930,6 +5305,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -4962,6 +5338,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -4998,6 +5375,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -5030,6 +5408,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -5043,36 +5422,48 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/tick/tickDaily.test.ts",
-          "line": 305,
+          "line": 308,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "warnSpy",
           "testName": "does not warn when input is within bounds",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/engine/tick/tickDaily.test.ts",
-          "line": 335,
+          "line": 340,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "warnSpy",
           "testName": "does not warn when input is within bounds",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -5090,51 +5481,69 @@
           "calleeText": "debugSpy",
           "testName": "suppresses debug when level is info",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/engine/utils/Logger.test.ts",
-          "line": 39,
+          "line": 45,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "infoSpy",
           "testName": "suppresses info when level is warn",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/engine/utils/Logger.test.ts",
-          "line": 46,
+          "line": 57,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "warnSpy",
           "testName": "suppresses warn when level is error",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/engine/utils/Logger.test.ts",
-          "line": 53,
+          "line": 69,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -5149,6 +5558,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -5156,7 +5566,7 @@
         },
         {
           "file": "tests/unit/engine/utils/Logger.test.ts",
-          "line": 61,
+          "line": 77,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -5171,6 +5581,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -5199,6 +5610,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5239,6 +5651,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -5265,6 +5678,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -5293,6 +5707,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5306,19 +5721,25 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/worker/npcOwnershipGuard.test.ts",
-          "line": 69,
+          "line": 70,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
           "calleeText": "rt.syncAndDigest",
           "testName": "BUILD_INFRASTRUCTURE on the player's heya still applies",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": true
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -5348,6 +5769,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -5378,6 +5800,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -5406,6 +5829,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5428,6 +5852,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5450,6 +5875,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5472,6 +5898,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5498,6 +5925,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -5520,6 +5948,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5542,6 +5971,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5568,6 +5998,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -5590,6 +6021,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5612,6 +6044,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5640,6 +6073,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5663,6 +6097,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -5687,13 +6122,18 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledWith",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
-            "exactArgs": false,
-            "siblingAssertionCount": 1
+            "exactArgs": true,
+            "siblingAssertionCount": 2
           }
         },
         {
@@ -5709,13 +6149,18 @@
             {
               "matcher": "toHaveBeenCalledTimes",
               "negative": false
+            },
+            {
+              "matcher": "toHaveBeenCalledWith",
+              "negative": false
             }
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
-            "exactArgs": false,
-            "siblingAssertionCount": 1
+            "exactArgs": true,
+            "siblingAssertionCount": 2
           }
         }
       ],
@@ -5741,6 +6186,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -5771,6 +6217,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -5801,6 +6248,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -5831,6 +6279,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 3
@@ -5857,6 +6306,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -5885,6 +6335,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -5908,6 +6359,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -5925,6 +6377,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -5942,6 +6395,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -5956,29 +6410,87 @@
           "calleeText": "spy",
           "testName": "ignores / typed inside an input",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/hooks/useKeyboardShortcuts.test.tsx",
-          "line": 86,
+          "line": 82,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "spy",
+          "testName": "ignores / typed inside an input",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useKeyboardShortcuts.test.tsx",
+          "line": 91,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "spy",
           "testName": "ignores plain k (no modifier) so it does not hijack typing",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useKeyboardShortcuts.test.tsx",
+          "line": 95,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "spy",
+          "testName": "ignores plain k (no modifier) so it does not hijack typing",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -6004,6 +6516,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -6011,19 +6524,48 @@
         },
         {
           "file": "tests/unit/hooks/useOpfsQuotaListener.test.tsx",
-          "line": 82,
+          "line": 84,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "mockToast",
+          "testName": "no toast after unmount",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useOpfsQuotaListener.test.tsx",
+          "line": 89,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "mockToast",
           "testName": "no toast after unmount",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -6049,6 +6591,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6071,6 +6614,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6088,6 +6632,7 @@
           "siblingMatchers": [],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 0
@@ -6116,6 +6661,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6138,6 +6684,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6164,6 +6711,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -6190,6 +6738,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -6216,6 +6765,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -6223,7 +6773,34 @@
         },
         {
           "file": "tests/unit/hooks/useSaveSlotManager.test.tsx",
-          "line": 214,
+          "line": 217,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "importSave",
+          "testName": "handleImportSave never falls back to createWorld — seed regeneration discards save progress",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 2
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useSaveSlotManager.test.tsx",
+          "line": 218,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -6234,18 +6811,23 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/hooks/useSaveSlotManager.test.tsx",
-          "line": 216,
+          "line": 220,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -6256,13 +6838,18 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         }
       ],
@@ -6288,6 +6875,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6310,6 +6898,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6332,6 +6921,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6354,6 +6944,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6372,13 +6963,18 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
@@ -6394,18 +6990,50 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/lib/a11y.test.ts",
-          "line": 53,
+          "line": 52,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "action",
+          "testName": "ignores non-activation keys",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 2
+          }
+        },
+        {
+          "file": "tests/unit/lib/a11y.test.ts",
+          "line": 59,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -6416,18 +7044,23 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/lib/a11y.test.ts",
-          "line": 54,
+          "line": 60,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -6438,18 +7071,50 @@
             {
               "matcher": "toHaveBeenCalled",
               "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
             }
           ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 1
+            "siblingAssertionCount": 2
           }
         },
         {
           "file": "tests/unit/lib/a11y.test.ts",
-          "line": 62,
+          "line": 67,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "action",
+          "testName": "selfOnly: ignores keys that bubbled up from a descendant",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            },
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 2
+          }
+        },
+        {
+          "file": "tests/unit/lib/a11y.test.ts",
+          "line": 75,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -6464,6 +7129,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6471,7 +7137,7 @@
         },
         {
           "file": "tests/unit/lib/a11y.test.ts",
-          "line": 63,
+          "line": 76,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -6486,6 +7152,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6522,6 +7189,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -6558,6 +7226,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -6588,6 +7257,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -6618,6 +7288,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -6658,6 +7329,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -6692,6 +7364,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 4
@@ -6712,17 +7385,46 @@
           "calleeText": "mockPostMessage",
           "testName": "sendCommand rejects non-tick commands when pendingTick is true",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         },
         {
           "file": "tests/unit/store/commandQueue.test.ts",
-          "line": 57,
+          "line": 50,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "mockPostMessage",
+          "testName": "sendCommand rejects non-tick commands when pendingTick is true",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/store/commandQueue.test.ts",
+          "line": 65,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -6737,6 +7439,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -6744,7 +7447,7 @@
         },
         {
           "file": "tests/unit/store/commandQueue.test.ts",
-          "line": 72,
+          "line": 80,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -6759,6 +7462,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": true,
             "siblingAssertionCount": 1
@@ -6766,19 +7470,48 @@
         },
         {
           "file": "tests/unit/store/commandQueue.test.ts",
-          "line": 85,
+          "line": 93,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
           "calleeText": "mockPostMessage",
           "testName": "sendCommand rejects tick commands when pendingTick is true (existing behavior)",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalledTimes",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/store/commandQueue.test.ts",
+          "line": 98,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "mockPostMessage",
+          "testName": "sendCommand rejects tick commands when pendingTick is true (existing behavior)",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": true
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": true,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -6812,6 +7545,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 3
@@ -6838,6 +7572,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -6864,6 +7599,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": true,
             "siblingAssertionCount": 2
@@ -6892,6 +7628,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 1
@@ -6918,6 +7655,7 @@
           ],
           "companions": {
             "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -6944,6 +7682,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": true,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -6958,12 +7697,18 @@
           "calleeText": "mockPostMessage",
           "testName": "rapid tick commands are serialized",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
-            "stateEvidence": false,
+            "negativeControl": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -6993,6 +7738,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -7025,6 +7771,7 @@
           ],
           "companions": {
             "positiveControl": false,
+            "negativeControl": false,
             "stateEvidence": true,
             "exactArgs": false,
             "siblingAssertionCount": 2
@@ -7039,12 +7786,18 @@
           "calleeText": "mockWorker.postMessage",
           "testName": "second TICK_DAY is dropped while pendingTick is true",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
+            "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],

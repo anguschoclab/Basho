@@ -40,6 +40,14 @@ describe("Command queue (B4.1.3)", () => {
 
     // Should not post the message — command should be rejected
     expect(mockPostMessage).not.toHaveBeenCalled();
+
+    // Positive control: once the tick completes the same command MUST post —
+    // without this the negative above passes vacuously on a broken worker seam.
+    useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
+    useGameStore
+      .getState()
+      .sendCommand({ type: "OFFER_CONTRACT", candidateId: "c1", heyaId: "h1" });
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
   });
 
   it("sendCommand allows non-tick commands when pendingTick is false", () => {
@@ -83,5 +91,10 @@ describe("Command queue (B4.1.3)", () => {
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
     expect(mockPostMessage).not.toHaveBeenCalled();
+
+    // Positive control: after tick completion a tick command is accepted again.
+    useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
+    useGameStore.getState().sendCommand({ type: "TICK_DAY" });
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
   });
 });

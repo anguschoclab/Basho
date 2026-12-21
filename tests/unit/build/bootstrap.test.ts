@@ -19,6 +19,8 @@ vi.mock("@/engine/utils/Logger", () => ({
 }));
 
 import { initializeApp } from "@/app/bootstrap";
+import App from "@/app/App";
+import { SplashScreen } from "@/components/app-shell/SplashScreen";
 
 function makeRootElement(): HTMLElement {
   const el = document.createElement("div");
@@ -65,8 +67,11 @@ describe("initializeApp", () => {
 
     await initializeApp(root);
 
-    // At least two render calls: splash then App
+    // Exact content + ordering evidence: the splash tree renders first, the
+    // App tree second — cardinality alone would pass on any two renders.
     expect(mockRender).toHaveBeenCalledTimes(2);
+    const renderedTypes = mockRender.mock.calls.map((call) => (call[0] as { type: unknown }).type);
+    expect(renderedTypes).toEqual([SplashScreen, App]);
 
     document.body.removeChild(root);
   });

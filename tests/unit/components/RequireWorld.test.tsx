@@ -77,6 +77,11 @@ describe("useRequireWorld", () => {
     vi.mocked(useGame).mockReturnValue(noAutosaveGame(true));
     renderHook(() => useRequireWorld());
     expect(mockNavigate).not.toHaveBeenCalled();
+
+    // Positive control: the same hook navigates away when no world exists.
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(false));
+    renderHook(() => useRequireWorld());
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/main-menu", replace: true });
   });
 });
 

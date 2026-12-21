@@ -96,6 +96,10 @@ describe("ElectronArchiveService", () => {
 
       service = new ElectronArchiveService();
 
+      // Positive control from the beforeEach: the same constructor in
+      // electron mode DID hit these APIs — the negatives below are web-mode
+      // gating, not a constructor that never touches the archive path at all.
+      expect(mocks.appPath.getPath).toHaveBeenCalled();
       expect(freshMocks.appPath.getPath).not.toHaveBeenCalled();
       expect(freshMocks.fs.mkdir).not.toHaveBeenCalled();
     });

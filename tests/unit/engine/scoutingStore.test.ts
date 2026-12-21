@@ -41,8 +41,11 @@ describe("scoutingStore - Logger integration", () => {
       })
     );
 
-    getOrCreateScouted(world, "existing-id");
+    const scouted = getOrCreateScouted(world, "existing-id");
 
+    // Return evidence: the existing rikishi resolved — the no-warn path is
+    // the found path, not an early-return void.
+    expect(scouted).toBeDefined();
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });

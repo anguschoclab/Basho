@@ -112,5 +112,9 @@ describe("Concurrent stress test (D4.5)", () => {
 
     // Only the first should go through; rest are dropped
     expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    // Exact-args evidence: the surviving message is a TICK_DAY command —
+    // cardinality alone would pass if an unrelated message slipped through.
+    const message = mockPostMessage.mock.calls[0][0] as { type?: string; command?: { type?: string } };
+    expect(message.type ?? message.command?.type).toBe("TICK_DAY");
   });
 });

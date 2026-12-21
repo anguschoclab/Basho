@@ -48,6 +48,11 @@ describe("electron/logger", () => {
     const { logger } = await import("../../../electron/logger");
     logger.debug("test debug");
     expect(debugSpy).not.toHaveBeenCalled();
+
+    // Positive control: info IS emitted at the default level — the negative
+    // above is level gating, not a dead logger.
+    logger.info("control");
+    expect(infoSpy).toHaveBeenCalledWith("[electron:main] INFO control");
   });
 
   it("debug logs when ELECTRON_LOG_LEVEL=debug", async () => {

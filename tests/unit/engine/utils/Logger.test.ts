@@ -30,6 +30,12 @@ describe("Logger", () => {
       const debugSpy = vi.spyOn(console, "debug");
       logger.debug("test debug");
       expect(debugSpy).not.toHaveBeenCalled();
+
+      // Positive control: info passes the same gate — suppression is level
+      // filtering, not a dead logger.
+      const infoSpy = vi.spyOn(console, "info");
+      logger.info("control");
+      expect(infoSpy).toHaveBeenCalled();
     });
 
     it("suppresses info when level is warn", () => {
@@ -37,6 +43,11 @@ describe("Logger", () => {
       const infoSpy = vi.spyOn(console, "info");
       logger.info("test info");
       expect(infoSpy).not.toHaveBeenCalled();
+
+      // Positive control: warn passes the same gate.
+      const warnControlSpy = vi.spyOn(console, "warn");
+      logger.warn("control");
+      expect(warnControlSpy).toHaveBeenCalled();
     });
 
     it("suppresses warn when level is error", () => {
@@ -44,6 +55,11 @@ describe("Logger", () => {
       const warnSpy = vi.spyOn(console, "warn");
       logger.warn("test warn");
       expect(warnSpy).not.toHaveBeenCalled();
+
+      // Positive control: error passes the same gate.
+      const errorSpy = vi.spyOn(console, "error");
+      logger.error("control");
+      expect(errorSpy).toHaveBeenCalled();
     });
 
     it("allows error at all levels >= debug", () => {

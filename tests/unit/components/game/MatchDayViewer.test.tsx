@@ -331,5 +331,12 @@ describe("MatchDayViewer", () => {
     render(<MatchDayViewer matches={[match]} world={makeWorld()} onBoutClick={onBoutClick} />);
     fireEvent.click(screen.getByText("East Rikishi").closest(".bout-card")!);
     expect(onBoutClick).not.toHaveBeenCalled();
+
+    // Positive control: the same card layout with a resolvable boutId DOES
+    // fire — the negative above is boutId gating, not a dead click seam.
+    const resolvable = makeMatch({ result: makeBoutResult({ winner: "east" }) });
+    render(<MatchDayViewer matches={[resolvable]} world={makeWorld()} onBoutClick={onBoutClick} />);
+    fireEvent.click(screen.getAllByText("East Rikishi")[1].closest(".bout-card")!);
+    expect(onBoutClick).toHaveBeenCalledWith(resolvable);
   });
 });

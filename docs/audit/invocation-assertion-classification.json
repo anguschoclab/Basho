@@ -1,0 +1,88 @@
+{
+  "entries": {
+    "tests/unit/build/bootstrap-deferred.test.tsx::initializeApp calls BardEngine.loadDomains via dynamic import::loadDomainsMock": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "loadDomains() is zero-arg; exactly-once after one initializeApp fully pins the dynamic-import wiring \u2014 there is no argument content to pin."
+    },
+    "tests/unit/helpers/mockGameContext.test.ts::accepts method overrides and they win over the no-op defaults::advanceDay": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "Helper self-test: ctx.advanceDay() invokes with no args; exactly-once after one call fully pins override routing over the no-op default."
+    },
+    "tests/unit/engine/worker/v22CommandSeams.test.ts::SET_TRAINING_STATE calls syncAndDigest, not syncWorld::rt.syncAndDigest": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "syncAndDigest() is zero-arg; positive cardinality on the correct channel plus the sibling negative on syncWorld fully pins the channel-selection contract \u2014 no arguments exist to pin."
+    },
+    "tests/unit/engine/generation/worldgenDeterminism.test.ts::generateInitialWorld clears the lanes so a new same-seed world starts clean::spy": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "BardEngine.resetCache() is zero-arg; exactly-once at the worldgen boundary IS the lane-reset contract (behavioral determinism is covered by the double-run harness)."
+    },
+    "tests/unit/engine/generation/worldgenDeterminism.test.ts::deserializeWorld clears the lanes so a loaded world replays deterministically::spy": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "BardEngine.resetCache() is zero-arg; exactly-once at the deserialize boundary IS the lane-reset contract."
+    },
+    "tests/unit/hooks/useSaveSlotManager.continue.test.tsx::calls onLoadSuccess when loadFromAutosave returns true::onLoadSuccess": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onLoadSuccess is typed () => void; exactly-once after a successful autosave load fully pins the success wiring."
+    },
+    "tests/unit/hooks/useKeyboardShortcuts.test.tsx::/ focuses the global search input::spy": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onFocusGlobalSearch callbacks are zero-arg; exactly-once after one keystroke fully pins the binding."
+    },
+    "tests/unit/hooks/useKeyboardShortcuts.test.tsx::Cmd+K focuses the global search input::spy": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onFocusGlobalSearch callbacks are zero-arg; exactly-once after one keystroke fully pins the binding."
+    },
+    "tests/unit/hooks/useKeyboardShortcuts.test.tsx::Ctrl+K focuses the global search input::spy": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onFocusGlobalSearch callbacks are zero-arg; exactly-once after one keystroke fully pins the binding."
+    },
+    "tests/unit/components/dashboard/BaseWidget.test.tsx::fires on Enter on the widget itself::onInteract": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onInteract is a zero-arg widget callback; exactly-once after one keydown fully pins the wiring."
+    },
+    "tests/unit/components/dashboard/BaseWidget.test.tsx::fires on Space on the widget itself::onInteract": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onInteract is a zero-arg widget callback; exactly-once after one keydown fully pins the wiring."
+    },
+    "tests/unit/components/layout/page-shell/ListCard.test.tsx::calls onClick handler when row is clicked::onClick": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "row onClick is a zero-arg callback; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/layout/page-shell/ListCard.test.tsx::calls onClick handler on Enter and Space keydown::onClick": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "row onClick is a zero-arg callback; exactly-once per activation keystroke fully pins the wiring."
+    },
+    "tests/unit/components/recruitment/YouthAcademyPanel.test.tsx::calls onBuild when build button is clicked::onBuild": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onBuild is typed () => void in YouthAcademyPanel props; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/recruitment/YouthAcademyPanel.test.tsx::calls onUpgrade when upgrade button is clicked::onUpgrade": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onUpgrade is typed () => void in YouthAcademyPanel props; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/stable/SuccessionModal.test.tsx::onClose is wired to Dialog onOpenChange::onClose": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onClose is a zero-arg close callback (the boolean is consumed inside the Dialog wiring); exactly-once after Escape fully pins it."
+    },
+    "tests/unit/components/game/MentorAssignmentPanel.test.tsx::calls onRemoveMentor when remove is clicked::onRemoveMentor": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onRemoveMentor is typed () => void in MentorAssignmentPanel props; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/FactionStep.test.tsx::Next button calls onNext::defaultProps.onNext": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onNext is typed () => void in the wizard step props; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/wizard/IdentityStep.test.tsx::calls onRandomName when random name button is clicked::defaultProps.onRandomName": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onRandomName is typed () => void in IdentityStep props; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/game/boutCardComponents.test.tsx::clicking the confirm control fires onConfirm::onConfirm": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onConfirm is a zero-arg confirm callback; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/components/layout/HolidayDialog.test.tsx::calls onCancel when cancel is clicked::onCancel": {
+      "classification": "legitimate-cardinality-contract",
+      "justification": "onCancel is a zero-arg cancel callback; exactly-once after one click fully pins the wiring."
+    }
+  }
+}

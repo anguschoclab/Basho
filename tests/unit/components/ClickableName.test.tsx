@@ -109,6 +109,11 @@ describe("ClickableName", () => {
     const link = screen.getByTestId("router-link");
     fireEvent.click(link);
     expect(parentHandler).not.toHaveBeenCalled();
+
+    // Positive control: clicking the parent directly DOES reach the handler —
+    // the negative above is propagation stopping, not a dead parent listener.
+    fireEvent.click(screen.getByTestId("parent"));
+    expect(parentHandler).toHaveBeenCalledTimes(1);
   });
 
   it("handles empty className gracefully", () => {

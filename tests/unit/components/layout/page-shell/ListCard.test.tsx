@@ -106,6 +106,10 @@ describe("ListCard", () => {
     const row = screen.getByText("Keyable").closest("div")!;
     fireEvent.keyDown(row, { key: "Tab" });
     expect(onClick).not.toHaveBeenCalled();
+
+    // Positive control: a real activation key on the same row DOES fire.
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("adds cursor-pointer class when row has onClick", () => {

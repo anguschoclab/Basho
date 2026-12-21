@@ -138,6 +138,11 @@ describe("BaseWidget", () => {
       });
       fireEvent.keyDown(screen.getByRole("button", { name: "More" }), { key: "Enter" });
       expect(onInteract).not.toHaveBeenCalled();
+
+      // Positive control: Enter on the widget body itself DOES fire — the
+      // negative above is bubble filtering, not a dead binding.
+      fireEvent.keyDown(screen.getByRole("button", { name: "More" }).closest("[tabindex]")!, { key: "Enter" });
+      expect(onInteract).toHaveBeenCalledTimes(1);
     });
   });
 });

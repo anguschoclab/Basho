@@ -66,16 +66,20 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
   });
 
   it.each([
-    ["startBasho", (f: ReturnType<typeof useFlowActions>) => f.startBasho()],
-    ["simulateBout", (f: ReturnType<typeof useFlowActions>) => f.simulateBout(0, "b1")],
-    ["endBasho", (f: ReturnType<typeof useFlowActions>) => f.endBasho()],
-  ])("dispatches %s normally when no tick is pending", (label, invoke) => {
+    ["startBasho", "START_BASHO", (f: ReturnType<typeof useFlowActions>) => f.startBasho()],
+    ["simulateBout", "SIMULATE_BOUT", (f: ReturnType<typeof useFlowActions>) => f.simulateBout(0, "b1")],
+    ["endBasho", "END_BASHO", (f: ReturnType<typeof useFlowActions>) => f.endBasho()],
+  ])("dispatches %s normally when no tick is pending", (label, expectedType, invoke) => {
     useGameStore.setState({ worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
     const { result, dispatch } = renderFlowActions();
 
-    invoke(result.current);
+    invoke(result.current as ReturnType<typeof useFlowActions>);
 
     expect(dispatch, `${label} should dispatch when idle`).toHaveBeenCalledTimes(1);
+    // Exact-args evidence: the dispatched action carries the expected type —
+    // cardinality alone would pass on any arbitrary mutation dispatch.
+    const action = dispatch.mock.calls[0][0] as { type: string };
+    expect(action.type).toBe(expectedType);
   });
 });
 

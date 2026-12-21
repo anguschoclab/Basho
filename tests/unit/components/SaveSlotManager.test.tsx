@@ -205,10 +205,16 @@ describe("SaveSlotManager", () => {
     fireEvent.click(screen.getByText("Archive Management"));
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     // Fire change with no files
-    Object.defineProperty(input, "files", { value: [], writable: false });
+    Object.defineProperty(input, "files", { value: [], writable: false, configurable: true });
     fireEvent.change(input);
 
     expect(mockImportSave).not.toHaveBeenCalled();
+
+    // Positive control: a change carrying a real file DOES reach importSave.
+    const file = new File(["{}"], "save.json", { type: "application/json" });
+    Object.defineProperty(input, "files", { value: [file], writable: false, configurable: true });
+    fireEvent.change(input);
+    expect(mockImportSave).toHaveBeenCalledTimes(1);
   });
 
   it("delete slot flow calls deleteSave and refreshes", async () => {

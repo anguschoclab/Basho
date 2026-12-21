@@ -270,6 +270,12 @@ describe("GlobalEntitySearch", () => {
   it("onFocusGlobalSearch subscription is cleaned up on unmount", () => {
     const spy = vi.fn();
     const unsub = onFocusGlobalSearch(spy);
+
+    // Positive control: the subscription fires while active.
+    focusGlobalSearch();
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    spy.mockClear();
     unsub();
     focusGlobalSearch();
     expect(spy).not.toHaveBeenCalled();

@@ -46,6 +46,10 @@ describe("RikishiLink", () => {
     );
     fireEvent.click(screen.getByRole("link", { name: "Aobajo" }));
     expect(onParentClick).not.toHaveBeenCalled();
+
+    // Positive control: clicking outside the link still reaches the parent.
+    fireEvent.click(screen.getByRole("link", { name: "Aobajo" }).parentElement!);
+    expect(onParentClick).toHaveBeenCalled();
   });
 
   it.each(["", "../etc/passwd", "javascript:alert(1)", "朝乃山", "bad id"])(

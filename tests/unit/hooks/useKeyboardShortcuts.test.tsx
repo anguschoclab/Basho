@@ -75,6 +75,11 @@ describe("useKeyboardShortcuts — search focus bindings", () => {
     const field = document.querySelector("input") as HTMLInputElement;
     fireEvent.keyDown(field, { key: "/" });
     expect(spy).not.toHaveBeenCalled();
+
+    // Positive control: the same listener fires when "/" is typed outside any
+    // field — the negative above is input-target filtering, not a dead binding.
+    fireEvent.keyDown(document.body, { key: "/" });
+    expect(spy).toHaveBeenCalledTimes(1);
     unsub();
   });
 
@@ -84,6 +89,10 @@ describe("useKeyboardShortcuts — search focus bindings", () => {
     render(<Probe />);
     fireEvent.keyDown(document.body, { key: "k" });
     expect(spy).not.toHaveBeenCalled();
+
+    // Positive control: the same listener fires for the real binding.
+    fireEvent.keyDown(document.body, { key: "k", metaKey: true });
+    expect(spy).toHaveBeenCalledTimes(1);
     unsub();
   });
 });

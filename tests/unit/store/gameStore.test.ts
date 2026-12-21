@@ -155,6 +155,12 @@ describe("gameStore - pendingTick lifecycle", () => {
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
 
     expect(mockWorker.postMessage).not.toHaveBeenCalled();
+
+    // Positive control: once the tick completes the same command posts —
+    // the negative above is pendingTick gating, not a dead worker seam.
+    useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
+    useGameStore.getState().sendCommand({ type: "TICK_DAY" });
+    expect(mockWorker.postMessage).toHaveBeenCalled();
   });
 
   it("TICK_COMPLETED then TICK_DAY succeeds (not dropped)", () => {

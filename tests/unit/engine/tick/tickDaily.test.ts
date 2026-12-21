@@ -300,8 +300,11 @@ describe("tickDaily", () => {
 
     it("does not warn when input is within bounds", () => {
       const world = makeMockWorld({ dayIndexGlobal: 0 });
-      advanceDays(world, 5);
+      const advanced = advanceDays(world, 5);
 
+      // State evidence: the advance really consumed the five days — the
+      // negative below is only meaningful once the pipeline demonstrably ran.
+      expect(advanced.dayIndexGlobal).toBe(5);
       expect(warnSpy).not.toHaveBeenCalled();
     });
   });
@@ -330,8 +333,10 @@ describe("tickDaily", () => {
 
     it("does not warn when input is within bounds", () => {
       const world = makeMockWorld({ dayIndexGlobal: 0 });
-      advanceDaysFast(world, 5);
+      const advanced = advanceDaysFast(world, 5);
 
+      // State evidence: the fast advance really consumed the five days.
+      expect(advanced.dayIndexGlobal).toBe(5);
       expect(warnSpy).not.toHaveBeenCalled();
     });
   });

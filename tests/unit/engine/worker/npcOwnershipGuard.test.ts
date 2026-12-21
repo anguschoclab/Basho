@@ -59,6 +59,7 @@ describe("worker stable-management ownership guards", () => {
     const world = worldWithPlayerAndNpc();
     const rt = makeRt(world);
     const handlers = heyaCommands(rt);
+    const fundsBefore = rt.world!.heyas.get("h-player")!.funds;
     handlers.BUILD_INFRASTRUCTURE!({
       type: "BUILD_INFRASTRUCTURE",
       heyaId: "h-player",
@@ -67,6 +68,9 @@ describe("worker stable-management ownership guards", () => {
     // The command path ran — world was re-resolved (new object) or at least
     // the handler did not early-return on ownership.
     expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
+    // State evidence: the build actually applied — the player's funds moved,
+    // so the cardinality above is a real application, not a spurious sync.
+    expect(rt.world!.heyas.get("h-player")!.funds).not.toBe(fundsBefore);
   });
 
   it("BUILD_YOUTH_ACADEMY on an NPC heya is a no-op", () => {

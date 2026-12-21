@@ -49,6 +49,13 @@ describe("useBashoPageState — confirmEndBasho navigation honesty", () => {
       mockNavigate,
       "navigation to a bogus recap must not happen when the mutation was dropped"
     ).not.toHaveBeenCalled();
+
+    // Positive control in the same test: once the mutation is accepted the
+    // navigation DOES fire — the negative above is drop handling, not a
+    // broken navigation seam.
+    mockEndBasho.mockReturnValue(true);
+    act(() => result.current.confirmEndBasho());
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/recap" });
   });
 
   it("navigates to /recap when END_BASHO is accepted", () => {

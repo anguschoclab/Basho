@@ -77,6 +77,13 @@ describe("useOpfsQuotaListener", () => {
 
   it("no toast after unmount", () => {
     const { unmount } = renderHook(() => useOpfsQuotaListener());
+
+    // Positive control: the listener DOES toast while mounted — the
+    // post-unmount negative is listener teardown, not a dead toast seam.
+    dispatchQuotaEvent({ message: "pre-unmount" });
+    expect(mockToast).toHaveBeenCalledTimes(1);
+
+    mockToast.mockClear();
     unmount();
     dispatchQuotaEvent({ message: "post-unmount" });
     expect(mockToast).not.toHaveBeenCalled();

@@ -211,6 +211,10 @@ describe("useSaveSlotManager", () => {
       await result.current.handleImportSave(event);
     });
 
+    // Positive evidence: the import was genuinely attempted and yielded a
+    // world — the negatives above are the fallback being REFUSED, not the
+    // import path never running.
+    expect(importSave).toHaveBeenCalledTimes(1);
     expect(createWorld).not.toHaveBeenCalled();
     // No world was loaded, so the success callback must not fire either.
     expect(onLoadSuccess).not.toHaveBeenCalled();

@@ -44,6 +44,12 @@ describe("activationKeyHandler", () => {
       expect(preventDefault).not.toHaveBeenCalled();
     }
     expect(action).not.toHaveBeenCalled();
+
+    // Positive control: the very same handler instance fires on a real
+    // activation key — the negatives above are key filtering, not a dead handler.
+    const { event } = fakeKeyEvent("Enter");
+    activationKeyHandler(action)(event);
+    expect(action).toHaveBeenCalledTimes(1);
   });
 
   it("selfOnly: ignores keys that bubbled up from a descendant", () => {
@@ -52,6 +58,13 @@ describe("activationKeyHandler", () => {
     activationKeyHandler(action, { selfOnly: true })(event);
     expect(action).not.toHaveBeenCalled();
     expect(preventDefault).not.toHaveBeenCalled();
+
+    // Positive control: the same handler fires when the key event originates
+    // on the target itself — the negatives above are bubble filtering.
+    const self = {} as HTMLElement;
+    const direct = fakeKeyEvent("Enter", self, self);
+    activationKeyHandler(action, { selfOnly: true })(direct.event);
+    expect(action).toHaveBeenCalledTimes(1);
   });
 
   it("selfOnly: fires when the event targets the element itself", () => {
