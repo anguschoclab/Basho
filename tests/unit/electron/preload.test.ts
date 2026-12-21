@@ -30,7 +30,14 @@ describe("electron/preload.ts API surface", () => {
 
   it("exposes electronCustom API via contextBridge", async () => {
     await import("../../../electron/preload");
-    expect(exposeInMainWorld).toHaveBeenCalledWith("electronCustom", expect.any(Object));
+    const call = exposeInMainWorld.mock.calls.find(([name]) => name === "electronCustom");
+    expect(call).toBeDefined();
+    const api = call?.[1] as Record<string, unknown>;
+    // Exact top-level surface — a missing or renamed namespace silently
+    // breaks every renderer-side electron consumer.
+    expect(Object.keys(api).sort()).toEqual(["app", "appPath", "dialog", "fs", "notification", "onMenuEvent", "storage", "window"]);
+    expect(typeof (api.storage as Record<string, unknown>).get).toBe("function");
+    expect(typeof (api.window as Record<string, unknown>).isMaximized).toBe("function");
   });
 
   it("exposes __ELECTRON__ flag via contextBridge", async () => {
@@ -48,9 +55,7 @@ describe("electron/preload.ts API surface", () => {
   it("exposes window.isMaximized (G1 bug fix)", async () => {
     await import("../../../electron/preload");
     const [, api] = exposeInMainWorld.mock.calls.find(([name]) => name === "electronCustom") ?? [];
-    expect(api).toBeDefined();
     const windowApi = (api as { window: Record<string, unknown> }).window;
-    expect(windowApi).toBeDefined();
     expect(typeof windowApi.isMaximized).toBe("function");
   });
 

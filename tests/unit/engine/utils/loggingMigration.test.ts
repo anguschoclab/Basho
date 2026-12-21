@@ -28,11 +28,12 @@ describe("logging migration to Logger", () => {
       safeCall(() => {
         throw new Error("boom");
       });
-      expect(warnSpy).toHaveBeenCalledWith(
-        "Recovered from error in secondary system",
-        "safeCall",
-        expect.any(Error)
-      );
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const [message, context, err] = warnSpy.mock.calls[0];
+      expect(message).toBe("Recovered from error in secondary system");
+      expect(context).toBe("safeCall");
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toBe("boom");
     });
 
     it("does not call console.warn directly", () => {

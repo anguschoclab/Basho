@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "totals": {
     "negativeBare": 100,
-    "cardinalityOnly": 155,
-    "invocationAnyMatcher": 17,
+    "cardinalityOnly": 167,
+    "invocationAnyMatcher": 0,
     "withPositiveControl": 130,
-    "withStateEvidence": 114,
+    "withStateEvidence": 126,
     "withExactArgs": 84,
     "isolated": 52
   },
@@ -1904,7 +1904,45 @@
         },
         {
           "file": "tests/unit/contexts/electronStorageProvider.test.ts",
-          "line": 242,
+          "line": 109,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "errorSpy",
+          "testName": "starts empty and logs when hydration fails",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 5
+          }
+        },
+        {
+          "file": "tests/unit/contexts/electronStorageProvider.test.ts",
+          "line": 243,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1934,7 +1972,7 @@
         },
         {
           "file": "tests/unit/contexts/electronStorageProvider.test.ts",
-          "line": 262,
+          "line": 263,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1959,14 +1997,7 @@
           }
         }
       ],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/contexts/electronStorageProvider.test.ts",
-          "line": 109,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "starts empty and logs when hydration fails"
-        }
-      ]
+      "anyMatcherOccurrences": []
     },
     "tests/unit/contexts/flowActionsPendingTick.test.tsx": {
       "file": "tests/unit/contexts/flowActionsPendingTick.test.tsx",
@@ -2074,7 +2105,7 @@
       "occurrences": [
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 50,
+          "line": 51,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2104,7 +2135,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 51,
+          "line": 52,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2134,7 +2165,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 53,
+          "line": 54,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2164,7 +2195,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 63,
+          "line": 64,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2202,7 +2233,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 67,
+          "line": 68,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2240,7 +2271,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 71,
+          "line": 72,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2278,7 +2309,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 83,
+          "line": 84,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2300,7 +2331,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 112,
+          "line": 113,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2330,7 +2361,7 @@
         },
         {
           "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 117,
+          "line": 118,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -2359,20 +2390,7 @@
           }
         }
       ],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 84,
-          "matcher": "toHaveBeenLastCalledWith",
-          "testName": "coalesces a rapid burst into a single save"
-        },
-        {
-          "file": "tests/unit/contexts/gameHelpers.test.ts",
-          "line": 113,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "immediate option saves synchronously and supersedes a pending debounce"
-        }
-      ]
+      "anyMatcherOccurrences": []
     },
     "tests/unit/electron/logger.test.ts": {
       "file": "tests/unit/electron/logger.test.ts",
@@ -2632,18 +2650,6 @@
       ],
       "anyMatcherOccurrences": []
     },
-    "tests/unit/electron/preload.test.ts": {
-      "file": "tests/unit/electron/preload.test.ts",
-      "occurrences": [],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/electron/preload.test.ts",
-          "line": 33,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "exposes electronCustom API via contextBridge"
-        }
-      ]
-    },
     "tests/unit/engine/archival/retiredRikishiSummarization.test.ts": {
       "file": "tests/unit/engine/archival/retiredRikishiSummarization.test.ts",
       "occurrences": [
@@ -2772,51 +2778,219 @@
     },
     "tests/unit/engine/h2h.generateH2HCommentary.test.ts": {
       "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-      "occurrences": [],
-      "anyMatcherOccurrences": [
+      "occurrences": [
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 33,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles winning streak properly by avoiding domination thresholds"
+          "line": 34,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles winning streak properly by avoiding domination thresholds",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 59,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles losing streak properly"
+          "line": 62,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles losing streak properly",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 85,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles domination properly"
+          "line": 90,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles domination properly",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 113,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles domination for P2 properly"
+          "line": 120,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles domination for P2 properly",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 141,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles deadlock properly"
+          "line": 150,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles deadlock properly",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 159,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles first meeting properly"
+          "line": 170,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles first meeting properly",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toBeUndefined",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 177,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "handles recent meeting properly (fallback of streak)"
+          "line": 193,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "vi.mocked(BardEngine.resolve)",
+          "testName": "handles recent meeting properly (fallback of streak)",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            },
+            {
+              "matcher": "toEqual",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
         }
-      ]
+      ],
+      "anyMatcherOccurrences": []
     },
     "tests/unit/engine/lifecycle/retirementEdgeCases.test.ts": {
       "file": "tests/unit/engine/lifecycle/retirementEdgeCases.test.ts",
@@ -4290,7 +4464,117 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 270,
+          "line": 195,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "consoleErrorSpy",
+          "testName": "returns null and logs error when storage.getItem throws",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 5
+          }
+        },
+        {
+          "file": "tests/unit/engine/storage/saveload.test.ts",
+          "line": 219,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "consoleErrorSpy",
+          "testName": "returns null and logs error when JSON.parse throws (malformed JSON)",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 4
+          }
+        },
+        {
+          "file": "tests/unit/engine/storage/saveload.test.ts",
+          "line": 248,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "consoleErrorSpy",
+          "testName": "returns null and logs error when SerializationService.deserializeWorld throws",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 5
+          }
+        },
+        {
+          "file": "tests/unit/engine/storage/saveload.test.ts",
+          "line": 272,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4312,7 +4596,7 @@
         },
         {
           "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 334,
+          "line": 336,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4338,7 +4622,7 @@
         },
         {
           "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 441,
+          "line": 443,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4364,7 +4648,7 @@
         },
         {
           "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 469,
+          "line": 471,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4386,7 +4670,7 @@
         },
         {
           "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 481,
+          "line": 483,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -4407,26 +4691,7 @@
           }
         }
       ],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 195,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "returns null and logs error when storage.getItem throws"
-        },
-        {
-          "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 218,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "returns null and logs error when JSON.parse throws (malformed JSON)"
-        },
-        {
-          "file": "tests/unit/engine/storage/saveload.test.ts",
-          "line": 247,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "returns null and logs error when SerializationService.deserializeWorld throws"
-        }
-      ]
+      "anyMatcherOccurrences": []
     },
     "tests/unit/engine/strategy/NPCStrategyFramework.test.ts": {
       "file": "tests/unit/engine/strategy/NPCStrategyFramework.test.ts",
@@ -4811,20 +5076,7 @@
           }
         }
       ],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/engine/tick/tickDaily.test.ts",
-          "line": 118,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "runs month boundary logic when calendar crosses month"
-        },
-        {
-          "file": "tests/unit/engine/tick/tickDaily.test.ts",
-          "line": 142,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "runs year boundary logic when calendar crosses year"
-        }
-      ]
+      "anyMatcherOccurrences": []
     },
     "tests/unit/engine/utils/Logger.test.ts": {
       "file": "tests/unit/engine/utils/Logger.test.ts",
@@ -4960,7 +5212,41 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/utils/loggingMigration.test.ts",
-          "line": 45,
+          "line": 31,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "warnSpy",
+          "testName": "routes recovery warning through logger.warn with context 'safeCall'",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeInstanceOf",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 4
+          }
+        },
+        {
+          "file": "tests/unit/engine/utils/loggingMigration.test.ts",
+          "line": 46,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -4985,14 +5271,7 @@
           }
         }
       ],
-      "anyMatcherOccurrences": [
-        {
-          "file": "tests/unit/engine/utils/loggingMigration.test.ts",
-          "line": 31,
-          "matcher": "toHaveBeenCalledWith",
-          "testName": "routes recovery warning through logger.warn with context 'safeCall'"
-        }
-      ]
+      "anyMatcherOccurrences": []
     },
     "tests/unit/engine/utils/seed.test.ts": {
       "file": "tests/unit/engine/utils/seed.test.ts",

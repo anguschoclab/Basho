@@ -106,11 +106,12 @@ describe("ElectronStorageProvider", () => {
       await provider.ready;
 
       expect(provider.length).toBe(0);
-      expect(errorSpy).toHaveBeenCalledWith(
-        "Failed to hydrate electron-store cache",
-        "ElectronStorage",
-        expect.any(Error)
-      );
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      const [message, context, err] = errorSpy.mock.calls[0];
+      expect(message).toBe("Failed to hydrate electron-store cache");
+      expect(context).toBe("ElectronStorage");
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toBe("Store failure");
       errorSpy.mockRestore();
     });
   });

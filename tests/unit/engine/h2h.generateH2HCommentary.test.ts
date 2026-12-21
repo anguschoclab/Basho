@@ -7,6 +7,7 @@ import {
   H2H_STREAK_THRESHOLD,
 } from "@/constants/engine/generation";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { SeededRNG } from "@/engine/core/rng";
 
 vi.mock("@/engine/bard/BardEngine", () => ({
   BardEngine: {
@@ -30,15 +31,17 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.winning_streak",
-      expect.objectContaining({
-        P1: "Akebono",
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.winning_streak");
+      expect(context).toEqual({
+      P1: "Akebono",
         P2: "Takanohana",
         STREAK: String(H2H_STREAK_THRESHOLD),
-      })
-    );
+      });
   });
 
   it("handles losing streak properly", () => {
@@ -56,15 +59,17 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.losing_streak",
-      expect.objectContaining({
-        P1: "Akebono",
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.losing_streak");
+      expect(context).toEqual({
+      P1: "Akebono",
         P2: "Takanohana",
         STREAK: String(H2H_STREAK_THRESHOLD),
-      })
-    );
+      });
   });
 
   it("handles domination properly", () => {
@@ -82,17 +87,19 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.domination",
-      expect.objectContaining({
-        P1: "Akebono",
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.domination");
+      expect(context).toEqual({
+      P1: "Akebono",
         P2: "Takanohana",
         WINS: String(H2H_DOMINATION_MIN_MATCHES),
         LOSSES: "0",
         TOTAL: String(H2H_DOMINATION_MIN_MATCHES),
-      })
-    );
+      });
   });
 
   it("handles domination for P2 properly", () => {
@@ -110,17 +117,19 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.domination",
-      expect.objectContaining({
-        P1: "Takanohana",
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.domination");
+      expect(context).toEqual({
+      P1: "Takanohana",
         P2: "Akebono",
         WINS: String(H2H_DOMINATION_MIN_MATCHES),
         LOSSES: "0",
         TOTAL: String(H2H_DOMINATION_MIN_MATCHES),
-      })
-    );
+      });
   });
 
   it("handles deadlock properly", () => {
@@ -138,14 +147,16 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.deadlock",
-      expect.objectContaining({
-        WINS: String(H2H_DEADLOCK_MIN_MATCHES + 1),
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.deadlock");
+      expect(context).toEqual({
+      WINS: String(H2H_DEADLOCK_MIN_MATCHES + 1),
         LOSSES: String(H2H_DEADLOCK_MIN_MATCHES + 1),
-      })
-    );
+      });
   });
 
   it("handles first meeting properly", () => {
@@ -156,7 +167,12 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(expect.anything(), "h2h.first_meeting");
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+    const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(rngArg).toBeInstanceOf(SeededRNG);
+    expect(templatePath).toBe("h2h.first_meeting");
+    // first-meeting resolution carries no token context at all.
+    expect(context).toBeUndefined();
   });
 
   it("handles recent meeting properly (fallback of streak)", () => {
@@ -174,16 +190,18 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(BardEngine.resolve).toHaveBeenCalledWith(
-      expect.anything(),
-      "h2h.recent",
-      expect.objectContaining({
-        DAY: "1",
+    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+      // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
+      // but type provenance is not: a real SeededRNG must reach the bard seam.
+      expect(rngArg).toBeInstanceOf(SeededRNG);
+      expect(templatePath).toBe("h2h.recent");
+      expect(context).toEqual({
+      DAY: "1",
         WINNER: "Akebono",
         LOSER: "Takanohana",
         KIMARITE: "yorikiri",
-      })
-    );
+      });
   });
 
   it("handles fallback generic properly", () => {

@@ -5,10 +5,10 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 ## Totals
 
 - negative-bare: 100
-- cardinality-only: 155
-- invocationAnyMatcher (expect.any/anything in With-assertions): 17
+- cardinality-only: 167
+- invocationAnyMatcher (expect.any/anything in With-assertions): 0
 - with positive invocation control in same test: 130
-- with state/return sibling evidence: 114
+- with state/return sibling evidence: 126
 - with exact-args sibling evidence: 84
 - isolated (zero sibling assertions — highest-risk): 52
 
@@ -73,23 +73,6 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 
 | file | line | matcher | test |
 | --- | --- | --- | --- |
-| `tests/unit/contexts/electronStorageProvider.test.ts` | 109 | toHaveBeenCalledWith | starts empty and logs when hydration fails |
-| `tests/unit/contexts/gameHelpers.test.ts` | 84 | toHaveBeenLastCalledWith | coalesces a rapid burst into a single save |
-| `tests/unit/contexts/gameHelpers.test.ts` | 113 | toHaveBeenCalledWith | immediate option saves synchronously and supersedes a pending debounce |
-| `tests/unit/electron/preload.test.ts` | 33 | toHaveBeenCalledWith | exposes electronCustom API via contextBridge |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 33 | toHaveBeenCalledWith | handles winning streak properly by avoiding domination thresholds |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 59 | toHaveBeenCalledWith | handles losing streak properly |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 85 | toHaveBeenCalledWith | handles domination properly |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 113 | toHaveBeenCalledWith | handles domination for P2 properly |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 141 | toHaveBeenCalledWith | handles deadlock properly |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 159 | toHaveBeenCalledWith | handles first meeting properly |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 177 | toHaveBeenCalledWith | handles recent meeting properly (fallback of streak) |
-| `tests/unit/engine/storage/saveload.test.ts` | 195 | toHaveBeenCalledWith | returns null and logs error when storage.getItem throws |
-| `tests/unit/engine/storage/saveload.test.ts` | 218 | toHaveBeenCalledWith | returns null and logs error when JSON.parse throws (malformed JSON) |
-| `tests/unit/engine/storage/saveload.test.ts` | 247 | toHaveBeenCalledWith | returns null and logs error when SerializationService.deserializeWorld throws |
-| `tests/unit/engine/tick/tickDaily.test.ts` | 118 | toHaveBeenCalledWith | runs month boundary logic when calendar crosses month |
-| `tests/unit/engine/tick/tickDaily.test.ts` | 142 | toHaveBeenCalledWith | runs year boundary logic when calendar crosses year |
-| `tests/unit/engine/utils/loggingMigration.test.ts` | 31 | toHaveBeenCalledWith | routes recovery warning through logger.warn with context 'safeCall' |
 
 ## Per-file concentration
 
@@ -102,24 +85,25 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/contexts/gameHelpers.test.ts` | 5 | 4 | 0 |
 | `tests/unit/components/SaveSlotManager.test.tsx` | 5 | 3 | 1 |
 | `tests/unit/electron/mainSecurity.test.ts` | 2 | 6 | 3 |
+| `tests/unit/engine/storage/saveload.test.ts` | 4 | 4 | 0 |
 | `tests/unit/components/layout/TopNavBar.test.tsx` | 3 | 4 | 0 |
+| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 0 | 7 | 0 |
 | `tests/unit/engine/storage/opfsArchive.core.test.ts` | 0 | 7 | 0 |
 | `tests/unit/hooks/useSaveSlotManager.test.tsx` | 3 | 4 | 0 |
 | `tests/unit/build/bootstrap.test.ts` | 1 | 5 | 1 |
 | `tests/unit/engine/strategy/NPCStrategyFramework.test.ts` | 1 | 5 | 0 |
 | `tests/unit/components/dashboard/BaseWidget.test.tsx` | 1 | 4 | 3 |
-| `tests/unit/engine/storage/saveload.test.ts` | 4 | 1 | 0 |
 | `tests/unit/engine/utils/Logger.test.ts` | 3 | 2 | 3 |
 | `tests/unit/hooks/useCalendarActions.test.tsx` | 0 | 5 | 0 |
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 2 | 3 | 5 |
 | `tests/unit/components/saveLoadDialogSignal.test.ts` | 0 | 4 | 0 |
+| `tests/unit/contexts/electronStorageProvider.test.ts` | 1 | 3 | 0 |
 | `tests/unit/contexts/flowActionsPendingTick.test.tsx` | 1 | 3 | 1 |
 | `tests/unit/store/commandQueue.test.ts` | 2 | 2 | 2 |
 | `tests/unit/store/concurrentStress.test.ts` | 1 | 3 | 1 |
 | `tests/unit/components/layout/GlobalEntitySearch.test.tsx` | 2 | 1 | 1 |
 | `tests/unit/components/layout/page-shell/ListCard.test.tsx` | 1 | 2 | 3 |
 | `tests/unit/components/RequireWorld.test.tsx` | 2 | 1 | 1 |
-| `tests/unit/contexts/electronStorageProvider.test.ts` | 1 | 2 | 0 |
 | `tests/unit/electron/logger.test.ts` | 3 | 0 | 1 |
 | `tests/unit/engine/tick/basho.pipeline.test.ts` | 1 | 2 | 1 |
 | `tests/unit/hooks/useSaveSlotManager.continue.test.tsx` | 1 | 2 | 1 |
@@ -140,6 +124,7 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/engine/generation/worldgenDeterminism.test.ts` | 0 | 2 | 2 |
 | `tests/unit/engine/loop/multiDayHalt.test.ts` | 0 | 2 | 0 |
 | `tests/unit/engine/tick/tickDaily.test.ts` | 2 | 0 | 2 |
+| `tests/unit/engine/utils/loggingMigration.test.ts` | 0 | 2 | 0 |
 | `tests/unit/engine/worker/v18CommandGuards.test.ts` | 2 | 0 | 0 |
 | `tests/unit/hooks/useBashoPageState.endBasho.test.tsx` | 1 | 1 | 0 |
 | `tests/unit/hooks/useOpfsQuotaListener.test.tsx` | 1 | 1 | 1 |
@@ -167,7 +152,6 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/engine/tick/phase01_week_world_circuit.test.ts` | 0 | 1 | 0 |
 | `tests/unit/engine/tick/phases/phase01_week_health.test.ts` | 1 | 0 | 0 |
 | `tests/unit/engine/utils/asyncPool.test.ts` | 1 | 0 | 0 |
-| `tests/unit/engine/utils/loggingMigration.test.ts` | 0 | 1 | 0 |
 | `tests/unit/engine/utils/seed.test.ts` | 0 | 1 | 0 |
 | `tests/unit/engine/worker/npcOwnershipGuard.test.ts` | 0 | 1 | 1 |
 | `tests/unit/helpers/domStubs.test.ts` | 1 | 0 | 0 |
@@ -175,6 +159,4 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/hooks/useDomainsReady.test.tsx` | 0 | 1 | 0 |
 | `tests/unit/pages/RikishiPage.retired.test.tsx` | 1 | 0 | 0 |
 | `tests/unit/store/culturalCommandFlow.test.ts` | 1 | 0 | 0 |
-| `tests/unit/electron/preload.test.ts` | 0 | 0 | 0 |
-| `tests/unit/engine/h2h.generateH2HCommentary.test.ts` | 0 | 0 | 0 |
 

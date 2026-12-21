@@ -3,7 +3,7 @@ import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickD
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
-import { phase05_monthly_boundary, phase06_yearly_boundary } from "@/engine/tick/phases";
+import { phase01_monthly_market, phase05_monthly_boundary, phase06_yearly_boundary } from "@/engine/tick/phases";
 import { logger } from "@/engine/utils/Logger";
 
 describe("tickDaily", () => {
@@ -116,8 +116,8 @@ describe("tickDaily", () => {
       // The month-boundary pipeline must actually include the monthly
       // boundary phases — not just "a pipeline ran".
       expect(runPipelineSpy).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.arrayContaining([phase05_monthly_boundary])
+        expect.objectContaining({ seed: world.seed }),
+        expect.arrayContaining([phase05_monthly_boundary, phase01_monthly_market])
       );
 
       runPipelineSpy.mockRestore();
@@ -140,7 +140,7 @@ describe("tickDaily", () => {
       // Year boundary logic depends on if phase6 runs. For this test, verifying year is enough.
 
       expect(runPipelineSpy).toHaveBeenCalledWith(
-        expect.anything(),
+        expect.objectContaining({ seed: world.seed }),
         expect.arrayContaining([phase06_yearly_boundary])
       );
 

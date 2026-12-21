@@ -29,6 +29,7 @@ describe("gameHelpers", () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
+      vi.setSystemTime(new Date("2025-01-15T12:00:00.000Z"));
       vi.clearAllMocks();
       mockGetAutosaveEnabled.mockReturnValue(true);
     });
@@ -69,7 +70,7 @@ describe("gameHelpers", () => {
       // Settle window (1.5s after the last call) — one save, latest world wins.
       vi.advanceTimersByTime(500);
       expect(mockAutosave).toHaveBeenCalledTimes(1);
-      expect(mockAutosave).toHaveBeenCalledWith(w2, expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/));
+      expect(mockAutosave).toHaveBeenCalledWith(w2, "2025-01-15T12:00:02.000Z");
     });
 
     it("coalesces a rapid burst into a single save", () => {
@@ -81,7 +82,7 @@ describe("gameHelpers", () => {
       vi.advanceTimersByTime(1500);
 
       expect(mockAutosave).toHaveBeenCalledTimes(1);
-      expect(mockAutosave).toHaveBeenLastCalledWith(worlds[3], expect.any(String));
+      expect(mockAutosave).toHaveBeenLastCalledWith(worlds[3], "2025-01-15T12:00:02.400Z");
     });
 
     it("still saves periodically under continuous churn (staleness cap)", () => {
@@ -110,7 +111,7 @@ describe("gameHelpers", () => {
 
       expect(result).toBe(true);
       expect(mockAutosave).toHaveBeenCalledTimes(1);
-      expect(mockAutosave).toHaveBeenCalledWith(w2, expect.any(String));
+      expect(mockAutosave).toHaveBeenCalledWith(w2, "2025-01-15T12:00:00.000Z");
 
       // The superseded w1 debounce must not fire a second save.
       vi.advanceTimersByTime(5000);

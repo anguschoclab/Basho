@@ -192,11 +192,12 @@ describe("saveload - loadGame error paths", () => {
     const result = loadGame("slot_1");
 
     expect(result).toBe(null);
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Failed to load game",
-      "SaveLoad",
-      expect.any(Error)
-    );
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const [message, context, err] = consoleErrorSpy.mock.calls[0];
+    expect(message).toBe("Failed to load game");
+    expect(context).toBe("SaveLoad");
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toBe("Storage read failed");
 
     consoleErrorSpy.mockRestore();
   });
@@ -215,11 +216,11 @@ describe("saveload - loadGame error paths", () => {
     expect(result).toBe(null);
     // Strict parse rejects malformed saves loudly — silent swallowing is how
     // corrupt saves masqueraded as "no save present".
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Failed to load game",
-      "SaveLoad",
-      expect.any(Error)
-    );
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const [message, context, err] = consoleErrorSpy.mock.calls[0];
+    expect(message).toBe("Failed to load game");
+    expect(context).toBe("SaveLoad");
+    expect(err).toBeInstanceOf(SyntaxError);
 
     consoleErrorSpy.mockRestore();
   });
@@ -230,7 +231,7 @@ describe("saveload - loadGame error paths", () => {
 
     // Store valid save structure
     const validSave = {
-      version: "1.0.0",
+      version: CURRENT_SAVE_VERSION,
       world: { seed: "test", year: 2025, week: 1, rikishi: {}, heyas: {} },
     };
     mockStorage.setItem("basho_save_slot_1", JSON.stringify(validSave));
@@ -244,11 +245,12 @@ describe("saveload - loadGame error paths", () => {
     const result = loadGame("slot_1");
 
     expect(result).toBe(null);
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "Failed to load game",
-      "SaveLoad",
-      expect.any(Error)
-    );
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const [message, context, err] = consoleErrorSpy.mock.calls[0];
+    expect(message).toBe("Failed to load game");
+    expect(context).toBe("SaveLoad");
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toBe("Deserialization failed");
 
     consoleErrorSpy.mockRestore();
   });
