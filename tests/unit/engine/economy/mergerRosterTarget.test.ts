@@ -18,8 +18,8 @@ import { executeMerger } from "@/engine/economy/mergers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function worldWithTwoHeyas(opts?: { targetRosterSize?: number; sourceRosterSize?: number }) {
   const targetRosterSize = opts?.targetRosterSize ?? 4;

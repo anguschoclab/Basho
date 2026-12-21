@@ -6,8 +6,8 @@ import {
 } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   MYOSEKI_TOTAL_COUNT,
   HEYA_COUNT_FLOOR,

@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorldState } from "@/engine/types/world";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP, FOUNDING_CHANCE } from "@/constants/engine/economic";

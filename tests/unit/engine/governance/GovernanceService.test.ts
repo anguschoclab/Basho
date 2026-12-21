@@ -16,7 +16,8 @@ import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_gover
 import { PoliticalFavorsService } from "@/engine/governance/services/PoliticalFavorsService";
 import { POLITICAL_FAVOR_ADVANCE_PAYOUT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 

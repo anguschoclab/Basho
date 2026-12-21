@@ -7,8 +7,8 @@
 
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { generateGyoji } from "@/engine/officials/GyojiService";

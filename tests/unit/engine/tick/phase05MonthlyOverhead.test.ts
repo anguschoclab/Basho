@@ -3,8 +3,8 @@ import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_b
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { DEBT_LIMIT } from "@/constants/engine/economic";
 import { RUNWAY_BANDS } from "@/constants/engine/economy";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { runwayMonthsToBand, calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 

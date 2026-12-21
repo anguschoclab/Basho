@@ -6,7 +6,8 @@ import {
 } from "@/engine/governance/services/MyosekiTradingService";
 import { buyMyoseki, leaseMyoseki, tickMyosekiMarket } from "@/engine/governance/myosekiMarket";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { MyosekiMarket } from "@/engine/types/myoseki";
 

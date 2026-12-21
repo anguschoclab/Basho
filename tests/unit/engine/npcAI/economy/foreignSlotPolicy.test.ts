@@ -16,7 +16,8 @@ import {
   foreignRetentionMultiplier,
 } from "@/engine/npc/ForeignSlotPolicy";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 

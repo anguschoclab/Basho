@@ -82,7 +82,8 @@ vi.mock("@/hooks/usePlayerHeya", () => ({
 import { usePlayerHeya } from "@/hooks/usePlayerHeya";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { assertDefined } from "@tests/helpers/assertions";
-import { makeMockWorld as baseMakeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld as baseMakeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(): WorldState {
   return baseMakeMockWorld({ year: 2026, week: 5 });

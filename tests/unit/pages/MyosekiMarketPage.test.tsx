@@ -34,7 +34,8 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+
 // GameStoreState is not exported; infer it from the store hook itself.
 type GameStoreState = ReturnType<typeof useGameStore.getState>;
 

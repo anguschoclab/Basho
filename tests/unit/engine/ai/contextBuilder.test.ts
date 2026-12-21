@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import type { LeaguePerception } from "@/engine/npc/types";
 

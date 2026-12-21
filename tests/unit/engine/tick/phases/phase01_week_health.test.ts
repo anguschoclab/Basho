@@ -7,7 +7,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/condition";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
-import { makeMockHeya, scriptedRng } from "@tests/unit/engine/utils";
+import { scriptedRng } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {

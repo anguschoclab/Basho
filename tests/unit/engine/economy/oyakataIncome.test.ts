@@ -10,7 +10,8 @@ import { KOENKAI_INCOME_NONE } from "@/constants/engine/economyExtended";
 // Even a none-band heya draws the informal-supporter floor — the heya
 // portion flows into weekly revenue alongside oyakata salary and the grant.
 const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("Oyakata salary as heya income", () => {
   it("zero-wrestler heya earns oyakata salary + JSA grant + supporter floor", () => {
