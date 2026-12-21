@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 124062,
-      "fileCount": 1347,
-      "testCount": 12442,
+      "totalDurationMs": 118259,
+      "fileCount": 1350,
+      "testCount": 12470,
       "files": [
         {
           "file": "tests/unit/app/routerContextBoundary.test.ts",
@@ -6224,6 +6224,21 @@
           "file": "tests/unit/meta/invocationClassification.test.ts",
           "testCount": 9,
           "durationMs": 2
+        },
+        {
+          "file": "tests/unit/meta/mutationGate.test.ts",
+          "durationMs": 4,
+          "testCount": 13
+        },
+        {
+          "file": "tests/unit/meta/mutationShards.test.ts",
+          "durationMs": 4,
+          "testCount": 8
+        },
+        {
+          "file": "tests/unit/meta/mutationSuppression.test.ts",
+          "durationMs": 4,
+          "testCount": 7
         },
         {
           "file": "tests/unit/meta/noSubprocessInUnitTests.test.ts",
