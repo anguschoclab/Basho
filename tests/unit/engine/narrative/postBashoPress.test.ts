@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { makeMockWorld, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("PostBashoPressService — Champion Press Conference", () => {
   it("generates press lines for a yusho champion", () => {

@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
@@ -277,7 +277,7 @@ describe("Z6 — mirror_grips / same_class / feast_famine", () => {
     expect(tagged(r1, "same_class")).toHaveLength(0);
 
     const westSameHeya = mockRikishi("r-west", { debutYear: 2021, heyaId: "heya-r-east" });
-    const eastD = mockRikishi("r-east", { debutYear: 2021 });
+    const eastD = mockRikishi("r-east", { debutYear: 2021, heyaId: "heya-r-east" });
     const world2 = makeBoutWorld(eastD, westSameHeya) as FullWorld;
     const r2 = narrate(eastD, westSameHeya, world2);
     expect(tagged(r2, "same_class")).toHaveLength(0);

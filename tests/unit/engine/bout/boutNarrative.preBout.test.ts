@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative, isSanyakuPromotionByRank } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -303,9 +303,10 @@ describe("generateBoutNarrative — pre-bout context", () => {
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-no-age", world);
-      const ageLines = getPreBoutLines(result).filter(
-        (l) => l.tags?.includes("veteran") || l.tags?.includes("rookie")
-      );
+      // Filter on the precise age_diff tag — the veteran/rookie proxy
+      // over-catches career-phase rookie lines (debut at <15 career bouts),
+      // which are bout-count-driven, not age-driven.
+      const ageLines = getPreBoutLines(result).filter((l) => l.tags?.includes("age_diff"));
       expect(ageLines.length).toBe(0);
     });
 

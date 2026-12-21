@@ -6,7 +6,8 @@ import {
   applyWeeklySparring,
 } from "@/engine/training/SparringService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { SparringPair, SparringState } from "@/engine/types/training";
@@ -117,21 +118,21 @@ describe("SparringService.calculateChemistry", () => {
 
 describe("SparringService.calculateGrowthDelta", () => {
   it("returns 0 when avgGap < BLEED_THRESHOLD", () => {
-    const a = mockRikishi("r1", { power: 52, speed: 51, balance: 50, technique: 51 });
-    const b = mockRikishi("r2", { power: 48, speed: 49, balance: 50, technique: 49 });
+    const a = mockRikishi("r1", { stats: { power: 52, speed: 51, balance: 50, technique: 51 },});
+    const b = mockRikishi("r2", { stats: { power: 48, speed: 49, balance: 50, technique: 49 },});
     expect(SparringService.calculateGrowthDelta(a, b, "neutral")).toBe(0);
   });
 
   it("returns positive value when gap is large", () => {
-    const a = mockRikishi("r1", { power: 90, speed: 90, balance: 90, technique: 90 });
-    const b = mockRikishi("r2", { power: 30, speed: 30, balance: 30, technique: 30 });
+    const a = mockRikishi("r1", { stats: { power: 90, speed: 90, balance: 90, technique: 90 },});
+    const b = mockRikishi("r2", { stats: { power: 30, speed: 30, balance: 30, technique: 30 },});
     const delta = SparringService.calculateGrowthDelta(a, b, "neutral");
     expect(delta).toBeGreaterThan(0);
   });
 
   it("friction multiplier > neutral multiplier > rut multiplier", () => {
-    const a = mockRikishi("r1", { power: 90, speed: 90, balance: 90, technique: 90 });
-    const b = mockRikishi("r2", { power: 30, speed: 30, balance: 30, technique: 30 });
+    const a = mockRikishi("r1", { stats: { power: 90, speed: 90, balance: 90, technique: 90 },});
+    const b = mockRikishi("r2", { stats: { power: 30, speed: 30, balance: 30, technique: 30 },});
     const friction = SparringService.calculateGrowthDelta(a, b, "friction");
     const neutral = SparringService.calculateGrowthDelta(a, b, "neutral");
     const rut = SparringService.calculateGrowthDelta(a, b, "rut");
@@ -140,8 +141,8 @@ describe("SparringService.calculateGrowthDelta", () => {
   });
 
   it("clamped to MAX_BLEED (2)", () => {
-    const a = mockRikishi("r1", { power: 99, speed: 99, balance: 99, technique: 99 });
-    const b = mockRikishi("r2", { power: 1, speed: 1, balance: 1, technique: 1 });
+    const a = mockRikishi("r1", { stats: { power: 99, speed: 99, balance: 99, technique: 99 },});
+    const b = mockRikishi("r2", { stats: { power: 1, speed: 1, balance: 1, technique: 1 },});
     const delta = SparringService.calculateGrowthDelta(a, b, "friction");
     expect(delta).toBeLessThanOrEqual(SPARRING_MAX_BLEED);
   });
@@ -284,8 +285,8 @@ describe("applyWeeklySparring", () => {
   });
 
   it("applies stat growth to weaker rikishi", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", power: 90, speed: 90, balance: 90, technique: 90 });
-    const b = mockRikishi("r2", { heyaId: "h1", power: 30, speed: 30, balance: 30, technique: 30 });
+    const a = mockRikishi("r1", { heyaId: "h1", stats: { power: 90, speed: 90, balance: 90, technique: 90 },});
+    const b = mockRikishi("r2", { heyaId: "h1", stats: { power: 30, speed: 30, balance: 30, technique: 30 },});
     const pair = makeSparringPair("r1", "r2", { chemistry: "friction" });
     const sparringState: SparringState = { heyaId: "h1", pairs: { [pair.key]: pair } };
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
@@ -294,8 +295,8 @@ describe("applyWeeklySparring", () => {
   });
 
   it("increments weeksActive even when growthDelta is 0", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", power: 50, speed: 50, balance: 50, technique: 50 });
-    const b = mockRikishi("r2", { heyaId: "h1", power: 50, speed: 50, balance: 50, technique: 50 });
+    const a = mockRikishi("r1", { heyaId: "h1", stats: { power: 50, speed: 50, balance: 50, technique: 50 },});
+    const b = mockRikishi("r2", { heyaId: "h1", stats: { power: 50, speed: 50, balance: 50, technique: 50 },});
     const pair = makeSparringPair("r1", "r2", { chemistry: "neutral", weeksActive: 5 });
     const sparringState: SparringState = { heyaId: "h1", pairs: { [pair.key]: pair } };
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
@@ -307,10 +308,10 @@ describe("applyWeeklySparring", () => {
   });
 
   it("increments weeksActive for all active pairs", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", power: 50, speed: 50, balance: 50, technique: 50 });
-    const b = mockRikishi("r2", { heyaId: "h1", power: 50, speed: 50, balance: 50, technique: 50 });
-    const c = mockRikishi("r3", { heyaId: "h1", power: 80, speed: 80, balance: 80, technique: 80 });
-    const d = mockRikishi("r4", { heyaId: "h1", power: 20, speed: 20, balance: 20, technique: 20 });
+    const a = mockRikishi("r1", { heyaId: "h1", stats: { power: 50, speed: 50, balance: 50, technique: 50 },});
+    const b = mockRikishi("r2", { heyaId: "h1", stats: { power: 50, speed: 50, balance: 50, technique: 50 },});
+    const c = mockRikishi("r3", { heyaId: "h1", stats: { power: 80, speed: 80, balance: 80, technique: 80 },});
+    const d = mockRikishi("r4", { heyaId: "h1", stats: { power: 20, speed: 20, balance: 20, technique: 20 },});
     const pair1 = makeSparringPair("r1", "r2", { chemistry: "neutral", weeksActive: 3 });
     const pair2 = makeSparringPair("r3", "r4", { chemistry: "friction", weeksActive: 7 });
     const sparringState: SparringState = {

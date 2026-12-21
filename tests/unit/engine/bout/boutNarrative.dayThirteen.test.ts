@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
@@ -393,7 +393,7 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
 
 describe("W Z stretch — fan_favorite marketability line", () => {
   it("fires for the more popular man when his score clears the bar", () => {
-    const east = mockRikishi("r-east", { marketability: 90 });
+    const east = mockRikishi("r-east", { marketability: 90, shikona: "Wrestler-r-east" });
     const west = mockRikishi("r-west", { marketability: 55 });
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
@@ -405,6 +405,7 @@ describe("W Z stretch — fan_favorite marketability line", () => {
   it("also fires on economics.popularity alone", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west", {
+      shikona: "Wrestler-r-west",
       economics: {
         cash: 0,
         retirementFund: 0,

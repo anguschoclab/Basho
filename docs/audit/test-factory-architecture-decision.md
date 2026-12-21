@@ -96,7 +96,7 @@ Heya comparison:
   123 non-wrapper duplicates/customs + 91 canonical-named forwarding wrappers
   (drift adapters — bodies forward to canonical factories, often baking extra
   defaults, e.g. `boutResultApplier.dailyOverride`'s local `makeRikishi`).
-- Non-wrapper duplicates by entity: world 55, match 15, rikishi 14,
+Non-wrapper duplicates by entity: world 55, match 15, rikishi 14,
   oyakata 14, candidate 7, bout 5, heya 4, basho 4, sponsor 3, gyoji 1,
   staff 1. **World duplication dominates.**
 - **CORRECTION (2026-12-21, measured):** the earlier claim that the two
@@ -258,3 +258,35 @@ migration-hard case:
   review, reverted. Permanent keep-set: factoryContracts.test.ts,
   factoryCharacterization.test.ts, factoryCore.test.ts, and any
   golden-master file (handled manually per above).
+
+## Consumer waves 4-9 — migration complete, the narrative-test meta-class
+
+Waves 4-9 (13+33+47+21+13 heavy-tail files) complete the utils-facade
+consumer migration: every owned consumer now builds rikishi through
+createRikishiFixture. The heavy tail (boutNarrative series, kimariteClassifier,
+SparringService) surfaced the deep failure meta-class this migration was
+designed to find — tests pinning stream/template-dependent behavior instead
+of structural facts:
+
+- **RNG-stream sensitivity** (holisticAlignment): keyword filters over-match
+  benign template variants; the fixture-driven branch shift moved the stream
+  onto a variant the assertion could not classify. Repair: structural
+  assertion (exactly one injury line for minor severity — the warning line
+  is moderate/serious-only), template-independent.
+- **Proxy-tag over-catching** (preBout T7.2): filtering veteran/rookie tags
+  as a proxy for "age narrative" catches career-phase rookie lines (debut at
+  <15 career bouts — fired when unified careerWins dropped to 0/0). Repair:
+  filter the precise `age_diff` tag.
+- **Template-variant phrasing dependence** (dayTwelve): regex matched only
+  1 of 3 mid_basho_return_streak variants. Repair: assert the semantic
+  payload (the count renders in every variant).
+
+- **Factory-default-format premises** (dayFourteen): same-heya test wrote
+  the legacy hyphenated heyaId explicitly while east defaulted to the new
+  underscore format — premise silently broken, not the logic. Repair:
+  explicit heyaId on both sides.
+
+Every repair leaves the test strictly stronger: less dependent on fixture
+defaults, template phrasing, and RNG stream position. This is the migration
+dividend the decision doc predicted — the weak tests were invisible while
+the legacy defaults happened to keep them green.

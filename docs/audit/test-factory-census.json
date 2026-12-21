@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "totals": {
-    "fileCount": 1407,
-    "localFactoryDefinitions": 355,
-    "filesWithLocalFactories": 270,
-    "mockFactoryConsumers": 399,
-    "engineUtilsConsumers": 604,
-    "bothConsumers": 111
+    "fileCount": 1417,
+    "localFactoryDefinitions": 356,
+    "filesWithLocalFactories": 271,
+    "mockFactoryConsumers": 400,
+    "engineUtilsConsumers": 561,
+    "bothConsumers": 105
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -212,6 +212,15 @@
     },
     "tests/helpers/utils/electronMocks.ts": {
       "file": "tests/helpers/utils/electronMocks.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/helpers/utils/factoryCore.ts": {
+      "file": "tests/helpers/utils/factoryCore.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": false,
@@ -1476,8 +1485,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/components/BeyaWideRegime.test.tsx": {
       "file": "tests/unit/components/BeyaWideRegime.test.tsx",
@@ -1772,7 +1781,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 26,
+          "line": 27,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -1868,7 +1877,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/components/RecruitingTab.test.tsx": {
       "file": "tests/unit/components/RecruitingTab.test.tsx",
@@ -2062,7 +2071,7 @@
         {
           "name": "rikishi",
           "kind": "function-declaration",
-          "line": 49,
+          "line": 50,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -2074,7 +2083,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/components/avatar/pixelCompose.test.ts": {
       "file": "tests/unit/components/avatar/pixelCompose.test.ts",
@@ -2368,7 +2377,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -2380,7 +2389,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/components/dashboard/NewsWidget.test.tsx": {
       "file": "tests/unit/components/dashboard/NewsWidget.test.tsx",
@@ -2802,7 +2811,7 @@
         {
           "name": "worldFixture",
           "kind": "function-declaration",
-          "line": 29,
+          "line": 30,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -2814,7 +2823,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/components/layout/GlobalEntitySearch.test.tsx": {
       "file": "tests/unit/components/layout/GlobalEntitySearch.test.tsx",
@@ -3696,7 +3705,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/actions/injuredEncouragement.test.ts": {
       "file": "tests/unit/engine/actions/injuredEncouragement.test.ts",
@@ -3714,7 +3723,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/advisor/AdvisorService.test.ts": {
       "file": "tests/unit/engine/advisor/AdvisorService.test.ts",
@@ -3791,8 +3800,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/agents/NarrativeAgent.test.ts": {
       "file": "tests/unit/engine/agents/NarrativeAgent.test.ts",
@@ -3800,8 +3809,8 @@
       "localFactories": [],
       "mockFactoryImported": true,
       "mockFactoryCalls": 18,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/agents/financeAgent.test.ts": {
       "file": "tests/unit/engine/agents/financeAgent.test.ts",
@@ -3873,7 +3882,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/ai/ai-memory-determinism.test.ts": {
       "file": "tests/unit/engine/ai/ai-memory-determinism.test.ts",
@@ -3882,7 +3891,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/ai/contextBuilder.test.ts": {
       "file": "tests/unit/engine/ai/contextBuilder.test.ts",
@@ -3909,7 +3918,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/ai/opponentModel.test.ts": {
       "file": "tests/unit/engine/ai/opponentModel.test.ts",
@@ -3945,7 +3954,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/almanac/almanacSnapshot.test.ts": {
       "file": "tests/unit/engine/almanac/almanacSnapshot.test.ts",
@@ -3954,7 +3963,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/almanac/almanacUpdate.test.ts": {
       "file": "tests/unit/engine/almanac/almanacUpdate.test.ts",
@@ -3984,7 +3993,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/almanac/narrativeFilter.test.ts": {
       "file": "tests/unit/engine/almanac/narrativeFilter.test.ts",
@@ -4011,7 +4020,7 @@
         {
           "name": "makeFullHistoricalRikishi",
           "kind": "function-declaration",
-          "line": 57,
+          "line": 58,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4023,7 +4032,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 11
     },
     "tests/unit/engine/attendance/attendanceDemand.test.ts": {
       "file": "tests/unit/engine/attendance/attendanceDemand.test.ts",
@@ -4228,7 +4237,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/banzuke/BanzukePublisher.findOptimization.test.ts": {
       "file": "tests/unit/engine/banzuke/BanzukePublisher.findOptimization.test.ts",
@@ -4237,7 +4246,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/banzuke/BanzukePublisher.snapshot.test.ts": {
       "file": "tests/unit/engine/banzuke/BanzukePublisher.snapshot.test.ts",
@@ -4246,7 +4255,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/banzuke/BanzukePublisher.test.ts": {
       "file": "tests/unit/engine/banzuke/BanzukePublisher.test.ts",
@@ -4255,7 +4264,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/banzuke/banzukeCommittee.test.ts": {
       "file": "tests/unit/engine/banzuke/banzukeCommittee.test.ts",
@@ -4273,7 +4282,7 @@
         {
           "name": "seedJonokuchi",
           "kind": "function-declaration",
-          "line": 40,
+          "line": 41,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4285,7 +4294,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/banzuke/banzukeMovementNarrative.test.ts": {
       "file": "tests/unit/engine/banzuke/banzukeMovementNarrative.test.ts",
@@ -4299,11 +4308,23 @@
     "tests/unit/engine/banzuke/banzukePublisher.characterization.test.ts": {
       "file": "tests/unit/engine/banzuke/banzukePublisher.characterization.test.ts",
       "isCanonicalInfrastructure": false,
-      "localFactories": [],
+      "localFactories": [
+        {
+          "name": "legacyRikishi",
+          "kind": "function-declaration",
+          "line": 57,
+          "exported": false,
+          "exactName": false,
+          "wrapper": true,
+          "hasOverridesParam": true,
+          "spreadsOverrides": true,
+          "entityType": "legacyRikishi"
+        }
+      ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/banzuke/banzukeTiebreak.test.ts": {
       "file": "tests/unit/engine/banzuke/banzukeTiebreak.test.ts",
@@ -4312,7 +4333,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/banzuke/capacity.test.ts": {
       "file": "tests/unit/engine/banzuke/capacity.test.ts",
@@ -4342,7 +4363,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/divisions.test.ts": {
       "file": "tests/unit/engine/banzuke/divisions.test.ts",
@@ -4396,7 +4417,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/originFirst.test.ts": {
       "file": "tests/unit/engine/banzuke/originFirst.test.ts",
@@ -4414,7 +4435,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/ozekiKadoban.test.ts": {
       "file": "tests/unit/engine/banzuke/ozekiKadoban.test.ts",
@@ -4459,7 +4480,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/promotionHistory.test.ts": {
       "file": "tests/unit/engine/banzuke/promotionHistory.test.ts",
@@ -4495,7 +4516,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/banzuke/sansho.test.ts": {
       "file": "tests/unit/engine/banzuke/sansho.test.ts",
@@ -4522,7 +4543,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/sekitoriPresser.test.ts": {
       "file": "tests/unit/engine/banzuke/sekitoriPresser.test.ts",
@@ -4531,7 +4552,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/banzuke/slotAssignmentCharacterization.test.ts": {
       "file": "tests/unit/engine/banzuke/slotAssignmentCharacterization.test.ts",
@@ -4540,7 +4561,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/banzuke/slotAssignmentEdgeCases.test.ts": {
       "file": "tests/unit/engine/banzuke/slotAssignmentEdgeCases.test.ts",
@@ -4549,7 +4570,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/specialPrizes.test.ts": {
       "file": "tests/unit/engine/banzuke/specialPrizes.test.ts",
@@ -4588,7 +4609,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/banzuke/yokozunaPromotion.test.ts": {
       "file": "tests/unit/engine/banzuke/yokozunaPromotion.test.ts",
@@ -4606,7 +4627,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/banzuke/yokozunaPromotionPath.test.ts": {
       "file": "tests/unit/engine/banzuke/yokozunaPromotionPath.test.ts",
@@ -4615,7 +4636,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/banzuke/yokozunaVacancyPromotion.test.ts": {
       "file": "tests/unit/engine/banzuke/yokozunaVacancyPromotion.test.ts",
@@ -4705,7 +4726,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/bard/dramaGenerator.crisis.test.ts": {
       "file": "tests/unit/engine/bard/dramaGenerator.crisis.test.ts",
@@ -4723,7 +4744,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/bard/narrativeEventMap.test.ts": {
       "file": "tests/unit/engine/bard/narrativeEventMap.test.ts",
@@ -4786,7 +4807,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/basho/exhibitionBasho.test.ts": {
       "file": "tests/unit/engine/basho/exhibitionBasho.test.ts",
@@ -4822,7 +4843,7 @@
         {
           "name": "shinDeshi",
           "kind": "function-declaration",
-          "line": 22,
+          "line": 23,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4833,7 +4854,7 @@
         {
           "name": "jk",
           "kind": "function-declaration",
-          "line": 34,
+          "line": 35,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4845,7 +4866,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/basho/morningOfDay.test.ts": {
       "file": "tests/unit/engine/basho/morningOfDay.test.ts",
@@ -4863,7 +4884,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 11,
+          "line": 12,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -4875,7 +4896,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/basho/tsukedashiDebut.test.ts": {
       "file": "tests/unit/engine/basho/tsukedashiDebut.test.ts",
@@ -4884,7 +4905,7 @@
         {
           "name": "tdCandidate",
           "kind": "function-declaration",
-          "line": 43,
+          "line": 44,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4895,7 +4916,7 @@
         {
           "name": "pendingTdRikishi",
           "kind": "function-declaration",
-          "line": 51,
+          "line": 52,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4907,7 +4928,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 3,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/bout/BanzukePublisher.test.ts": {
       "file": "tests/unit/engine/bout/BanzukePublisher.test.ts",
@@ -4957,7 +4978,7 @@
         {
           "name": "battleRikishi",
           "kind": "function-declaration",
-          "line": 63,
+          "line": 57,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -4969,7 +4990,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/battleShared.characterization.test.ts": {
       "file": "tests/unit/engine/bout/battleShared.characterization.test.ts",
@@ -4998,8 +5019,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/boutAI.desperation.test.ts": {
       "file": "tests/unit/engine/bout/boutAI.desperation.test.ts",
@@ -5056,7 +5077,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5067,7 +5088,7 @@
         {
           "name": "makeResult",
           "kind": "function-declaration",
-          "line": 36,
+          "line": 37,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -5079,7 +5100,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/boutContention.test.ts": {
       "file": "tests/unit/engine/bout/boutContention.test.ts",
@@ -5088,7 +5109,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 7,
+          "line": 8,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5100,7 +5121,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 14
+      "engineUtilsFactoryCalls": 13
     },
     "tests/unit/engine/bout/boutDurationFatigue.test.ts": {
       "file": "tests/unit/engine/bout/boutDurationFatigue.test.ts",
@@ -5109,7 +5130,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 10,
+          "line": 11,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5120,7 +5141,7 @@
         {
           "name": "makeMatch",
           "kind": "function-declaration",
-          "line": 64,
+          "line": 65,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5131,7 +5152,7 @@
         {
           "name": "makeResult",
           "kind": "function-declaration",
-          "line": 73,
+          "line": 74,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -5143,7 +5164,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 1,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/bout/boutGrip.degradation.test.ts": {
       "file": "tests/unit/engine/bout/boutGrip.degradation.test.ts",
@@ -5181,8 +5202,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/boutMentorEvent.test.ts": {
       "file": "tests/unit/engine/bout/boutMentorEvent.test.ts",
@@ -5191,7 +5212,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/bout/boutNarrative.archetypeEvolution.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.archetypeEvolution.test.ts",
@@ -5248,7 +5269,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 36,
+          "line": 37,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5260,7 +5281,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/boutNarrative.careerPhase.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.careerPhase.test.ts",
@@ -5361,8 +5382,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/boutNarrative.fallsOut.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.fallsOut.test.ts",
@@ -5371,7 +5392,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 8,
+          "line": 9,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5382,7 +5403,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5394,7 +5415,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/boutNarrative.foulReview.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.foulReview.test.ts",
@@ -5402,8 +5423,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/boutNarrative.golden.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.golden.test.ts",
@@ -5616,7 +5637,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5627,7 +5648,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 24,
+          "line": 25,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5639,7 +5660,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/bout/boutNarrative.streak.test.ts": {
       "file": "tests/unit/engine/bout/boutNarrative.streak.test.ts",
@@ -5717,7 +5738,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5728,7 +5749,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 24,
+          "line": 25,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5740,7 +5761,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/boutPhysics.test.ts": {
       "file": "tests/unit/engine/bout/boutPhysics.test.ts",
@@ -5776,7 +5797,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 13,
+          "line": 14,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5787,7 +5808,7 @@
         {
           "name": "makeBout",
           "kind": "function-declaration",
-          "line": 28,
+          "line": 29,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5799,7 +5820,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/boutResolver.kinboshi.test.ts": {
       "file": "tests/unit/engine/bout/boutResolver.kinboshi.test.ts",
@@ -5817,7 +5838,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/bout/boutResolver.shimpan.test.ts": {
       "file": "tests/unit/engine/bout/boutResolver.shimpan.test.ts",
@@ -5844,7 +5865,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/boutResultApplier.absences.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.absences.test.ts",
@@ -5853,7 +5874,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 11,
+          "line": 12,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5864,7 +5885,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 26,
+          "line": 27,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5876,7 +5897,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/bout/boutResultApplier.dailyOverride.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.dailyOverride.test.ts",
@@ -5885,7 +5906,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5896,7 +5917,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5907,7 +5928,7 @@
         {
           "name": "makeMatch",
           "kind": "function-declaration",
-          "line": 45,
+          "line": 46,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5919,7 +5940,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/bout/boutResultApplier.edgeCrisis.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.edgeCrisis.test.ts",
@@ -5928,7 +5949,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/boutResultApplier.history.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.history.test.ts",
@@ -5937,7 +5958,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/boutResultApplier.streaks.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.streaks.test.ts",
@@ -5946,7 +5967,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 8,
+          "line": 9,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -5957,7 +5978,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -5969,7 +5990,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/boutResultApplier.test.ts": {
       "file": "tests/unit/engine/bout/boutResultApplier.test.ts",
@@ -5986,8 +6007,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/boutTacticAftermath.test.ts": {
       "file": "tests/unit/engine/bout/boutTacticAftermath.test.ts",
@@ -5996,7 +6017,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -6007,7 +6028,7 @@
         {
           "name": "makeResult",
           "kind": "function-declaration",
-          "line": 25,
+          "line": 26,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6018,7 +6039,7 @@
         {
           "name": "makeBout",
           "kind": "function-declaration",
-          "line": 48,
+          "line": 49,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -6030,7 +6051,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/careerHighlights.test.ts": {
       "file": "tests/unit/engine/bout/careerHighlights.test.ts",
@@ -6069,7 +6090,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 14
     },
     "tests/unit/engine/bout/cornerAdvice.test.ts": {
       "file": "tests/unit/engine/bout/cornerAdvice.test.ts",
@@ -6077,8 +6098,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/counterActivation.test.ts": {
       "file": "tests/unit/engine/bout/counterActivation.test.ts",
@@ -6086,8 +6107,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/counterTactic.test.ts": {
       "file": "tests/unit/engine/bout/counterTactic.test.ts",
@@ -6135,7 +6156,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/drawOutcomes.test.ts": {
       "file": "tests/unit/engine/bout/drawOutcomes.test.ts",
@@ -6144,7 +6165,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/bout/edgeCrisis.injury.test.ts": {
       "file": "tests/unit/engine/bout/edgeCrisis.injury.test.ts",
@@ -6152,8 +6173,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/edgeCrisis.multiTick.test.ts": {
       "file": "tests/unit/engine/bout/edgeCrisis.multiTick.test.ts",
@@ -6161,8 +6182,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/edgeCrisis.officiating.test.ts": {
       "file": "tests/unit/engine/bout/edgeCrisis.officiating.test.ts",
@@ -6191,8 +6212,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/falsyZeroStats.test.ts": {
       "file": "tests/unit/engine/bout/falsyZeroStats.test.ts",
@@ -6200,8 +6221,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/familyBondNarrative.test.ts": {
       "file": "tests/unit/engine/bout/familyBondNarrative.test.ts",
@@ -6209,8 +6230,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/favoredKimarite.test.ts": {
       "file": "tests/unit/engine/bout/favoredKimarite.test.ts",
@@ -6236,8 +6257,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/forwardLean.test.ts": {
       "file": "tests/unit/engine/bout/forwardLean.test.ts",
@@ -6245,8 +6266,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/foulReview.test.ts": {
       "file": "tests/unit/engine/bout/foulReview.test.ts",
@@ -6255,7 +6276,7 @@
         {
           "name": "makeGyoji",
           "kind": "function-declaration",
-          "line": 22,
+          "line": 23,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -6266,7 +6287,7 @@
         {
           "name": "makeOfficialsWorld",
           "kind": "function-declaration",
-          "line": 34,
+          "line": 35,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6277,7 +6298,7 @@
         {
           "name": "makeBout",
           "kind": "function-declaration",
-          "line": 46,
+          "line": 47,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -6288,7 +6309,7 @@
         {
           "name": "makeDesperateEast",
           "kind": "function-declaration",
-          "line": 67,
+          "line": 68,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6300,7 +6321,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/bout/fusenshoGate.test.ts": {
       "file": "tests/unit/engine/bout/fusenshoGate.test.ts",
@@ -6317,8 +6338,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/gripNarrative.test.ts": {
       "file": "tests/unit/engine/bout/gripNarrative.test.ts",
@@ -6389,8 +6410,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/henkaBackfire.test.ts": {
       "file": "tests/unit/engine/bout/henkaBackfire.test.ts",
@@ -6408,7 +6429,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/hiwaza.test.ts": {
       "file": "tests/unit/engine/bout/hiwaza.test.ts",
@@ -6417,7 +6438,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 28
+      "engineUtilsFactoryCalls": 24
     },
     "tests/unit/engine/bout/kachiNokori.test.ts": {
       "file": "tests/unit/engine/bout/kachiNokori.test.ts",
@@ -6456,7 +6477,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 52
+      "engineUtilsFactoryCalls": 100
     },
     "tests/unit/engine/bout/kimariteConversion.test.ts": {
       "file": "tests/unit/engine/bout/kimariteConversion.test.ts",
@@ -6464,8 +6485,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/kimariteRetreat.test.ts": {
       "file": "tests/unit/engine/bout/kimariteRetreat.test.ts",
@@ -6473,8 +6494,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/kinboshi.pipeline.test.ts": {
       "file": "tests/unit/engine/bout/kinboshi.pipeline.test.ts",
@@ -6483,7 +6504,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/kinjite.test.ts": {
       "file": "tests/unit/engine/bout/kinjite.test.ts",
@@ -6493,6 +6514,15 @@
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
       "engineUtilsFactoryCalls": 22
+    },
+    "tests/unit/engine/bout/legSubstrate.test.ts": {
+      "file": "tests/unit/engine/bout/legSubstrate.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/missedCall.test.ts": {
       "file": "tests/unit/engine/bout/missedCall.test.ts",
@@ -6531,7 +6561,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/nekodamashi.test.ts": {
       "file": "tests/unit/engine/bout/nekodamashi.test.ts",
@@ -6539,8 +6569,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/oneKimariteStreak.test.ts": {
       "file": "tests/unit/engine/bout/oneKimariteStreak.test.ts",
@@ -6548,8 +6578,8 @@
       "localFactories": [],
       "mockFactoryImported": true,
       "mockFactoryCalls": 1,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/pathParity.test.ts": {
       "file": "tests/unit/engine/bout/pathParity.test.ts",
@@ -6596,8 +6626,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/positionInvariance.test.ts": {
       "file": "tests/unit/engine/bout/positionInvariance.test.ts",
@@ -6606,7 +6636,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/postBoutReplayVariety.test.ts": {
       "file": "tests/unit/engine/bout/postBoutReplayVariety.test.ts",
@@ -6624,7 +6654,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/replayMetadata.test.ts": {
       "file": "tests/unit/engine/bout/replayMetadata.test.ts",
@@ -6633,7 +6663,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/bout/rivalryEdgeCrisis.test.ts": {
       "file": "tests/unit/engine/bout/rivalryEdgeCrisis.test.ts",
@@ -6641,8 +6671,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/sevenSevenPressure.test.ts": {
       "file": "tests/unit/engine/bout/sevenSevenPressure.test.ts",
@@ -6651,7 +6681,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 34,
+          "line": 35,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -6663,7 +6693,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/shinitai.test.ts": {
       "file": "tests/unit/engine/bout/shinitai.test.ts",
@@ -6749,7 +6779,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/terminalKimarite.test.ts": {
       "file": "tests/unit/engine/bout/terminalKimarite.test.ts",
@@ -6785,7 +6815,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 32,
+          "line": 33,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -6797,7 +6827,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/bout/weakAgainstStyles.test.ts": {
       "file": "tests/unit/engine/bout/weakAgainstStyles.test.ts",
@@ -6805,8 +6835,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/bout/yaocho.test.ts": {
       "file": "tests/unit/engine/bout/yaocho.test.ts",
@@ -6824,7 +6854,7 @@
         {
           "name": "mkDivision",
           "kind": "function-declaration",
-          "line": 25,
+          "line": 26,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6836,7 +6866,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/calendar/civilProgression.test.ts": {
       "file": "tests/unit/engine/calendar/civilProgression.test.ts",
@@ -6854,7 +6884,7 @@
         {
           "name": "mkDivision",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6866,7 +6896,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/calendar/injuredScheduling.test.ts": {
       "file": "tests/unit/engine/calendar/injuredScheduling.test.ts",
@@ -6884,7 +6914,7 @@
         {
           "name": "mkMakuuchi",
           "kind": "function-declaration",
-          "line": 16,
+          "line": 17,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6895,7 +6925,7 @@
         {
           "name": "mkJuryo",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6906,7 +6936,7 @@
         {
           "name": "mkMakushita",
           "kind": "function-declaration",
-          "line": 24,
+          "line": 25,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -6918,7 +6948,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/calendar/lowerDivisionCadence.test.ts": {
       "file": "tests/unit/engine/calendar/lowerDivisionCadence.test.ts",
@@ -6927,7 +6957,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/calendar/torikumiCadence.test.ts": {
       "file": "tests/unit/engine/calendar/torikumiCadence.test.ts",
@@ -6936,7 +6966,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/committee/committee.test.ts": {
       "file": "tests/unit/engine/committee/committee.test.ts",
@@ -6963,7 +6993,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 5,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 19
+      "engineUtilsFactoryCalls": 15
     },
     "tests/unit/engine/consolidation/v17Regressions.test.ts": {
       "file": "tests/unit/engine/consolidation/v17Regressions.test.ts",
@@ -7079,7 +7109,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/core/ImpactBuilder.addHeya.test.ts": {
       "file": "tests/unit/engine/core/ImpactBuilder.addHeya.test.ts",
@@ -7238,7 +7268,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/core/events.test.ts": {
       "file": "tests/unit/engine/core/events.test.ts",
@@ -7256,7 +7286,7 @@
         {
           "name": "makeRetired",
           "kind": "function-declaration",
-          "line": 63,
+          "line": 64,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7267,7 +7297,7 @@
         {
           "name": "makeCandidate",
           "kind": "function-declaration",
-          "line": 462,
+          "line": 463,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -7279,7 +7309,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/core/impactBuilderDeepMerge.test.ts": {
       "file": "tests/unit/engine/core/impactBuilderDeepMerge.test.ts",
@@ -7315,7 +7345,7 @@
         {
           "name": "makeFixtureWorld",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7327,7 +7357,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/core/impactResolver.immutability.test.ts": {
       "file": "tests/unit/engine/core/impactResolver.immutability.test.ts",
@@ -7372,7 +7402,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/core/selectors.test.ts": {
       "file": "tests/unit/engine/core/selectors.test.ts",
@@ -7428,8 +7458,8 @@
       "localFactories": [],
       "mockFactoryImported": true,
       "mockFactoryCalls": 16,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/drama/oversleepingEvent.test.ts": {
       "file": "tests/unit/engine/drama/oversleepingEvent.test.ts",
@@ -7438,7 +7468,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 18
+      "engineUtilsFactoryCalls": 12
     },
     "tests/unit/engine/economy/FinanceCalculator.test.ts": {
       "file": "tests/unit/engine/economy/FinanceCalculator.test.ts",
@@ -7465,7 +7495,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 13,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/economy/SponsorContractService.hints.test.ts": {
       "file": "tests/unit/engine/economy/SponsorContractService.hints.test.ts",
@@ -7525,7 +7555,7 @@
         {
           "name": "worldWith",
           "kind": "function-declaration",
-          "line": 21,
+          "line": 22,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7537,7 +7567,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/economy/dormitory.test.ts": {
       "file": "tests/unit/engine/economy/dormitory.test.ts",
@@ -7573,7 +7603,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/economy/heyaMonthlyOverhead.test.ts": {
       "file": "tests/unit/engine/economy/heyaMonthlyOverhead.test.ts",
@@ -7582,7 +7612,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/economy/infrastructureBonuses.test.ts": {
       "file": "tests/unit/engine/economy/infrastructureBonuses.test.ts",
@@ -7630,7 +7660,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/economy/jsaSubsidyByRank.test.ts": {
       "file": "tests/unit/engine/economy/jsaSubsidyByRank.test.ts",
@@ -7639,7 +7669,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/economy/kachiNokori.test.ts": {
       "file": "tests/unit/engine/economy/kachiNokori.test.ts",
@@ -7666,7 +7696,7 @@
         {
           "name": "makeSponsor",
           "kind": "function-declaration",
-          "line": 10,
+          "line": 11,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -7677,7 +7707,7 @@
         {
           "name": "makeKoenkaiMember",
           "kind": "function-declaration",
-          "line": 14,
+          "line": 15,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7688,7 +7718,7 @@
         {
           "name": "makeKoenkai",
           "kind": "function-declaration",
-          "line": 25,
+          "line": 26,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7700,7 +7730,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 3,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/economy/koenkaiDemands.test.ts": {
       "file": "tests/unit/engine/economy/koenkaiDemands.test.ts",
@@ -7748,7 +7778,7 @@
         {
           "name": "foreign",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7759,7 +7789,7 @@
         {
           "name": "native",
           "kind": "function-declaration",
-          "line": 29,
+          "line": 30,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7771,7 +7801,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 14
+      "engineUtilsFactoryCalls": 12
     },
     "tests/unit/engine/economy/mergerRealism.test.ts": {
       "file": "tests/unit/engine/economy/mergerRealism.test.ts",
@@ -7780,7 +7810,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 19
+      "engineUtilsFactoryCalls": 13
     },
     "tests/unit/engine/economy/mergerRosterTarget.test.ts": {
       "file": "tests/unit/engine/economy/mergerRosterTarget.test.ts",
@@ -7789,7 +7819,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/economy/mochikyukinPoints.test.ts": {
       "file": "tests/unit/engine/economy/mochikyukinPoints.test.ts",
@@ -7798,7 +7828,7 @@
         {
           "name": "makeSekitori",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -7810,7 +7840,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 24
+      "engineUtilsFactoryCalls": 21
     },
     "tests/unit/engine/economy/operatingOverhead.test.ts": {
       "file": "tests/unit/engine/economy/operatingOverhead.test.ts",
@@ -7975,7 +8005,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/events/queuedEventNarrative.test.ts": {
       "file": "tests/unit/engine/events/queuedEventNarrative.test.ts",
@@ -8032,7 +8062,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/generation/CandidatePoolService.test.ts": {
       "file": "tests/unit/engine/generation/CandidatePoolService.test.ts",
@@ -8184,8 +8214,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/generation/personSex.test.ts": {
       "file": "tests/unit/engine/generation/personSex.test.ts",
@@ -8383,7 +8413,7 @@
         {
           "name": "makeMatch",
           "kind": "function-declaration",
-          "line": 6,
+          "line": 7,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -8395,7 +8425,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/governance/clanQuotaElections.test.ts": {
       "file": "tests/unit/engine/governance/clanQuotaElections.test.ts",
@@ -8433,8 +8463,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/governance/dohyoIriAttendants.test.ts": {
       "file": "tests/unit/engine/governance/dohyoIriAttendants.test.ts",
@@ -8443,7 +8473,7 @@
         {
           "name": "makeYokozuna",
           "kind": "function-declaration",
-          "line": 11,
+          "line": 12,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -8454,7 +8484,7 @@
         {
           "name": "makeAttendant",
           "kind": "function-declaration",
-          "line": 28,
+          "line": 29,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -8466,7 +8496,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/governance/economyProjectionsMerger.test.ts": {
       "file": "tests/unit/engine/governance/economyProjectionsMerger.test.ts",
@@ -8484,7 +8514,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 14
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/governance/gomenfuda.test.ts": {
       "file": "tests/unit/engine/governance/gomenfuda.test.ts",
@@ -8538,7 +8568,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 14
+      "engineUtilsFactoryCalls": 13
     },
     "tests/unit/engine/governance/myosekiDistribution.test.ts": {
       "file": "tests/unit/engine/governance/myosekiDistribution.test.ts",
@@ -8627,8 +8657,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/h2h.updateH2H.test.ts": {
       "file": "tests/unit/engine/h2h.updateH2H.test.ts",
@@ -8685,7 +8715,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/health/v18InjuryCleanup.test.ts": {
       "file": "tests/unit/engine/health/v18InjuryCleanup.test.ts",
@@ -8715,7 +8745,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/history.generateCareerSnapshot.test.ts": {
       "file": "tests/unit/engine/history.generateCareerSnapshot.test.ts",
@@ -8724,7 +8754,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/history/annualWinsBoard.test.ts": {
       "file": "tests/unit/engine/history/annualWinsBoard.test.ts",
@@ -8733,7 +8763,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/history/recordsNew.test.ts": {
       "file": "tests/unit/engine/history/recordsNew.test.ts",
@@ -8853,7 +8883,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/institutional/benefactorSeek.test.ts": {
       "file": "tests/unit/engine/institutional/benefactorSeek.test.ts",
@@ -8931,7 +8961,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/institutional/serialization.test.ts": {
       "file": "tests/unit/engine/institutional/serialization.test.ts",
@@ -8997,7 +9027,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/integrity.test.ts": {
       "file": "tests/unit/engine/integrity.test.ts",
@@ -9033,7 +9063,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 19
+      "engineUtilsFactoryCalls": 15
     },
     "tests/unit/engine/keshoMawashi/fixtures.ts": {
       "file": "tests/unit/engine/keshoMawashi/fixtures.ts",
@@ -9051,7 +9081,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/kimariteDescriptions.test.ts": {
       "file": "tests/unit/engine/kimariteDescriptions.test.ts",
@@ -9108,7 +9138,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/lifecycle/BashoHistory.test.ts": {
       "file": "tests/unit/engine/lifecycle/BashoHistory.test.ts",
@@ -9223,7 +9253,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/lifecycle/bashoHistoryPerDivision.test.ts": {
       "file": "tests/unit/engine/lifecycle/bashoHistoryPerDivision.test.ts",
@@ -9259,7 +9289,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/lifecycle/checkRetirement.test.ts": {
       "file": "tests/unit/engine/lifecycle/checkRetirement.test.ts",
@@ -9289,7 +9319,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/lifecycle/eligibilityLadder.test.ts": {
       "file": "tests/unit/engine/lifecycle/eligibilityLadder.test.ts",
@@ -9307,7 +9337,7 @@
         {
           "name": "eligibleVeteran",
           "kind": "function-declaration",
-          "line": 66,
+          "line": 67,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -9319,7 +9349,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/lifecycle/hallOfFame.test.ts": {
       "file": "tests/unit/engine/lifecycle/hallOfFame.test.ts",
@@ -9328,7 +9358,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 7
     },
     "tests/unit/engine/lifecycle/lowerDivisionPlayoff.test.ts": {
       "file": "tests/unit/engine/lifecycle/lowerDivisionPlayoff.test.ts",
@@ -9346,7 +9376,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/lifecycle/personIdentityLifecycle.test.ts": {
       "file": "tests/unit/engine/lifecycle/personIdentityLifecycle.test.ts",
@@ -9364,7 +9394,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 1,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/lifecycle/postRetirementPath.test.ts": {
       "file": "tests/unit/engine/lifecycle/postRetirementPath.test.ts",
@@ -9391,7 +9421,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/lifecycle/retirementEdgeCases.test.ts": {
       "file": "tests/unit/engine/lifecycle/retirementEdgeCases.test.ts",
@@ -9399,8 +9429,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/lifecycle/retirementHazardCadence.test.ts": {
       "file": "tests/unit/engine/lifecycle/retirementHazardCadence.test.ts",
@@ -9420,8 +9450,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/lifecycle/retirementNarrative.test.ts": {
       "file": "tests/unit/engine/lifecycle/retirementNarrative.test.ts",
@@ -9451,7 +9481,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 16
+      "engineUtilsFactoryCalls": 11
     },
     "tests/unit/engine/lifecycle/retirementYearConsistency.test.ts": {
       "file": "tests/unit/engine/lifecycle/retirementYearConsistency.test.ts",
@@ -9460,7 +9490,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/lifecycle/runRetirements.founding.test.ts": {
       "file": "tests/unit/engine/lifecycle/runRetirements.founding.test.ts",
@@ -9478,7 +9508,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/lifecycle/v18BatchIntegrity.test.ts": {
       "file": "tests/unit/engine/lifecycle/v18BatchIntegrity.test.ts",
@@ -9508,7 +9538,7 @@
         {
           "name": "createMockWorld",
           "kind": "arrow-variable",
-          "line": 31,
+          "line": 26,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -9520,7 +9550,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/lineage.test.ts": {
       "file": "tests/unit/engine/lineage.test.ts",
@@ -9529,7 +9559,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/loans.bailout.test.ts": {
       "file": "tests/unit/engine/loans.bailout.test.ts",
@@ -9565,7 +9595,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -9576,7 +9606,7 @@
         {
           "name": "makeHeya",
           "kind": "function-declaration",
-          "line": 58,
+          "line": 59,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -9587,7 +9617,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 62,
+          "line": 63,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -9599,7 +9629,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/loop/advanceUntilInteresting.test.ts": {
       "file": "tests/unit/engine/loop/advanceUntilInteresting.test.ts",
@@ -9680,7 +9710,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 22
+      "engineUtilsFactoryCalls": 17
     },
     "tests/unit/engine/loop/playerAgency.test.ts": {
       "file": "tests/unit/engine/loop/playerAgency.test.ts",
@@ -9746,7 +9776,7 @@
         {
           "name": "mk",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -9758,7 +9788,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/matchmaking/koreYoriRamp.test.ts": {
       "file": "tests/unit/engine/matchmaking/koreYoriRamp.test.ts",
@@ -9824,7 +9854,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/matchmaking/scopedStandings.test.ts": {
       "file": "tests/unit/engine/matchmaking/scopedStandings.test.ts",
@@ -9872,7 +9902,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/matchmaking/swissCoreSurface.test.ts": {
       "file": "tests/unit/engine/matchmaking/swissCoreSurface.test.ts",
@@ -9959,7 +9989,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 13
+      "engineUtilsFactoryCalls": 11
     },
     "tests/unit/engine/media/mediaEvent.test.ts": {
       "file": "tests/unit/engine/media/mediaEvent.test.ts",
@@ -10040,7 +10070,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/narrative/fightingNameEarly.test.ts": {
       "file": "tests/unit/engine/narrative/fightingNameEarly.test.ts",
@@ -10244,7 +10274,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 1,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/npc/npcFinanceParity.test.ts": {
       "file": "tests/unit/engine/npc/npcFinanceParity.test.ts",
@@ -10262,7 +10292,7 @@
         {
           "name": "mockOyakata",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -10274,7 +10304,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/npc/npcSabotage.test.ts": {
       "file": "tests/unit/engine/npc/npcSabotage.test.ts",
@@ -10361,8 +10391,8 @@
       "localFactories": [],
       "mockFactoryImported": true,
       "mockFactoryCalls": 7,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/npc/personnelWorkerWithdrawal.test.ts": {
       "file": "tests/unit/engine/npc/personnelWorkerWithdrawal.test.ts",
@@ -10618,7 +10648,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 22
+      "engineUtilsFactoryCalls": 19
     },
     "tests/unit/engine/npcAI/npcCrisisTrigger.test.ts": {
       "file": "tests/unit/engine/npcAI/npcCrisisTrigger.test.ts",
@@ -10636,7 +10666,7 @@
         {
           "name": "mockOyakata",
           "kind": "function-declaration",
-          "line": 15,
+          "line": 16,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -10648,7 +10678,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/npcAI/opponentLearning.test.ts": {
       "file": "tests/unit/engine/npcAI/opponentLearning.test.ts",
@@ -10688,8 +10718,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/npcAI/planConstraints.test.ts": {
       "file": "tests/unit/engine/npcAI/planConstraints.test.ts",
@@ -10761,7 +10791,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/npcAI/tacticalCoordinator.test.ts": {
       "file": "tests/unit/engine/npcAI/tacticalCoordinator.test.ts",
@@ -10788,7 +10818,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/npcAI/weekly.injuryRisk.test.ts": {
       "file": "tests/unit/engine/npcAI/weekly.injuryRisk.test.ts",
@@ -10806,7 +10836,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/npcAI/weeklyPlanAware.test.ts": {
       "file": "tests/unit/engine/npcAI/weeklyPlanAware.test.ts",
@@ -10815,7 +10845,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/objectives/objectivesService.test.ts": {
       "file": "tests/unit/engine/objectives/objectivesService.test.ts",
@@ -10824,7 +10854,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/officials/gyoji.test.ts": {
       "file": "tests/unit/engine/officials/gyoji.test.ts",
@@ -11004,7 +11034,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/prestige/prestigeSystem.test.ts": {
       "file": "tests/unit/engine/prestige/prestigeSystem.test.ts",
@@ -11064,7 +11094,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/queries.test.ts": {
       "file": "tests/unit/engine/queries.test.ts",
@@ -11141,7 +11171,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/recruitment/competitiveBalance.test.ts": {
       "file": "tests/unit/engine/recruitment/competitiveBalance.test.ts",
@@ -11150,7 +11180,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/recruitment/competitiveBalanceBatch.test.ts": {
       "file": "tests/unit/engine/recruitment/competitiveBalanceBatch.test.ts",
@@ -11159,7 +11189,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/recruitment/debutAgeGate.test.ts": {
       "file": "tests/unit/engine/recruitment/debutAgeGate.test.ts",
@@ -11257,7 +11287,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/recruitment/perceivedBidding.test.ts": {
       "file": "tests/unit/engine/recruitment/perceivedBidding.test.ts",
@@ -11353,7 +11383,7 @@
         {
           "name": "makeOyakata",
           "kind": "function-declaration",
-          "line": 15,
+          "line": 16,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -11365,7 +11395,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 6,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 9
     },
     "tests/unit/engine/recruitment/signChance.test.ts": {
       "file": "tests/unit/engine/recruitment/signChance.test.ts",
@@ -11533,7 +11563,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 7,
+          "line": 8,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -11544,7 +11574,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 32,
+          "line": 33,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -11556,7 +11586,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/scoutingStore.purity.test.ts": {
       "file": "tests/unit/engine/scoutingStore.purity.test.ts",
@@ -11565,7 +11595,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/scoutingStore.test.ts": {
       "file": "tests/unit/engine/scoutingStore.test.ts",
@@ -11574,7 +11604,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/selectors.test.ts": {
       "file": "tests/unit/engine/selectors.test.ts",
@@ -11669,7 +11699,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 11
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/simulation/ChronicleService.test.ts": {
       "file": "tests/unit/engine/simulation/ChronicleService.test.ts",
@@ -11678,7 +11708,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 15
+      "engineUtilsFactoryCalls": 9
     },
     "tests/unit/engine/simulation/TournamentSimulatorWalkover.test.ts": {
       "file": "tests/unit/engine/simulation/TournamentSimulatorWalkover.test.ts",
@@ -11723,7 +11753,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/simulation/computeTargetBasho.test.ts": {
       "file": "tests/unit/engine/simulation/computeTargetBasho.test.ts",
@@ -11768,7 +11798,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 15
+      "engineUtilsFactoryCalls": 9
     },
     "tests/unit/engine/simulation/simTuningService.test.ts": {
       "file": "tests/unit/engine/simulation/simTuningService.test.ts",
@@ -11777,7 +11807,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/simulation/tournamentPlayoff.test.ts": {
       "file": "tests/unit/engine/simulation/tournamentPlayoff.test.ts",
@@ -11870,7 +11900,7 @@
         {
           "name": "makeHistoricalRikishi",
           "kind": "function-declaration",
-          "line": 42,
+          "line": 43,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -11882,7 +11912,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/storage/archiveRikishiRecord.test.ts": {
       "file": "tests/unit/engine/storage/archiveRikishiRecord.test.ts",
@@ -11890,8 +11920,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/storage/autosaveRotation.test.ts": {
       "file": "tests/unit/engine/storage/autosaveRotation.test.ts",
@@ -12005,7 +12035,7 @@
         {
           "name": "makeOyakataWithoutPersona",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -12017,7 +12047,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 8
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/systems/bookmark/BookmarkService.test.ts": {
       "file": "tests/unit/engine/systems/bookmark/BookmarkService.test.ts",
@@ -12056,7 +12086,7 @@
         {
           "name": "makeCandidate",
           "kind": "function-declaration",
-          "line": 63,
+          "line": 62,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -12292,8 +12322,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/systems/health/isKyujoReset.test.ts": {
       "file": "tests/unit/engine/systems/health/isKyujoReset.test.ts",
@@ -12302,7 +12332,7 @@
         {
           "name": "makeInjuredRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -12313,7 +12343,7 @@
         {
           "name": "makeWorldWithRikishi",
           "kind": "function-declaration",
-          "line": 24,
+          "line": 25,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -12325,7 +12355,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/systems/legacy/BloodlineService.test.ts": {
       "file": "tests/unit/engine/systems/legacy/BloodlineService.test.ts",
@@ -12334,7 +12364,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -12346,7 +12376,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/systems/legacy/BloodlineServiceStatGuard.test.ts": {
       "file": "tests/unit/engine/systems/legacy/BloodlineServiceStatGuard.test.ts",
@@ -12355,7 +12385,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 18,
+          "line": 19,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -12367,7 +12397,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/engine/systems/legacy/applyLegacyTrait.test.ts": {
       "file": "tests/unit/engine/systems/legacy/applyLegacyTrait.test.ts",
@@ -12385,7 +12415,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/systems/media/MediaService.test.ts": {
       "file": "tests/unit/engine/systems/media/MediaService.test.ts",
@@ -12508,7 +12538,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/systems/narrative/sparringRivalry.test.ts": {
       "file": "tests/unit/engine/systems/narrative/sparringRivalry.test.ts",
@@ -12529,7 +12559,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/systems/training/MentorshipService.test.ts": {
       "file": "tests/unit/engine/systems/training/MentorshipService.test.ts",
@@ -12556,7 +12586,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 10
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/systems/welfare/WelfareCalculations.test.ts": {
       "file": "tests/unit/engine/systems/welfare/WelfareCalculations.test.ts",
@@ -12601,7 +12631,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 15
+      "engineUtilsFactoryCalls": 10
     },
     "tests/unit/engine/tick/advanceWithGates.test.ts": {
       "file": "tests/unit/engine/tick/advanceWithGates.test.ts",
@@ -12814,7 +12844,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 8
     },
     "tests/unit/engine/tick/phase06_narrative.achievements.test.ts": {
       "file": "tests/unit/engine/tick/phase06_narrative.achievements.test.ts",
@@ -12823,7 +12853,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/tick/phaseOwnership.test.ts": {
       "file": "tests/unit/engine/tick/phaseOwnership.test.ts",
@@ -12841,7 +12871,7 @@
         {
           "name": "injuredNpc",
           "kind": "function-declaration",
-          "line": 7,
+          "line": 8,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -12853,7 +12883,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/tick/phasePreBashoAssessment.test.ts": {
       "file": "tests/unit/engine/tick/phasePreBashoAssessment.test.ts",
@@ -12862,7 +12892,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/engine/tick/phaseTransition.logging.test.ts": {
       "file": "tests/unit/engine/tick/phaseTransition.logging.test.ts",
@@ -13325,7 +13355,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/tick/phases/phase06.staffWrites.test.ts": {
       "file": "tests/unit/engine/tick/phases/phase06.staffWrites.test.ts",
@@ -13343,7 +13373,7 @@
         {
           "name": "makeOyakata",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -13354,7 +13384,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -13366,7 +13396,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/tick/phases/phase06_narrative.test.ts": {
       "file": "tests/unit/engine/tick/phases/phase06_narrative.test.ts",
@@ -13375,7 +13405,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/tick/pipelineContracts.test.ts": {
       "file": "tests/unit/engine/tick/pipelineContracts.test.ts",
@@ -13455,8 +13485,8 @@
       ],
       "mockFactoryImported": true,
       "mockFactoryCalls": 1,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/tick/pipelineRunner.test.ts": {
       "file": "tests/unit/engine/tick/pipelineRunner.test.ts",
@@ -13522,7 +13552,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 19
+      "engineUtilsFactoryCalls": 16
     },
     "tests/unit/engine/tick/talentPoolHaltRegression.test.ts": {
       "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -13644,7 +13674,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 6
     },
     "tests/unit/engine/training/culturalGrowth.test.ts": {
       "file": "tests/unit/engine/training/culturalGrowth.test.ts",
@@ -13697,8 +13727,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/training/physicalMaturation.test.ts": {
       "file": "tests/unit/engine/training/physicalMaturation.test.ts",
@@ -13718,8 +13748,8 @@
       ],
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/engine/training/shikoDrill.test.ts": {
       "file": "tests/unit/engine/training/shikoDrill.test.ts",
@@ -13746,7 +13776,7 @@
         {
           "name": "makeTrainee",
           "kind": "function-declaration",
-          "line": 50,
+          "line": 51,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -13758,7 +13788,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/training/tsukebito.test.ts": {
       "file": "tests/unit/engine/training/tsukebito.test.ts",
@@ -13767,7 +13797,7 @@
         {
           "name": "makeSenior",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -13778,7 +13808,7 @@
         {
           "name": "makeJunior",
           "kind": "function-declaration",
-          "line": 41,
+          "line": 42,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -13790,7 +13820,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 15
+      "engineUtilsFactoryCalls": 11
     },
     "tests/unit/engine/training/tsukebitoPlayerControl.test.ts": {
       "file": "tests/unit/engine/training/tsukebitoPlayerControl.test.ts",
@@ -14297,7 +14327,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/worker/engine.worker.migrateWorldState.test.ts": {
       "file": "tests/unit/engine/worker/engine.worker.migrateWorldState.test.ts",
@@ -14306,7 +14336,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/engine/worker/engine.worker.nullWorldTick.test.ts": {
       "file": "tests/unit/engine/worker/engine.worker.nullWorldTick.test.ts",
@@ -14333,7 +14363,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/worker/engine.worker.test.ts": {
       "file": "tests/unit/engine/worker/engine.worker.test.ts",
@@ -14390,7 +14420,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/engine/worker/npcOwnershipGuard.test.ts": {
       "file": "tests/unit/engine/worker/npcOwnershipGuard.test.ts",
@@ -14504,7 +14534,7 @@
       "mockFactoryImported": true,
       "mockFactoryCalls": 3,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/engine/worker/workerWritePath.test.ts": {
       "file": "tests/unit/engine/worker/workerWritePath.test.ts",
@@ -14713,14 +14743,32 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/helpers/factoryCharacterization.test.ts": {
+      "file": "tests/unit/helpers/factoryCharacterization.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": true,
+      "mockFactoryCalls": 6,
+      "engineUtilsImported": true,
+      "engineUtilsFactoryCalls": 7
+    },
     "tests/unit/helpers/factoryContracts.test.ts": {
       "file": "tests/unit/helpers/factoryContracts.test.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": true,
-      "mockFactoryCalls": 13,
+      "mockFactoryCalls": 18,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 12
+      "engineUtilsFactoryCalls": 16
+    },
+    "tests/unit/helpers/factoryCore.test.ts": {
+      "file": "tests/unit/helpers/factoryCore.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/helpers/fixtureOverrides.test.ts": {
       "file": "tests/unit/helpers/fixtureOverrides.test.ts",
@@ -15049,8 +15097,62 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/meta/explicitAnyEnforcement.test.ts": {
+      "file": "tests/unit/meta/explicitAnyEnforcement.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
     "tests/unit/meta/factoryDiscipline.test.ts": {
       "file": "tests/unit/meta/factoryDiscipline.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/invocationAssertions.test.ts": {
+      "file": "tests/unit/meta/invocationAssertions.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/invocationClassification.test.ts": {
+      "file": "tests/unit/meta/invocationClassification.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/mutationGate.test.ts": {
+      "file": "tests/unit/meta/mutationGate.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/mutationShards.test.ts": {
+      "file": "tests/unit/meta/mutationShards.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/mutationSuppression.test.ts": {
+      "file": "tests/unit/meta/mutationSuppression.test.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": false,
@@ -15338,8 +15440,8 @@
       ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/pages/HistoryPage.test.tsx": {
       "file": "tests/unit/pages/HistoryPage.test.tsx",
@@ -15357,7 +15459,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 83,
+          "line": 84,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -15369,7 +15471,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/pages/MyosekiMarketPage.test.tsx": {
       "file": "tests/unit/pages/MyosekiMarketPage.test.tsx",
@@ -15436,8 +15538,8 @@
       ],
       "mockFactoryImported": true,
       "mockFactoryCalls": 2,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/pages/RivalStablesPage.test.tsx": {
       "file": "tests/unit/pages/RivalStablesPage.test.tsx",
@@ -15658,7 +15760,7 @@
         {
           "name": "makeBasho",
           "kind": "function-declaration",
-          "line": 8,
+          "line": 9,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -15669,7 +15771,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 20,
+          "line": 21,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -15681,7 +15783,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/presenters/bashoUI.test.ts": {
       "file": "tests/unit/presenters/bashoUI.test.ts",
@@ -15690,7 +15792,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/presenters/bookmarkAccess.test.ts": {
       "file": "tests/unit/presenters/bookmarkAccess.test.ts",
@@ -15747,7 +15849,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/presenters/digestDroppedCategories.test.ts": {
       "file": "tests/unit/presenters/digestDroppedCategories.test.ts",
@@ -15998,7 +16100,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 18
+      "engineUtilsFactoryCalls": 12
     },
     "tests/unit/presenters/heyaUI.test.ts": {
       "file": "tests/unit/presenters/heyaUI.test.ts",
@@ -16007,7 +16109,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 63
+      "engineUtilsFactoryCalls": 60
     },
     "tests/unit/presenters/historyCohortProjections.test.ts": {
       "file": "tests/unit/presenters/historyCohortProjections.test.ts",
@@ -16016,7 +16118,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -16028,7 +16130,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/presenters/hofProjection.test.ts": {
       "file": "tests/unit/presenters/hofProjection.test.ts",
@@ -16145,7 +16247,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 7
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/presenters/projections/globalCupProjections.test.ts": {
       "file": "tests/unit/presenters/projections/globalCupProjections.test.ts",
@@ -16184,6 +16286,27 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
+          "line": 15,
+          "exported": false,
+          "exactName": true,
+          "wrapper": false,
+          "hasOverridesParam": false,
+          "spreadsOverrides": false,
+          "entityType": "world"
+        }
+      ],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": true,
+      "engineUtilsFactoryCalls": 2
+    },
+    "tests/unit/presenters/projections/recapProjections.kachiNokori.test.ts": {
+      "file": "tests/unit/presenters/projections/recapProjections.kachiNokori.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [
+        {
+          "name": "makeWorld",
+          "kind": "function-declaration",
           "line": 14,
           "exported": false,
           "exactName": true,
@@ -16196,28 +16319,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
-    },
-    "tests/unit/presenters/projections/recapProjections.kachiNokori.test.ts": {
-      "file": "tests/unit/presenters/projections/recapProjections.kachiNokori.test.ts",
-      "isCanonicalInfrastructure": false,
-      "localFactories": [
-        {
-          "name": "makeWorld",
-          "kind": "function-declaration",
-          "line": 13,
-          "exported": false,
-          "exactName": true,
-          "wrapper": false,
-          "hasOverridesParam": false,
-          "spreadsOverrides": false,
-          "entityType": "world"
-        }
-      ],
-      "mockFactoryImported": false,
-      "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/presenters/projections/sponsorProjection.test.ts": {
       "file": "tests/unit/presenters/projections/sponsorProjection.test.ts",
@@ -16258,7 +16360,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 9
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/presenters/recapKihakuProjections.test.ts": {
       "file": "tests/unit/presenters/recapKihakuProjections.test.ts",
@@ -16267,7 +16369,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -16279,7 +16381,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/presenters/recapProjections.test.ts": {
       "file": "tests/unit/presenters/recapProjections.test.ts",
@@ -16308,8 +16410,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 4
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/presenters/rikishi/transformers/injury.test.ts": {
       "file": "tests/unit/presenters/rikishi/transformers/injury.test.ts",
@@ -16338,8 +16440,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/presenters/rikishi/transformers/kimarite.test.ts": {
       "file": "tests/unit/presenters/rikishi/transformers/kimarite.test.ts",
@@ -16347,8 +16449,8 @@
       "localFactories": [],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
-      "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 1
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
     },
     "tests/unit/presenters/rikishi/transformers/publicInjury.test.ts": {
       "file": "tests/unit/presenters/rikishi/transformers/publicInjury.test.ts",
@@ -16389,7 +16491,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 2
+      "engineUtilsFactoryCalls": 1
     },
     "tests/unit/presenters/rikishiIdentity.bio.test.ts": {
       "file": "tests/unit/presenters/rikishiIdentity.bio.test.ts",
@@ -16443,7 +16545,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 7,
+          "line": 8,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -16455,7 +16557,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 3
     },
     "tests/unit/presenters/selectors.retiredSummary.test.ts": {
       "file": "tests/unit/presenters/selectors.retiredSummary.test.ts",
@@ -16464,7 +16566,7 @@
         {
           "name": "makeFullRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": false,
           "wrapper": true,
@@ -16476,7 +16578,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 5
+      "engineUtilsFactoryCalls": 4
     },
     "tests/unit/presenters/selectors.standings.test.ts": {
       "file": "tests/unit/presenters/selectors.standings.test.ts",
@@ -16485,7 +16587,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 6
+      "engineUtilsFactoryCalls": 5
     },
     "tests/unit/presenters/selectors.test.ts": {
       "file": "tests/unit/presenters/selectors.test.ts",
@@ -16503,7 +16605,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 12,
+          "line": 13,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -16514,7 +16616,7 @@
         {
           "name": "makeHeya",
           "kind": "function-declaration",
-          "line": 23,
+          "line": 24,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -16525,7 +16627,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 31,
+          "line": 32,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -16537,7 +16639,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/presenters/tsukebitoProjections.test.ts": {
       "file": "tests/unit/presenters/tsukebitoProjections.test.ts",
@@ -16546,7 +16648,7 @@
         {
           "name": "makeRikishi",
           "kind": "function-declaration",
-          "line": 9,
+          "line": 10,
           "exported": false,
           "exactName": true,
           "wrapper": false,
@@ -16557,7 +16659,7 @@
         {
           "name": "makeWorld",
           "kind": "function-declaration",
-          "line": 25,
+          "line": 26,
           "exported": false,
           "exactName": true,
           "wrapper": true,
@@ -16569,7 +16671,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 3
+      "engineUtilsFactoryCalls": 2
     },
     "tests/unit/presenters/uiDigest.test.ts": {
       "file": "tests/unit/presenters/uiDigest.test.ts",
@@ -16578,7 +16680,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 40
+      "engineUtilsFactoryCalls": 24
     },
     "tests/unit/presenters/uiFormatters.test.ts": {
       "file": "tests/unit/presenters/uiFormatters.test.ts",
@@ -16587,7 +16689,7 @@
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": true,
-      "engineUtilsFactoryCalls": 23
+      "engineUtilsFactoryCalls": 20
     },
     "tests/unit/presenters/uiModels.test.ts": {
       "file": "tests/unit/presenters/uiModels.test.ts",

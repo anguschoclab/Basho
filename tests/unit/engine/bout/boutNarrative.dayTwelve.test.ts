@@ -6,7 +6,7 @@ import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";
@@ -596,7 +596,11 @@ describe("P11 — mid_basho_return_streak", () => {
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }), 12);
     const lines = tagged(result, "mid_basho_return");
     expect(lines.length).toBeGreaterThan(0);
-    expect(lines.some((t) => /three|3 straight|3rd/i.test(t))).toBe(true);
+    // Assert the semantic payload — the streak count renders in every
+    // template variant — rather than matching one variant's phrasing
+    // (template selection is RNG-driven; only 1 of 3 variants said
+    // "3 straight").
+    expect(lines.some((t) => /\b3\b/.test(t))).toBe(true);
   });
 });
 

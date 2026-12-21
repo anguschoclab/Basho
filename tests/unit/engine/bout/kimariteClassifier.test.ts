@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type {
   EngineStateV2,
   PushBattleState,
@@ -193,7 +193,7 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   it("returns uwatenage when attacker has morozashi and defender is falling", () => {
     // power: 65 so w.stats.power (65) > l.balanceResistance (50)
     // cogOffset: 0.6 → west.stats.balance = max(0, 100 - 0.6*200) = 0 → l.stats.balance <= 0
-    const east = mockRikishi("r1", { power: 65 });
+    const east = mockRikishi("r1", { stats: { power: 65 },});
     const west = mockRikishi("r2");
     const st = makeEngineState({}, { cogOffset: 0.6, footSpread: 0.4 }, "belt_battle");
     const belt = makeBeltState({
@@ -211,7 +211,7 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns uwatenage with uwate grip when defender is falling", () => {
-    const east = mockRikishi("r1", { power: 65 });
+    const east = mockRikishi("r1", { stats: { power: 65 },});
     const west = mockRikishi("r2");
     const st = makeEngineState({}, { cogOffset: 0.6, footSpread: 0.4 }, "belt_battle");
     const belt = makeBeltState({
@@ -229,7 +229,7 @@ describe("evaluateKimariteAttempt — belt battle", () => {
 
   it("returns shitatenage when west dominates torque and east is falling", () => {
     const east = mockRikishi("r1");
-    const west = mockRikishi("r2", { power: 65 }); // west needs power > east.balanceResistance (50)
+    const west = mockRikishi("r2", { stats: { power: 65 },}); // west needs power > east.balanceResistance (50)
     const st = makeEngineState(
       { cogOffset: 0.6, footSpread: 0.4 }, // east falling: balance = 0
       {},
@@ -361,7 +361,7 @@ describe("evaluateKimariteAttempt — push battle", () => {
     //   - velocityX=0 on east prevents oshitaoshi (requires forwardMomentum>0)
     //   - tsukitaoshi (line 118) appears before sukuinage (line 342) in strategy array
     //   - firstRng returns 0 → roll=0 → always selects first applicable technique (tsukitaoshi)
-    const east = mockRikishi("r1", { power: 65 }); // power>=65; style="oshi" by default
+    const east = mockRikishi("r1", { stats: { power: 65 },}); // power>=65; style="oshi" by default
     const west = mockRikishi("r2");
     // West falling: cogOffset=0.6 → balance=max(0,100-120)=0; nearCenter (edgeDistance=3.85)
     // East has no velocityX (defaults to 0) → forwardMomentum=0 → oshitaoshi won't compete
@@ -383,7 +383,7 @@ describe("evaluateKimariteAttempt — push battle", () => {
 
   it("returns tsukidashi when pusher has high power and defender near edge", () => {
     // tsukidashi requires noBelt && power >= 65 && atEdge(l)
-    const east = mockRikishi("r1", { power: 70 });
+    const east = mockRikishi("r1", { stats: { power: 70 },});
     const west = mockRikishi("r2");
     // Isolate tsukidashi under real-share weighting:
     //   - east leadingFootX = 3.6 excludes oshidashi (winner lead < 3.5)
@@ -557,7 +557,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is OPEN when the victim retreats backward at moderate speed, upright (T-B2)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { speed: 80 });
+    const w = mockRikishi("w", { stats: { speed: 80 },});
     const l = mockRikishi("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -567,7 +567,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is OPEN when the victim pivots laterally at the edge, upright (T-B2b)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: 0, westVelocityZ: 0.3, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { speed: 80 });
+    const w = mockRikishi("w", { stats: { speed: 80 },});
     const l = mockRikishi("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -580,7 +580,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the winner is too slow to dive for the pick, even fully open (T-B5)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { speed: 40 });
+    const w = mockRikishi("w", { stats: { speed: 40 },});
     const l = mockRikishi("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -632,7 +632,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the victim is mobile but the foot has just planted (T-C3a)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.05 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { speed: 80 });
+    const w = mockRikishi("w", { stats: { speed: 80 },});
     const l = mockRikishi("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -640,7 +640,7 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the victim is mobile but the step is completing (T-C3b)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.95 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { speed: 80 });
+    const w = mockRikishi("w", { stats: { speed: 80 },});
     const l = mockRikishi("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
@@ -915,7 +915,7 @@ describe("kimedashi — inside arm-control composition", () => {
   it("kimedashi stays OPEN with inside grip at the edge (T-KD1)", () => {
     const ctx = makeCtx({ ...edgeWindow, eastGrip: "shitate" });
     const st = makeEngineState();
-    const w = mockRikishi("w", { power: 80 });
+    const w = mockRikishi("w", { stats: { power: 80 },});
     const l = mockRikishi("l");
     expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -923,7 +923,7 @@ describe("kimedashi — inside arm-control composition", () => {
   it("kimedashi is CLOSED under uwate grip — overarm cannot lock arms (T-KD2)", () => {
     const ctx = makeCtx({ ...edgeWindow, eastGrip: "uwate" });
     const st = makeEngineState();
-    const w = mockRikishi("w", { power: 80 });
+    const w = mockRikishi("w", { stats: { power: 80 },});
     const l = mockRikishi("l");
     expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });

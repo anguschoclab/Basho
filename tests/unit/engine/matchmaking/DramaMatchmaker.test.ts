@@ -5,7 +5,8 @@ import {
   isMakuuchiDebut,
 } from "@/engine/matchmaking/DramaMatchmaker";
 import { toIdMap, toKeyedMap } from "@/engine/utils/index";
-import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 
 describe("DramaMatchmaker", () => {
