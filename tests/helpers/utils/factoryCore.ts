@@ -4,6 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { createDefaultRecords } from "@/engine/history/records";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
 /**
@@ -286,7 +287,16 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   if (allTimeKimariteStats !== undefined) nested.allTimeKimariteStats = allTimeKimariteStats;
   if (objectivesState !== undefined) nested.objectivesState = objectivesState;
   if (achievements !== undefined) nested.achievements = achievements;
-  return nested as WorldState["history"];
+  // Both legacies seed these defaults — ledger/records/globalKimariteStats
+  // must EXIST even with no overrides (engine code reads ledger.length
+  // unguarded). createDefaultRecords is the production shape (deep-equal to
+  // utils' hand-enumerated empty boards).
+  return {
+    ledger: [],
+    records: createDefaultRecords(),
+    globalKimariteStats: {},
+    ...nested,
+  } as WorldState["history"];
 }
 
 function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
@@ -437,11 +447,21 @@ export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldSta
     };
     (rikishi as { __activeSyncPatched?: boolean }).__activeSyncPatched = true;
   }
+  // Production keeps the flat year/week fields and the calendar segment in
+  // sync — a world at week 5 has calendar.currentWeek 5. Deriving both from
+  // the same resolved values reproduces that consistency AND preserves the
+  // utils-legacy behavior of flat week/year overrides (utils had no calendar,
+  // so engine `calendar?.x ?? world.x` fallbacks read the flat fields; with
+  // the production-shaped calendar present, only derivation keeps those
+  // overrides effective). An explicit `calendar` override still wins
+  // wholesale via the shallow spread below.
+  const resolvedYear = overrides.year ?? DEFAULT_START_YEAR;
+  const resolvedWeek = overrides.week ?? 1;
   return {
     id: "world-test",
     seed,
-    year: DEFAULT_START_YEAR,
-    week: 1,
+    year: resolvedYear,
+    week: resolvedWeek,
     dayIndexGlobal: 0,
     cyclePhase: "interim",
     rikishi,
@@ -451,7 +471,7 @@ export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldSta
     staff: new Map(),
     runtime: {},
     recruitment: {},
-    calendar: { year: DEFAULT_START_YEAR, month: 1, currentDay: 1, currentWeek: 1 },
+    calendar: { year: resolvedYear, month: 1, currentDay: 1, currentWeek: resolvedWeek },
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
     settings: { archiveMode: "standard" },

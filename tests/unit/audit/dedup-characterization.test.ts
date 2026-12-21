@@ -9,7 +9,7 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -59,7 +59,7 @@ describe("D1 loan repayment characterization", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     builder = createImpactBuilder("test");
   });
 
@@ -255,7 +255,7 @@ describe("D11 kihaku label ladder", () => {
 // ============================================================================
 
 function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: "elite" | "modest" | "respected" } = {}) {
-  const world = MockFactory.createWorld({ year: 2026, week: 10 });
+  const world = makeMockWorld({ year: 2026, week: 10 });
   const stockId = "stock-1";
   world.economy.myosekiMarket = {
     stocks: {
@@ -345,7 +345,7 @@ describe("F1 myoseki purchase canonical contract", () => {
 
 describe("F2 candidate signing eligibility", () => {
   function candidateWorld(age: number, tsukedashi?: "makushita" | "sandanme") {
-    const world = MockFactory.createWorld({ year: 2026, week: 10 });
+    const world = makeMockWorld({ year: 2026, week: 10 });
     const cand = MockFactory.createCandidate("cand-1", {
       birthYear: 2026 - age,
       ...(tsukedashi ? { tsukedashi } : {}),
@@ -385,7 +385,7 @@ describe("F2 candidate signing eligibility", () => {
 
 describe("F3 pool initializer parity", () => {
   it("talent pool default caps 450/300/200 + reserves 400/250/150", () => {
-    const world = MockFactory.createWorld({ year: 2026, week: 5 });
+    const world = makeMockWorld({ year: 2026, week: 5 });
     (world as { talentPool?: unknown }).talentPool = undefined;
     const tp = ensureTalentPoolState(world);
     const caps = (pt: TalentPoolType) => [
@@ -400,7 +400,7 @@ describe("F3 pool initializer parity", () => {
   });
 
   it("candidate pool default caps 50/40/30", () => {
-    const world = MockFactory.createWorld({ year: 2026, week: 5 });
+    const world = makeMockWorld({ year: 2026, week: 5 });
     (world as { candidatePool?: unknown }).candidatePool = undefined;
     const cp = ensureCandidatePoolState(world);
     const caps = (pt: TalentPoolType) => [

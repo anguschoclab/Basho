@@ -6,8 +6,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
 import type { RivalriesState } from "@/constants/engine/rivalry";
@@ -33,6 +32,12 @@ function baseWorld(rivalriesState?: RivalriesState): WorldState {
     rivalriesState,
     week: 7,
     year: 2026,
+    // Golden-master input restoration: the legacy utils world had no
+    // calendar segment, so createFreshPair's `world.calendar?.currentWeek
+    // || 0` resolved 0. The production-shaped unified fixture always carries
+    // one (derived currentWeek 7 here) — this test pins rivalry logic, not
+    // calendar behavior, so the absence is written explicitly.
+    calendar: undefined,
   });
 }
 

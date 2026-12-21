@@ -391,3 +391,35 @@ presence and lose rng; MF consumers flip cyclePhase pre_basho->interim and
 lose the mediaState/meta.history conveniences. Both surfaces are behavioral
 in engine-adjacent tests — expect a richer informative-failure harvest than
 the rikishi/heya waves.
+
+## World consumer migration — golden canary findings (14 files, now green)
+
+The golden cohort (migrated first as the program canary) surfaced two
+structural failure classes, both killed at the SOURCE in createWorldFixture
+rather than per-consumer:
+
+1. **Truncated channel synthesis** — the initial unified historyFromOverrides
+   copy missed the default-seeding tail both legacies carry (ledger [],
+   records, globalKimariteStats). Engine code reads world.history.ledger.length
+   unguarded. Fixed in the core: seeds ledger/records via production's
+   createDefaultRecords (verified deep-equal to utils' hand-enumerated boards).
+   Lesson: copy channel synthesizers WHOLE — diff the return statements.
+
+2. **The calendar-shadowing class** — engine code reads
+   `world.calendar?.currentWeek ?? world.week` with calendar FIRST. Under
+   utils-legacy (no calendar), flat `week: 5` overrides were effective; with
+   the production-shaped calendar present they are silently shadowed (the
+   eventBus golden class — 20 goldens drifting on event ids alone). Fixed in
+   the core: calendar derives from the resolved flat year/week values, which
+   is both production-consistent (production keeps the channels in sync) and
+   utils-legacy-exact. MF-consumer caveat documented: under MF-legacy the
+   calendar was FIXED at week 1 regardless of flat week overrides, so
+   derivation changes behavior for MF consumers that pass week: — they get
+   per-case restoration if any depend on the old inconsistency.
+
+3. **Structural-artifact goldens** — rivalryService's lastMetWeek pins were
+   downstream of calendar ABSENCE itself (`world.calendar?.currentWeek || 0`
+   has no flat fallback). Restoration via explicit `calendar: undefined` —
+   type-legal (calendar is optional), visible, and keeps the golden
+   byte-identical without retraining. Documented as the canonical repair for
+   pins whose values are artifacts of structural absence rather than logic.
