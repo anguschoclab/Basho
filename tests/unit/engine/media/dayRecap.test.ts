@@ -3,7 +3,8 @@ import { generateDayRecapHeadline } from "@/engine/media/MediaBoutService";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createDefaultMediaState } from "@/engine/media/MediaStateService";
-import { makeMockWorld, mockRikishi, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 

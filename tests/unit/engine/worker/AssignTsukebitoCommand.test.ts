@@ -7,7 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { setTsukebito, clearTsukebito } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("Tsukebito worker commands", () => {

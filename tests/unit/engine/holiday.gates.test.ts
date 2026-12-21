@@ -8,7 +8,8 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import type { HolidayConfig, SafetyGate } from "@/engine/calendar/holiday";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeConfig(playerHeyaId: string, gates: SafetyGate[] = []): HolidayConfig {
   return {

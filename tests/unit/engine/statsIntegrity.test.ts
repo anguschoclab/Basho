@@ -4,7 +4,8 @@ import { applyWeeklyTraining } from "@/engine/training/TrainingService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { applyWeeklySparring } from "@/engine/training/SparringService";
 import { SimTuningService } from "@/engine/simulation/SimTuningService";
-import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -31,11 +32,13 @@ describe("stats integrity (no NaN, no wipe)", () => {
     const world = makeMockWorld({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
     const r = mockRikishi("r1", {
       rank: "maegashira",
-      power: 71,
-      speed: 63,
-      technique: 55,
-      aggression: 62,
-      experience: 42,
+      stats: {
+        power: 71,
+        speed: 63,
+        technique: 55,
+        aggression: 62,
+        experience: 42,
+      },
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
@@ -60,12 +63,14 @@ describe("stats integrity (no NaN, no wipe)", () => {
     const world = makeMockWorld({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
     const r = mockRikishi("r1", {
       rank: "yokozuna",
-      power: 80,
-      mental: 70,
-      technique: 75,
-      aggression: 66,
-      experience: 99,
       pressureScore: 1, // subpar basho makes pressureScore 2 → warning fires
+      stats: {
+        power: 80,
+        mental: 70,
+        technique: 75,
+        aggression: 66,
+        experience: 99,
+      },
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
@@ -120,9 +125,9 @@ describe("stats integrity (no NaN, no wipe)", () => {
 
   it("applyMentorshipBonuses never writes NaN when stats fields are absent", () => {
     const world = makeMockWorld({});
-    const mentor = mockRikishi("m1", { rank: "ozeki", technique: 90 });
+    const mentor = mockRikishi("m1", { rank: "ozeki", stats: { technique: 90 } });
     mentor.heyaId = "h1";
-    const apprentice = mockRikishi("a1", { rank: "jonokuchi", technique: 30 });
+    const apprentice = mockRikishi("a1", { rank: "jonokuchi", stats: { technique: 30 } });
     apprentice.heyaId = "h1";
     apprentice.mentorId = "m1";
     // Strip a field the bleed math reads — must not poison the write.
@@ -137,8 +142,8 @@ describe("stats integrity (no NaN, no wipe)", () => {
 
   it("applyWeeklySparring never propagates a NaN stat into the four bleed stats", () => {
     const world = makeMockWorld({});
-    const a = mockRikishi("a1", { power: 80, speed: 75, technique: 70 });
-    const b = mockRikishi("b1", { power: 40, speed: 35, technique: 30 });
+    const a = mockRikishi("a1", { stats: { power: 80, speed: 75, technique: 70 } });
+    const b = mockRikishi("b1", { stats: { power: 40, speed: 35, technique: 30 } });
     a.heyaId = "h1";
     b.heyaId = "h1";
     // NaN on the weaker partner — sparring must not write it back into stats.
@@ -172,7 +177,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
 
   it("SimTuningService.statAverages stay finite when a rikishi carries a NaN stat", () => {
     const world = makeMockWorld({});
-    const r = mockRikishi("r1", { power: 70 });
+    const r = mockRikishi("r1", { stats: { power: 70 } });
     r.stats.power = malformedInput<number>(NaN, "stat averages must stay finite when a rikishi carries a NaN stat");
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);

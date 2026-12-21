@@ -10,7 +10,8 @@
 import { describe, it, expect } from "vitest";
 import { payMonthlyEndorsements, applyBashoPatronage } from "@/engine/economy/OutsideIncomeService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import {
   ENDORSEMENT_ANNUAL_BY_RANK,
   outsideIncomeStarFactor,

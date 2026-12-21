@@ -3,7 +3,7 @@ import {
   maybeAssignEarlyShikona,
   getEarlyShikonaMotivationBoost,
 } from "@/engine/generation/FightingNameEarly";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {

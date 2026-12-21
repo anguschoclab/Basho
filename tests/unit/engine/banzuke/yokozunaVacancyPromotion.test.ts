@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi, makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import {
   YOKOZUNA_VACANCY_STREAK_THRESHOLD,

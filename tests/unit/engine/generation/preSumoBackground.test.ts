@@ -4,7 +4,7 @@ import {
   applyBackgroundStatModifiers,
   PRE_SUMO_BACKGROUNDS,
 } from "@/engine/generation/PreSumoBackground";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("Pre-Sumo Background (B4)", () => {
@@ -35,39 +35,39 @@ describe("Pre-Sumo Background (B4)", () => {
   });
 
   it("gymnast background gives +agility (speed) and +balance", () => {
-    const base = mockRikishi("gym-1", { speed: 50, balance: 50 });
+    const base = mockRikishi("gym-1", { stats: { speed: 50, balance: 50 },});
     const modified = applyBackgroundStatModifiers(base, "gymnast");
     expect(modified.stats.speed).toBeGreaterThan(50);
     expect(modified.stats.balance).toBeGreaterThan(50);
   });
 
   it("judoka background gives +technique", () => {
-    const base = mockRikishi("judo-1", { technique: 50 });
+    const base = mockRikishi("judo-1", { stats: { technique: 50 },});
     const modified = applyBackgroundStatModifiers(base, "judoka");
     expect(modified.stats.technique).toBeGreaterThan(50);
   });
 
   it("baseball background gives +power", () => {
-    const base = mockRikishi("bb-1", { power: 50 });
+    const base = mockRikishi("bb-1", { stats: { power: 50 } });
     const modified = applyBackgroundStatModifiers(base, "baseball");
     expect(modified.stats.power).toBeGreaterThan(50);
   });
 
   it("soccer background gives +stamina", () => {
-    const base = mockRikishi("soc-1", { stamina: 50 });
+    const base = mockRikishi("soc-1", { stats: { stamina: 50 },});
     const modified = applyBackgroundStatModifiers(base, "soccer");
     expect(modified.stats.stamina).toBeGreaterThan(50);
   });
 
   it("wrestler background gives +power and +technique", () => {
-    const base = mockRikishi("wrestle-1", { power: 50, technique: 50 });
+    const base = mockRikishi("wrestle-1", { stats: { power: 50, technique: 50 },});
     const modified = applyBackgroundStatModifiers(base, "wrestler");
     expect(modified.stats.power).toBeGreaterThan(50);
     expect(modified.stats.technique).toBeGreaterThan(50);
   });
 
   it("track background gives +stamina and +speed", () => {
-    const base = mockRikishi("track-1", { stamina: 50, speed: 50 });
+    const base = mockRikishi("track-1", { stats: { stamina: 50, speed: 50 },});
     const modified = applyBackgroundStatModifiers(base, "track");
     expect(modified.stats.stamina).toBeGreaterThan(50);
     expect(modified.stats.speed).toBeGreaterThan(50);
@@ -75,11 +75,13 @@ describe("Pre-Sumo Background (B4)", () => {
 
   it("none background does not modify stats", () => {
     const base = mockRikishi("none-1", {
-      power: 50,
-      speed: 50,
-      technique: 50,
-      balance: 50,
-      stamina: 50,
+      stats: {
+        power: 50,
+        speed: 50,
+        technique: 50,
+        balance: 50,
+        stamina: 50,
+      },
     });
     const modified = applyBackgroundStatModifiers(base, "none");
     expect(modified.stats.power).toBe(50);

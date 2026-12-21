@@ -10,7 +10,7 @@ import {
   computeTachiaiPower,
   boutFatigueIncrement,
 } from "@/engine/bout/boutPhysics";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 // ---------------------------------------------------------------------------
 // Task 2: aggression in tachiai
@@ -18,8 +18,8 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 
 describe("computeTachiaiPower — aggression contributes to tachiai", () => {
   it("high aggression increases tachiai power over low aggression at same power/speed", () => {
-    const highAgg = mockRikishi("high-agg", { power: 60, speed: 60, aggression: 90 });
-    const lowAgg = mockRikishi("low-agg", { power: 60, speed: 60, aggression: 20 });
+    const highAgg = mockRikishi("high-agg", { stats: { power: 60, speed: 60, aggression: 90 },});
+    const lowAgg = mockRikishi("low-agg", { stats: { power: 60, speed: 60, aggression: 20 },});
 
     const highScore = computeTachiaiPower(highAgg);
     const lowScore = computeTachiaiPower(lowAgg);
@@ -28,8 +28,8 @@ describe("computeTachiaiPower — aggression contributes to tachiai", () => {
   });
 
   it("aggression has a meaningful impact (at least 5% spread between 90 and 20 aggression)", () => {
-    const highAgg = mockRikishi("r1", { power: 60, speed: 60, aggression: 90 });
-    const lowAgg = mockRikishi("r2", { power: 60, speed: 60, aggression: 20 });
+    const highAgg = mockRikishi("r1", { stats: { power: 60, speed: 60, aggression: 90 } });
+    const lowAgg = mockRikishi("r2", { stats: { power: 60, speed: 60, aggression: 20 },});
 
     const diff = computeTachiaiPower(highAgg) - computeTachiaiPower(lowAgg);
     const baseline = computeTachiaiPower(lowAgg);
@@ -39,8 +39,8 @@ describe("computeTachiaiPower — aggression contributes to tachiai", () => {
 
   it("power still dominates tachiai (power 90 vs 50 beats aggression 90 vs 50)", () => {
     // Power gap of 40 at 60% weight should beat aggression gap of 40 at 20% weight
-    const highPower = mockRikishi("r1", { power: 90, speed: 60, aggression: 50 });
-    const highAgg = mockRikishi("r2", { power: 50, speed: 60, aggression: 90 });
+    const highPower = mockRikishi("r1", { stats: { power: 90, speed: 60, aggression: 50 },});
+    const highAgg = mockRikishi("r2", { stats: { power: 50, speed: 60, aggression: 90 } });
 
     expect(computeTachiaiPower(highPower)).toBeGreaterThan(computeTachiaiPower(highAgg));
   });
@@ -50,8 +50,8 @@ describe("computeTachiaiPower — henka vulnerability increases with aggression"
   it("high-aggression opponent yields higher henka vulnerability score", () => {
     // The function returns opponent aggression contribution to henka success
     // A high-aggression opponent commits harder → easier to sidestep
-    const highAgg = mockRikishi("r1", { aggression: 90, balance: 50, speed: 50 });
-    const lowAgg = mockRikishi("r2", { aggression: 20, balance: 50, speed: 50 });
+    const highAgg = mockRikishi("r1", { stats: { aggression: 90, balance: 50, speed: 50 },});
+    const lowAgg = mockRikishi("r2", { stats: { aggression: 20, balance: 50, speed: 50 } });
 
     // henkaVulnerability should be higher for high-aggression opponents
     const highVuln = computeTachiaiPower(highAgg, { henkaVulnerabilityMode: true });

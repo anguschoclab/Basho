@@ -4,7 +4,7 @@ import {
   getRetirementNarrative,
   type PostRetirementPath,
 } from "@/engine/lifecycle/PostRetirementPath";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {
