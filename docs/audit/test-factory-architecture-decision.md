@@ -290,3 +290,33 @@ Every repair leaves the test strictly stronger: less dependent on fixture
 defaults, template phrasing, and RNG stream position. This is the migration
 dividend the decision doc predicted — the weak tests were invisible while
 the legacy defaults happened to keep them green.
+
+## Heya central + consumer migration — the type-incomplete dishonesty was load-bearing
+
+createHeyaFixture landed with characterization pins capturing the sharpest
+legacy trap: utils.makeMockHeya omits five required band fields + oyakataId
++ prestige behind an `as Heya` cast, and its shallow-spread merge destroys
+sibling keys on nested partial overrides. Consumer migration (133+41+35
+files across three waves) measured near-zero compile surface (heya has no
+flat-stat channel) but surfaced the deepest informative failure of the
+entire migration program:
+
+- **governanceReview benefactor-composition test** — the premise "none of
+  the filler heyas are merger candidates" was silently load-bearing on the
+  legacy facades type-incompleteness: undefined prestigeBand is ineligible
+  for merger targeting. Under the type-complete unified core, fillers
+  defaulted to respected (eligible) and the RNG-driven target selection
+  (pool[rng.int(0, min(len-1, 3))]) steered the 20M transfer to a filler.
+  Repair: explicit prestigeBand struggling on fillers AND on the insolvent
+  gift-receiver — the test now states its eligibility premises rather than
+  inheriting them from a factory defect. The production composition code
+  (builder.effectiveHeya) was correct all along; the test only passed
+  by accident of the legacy shape.
+
+- The same filler-loop pattern existed twice in the file with only one
+  documented premise — both repaired.
+
+Lesson generalized for remaining waves: **any test whose premise involves
+an entity being ineligible/absent/inactive must write that ineligibility
+explicitly** — under type-complete factories, everything is present and
+defaults are live values.

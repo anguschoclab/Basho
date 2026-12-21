@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
 function crisisSetOn(impact: StateImpact, heyaId: string): boolean {

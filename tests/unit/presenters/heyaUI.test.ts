@@ -7,8 +7,8 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { projectHeya } from "@/presenters/projections/heyaUI";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Staff } from "@/engine/types/staff";
 import type { Oyakata } from "@/engine/types/oyakata";
 

@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,

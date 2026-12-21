@@ -9,8 +9,8 @@ import { rngForWorld } from "@/engine/core/rng";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { assertDefined } from "@tests/helpers/assertions";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   FOUNDING_CHANCE,
   FOUNDING_SEED_FUNDS,

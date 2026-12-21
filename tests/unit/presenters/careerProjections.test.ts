@@ -8,7 +8,8 @@ import {
   SUCCESSION_UNDERPERFORMANCE_BASHO,
 } from "@/constants/engine/succession";
 import { CAREER_MILESTONES } from "@/constants/ui/career";
-import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";

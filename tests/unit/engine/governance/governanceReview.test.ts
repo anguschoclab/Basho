@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
-import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { PRESTIGE_ORDER } from "@/engine/history/prestige";
@@ -141,7 +141,14 @@ describe("governanceReview", () => {
       world.rikishi.set("rp3", mockRikishi("rp3", { heyaId: "heya-player" }));
       for (let i = 0; i < 8; i++) {
         const id = `heya-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] }));
+        world.heyas.set(
+          id,
+          // Explicit ineligibility: unified defaults give fillers respected
+          // prestigeBand, which is merger-target-eligible — under the
+          // type-incomplete legacy facade they were undefined (ineligible),
+          // which this test's sole-eligible-target premise silently relied on.
+          makeMockHeya(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] })
+        );
         world.rikishi.set(`rf${i}1`, mockRikishi(`rf${i}1`, { heyaId: id }));
         world.rikishi.set(`rf${i}2`, mockRikishi(`rf${i}2`, { heyaId: id }));
         world.rikishi.set(`rf${i}3`, mockRikishi(`rf${i}3`, { heyaId: id }));
@@ -472,6 +479,10 @@ describe("governanceReview", () => {
       });
       const insolvent = makeMockHeya("z-insolvent", {
         funds: -1_000_000,
+        // Merger-target-ineligible, like the legacy undefined band was —
+        // otherwise it joins the RNG-selected candidate pool and the transfer
+        // lands here instead of on the benefactor the test pins.
+        prestigeBand: "struggling",
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
         rikishiIds: ["rc1", "rc2", "rc3"],
@@ -489,7 +500,10 @@ describe("governanceReview", () => {
       // merger candidates (no eligible prestigeBand) or benefactors (<60M).
       for (let i = 0; i < 8; i++) {
         const id = `f-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] }));
+        // Explicitly merger-target-ineligible — unified defaults give
+        // respected prestigeBand; the legacy undefined band was ineligible,
+        // which the "none are merger candidates" premise silently relied on.
+        world.heyas.set(id, makeMockHeya(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] }));
         world.rikishi.set(`rf${i}1`, mockRikishi(`rf${i}1`, { heyaId: id, nationality: "Japan" }));
         world.rikishi.set(`rf${i}2`, mockRikishi(`rf${i}2`, { heyaId: id, nationality: "Japan" }));
         world.rikishi.set(`rf${i}3`, mockRikishi(`rf${i}3`, { heyaId: id, nationality: "Japan" }));

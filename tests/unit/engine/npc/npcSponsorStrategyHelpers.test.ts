@@ -8,7 +8,8 @@ import {
   emitSponsorRecruitmentEvent,
   evaluateSponsorRecruitmentCommon,
 } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";

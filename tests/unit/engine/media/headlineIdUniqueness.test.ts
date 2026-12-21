@@ -4,8 +4,8 @@ import { generateGovernanceHeadline } from "@/engine/media/MediaService";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { createDefaultMediaState } from "@/engine/media/MediaStateService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 function makeResult(overrides: Partial<BoutResult>): BoutResult {

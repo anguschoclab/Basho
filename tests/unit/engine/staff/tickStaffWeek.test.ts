@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { tickStaffWeek, generateStaff } from "@/engine/economy/staff";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Staff } from "@/engine/types/staff";
 import {

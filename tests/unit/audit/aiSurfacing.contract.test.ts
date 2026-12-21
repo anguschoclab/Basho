@@ -20,7 +20,8 @@ import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNP
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");

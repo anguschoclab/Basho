@@ -5,7 +5,8 @@ import * as GameContext from "@/state/game/useGame";
 import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockHeya, makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 
