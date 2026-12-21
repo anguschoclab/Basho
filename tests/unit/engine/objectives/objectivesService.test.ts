@@ -5,8 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { evaluateObjectives, issueYearlyObjectives } from "@/engine/objectives/ObjectivesService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { PlayerObjective } from "@/engine/types/objectives";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { spawnCulturalAgent } from "@/engine/npc/agents/CulturalAgent";
 import { executeAgentDecisions } from "@/engine/npc/execution";
@@ -45,7 +45,7 @@ function culturalFixture(
   });
   const basePerson = createPersonIdentity({ id: "p-1", seed: "npc-culture", birthYear: 1985 });
   const person = { ...basePerson, birthDate: { year: 1985, month: 5, day: 12 } };
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     seed: "npc-culture-world",
     year: 2026,
     week: 2,

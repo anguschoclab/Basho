@@ -11,8 +11,7 @@ import { describe, it, expect } from "vitest";
 import { resolveNPCRequest } from "@/engine/npc/agency/requests";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -27,7 +26,7 @@ function npcWorld(opts: {
   requests?: RikishiRequest[];
   rikishi?: Partial<Rikishi>;
 }): WorldState {
-  const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
+  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
   const r = mockRikishi("r1", {
     id: "r1",
     heyaId: "h-npc",

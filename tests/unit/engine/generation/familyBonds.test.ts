@@ -12,13 +12,13 @@ import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SeededRNG } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const SCHOOL = "Saitama Sakae";
 
 function worldWith(rikishi: Rikishi[]) {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     year: 2026,
     seed: "bonds",
     rikishi: new Map(rikishi.map((r) => [r.id, r])),

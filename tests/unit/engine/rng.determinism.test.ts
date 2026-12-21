@@ -1,10 +1,10 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import { SeededRNG, rngFromSeed, rngForWorld, setSeed, random } from "@/engine/core/rng";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 const mockWorld: WorldState = makeMockWorld({
   seed: "determinism-test-seed",

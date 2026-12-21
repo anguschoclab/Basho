@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -75,7 +75,7 @@ function buildWorldWithPool(opts: {
   });
   pool.pools.high_school.candidatesVisible = visibleIds;
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "phase01-recruit-test",
     cyclePhase: "pre_basho",
     week: 10,

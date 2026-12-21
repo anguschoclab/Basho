@@ -4,7 +4,7 @@ import { evaluatePendingDecisions } from "@/engine/npc/decision/LoopDecisionEngi
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -16,7 +16,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  * the world never synced, and every subsequent tick died cloning.
  */
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: "h1",
     cyclePhase: "interim",
     week: 3,

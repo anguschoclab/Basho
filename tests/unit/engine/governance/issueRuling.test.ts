@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("issueGovernanceRuling", () => {
   let mockWorld: WorldState;

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 
 /**
@@ -12,7 +12,7 @@ import type { Id } from "@/engine/types/common";
  */
 
 function makeWorldWithCandidate(candidateId: string, birthYear: number) {
-  const world = MockFactory.createWorld({ year: 2026 });
+  const world = makeMockWorld({ year: 2026 });
   const tp = MockFactory.createTalentPool({});
   const cand = MockFactory.createCandidate(candidateId as Id, {
     nationality: "Japan",

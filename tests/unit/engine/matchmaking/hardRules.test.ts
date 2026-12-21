@@ -17,7 +17,7 @@ import { buildLowerDivisionSwiss } from "@/engine/matchmaking/LowerDivisionSwiss
 import { reconcileFutureScheduleForWithdrawals } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
 import { mockBoutResult } from "@tests/unit/engine/utils";
@@ -78,7 +78,7 @@ describe("no rematches outside ketteisen", () => {
 
 describe("published cards are locked", () => {
   it("a withdrawal keeps the posted future match for a fusenshō rather than re-pairing", () => {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const basho = MockFactory.createBasho({ day: 5 });
     const futureMatch: MatchSchedule = {
       id: "m-future",

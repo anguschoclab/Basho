@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { onBoutResolvedOpponentModels } from "@/engine/npc/opponentLearning";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -104,7 +104,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; we
     heyas.set("player-heya", mockHeya("player-heya", { oyakataId: "oya-player" }));
   }
 
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     rikishi: new Map([
       ["east", east],
       ["west", west],

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { computeStallPenalty, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import type { AIContext, OyakataMemory } from "@/engine/npc/types";
@@ -89,7 +88,7 @@ describe("planPrimaryMetricOrdinal", () => {
       rikishiIds: ["r0", "r1"],
       runwayBand: "critical",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([["heya-a", heya]]),
       rikishi: new Map([
         ["r0", mockRikishi("r0", { heyaId: "heya-a", rank: "ozeki" })],
@@ -106,7 +105,7 @@ describe("planPrimaryMetricOrdinal", () => {
 
 describe("createPlan stall decay", () => {
   function buildCtx(memory: OyakataMemory): AIContext {
-    const world = MockFactory.createWorld({ week: 20 });
+    const world = makeMockWorld({ week: 20 });
     const heya = mockHeya("h1");
     world.heyas.set("h1", heya);
     const perception: PerceptionSnapshot = {

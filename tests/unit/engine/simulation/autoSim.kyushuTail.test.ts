@@ -1,6 +1,6 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOffSeason } from "@/engine/simulation/AutoSimService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 /**
  * AutoSim kyushu tail (audit v14): after kyushu the world must tick until

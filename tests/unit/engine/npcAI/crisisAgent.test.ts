@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -39,7 +39,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
     scandalScore: 0,
     riskIndicators: { financial: false, governance: false, rivalry: false },
   });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([
       ["heya-a", heya],
       ["player-heya", mockHeya("player-heya")],

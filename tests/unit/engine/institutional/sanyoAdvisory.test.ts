@@ -8,9 +8,8 @@
 import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -20,7 +19,7 @@ function worldWithAgedHeya(opts: { age: number; elderStatus?: Oyakata["elderStat
   world: WorldState;
   oya: Oyakata;
 } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const oya = mockOyakata("o-h1", {
     heyaId: "h1",
     archetype: "traditionalist",

@@ -31,7 +31,7 @@ import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -114,7 +114,7 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
 
 describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts under contamination", () => {
   it("a heya whose rikishi leads juryo earns the basho-leader bonus even with makuuchi entries dominating the flat max", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("h-juryo");
     world.heyas.set(heya.id, heya);
     const juryoLeader = mockRikishi("jr-lead", {

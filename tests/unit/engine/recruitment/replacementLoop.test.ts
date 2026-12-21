@@ -3,7 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -83,7 +83,7 @@ function buildStabilityWorld(): WorldState {
   pool.pools.foreign.candidatesVisible = [];
   pool.pools.foreign.candidatesHidden = hiddenFor;
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "stability-test-seed",
     cyclePhase: "pre_basho",
     week: 1,

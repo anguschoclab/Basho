@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { JSA_PER_WRESTLER_SUBSIDY_MONTHLY } from "@/constants/engine/economic";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("JSA per-wrestler subsidy — rank-based", () => {
   it("yokozuna subsidy > ozeki subsidy > sekiwake > komusubi > maegashira > juryo", () => {

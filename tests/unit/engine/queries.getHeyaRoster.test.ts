@@ -3,8 +3,7 @@ import { getHeyaRoster, getHeyaRosterIds, clearQueryCaches } from "@/engine/core
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 function makeWorld(heyas: Map<string, Heya>, rikishi: Map<string, Rikishi>): WorldState {

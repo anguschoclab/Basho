@@ -8,8 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { executeAgentDecisions } from "@/engine/npc/execution";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { GovernanceStatus } from "@/engine/types/economy";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -41,7 +40,7 @@ function baseDecisions(): AgentDecisions {
 }
 
 function sanctionedWorld(status: GovernanceStatus): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const h = mockHeya("h1", { oyakataId: "o1" });
   h.governanceStatus = status;
   world.heyas.set("h1", h);

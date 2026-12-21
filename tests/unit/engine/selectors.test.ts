@@ -5,14 +5,13 @@ import {
   getAvailableStables,
   getStableFinances,
 } from "@/engine/core/selectors";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("Selectors", () => {
   describe("getActiveRikishi", () => {
     it("should return only active rikishi and memoize result", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const r1 = mockRikishi("r1");
       const r2 = mockRikishi("r2", { isRetired: true });
@@ -38,7 +37,7 @@ describe("Selectors", () => {
 
   describe("getEligibleOpponents", () => {
     it("should exclude injured, retired, and same-stable rikishi", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const me = mockRikishi("me", { heyaId: "heya1" });
       const sameHeya = mockRikishi("sameHeya", { heyaId: "heya1" });

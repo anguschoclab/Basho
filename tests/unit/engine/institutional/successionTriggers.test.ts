@@ -13,8 +13,7 @@
 import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -29,7 +28,7 @@ function worldWithHeya(opts: {
   underperformanceBasho?: number;
   funds?: number;
 }): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const oya = mockOyakata("oyakata", {
     id: `o-${opts.heyaId}`,
     heyaId: opts.heyaId,

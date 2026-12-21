@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { checkYokozunaPromotions } from "@/engine/lifecycle/BashoHistory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";
 import { createEmptyHistoryIndex, type RikishiHistoryEntry, type HistoryIndex } from "@/engine/history/historyIndex";
 import type { Rikishi } from "@/engine/types/rikishi";

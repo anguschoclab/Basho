@@ -3,7 +3,7 @@ import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { AIPlan } from "@/engine/npc/types";
 import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
@@ -46,7 +46,7 @@ describe("Recruitment bid policy isolation (V14-B10)", () => {
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
-    world = MockFactory.createWorld({ week: 1, year: 1990 });
+    world = makeMockWorld({ week: 1, year: 1990 });
     for (const [hid, oid] of [
       [heyaA, oyaA],
       [heyaB, oyaB],

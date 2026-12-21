@@ -15,12 +15,11 @@
 import { describe, it, expect } from "vitest";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceRuling } from "@/engine/types/economy";
 
 function worldWithHeya() {
-  const world = MockFactory.createWorld({ year: 2026 });
+  const world = makeMockWorld({ year: 2026 });
   world.heyas.set(
     "heya-bad",
     mockHeya("heya-bad", { scandalScore: 55, rikishiIds: ["r1", "r2"] })

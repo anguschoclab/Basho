@@ -16,8 +16,7 @@
 import { describe, it, expect } from "vitest";
 import { getOrCreateScouted } from "@/engine/recruitment/scoutingStore";
 import { createScoutedView } from "@/engine/recruitment/ScoutingService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("scoutingStore read-path purity", () => {
   it("getOrCreateScouted does not create world.playerKnowledge on a world that lacks it", () => {

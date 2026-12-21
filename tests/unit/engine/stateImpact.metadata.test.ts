@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   createEmptyImpact,
@@ -36,7 +37,6 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { phase_global_cup_advance } from "@/engine/tick/phases/phase_global_cup";
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 
 // List of all phases that declare StateImpact as return type.

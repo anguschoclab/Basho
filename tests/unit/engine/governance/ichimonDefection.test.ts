@@ -14,11 +14,11 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function baseWorld(): WorldState {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   world.heyas.clear();
   world.rikishi.clear();
   world.activeRikishiIds = new Set();

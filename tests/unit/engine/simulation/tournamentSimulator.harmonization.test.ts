@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**
@@ -17,7 +16,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * interactive and batch paths use.
  */
 function sekitoriWorld(count = 4) {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   const rikishi: Rikishi[] = [];
   for (let i = 1; i <= count; i++) {
     const r = mockRikishi(`m-${i}`, {

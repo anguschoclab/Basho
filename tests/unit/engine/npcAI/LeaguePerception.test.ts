@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { NPC_FALLBACK_MONTHLY_BURN_ESTIMATE } from "@/constants/engine/economic";
 
 describe("LeaguePerception", () => {
   it("identifies financially fragile heyas based on funds and burn estimate when perception cache is missing", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
 
     // Create a heya with plenty of funds (safe, > 2 months runway)
     const richHeya = mockHeya("heya_rich");
@@ -26,7 +26,7 @@ describe("LeaguePerception", () => {
   });
 
   it("calculates the yusho race leaders correctly during an active basho", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "active_basho" });
+    const world = makeMockWorld({ cyclePhase: "active_basho" });
     const basho = MockFactory.createBasho();
     basho.day = 13;
     world.competition.basho = basho;

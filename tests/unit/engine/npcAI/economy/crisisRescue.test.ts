@@ -9,8 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
@@ -36,7 +35,7 @@ function baseDecisions(): AgentDecisions {
 }
 
 function desperateWorld(): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const h = mockHeya("h1", { oyakataId: "o1", runwayBand: "desperate" });
   h.funds = -8_000_000;
   world.heyas.set("h1", h);

@@ -3,7 +3,7 @@ import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import * as TalentPoolScouting from "@/engine/generation/TalentPoolScouting";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -30,7 +30,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = MockFactory.createWorld({
+    mockWorld = makeMockWorld({
       year: 2026,
       week: 1,
       playerHeyaId: "heya_1",

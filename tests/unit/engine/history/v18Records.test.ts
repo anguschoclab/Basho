@@ -26,7 +26,7 @@
 import { describe, it, expect } from "vitest";
 import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -50,7 +50,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", careerWins: 300 });
     const r2 = mockRikishi("r2", { heyaId: "h1", careerWins: 200 });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2027,
       rikishi: new Map([
         ["r1", r1],
@@ -111,7 +111,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       rikishiIds: ["sB"],
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2027,
       rikishi: new Map([
         ["sA", sA],

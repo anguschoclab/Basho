@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { buyPhysioSession, PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
 
 function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
@@ -17,7 +16,7 @@ function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
     weeksRemaining: r.injuryWeeksRemaining,
     weeksToHeal: r.injuryWeeksRemaining,
   };
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r]]),
     activeRikishiIds: new Set(["r1"]),

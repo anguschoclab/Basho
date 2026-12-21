@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { generateYearlyIntake, promoteIntake } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
@@ -17,7 +16,7 @@ describe("youth academy person identity", () => {
         lastIntakeYear: 0,
       },
     });
-    let world = MockFactory.createWorld({
+    let world = makeMockWorld({
       seed: "academy-id",
       year: 2026,
       heyas: new Map([["h-academy", heya]]),

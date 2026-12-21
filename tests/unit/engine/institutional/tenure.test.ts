@@ -22,7 +22,7 @@ import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
@@ -34,7 +34,7 @@ import { mockOyakata, makeMockBasho } from "@tests/unit/engine/utils";
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function tenureWorld(): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",

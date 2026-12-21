@@ -12,7 +12,7 @@ import { describe, it, expect } from "vitest";
 import { planHeirLoans } from "@/engine/legacy/heirLoans";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -116,7 +116,7 @@ function buildRig(opts: {
   receiverIchimon?: IchimonName;
   donorIchimon?: IchimonName;
 }): Rig {
-  const world = MockFactory.createWorld({ week: 10, year: 10 });
+  const world = makeMockWorld({ week: 10, year: 10 });
   const receiverId = "h-receiver";
   const donorHeyaId = "h-donor";
 

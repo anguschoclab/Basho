@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnPersonnelWorker } from "@/engine/npc/npcAIWorkers";
 import { SeededRNG } from "@/engine/core/rng";
@@ -5,7 +6,6 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiPerception } from "@/engine/npc/perception";
 import type { Id } from "@/engine/types/common";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return {

@@ -1,14 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { prepayLoan } from "@/engine/economy/loans";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("loan prepayment", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     world.heyas = new Map();
   });
 

@@ -10,8 +10,7 @@ import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_gover
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import { phase01_week_health } from "@/engine/tick/phases/phase01_week_health";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 

@@ -37,12 +37,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function lowerDivisionWorld() {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   const lowers: Rikishi[] = [];
   for (let i = 1; i <= 8; i++) {
     const r = mockRikishi(`mk-${i}`, {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { processDramaTick, checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { resolveCrisis } from "@/engine/governance/services/GovernanceService";
@@ -42,7 +42,7 @@ function worldWithInsolventPlayer(): WorldState {
     funds: -1_000_000,
     riskIndicators: { financial: false, governance: false, rivalry: false },
   });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: "player-heya",
     heyas: new Map([["player-heya", player]]),
     week: 5,
@@ -109,7 +109,7 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
       oyakataId: "oya-npc",
       funds: -1_000_000,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: "player-heya",
       heyas: new Map([
         ["npc-heya", npc],

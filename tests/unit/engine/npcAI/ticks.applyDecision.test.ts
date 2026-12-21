@@ -1,5 +1,5 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { applyNPCDecisionPure } from "@/engine/tick/phases/npc_ai/index";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { TrainingService } from "@/engine/training/TrainingService";

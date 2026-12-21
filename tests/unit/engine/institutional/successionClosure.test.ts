@@ -10,8 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -66,7 +65,7 @@ function buildWorld(opts: {
   isPlayer?: boolean;
   withStock?: boolean;
 }): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 10 });
+  const world = makeMockWorld({ week: 10, year: 10 });
   const { dyingId } = opts;
 
   const oya = agingOyakata(`o-${dyingId}`, dyingId);

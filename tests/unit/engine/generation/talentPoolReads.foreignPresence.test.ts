@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   listVisibleCandidates,
   resolveForeignRegionalPresence,
@@ -12,7 +12,7 @@ function buildForeignPresenceScenario(regionalPresence?: Record<string, number>)
   const heya = mockHeya("heya-player", {
     regionalPresence,
   });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     playerHeyaId: "heya-player",
     heyas: new Map([["heya-player", heya]]),
   });

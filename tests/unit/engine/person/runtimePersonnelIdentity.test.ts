@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { refreshStaffCandidatePool, hireStaffCandidate } from "@/engine/economy/staffPosts";
 import { hireAcademyStaff } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("runtime personnel person identity", () => {
   it("mints identities for monthly staff candidates and preserves them when hired", () => {
-    let world = MockFactory.createWorld({ seed: "staff-identity", year: 2026 });
+    let world = makeMockWorld({ seed: "staff-identity", year: 2026 });
     const heya = mockHeya("h-staff", { funds: 10_000_000 });
     world.heyas.set("h-staff", heya);
     world = resolveImpacts(world, [refreshStaffCandidatePool(world)]);
@@ -35,7 +34,7 @@ describe("runtime personnel person identity", () => {
         lastIntakeYear: 0,
       },
     });
-    let world = MockFactory.createWorld({
+    let world = makeMockWorld({
       seed: "academy-staff-id",
       heyas: new Map([["h-academy-staff", heya]]),
     });

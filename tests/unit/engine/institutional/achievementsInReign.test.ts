@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockOyakata, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 describe("triggerSuccession — achievementsInReign population", () => {

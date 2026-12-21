@@ -22,8 +22,7 @@ import { rikishiCodec } from "@/engine/persistence/codec/rikishiCodec";
 import { heyaCodec } from "@/engine/persistence/codec/entities";
 import { SaveValidationError } from "@/engine/persistence/codec/core";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -93,7 +92,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
   });
 
   it("rejects a world whose rikishi carries an invalid rank (integration)", () => {
-    const world = MockFactory.createWorld({ seed: "codec-validation" });
+    const world = makeMockWorld({ seed: "codec-validation" });
     const r = mockRikishi("r-bad", {});
     world.rikishi.set("r-bad", r);
     world.activeRikishiIds.add("r-bad");
@@ -181,7 +180,7 @@ describe("codec validation — fidelity, no silent mutation", () => {
     // Pin (not a migration test): severity-aware injury importance threads
     // `severity` through event data, which the codec declares free-form
     // jsonOpaque. This guards the no-migration-needed invariant.
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.narrative.events = {
       version: "1.0.0",
       dedupe: {},

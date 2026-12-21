@@ -15,15 +15,14 @@ import {
   applyExpiredQueueDefaults,
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function playerWorld(reqs: RikishiRequest[]): WorldState {
-  const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
+  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
   const r = mockRikishi("r-p", {
     id: "r-p",
     heyaId: "h-player",

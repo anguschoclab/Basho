@@ -18,14 +18,13 @@ import { describe, it, expect } from "vitest";
 import { evaluateFoundingEligibility } from "@/engine/lifecycle/retireeOyakataConversion";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
 function foundingWorld(retiree: Rikishi): WorldState {
-  const world = MockFactory.createWorld({ year: 2026 });
+  const world = makeMockWorld({ year: 2026 });
   world.heyas.set(
     "heya-p",
     mockHeya("heya-p", { funds: 500_000_000, rikishiIds: [retiree.id] })

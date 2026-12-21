@@ -3,8 +3,8 @@ import { WorldState } from "@/engine/types/world";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata } from "@/engine/types/oyakata";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
-import { makeMockWorld, mockOyakata as makeOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata as makeOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
 function makeStock(id: string, bonusType: string): MyosekiStock {

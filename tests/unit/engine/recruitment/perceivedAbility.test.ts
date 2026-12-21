@@ -7,8 +7,7 @@ import {
   PA_NOISE_MULT,
 } from "@/engine/recruitment/perceivedAbility";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
 const stats = (v: number): RikishiStats =>

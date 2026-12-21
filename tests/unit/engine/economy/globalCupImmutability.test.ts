@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import type { GlobalCupMatch } from "@/engine/types/globalCup";
 
@@ -22,7 +22,7 @@ describe("GlobalCupService immutable tournament advance", () => {
       quarterfinal(3, "r5", "r6"),
       quarterfinal(4, "r7", "r8"),
     ];
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       competition: {
         globalCup: {
           year: 2026,

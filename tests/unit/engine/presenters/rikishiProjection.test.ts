@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { toCareerDataDTO } from "@/presenters/rikishi/transformers/lineage";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {

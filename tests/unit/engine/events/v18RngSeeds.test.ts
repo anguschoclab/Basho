@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
@@ -98,7 +97,7 @@ function twinWorlds(seedA: string, seedB: string): [WorldState, WorldState] {
     const heya = mockHeya("heya-1", { rikishiIds: ["r1", "r2"] });
     const r1 = mockRikishi("r1", { heyaId: "heya-1" });
     const r2 = mockRikishi("r2", { heyaId: "heya-1" });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       seed,
       year: 2025,
       week: 12,
@@ -242,7 +241,7 @@ describe("cross-seed narrative divergence (V18-S5-1)", () => {
       careerHistory: [],
     });
     const build = (seed: string) =>
-      MockFactory.createWorld({
+      makeMockWorld({
         seed,
         year: 2025,
         rikishi: new Map([["champ", champion]]),

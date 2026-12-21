@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
@@ -16,7 +15,7 @@ import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
  * unreachable in autosim (yokozunaPromotionAutoSim perf failure).
  */
 function mkWorld(boostedIds: string[]) {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   const heyas = ["h1", "h2", "h3", "h4"].map((h) => mockHeya(h as Id, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();

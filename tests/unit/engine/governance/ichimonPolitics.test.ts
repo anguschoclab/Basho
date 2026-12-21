@@ -11,14 +11,14 @@
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
 
 describe("share-proportional board seats", () => {
   it("the clan holding the most kabu takes the most board seats at equal capital", () => {
-    const world = MockFactory.createWorld({ year: 2026 });
+    const world = makeMockWorld({ year: 2026 });
     const stocks: Record<string, MyosekiStock> = {};
     // Clan A: 5 heyas each holding stock. Clan B: 5 heyas holding none.
     // Equal politicalCapital — only kabu power should separate them.

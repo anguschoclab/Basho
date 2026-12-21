@@ -3,7 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { allocateVacancies } from "@/engine/generation/RecruitmentController";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -70,7 +70,7 @@ function buildStallWorld(): WorldState {
   pool.pools.university.candidatesVisible = visible.slice(100, 200);
   pool.pools.foreign.candidatesVisible = visible.slice(200);
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "backfill-stall-seed",
     cyclePhase: "interim",
     week: 10,

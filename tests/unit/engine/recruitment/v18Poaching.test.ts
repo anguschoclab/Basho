@@ -21,7 +21,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_candidate_pool } from "@/engine/tick/phases/phase01_week_candidate_pool";
 import { poachCandidate } from "@/engine/generation/CandidatePoolService";
 import { finalizeSignedCandidates } from "@/engine/generation/TalentPoolService";
@@ -49,7 +49,7 @@ function watchedCandidateWorld(week = 1): WorldState {
   talentPool.candidates[CAND] = candidate;
   talentPool.pools.high_school.candidatesVisible = [CAND];
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "v18-poach-seed",
     week,
     playerHeyaId: PLAYER,
@@ -146,7 +146,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
     candidatePool.candidates[CAND] = candidate;
     candidatePool.pools.high_school.candidatesVisible = [CAND];
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "v18-poach-materialize",
       week: 1,
       playerHeyaId: PLAYER,

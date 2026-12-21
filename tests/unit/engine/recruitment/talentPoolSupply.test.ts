@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -59,7 +60,7 @@ function buildWorldWithHiddenPool(opts: {
   pool.pools.foreign.candidatesVisible = [];
   pool.pools.foreign.candidatesHidden = hiddenFor;
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "talent-supply-test",
     cyclePhase: "pre_basho",
     week: 10,

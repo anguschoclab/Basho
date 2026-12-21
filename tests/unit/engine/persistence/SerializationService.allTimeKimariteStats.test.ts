@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("SerializationService — allTimeKimariteStats round-trip", () => {
   it("preserves allTimeKimariteStats through a serialize/deserialize round-trip", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       globalKimariteStats: { yorikiri: 40, uwatenage: 10 },
       allTimeKimariteStats: { yorikiri: 400, uwatenage: 120, tsutaezori: 2 },
     });
@@ -27,7 +27,7 @@ describe("SerializationService — allTimeKimariteStats round-trip", () => {
   });
 
   it("absent stays absent — load never invents the optional field (Wave 5: pre-1.8.0 saves are rejected at the version gate, so there is no obsolete shape to tolerate)", () => {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const serialized = SerializationService.serializeWorld(world);
     delete serialized.history!.allTimeKimariteStats;
 

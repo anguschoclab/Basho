@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { FACTION_BAILOUT_AMOUNT, LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 
@@ -9,7 +8,7 @@ describe("issueBailoutLoanIfNeeded", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     world.heyas = new Map();
   });
 

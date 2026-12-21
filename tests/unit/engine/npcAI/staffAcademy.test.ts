@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -44,7 +44,7 @@ function makeWorld(heyaOverrides: Parameters<typeof MockFactory.createHeya>[1] =
     funds: 500_000_000,
     ...heyaOverrides,
   });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     heyas: new Map([["heya-a", heya]]),
     oyakata: new Map([["oya-a", oyakata]]),
   });

@@ -28,7 +28,7 @@ import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function sekitoriJuryo(i: number): Rikishi {
@@ -48,7 +48,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
    * no callup can be `busyToday`.
    */
   function crossoverWorld() {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const juryoIds: string[] = [];
     for (let i = 1; i <= 27; i++) {
       const r = sekitoriJuryo(i);

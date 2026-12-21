@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import {
   tickWeekEventChains,
@@ -29,7 +28,7 @@ function makeWorld(): { world: WorldState; heya: Heya; rikishi: Rikishi[] } {
   const rikishi = Array.from({ length: 6 }, (_, i) =>
     mockRikishi(`r${i}`, { heyaId: "h1", division: "makuuchi" })
   );
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     week: 10,
     playerHeyaId: "h1",
     heyas: new Map([["h1", heya]]),

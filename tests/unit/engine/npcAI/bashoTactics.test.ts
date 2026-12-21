@@ -10,7 +10,6 @@
 import { describe, it, expect } from "vitest";
 import { phase01_basho_npc_tactics } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { readSrcFile } from "@tests/helpers/fsScan";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
@@ -18,7 +17,7 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -74,7 +73,7 @@ function bashoWorld(opts: {
     ([, s]) => ({ ...s })
   );
 
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     cyclePhase: "active_basho",
     rikishi,
     week: 20,
@@ -116,7 +115,7 @@ describe("phase01_basho_npc_tactics — phase registration", () => {
   });
 
   it("is a no-op outside active_basho", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "interim" });
+    const world = makeMockWorld({ cyclePhase: "interim" });
     const impact = phase01_basho_npc_tactics(world);
     expect(impact.worldFields).toBeUndefined();
     expect(impact.entities).toBeUndefined();

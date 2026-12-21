@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { projectPersonUranai } from "@/presenters/projections/uranaiProjections";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("canonical person sex for calendar traditions", () => {
   it("marks rikishi-generation identities male and leaves domestic personnel unspecified unless explicit", () => {
@@ -35,7 +35,7 @@ describe("canonical person sex for calendar traditions", () => {
       birthDate: { year: 1985, month: 4, day: 10 },
       birthplaceContext: "active_rikishi",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2026,
       personIdentities: new Map([[person.id, person]]),
     });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
@@ -49,7 +49,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string
     funds: 999_999_999,
     ...opts.heyaOverrides,
   });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([["heya-a", heya]]),
     oyakata: new Map([["oya-a", oyakata]]),
     economy: { myosekiMarket: opts.myosekiMarket },
@@ -479,7 +479,7 @@ describe("executeAgentDecisions — rivalry", () => {
     const rEast = mockRikishi("r-east", { heyaId: "heya-a" });
     const rWest = mockRikishi("r-west", { heyaId: "heya-b" });
     const { world } = makeWorld({ rivalriesState: rivalries(heat) });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       ...world,
       rikishi: new Map([
         ["r-east", rEast],

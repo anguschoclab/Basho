@@ -10,15 +10,14 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { readSrcFile } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWith(rikishi: Rikishi[], heyaId = "h-npc"): WorldState {
-  const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
+  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
   const map = new Map<string, Rikishi>();
   for (const r of rikishi) map.set(r.id, r);
   world.rikishi = map;

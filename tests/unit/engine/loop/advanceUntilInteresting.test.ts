@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
-import { makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function base(): WorldState {

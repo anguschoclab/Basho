@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -50,7 +50,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
   it("H.4: fusenpai records a loss, not an absence, in standings", () => {
     const east = mockRikishi("east", { isKyujo: true });
     const west = mockRikishi("west");
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 2 }),
     });

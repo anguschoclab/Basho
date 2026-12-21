@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   createPersonIdentity,
   collectHumanPersonReferences,
@@ -24,7 +23,7 @@ describe("Global Cup person identity", () => {
         createPersonIdentity({ id: r.personId!, seed: "cup", birthYear: r.birthYear }),
       ])
     );
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "cup-identity",
       year: 2026,
       rikishi: new Map(rikishi.map((r) => [r.id, r])),

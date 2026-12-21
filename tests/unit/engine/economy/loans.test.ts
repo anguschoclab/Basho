@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processLoanRepayments } from "@/engine/tick/phases/monthly/economics/loans";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 
@@ -10,7 +9,7 @@ describe("processLoanRepayments", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     builder = createImpactBuilder("test");
   });
 

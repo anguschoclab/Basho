@@ -14,8 +14,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -35,7 +34,7 @@ function successionWorld(opts: {
   // world.year is the civil year in production (worldgen starts at
   // DEFAULT_START_YEAR); small institutional years produce invalid negative
   // civil birth years now that person identities validate dates.
-  const world = MockFactory.createWorld({ week: 10, year: 2026 });
+  const world = makeMockWorld({ week: 10, year: 2026 });
   const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",

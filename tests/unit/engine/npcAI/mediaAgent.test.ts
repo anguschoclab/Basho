@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { handleNPCMediaEvent } from "@/engine/npc/handlers";
 import { handleMediaEventForHeya } from "@/engine/media/MediaEventService";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -36,7 +36,7 @@ function makeWorld(): WorldState {
   const heyaB = mockHeya("heya-b", { oyakataId: "oya-b" });
   const oyaA = MockFactory.createOyakata("oya-a", { heyaId: "heya-a" });
   const oyaB = MockFactory.createOyakata("oya-b", { heyaId: "heya-b" });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     heyas: new Map([
       ["heya-a", heyaA],
       ["heya-b", heyaB],

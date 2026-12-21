@@ -12,8 +12,7 @@ import { spawnFinanceAgent } from "@/engine/npc/agents/FinanceAgent";
 import { applyCrisisRescue } from "@/engine/npc/execution";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -33,7 +32,7 @@ function oya(traits: Partial<typeof TRAITS>): Oyakata {
 }
 
 function ctx(traits: Partial<typeof TRAITS>, runwayBand = "desperate") {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   return {
     oyakata: oya(traits),
     world,
@@ -68,7 +67,7 @@ describe("FinanceAgent rescue seeking", () => {
 
 describe("applyCrisisRescue", () => {
   function rescueWorld(): WorldState {
-    const world = MockFactory.createWorld({ week: 10, year: 5 });
+    const world = makeMockWorld({ week: 10, year: 5 });
     const h = mockHeya("h1", { oyakataId: "o1" });
     h.funds = -8_000_000;
     world.heyas.set("h1", h);
