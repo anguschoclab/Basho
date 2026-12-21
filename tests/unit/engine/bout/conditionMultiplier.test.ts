@@ -107,4 +107,18 @@ describe("tickCondition — exact arithmetic contract (mutation remediation)", (
     const next = tickCondition(r, "post_basho");
     expect(next.condition).toBeCloseTo(71, 10);
   });
+
+  it("banzuke_reveal recovers at the slow rate +0.5/day: 70 → 70.5", () => {
+    const r = mockRikishi("r", { condition: 70, fatigue: 0 });
+    const next = tickCondition(r, "banzuke_reveal");
+    expect(next.condition).toBeCloseTo(70.5, 10);
+  });
+
+  it("banzuke_reveal does not recover at the normal rate (phase discrimination)", () => {
+    // Kills line-43 mutants that merge or drop the phase condition: the slow
+    // phases must be distinguishable from interim/post_basho.
+    const r = mockRikishi("r", { condition: 70, fatigue: 0 });
+    const next = tickCondition(r, "banzuke_reveal");
+    expect(next.condition).not.toBeCloseTo(71, 5);
+  });
 });

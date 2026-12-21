@@ -136,3 +136,31 @@ repo's history, and a template for what shard rollout will surface at scale.
    timeout/retry statistics honestly rather than assume.
 4. Memory at concurrency 2 is ~0.9GB; shared CI runners with 7GB can host
    concurrency 4-6, but measure before raising.
+
+## Remediation loop closure (2026-12-21, same day as spike)
+
+The two gaps the spike surfaced were remediated test-first and re-measured —
+the first full mutation-remediation cycle in the repo:
+
+| Module | Before | After | Evidence |
+| ------ | ------ | ----- | -------- |
+| `src/lib/sortUtils.ts` | 72.73% (8 survivors) | **100.00% (0 survivors, 33/33 killed)** | direct comparator-sign pins per orientation — sort-level integration could never pin these because V8's sort does not invoke the comparator for every pair orientation |
+| `src/engine/tick/conditionTick.ts` | 78.9% (8 survivors) | **97.37% (1 survivor)** | exact-arithmetic pins replaced direction-only inequalities (`toBeLessThan` passes under operator-swap mutants); the untested `banzuke_reveal` branch pinned separately. Final survivor documented below |
+
+Remediation cost: small. Both fixes were test-only — production logic was
+correct in both cases; the gaps were purely behavioral pinning. Total
+remediation runtime including verification mutation runs: under 15 minutes.
+This is the cost model the rollout should expect per gap cluster.
+
+### Accepted-equivalent residual — conditionTick line 43 `ConditionalExpression: true`
+
+The final survivor replaces the `pre_basho || banzuke_reveal` condition with
+`true`. Since `CyclePhase` is a closed 5-member union exhausted by the
+preceding branches, the condition is always true for any type-conforming
+input that reaches it — the mutant is equivalent within the type contract.
+It is distinguishable only under corrupted runtime input (an unknown phase
+would incorrectly recover at the slow rate). Left **unsuppressed**
+deliberately: a `ConditionalExpression` suppression at that line would mask
+the non-equivalent `false` mutant sharing the same mutator+line, trading a
+cosmetic zero for a real blind spot. Accepted residual, documented here —
+the gate's observe-only rollout carries it as known-equivalent inventory.

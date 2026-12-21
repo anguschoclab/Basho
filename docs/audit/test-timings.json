@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 119003,
+      "totalDurationMs": 118980,
       "fileCount": 1351,
-      "testCount": 12474,
+      "testCount": 12486,
       "files": [
         {
           "file": "tests/unit/app/routerContextBoundary.test.ts",
@@ -2487,8 +2487,8 @@
         },
         {
           "file": "tests/unit/engine/bout/conditionMultiplier.test.ts",
-          "testCount": 9,
-          "durationMs": 14
+          "testCount": 17,
+          "durationMs": 4
         },
         {
           "file": "tests/unit/engine/bout/cornerAdvice.test.ts",
@@ -6197,8 +6197,8 @@
         },
         {
           "file": "tests/unit/lib/sortUtils.test.ts",
-          "testCount": 8,
-          "durationMs": 16
+          "testCount": 12,
+          "durationMs": 3
         },
         {
           "file": "tests/unit/meta/a11yStructural.test.ts",
