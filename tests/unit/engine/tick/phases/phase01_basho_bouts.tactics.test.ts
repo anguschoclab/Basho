@@ -3,6 +3,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 /**
  * V5-B09 regression: player bout tactics chosen in the UI are stored in
@@ -32,7 +33,7 @@ import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -79,8 +80,8 @@ function makeWorld(): WorldState {
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", MockFactory.createHeya("test-heya", { rikishiIds: ["east"] })],
-      ["npc-heya", MockFactory.createHeya("npc-heya", { rikishiIds: ["west"] })],
+      ["test-heya", mockHeya("test-heya", { rikishiIds: ["east"] })],
+      ["npc-heya", mockHeya("npc-heya", { rikishiIds: ["west"] })],
     ]),
     playerHeyaId: "test-heya",
     currentBasho: basho,

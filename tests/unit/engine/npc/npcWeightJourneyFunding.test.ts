@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
@@ -27,7 +28,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
 
   beforeEach(() => {
     world = MockFactory.createWorld({ week: 1, year: 1990 });
-    heya = MockFactory.createHeya(heyaId, { oyakataId });
+    heya = mockHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, {
       heyaId,
       archetype: "traditionalist",
@@ -39,7 +40,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("skips myoseki purchase when heya has stalled weight journey and low funds", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -68,7 +69,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("proceeds normally when weight journeys are not stalled", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -96,7 +97,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("proceeds normally when heya funds are above 2x stall threshold", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -125,7 +126,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("tickMonthlyNPC logs awareness event when stalled journey detected", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",

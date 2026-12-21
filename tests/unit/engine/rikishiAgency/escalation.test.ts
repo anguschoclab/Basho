@@ -12,6 +12,7 @@ import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   INCIDENT_PROBABILITY,
   INCIDENT_WELFARE_RISK_DELTA,
@@ -22,12 +23,12 @@ import type { Rikishi } from "@/engine/types/rikishi";
 function worldWith(r: Rikishi): WorldState {
   const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
   world.rikishi = new Map([[r.id, r]]);
-  world.heyas.set("h-npc", MockFactory.createHeya("h-npc", { rikishiIds: [r.id] }));
+  world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: [r.id] }));
   return world;
 }
 
 function volatileRikishi(discipline: number): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi("r-volatile", {
     id: "r-volatile",
     heyaId: "h-npc",
     motivation: 15,
@@ -72,7 +73,7 @@ describe("incident escalation", () => {
 
   it("a settled rikishi never escalates", () => {
     const world = worldWith(
-      MockFactory.createRikishi({
+      mockRikishi("r-calm", {
         id: "r-calm",
         heyaId: "h-npc",
         motivation: 80,
@@ -126,11 +127,11 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
 
   function worldWithEscalating(discipline: number, ids: string[]): WorldState {
     const world = MockFactory.createWorld({ cyclePhase: "interim", week: WEEK });
-    world.heyas.set("h-npc", MockFactory.createHeya("h-npc", { rikishiIds: ids }));
+    world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: ids }));
     for (const id of ids) {
       world.rikishi.set(
         id,
-        MockFactory.createRikishi({
+        mockRikishi(id, {
           id,
           heyaId: "h-npc",
           motivation: 15,

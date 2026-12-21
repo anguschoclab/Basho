@@ -320,3 +320,42 @@ Lesson generalized for remaining waves: **any test whose premise involves
 an entity being ineligible/absent/inactive must write that ineligibility
 explicitly** — under type-complete factories, everything is present and
 defaults are live values.
+
+## MockFactory consumer migration — measured drift and wave evidence
+
+Empirical drift measurement (tsx probe, both factories built with same id)
+shows MockFactory is far closer to the unified core than the utils facades
+were — deliberate, since the unified profile was production-shaped:
+
+- **createRikishi drift — 4 semantic fields only**: combatProfile archetype
+  oshi->hybrid with familyPreferences {10,0,0,0}->{25,25,25,25}; stats.stamina
+  50->100 (un-fatigued); stats.experience 10->50; motivation 70->50 (neutral).
+  Everything else identical — naming, nationality, birthYear, zeroed career.
+- **createHeya drift — 3 fields**: facilities 10/10/10 -> 50/50/50 (the
+  documented production-genesis choice), plus type-complete presence of
+  staffIds and politicalCapital — MockFactory.createHeya was ALSO
+  type-incomplete, omitting both behind its `as Heya` cast. Same
+  silent-ineligibility hazard class as the utils facade.
+- **Merge algebra identical** (both mergeFixture deep-merge) — no algebra
+  trap like the utils shallow-spread. Types exact-compat (both
+  FixtureOverrides<T>), so the compile cohort is zero outside codemod
+  mechanics.
+
+Wave mechanics that differed from the utils program:
+
+- Call-shape complexity: createRikishi has a dual signature (id, ov) |
+  (ov-only). 308 of 916 call sites are ov-only; 270 carry a literal id key
+  whose expression must be extracted to preserve shikona/heyaId derivation
+  (`Rikishi ${id}` derives from the RESOLVED id in both). Shorthand `{ id,`
+  properties are expressions too. Sole-string-arg calls `createRikishi("r1")`
+  are the one-arg id form — verbatim, NOT ov-only (codemod initially
+  mistransformed 7 sites; repaired, codemod patched, class documented).
+- Golden continuity: all five golden-class consumers (swiss goldens, dedup
+  characterization, pipelineRunner snapshot) passed UNMODIFIED — the small
+  drift never reaches their assertion surfaces.
+- testFactoryCensus meta-test embeds factory-call source as string DATA —
+  third member of the permanent keep-set class (with factoryContracts /
+  factoryCharacterization): files whose TEXT mentions factories as data.
+
+Wave 1: 149 files (144 light + 5 golden), 0 compile errors, 1 informative
+(the census meta-test). Wave evidence appended as waves land.

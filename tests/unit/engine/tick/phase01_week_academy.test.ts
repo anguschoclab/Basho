@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_academy } from "@/engine/tick/phases/phase01_week_academy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { YouthProspect } from "@/engine/types/academy";
 
 function heyaWithAcademy(id: string, prospects: YouthProspect[]) {
-  return MockFactory.createHeya(id, {
+  return mockHeya(id, {
     rikishiIds: [],
     youthAcademy: {
       level: 1,
@@ -93,7 +94,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     // displaced the vacancy recruitment loop — academies must substitute
     // for intake in thin stables, not inflate full ones.
     const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
-    const heya = MockFactory.createHeya("h-npc", {
+    const heya = mockHeya("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
       youthAcademy: {
@@ -122,7 +123,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     // Enrolled at 16 in 2026; effective age 20 by 2030 — no roster room,
     // so he leaves the sport instead of debuting.
     const agingOut = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
-    const heya = MockFactory.createHeya("h-npc", {
+    const heya = mockHeya("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
       youthAcademy: {
@@ -150,7 +151,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
   it("graduates into a thin stable below target — academy substitutes for vacancy intake", () => {
     const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
-    const heya = MockFactory.createHeya("h-npc", {
+    const heya = mockHeya("h-npc", {
       rikishiIds: ["x1"],
       rosterTarget: 13,
       youthAcademy: {

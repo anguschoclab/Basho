@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -22,7 +23,7 @@ function makeOyakataForHeya(heyaId: string): Oyakata {
 
 function makeHeyaWithOyakata(id: string): { heya: Heya; oyakata: Oyakata } {
   const oyakata = makeOyakataForHeya(id);
-  const heya = MockFactory.createHeya(id, {
+  const heya = mockHeya(id, {
     oyakataId: oyakata.id,
     rikishiIds: [],
   });
@@ -44,7 +45,7 @@ function buildWorldWithNpcHeyas(
 
   // Player heya
   const playerId = opts.playerHeyaId ?? "player";
-  const playerHeya = MockFactory.createHeya(playerId, {
+  const playerHeya = mockHeya(playerId, {
     oyakataId: `oy_${playerId}`,
   });
   heyas.set(playerId, playerHeya);
@@ -290,7 +291,7 @@ describe("NPC AI rotation", () => {
       const rikishiMap = new Map(world.rikishi);
       for (let i = 0; i < 35; i++) {
         const rId = `overflow_r_${i}`;
-        const r = MockFactory.createRikishi(rId, { heyaId: "npc_00" });
+        const r = mockRikishi(rId, { heyaId: "npc_00" });
         rikishiMap.set(rId, r);
         rikishiIds.push(rId);
       }

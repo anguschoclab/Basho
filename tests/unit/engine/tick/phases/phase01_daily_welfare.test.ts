@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_daily_welfare } from "@/engine/tick/phases/phase01_daily_welfare";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -25,7 +26,7 @@ function makeWorldWithDiet(
   heya: Heya;
   rikishi: Rikishi;
 } {
-  const heya = MockFactory.createHeya("heya_test", {
+  const heya = mockHeya("heya_test", {
     welfareState: {
       welfareRisk: 10,
       complianceState: "compliant",
@@ -33,7 +34,7 @@ function makeWorldWithDiet(
       activeDiet: diet,
     },
   });
-  const rikishi = MockFactory.createRikishi("rikishi_test", {
+  const rikishi = mockRikishi("rikishi_test", {
     heyaId: heya.id,
     weight: 140,
     fatigue: 10,
@@ -134,7 +135,7 @@ describe("phase01_daily_welfare", () => {
   });
 
   it("caches heya diets for performance", () => {
-    const heya = MockFactory.createHeya("heya_cache", {
+    const heya = mockHeya("heya_cache", {
       welfareState: {
         welfareRisk: 10,
         complianceState: "compliant",
@@ -142,8 +143,8 @@ describe("phase01_daily_welfare", () => {
         activeDiet: "premium",
       },
     });
-    const r1 = MockFactory.createRikishi("r1", { heyaId: heya.id, fatigue: 5 });
-    const r2 = MockFactory.createRikishi("r2", { heyaId: heya.id, fatigue: 5 });
+    const r1 = mockRikishi("r1", { heyaId: heya.id, fatigue: 5 });
+    const r2 = mockRikishi("r2", { heyaId: heya.id, fatigue: 5 });
 
     const world = MockFactory.createWorld({
       heyas: new Map([[heya.id, heya]]),

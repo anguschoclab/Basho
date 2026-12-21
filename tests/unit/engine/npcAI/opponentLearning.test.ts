@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { onBoutResolvedOpponentModels } from "@/engine/npc/opponentLearning";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -52,8 +53,8 @@ interface WorldOpts {
 function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; west: Rikishi } {
   const eastHeyaId = opts.eastHeyaId ?? "heya-a";
   const westHeyaId = opts.westHeyaId ?? "heya-b";
-  const east = MockFactory.createRikishi("east", { heyaId: eastHeyaId });
-  const west = MockFactory.createRikishi("west", { heyaId: westHeyaId, style: "yotsu" });
+  const east = mockRikishi("east", { heyaId: eastHeyaId });
+  const west = mockRikishi("west", { heyaId: westHeyaId, style: "yotsu" });
 
   const oyaA = MockFactory.createOyakata("oya-a", {
     heyaId: eastHeyaId,
@@ -93,14 +94,14 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; we
   const heyas = new Map([
     [
       eastHeyaId,
-      MockFactory.createHeya(eastHeyaId, {
+      mockHeya(eastHeyaId, {
         oyakataId: eastHeyaId === "player-heya" ? "oya-player" : "oya-a",
       }),
     ],
-    [westHeyaId, MockFactory.createHeya(westHeyaId, { oyakataId: "oya-b" })],
+    [westHeyaId, mockHeya(westHeyaId, { oyakataId: "oya-b" })],
   ]);
   if (!heyas.has("player-heya")) {
-    heyas.set("player-heya", MockFactory.createHeya("player-heya", { oyakataId: "oya-player" }));
+    heyas.set("player-heya", mockHeya("player-heya", { oyakataId: "oya-player" }));
   }
 
   const world = MockFactory.createWorld({

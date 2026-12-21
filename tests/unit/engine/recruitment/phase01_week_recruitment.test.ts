@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -26,14 +27,14 @@ function buildWorldWithPool(opts: {
     const ids: string[] = [];
     for (let j = 0; j < rosterSize; j++) {
       const rId = `${heyaId}-r${j}`;
-      const r = MockFactory.createRikishi(rId, { heyaId });
+      const r = mockRikishi(rId, { heyaId });
       rikishi.set(rId, r);
       ids.push(rId);
       activeIds.add(rId);
     }
     heyas.set(
       heyaId,
-      MockFactory.createHeya(heyaId, {
+      mockHeya(heyaId, {
         oyakataId: `oyakata-${heyaId}` as Id,
         rikishiIds: ids,
         rosterTarget: 30,
@@ -45,7 +46,7 @@ function buildWorldWithPool(opts: {
   const npcHeya = heyas.get("heya-1")!;
   while (activeIds.size < opts.activeCount) {
     const rId = `extra-r-${activeIds.size}`;
-    const r = MockFactory.createRikishi(rId, { heyaId: "heya-1" as Id });
+    const r = mockRikishi(rId, { heyaId: "heya-1" as Id });
     rikishi.set(rId, r);
     activeIds.add(rId);
     (npcHeya.rikishiIds as string[]).push(rId);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ensureRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
@@ -7,7 +8,7 @@ import type { WorldState } from "@/engine/types/world";
 
 describe("persistent family-member person entities", () => {
   it("mints bounded named family members with reciprocal canonical relations", () => {
-    const rikishi = MockFactory.createRikishi("r-family", {
+    const rikishi = mockRikishi("r-family", {
       heyaId: "h1",
       shikona: "Familyman",
       personId: "p-family",
@@ -59,7 +60,7 @@ describe("persistent family-member person entities", () => {
   });
 
   it("keeps family identity independent of the wrestling role so retirement cannot orphan it", () => {
-    const rikishi = MockFactory.createRikishi("r-retire", {
+    const rikishi = mockRikishi("r-retire", {
       heyaId: "h1",
       personId: "p-retire",
       rank: "juryo",
@@ -93,7 +94,7 @@ describe("persistent family-member person entities", () => {
       });
       const world = MockFactory.createWorld({
         seed: `material-family-${i}`,
-        heyas: new Map([["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })]]),
+        heyas: new Map([["heya-1", mockHeya("heya-1", { rikishiIds: [] })]]),
         rikishi: new Map(),
         year: 2026,
       });

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { applyCompetingInjuryPenalty } from "@/engine/bout/boutResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { InjuryBodyArea } from "@/engine/health/BodyDefinitions";
 
 /**
@@ -9,7 +10,7 @@ import type { InjuryBodyArea } from "@/engine/health/BodyDefinitions";
  * balance and speed, a bad shoulder costs power and technique.
  */
 function rikishi(severity: "minor" | "moderate" | "serious", location: InjuryBodyArea) {
-  return MockFactory.createRikishi("r-hurt", {
+  return mockRikishi("r-hurt", {
     injured: true,
     injuryStatus: {
       type: "sprain",
@@ -19,7 +20,7 @@ function rikishi(severity: "minor" | "moderate" | "serious", location: InjuryBod
       weeksRemaining: 3,
     },
     stats: {
-      ...MockFactory.createRikishi("x").stats,
+      ...mockRikishi("x").stats,
       power: 80,
       speed: 80,
       technique: 80,
@@ -31,7 +32,7 @@ function rikishi(severity: "minor" | "moderate" | "serious", location: InjuryBod
 
 describe("applyCompetingInjuryPenalty", () => {
   it("leaves a healthy rikishi untouched", () => {
-    const r = MockFactory.createRikishi("r-ok");
+    const r = mockRikishi("r-ok");
     const out = applyCompetingInjuryPenalty(r);
     expect(out).toBe(r);
   });

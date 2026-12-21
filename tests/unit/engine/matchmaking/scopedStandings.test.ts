@@ -31,6 +31,7 @@ import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -65,7 +66,7 @@ function setStandings(
 }
 
 function mk(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi(id, {
     id,
     division: "makushita",
     rank: "makushita",
@@ -114,9 +115,9 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
 describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts under contamination", () => {
   it("a heya whose rikishi leads juryo earns the basho-leader bonus even with makuuchi entries dominating the flat max", () => {
     const world = MockFactory.createWorld();
-    const heya = MockFactory.createHeya("h-juryo");
+    const heya = mockHeya("h-juryo");
     world.heyas.set(heya.id, heya);
-    const juryoLeader = MockFactory.createRikishi("jr-lead", {
+    const juryoLeader = mockRikishi("jr-lead", {
       division: "juryo",
       rank: "juryo",
       heyaId: heya.id,
@@ -124,7 +125,7 @@ describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts und
     world.rikishi.set(juryoLeader.id, juryoLeader);
     heya.rikishiIds = [juryoLeader.id];
 
-    const makuuchiLeader = MockFactory.createRikishi("mk-lead", {
+    const makuuchiLeader = mockRikishi("mk-lead", {
       division: "makuuchi",
       rank: "yokozuna",
       heyaId: "h-other",
@@ -235,7 +236,7 @@ describe("(b) makuuchi phaseContenders — division-correct step-up (insurance p
     const pool: Rikishi[] = [];
     for (let i = 1; i <= 12; i++) {
       pool.push(
-        MockFactory.createRikishi({
+        mockRikishi(`mk-${i}`, {
           id: `mk-${i}`,
           division: "makuuchi",
           rank: i <= 2 ? "ozeki" : "maegashira",

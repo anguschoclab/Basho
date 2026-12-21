@@ -10,6 +10,7 @@ import { getRestFatigueFloor, processRikishiWeekly } from "@/engine/training/wee
 import { REST_FATIGUE_FLOOR_BASE } from "@/constants/engine/training";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { HeyaTrainingState } from "@/engine/types/training";
 import type { Id } from "@/engine/types/common";
 
@@ -29,10 +30,10 @@ describe("dormitory facility (P3)", () => {
 });
 
 function makeRecoveryWorld(dormLevel: number | null) {
-  const heya = MockFactory.createHeya("heya_1", {
+  const heya = mockHeya("heya_1", {
     infrastructure: dormLevel === null ? {} : { dormitory: { level: dormLevel, status: "active" } },
   });
-  const rikishi = MockFactory.createRikishi("r1", {
+  const rikishi = mockRikishi("r1", {
     heyaId: "heya_1" as Id,
     fatigue: 10,
     injured: true,
@@ -86,7 +87,7 @@ describe("resting fatigue floor (dormitory/kitchen)", () => {
   });
 
   it("aggregates dormitory moraleBonus per level", () => {
-    const heya = MockFactory.createHeya("heya_m", {
+    const heya = mockHeya("heya_m", {
       infrastructure: { dormitory: { level: 2, status: "active" } },
     });
     expect(InfrastructureService.getHeyaBonuses(heya).moraleBonus).toBe(6);
@@ -95,7 +96,7 @@ describe("resting fatigue floor (dormitory/kitchen)", () => {
 
 describe("facility condition (deferred wear item)", () => {
   const mkInfraWorld = (condition?: number) => {
-    const heya = MockFactory.createHeya("heya_c", {
+    const heya = mockHeya("heya_c", {
       funds: 10_000_000,
       infrastructure: {
         dormitory: {
@@ -119,7 +120,7 @@ describe("facility condition (deferred wear item)", () => {
   });
 
   it("wear scales facility bonuses", () => {
-    const worn = MockFactory.createHeya("h", {
+    const worn = mockHeya("h", {
       infrastructure: { dormitory: { level: 2, status: "active", condition: 50 } },
     });
     expect(InfrastructureService.getHeyaBonuses(worn).moraleBonus).toBeCloseTo(3);

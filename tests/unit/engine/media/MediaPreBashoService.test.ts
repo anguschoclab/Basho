@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildMediaDigest } from "@/engine/media/MediaPreBashoService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { MediaHeadline } from "@/engine/types/media";
 
 function makeHeadline(overrides: Partial<MediaHeadline> = {}): MediaHeadline {
@@ -86,9 +87,9 @@ describe("buildMediaDigest", () => {
   it("returns hotRikishi sorted by heat descending", () => {
     const world = MockFactory.createWorld({
       rikishi: new Map([
-        ["r1", MockFactory.createRikishi("r1", { shikona: "Alpha" })],
-        ["r2", MockFactory.createRikishi("r2", { shikona: "Beta" })],
-        ["r3", MockFactory.createRikishi("r3", { shikona: "Gamma" })],
+        ["r1", mockRikishi("r1", { shikona: "Alpha" })],
+        ["r2", mockRikishi("r2", { shikona: "Beta" })],
+        ["r3", mockRikishi("r3", { shikona: "Gamma" })],
       ]),
       economy: {
         mediaState: {
@@ -117,8 +118,8 @@ describe("buildMediaDigest", () => {
   it("returns hotHeya sorted by pressure descending", () => {
     const world = MockFactory.createWorld({
       heyas: new Map([
-        ["h1", MockFactory.createHeya("h1", { name: "Stable One" })],
-        ["h2", MockFactory.createHeya("h2", { name: "Stable Two" })],
+        ["h1", mockHeya("h1", { name: "Stable One" })],
+        ["h2", mockHeya("h2", { name: "Stable Two" })],
       ]),
       economy: {
         mediaState: {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBoutForToday, simulateBoutsForDay } from "@/engine/core/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -16,10 +17,10 @@ function worldWithMatch(): {
   east: Rikishi;
   west: Rikishi;
 } {
-  const east = MockFactory.createRikishi("east", {
-    stats: { ...MockFactory.createRikishi("tmp").stats, power: 60 },
+  const east = mockRikishi("east", {
+    stats: { ...mockRikishi("tmp").stats, power: 60 },
   });
-  const west = MockFactory.createRikishi("west");
+  const west = mockRikishi("west");
   const match: MatchSchedule = {
     boutId: "parity-bout",
     day: 3,

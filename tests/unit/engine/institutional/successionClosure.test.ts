@@ -11,6 +11,7 @@ import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -47,7 +48,7 @@ function rosterFiller(world: WorldState, heyaId: string, count: number): string[
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
     const id = `${heyaId}-r${i}`;
-    const r = MockFactory.createRikishi(id, { heyaId, division: "jonidan" });
+    const r = mockRikishi(id, { heyaId, division: "jonidan" });
     world.rikishi.set(id, r);
     world.activeRikishiIds.add(id);
     ids.push(id);
@@ -72,7 +73,7 @@ function buildWorld(opts: {
   world.oyakata.set(oya.id, oya);
 
   const rosterIds = rosterFiller(world, dyingId, opts.rosterSize ?? 0);
-  const heya = MockFactory.createHeya(dyingId, {
+  const heya = mockHeya(dyingId, {
     oyakataId: oya.id,
     rikishiIds: rosterIds,
     welfareState: opts.welfareState,
@@ -87,7 +88,7 @@ function buildWorld(opts: {
   for (let i = 0; i < fillers; i++) {
     const fid = `filler-${i}`;
     if (fid === dyingId) continue;
-    world.heyas.set(fid, MockFactory.createHeya(fid, { oyakataId: `f-oy-${i}` }));
+    world.heyas.set(fid, mockHeya(fid, { oyakataId: `f-oy-${i}` }));
   }
 
   if (opts.withStock) {
@@ -296,7 +297,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
   it("folds a branch back into its parent stable when the parent has room", () => {
     const { world } = buildWorld({ dyingId: "h-branch", rosterSize: 2 });
     // Parent exists among fillers — retag one as the recorded mother stable.
-    const parent = MockFactory.createHeya("h-mother", { oyakataId: "m-oy" });
+    const parent = mockHeya("h-mother", { oyakataId: "m-oy" });
     world.heyas.set("h-mother", parent);
     const branch = world.heyas.get("h-branch")!;
     world.heyas.set("h-branch", { ...branch, branchedFromHeyaId: "h-mother" });

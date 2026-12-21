@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { FACTION_BAILOUT_AMOUNT, LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 
@@ -13,7 +14,7 @@ describe("issueBailoutLoanIfNeeded", () => {
   });
 
   it("should issue an emergency loan when funds are critically low and no existing loans", () => {
-    const heya = MockFactory.createHeya("heya-1", {
+    const heya = mockHeya("heya-1", {
       funds: -6_000_000,
       reputation: 50,
       scandalScore: 0,
@@ -33,7 +34,7 @@ describe("issueBailoutLoanIfNeeded", () => {
   });
 
   it("should not issue a new loan if a benefactor loan already exists", () => {
-    const heya = MockFactory.createHeya("heya-1", {
+    const heya = mockHeya("heya-1", {
       funds: -16_000_000, // Very low
       activeLoans: [
         {
@@ -58,7 +59,7 @@ describe("issueBailoutLoanIfNeeded", () => {
   });
 
   it("should not issue a loan if funds are above the threshold", () => {
-    const heya = MockFactory.createHeya("heya-2", {
+    const heya = mockHeya("heya-2", {
       funds: LOAN_ISSUANCE_THRESHOLD + 100, // Above threshold
       activeLoans: [],
     });

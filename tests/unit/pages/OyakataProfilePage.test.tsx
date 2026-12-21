@@ -11,6 +11,7 @@ import React from "react";
 import OyakataProfilePage, { PlayerOyakataRedirect } from "@/pages/OyakataProfilePage";
 import { useGame } from "@/state/game/useGame";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -124,7 +125,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [MockFactory.createHeya("h1", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [mockHeya("h1", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -171,7 +172,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [MockFactory.createHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [mockHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -192,7 +193,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [MockFactory.createHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [mockHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
       scoutingHeyaIds: ["h9"],
     });
@@ -272,7 +273,7 @@ describe("PlayerOyakataRedirect (/stable/oyakata)", () => {
   it("redirects to the player's oyakata profile", () => {
     const world = profileWorld({
       oyakata: [MockFactory.createOyakata("o1", { heyaId: "h1" })],
-      heyas: [MockFactory.createHeya("h1", { oyakataId: "o1" })],
+      heyas: [mockHeya("h1", { oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -287,7 +288,7 @@ describe("PlayerOyakataRedirect (/stable/oyakata)", () => {
   it("renders a not-found state when the player heya has no oyakata", () => {
     const world = profileWorld({
       oyakata: [],
-      heyas: [MockFactory.createHeya("h1", { oyakataId: "missing" })],
+      heyas: [mockHeya("h1", { oyakataId: "missing" })],
       playerHeyaId: "h1",
     });
     mockContext(world);

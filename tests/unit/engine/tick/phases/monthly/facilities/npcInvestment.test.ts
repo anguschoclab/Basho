@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { processNpcAutoInvestment } from "@/engine/tick/phases/monthly/facilities/npcInvestment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { NPC_INVESTMENT_RUNWAY_THRESHOLD, MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -11,7 +12,7 @@ describe("processNpcAutoInvestment", () => {
   it("should not invest for player heya", () => {
     const world = MockFactory.createWorld();
     world.playerHeyaId = "heya1";
-    const heya = MockFactory.createHeya("heya1", {
+    const heya = mockHeya("heya1", {
       funds: 100_000_000,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
     });
@@ -33,7 +34,7 @@ describe("processNpcAutoInvestment", () => {
     // injected it through the removed totalExpenses parameter). Derive funds
     // from the real canonical burn so the runway lands exactly at the
     // threshold — robust to constant drift.
-    const probe = MockFactory.createHeya("heya1", {
+    const probe = mockHeya("heya1", {
       funds: 0,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
     });
@@ -54,7 +55,7 @@ describe("processNpcAutoInvestment", () => {
     world.playerHeyaId = "player1";
     const monthlyBurn = 100_000;
     const funds = 100_000_000; // Lots of money
-    const heya = MockFactory.createHeya("heya1", {
+    const heya = mockHeya("heya1", {
       funds,
       facilities: { training: 15, recovery: 10, nutrition: 12 },
       name: "Rich Heya",
@@ -80,7 +81,7 @@ describe("processNpcAutoInvestment", () => {
     world.playerHeyaId = "player1";
     const monthlyBurn = 100_000;
     const funds = 1_000_000_000; // infinite money
-    const heya = MockFactory.createHeya("heya1", {
+    const heya = mockHeya("heya1", {
       funds,
       facilities: { training: 99, recovery: 100, nutrition: 100 },
     });

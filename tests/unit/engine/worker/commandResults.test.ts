@@ -9,6 +9,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -41,8 +42,8 @@ function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
   return MockFactory.createWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([
-      [PLAYER, MockFactory.createHeya(PLAYER)],
-      [RIVAL, MockFactory.createHeya(RIVAL)],
+      [PLAYER, mockHeya(PLAYER)],
+      [RIVAL, mockHeya(RIVAL)],
     ]),
     ...overrides,
   });
@@ -53,7 +54,7 @@ function invitation(heyaId: string): PendingExhibition {
 }
 
 function rikishiFor(heyaId: string) {
-  const r = MockFactory.createRikishi({ heyaId });
+  const r = mockRikishi("default_id", { heyaId });
   return r;
 }
 

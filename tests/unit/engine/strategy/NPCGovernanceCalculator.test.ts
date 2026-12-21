@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
 import type { StrategyContext } from "@/engine/npc/strategy/NPCStrategyFramework";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -11,7 +12,7 @@ function makeCtx(
   oyakataOverrides: Partial<Oyakata> = {},
   worldOverrides: Partial<WorldState> = {}
 ): StrategyContext {
-  const heya = MockFactory.createHeya("h1", {
+  const heya = mockHeya("h1", {
     scandalScore: 0,
     politicalCapital: 50,
     ...heyaOverrides,
@@ -55,7 +56,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
   });
 
   it("with vindictive oyakata and politicalCapital >= 40 triggers sabotage", () => {
-    const rivalHeya = MockFactory.createHeya("h2", { scandalScore: 20 });
+    const rivalHeya = mockHeya("h2", { scandalScore: 20 });
     const ctx = makeCtx(
       { politicalCapital: 50 },
       {
@@ -97,7 +98,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     // this would need them. The interface only has world, heya, oyakata.
     const ctx: StrategyContext = {
       world: MockFactory.createWorld(),
-      heya: MockFactory.createHeya("h1"),
+      heya: mockHeya("h1"),
       oyakata: MockFactory.createOyakata("o1"),
     };
     // Should compile without rikishi or staff — the construction typechecks;

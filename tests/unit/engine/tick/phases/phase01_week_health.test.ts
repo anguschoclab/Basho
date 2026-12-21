@@ -8,7 +8,7 @@ import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/co
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
 import { scriptedRng } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {
@@ -43,7 +43,7 @@ describe("phase01_week_health", () => {
     }
 
     function makeInjuredRikishi(id: string, heyaId: string, weeksRemaining: number): Rikishi {
-      return MockFactory.createRikishi(id, {
+      return mockRikishi(id, {
         heyaId,
         birthYear: 2000,
         injured: true,
@@ -165,7 +165,7 @@ describe("phase01_week_health", () => {
     }
 
     it("applies new injury to uninjured rikishi when roll is successful (interim)", () => {
-      const rikishi = MockFactory.createRikishi("r1", {
+      const rikishi = mockRikishi("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 100,
@@ -190,7 +190,7 @@ describe("phase01_week_health", () => {
     });
 
     it("does not apply new injury when roll fails (interim)", () => {
-      const rikishi = MockFactory.createRikishi("r1", {
+      const rikishi = mockRikishi("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 0,
@@ -213,7 +213,7 @@ describe("phase01_week_health", () => {
     });
 
     it("does not roll for injury during active_basho", () => {
-      const rikishi = MockFactory.createRikishi("r1", {
+      const rikishi = mockRikishi("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 100,
@@ -240,7 +240,7 @@ describe("phase01_week_health", () => {
 
 describe("phase01_week_health — injury event severity threading", () => {
   function buildInjuryWorld(): WorldState {
-    const rikishi = MockFactory.createRikishi("r1", {
+    const rikishi = mockRikishi("r1", {
       heyaId: "heya-1",
       injured: false,
       fatigue: 100,

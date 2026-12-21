@@ -20,6 +20,7 @@
 import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("ImpactBuilder queued-read introspection", () => {
   it("queuedHeya returns the queued patch for one entity", () => {
@@ -77,7 +78,7 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effectiveHeya deep-merges the base entity with its queued patch — the sequencing-correct read", () => {
-    const heya = MockFactory.createHeya("h1", { funds: 1000, reputation: 30 });
+    const heya = mockHeya("h1", { funds: 1000, reputation: 30 });
     const world = MockFactory.createWorld();
     world.heyas.set(heya.id, heya);
 
@@ -92,7 +93,7 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effectiveHeya falls back to the base entity when nothing is queued", () => {
-    const heya = MockFactory.createHeya("h1", { funds: 1000 });
+    const heya = mockHeya("h1", { funds: 1000 });
     const world = MockFactory.createWorld();
     world.heyas.set(heya.id, heya);
 
@@ -104,7 +105,7 @@ describe("ImpactBuilder queued-read introspection", () => {
     // The canonical hand-rolled shape being replaced:
     //   builder.build().entities?.heyaUpdates?.get(id)?.funds ?? heya.funds
     // Effective reads compose nested objects too, not just scalars.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,

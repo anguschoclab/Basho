@@ -28,10 +28,11 @@ import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function sekitoriJuryo(i: number): Rikishi {
-  return MockFactory.createRikishi(`j-${i}`, {
+  return mockRikishi(`j-${i}`, {
     division: "juryo",
     rank: "juryo",
     rankNumber: i,
@@ -54,7 +55,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
       world.rikishi.set(r.id, r);
       juryoIds.push(r.id);
     }
-    const callup = MockFactory.createRikishi("ms-ace", {
+    const callup = mockRikishi("ms-ace", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 1,
@@ -64,7 +65,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
     for (let i = 2; i <= 6; i++) {
       world.rikishi.set(
         `ms-${i}`,
-        MockFactory.createRikishi(`ms-${i}`, {
+        mockRikishi(`ms-${i}`, {
           division: "makushita",
           rank: "makushita",
           rankNumber: i,
@@ -121,14 +122,14 @@ describe("V18-S2 — lower-division Swiss must not silently pair same-heya", () 
     const basho = MockFactory.createBasho({ day: 4 });
     basho.standings.set("mk-x1", { wins: 2, losses: 0 });
     basho.standings.set("mk-x2", { wins: 2, losses: 0 });
-    const a = MockFactory.createRikishi("mk-x1", {
+    const a = mockRikishi("mk-x1", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 1,
       heyaId: "heya-x",
       side: "east",
     });
-    const b = MockFactory.createRikishi("mk-x2", {
+    const b = mockRikishi("mk-x2", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 2,

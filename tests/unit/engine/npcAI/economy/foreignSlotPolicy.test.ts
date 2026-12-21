@@ -17,7 +17,7 @@ import {
 } from "@/engine/npc/ForeignSlotPolicy";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -61,7 +61,7 @@ describe("foreignSlotOccupied", () => {
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi({
+      mockRikishi("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -76,7 +76,7 @@ describe("foreignSlotOccupied", () => {
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi({
+      mockRikishi("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -91,7 +91,7 @@ describe("foreignSlotOccupied", () => {
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi({
+      mockRikishi("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -146,14 +146,14 @@ describe("foreignRetentionMultiplier — §9.3 sunk-cost reluctance", () => {
   } as Partial<Oyakata>);
 
   it("foreign-slot rikishi are retained measurably longer than natives", () => {
-    const foreign = MockFactory.createRikishi({
+    const foreign = mockRikishi("rf", {
       id: "rf",
       heyaId: "h1",
       nationality: "Georgia",
       citizenshipStatus: "foreign",
       joinedHeyaDate: "2028",
     });
-    const native = MockFactory.createRikishi({
+    const native = mockRikishi("rn", {
       id: "rn",
       heyaId: "h1",
       nationality: "Japan",

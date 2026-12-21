@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { computeStallPenalty, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import type { AIContext, OyakataMemory } from "@/engine/npc/types";
@@ -84,15 +85,15 @@ describe("computeStallPenalty", () => {
 
 describe("planPrimaryMetricOrdinal", () => {
   it("maps each plan to a real world metric", () => {
-    const heya = MockFactory.createHeya("heya-a", {
+    const heya = mockHeya("heya-a", {
       rikishiIds: ["r0", "r1"],
       runwayBand: "critical",
     });
     const world = MockFactory.createWorld({
       heyas: new Map([["heya-a", heya]]),
       rikishi: new Map([
-        ["r0", MockFactory.createRikishi("r0", { heyaId: "heya-a", rank: "ozeki" })],
-        ["r1", MockFactory.createRikishi("r1", { heyaId: "heya-a", rank: "jonokuchi" })],
+        ["r0", mockRikishi("r0", { heyaId: "heya-a", rank: "ozeki" })],
+        ["r1", mockRikishi("r1", { heyaId: "heya-a", rank: "jonokuchi" })],
       ]),
     });
     expect(planPrimaryMetricOrdinal(world, "heya-a", "financial_consolidation")).toBe(1);
@@ -106,7 +107,7 @@ describe("planPrimaryMetricOrdinal", () => {
 describe("createPlan stall decay", () => {
   function buildCtx(memory: OyakataMemory): AIContext {
     const world = MockFactory.createWorld({ week: 20 });
-    const heya = MockFactory.createHeya("h1");
+    const heya = mockHeya("h1");
     world.heyas.set("h1", heya);
     const perception: PerceptionSnapshot = {
       heyaId: "h1",

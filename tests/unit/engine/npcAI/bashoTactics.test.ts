@@ -18,7 +18,7 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -27,7 +27,7 @@ function injuredRikishi(
   heyaId: string,
   severity: "minor" | "moderate" | "serious"
 ): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi(id, {
     id,
     heyaId,
     injured: true,
@@ -66,7 +66,7 @@ function bashoWorld(opts: {
     });
   }
   for (const e of opts.entrants) {
-    rikishi.set(e.id, MockFactory.createRikishi({ id: e.id, heyaId: e.heyaId }));
+    rikishi.set(e.id, mockRikishi(e.id, { id: e.id, heyaId: e.heyaId }));
   }
   const standings = toKeyedMap(
     Object.entries(opts.standings ?? {}),
@@ -99,8 +99,8 @@ function bashoWorld(opts: {
     name: "Npc Oyakata",
   });
   world.oyakata.set("o-npc", oyakata);
-  world.heyas.set("h-npc", MockFactory.createHeya("h-npc", { oyakataId: "o-npc" }));
-  world.heyas.set("h-player", MockFactory.createHeya("h-player", { oyakataId: "o-player" }));
+  world.heyas.set("h-npc", mockHeya("h-npc", { oyakataId: "o-npc" }));
+  world.heyas.set("h-player", mockHeya("h-player", { oyakataId: "o-player" }));
   world.playerHeyaId = "h-player";
   return world;
 }

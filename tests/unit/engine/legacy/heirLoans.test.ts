@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import { planHeirLoans } from "@/engine/legacy/heirLoans";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -66,7 +67,7 @@ function addFiller(world: WorldState, heyaId: string, count: number, tag: string
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
     const id = `${heyaId}-${tag}${i}`;
-    const r = MockFactory.createRikishi(id, { heyaId, division: "jonidan" });
+    const r = mockRikishi(id, { heyaId, division: "jonidan" });
     world.rikishi.set(id, r);
     world.activeRikishiIds.add(id);
     ids.push(id);
@@ -81,7 +82,7 @@ function donorRikishi(
   heyaId: string,
   overrides: Partial<Rikishi> = {}
 ): Rikishi {
-  const r = MockFactory.createRikishi(id, {
+  const r = mockRikishi(id, {
     heyaId,
     division: "makuuchi",
     age: 34,
@@ -129,7 +130,7 @@ function buildRig(opts: {
   const receiverFillers = addFiller(world, receiverId, opts.receiverRoster ?? 10, "f");
   world.heyas.set(
     receiverId,
-    MockFactory.createHeya(receiverId, {
+    mockHeya(receiverId, {
       oyakataId: receiverMaster.id,
       rikishiIds: receiverFillers,
       rosterTarget: opts.receiverRosterTarget ?? 20,
@@ -141,7 +142,7 @@ function buildRig(opts: {
   world.oyakata.set(donorMaster.id, donorMaster);
   world.heyas.set(
     donorHeyaId,
-    MockFactory.createHeya(donorHeyaId, {
+    mockHeya(donorHeyaId, {
       oyakataId: donorMaster.id,
       rikishiIds: [],
       ichimon: opts.donorIchimon,
@@ -334,7 +335,7 @@ describe("heir loans — donor gates", () => {
     world.oyakata.set(thirdMaster.id, thirdMaster);
     world.heyas.set(
       thirdId,
-      MockFactory.createHeya(thirdId, {
+      mockHeya(thirdId, {
         oyakataId: thirdMaster.id,
         rikishiIds: [],
         ichimon: "Tokitsukaze",

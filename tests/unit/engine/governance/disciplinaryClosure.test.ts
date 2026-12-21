@@ -16,17 +16,18 @@ import { describe, it, expect } from "vitest";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceRuling } from "@/engine/types/economy";
 
 function worldWithHeya() {
   const world = MockFactory.createWorld({ year: 2026 });
   world.heyas.set(
     "heya-bad",
-    MockFactory.createHeya("heya-bad", { scandalScore: 55, rikishiIds: ["r1", "r2"] })
+    mockHeya("heya-bad", { scandalScore: 55, rikishiIds: ["r1", "r2"] })
   );
-  world.heyas.set("heya-host", MockFactory.createHeya("heya-host", {}));
-  world.rikishi.set("r1", MockFactory.createRikishi({ id: "r1", heyaId: "heya-bad" }));
-  world.rikishi.set("r2", MockFactory.createRikishi({ id: "r2", heyaId: "heya-bad" }));
+  world.heyas.set("heya-host", mockHeya("heya-host", {}));
+  world.rikishi.set("r1", mockRikishi("r1", { id: "r1", heyaId: "heya-bad" }));
+  world.rikishi.set("r2", mockRikishi("r2", { id: "r2", heyaId: "heya-bad" }));
   return world;
 }
 

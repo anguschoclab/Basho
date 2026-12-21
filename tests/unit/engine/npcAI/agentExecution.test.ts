@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
@@ -43,7 +44,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string
     heyaId: "heya-a",
     ...opts.oyakataOverrides,
   });
-  const heya = MockFactory.createHeya("heya-a", {
+  const heya = mockHeya("heya-a", {
     oyakataId: "oya-a",
     funds: 999_999_999,
     ...opts.heyaOverrides,
@@ -475,8 +476,8 @@ describe("executeAgentDecisions — rivalry", () => {
     });
 
   function worldWithRikishi(heat: number): WorldState {
-    const rEast = MockFactory.createRikishi("r-east", { heyaId: "heya-a" });
-    const rWest = MockFactory.createRikishi("r-west", { heyaId: "heya-b" });
+    const rEast = mockRikishi("r-east", { heyaId: "heya-a" });
+    const rWest = mockRikishi("r-west", { heyaId: "heya-b" });
     const { world } = makeWorld({ rivalriesState: rivalries(heat) });
     return MockFactory.createWorld({
       ...world,
@@ -486,7 +487,7 @@ describe("executeAgentDecisions — rivalry", () => {
       ]),
       heyas: new Map([
         ["heya-a", world.heyas.get("heya-a")!],
-        ["heya-b", MockFactory.createHeya("heya-b", { rikishiIds: ["r-west"] })],
+        ["heya-b", mockHeya("heya-b", { rikishiIds: ["r-west"] })],
       ]),
       oyakata: world.oyakata,
       rivalriesState: rivalries(heat),
@@ -555,7 +556,7 @@ describe("executeAgentDecisions — recruitment policy handoff", () => {
 describe("executeAgentDecisions — narrative", () => {
   it("shouldTriggerEvent produces a BardEngine-rendered event for the heya", () => {
     const { world } = makeWorld();
-    const subject = MockFactory.createRikishi("rikishi-1", { heyaId: "heya-a" });
+    const subject = mockRikishi("rikishi-1", { heyaId: "heya-a" });
     world.rikishi.set(subject.id, subject);
     const impact = executeAgentDecisions(
       world,

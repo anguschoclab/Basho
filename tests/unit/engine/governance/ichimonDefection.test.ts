@@ -14,6 +14,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function baseWorld(): WorldState {
@@ -29,7 +30,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
     const world = baseWorld();
     world.heyas.set(
       "h1",
-      MockFactory.createHeya("h1", {
+      mockHeya("h1", {
         ichimon: "Dewanoumi",
         politicalCapital: 60,
         reputation: 50,
@@ -44,7 +45,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
 
   it("is a no-op when targeting the current clan", () => {
     const world = baseWorld();
-    world.heyas.set("h1", MockFactory.createHeya("h1", { ichimon: "Dewanoumi" }));
+    world.heyas.set("h1", mockHeya("h1", { ichimon: "Dewanoumi" }));
     const impact = changeHeyaIchimon(world, "h1", "Dewanoumi");
     expect(impact.entities?.heyaUpdates?.size ?? 0).toBe(0);
   });
@@ -54,9 +55,9 @@ describe("ichimon migration on succession", () => {
   function successionWorld(seed: string): WorldState {
     const world = baseWorld();
     world.seed = seed;
-    world.heyas.set("h1", MockFactory.createHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
+    world.heyas.set("h1", mockHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
     world.oyakata = new Map([["o1", MockFactory.createOyakata("o1", { heyaId: "h1", age: 66 })]]);
-    const heir = MockFactory.createRikishi("r-heir", {
+    const heir = mockRikishi("r-heir", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",

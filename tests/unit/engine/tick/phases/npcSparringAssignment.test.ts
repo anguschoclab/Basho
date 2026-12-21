@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringState } from "@/engine/types/training";
@@ -53,7 +54,7 @@ describe("NPC Sparring Pair Assignment", () => {
       managerFlags: {},
     });
     world = MockFactory.createWorld({ week: 1, year: 1990 });
-    heya = MockFactory.createHeya(heyaId, { oyakataId });
+    heya = mockHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
@@ -61,7 +62,7 @@ describe("NPC Sparring Pair Assignment", () => {
   });
 
   function makeRikishi(id: string, arch: CombatArchetype, overrides: Partial<Rikishi> = {}): Rikishi {
-    return MockFactory.createRikishi(id, {
+    return mockRikishi(id, {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -176,7 +177,7 @@ describe("NPC Sparring Pair Assignment", () => {
   it("does not assign pairs for player heya", () => {
     const playerHeyaId = "player-heya" as Id;
     const playerOyakataId = "player-oyakata" as Id;
-    const playerHeya = MockFactory.createHeya(playerHeyaId, { oyakataId: playerOyakataId });
+    const playerHeya = mockHeya(playerHeyaId, { oyakataId: playerOyakataId });
     const playerOyakata = MockFactory.createOyakata(playerOyakataId, {
       heyaId: playerHeyaId,
       archetype: "traditionalist",
@@ -233,7 +234,7 @@ describe("NPC Sparring Pair Assignment", () => {
     // only the final heya's assignments survived.
     const heyaBId = "heya-spar-2" as Id;
     const oyakataBId = "oyakata-spar-2" as Id;
-    const heyaB = MockFactory.createHeya(heyaBId, { oyakataId: oyakataBId });
+    const heyaB = mockHeya(heyaBId, { oyakataId: oyakataBId });
     const oyakataB = MockFactory.createOyakata(oyakataBId, {
       heyaId: heyaBId,
       archetype: "traditionalist",

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
@@ -94,9 +95,9 @@ const CTX: NarrativeContext = {
 
 function twinWorlds(seedA: string, seedB: string): [WorldState, WorldState] {
   const build = (seed: string) => {
-    const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["r1", "r2"] });
-    const r1 = MockFactory.createRikishi("r1", { heyaId: "heya-1" });
-    const r2 = MockFactory.createRikishi("r2", { heyaId: "heya-1" });
+    const heya = mockHeya("heya-1", { rikishiIds: ["r1", "r2"] });
+    const r1 = mockRikishi("r1", { heyaId: "heya-1" });
+    const r2 = mockRikishi("r2", { heyaId: "heya-1" });
     return MockFactory.createWorld({
       seed,
       year: 2025,
@@ -230,7 +231,7 @@ describe("cross-seed narrative divergence (V18-S5-1)", () => {
   });
 
   it("narrative/PostBashoPressService.ts — generatePressConference", () => {
-    const champion = MockFactory.createRikishi("champ", {
+    const champion = mockRikishi("champ", {
       heyaId: "heya-1",
       shikona: "Champion A",
       rank: "ozeki",
@@ -245,7 +246,7 @@ describe("cross-seed narrative divergence (V18-S5-1)", () => {
         seed,
         year: 2025,
         rikishi: new Map([["champ", champion]]),
-        heyas: new Map([["heya-1", MockFactory.createHeya("heya-1")]]),
+        heyas: new Map([["heya-1", mockHeya("heya-1")]]),
       });
     const ctx = { yushoId: "champ", junYushoIds: [], bashoName: "hatsu", year: 2025 };
 

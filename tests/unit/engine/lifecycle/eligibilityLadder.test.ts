@@ -19,6 +19,7 @@ import { evaluateFoundingEligibility } from "@/engine/lifecycle/retireeOyakataCo
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -27,7 +28,7 @@ function foundingWorld(retiree: Rikishi): WorldState {
   const world = MockFactory.createWorld({ year: 2026 });
   world.heyas.set(
     "heya-p",
-    MockFactory.createHeya("heya-p", { funds: 500_000_000, rikishiIds: [retiree.id] })
+    mockHeya("heya-p", { funds: 500_000_000, rikishiIds: [retiree.id] })
   );
   world.rikishi.set(retiree.id, retiree);
   return world;
@@ -35,7 +36,7 @@ function foundingWorld(retiree: Rikishi): WorldState {
 
 describe("branch-out gate (highest tier)", () => {
   it("a career-sekiwake without elite credentials cannot found a stable", () => {
-    const retiree = MockFactory.createRikishi({
+    const retiree = mockRikishi("ret1", {
       id: "ret1",
       heyaId: "heya-p",
       rank: "sekiwake",
@@ -68,7 +69,7 @@ describe("jun-toshiyori grace — post-2006 Ōzeki-only", () => {
   }
 
   it("a sekiwake retiree with exhausted stock gets NO jun-toshiyori — he simply retires", () => {
-    const retiree = MockFactory.createRikishi({
+    const retiree = mockRikishi("seki", {
       id: "seki",
       heyaId: "heya-p",
       rank: "sekiwake",

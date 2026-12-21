@@ -8,13 +8,14 @@
 import { describe, it, expect } from "vitest";
 import { projectHOFUIDigest } from "@/presenters/projections/hofProjection";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { HoFInductee, HallOfFameState } from "@/engine/history/hallOfFame";
 
 function worldWithInductee(): WorldState {
-  const opponent = MockFactory.createRikishi({ id: "opp1", shikona: "Rival-yama" });
-  const inductee = MockFactory.createRikishi({
+  const opponent = mockRikishi("opp1", { id: "opp1", shikona: "Rival-yama" });
+  const inductee = mockRikishi("ind1", {
     id: "ind1",
     shikona: "Legend-zan",
     heyaId: "h1",
@@ -38,7 +39,7 @@ function worldWithInductee(): WorldState {
       ["ind1", inductee],
       ["opp1", opponent],
     ]),
-    heyas: new Map([["h1", MockFactory.createHeya("h1", { name: "Test-beya" })]]),
+    heyas: new Map([["h1", mockHeya("h1", { name: "Test-beya" })]]),
     hallOfFame: {
       version: "1.0.0",
       lastProcessedYear: 2026,

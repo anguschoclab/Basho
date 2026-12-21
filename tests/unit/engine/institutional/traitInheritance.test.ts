@@ -15,6 +15,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -59,7 +60,7 @@ function successionWorld(opts: {
   });
   world.oyakata.set("o1", oya);
 
-  const heir = MockFactory.createRikishi({
+  const heir = mockRikishi("heir1", {
     id: "heir1",
     heyaId: "h1",
     division: "makuuchi",
@@ -69,7 +70,7 @@ function successionWorld(opts: {
   world.rikishi.set("heir1", heir);
   world.activeRikishiIds = new Set(["heir1"]);
 
-  world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: "o1", rikishiIds: ["heir1"] }));
+  world.heyas.set("h1", mockHeya("h1", { oyakataId: "o1", rikishiIds: ["heir1"] }));
   return { world, oya, heir };
 }
 
@@ -185,7 +186,7 @@ describe("legacyModifier", () => {
     const { world } = successionWorld({});
     const heya = world.heyas.get("h1")!;
     heya.legacyModifier = { planFamilyBias: "rebuilding", bashoRemaining: 2 };
-    world.rikishi.set("r1", MockFactory.createRikishi({ id: "r1", heyaId: "h1" }));
+    world.rikishi.set("r1", mockRikishi("r1", { id: "r1", heyaId: "h1" }));
     const basho = makeMockBasho({ id: "b1", standings: new Map([["r1", { wins: 8, losses: 7 }]]), matches: [] });
 
     const b1 = createImpactBuilder("t");

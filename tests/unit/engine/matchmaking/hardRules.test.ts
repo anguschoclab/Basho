@@ -17,12 +17,13 @@ import { buildLowerDivisionSwiss } from "@/engine/matchmaking/LowerDivisionSwiss
 import { reconcileFutureScheduleForWithdrawals } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
 import { mockBoutResult } from "@tests/unit/engine/utils";
 
 const mk = (id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi =>
-  MockFactory.createRikishi({ id, heyaId, division: "makuuchi", ...overrides });
+  mockRikishi(id, { id, heyaId, division: "makuuchi", ...overrides });
 
 describe("stablemate bar is absolute", () => {
   it("a two-rikishi same-heya pool produces NO pairing rather than a forced bout", () => {
@@ -40,10 +41,10 @@ describe("stablemate bar is absolute", () => {
   it("lower-division swiss never tags a pairing same_heya_forced", () => {
     // A four-man same-heya block inside one win bucket must not self-pair.
     const pool = [
-      MockFactory.createRikishi({ id: "x1", heyaId: "heya-x", division: "makushita" }),
-      MockFactory.createRikishi({ id: "x2", heyaId: "heya-x", division: "makushita" }),
-      MockFactory.createRikishi({ id: "x3", heyaId: "heya-x", division: "makushita" }),
-      MockFactory.createRikishi({ id: "x4", heyaId: "heya-x", division: "makushita" }),
+      mockRikishi("x1", { id: "x1", heyaId: "heya-x", division: "makushita" }),
+      mockRikishi("x2", { id: "x2", heyaId: "heya-x", division: "makushita" }),
+      mockRikishi("x3", { id: "x3", heyaId: "heya-x", division: "makushita" }),
+      mockRikishi("x4", { id: "x4", heyaId: "heya-x", division: "makushita" }),
     ];
     const basho = MockFactory.createBasho({ day: 5 });
     for (const r of pool) basho.standings.set(r.id, { wins: 2, losses: 2 });

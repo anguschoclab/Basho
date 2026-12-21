@@ -7,6 +7,7 @@ import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { GlobalCupState } from "@/engine/types/globalCup";
 import type { HolidayConfig } from "@/engine/calendar/holiday";
@@ -293,7 +294,7 @@ describe("TopNavBar", () => {
   it("renders formatted funds and runway in tooltip when heya present", () => {
     mockContext({
       world: makeWorld(),
-      heya: MockFactory.createHeya("player-heya", { funds: 500000, runwayBand: "comfortable" }),
+      heya: mockHeya("player-heya", { funds: 500000, runwayBand: "comfortable" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("Funds")).toBeTruthy();
@@ -305,7 +306,7 @@ describe("TopNavBar", () => {
   it("renders negative funds with destructive color and minus prefix", () => {
     mockContext({
       world: makeWorld(),
-      heya: MockFactory.createHeya("player-heya", { funds: -1000, runwayBand: "desperate" }),
+      heya: mockHeya("player-heya", { funds: -1000, runwayBand: "desperate" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("-¥1,000")).toBeTruthy();
@@ -322,7 +323,7 @@ describe("TopNavBar", () => {
   it("falls back to foreground color when runwayBand is undefined", () => {
     mockContext({
       world: makeWorld(),
-      heya: MockFactory.createHeya("player-heya", { funds: 100, runwayBand: undefined }),
+      heya: mockHeya("player-heya", { funds: 100, runwayBand: undefined }),
     });
     render(<TopNavBar />);
     // "¥100" appears in both the funds display and the tooltip content

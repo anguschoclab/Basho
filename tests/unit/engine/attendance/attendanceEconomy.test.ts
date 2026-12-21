@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createInitialLeagueAttendanceState } from "@/engine/attendance/AttendanceService";
 import {
   computeGateRatio,
@@ -90,7 +91,7 @@ describe("subsidy multiplier", () => {
 
 describe("FinanceCalculator integration", () => {
   function financeWorld(trailing?: number[]) {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       rikishiIds: [],
@@ -166,13 +167,13 @@ describe("FinanceCalculator integration", () => {
   });
 
   it("player and NPC heyas share the same league-wide gate environment", () => {
-    const playerHeya = MockFactory.createHeya("player", {
+    const playerHeya = mockHeya("player", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const npcHeya = MockFactory.createHeya("npc", {
+    const npcHeya = mockHeya("npc", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       rikishiIds: [],

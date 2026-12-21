@@ -19,6 +19,7 @@ import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi, buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { pairKey } from "@/engine/matchmaking/swissShared";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Division, Rank } from "@/engine/types/banzuke";
@@ -43,7 +44,7 @@ function makePool(
 ): Rikishi[] {
   const heyaModulo = opts.heyaModulo ?? count; // distinct heyas by default
   return Array.from({ length: count }, (_, i) =>
-    MockFactory.createRikishi({
+    mockRikishi(`${division}-r${i}`, {
       id: `${division}-r${i}`,
       division,
       // makuuchi division has no same-named rank — its bulk rank is maegashira
@@ -100,8 +101,8 @@ describe("swiss invariants — sekitori (buildSwissTorikumi)", () => {
   for (const day of days) {
     it(`day ${day}: distinct-heyas pool respects every hard bar`, () => {
       const pool = makePool("makuuchi", 12, { rank: "maegashira" });
-      pool[0] = MockFactory.createRikishi({ id: "makuuchi-r0", rank: "yokozuna", division: "makuuchi", heyaId: "heya-0" });
-      pool[1] = MockFactory.createRikishi({ id: "makuuchi-r1", rank: "ozeki", division: "makuuchi", heyaId: "heya-1" });
+      pool[0] = mockRikishi("makuuchi-r0", { id: "makuuchi-r0", rank: "yokozuna", division: "makuuchi", heyaId: "heya-0" });
+      pool[1] = mockRikishi("makuuchi-r1", { id: "makuuchi-r1", rank: "ozeki", division: "makuuchi", heyaId: "heya-1" });
       const basho = MockFactory.createBasho({ day });
       setStandings(basho, pool, (i) => Math.max(0, Math.min(day - 1, (i * 3 + day) % (day + 1))));
       const pairings = buildSwissTorikumi(basho, pool, { seed: `inv-m-${day}`, day });

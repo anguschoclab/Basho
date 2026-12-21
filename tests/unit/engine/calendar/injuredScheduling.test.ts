@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Playing hurt (W A): an injured rikishi who has NOT withdrawn is still
@@ -10,8 +11,8 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
  */
 describe("activeDivisionRoster — injured rikishi remain schedulable", () => {
   it("includes injured-but-entered rikishi", () => {
-    const healthy = MockFactory.createRikishi("r-ok", { division: "makuuchi" });
-    const hurt = MockFactory.createRikishi("r-hurt", {
+    const healthy = mockRikishi("r-ok", { division: "makuuchi" });
+    const hurt = mockRikishi("r-hurt", {
       division: "makuuchi",
       injured: true,
       injuryStatus: {
@@ -22,13 +23,13 @@ describe("activeDivisionRoster — injured rikishi remain schedulable", () => {
         weeksRemaining: 2,
       },
     });
-    const kyujo = MockFactory.createRikishi("r-kyujo", {
+    const kyujo = mockRikishi("r-kyujo", {
       division: "makuuchi",
       injured: true,
       isKyujo: true,
       kyujoReason: "injury",
     });
-    const retired = MockFactory.createRikishi("r-ret", {
+    const retired = mockRikishi("r-ret", {
       division: "makuuchi",
       isRetired: true,
     });

@@ -12,6 +12,7 @@ import { resolveNPCRequest } from "@/engine/npc/agency/requests";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -27,7 +28,7 @@ function npcWorld(opts: {
   rikishi?: Partial<Rikishi>;
 }): WorldState {
   const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
-  const r = MockFactory.createRikishi({
+  const r = mockRikishi("r1", {
     id: "r1",
     heyaId: "h-npc",
     fatigue: 85,
@@ -45,10 +46,10 @@ function npcWorld(opts: {
   world.oyakata.set("o-npc", oya);
   world.heyas.set(
     "h-npc",
-    MockFactory.createHeya("h-npc", { oyakataId: "o-npc", rikishiIds: ["r1"] })
+    mockHeya("h-npc", { oyakataId: "o-npc", rikishiIds: ["r1"] })
   );
   world.playerHeyaId = "h-player";
-  world.heyas.set("h-player", MockFactory.createHeya("h-player", {}));
+  world.heyas.set("h-player", mockHeya("h-player", {}));
   world.decisions.pendingRikishiRequests = opts.requests ?? [];
   return world;
 }

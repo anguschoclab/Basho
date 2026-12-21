@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CareControls, CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { toast } from "sonner";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/presenters/types";
 
 vi.mock("sonner", () => ({
@@ -16,7 +17,7 @@ describe("CareControls command acknowledgement", () => {
   });
 
   it("does not toast a physio booking when the command is dropped", () => {
-    const rikishi = MockFactory.createRikishi("r-care", { shikona: "CareTest" });
+    const rikishi = mockRikishi("r-care", { shikona: "CareTest" });
     const sendCommand = vi.fn(() => false);
     render(
       <CareControls
@@ -33,7 +34,7 @@ describe("CareControls command acknowledgement", () => {
   });
 
   it("toasts a physio booking only when the command is accepted", () => {
-    const rikishi = MockFactory.createRikishi("r-care", { shikona: "CareTest" });
+    const rikishi = mockRikishi("r-care", { shikona: "CareTest" });
     const sendCommand = vi.fn(() => true);
     render(
       <CareControls
@@ -56,7 +57,7 @@ describe("CulturalCareControls worker commands", () => {
   });
 
   it("sends a paid consultation for the rikishi canonical person", () => {
-    const rikishi = MockFactory.createRikishi("r-culture", {
+    const rikishi = mockRikishi("r-culture", {
       shikona: "CultureTest",
       personId: "p-culture",
     });
@@ -83,7 +84,7 @@ describe("CulturalCareControls worker commands", () => {
   });
 
   it("schedules omikuji on a future validated Taian date", () => {
-    const rikishi = MockFactory.createRikishi("r-culture", {
+    const rikishi = mockRikishi("r-culture", {
       shikona: "CultureTest",
       personId: "p-culture",
     });

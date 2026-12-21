@@ -21,6 +21,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_candidate_pool } from "@/engine/tick/phases/phase01_week_candidate_pool";
 import { poachCandidate } from "@/engine/generation/CandidatePoolService";
 import { finalizeSignedCandidates } from "@/engine/generation/TalentPoolService";
@@ -53,8 +54,8 @@ function watchedCandidateWorld(week = 1): WorldState {
     week,
     playerHeyaId: PLAYER,
     heyas: new Map([
-      [PLAYER, MockFactory.createHeya(PLAYER)],
-      [NPC, MockFactory.createHeya(NPC, { reputation: 100 })],
+      [PLAYER, mockHeya(PLAYER)],
+      [NPC, mockHeya(NPC, { reputation: 100 })],
     ]),
     recruitment: { talentPool, candidatePool: MockFactory.createTalentPool() },
     economy: {},
@@ -149,7 +150,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
       seed: "v18-poach-materialize",
       week: 1,
       playerHeyaId: PLAYER,
-      heyas: new Map([[PLAYER, MockFactory.createHeya(PLAYER, { rikishiIds: [] })]]),
+      heyas: new Map([[PLAYER, mockHeya(PLAYER, { rikishiIds: [] })]]),
       // The signing lives on the candidatePool (watchlist); the main talent
       // pool is empty — the only thing finalize could act on is the watchlist.
       recruitment: { talentPool: MockFactory.createTalentPool(), candidatePool },

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { handleNPCMediaEvent } from "@/engine/npc/handlers";
 import { handleMediaEventForHeya } from "@/engine/media/MediaEventService";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -28,18 +29,18 @@ function ruling(id: string, heyaId: string): GovernanceRuling {
 }
 
 function makeWorld(): WorldState {
-  const heyaA = MockFactory.createHeya("heya-a", {
+  const heyaA = mockHeya("heya-a", {
     oyakataId: "oya-a",
     reputation: 60,
   });
-  const heyaB = MockFactory.createHeya("heya-b", { oyakataId: "oya-b" });
+  const heyaB = mockHeya("heya-b", { oyakataId: "oya-b" });
   const oyaA = MockFactory.createOyakata("oya-a", { heyaId: "heya-a" });
   const oyaB = MockFactory.createOyakata("oya-b", { heyaId: "heya-b" });
   return MockFactory.createWorld({
     heyas: new Map([
       ["heya-a", heyaA],
       ["heya-b", heyaB],
-      ["player-heya", MockFactory.createHeya("player-heya")],
+      ["player-heya", mockHeya("player-heya")],
     ]),
     oyakata: new Map([
       ["oya-a", oyaA],

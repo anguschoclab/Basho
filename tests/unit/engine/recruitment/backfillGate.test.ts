@@ -3,6 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { allocateVacancies } from "@/engine/generation/RecruitmentController";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -34,11 +35,11 @@ function buildStallWorld(): WorldState {
     const count = i === 0 ? 0 : ROSTER_PER_HEYA;
     for (let j = 0; j < count; j++) {
       const rId = `${heyaId}-r${j}`;
-      rikishi.set(rId, MockFactory.createRikishi(rId, { heyaId }));
+      rikishi.set(rId, mockRikishi(rId, { heyaId }));
       ids.push(rId);
       activeIds.add(rId);
     }
-    const heya = MockFactory.createHeya(heyaId, {
+    const heya = mockHeya(heyaId, {
       oyakataId: `oyakata-${heyaId}` as Id,
       rikishiIds: ids,
       rosterTarget: HEYA_TARGET,
@@ -135,7 +136,7 @@ describe("backfill intake vs. organic bid policies", () => {
     let world = buildStallWorld();
     // Found a new NPC stable — empty roster, non-sanctioned, own small target.
     const newId = "heya-new" as Id;
-    const newHeya = MockFactory.createHeya(newId, {
+    const newHeya = mockHeya(newId, {
       oyakataId: "oyakata-new" as Id,
       rikishiIds: [],
       rosterTarget: 10,

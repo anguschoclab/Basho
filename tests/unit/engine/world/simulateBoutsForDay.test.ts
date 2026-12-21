@@ -3,6 +3,7 @@ import { simulateBoutsForDay } from "@/engine/core/world";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 // Use standard MockFactory rather than locally redefining makeRikishi/makeWorldWithMatches
 // to pass the factoryDiscipline.test.ts check.
@@ -11,10 +12,10 @@ function _makeTestWorld(
   matches: MatchSchedule[],
   bashoOverrides?: Partial<BashoState>
 ): WorldState {
-  const east1 = MockFactory.createRikishi("east1", { heyaId: "test-heya" });
-  const west1 = MockFactory.createRikishi("west1", { side: "west", heyaId: "test-heya" });
-  const east2 = MockFactory.createRikishi("east2", { heyaId: "test-heya" });
-  const west2 = MockFactory.createRikishi("west2", { side: "west", heyaId: "test-heya" });
+  const east1 = mockRikishi("east1", { heyaId: "test-heya" });
+  const west1 = mockRikishi("west1", { side: "west", heyaId: "test-heya" });
+  const east2 = mockRikishi("east2", { heyaId: "test-heya" });
+  const west2 = mockRikishi("west2", { side: "west", heyaId: "test-heya" });
 
   const basho: BashoState = {
     id: "test-basho",
@@ -43,7 +44,7 @@ function _makeTestWorld(
     heyas: new Map([
       [
         "test-heya",
-        MockFactory.createHeya("test-heya", { rikishiIds: ["east1", "west1", "east2", "west2"] }),
+        mockHeya("test-heya", { rikishiIds: ["east1", "west1", "east2", "west2"] }),
       ],
     ]),
     currentBasho: basho,

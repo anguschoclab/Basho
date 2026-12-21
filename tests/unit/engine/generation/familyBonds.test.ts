@@ -12,6 +12,7 @@ import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SeededRNG } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const SCHOOL = "Saitama Sakae";
@@ -22,13 +23,13 @@ function worldWith(rikishi: Rikishi[]) {
     seed: "bonds",
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     heyas: new Map(
-      ["heya-1", "heya-2", "heya-3", "heya-4"].map((id) => [id, MockFactory.createHeya(id)])
+      ["heya-1", "heya-2", "heya-3", "heya-4"].map((id) => [id, mockHeya(id)])
     ),
   });
 }
 
 const recruit = (extra: Partial<Rikishi> = {}) =>
-  MockFactory.createRikishi("new-guy", { heyaId: "heya-1", ...extra });
+  mockRikishi("new-guy", { heyaId: "heya-1", ...extra });
 
 const japaneseCandidate = () => MockFactory.createCandidate("cand-1", { nationality: "Japan" });
 
@@ -70,7 +71,7 @@ describe("mintFamilyBonds — sibling foreign-slot guard", () => {
 
 describe("mintFamilyBonds — keiko partners", () => {
   const alum = (id: string, heyaId: string, extra: Partial<Rikishi> = {}) =>
-    MockFactory.createRikishi(id, { heyaId, schoolOrigin: SCHOOL, ...extra });
+    mockRikishi(id, { heyaId, schoolOrigin: SCHOOL, ...extra });
 
   // Insertion order mixes ineligible rikishi between eligible alumni:
   // same-heya / other-school / retired must be skipped without consuming a roll.
@@ -78,7 +79,7 @@ describe("mintFamilyBonds — keiko partners", () => {
     alum("alum-a", "heya-2"),
     alum("same-heya", "heya-1"),
     alum("alum-b", "heya-3"),
-    MockFactory.createRikishi("other-school", { heyaId: "heya-4", schoolOrigin: "Waseda" }),
+    mockRikishi("other-school", { heyaId: "heya-4", schoolOrigin: "Waseda" }),
     alum("alum-c", "heya-4"),
     alum("retired-alum", "heya-2", { isRetired: true }),
   ];

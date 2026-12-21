@@ -14,6 +14,7 @@ vi.mock("@/state/game/useGame", () => ({
 
 import { YushoRaceWidget } from "@/components/dashboard/YushoRaceWidget";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -73,12 +74,12 @@ describe("YushoRaceWidget", () => {
   });
 
   it("renders top contenders with avatars and badges", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       division: "makuuchi",
       shikona: "Alpha",
       currentBashoWins: 10,
     });
-    const r2 = MockFactory.createRikishi("r2", {
+    const r2 = mockRikishi("r2", {
       division: "makuuchi",
       shikona: "Beta",
       currentBashoWins: 8,
@@ -98,7 +99,7 @@ describe("YushoRaceWidget", () => {
   });
 
   it("navigates to banzuke on header action click", () => {
-    const r1 = MockFactory.createRikishi("r1", {
+    const r1 = mockRikishi("r1", {
       division: "makuuchi",
       shikona: "Alpha",
       currentBashoWins: 10,

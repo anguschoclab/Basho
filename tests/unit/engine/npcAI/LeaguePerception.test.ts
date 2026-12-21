@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { NPC_FALLBACK_MONTHLY_BURN_ESTIMATE } from "@/constants/engine/economic";
 
 describe("LeaguePerception", () => {
@@ -8,11 +9,11 @@ describe("LeaguePerception", () => {
     const world = MockFactory.createWorld();
 
     // Create a heya with plenty of funds (safe, > 2 months runway)
-    const richHeya = MockFactory.createHeya("heya_rich");
+    const richHeya = mockHeya("heya_rich");
     richHeya.funds = NPC_FALLBACK_MONTHLY_BURN_ESTIMATE * 3;
 
     // Create a heya with low funds (fragile - less than 2 months runway)
-    const poorHeya = MockFactory.createHeya("heya_poor");
+    const poorHeya = mockHeya("heya_poor");
     poorHeya.funds = NPC_FALLBACK_MONTHLY_BURN_ESTIMATE * 1;
 
     world.heyas.set("heya_rich", richHeya);
@@ -31,9 +32,9 @@ describe("LeaguePerception", () => {
     world.competition.basho = basho;
 
     // Create makuuchi rikishi with different records
-    const r1 = MockFactory.createRikishi("r1", { division: "makuuchi" });
-    const r2 = MockFactory.createRikishi("r2", { division: "makuuchi" });
-    const r3 = MockFactory.createRikishi("r3", { division: "juryo" }); // Shouldn't be in yusho race
+    const r1 = mockRikishi("r1", { division: "makuuchi" });
+    const r2 = mockRikishi("r2", { division: "makuuchi" });
+    const r3 = mockRikishi("r3", { division: "juryo" }); // Shouldn't be in yusho race
 
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);

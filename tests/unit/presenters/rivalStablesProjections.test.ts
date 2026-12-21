@@ -13,6 +13,7 @@ import { describe, it, expect } from "vitest";
 import { projectRivalStables } from "@/presenters/projections/rivalStablesProjections";
 import type { NPCDecisionDTO } from "@/presenters/projections/npcAgentProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithRival(opts: {
@@ -43,11 +44,11 @@ function worldWithRival(opts: {
         }
       : undefined,
   });
-  const rivalHeya = MockFactory.createHeya("h-rival", {
+  const rivalHeya = mockHeya("h-rival", {
     oyakataId: "o-rival",
     ichimon: opts.ichimon,
   });
-  const playerHeya = MockFactory.createHeya("h-player");
+  const playerHeya = mockHeya("h-player");
   const world = MockFactory.createWorld({
     heyas: new Map([
       ["h-rival", rivalHeya],
@@ -113,11 +114,11 @@ describe("projectRivalStables — WS7 rival intel", () => {
 
   it("exposes the last surfaced plan id from the public feed", () => {
     const oya = MockFactory.createOyakata("o-rival", { heyaId: "h-rival" });
-    const rivalHeya = MockFactory.createHeya("h-rival", { oyakataId: "o-rival" });
+    const rivalHeya = mockHeya("h-rival", { oyakataId: "o-rival" });
     const world = MockFactory.createWorld({
       heyas: new Map([
         ["h-rival", rivalHeya],
-        ["h-player", MockFactory.createHeya("h-player")],
+        ["h-player", mockHeya("h-player")],
       ]),
       oyakata: new Map([["o-rival", oya]]),
       playerHeyaId: "h-player",
