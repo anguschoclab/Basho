@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   getForeignCountInHeya,
   getForeignCountsByHeya,
@@ -40,10 +41,10 @@ describe("getForeignCountInHeya", () => {
 
   it("counts foreign rikishi in the active roster for the target heya", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Mongolia" });
-    const r2 = MockFactory.createRikishi("r2", { heyaId, nationality: "Japan" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Mongolia" });
+    const r2 = mockRikishi("r2", { heyaId, nationality: "Japan" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -54,10 +55,10 @@ describe("getForeignCountInHeya", () => {
 
   it("does NOT count Japanese rikishi", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Japan" });
-    const r2 = MockFactory.createRikishi("r2", { heyaId, nationality: "Japan" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Japan" });
+    const r2 = mockRikishi("r2", { heyaId, nationality: "Japan" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -69,7 +70,7 @@ describe("getForeignCountInHeya", () => {
   it("counts signed-but-not-materialized foreign candidates for the target heya", () => {
     const heyaId = "h1" as Id;
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId)]]),
       rikishi: new Map(),
     });
     if (world.recruitment.talentPool) {
@@ -83,8 +84,8 @@ describe("getForeignCountInHeya", () => {
     const heyaB = "hB" as Id;
     const world = makeWorldWithTalentPool({
       heyas: new Map([
-        [heyaA, MockFactory.createHeya(heyaA)],
-        [heyaB, MockFactory.createHeya(heyaB)],
+        [heyaA, mockHeya(heyaA)],
+        [heyaB, mockHeya(heyaB)],
       ]),
       rikishi: new Map(),
     });
@@ -98,7 +99,7 @@ describe("getForeignCountInHeya", () => {
   it("does NOT count available or in_talks foreign candidates", () => {
     const heyaId = "h1" as Id;
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId)]]),
       rikishi: new Map(),
     });
     if (world.recruitment.talentPool) {
@@ -125,9 +126,9 @@ describe("getForeignCountInHeya", () => {
 
   it("handles nationality 'Japanese' as Japanese (not foreign)", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Japanese" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Japanese" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
     expect(getForeignCountInHeya(world, heyaId)).toBe(0);
@@ -135,9 +136,9 @@ describe("getForeignCountInHeya", () => {
 
   it("handles nationality 'Mongolia' as foreign", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Mongolia" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Mongolia" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
     expect(getForeignCountInHeya(world, heyaId)).toBe(1);
@@ -145,10 +146,10 @@ describe("getForeignCountInHeya", () => {
 
   it("handles undefined nationality as Japanese (not foreign)", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId });
+    const r1 = mockRikishi("r1", { heyaId });
     delete (r1 as Partial<typeof r1>).nationality;
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
     expect(getForeignCountInHeya(world, heyaId)).toBe(0);
@@ -156,9 +157,9 @@ describe("getForeignCountInHeya", () => {
 
   it("returns 0 for a non-existent heyaId", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Mongolia" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Mongolia" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
     expect(getForeignCountInHeya(world, "non-existent" as Id)).toBe(0);
@@ -166,10 +167,10 @@ describe("getForeignCountInHeya", () => {
 
   it("counts both active roster foreign rikishi AND signed foreign candidates", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Mongolia" });
-    const r2 = MockFactory.createRikishi("r2", { heyaId, nationality: "USA" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Mongolia" });
+    const r2 = mockRikishi("r2", { heyaId, nationality: "USA" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1", "r2"] })]]),
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -186,13 +187,13 @@ describe("getForeignCountsByHeya", () => {
   it("returns a Map with correct counts for multiple heyas in one pass", () => {
     const hA = "hA" as Id;
     const hB = "hB" as Id;
-    const rA = MockFactory.createRikishi("rA", { heyaId: hA, nationality: "Mongolia" });
-    const rB1 = MockFactory.createRikishi("rB1", { heyaId: hB, nationality: "USA" });
-    const rB2 = MockFactory.createRikishi("rB2", { heyaId: hB, nationality: "Brazil" });
+    const rA = mockRikishi("rA", { heyaId: hA, nationality: "Mongolia" });
+    const rB1 = mockRikishi("rB1", { heyaId: hB, nationality: "USA" });
+    const rB2 = mockRikishi("rB2", { heyaId: hB, nationality: "Brazil" });
     const world = makeWorldWithTalentPool({
       heyas: new Map([
-        [hA, MockFactory.createHeya(hA, { rikishiIds: ["rA"] })],
-        [hB, MockFactory.createHeya(hB, { rikishiIds: ["rB1", "rB2"] })],
+        [hA, mockHeya(hA, { rikishiIds: ["rA"] })],
+        [hB, mockHeya(hB, { rikishiIds: ["rB1", "rB2"] })],
       ]),
       rikishi: new Map([
         ["rA", rA],
@@ -210,9 +211,9 @@ describe("getForeignCountsByHeya", () => {
 
   it("includes both active roster foreign rikishi AND signed foreign candidates", () => {
     const heyaId = "h1" as Id;
-    const r1 = MockFactory.createRikishi("r1", { heyaId, nationality: "Mongolia" });
+    const r1 = mockRikishi("r1", { heyaId, nationality: "Mongolia" });
     const world = makeWorldWithTalentPool({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
     if (world.recruitment.talentPool) {
@@ -231,11 +232,11 @@ describe("getForeignCountsByHeya", () => {
   it("does not include heyas with no foreign rikishi", () => {
     const hA = "hA" as Id;
     const hB = "hB" as Id;
-    const rA = MockFactory.createRikishi("rA", { heyaId: hA, nationality: "Japan" });
+    const rA = mockRikishi("rA", { heyaId: hA, nationality: "Japan" });
     const world = makeWorldWithTalentPool({
       heyas: new Map([
-        [hA, MockFactory.createHeya(hA, { rikishiIds: ["rA"] })],
-        [hB, MockFactory.createHeya(hB)],
+        [hA, mockHeya(hA, { rikishiIds: ["rA"] })],
+        [hB, mockHeya(hB)],
       ]),
       rikishi: new Map([["rA", rA]]),
     });

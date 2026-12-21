@@ -7,6 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { computeTargetBasho } from "@/engine/simulation/AutoSimService";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { scoreDrama } from "@/engine/matchmaking/DramaMatchmaker";
@@ -47,8 +48,8 @@ describe("S7-23a — computeTargetBasho days→world-days contract", () => {
 describe("S7-23b — juryo crossover honors caller's day", () => {
   it("schedules juryo bouts on the requested day, not basho.day", () => {
     const world = MockFactory.createWorld();
-    const e = MockFactory.createRikishi("j-e1", { division: "juryo", rankNumber: 1, side: "east" });
-    const w = MockFactory.createRikishi("j-w1", { division: "juryo", rankNumber: 2, side: "west" });
+    const e = mockRikishi("j-e1", { division: "juryo", rankNumber: 1, side: "east" });
+    const w = mockRikishi("j-w1", { division: "juryo", rankNumber: 2, side: "west" });
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
     const basho = MockFactory.createBasho({ day: 2 });
@@ -82,7 +83,7 @@ describe("S7-44 — DramaMatchmaker reads canonical live fields", () => {
     return m;
   };
   const neutral = (id: string, over: object) =>
-    MockFactory.createRikishi(id, { injured: false, ...over });
+    mockRikishi(id, { injured: false, ...over });
 
   it("fires streak_breaker for a 5+ currentWinStreak", () => {
     const a = neutral("r-a", { currentWinStreak: 6 });
@@ -146,7 +147,7 @@ describe("S7-27 — recordGyojiBout aggregates per basho", () => {
 // the contract is fragile (one missed clone corrupts the live world object).
 describe("S7-39 — tickRikishiRecovery is pure", () => {
   it("returns recovery outcome without mutating the input rikishi", () => {
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 1,
       isKyujo: true,
@@ -169,12 +170,12 @@ describe("S7-39 — tickRikishiRecovery is pure", () => {
 describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
   it("does not push technique past the rikishi's personal ceiling", () => {
     const world = MockFactory.createWorld({ year: 2024 });
-    const mentor = MockFactory.createRikishi("men1", {
+    const mentor = mockRikishi("men1", {
       heyaId: "h1",
       rank: "juryo", // sekitori mentor
       stats: { technique: 99 },
     });
-    const apprentice = MockFactory.createRikishi("app1", {
+    const apprentice = mockRikishi("app1", {
       heyaId: "h1",
       mentorId: "men1",
       rank: "jonokuchi", // non-sekitori apprentice
@@ -184,7 +185,7 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
       stats: { technique: 85, adaptability: 50 },
     });
     // Second apprentice just under its ceiling — bleed should stop AT it.
-    const app2 = MockFactory.createRikishi("app2", {
+    const app2 = mockRikishi("app2", {
       heyaId: "h1",
       mentorId: "men1",
       rank: "jonokuchi",
@@ -288,8 +289,8 @@ describe("S7-35 — per-suitor deadline semantics", () => {
 // scheduled bout — the win column stays untouched and no winner exists.
 describe("char — double-fusenpai records losses, no winner", () => {
   it("both absent sides take a fusenpai loss and no standings win", () => {
-    const e = MockFactory.createRikishi("e1", {});
-    const w = MockFactory.createRikishi("w1", {});
+    const e = mockRikishi("e1", {});
+    const w = mockRikishi("w1", {});
     const world = MockFactory.createWorld();
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
@@ -378,7 +379,7 @@ describe("S7-24 — manageAcademy budget sanity", () => {
     const w = MockFactory.createWorld();
     w.heyas.set(
       "h1",
-      MockFactory.createHeya("h1", {
+      mockHeya("h1", {
         foreignAcademies: [{ region: "Mongolia", candidateQualityBonus: 5, builtAtYear: 2020, builtAtWeek: 1 }],
       })
     );
@@ -411,7 +412,7 @@ describe("S7-28 — evaluateCandidate uses real championship records", () => {
   it("14 wins without the yusho is not a championship", async () => {
     const { YokozunaService } = await import("@/engine/governance/services/YokozunaService");
     const world = MockFactory.createWorld();
-    const ozeki = MockFactory.createRikishi("oz1", {
+    const ozeki = mockRikishi("oz1", {
       rank: "ozeki",
       currentBashoWins: 14,
       currentBashoLosses: 1,
@@ -437,9 +438,9 @@ describe("S7-31 — gomenfuda record persists beyond log pruning", () => {
       await import("@/engine/governance/services/GomenfudaService");
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
     let world = MockFactory.createWorld({ year: 2024 });
-    const heya = MockFactory.createHeya("h1", {});
+    const heya = mockHeya("h1", {});
     world.heyas.set("h1", heya);
-    const r = MockFactory.createRikishi("r1", { heyaId: "h1" });
+    const r = mockRikishi("r1", { heyaId: "h1" });
     world.rikishi.set("r1", r);
     for (let i = 0; i < 3; i++) {
       world = resolveImpacts(world, [recordGomenfuda(world, heya, r, "hatsu", "injury")]);
@@ -459,8 +460,8 @@ describe("S7-36 — sparring pair survives injury (paused)", () => {
     const { applyWeeklySparring } = await import("@/engine/training/SparringService");
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
     const world = MockFactory.createWorld({ week: 5 });
-    const a = MockFactory.createRikishi("a1", { heyaId: "h1", injured: true });
-    const b = MockFactory.createRikishi("b1", { heyaId: "h1", injured: false });
+    const a = mockRikishi("a1", { heyaId: "h1", injured: true });
+    const b = mockRikishi("b1", { heyaId: "h1", injured: false });
     world.rikishi.set("a1", a);
     world.rikishi.set("b1", b);
     world.training.sparringPairs = new Map([
@@ -494,7 +495,7 @@ describe("S7-38 — promoteIntake roster cap", () => {
   it("does not promote into a full roster", async () => {
     const { promoteIntake } = await import("@/engine/recruitment/YouthAcademyService");
     const world = MockFactory.createWorld();
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: Array.from({ length: 30 }, (_, i) => `r${i}`),
       youthAcademy: {
         prospects: [
@@ -562,25 +563,25 @@ describe("arch — unsupported save versions rejected, not migrated", () => {
 describe("#1201 — allocateVacancies invariants", () => {
   const mkWorld = () => {
     const w = MockFactory.createWorld({ playerHeyaId: "player" });
-    w.heyas.set("player", MockFactory.createHeya("player", { rikishiIds: [] }));
+    w.heyas.set("player", mockHeya("player", { rikishiIds: [] }));
     w.heyas.set(
       "h-a",
-      MockFactory.createHeya("h-a", { rosterTarget: 30, rikishiIds: Array(28).fill("x") })
+      mockHeya("h-a", { rosterTarget: 30, rikishiIds: Array(28).fill("x") })
     );
     w.heyas.set(
       "h-b",
-      MockFactory.createHeya("h-b", { rosterTarget: 30, rikishiIds: Array(29).fill("x") })
+      mockHeya("h-b", { rosterTarget: 30, rikishiIds: Array(29).fill("x") })
     );
     w.heyas.set(
       "h-sanct",
-      MockFactory.createHeya("h-sanct", {
+      mockHeya("h-sanct", {
         rikishiIds: [],
         welfareState: { complianceState: "sanctioned" },
       })
     );
     w.heyas.set(
       "h-frozen",
-      MockFactory.createHeya("h-frozen", {
+      mockHeya("h-frozen", {
         rikishiIds: [],
         welfareState: { sanctions: { recruitmentFreezeWeeks: 4 } },
       })

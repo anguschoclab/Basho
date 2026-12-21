@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -22,13 +23,13 @@ describe("processHeyaEconomics", () => {
   });
 
   it("should process sekitori and non-sekitori salaries and overhead correctly", () => {
-    const heya = MockFactory.createHeya("heya-1", {
+    const heya = mockHeya("heya-1", {
       funds: 10000000,
       rikishiIds: ["r-sekitori", "r-non-sekitori"],
     });
 
     // Rank "yokozuna" from RANK_HIERARCHY
-    const sekitori = MockFactory.createRikishi("r-sekitori", {
+    const sekitori = mockRikishi("r-sekitori", {
       rank: "yokozuna",
       economics: {
         cash: 1000,
@@ -41,7 +42,7 @@ describe("processHeyaEconomics", () => {
       },
     });
 
-    const nonSekitori = MockFactory.createRikishi("r-non-sekitori", {
+    const nonSekitori = mockRikishi("r-non-sekitori", {
       rank: "makushita",
     });
 
@@ -75,11 +76,11 @@ describe("processHeyaEconomics — exact salary amounts", () => {
   });
 
   it("credits yokozuna exactly RANK_HIERARCHY.yokozuna.salary to cash and totalEarnings", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 50_000_000,
       rikishiIds: ["r1"],
     });
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       rank: "yokozuna",
       economics: {
         cash: 0,
@@ -112,13 +113,13 @@ describe("processHeyaEconomics — non-sekitori only roster", () => {
   });
 
   it("deducts NON_SEKITORI_OVERHEAD_MONTHLY per rikishi and credits no salaries", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 10_000_000,
       rikishiIds: ["r1", "r2", "r3"],
     });
-    world.rikishi.set("r1", MockFactory.createRikishi("r1", { rank: "makushita" }));
-    world.rikishi.set("r2", MockFactory.createRikishi("r2", { rank: "sandanme" }));
-    world.rikishi.set("r3", MockFactory.createRikishi("r3", { rank: "jonidan" }));
+    world.rikishi.set("r1", mockRikishi("r1", { rank: "makushita" }));
+    world.rikishi.set("r2", mockRikishi("r2", { rank: "sandanme" }));
+    world.rikishi.set("r3", mockRikishi("r3", { rank: "jonidan" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
@@ -142,7 +143,7 @@ describe("processHeyaEconomics — empty roster", () => {
   });
 
   it("returns totalBurn=0 and leaves heya funds unchanged", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 5_000_000,
       rikishiIds: [],
     });
@@ -163,11 +164,11 @@ describe("processHeyaEconomics — missing economics object", () => {
   });
 
   it("creates default economics and credits salary to it", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 50_000_000,
       rikishiIds: ["r1"],
     });
-    const r = MockFactory.createRikishi("r1", { rank: "ozeki" });
+    const r = mockRikishi("r1", { rank: "ozeki" });
     // Ensure economics is absent — exercises the defensive default path
     delete r.economics;
     world.rikishi.set("r1", r);
@@ -203,11 +204,11 @@ describe("processHeyaEconomics — per-rank overhead verification", () => {
 
   for (const { rank, overhead } of sekitoriRanks) {
     it(`deducts exactly ${overhead} for a single ${rank}`, () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         funds: 50_000_000,
         rikishiIds: ["r1"],
       });
-      world.rikishi.set("r1", MockFactory.createRikishi("r1", { rank }));
+      world.rikishi.set("r1", mockRikishi("r1", { rank }));
 
       const builder = createImpactBuilder("test");
       const heyaUpdates: HeyaUpdates = {};
@@ -226,11 +227,11 @@ describe("processHeyaEconomics — phantom rikishi ID", () => {
   });
 
   it("skips rikishi IDs not in map or world without error", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 10_000_000,
       rikishiIds: ["r-real", "r-phantom"],
     });
-    world.rikishi.set("r-real", MockFactory.createRikishi("r-real", { rank: "makushita" }));
+    world.rikishi.set("r-real", mockRikishi("r-real", { rank: "makushita" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
@@ -250,11 +251,11 @@ describe("processHeyaEconomics — undefined heya.funds", () => {
   });
 
   it("handles undefined heya.funds and heyaUpdates.funds by defaulting to 0", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 0,
       rikishiIds: ["r1"],
     });
-    world.rikishi.set("r1", MockFactory.createRikishi("r1", { rank: "makushita" }));
+    world.rikishi.set("r1", mockRikishi("r1", { rank: "makushita" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
@@ -282,11 +283,11 @@ describe("processHeyaEconomics — getRikishi fallback (defensive contract)", ()
   // We test it as a public-signature contract: if a caller passes a smaller
   // map, the function should still find rikishi via world.rikishi.
   it("finds a rikishi via getRikishi(world, rId) when missing from rikishiMap", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 50_000_000,
       rikishiIds: ["r1"],
     });
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       rank: "yokozuna",
       economics: {
         cash: 0,
@@ -333,11 +334,11 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
   // such rikishi (zero salary, zero overhead), creating a free-rider exploit.
   // Target behavior: charge NON_SEKITORI_OVERHEAD_MONTHLY as a safe fallback.
   it("charges NON_SEKITORI_OVERHEAD_MONTHLY for a rikishi with unrecognized rank", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 50_000_000,
       rikishiIds: ["r-bad-rank"],
     });
-    const r = MockFactory.createRikishi("r-bad-rank", { rank: "makushita" });
+    const r = mockRikishi("r-bad-rank", { rank: "makushita" });
     // Deliberate malformed input: rank string rejected by the codec layer —
     // exercises the defensive fallback-overhead path.
     r.rank = malformedInput<Rank>("bogus_rank", "codec-rejected rank string must not become a free rider");
@@ -356,11 +357,11 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
   });
 
   it("in a mixed roster, charges valid rikishi normally and unknown-rank at fallback overhead", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 100_000_000,
       rikishiIds: ["r-valid", "r-bad-rank"],
     });
-    const valid = MockFactory.createRikishi("r-valid", {
+    const valid = mockRikishi("r-valid", {
       rank: "yokozuna",
       economics: {
         cash: 0,
@@ -372,7 +373,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
         popularity: 50,
       },
     });
-    const bad = MockFactory.createRikishi("r-bad-rank", { rank: "makushita" });
+    const bad = mockRikishi("r-bad-rank", { rank: "makushita" });
     bad.rank = malformedInput<Rank>("bogus_rank", "codec-rejected rank string must not become a free rider");
     world.rikishi.set("r-valid", valid);
     world.rikishi.set("r-bad-rank", bad);
@@ -400,11 +401,11 @@ describe("processHeyaEconomics — duplicate rikishiIds (target behavior: dedupe
   // while the ImpactBuilder's deep-merge only credits salary once (asymmetric).
   // Target behavior: dedupe rikishiIds so each rikishi is processed exactly once.
   it("processes a duplicated sekitori ID only once (deduped)", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 50_000_000,
       rikishiIds: ["r1", "r1"], // same ID listed twice
     });
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       rank: "yokozuna",
       economics: {
         cash: 0,
@@ -442,7 +443,7 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
   });
 
   it("credits each sekitori individually and sums overhead across the full roster", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 200_000_000,
       rikishiIds: ["r-yoko", "r-juryo", "r-komu", "r-ms"],
     });
@@ -457,17 +458,17 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
     });
     world.rikishi.set(
       "r-yoko",
-      MockFactory.createRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
+      mockRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
     );
     world.rikishi.set(
       "r-juryo",
-      MockFactory.createRikishi("r-juryo", { rank: "juryo", economics: mkEcon() })
+      mockRikishi("r-juryo", { rank: "juryo", economics: mkEcon() })
     );
     world.rikishi.set(
       "r-komu",
-      MockFactory.createRikishi("r-komu", { rank: "komusubi", economics: mkEcon() })
+      mockRikishi("r-komu", { rank: "komusubi", economics: mkEcon() })
     );
-    world.rikishi.set("r-ms", MockFactory.createRikishi("r-ms", { rank: "makushita" }));
+    world.rikishi.set("r-ms", mockRikishi("r-ms", { rank: "makushita" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
@@ -504,7 +505,7 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
   });
 
   it("populates breakdown with jsaSalaries and heyaOverhead separately for a mixed roster", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 100_000_000,
       rikishiIds: ["r-yoko", "r-ms"],
     });
@@ -519,9 +520,9 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
     });
     world.rikishi.set(
       "r-yoko",
-      MockFactory.createRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
+      mockRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
     );
-    world.rikishi.set("r-ms", MockFactory.createRikishi("r-ms", { rank: "makushita" }));
+    world.rikishi.set("r-ms", mockRikishi("r-ms", { rank: "makushita" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
@@ -544,7 +545,7 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
   });
 
   it("behaves identically when breakdown parameter is omitted (regression guard)", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       funds: 100_000_000,
       rikishiIds: ["r-yoko", "r-ms"],
     });
@@ -559,9 +560,9 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
     });
     world.rikishi.set(
       "r-yoko",
-      MockFactory.createRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
+      mockRikishi("r-yoko", { rank: "yokozuna", economics: mkEcon() })
     );
-    world.rikishi.set("r-ms", MockFactory.createRikishi("r-ms", { rank: "makushita" }));
+    world.rikishi.set("r-ms", mockRikishi("r-ms", { rank: "makushita" }));
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};

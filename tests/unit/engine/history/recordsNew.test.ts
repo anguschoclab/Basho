@@ -44,7 +44,7 @@ describe("onBashoEnded — new leaderboards", () => {
       careerAbsences: 14,
       consecutiveBashoFought: 40,
       stats: {
-        ...MockFactory.createRikishi("tmp").stats,
+        ...mockRikishi("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
@@ -107,7 +107,7 @@ describe("onBashoEnded — new leaderboards", () => {
       rank: "yokozuna",
       division: "makuuchi",
       stats: {
-        ...MockFactory.createRikishi("tmp").stats,
+        ...mockRikishi("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
@@ -183,7 +183,7 @@ describe("onRikishiRetired — active-board cleanup", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
       stats: {
-        ...MockFactory.createRikishi("tmp").stats,
+        ...mockRikishi("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
