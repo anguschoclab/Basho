@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -27,14 +28,14 @@ function makeWorldWithPair(
 
 describe("applyMentorshipBonuses", () => {
   it("increases apprentice technique when the mentor has a higher technique", () => {
-    const world = makeWorldWithPair({ technique: 70 }, { technique: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 70 } }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
     expect((update?.stats as { technique: number }).technique).toBe(51);
   });
 
   it("decreases apprentice adaptability for an active mentorship", () => {
-    const world = makeWorldWithPair({ technique: 70 }, { technique: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 70 } }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
     expect((update?.stats as { adaptability: number }).adaptability).toBe(49);
@@ -42,25 +43,25 @@ describe("applyMentorshipBonuses", () => {
 
   it("skips unmentored rikishi", () => {
     const lone = mockRikishi("lone", { rank: "makushita", heyaId: "h1" });
-    const world = makeWorldWithPair({ technique: 80 }, { technique: 50 }, [lone]);
+    const world = makeWorldWithPair({ stats: { technique: 80 } }, { stats: { technique: 50 } }, [lone]);
     const impact = applyMentorshipBonuses(world);
     expect(impact.entities?.rikishiUpdates?.has("lone")).toBe(false);
   });
 
   it("skips apprentices whose mentor is injured", () => {
-    const world = makeWorldWithPair({ technique: 70, injured: true }, { technique: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 70 }, injured: true }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
   it("skips apprentices whose mentor is retired", () => {
-    const world = makeWorldWithPair({ technique: 70, isRetired: true }, { technique: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 70 }, isRetired: true }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
   it("skips updates when the technique gap is below the threshold", () => {
-    const world = makeWorldWithPair({ technique: 55 }, { technique: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 55 } }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
@@ -69,7 +70,7 @@ describe("applyMentorshipBonuses", () => {
     // S7-37: growth clamps at getEffectiveCeiling (talent/PA/maturity), not
     // MAX_STAT_CEILING — and a stat already above its effective ceiling is
     // preserved, never clamped down.
-    const world = makeWorldWithPair({ technique: 140 }, { technique: 98, adaptability: 50 });
+    const world = makeWorldWithPair({ stats: { technique: 140 } }, { stats: { technique: 98, adaptability: 50 } });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
     expect((assertDefined(update).stats as { technique: number }).technique).toBe(98);
@@ -77,7 +78,7 @@ describe("applyMentorshipBonuses", () => {
   });
 
   it("handles multiple apprentices of the same mentor", () => {
-    const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", technique: 70 });
+    const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", stats: { technique: 70 } });
     const apprentice1 = mockRikishi("apprentice1", {
       rank: "makushita",
       heyaId: "h1",

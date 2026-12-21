@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { mockRikishi, makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName } from "@/engine/types/basho";

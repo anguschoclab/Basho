@@ -12,7 +12,8 @@ import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyaka
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MYOSEKI_TOTAL_COUNT } from "@/constants/engine/economic";
 import { INTAI_KIN_YOKOZUNA, INTAI_KIN_LOWER } from "@/constants/engine/economic";
 import type { MyosekiMarket } from "@/engine/types/myoseki";

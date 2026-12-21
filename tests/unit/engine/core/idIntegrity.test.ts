@@ -15,7 +15,8 @@ import {
   validateWorldIdIntegrity,
   type IdIntegrityViolation,
 } from "@/engine/core/idIntegrity";
-import { mockRetiredSummary, makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRetiredSummary, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Oyakata } from "@/engine/types/oyakata";

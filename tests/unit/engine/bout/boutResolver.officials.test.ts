@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Gyoji, Shimpan } from "@/engine/types/gyoji";
 import type { WorldState } from "@/engine/types/world";
@@ -51,8 +52,8 @@ function makeWorldWithPools(): WorldState {
 
 describe("resolveBout — gyoji & shimpan officiation", () => {
   it("assigns a gyojiId to the bout result", () => {
-    const east = mockRikishi("r-east", { power: 60 });
-    const west = mockRikishi("r-west", { power: 50 });
+    const east = mockRikishi("r-east", { stats: { power: 60 } });
+    const west = mockRikishi("r-west", { stats: { power: 50 } });
     const basho = makeMockBasho();
     const world = makeWorldWithPools();
     const ctx = makeCtx();
@@ -62,8 +63,8 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
   });
 
   it("records bout in gyojiPool (boutsOfficiated increments)", () => {
-    const east = mockRikishi("r-east", { power: 60 });
-    const west = mockRikishi("r-west", { power: 50 });
+    const east = mockRikishi("r-east", { stats: { power: 60 } });
+    const west = mockRikishi("r-west", { stats: { power: 50 } });
     const basho = makeMockBasho();
     const world = makeWorldWithPools();
     const ctx = makeCtx();
@@ -83,8 +84,8 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
     // Create a bout that will trigger monoii — this is hard to force deterministically
     // so we verify the wiring exists by checking that shimpanPanelIds is set when
     // result.monoii is true. We use a high-aggression bout to increase monoii chance.
-    const east = mockRikishi("r-east", { power: 80, technique: 20 });
-    const west = mockRikishi("r-west", { power: 80, technique: 20 });
+    const east = mockRikishi("r-east", { stats: { power: 80, technique: 20 } });
+    const west = mockRikishi("r-west", { stats: { power: 80, technique: 20 } });
     const basho = makeMockBasho();
     const world = makeWorldWithPools();
     const ctx = makeCtx();

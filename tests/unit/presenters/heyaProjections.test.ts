@@ -11,7 +11,8 @@ import {
   projectStableBashoForm,
   projectStableLeague,
 } from "@/presenters/projections/heyaProjections";
-import { mockOyakata, mockRetiredSummary, makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, mockRetiredSummary, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { BashoResult } from "@/engine/types/basho";
@@ -22,8 +23,8 @@ vi.mock("@/presenters/rikishi/index", () => ({
 }));
 
 function makeFixtureWorld() {
-  const r1 = mockRikishi("r1", { heyaId: "h1", birthYear: 1995 });
-  const r2 = mockRikishi("r2", { heyaId: "h1", birthYear: 2000 });
+  const r1 = mockRikishi("r1", { heyaId: "h1", birthYear: 1995, shikona: "Wrestler-r1" });
+  const r2 = mockRikishi("r2", { heyaId: "h1", birthYear: 2000, shikona: "Wrestler-r2" });
   return makeMockWorld({
     rikishi: new Map([
       ["r1", r1],

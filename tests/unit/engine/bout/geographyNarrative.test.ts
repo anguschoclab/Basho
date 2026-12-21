@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { buildPersonGeographyFacts } from "@/engine/bout/narrative/personGeography";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
 

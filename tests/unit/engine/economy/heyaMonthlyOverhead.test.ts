@@ -7,7 +7,8 @@ import {
   NON_SEKITORI_OVERHEAD_MONTHLY,
 } from "@/constants/engine/economic";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
-import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";

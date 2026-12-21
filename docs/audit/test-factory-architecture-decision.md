@@ -229,3 +229,32 @@ in one codemod wave. Measured mechanics evidence:
   Migrate manually (2 in this cohort).
 
 
+
+## Consumer waves 2-3 landed — the golden-master protocol
+
+Wave 2 (3-4 call-site cohort, 63 files): 558/558 tests green with ZERO
+informative failures. Wave 3 (5-6 cohort, 39 files): 340/340 green after
+repairing 2 files, and wave 3 produced the protocol for the last
+migration-hard case:
+
+- **Golden-master / snapshot files must NOT be retrained onto new fixture
+  defaults.** Their entire purpose is pinning production output for fixed
+  inputs, so a blind codemod migration silently changes the input data and
+  the snapshot mismatch invites `vitest -u` — which destroys the pin's
+  continuity (you can no longer tell production drift from input drift).
+  The correct migration: write the pre-migration legacy defaults as
+  explicit overrides in the fixture construction (a shared `legacyInput`
+  constant + thin local helper), verified by iterating on the snapshot diff
+  until byte-identical. Measured: banzukePublisher.characterization needed
+  exactly the documented legacy deltas — `Wrestler-x` naming, `heya-x`,
+  birthYear 1995, careerWins 20/10, condition 90, basho W/L 3/1, rankNumber
+  5 — and nothing else; the diff-driven loop converged in two rounds.
+  General rule: golden/snapshot/characterization files get explicit-input
+  restoration; ordinary behavioral tests get failure-driven explicit
+  requirements.
+- **Codemod keep-set enforcement matters.** The wave-3 codemod swept
+  factoryContracts.test.ts — the file that pins legacy facade behavior BY
+  DESIGN — which would have inverted every pin it contains. Caught in
+  review, reverted. Permanent keep-set: factoryContracts.test.ts,
+  factoryCharacterization.test.ts, factoryCore.test.ts, and any
+  golden-master file (handled manually per above).

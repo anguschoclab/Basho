@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ChronicleService } from "@/engine/simulation/ChronicleService";
-import { mockRikishi, makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 
 describe("ChronicleService.finalizeReport", () => {

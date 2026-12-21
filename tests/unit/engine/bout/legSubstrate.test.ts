@@ -15,7 +15,7 @@
  * empirical backstop, not a unit test).
  */
 import { describe, it, expect } from "vitest";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initPhysicalBody, leadLegLoad } from "@/engine/bout/boutSpatial";
 import { integrateLateralClampDecaySync } from "@/engine/bout/physics/battleShared";

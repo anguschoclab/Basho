@@ -8,7 +8,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { toIdMap } from "@/engine/utils/index";
-import { makeMockWorld, makeMockBasho, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 
@@ -39,13 +40,36 @@ function makeResultFixture(yusho: string, extras: Partial<BashoResult> = {}): Ba
   };
 }
 
+// Migration-explicit input restoration: this golden master pins exact
+// production output for fixed inputs, so the pre-migration utils.mockRikishi
+// defaults the snapshots were recorded against are written explicitly here
+// rather than retraining the snapshots onto new arbitrary input data.
+const legacyRikishiInput = {
+  birthYear: 1995,
+  careerWins: 20,
+  careerLosses: 10,
+  condition: 90,
+  currentBashoWins: 3,
+  currentBashoLosses: 1,
+  rankNumber: 5,
+} as const;
+
+function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1]) {
+  return mockRikishi(id, {
+    shikona: `Wrestler-${id}`,
+    heyaId: `heya-${id}`,
+    ...legacyRikishiInput,
+    ...overrides,
+  });
+}
+
 function postBashoWorld(): WorldState {
   const rikishi = [
-    mockRikishi("r_yoko", { rank: "yokozuna" }),
-    mockRikishi("r_ozeki", { rank: "ozeki" }),
-    mockRikishi("r_sek", { rank: "sekiwake" }),
-    mockRikishi("r_m5", { rank: "maegashira", rankNumber: 5 }),
-    mockRikishi("r_m10", { rank: "maegashira", rankNumber: 10 }),
+    legacyRikishi("r_yoko", { rank: "yokozuna" }),
+    legacyRikishi("r_ozeki", { rank: "ozeki" }),
+    legacyRikishi("r_sek", { rank: "sekiwake" }),
+    legacyRikishi("r_m5", { rank: "maegashira", rankNumber: 5 }),
+    legacyRikishi("r_m10", { rank: "maegashira", rankNumber: 10 }),
   ];
   return makeMockWorld({
     year: YEAR,

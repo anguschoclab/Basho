@@ -1,19 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { applyRivalryToRikishi } from "@/engine/bout/boutResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
 describe("applyRivalryToRikishi — falsy zero stat handling", () => {
   it("zero stats are preserved (not defaulted to 50)", () => {
     const r = mockRikishi("zero", {
-      power: 0,
-      speed: 0,
-      technique: 0,
-      mental: 0,
-      balance: 0,
-      stamina: 0,
-      aggression: 0,
+      stats: { power: 0, speed: 0, technique: 0, mental: 0, balance: 0, stamina: 0, aggression: 0 },
       condition: 100,
     });
 
@@ -63,13 +57,7 @@ describe("applyRivalryToRikishi — falsy zero stat handling", () => {
 
   it("normal stats are unchanged (modulo condition multiplier)", () => {
     const r = mockRikishi("normal", {
-      power: 70,
-      speed: 60,
-      technique: 65,
-      mental: 55,
-      balance: 50,
-      stamina: 80,
-      aggression: 45,
+      stats: { power: 70, speed: 60, technique: 65, mental: 55, balance: 50, stamina: 80, aggression: 45 },
       condition: 100,
     });
 
@@ -87,7 +75,7 @@ describe("applyRivalryToRikishi — falsy zero stat handling", () => {
 
   it("rivalry heat boosts aggression but preserves zero base", () => {
     const r = mockRikishi("zero-aggression", {
-      aggression: 0,
+      stats: { aggression: 0 },
       condition: 100,
     });
 
@@ -99,7 +87,7 @@ describe("applyRivalryToRikishi — falsy zero stat handling", () => {
 
   it("rivalry spite modifies mental but preserves zero base", () => {
     const r = mockRikishi("zero-mental", {
-      mental: 0,
+      stats: { mental: 0 },
       condition: 100,
     });
 

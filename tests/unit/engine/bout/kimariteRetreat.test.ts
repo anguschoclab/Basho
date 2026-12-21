@@ -22,7 +22,8 @@ import { describe, it, expect } from "vitest";
 import { KIMARITE_STRATEGIES } from "@/engine/bout/kimarite/kimariteStrategies";
 import { classifyPushExitKimarite } from "@/engine/bout/terminalKimarite";
 import { SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
+import { makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { SpatialBoutContext } from "@/engine/types/combat-spatial";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -64,8 +65,8 @@ describe("okuri- family attempt windows reject static victims (WS2)", () => {
     // The victim standing passively at the edge being pushed is the yorikiri/
     // oshidashi geometry, not the rear push-out. Today's condition accepts
     // exactly this state (atEdge + loser momentum <= 0) — RED.
-    const east = mockRikishi("east", { power: 70 });
-    const west = mockRikishi("west", { power: 55 });
+    const east = mockRikishi("east", { stats: { power: 70 } });
+    const west = mockRikishi("west", { stats: { power: 55 } });
     const st = makeEngineStateV2({ phase: { tag: "push_battle", state: makePushBattleState() } });
     const ctx = makeCtx();
     const holds = strategy("okuridashi").condition(east, west, ctx, st, "east", "west");
@@ -77,8 +78,8 @@ describe("okuri- family attempt windows reject static victims (WS2)", () => {
     // the winner in pursuit. After the redesign this window exists; today no
     // retreat key exists at all — RED (fails because the static-rejection
     // repair and the retreat acceptance are two halves of one condition).
-    const east = mockRikishi("east", { power: 70 });
-    const west = mockRikishi("west", { power: 55 });
+    const east = mockRikishi("east", { stats: { power: 70 } });
+    const west = mockRikishi("west", { stats: { power: 55 } });
     const st = makeEngineStateV2({ phase: { tag: "push_battle", state: makePushBattleState() } });
     // West retreating backward: west's backward direction is -x, so a strong
     // negative momentumX magnitude beyond passive shared-drive values.
@@ -90,8 +91,8 @@ describe("okuri- family attempt windows reject static victims (WS2)", () => {
   it("okuritaoshi attempt condition rejects a static dominated victim at the rope", () => {
     // Same defect inverted in volume — the static victim + victim-lean state
     // is the common dominated ending, inflating the technique 4.5x — RED.
-    const east = mockRikishi("east", { power: 70 });
-    const west = mockRikishi("west", { power: 55 });
+    const east = mockRikishi("east", { stats: { power: 70 } });
+    const west = mockRikishi("west", { stats: { power: 55 } });
     const st = makeEngineStateV2({ phase: { tag: "push_battle", state: makePushBattleState() } });
     const ctx = makeCtx({ westCoGOffset: 0.18 }); // victim leaning, passive
     const holds = strategy("okuritaoshi").condition(east, west, ctx, st, "east", "west");

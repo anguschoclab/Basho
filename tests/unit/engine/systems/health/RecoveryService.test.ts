@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("RecoveryService", () => {
   describe("tickRikishiRecovery", () => {

@@ -4,7 +4,8 @@ import {
   enrichAlmanacRecord,
   createEmptyAlmanacRecord,
 } from "@/engine/almanac/narrativeEnrichment";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoResult, KeyBoutEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiCareerRecord } from "@/engine/almanac/types";

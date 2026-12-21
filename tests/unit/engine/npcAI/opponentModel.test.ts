@@ -6,7 +6,7 @@ import {
   suggestCounterTactic,
 } from "@/engine/npc/OpponentModel";
 import type { OpponentTacticModel } from "@/engine/npc/types";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Style } from "@/engine/types/combat";
 

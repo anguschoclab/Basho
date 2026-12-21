@@ -3,7 +3,8 @@ import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/should
 import { resolveLoopDecision } from "@/engine/npc/decision/LoopDecisionEngine";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { processDramaTick, checkBashoDayDrama } from "@/engine/bard/dramaGenerator";
-import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { OVERSLEEP_CHANCE } from "@/constants/engine/generation";

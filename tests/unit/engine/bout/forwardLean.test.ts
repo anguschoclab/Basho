@@ -25,7 +25,7 @@
  * downstream stream and shifts every technique count observably.
  */
 import { describe, it, expect } from "vitest";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";

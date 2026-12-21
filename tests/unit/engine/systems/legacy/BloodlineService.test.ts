@@ -1,7 +1,8 @@
 // src/engine/legacy/__tests__/BloodlineService.test.ts
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 
@@ -34,7 +35,6 @@ function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrai
 describe("BloodlineService.applyHeritageBonus", () => {
   it("adds technique bonus to rikishi carrying the bloodline trait", () => {
     const r = mockRikishi("r1", {
-      technique: 60,
       stats: {
         technique: 60,
         power: 50,
@@ -61,7 +61,6 @@ describe("BloodlineService.applyHeritageBonus", () => {
 
   it("does not double-apply bonus beyond ceiling", () => {
     const r = mockRikishi("r1", {
-      technique: 99,
       stats: {
         technique: 99,
         power: 50,
@@ -89,7 +88,6 @@ describe("BloodlineService.applyHeritageBonus", () => {
 
   it("skips rikishi with no lineage bloodlineTraitId", () => {
     const r = mockRikishi("r1", {
-      technique: 60,
       stats: {
         technique: 60,
         power: 50,
