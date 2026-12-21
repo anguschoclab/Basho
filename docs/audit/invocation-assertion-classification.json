@@ -83,6 +83,18 @@
     "tests/unit/components/layout/HolidayDialog.test.tsx::calls onCancel when cancel is clicked::onCancel": {
       "classification": "legitimate-cardinality-contract",
       "justification": "onCancel is a zero-arg cancel callback; exactly-once after one click fully pins the wiring."
+    },
+    "tests/unit/electron/mainSecurity.test.ts::will-navigate blocks navigation to foreign origins::event.preventDefault": {
+      "classification": "legitimate-zero-arg-contract",
+      "justification": "preventDefault() is zero-arg \u2014 the call IS the entire navigation-blocking effect at this seam; exactly-once on a test-controlled event fake fully pins the interaction, and the positive/negative origin companions are pinned in the sibling dev-server test. There is no argument content to inspect."
+    },
+    "tests/unit/electron/mainSecurity.test.ts::will-navigate blocks unparseable URLs (fail-closed)::event.preventDefault": {
+      "classification": "legitimate-zero-arg-contract",
+      "justification": "preventDefault() is zero-arg \u2014 the call IS the entire navigation-blocking effect at this seam; exactly-once on a test-controlled event fake fully pins the interaction, and the positive/negative origin companions are pinned in the sibling dev-server test. There is no argument content to inspect."
+    },
+    "tests/unit/electron/mainSecurity.test.ts::will-attach-webview prevents attachment::event.preventDefault": {
+      "classification": "legitimate-zero-arg-contract",
+      "justification": "preventDefault() is zero-arg \u2014 the call IS the entire navigation-blocking effect at this seam; exactly-once on a test-controlled event fake fully pins the interaction, and the positive/negative origin companions are pinned in the sibling dev-server test. There is no argument content to inspect."
     }
   }
 }

@@ -4,18 +4,13 @@ Generated from `scripts/audit/report-invocation-classification.ts`. Classificati
 
 ## Totals
 
-- companion-present: 254
+- companion-present: 256
 - legitimate-cardinality-contract: 21
-- review-needed: 5
+- legitimate-zero-arg-contract: 3
 - total occurrences: 280
 
-## Review-needed inventory (5)
+## Review-needed inventory (0)
 
 | occurrence | form |
 | --- | --- |
-| `tests/unit/components/KeshoEditor.test.tsx::clicking a preset applies its colors via the editor::mockSetKeshoConfig` | cardinality-only |
-| `tests/unit/electron/mainSecurity.test.ts::will-navigate blocks navigation to foreign origins::event.preventDefault` | cardinality-only |
-| `tests/unit/electron/mainSecurity.test.ts::will-navigate blocks unparseable URLs (fail-closed)::event.preventDefault` | cardinality-only |
-| `tests/unit/electron/mainSecurity.test.ts::will-attach-webview prevents attachment::event.preventDefault` | cardinality-only |
-| `tests/unit/engine/tick/basho.pipeline.test.ts::advanceOneDay during interim does NOT call phase01_basho_bouts::worldEngine.simulateBoutsForDay` | negative-bare |
 

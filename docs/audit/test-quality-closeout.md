@@ -9,8 +9,8 @@ Numbers are exact scanner measurements, not estimates.
 
 - **Committed** = the state of files at `HEAD` — what CI scans.
 - **Worktree** = the shared dirty tree including foreign in-flight work.
-  The existence-assertion sweep (Phase 4) is foreign work that is real but
-  **not yet landed** — the committed column is the honest one until it does.
+  The existence-assertion sweep **landed 2026-12-21 in `ec571bcf5`** —
+  committed and worktree truths now coincide for this metric.
 
 ## Headline metrics
 
@@ -23,7 +23,7 @@ Numbers are exact scanner measurements, not estimates.
 | explicit-`any` in test files | exempt by blanket lint override | **0 real occurrences; exemption removed** | same | enforced by `no-explicit-any` — exemption was scar tissue |
 | `negativeBareToHaveBeenCalled` | 100 unclassified | 100 **fully classified** | same | 254 companion-present + 21 legitimate zero-arg + 5 foreign-blocked across bare+cardinality (see classification below) |
 | `cardinalityOnlyInvocation` | 155 unclassified | 180 classified | same | count grew because upgraded tests add positive cardinality *controls* — growth is not regression |
-| `toBeDefined` | ~584 | 578 | **145** | foreign sweep (−433) verified real in worktree, pending landing |
+| `toBeDefined` | ~584 | **23** | 23 | sweep LANDED (`ec571bcf5`): −96%, far beyond the ~143 self-estimate |
 | `nonNullAssertion` | ~2,001 | 1,994 | — | not blanket-flipped; ratchet prevents growth; reduction rides the factory migration |
 
 ## Invocation-assertion classification (final)
@@ -92,8 +92,13 @@ independent of the migration was measured as churn without information gain.
    composition helpers to converge. `tests/unit/engine/utils.ts` is finally
    clean of foreign edits, but ~244 foreign files remain dirty tree-wide;
    consumer-gravity waves stay collision-prone until the tree settles.
-2. **Phase 4 landing verification** — when the foreign existence sweep
-   commits: verify, rebaseline HEAD-pinned, close the 5 invocation residuals.
+2. ~~Phase 4 landing verification~~ — **COMPLETE 2026-12-21**: sweep verified
+   (584→28 raw / 23 scanner-counted committed), baseline HEAD-pinned exact,
+   invocation classification at **0 review-needed** (256 companion-present,
+   24 legitimate) — the foreign landing upgraded the 3 mainSecurity residuals
+   itself; KeshoEditor/basho.pipeline remain foreign in-flight with their own
+   ratchet increases to absorb. Watch items quantified: assertionNever 11,
+   all confined to the foreign-dirty kimariteClassifier bout file.
 3. **Mutation spike (5B)** — install/validate stryker, measure cost, then
    wire CI observe-only.
 4. **Bout-physics test-quality watch items** — `expectCalls`,

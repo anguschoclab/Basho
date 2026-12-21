@@ -98,9 +98,19 @@ Heya comparison:
   defaults, e.g. `boutResultApplier.dailyOverride`'s local `makeRikishi`).
 - Non-wrapper duplicates by entity: world 55, match 15, rikishi 14,
   oyakata 14, candidate 7, bout 5, heya 4, basho 4, sponsor 3, gyoji 1,
-  staff 1. **World duplication dominates** — and world is exactly where the
-  two canonical sources are already identical, making those 55 the cheapest
-  and safest migrations.
+  staff 1. **World duplication dominates.**
+- **CORRECTION (2026-12-21, measured):** the earlier claim that the two
+  canonical world factories are already identical is DISPROVEN. A structural
+  probe diffing `MockFactory.createWorld()` vs `utils.makeMockWorld()` with
+  no overrides found 6 top-level divergences: `id` ("world_default" vs
+  "world-test"), `cyclePhase` ("pre_basho" vs "interim" — simulation-significant,
+  selects different pipelines), `calendar` (present-and-shaped vs absent),
+  `meta.history` ([] vs absent), `economy.mediaState` (shaped vs absent),
+  `rng` (absent vs present with seed "test-seed"). There is NO cheap
+  already-identical first entity; every migration wave needs per-field
+  behavior-preservation pins and explicit default decisions. Migration
+  ordering should instead be driven by drift severity and consumer
+  collision risk, measured per entity before each wave.
 - Only 37/123 non-wrapper factories accept an overrides parameter; 86 are
   fixed-shape constructors, mechanically replaceable with canonical calls
   plus explicit overrides.
@@ -148,10 +158,12 @@ the test's actual requirement becomes visible.
    the unified defaults table above — RED before any core edit.
 2. Facade signatures compile-compatible at every step; no consumer file is
    touched in the central-infrastructure wave.
-3. Migration waves ordered by census evidence: world duplicates first
-   (structurally converged, cheapest), then fixed-shape factories (no
-   overrides param), then drift adapters, then custom domain fixtures with
-   documented justification or migration.
+3. Migration waves ordered by measured drift severity and collision risk
+   (per the correction above — the world-identical premise is falsified):
+   fixed-shape factories first (86 with no overrides param — mechanically
+   replaceable regardless of entity), then drift adapters, then duplicates
+   per entity after per-entity drift measurement, then custom domain
+   fixtures with documented justification or migration.
 4. The allowlist shrinks every wave; the 4 stale entries are removed in the
    first wave; the legacy regex gate is superseded by the census AST classification.
 5. No production code changes. Ever. In this program.
