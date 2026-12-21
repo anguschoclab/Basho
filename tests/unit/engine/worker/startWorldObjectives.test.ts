@@ -12,11 +12,12 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineCommand } from "@/engine/worker/types";
 
 function craftedWorld(seed: string): WorldState {
-  const heya = MockFactory.createHeya("h-player", {
+  const heya = mockHeya("h-player", {
     oyakataId: "o-player",
     funds: 10_000_000,
     politicalCapital: 50,

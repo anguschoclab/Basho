@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 
 /**
@@ -22,7 +23,7 @@ function makeWorldWithCandidate(candidateId: string, birthYear: number) {
   tp.candidates[candidateId] = cand;
   tp.pools.high_school.candidatesVisible.push(candidateId);
   world.recruitment.talentPool = tp;
-  world.heyas.set("h1" as Id, MockFactory.createHeya("h1" as Id));
+  world.heyas.set("h1" as Id, mockHeya("h1" as Id));
   return world;
 }
 

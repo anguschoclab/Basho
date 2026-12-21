@@ -18,6 +18,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
@@ -86,9 +87,9 @@ function impactChannels(impact: StateImpact): string[] {
 }
 
 function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
-  const heya = MockFactory.createHeya("h-fixture", { funds: 50_000_000 });
+  const heya = mockHeya("h-fixture", { funds: 50_000_000 });
   const rikishi = Array.from({ length: 6 }, (_, i) =>
-    MockFactory.createRikishi(`r-${i}`, { heyaId: heya.id })
+    mockRikishi(`r-${i}`, { heyaId: heya.id })
   );
   return MockFactory.createWorld({
     cyclePhase,

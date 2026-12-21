@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { spawnCulturalAgent } from "@/engine/npc/agents/CulturalAgent";
 import { executeAgentDecisions } from "@/engine/npc/execution";
@@ -13,7 +14,7 @@ function culturalFixture(
   options: { tradition?: number; funds?: number; cultureMemoryWeek?: number } = {}
 ) {
   const tradition = options.tradition ?? 90;
-  const heya = MockFactory.createHeya("h-npc", {
+  const heya = mockHeya("h-npc", {
     oyakataId: "o-npc",
     rikishiIds: ["r-1"],
     funds: options.funds ?? 10_000_000,
@@ -35,7 +36,7 @@ function culturalFixture(
       lastExecutedAt: { culture: options.cultureMemoryWeek },
     };
   }
-  const rikishi = MockFactory.createRikishi("r-1", {
+  const rikishi = mockRikishi("r-1", {
     heyaId: "h-npc",
     personId: "p-1",
     division: "makuuchi",

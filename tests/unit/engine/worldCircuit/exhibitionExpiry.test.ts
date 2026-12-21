@@ -5,6 +5,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { PendingExhibition } from "@/engine/types/world";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 
@@ -29,9 +30,9 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
   const worldAt = (week: number, pendingExhibitions: PendingExhibition[] = []) =>
     MockFactory.createWorld({
       week,
-      heyas: new Map([["heya1", MockFactory.createHeya("heya1")]]),
+      heyas: new Map([["heya1", mockHeya("heya1")]]),
       rikishi: new Map([
-        ["r1", MockFactory.createRikishi("r1", { heyaId: "heya1", rank: "sekiwake" })],
+        ["r1", mockRikishi("r1", { heyaId: "heya1", rank: "sekiwake" })],
       ]),
       pendingExhibitions,
     });

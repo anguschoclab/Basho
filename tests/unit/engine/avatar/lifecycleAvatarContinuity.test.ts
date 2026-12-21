@@ -20,6 +20,7 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -86,7 +87,7 @@ describe("promoteIntake — identity continuity", () => {
       year: 2026,
       week: 1,
       heyas: new Map([
-        ["h1", MockFactory.createHeya("h1", { name: "Test Heya", funds: 10_000_000 })],
+        ["h1", mockHeya("h1", { name: "Test Heya", funds: 10_000_000 })],
       ]),
       playerHeyaId: "h1",
     });

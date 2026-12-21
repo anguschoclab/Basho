@@ -14,6 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { projectGlobalCup } from "@/presenters/projections/globalCupProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { GlobalCupState, GlobalCupPhase } from "@/engine/types/globalCup";
 import type { WorldState } from "@/engine/types/world";
@@ -44,9 +45,9 @@ function worldWithCup(cup: GlobalCupState | undefined): WorldState {
   return MockFactory.createWorld({
     ...(cup ? { globalCup: cup } : {}),
     rikishi: new Map([
-      ["r1", MockFactory.createRikishi("r1", { shikona: "Terunofuji", heyaId: "h1" })],
+      ["r1", mockRikishi("r1", { shikona: "Terunofuji", heyaId: "h1" })],
     ]),
-    heyas: new Map([["h1", MockFactory.createHeya("h1", { name: "Isegahama" })]]),
+    heyas: new Map([["h1", mockHeya("h1", { name: "Isegahama" })]]),
   });
 }
 

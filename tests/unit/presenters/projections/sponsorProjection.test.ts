@@ -14,6 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Sponsor, SponsorRelationship, SponsorTier } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -54,7 +55,7 @@ function worldWithSponsors(
   sponsors: Sponsor[],
   week = KNOWN_WEEK
 ): WorldState {
-  const heya = MockFactory.createHeya(PLAYER_HEYA, { koenkaiBand: "none" });
+  const heya = mockHeya(PLAYER_HEYA, { koenkaiBand: "none" });
   return MockFactory.createWorld({
     playerHeyaId: PLAYER_HEYA,
     week,

@@ -9,6 +9,7 @@ import {
   isDurableEvent,
 } from "@/engine/events/events";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { EngineEventType, EventsState } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -493,7 +494,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
 
     it("emits GOVERNANCE_RULING via governanceRuling factory", () => {
       const world = MockFactory.createWorld();
-      world.heyas = new Map([["h1", MockFactory.createHeya("h1", { name: "MockHeya" })]]);
+      world.heyas = new Map([["h1", mockHeya("h1", { name: "MockHeya" })]]);
       EventBus.governanceRuling(world, "h1", {
         decision: "ban",
         reason: "Scandal",
@@ -538,7 +539,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     it("governanceRuling enriches context with heya name and oyakata name", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([
-          ["h1", MockFactory.createHeya("h1", { name: "Isegahama", oyakataId: "o1" })],
+          ["h1", mockHeya("h1", { name: "Isegahama", oyakataId: "o1" })],
         ]),
         oyakata: new Map([
           ["o1", mockOyakata("o1", { name: "Master Isegahama", shikona: "Isegahama-Oyakata" })],

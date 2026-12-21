@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { evaluatePlanOutcome, computePlanBaseline } from "@/engine/npc/planOutcomes";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { AIPlan } from "@/engine/npc/types";
@@ -51,12 +52,12 @@ function makeWorld(opts: WorldOpts = {}): WorldState {
     opts.rikishiRanks ?? (["maegashira", "maegashira"] as Rank[]),
     (_rank, i) => `r${i}`,
     (rank, i) =>
-      MockFactory.createRikishi(`r${i}`, {
+      mockRikishi(`r${i}`, {
         heyaId: "heya-a",
         rank,
       })
   );
-  const heya = MockFactory.createHeya("heya-a", {
+  const heya = mockHeya("heya-a", {
     rikishiIds: [...rikishi.keys()],
     ...opts.heyaOverrides,
   });

@@ -9,6 +9,7 @@ import { createEmptyImpact } from "@/engine/core/StateImpact";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
@@ -197,7 +198,7 @@ describe("pipelineRunner", () => {
   });
 
   it("does not snapshot state for pure phases, allowing in-place mutations to persist on error", () => {
-    const heya = MockFactory.createHeya("h1", { prestige: 10 });
+    const heya = mockHeya("h1", { prestige: 10 });
     const world = MockFactory.createWorld({ heyas: new Map([["h1", heya]]) });
 
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -78,7 +79,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
   const BASE_LEVEL = 10;
 
   function createWorldWithHeya(funds: number = BASE_FUNDS, level: number = BASE_LEVEL) {
-    const heya = MockFactory.createHeya(HEYA_ID, {
+    const heya = mockHeya(HEYA_ID, {
       funds,
       facilities: { training: level, recovery: level, nutrition: level },
     });

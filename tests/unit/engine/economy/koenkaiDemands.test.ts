@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   tickMonthlyKoenkaiDemands,
   resolveKoenkaiDemand,
@@ -10,7 +11,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Koenkai } from "@/engine/types/sponsors";
 
 function makeWorld(withKoenkai = true) {
-  const heya = MockFactory.createHeya("h1", { funds: 5_000_000 });
+  const heya = mockHeya("h1", { funds: 5_000_000 });
   heya.koenkaiId = "k1";
   const koenkai: Koenkai = {
     koenkaiId: "k1",

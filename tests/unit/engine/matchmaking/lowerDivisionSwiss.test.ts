@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
@@ -19,7 +20,7 @@ function setStandings(
 }
 
 function mk(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi(id, {
     id,
     division: "makushita",
     rank: "makushita",
@@ -40,7 +41,7 @@ describe("buildLowerDivisionSwiss — pool filtering", () => {
     const kyujo = mk("mk-3", { isKyujo: true });
     const injured = mk("mk-4", { injured: true });
     const retired = mk("mk-5", { isRetired: true });
-    const makuuchi = MockFactory.createRikishi({ id: "mk-6", division: "makuuchi" });
+    const makuuchi = mockRikishi("mk-6", { id: "mk-6", division: "makuuchi" });
 
     const basho = MockFactory.createBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(

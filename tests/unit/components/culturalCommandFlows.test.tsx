@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { StableCulturePanel } from "@/components/stable/StableCulturePanel";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { StableCultureDTO } from "@/presenters/projections/cultureProjections";
 
 afterEach(cleanup);
@@ -50,7 +51,7 @@ describe("cultural command components", () => {
     const world = MockFactory.createWorld({
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
-    const rikishi = MockFactory.createRikishi("r", {
+    const rikishi = mockRikishi("r", {
       personId: "p",
       heyaId: "h",
       shikona: "Testyama",
@@ -98,7 +99,7 @@ describe("cultural command components", () => {
   });
 
   it("disables paid controls honestly when funds cannot cover the action", () => {
-    const rikishi = MockFactory.createRikishi("r", { personId: "p", heyaId: "h" });
+    const rikishi = mockRikishi("r", { personId: "p", heyaId: "h" });
     render(
       <CulturalCareControls
         rikishi={rikishi}

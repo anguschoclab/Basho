@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate, SuitorRef } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
@@ -113,11 +113,11 @@ describe("resolveCandidateSuitor — P4 sign-chance resolution", () => {
     weak.rikishiIds = ["fw"];
     world.rikishi.set(
       "fs",
-      MockFactory.createRikishi("fs", { heyaId: "strong", nationality: "Mongolia" })
+      mockRikishi("fs", { heyaId: "strong", nationality: "Mongolia" })
     );
     world.rikishi.set(
       "fw",
-      MockFactory.createRikishi("fw", { heyaId: "weak", nationality: "Mongolia" })
+      mockRikishi("fw", { heyaId: "weak", nationality: "Mongolia" })
     );
     const result = resolveCandidateSuitor(world, foreign);
     expect(result.signed).toBe(false);

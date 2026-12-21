@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import {
   createPersonIdentity,
   collectHumanPersonReferences,
@@ -10,7 +11,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 describe("Global Cup person identity", () => {
   it("preserves elite rikishi identity and mints foreign identities for generated challengers", () => {
     const rikishi = Array.from({ length: 6 }, (_, i) =>
-      MockFactory.createRikishi(`r-${i}`, {
+      mockRikishi(`r-${i}`, {
         rank: i === 0 ? "yokozuna" : "maegashira",
         division: "makuuchi",
         personId: `p-${i}`,

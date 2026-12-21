@@ -11,6 +11,7 @@
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
@@ -22,7 +23,7 @@ describe("share-proportional board seats", () => {
     // Clan A: 5 heyas each holding stock. Clan B: 5 heyas holding none.
     // Equal politicalCapital — only kabu power should separate them.
     for (let i = 0; i < 5; i++) {
-      const h = MockFactory.createHeya(`a${i}`, {
+      const h = mockHeya(`a${i}`, {
         politicalCapital: 50,
         reputation: 50,
       }) as Heya & { ichimon: string };
@@ -37,7 +38,7 @@ describe("share-proportional board seats", () => {
         holderId: `oya-a${i}`,
         status: "held",
       } as MyosekiStock;
-      const g = MockFactory.createHeya(`z${i}`, {
+      const g = mockHeya(`z${i}`, {
         politicalCapital: 50,
         reputation: 50,
       }) as Heya & { ichimon: string };

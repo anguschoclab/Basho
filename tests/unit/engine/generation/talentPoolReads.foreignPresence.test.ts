@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   listVisibleCandidates,
   resolveForeignRegionalPresence,
@@ -8,7 +9,7 @@ import { getScoutedCandidateView } from "@/engine/generation/talentPoolScoutingO
 import { ensureTalentPoolState } from "@/engine/generation/TalentPoolStateService";
 
 function buildForeignPresenceScenario(regionalPresence?: Record<string, number>) {
-  const heya = MockFactory.createHeya("heya-player", {
+  const heya = mockHeya("heya-player", {
     regionalPresence,
   });
   const world = MockFactory.createWorld({

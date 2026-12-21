@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -25,7 +26,7 @@ function worldWithStars(
   const rikishi = new Map(
     stars.map((s) => [
       s.id,
-      MockFactory.createRikishi(s.id, {
+      mockRikishi(s.id, {
         rank: s.rank,
         division: "makuuchi",
         marketability: s.marketability,
@@ -87,7 +88,7 @@ describe("attendance demand inputs", () => {
     const stars = [{ id: "y1", rank: "yokozuna" as const, marketability: 70 }];
     const clean = worldWithStars(stars);
     const dirty = worldWithStars(stars);
-    const heya = MockFactory.createHeya("h1", { scandalScore: 90, rikishiIds: ["y1"] });
+    const heya = mockHeya("h1", { scandalScore: 90, rikishiIds: ["y1"] });
     dirty.heyas.set("h1", heya);
     const cleanDemand = demandFor(clean);
     const dirtyDemand = demandFor(dirty);

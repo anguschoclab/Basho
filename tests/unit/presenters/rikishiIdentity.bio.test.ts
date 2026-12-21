@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { toIdentityDTO } from "@/presenters/rikishi/transformers/identity";
 
@@ -19,7 +20,7 @@ describe("rikishi identity bio projection", () => {
         precision: "city" as const,
       },
     };
-    const rikishi = MockFactory.createRikishi("r-1", { personId: "p-1", origin: "United States" });
+    const rikishi = mockRikishi("r-1", { personId: "p-1", origin: "United States" });
     const world = MockFactory.createWorld({
       rikishi: new Map([["r-1", rikishi]]),
       personIdentities: new Map([["p-1", withPlace]]),
@@ -34,7 +35,7 @@ describe("rikishi identity bio projection", () => {
   });
 
   it("falls back to legacy birth fields and public origin when no canonical person exists", () => {
-    const rikishi = MockFactory.createRikishi("r-legacy", {
+    const rikishi = mockRikishi("r-legacy", {
       origin: "Aomori",
       birthYear: 1990,
       birthMonth: 2,

@@ -9,6 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { TalentCandidate, TalentPoolState } from "@/engine/types/talent";
 import { SIBLING_MAX_AGE_GAP } from "@/constants/engine/generation";
@@ -19,8 +20,8 @@ function fixture(seed: string) {
     competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
     originRegion: "Aomori",
   });
-  const heya1 = MockFactory.createHeya("heya-1", { rikishiIds: [] });
-  const heya2 = MockFactory.createHeya("heya-2", { rikishiIds: [] });
+  const heya1 = mockHeya("heya-1", { rikishiIds: [] });
+  const heya2 = mockHeya("heya-2", { rikishiIds: [] });
   const world = MockFactory.createWorld({
     seed,
     heyas: new Map([

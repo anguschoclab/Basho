@@ -5,14 +5,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SparringPanel } from "@/components/training/SparringPanel";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringPair } from "@/engine/types/training";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     shikona: `Rikishi ${id}`,
     heyaId: "h1",
     injured: false,

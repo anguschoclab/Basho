@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -9,7 +10,7 @@ import {
 } from "@/engine/attendance/AttendanceService";
 
 function worldWithLiveBasho(withAttendance: boolean) {
-  const yoko = MockFactory.createRikishi("y1", {
+  const yoko = mockRikishi("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,

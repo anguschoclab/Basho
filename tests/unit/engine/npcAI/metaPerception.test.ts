@@ -15,6 +15,7 @@ import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -150,7 +151,7 @@ describe("buildMetaPerception", () => {
     const healthy = MockFactory.createWorld({
       rikishi: toIdMap(
         Array.from({ length: 10 }, (_, i) =>
-          MockFactory.createRikishi({ id: `r${i}`, injured: false, isKyujo: false })
+          mockRikishi(`r${i}`, { id: `r${i}`, injured: false, isKyujo: false })
         )
       ),
       meta: { tone: "classic", drift: {} },
@@ -160,7 +161,7 @@ describe("buildMetaPerception", () => {
     const battered = MockFactory.createWorld({
       rikishi: toIdMap(
         Array.from({ length: 10 }, (_, i) =>
-          MockFactory.createRikishi({ id: `r${i}`, injured: i < 4, isKyujo: i < 4 })
+          mockRikishi(`r${i}`, { id: `r${i}`, injured: i < 4, isKyujo: i < 4 })
         )
       ),
       meta: { tone: "classic", drift: {} },

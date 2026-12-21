@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { toRikishiDescriptor } from "@/engine/narrative/descriptorBands";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -11,7 +12,7 @@ const VALID_STAT_BANDS = [
 
 describe("toRikishiDescriptor", () => {
   function makeRikishi(overrides: Partial<Rikishi> = {}): Rikishi {
-    return MockFactory.createRikishi("r1", {
+    return mockRikishi("r1", {
       height: 180,
       weight: 140,
       ...overrides,

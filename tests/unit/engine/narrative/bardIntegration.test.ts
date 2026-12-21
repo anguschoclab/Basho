@@ -6,7 +6,7 @@ import { SeededRNG } from "@/engine/core/rng";
 import { EventBus } from "@/engine/events/events";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockWorld, mockPerceptionSnapshot, mockTalentPoolState, mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 
 function makeEventBusReturn(): EngineEvent {
@@ -46,7 +46,7 @@ describe("Bard Engine Integration", () => {
       week: 2,
       year: 2026,
       dayIndexGlobal: 1,
-      heyas: new Map([[ "heya-1", MockFactory.createHeya("heya-1", { name: "Test Heya", reputation: 50 }) ]]),
+      heyas: new Map([[ "heya-1", mockHeya("heya-1", { name: "Test Heya", reputation: 50 }) ]]),
       recruitment: {
         talentPool: mockTalentPoolState(
           { c1: candidate },

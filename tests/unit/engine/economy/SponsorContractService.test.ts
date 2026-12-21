@@ -5,6 +5,7 @@ import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
   const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {
@@ -79,7 +80,7 @@ describe("renewSponsorContract — kōenkai mirror consistency (V22-20)", () => 
       heyaId: "h1",
       members: [rel],
     });
-    const heya = MockFactory.createHeya("h1", { koenkaiId: "KN-H1" });
+    const heya = mockHeya("h1", { koenkaiId: "KN-H1" });
     const pool: SponsorPool = {
       sponsors: new Map([["s1", sponsor]]),
       koenkais: new Map([["KN-H1", koenkai]]),

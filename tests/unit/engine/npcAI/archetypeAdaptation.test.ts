@@ -16,6 +16,7 @@ import {
 import type { OyakataMemory } from "@/engine/npc/types";
 import { buildMetaPerception } from "@/engine/npc/MetaPerception";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { MetaPerception } from "@/engine/npc/types";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
@@ -52,7 +53,7 @@ const CALM_META: MetaPerception = {
 
 function worldWithOyakata(archetype: Oyakata["archetype"], quirks: string[] = []): WorldState {
   const world = MockFactory.createWorld({ week: 10 });
-  world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: "o1" }));
+  world.heyas.set("h1", mockHeya("h1", { oyakataId: "o1" }));
   world.oyakata.set("o1", mockOyakata("o1", {
     heyaId: "h1",
     archetype,

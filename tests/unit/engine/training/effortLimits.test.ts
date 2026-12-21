@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_economy";
 
 // Effort is exercised through the production weekly-training growth path:
@@ -29,7 +30,7 @@ const PROFILE: TrainingProfile = {
 
 describe("per-rikishi effortLevel (P3)", () => {
   it("effort field is honored on the rikishi model", () => {
-    const r = MockFactory.createRikishi("r1");
+    const r = mockRikishi("r1");
     (r as { effortLevel?: string }).effortLevel = "hard";
     expect(r.effortLevel).toBe("hard");
     // calculateGains itself is profile-driven; effort is applied downstream

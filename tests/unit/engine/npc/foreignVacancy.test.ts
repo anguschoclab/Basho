@@ -16,6 +16,7 @@ import { describe, it, expect } from "vitest";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -38,7 +39,7 @@ describe("quirk-driven bid suppression", () => {
 
 describe("stall-attrition pressure on foreign-slot consumers", () => {
   const stalledForeign = (): Rikishi =>
-    MockFactory.createRikishi({
+    mockRikishi("f-stall", {
       id: "f-stall",
       nationality: "Mongolia",
       citizenshipStatus: "foreign",
@@ -60,7 +61,7 @@ describe("stall-attrition pressure on foreign-slot consumers", () => {
 
   it("a stalled foreign rikishi retires while an identical native continues", () => {
     const foreign = stalledForeign();
-    const native = MockFactory.createRikishi({
+    const native = mockRikishi("j-same", {
       ...stalledForeign(),
       id: "j-same",
       nationality: "Japan",

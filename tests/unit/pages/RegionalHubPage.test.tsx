@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import RegionalHubPage from "@/pages/RegionalHubPage";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let mockWorld: WorldState;
@@ -30,7 +31,7 @@ vi.mock("@/components/layout/page-shell/index", () => ({
 describe("RegionalHubPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    playerHeya = MockFactory.createHeya("heya_player", { name: "Player Heya" });
+    playerHeya = mockHeya("heya_player", { name: "Player Heya" });
     const world = MockFactory.createWorld({
       playerHeyaId: "heya_player",
       heyas: new Map([["heya_player", playerHeya]]),

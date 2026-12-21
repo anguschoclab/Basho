@@ -4,6 +4,7 @@ import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
@@ -33,7 +34,7 @@ describe("NPC AI Agentic Refactor", () => {
     economy: {},
   });
 
-  const heya = MockFactory.createHeya(heyaId, {
+  const heya = mockHeya(heyaId, {
     oyakataId: oyakataId,
   });
 

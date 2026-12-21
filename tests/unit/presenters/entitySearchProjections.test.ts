@@ -15,6 +15,7 @@ import {
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -27,7 +28,7 @@ import type { ScoutedRikishi } from "@/engine/recruitment/ScoutingService";
 import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 
 function rikishiFixture(overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi("r1", {
     id: "r1",
     shikona: "Takanohana",
     heyaId: "h1",
@@ -57,7 +58,7 @@ function makeSummary(overrides: Partial<RetiredRikishiSummary> = {}): RetiredRik
 }
 
 function heyaFixture(overrides: Partial<Heya> = {}): Heya {
-  return MockFactory.createHeya(overrides.id ?? "h1", {
+  return mockHeya(overrides.id ?? "h1", {
     name: "Futagoyama",
     rikishiIds: ["r1", "r2"],
     ...overrides,

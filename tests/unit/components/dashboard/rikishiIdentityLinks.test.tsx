@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { DashboardTrainingColumn } from "@/components/dashboard/DashboardColumns";
 import { useDashboardDerived } from "@/hooks/useDashboardDerived";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { DashboardDerived } from "@/hooks/useDashboardDerived";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -43,8 +44,8 @@ describe("dashboard rikishi identity links", () => {
   });
 
   it("builds active-roster row labels as rikishi profile links", () => {
-    const rikishi = MockFactory.createRikishi("r1", { shikona: "Aobajo", heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"] });
+    const rikishi = mockRikishi("r1", { shikona: "Aobajo", heyaId: "h1" });
+    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const world = MockFactory.createWorld({
       playerHeyaId: "h1",
       rikishi: new Map([["r1", rikishi]]),

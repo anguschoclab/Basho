@@ -4,7 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { existsSync } from "fs";
 import { resolve } from "path";
 import { WeeklyDrillPlanner } from "@/components/training/WeeklyDrillPlanner";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -30,7 +31,7 @@ describe("WeeklyDrillPlanner", () => {
     render(
       <TooltipProvider>
         <WeeklyDrillPlanner
-          rikishiList={[MockFactory.createRikishi("r1"), MockFactory.createRikishi("r2")]}
+          rikishiList={[mockRikishi("r1"), mockRikishi("r2")]}
           weeklyPlan={{}}
           onPlanUpdate={vi.fn()}
           onBulkUpdate={vi.fn()}

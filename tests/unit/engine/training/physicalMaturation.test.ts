@@ -3,7 +3,7 @@ import {
   applyPhysicalMaturationTick,
   applyWeightJourneyTick,
 } from "@/engine/training/WeightJourney";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -18,7 +18,7 @@ import type { Heya } from "@/engine/types/heya";
  */
 
 const W: WorldState = MockFactory.createWorld({ seed: "test-maturation", year: 2025 });
-const HEYA: Heya = MockFactory.createHeya("heya-1", { funds: 100000 });
+const HEYA: Heya = mockHeya("heya-1", { funds: 100000 });
 
 function teen(over: Parameters<typeof mockRikishi>[1]) {
   return mockRikishi("teen-1", {

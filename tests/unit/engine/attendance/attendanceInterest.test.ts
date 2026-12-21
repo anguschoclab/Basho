@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -8,7 +9,7 @@ import {
 import type { BashoAttendanceDay } from "@/engine/types/attendance";
 
 function makeWorldWithStars(marketability: number, interest = 90) {
-  const yoko = MockFactory.createRikishi("y1", {
+  const yoko = mockRikishi("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability,
@@ -74,7 +75,7 @@ describe("public interest drift", () => {
         attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 },
       },
     });
-    const heya = MockFactory.createHeya("h1", { scandalScore: 95 });
+    const heya = mockHeya("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);
     const basho = completedBasho(world as ReturnType<typeof makeWorldWithStars>, 0.4);
     const next = computeConcludedLeagueAttendance(world, basho);

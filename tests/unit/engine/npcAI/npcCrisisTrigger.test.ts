@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
@@ -17,7 +18,7 @@ function worldWithInsolventHeyas(npcIds: string[], playerInsolvent = false): Wor
   for (const id of npcIds) {
     heyas.set(
       id,
-      MockFactory.createHeya(id, {
+      mockHeya(id, {
         funds: -1000,
         riskIndicators: { financial: false, governance: false, rivalry: false },
       })
@@ -25,7 +26,7 @@ function worldWithInsolventHeyas(npcIds: string[], playerInsolvent = false): Wor
   }
   heyas.set(
     "player-heya",
-    MockFactory.createHeya("player-heya", {
+    mockHeya("player-heya", {
       funds: playerInsolvent ? -500 : 1_000_000,
       riskIndicators: { financial: false, governance: false, rivalry: false },
     })

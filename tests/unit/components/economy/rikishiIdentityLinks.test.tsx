@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { SponsorDrawCard } from "@/components/economy/SponsorDrawCard";
 import { MarketListingTab } from "@/components/myoseki/MyosekiMarketSections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/index";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { SortDirection } from "@/lib/sortUtils";
@@ -15,7 +16,7 @@ vi.mock("@tanstack/react-router", async () =>
 
 describe("economy rikishi identity links", () => {
   it("SponsorDrawCard links avatar and shikona for a real rikishi", () => {
-    const rikishi = MockFactory.createRikishi("r1", { shikona: "Aobajo" });
+    const rikishi = mockRikishi("r1", { shikona: "Aobajo" });
     render(<SponsorDrawCard topEarners={[rikishi]} />);
 
     const link = screen.getByRole("link", { name: /Aobajo/ });
@@ -34,7 +35,7 @@ describe("economy rikishi identity links", () => {
 describe("myoseki mixed-owner identity links", () => {
   function marketWithOwner(ownerId: string) {
     const world = MockFactory.createWorld();
-    world.rikishi.set("r1", MockFactory.createRikishi("r1", { shikona: "Aobajo" }));
+    world.rikishi.set("r1", mockRikishi("r1", { shikona: "Aobajo" }));
     const stock: MyosekiStock = {
       id: "stock1",
       name: "Test Stock",

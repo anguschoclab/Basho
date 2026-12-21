@@ -25,6 +25,7 @@ import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 
@@ -160,8 +161,8 @@ describe("missed-call review — terminal edge finishes remain reviewable (guard
 
 describe("result monoii derivation — controversy is terminal-only", () => {
   function buildWithLog(log: BoutLogEntry[]): BoutResult {
-    const east = MockFactory.createRikishi("r-east", { shikona: "Alpha" });
-    const west = MockFactory.createRikishi("r-west", { shikona: "Beta" });
+    const east = mockRikishi("r-east", { shikona: "Alpha" });
+    const west = mockRikishi("r-west", { shikona: "Beta" });
     const bout = { id: "oc-build", day: 5, rikishiEastId: east.id, rikishiWestId: west.id };
     const st = initEngineStateV2(bout, east, west);
     st.tick = 10;

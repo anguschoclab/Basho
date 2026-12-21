@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**
@@ -19,7 +20,7 @@ function sekitoriWorld(count = 4) {
   const world = MockFactory.createWorld();
   const rikishi: Rikishi[] = [];
   for (let i = 1; i <= count; i++) {
-    const r = MockFactory.createRikishi(`m-${i}`, {
+    const r = mockRikishi(`m-${i}`, {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: i,
@@ -85,7 +86,7 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
     world.playerHeyaId = player.heyaId;
     world.heyas.set(
       player.heyaId,
-      MockFactory.createHeya(player.heyaId, { rikishiIds: [player.id] })
+      mockHeya(player.heyaId, { rikishiIds: [player.id] })
     );
     world.runtime.autonomousSim = true;
     world.runtime.autonomousPolicy = "balanced";

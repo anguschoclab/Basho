@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { projectStableCulture } from "@/presenters/projections/cultureProjections";
 import { calculateRokuyo, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("projectStableCulture", () => {
   it("projects calendar, policy, schedule, and readings without hidden person internals", () => {
-    const rikishi = MockFactory.createRikishi("r1", {
+    const rikishi = mockRikishi("r1", {
       heyaId: "h1",
       shikona: "Cultureman",
       personId: "p1",
     });
-    const yakuRikishi = MockFactory.createRikishi("r2", {
+    const yakuRikishi = mockRikishi("r2", {
       heyaId: "h1",
       shikona: "Yakuman",
       personId: "p2",

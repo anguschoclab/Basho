@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getHeyaStaffBonuses } from "@/engine/economy/staff";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("Staff System Integration", () => {
   it("should calculate aggregate stacking bonuses for multiple staff", () => {
@@ -25,7 +26,7 @@ describe("Staff System Integration", () => {
     world.staff.set(staff1.id, staff1);
     world.staff.set(staff2.id, staff2);
 
-    const heya = MockFactory.createHeya(heyaId, {
+    const heya = mockHeya(heyaId, {
       rikishiIds: [],
       staffIds: ["s1", "s2"],
     });
@@ -51,7 +52,7 @@ describe("Staff System Integration", () => {
     });
 
     world.staff.set(staff1.id, staff1);
-    const heya = MockFactory.createHeya(heyaId, { staffIds: ["s1"] });
+    const heya = mockHeya(heyaId, { staffIds: ["s1"] });
     world.heyas.set(heyaId, heya);
 
     const bonuses = getHeyaStaffBonuses(world, heyaId);

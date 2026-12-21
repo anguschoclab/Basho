@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -76,7 +77,7 @@ describe("D1 loan repayment characterization", () => {
   });
 
   it("live impl: partial payment persists updated remainingBalance", () => {
-    const heya = MockFactory.createHeya("h-1", { funds: 1000 });
+    const heya = mockHeya("h-1", { funds: 1000 });
     heya.activeLoans = [loan({})];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -88,7 +89,7 @@ describe("D1 loan repayment characterization", () => {
   });
 
   it("live impl: full payoff removes loan and emits FINANCIAL_ALERT", () => {
-    const heya = MockFactory.createHeya("h-1", { funds: 1000 });
+    const heya = mockHeya("h-1", { funds: 1000 });
     heya.activeLoans = [loan({ remainingBalance: 100 })];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -106,7 +107,7 @@ describe("D1 loan repayment characterization", () => {
     // Documents the known divergence vs the dead impl: Math.min(payment,
     // negative balance) yields a negative totalPayment -> funds INCREASE, and
     // the loan is treated as paid off (event emitted). Pinning current truth.
-    const heya = MockFactory.createHeya("h-1", { funds: 1000 });
+    const heya = mockHeya("h-1", { funds: 1000 });
     heya.activeLoans = [loan({ remainingBalance: -50 })];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -270,8 +271,8 @@ function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: "elite"
     },
     history: [],
   }
-  const buyer = MockFactory.createHeya("heya-buyer", { funds: 500_000_000 });
-  const seller = MockFactory.createHeya("heya-seller", { funds: 0 });
+  const buyer = mockHeya("heya-buyer", { funds: 500_000_000 });
+  const seller = mockHeya("heya-seller", { funds: 0 });
   world.heyas = new Map([
     ["heya-buyer", buyer],
     ["heya-seller", seller],
@@ -353,7 +354,7 @@ describe("F2 candidate signing eligibility", () => {
     tp.candidates["cand-1"] = cand;
     tp.pools.high_school.candidatesVisible = ["cand-1"];
     world.recruitment.talentPool = tp;
-    const heya = MockFactory.createHeya("heya-1", { funds: 0, reputation: 10, rikishiIds: [] });
+    const heya = mockHeya("heya-1", { funds: 0, reputation: 10, rikishiIds: [] });
     world.heyas = new Map([["heya-1", heya]]);
     return { world, cand };
   }

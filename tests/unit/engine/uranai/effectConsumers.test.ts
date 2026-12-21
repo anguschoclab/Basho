@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { applyWeeklyTraining, ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyCulturalBoutEffect } from "@/engine/uranai/effectApplication";
@@ -7,7 +8,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikishi } {
-  const rikishi = MockFactory.createRikishi("r-1", {
+  const rikishi = mockRikishi("r-1", {
     heyaId: "heya-1",
     personId: "person-1",
     stats: {
@@ -23,7 +24,7 @@ function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikis
       aggression: 50,
     },
   });
-  const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["r-1"] });
+  const heya = mockHeya("heya-1", { rikishiIds: ["r-1"] });
   const world = MockFactory.createWorld({
     seed: "culture-consumers",
     rikishi: new Map([["r-1", rikishi]]),

@@ -3,9 +3,10 @@ import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     rank: "maegashira",
     heyaId: "test-heya",

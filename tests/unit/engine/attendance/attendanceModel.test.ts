@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -8,12 +9,12 @@ import { VENUE_ATTENDANCE_PROFILES } from "@/constants/engine/attendance";
 import type { BashoState } from "@/engine/types/basho";
 
 function worldWithElites() {
-  const yoko = MockFactory.createRikishi("yoko1", {
+  const yoko = mockRikishi("yoko1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 80,
   });
-  const ozeki = MockFactory.createRikishi("oz1", {
+  const ozeki = mockRikishi("oz1", {
     rank: "ozeki",
     division: "makuuchi",
     marketability: 60,

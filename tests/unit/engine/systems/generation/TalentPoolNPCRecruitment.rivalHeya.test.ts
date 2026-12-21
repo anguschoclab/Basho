@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -13,7 +14,7 @@ function makeWorldForBidding(
   const oyakata = new Map();
   for (const hid of heyaIds) {
     const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, MockFactory.createHeya(hid as Id, { oyakataId, rikishiIds: [] }));
+    heyas.set(hid, mockHeya(hid as Id, { oyakataId, rikishiIds: [] }));
     oyakata.set(
       oyakataId,
       MockFactory.createOyakata(oyakataId, {

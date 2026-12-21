@@ -11,6 +11,7 @@ import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
 import { SeededRNG } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BanzukeEntry, RankPosition } from "@/engine/types/banzuke";
 
 describe("determinism at calibrated touch-points", () => {
@@ -42,7 +43,7 @@ describe("determinism at calibrated touch-points", () => {
 
   it("torikumi is identical across fresh identical RNGs", () => {
     const mk = (id: string, heyaId: string) =>
-      MockFactory.createRikishi({ id, heyaId, division: "makuuchi" });
+      mockRikishi(id, { id, heyaId, division: "makuuchi" });
     const pool = ["a", "b", "c", "d", "e", "f"].map((id, i) => mk(id, `heya-${i}`));
     const run = () => {
       const basho = MockFactory.createBasho({ day: 8 });

@@ -17,6 +17,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { clearInjury } from "@/engine/health/InjuryService";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -24,7 +25,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 const ID = "r-inj";
 
 function injuredRikishi() {
-  return MockFactory.createRikishi(ID, {
+  return mockRikishi(ID, {
     injured: true,
     injuryWeeksRemaining: 3,
     isKyujo: true,

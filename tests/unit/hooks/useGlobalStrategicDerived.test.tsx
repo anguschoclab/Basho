@@ -11,6 +11,7 @@ import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useGlobalStrategicDerived } from "@/hooks/useGlobalStrategicDerived";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const PLAYER_HEYA = "h1";
@@ -19,7 +20,7 @@ function worldWithCandidates(
   candidates: Array<{ id: string; originRegion: string; nationality: string }>,
   regionalPresence: Record<string, number>
 ): WorldState {
-  const heya = MockFactory.createHeya(PLAYER_HEYA, { regionalPresence });
+  const heya = mockHeya(PLAYER_HEYA, { regionalPresence });
   const pool = MockFactory.createTalentPool({
     candidates: Object.fromEntries(
       candidates.map((c) => [

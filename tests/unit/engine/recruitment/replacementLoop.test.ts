@@ -3,6 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -29,12 +30,12 @@ function buildStabilityWorld(): WorldState {
     const perHeya = i === 0 ? 0 : POPULATION_TARGET / (HEYA_COUNT - 1);
     for (let j = 0; j < perHeya; j++) {
       const rId = `${heyaId}-r${j}`;
-      const r = MockFactory.createRikishi(rId, { heyaId });
+      const r = mockRikishi(rId, { heyaId });
       rikishi.set(rId, r);
       ids.push(rId);
       activeIds.add(rId);
     }
-    const heya = MockFactory.createHeya(heyaId, {
+    const heya = mockHeya(heyaId, {
       oyakataId: `oyakata-${heyaId}` as Id,
       rikishiIds: ids,
       rosterTarget: 30,

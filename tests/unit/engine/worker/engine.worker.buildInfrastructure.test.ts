@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -81,7 +82,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     infrastructure?: Heya["infrastructure"],
     constructionQueue?: Heya["constructionQueue"]
   ): WorldState {
-    const heya = MockFactory.createHeya(HEYA_ID, {
+    const heya = mockHeya(HEYA_ID, {
       funds,
       infrastructure,
       constructionQueue,

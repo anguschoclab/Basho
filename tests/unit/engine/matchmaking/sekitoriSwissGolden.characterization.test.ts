@@ -10,6 +10,7 @@ import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
@@ -32,7 +33,7 @@ function upperDeck(): Rikishi[] {
     side: "east" | "west",
     heya: string
   ) =>
-    MockFactory.createRikishi({
+    mockRikishi(id, {
       id,
       rank,
       rankNumber,

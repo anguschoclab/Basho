@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { advanceDaysFast, advanceOneDay } from "@/engine/tick/tickDaily";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { CulturalScheduledAction } from "@/engine/types/uranai";
 
@@ -45,7 +46,7 @@ describe("civil calendar progression", () => {
       runtime: { interimDaysRemaining: 80 },
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
-    world.heyas.set("h", MockFactory.createHeya("h", { funds: 1_000_000 }));
+    world.heyas.set("h", mockHeya("h", { funds: 1_000_000 }));
     world.personIdentities = new Map([
       ["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })],
     ]);

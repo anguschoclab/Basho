@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -17,7 +18,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   const oyakata = new Map();
   const hid = "pursuer" as Id;
   const oid = `oyakata_${hid}` as Id;
-  heyas.set(hid, MockFactory.createHeya(hid, { oyakataId: oid, rikishiIds: [] }));
+  heyas.set(hid, mockHeya(hid, { oyakataId: oid, rikishiIds: [] }));
   // Believer quirk: aggression >1 = deliberate foreign pursuit, on a fresh
   // stable that has never fielded a foreigner.
   oyakata.set(

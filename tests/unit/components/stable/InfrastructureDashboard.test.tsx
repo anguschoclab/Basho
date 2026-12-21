@@ -2,11 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { InfrastructureDashboard } from "@/components/stable/InfrastructureDashboard";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("InfrastructureDashboard", () => {
   it("shows a tooltip on the disabled upgrade button when a facility is under construction", () => {
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       constructionQueue: [
         {
           facilityId: "weights_room",

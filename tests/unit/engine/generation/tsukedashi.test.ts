@@ -9,11 +9,12 @@
 import { describe, it, expect } from "vitest";
 import { isCandidateSignable } from "@/engine/generation/talentPoolReads";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const baseWorld = () => {
   const world = MockFactory.createWorld({ year: 2026 });
-  world.heyas.set("h1", MockFactory.createHeya("h1", {}));
+  world.heyas.set("h1", mockHeya("h1", {}));
   return world;
 };
 

@@ -15,12 +15,13 @@ import { render, cleanup, screen } from "@testing-library/react";
 import { InfrastructureDashboard } from "@/components/stable/InfrastructureDashboard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 function heyaUnderConstruction(): Heya {
   const firstFacilityId = Object.keys(FACILITY_REGISTRY)[0];
-  return MockFactory.createHeya("h1", {
+  return mockHeya("h1", {
     constructionQueue: [
       {
         facilityId: firstFacilityId,

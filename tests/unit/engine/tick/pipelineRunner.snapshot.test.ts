@@ -7,8 +7,8 @@ import { describe, it, expect } from "vitest";
 import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+
 
 function createMockWorld(dayIndex: number): WorldState {
   return {
@@ -172,7 +172,7 @@ describe("pipelineRunner error recovery", () => {
     const mutator: PipelinePhase = (world) => {
       // Undeclared in-place mutation is a contract violation — the runner no
       // longer pays a 4-map clone per phase to forgive it, so it persists.
-      world.heyas.set("heya-bad", MockFactory.createHeya("heya-bad"));
+      world.heyas.set("heya-bad", mockHeya("heya-bad"));
       throw new Error("undeclared in-place mutation then throw");
     };
 

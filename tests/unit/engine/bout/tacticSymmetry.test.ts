@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics, type BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
@@ -19,7 +20,7 @@ import type { BoutTactic } from "@/engine/types/combat";
 type TacticCtx = BoutContext & { eastTactic?: BoutTactic; westTactic?: BoutTactic };
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     style: "hybrid",
     stats: {

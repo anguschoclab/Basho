@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
@@ -16,7 +17,7 @@ import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
  */
 function mkWorld(boostedIds: string[]) {
   const world = MockFactory.createWorld();
-  const heyas = ["h1", "h2", "h3", "h4"].map((h) => MockFactory.createHeya(h as Id, {}));
+  const heyas = ["h1", "h2", "h3", "h4"].map((h) => mockHeya(h as Id, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();
   // Makuuchi field with distinct banzuke slots; boosted rikishi at 95 stats.
@@ -24,7 +25,7 @@ function mkWorld(boostedIds: string[]) {
   for (let i = 0; i < 14; i++) {
     const id = `r${i}` as Id;
     const isBoosted = boostedIds.includes(id);
-    const r = MockFactory.createRikishi(id, {
+    const r = mockRikishi(id, {
       heyaId: heyas[i % 4].id,
       division: "makuuchi",
       rank: i < 2 ? "ozeki" : "maegashira",

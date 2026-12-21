@@ -17,6 +17,7 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { SaveGame } from "@/engine/types/save";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 
@@ -185,7 +186,7 @@ describe("scenario round-trips — critical resume state", () => {
     // A valid current-version rikishi always carries identity/seed fields —
     // generation stamps them at creation. Saves missing them are corrupt
     // (Wave 5 validation slice) — this pin covers the valid-save contract.
-    const rikishi = MockFactory.createRikishi({
+    const rikishi = mockRikishi("default_id", {
       shikona: "Testyama",
       debutYear: 2024,
       talentSeed: 55,

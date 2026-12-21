@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
@@ -150,7 +151,7 @@ describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
   it("a non-tick syncAndDigest command posts WORLD_UPDATED before DIGEST_UPDATED", async () => {
     const world = MockFactory.createWorld({ seed: "order-nontick" });
     world.playerHeyaId = "heya-p";
-    world.heyas.set("heya-p", MockFactory.createHeya("heya-p", { funds: 5_000_000 }));
+    world.heyas.set("heya-p", mockHeya("heya-p", { funds: 5_000_000 }));
     await sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world });
     mockPostMessage.mockClear();
 

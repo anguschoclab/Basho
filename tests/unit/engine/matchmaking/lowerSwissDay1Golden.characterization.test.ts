@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Division, Rank } from "@/engine/types/banzuke";
 
@@ -21,7 +22,7 @@ function shape(pairings: MatchPairing[]) {
 
 function divisionPool(division: Division & Rank, count: number, heyaModulo = 5): Rikishi[] {
   return Array.from({ length: count }, (_, i) =>
-    MockFactory.createRikishi({
+    mockRikishi(`${division}-r${i}`, {
       id: `${division}-r${i}`,
       division,
       rank: division,

@@ -4,6 +4,7 @@ import { evaluatePendingDecisions } from "@/engine/npc/decision/LoopDecisionEngi
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -40,7 +41,7 @@ describe("world-stored crises are serializable", () => {
   });
 
   it("evaluatePendingDecisions stores a cloneable pendingCrisis for blocking decisions", () => {
-    const heya = MockFactory.createHeya("h1", { runwayBand: "desperate" });
+    const heya = mockHeya("h1", { runwayBand: "desperate" });
     const world = makeWorld({ heyas: new Map([["h1", heya]]) });
     const impact = evaluatePendingDecisions(world);
     const stored = impact.decisionsUpdates?.pendingCrisis;
@@ -51,7 +52,7 @@ describe("world-stored crises are serializable", () => {
   });
 
   it("triggerCrisis stores a cloneable activeCrisis on the heya", () => {
-    const heya = MockFactory.createHeya("heya-a", { funds: -1000 });
+    const heya = mockHeya("heya-a", { funds: -1000 });
     const oyakata = MockFactory.createOyakata("oya-a", { heyaId: "heya-a" });
     const world = makeWorld({
       heyas: new Map([["heya-a", heya]]),

@@ -11,6 +11,7 @@
 
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { AvatarConfig } from "@/engine/types/avatar";
 import {
@@ -297,7 +298,7 @@ describe("resolveAvatar", () => {
 
 describe("entity stage-input helpers", () => {
   it("rikishiStageInput maps a rikishi entity", () => {
-    const r = MockFactory.createRikishi("r-stage", {
+    const r = mockRikishi("r-stage", {
       birthYear: 2001,
       division: "makuuchi",
       rank: "maegashira",

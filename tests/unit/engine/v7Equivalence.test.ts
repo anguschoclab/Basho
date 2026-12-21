@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
@@ -28,8 +29,8 @@ import type { NarrativeContext } from "@/engine/types/events";
 import { assertDefined } from "@tests/helpers/assertions";
 
 const mkWorld = (o: MockWorldOverrides) => MockFactory.createWorld(o);
-const mkR = (id: string, o: Partial<Rikishi> = {}) => MockFactory.createRikishi({ id, ...o });
-const mkH = (id: string, o: Record<string, unknown> = {}) => MockFactory.createHeya(id, o);
+const mkR = (id: string, o: Partial<Rikishi> = {}) => mockRikishi(id, { id, ...o });
+const mkH = (id: string, o: Record<string, unknown> = {}) => mockHeya(id, o);
 
 // ---------------------------------------------------------------------------
 // Cluster B winner (#988): phase05 sekitori participant selection

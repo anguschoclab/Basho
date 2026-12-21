@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule, BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldState {
   return makeMockWorld({
@@ -37,7 +37,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
     heyas: new Map([
       [
         "test-heya",
-        MockFactory.createHeya("test-heya", {
+        mockHeya("test-heya", {
           name: "Test Heya",
           rikishiIds: ["east", "west"],
         }),

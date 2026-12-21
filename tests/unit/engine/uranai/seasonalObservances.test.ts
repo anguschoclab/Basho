@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { upcomingSeasonalObservances } from "@/engine/uranai/seasonalObservances";
 import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
 
 describe("seasonal observance calendar", () => {
   it("combines national observances, yakudoshi preparation, birthdays, Taian, and stable tradition", () => {
-    const rikishi = MockFactory.createRikishi("r1", {
+    const rikishi = mockRikishi("r1", {
       heyaId: "h1",
       shikona: "Yakuman",
       personId: "p1",

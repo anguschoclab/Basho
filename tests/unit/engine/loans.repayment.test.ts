@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { prepayLoan } from "@/engine/economy/loans";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("loan prepayment", () => {
@@ -13,7 +14,7 @@ describe("loan prepayment", () => {
 
   describe("prepayLoan", () => {
     it("should pay off loan early if funds are sufficient", () => {
-      const heya = MockFactory.createHeya("heya-1", {
+      const heya = mockHeya("heya-1", {
         funds: 1000,
         activeLoans: [
           {
@@ -40,7 +41,7 @@ describe("loan prepayment", () => {
     });
 
     it("should not pay off loan if funds are insufficient", () => {
-      const heya = MockFactory.createHeya("heya-1", {
+      const heya = mockHeya("heya-1", {
         funds: 400,
         activeLoans: [
           {

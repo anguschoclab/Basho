@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { endBasho } from "@/engine/core/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeMockBasho } from "@tests/unit/engine/utils";
 
 // Mock post-basho resolution to avoid complex setup
@@ -52,7 +53,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
   });
 
   it("Test 9.4: endBasho preserves rikishi data", () => {
-    const rikishi = MockFactory.createRikishi("r1");
+    const rikishi = mockRikishi("r1");
     const world = MockFactory.createWorld({
       rikishi: new Map([["r1", rikishi]]),
       currentBasho: makeTestBasho([["r1", { wins: 8, losses: 7, absences: 0 }]]),

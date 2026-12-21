@@ -13,6 +13,7 @@ import { applyCrisisRescue } from "@/engine/npc/execution";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -68,7 +69,7 @@ describe("FinanceAgent rescue seeking", () => {
 describe("applyCrisisRescue", () => {
   function rescueWorld(): WorldState {
     const world = MockFactory.createWorld({ week: 10, year: 5 });
-    const h = MockFactory.createHeya("h1", { oyakataId: "o1" });
+    const h = mockHeya("h1", { oyakataId: "o1" });
     h.funds = -8_000_000;
     world.heyas.set("h1", h);
     world.oyakata.set("o1", oya({}));

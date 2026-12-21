@@ -9,6 +9,7 @@ import {
   logEventImpact,
 } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 
@@ -577,7 +578,7 @@ describe("ImpactBuilder", () => {
   describe("addRikishi", () => {
     it("should add a rikishi to the impact and active IDs", () => {
       const builder = new ImpactBuilder("test_source");
-      const rikishi = MockFactory.createRikishi("r1", { shikona: "Test" });
+      const rikishi = mockRikishi("r1", { shikona: "Test" });
       builder.addRikishi(rikishi);
 
       const impact = builder.build();
@@ -588,7 +589,7 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addRikishi(MockFactory.createRikishi("r1"));
+      const result = builder.addRikishi(mockRikishi("r1"));
 
       expect(result).toBe(builder);
     });

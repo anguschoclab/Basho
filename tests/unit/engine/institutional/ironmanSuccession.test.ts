@@ -13,6 +13,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -49,7 +50,7 @@ function worldWithHeya(opts: {
     },
   });
   world.oyakata.set(oya.id, oya);
-  const heya = MockFactory.createHeya(opts.heyaId, { oyakataId: oya.id });
+  const heya = mockHeya(opts.heyaId, { oyakataId: oya.id });
   heya.consecutiveUnderperformanceBasho = opts.underperformanceBasho ?? 0;
   if (opts.funds !== undefined) heya.funds = opts.funds;
   world.heyas.set(opts.heyaId, heya);

@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
@@ -40,7 +41,7 @@ function runPublish(
   rikishiOverrides: Parameters<typeof MockFactory.createRikishi>[1],
   standings: { wins: number; losses: number }
 ) {
-  const r = MockFactory.createRikishi("r1", {
+  const r = mockRikishi("r1", {
     division: "makuuchi",
     rank: "maegashira",
     ...rikishiOverrides,
@@ -73,7 +74,7 @@ describe("consecutiveBashoFought — basho-publish update", () => {
   it("resets to 0 on a full-kyujo basho (synthesized absence row)", () => {
     // No standings row at all → the eligible-set synthesis produces a
     // full-absence entry.
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       division: "makuuchi",
       rank: "maegashira",
       consecutiveBashoFought: 44,

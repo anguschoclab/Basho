@@ -15,13 +15,13 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import { mockBoutResult, makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import type { KimariteId } from "@/engine/types/combat";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -91,7 +91,7 @@ function makeMatchWithResult(
 
 describe("audit verification: descriptorBands power=95", () => {
   it("toRikishiDescriptor powerBand maps correctly for high power stat", () => {
-    const r = MockFactory.createRikishi("r1", {
+    const r = mockRikishi("r1", {
       stats: {
         power: 95,
         technique: 50,

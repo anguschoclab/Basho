@@ -26,7 +26,7 @@ import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { TalentCandidate } from "@/engine/types/talent";
@@ -64,7 +64,7 @@ function pendingTdRikishi(id: string): Rikishi {
 describe("tsukedashi debut gate", () => {
   it("a TD signee materializes as a credential holder awaiting debut (isMaezumo + maezumoCompleted)", () => {
     const world = makeMockWorld({ seed: "td-debut" });
-    const heya = MockFactory.createHeya("h1" as Id, { rikishiIds: [] });
+    const heya = mockHeya("h1" as Id, { rikishiIds: [] });
     world.heyas.set("h1" as Id, heya);
     const candidate = tdCandidate("cand-td", "makushita");
     const pools = MockFactory.createTalentPool({ candidates: { "cand-td": candidate } }).pools;

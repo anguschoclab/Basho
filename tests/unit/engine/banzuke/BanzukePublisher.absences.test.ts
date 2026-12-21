@@ -4,9 +4,10 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BashoName, BashoResult } from "@/engine/types/basho";
 import type { BanzukeSnapshot } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,

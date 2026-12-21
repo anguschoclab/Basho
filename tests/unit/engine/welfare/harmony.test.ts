@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   deriveStableHarmony,
   harmonyBandFor,
@@ -8,7 +9,7 @@ import {
 } from "@/engine/welfare/harmony";
 
 function worldWith(morale: number, welfareRisk: number, scandal: number) {
-  const heya = MockFactory.createHeya("h1");
+  const heya = mockHeya("h1");
   heya.welfareState = {
     welfareRisk,
     morale,

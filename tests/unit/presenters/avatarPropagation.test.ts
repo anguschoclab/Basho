@@ -9,11 +9,12 @@ import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections"
 import { projectNakabi } from "@/presenters/projections/nakabiProjections";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
 function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi({
+  return mockRikishi(id, {
     id,
     shikona: `Rikishi-${id}`,
     heyaId: "h1",
@@ -43,7 +44,7 @@ function worldWith(rikishiList: Rikishi[], extra: Partial<WorldState> = {}): Wor
     heyas: new Map([
       [
         "h1",
-        MockFactory.createHeya("h1", {
+        mockHeya("h1", {
           name: "Test Heya",
           rikishiIds: rikishiList.map((r) => r.id),
         }),

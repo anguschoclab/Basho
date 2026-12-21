@@ -11,7 +11,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 
 const mockNavigate = vi.fn();
 let mockParams: Record<string, string> = {};
@@ -175,7 +175,7 @@ describe("RikishiPage — retired rikishi resolution", () => {
       rikishi: new Map([
         ["r-npc", fullRetired({ id: "r-npc", isRetired: false, heyaId: "h-npc" })],
       ]),
-      heyas: new Map([["h-npc", MockFactory.createHeya("h-npc", { name: "NPC Heya" })]]),
+      heyas: new Map([["h-npc", mockHeya("h-npc", { name: "NPC Heya" })]]),
     });
     mockParams = { rikishiId: "r-npc" };
     render(<RikishiPage />);

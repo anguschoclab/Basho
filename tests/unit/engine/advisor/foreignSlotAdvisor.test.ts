@@ -8,6 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
@@ -61,7 +62,7 @@ function makePool(candidates: TalentCandidate[]): TalentPoolWorldState {
 
 describe("advisor foreign-slot check uses canonical count (V17-D03)", () => {
   it("does not recommend a foreign star when a signed-pending foreigner occupies the slot", () => {
-    const heya = MockFactory.createHeya("h1", { rikishiIds: [] });
+    const heya = mockHeya("h1", { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",
@@ -88,7 +89,7 @@ describe("advisor foreign-slot check uses canonical count (V17-D03)", () => {
   });
 
   it("recommends a foreign star when the slot is truly open", () => {
-    const heya = MockFactory.createHeya("h1", { rikishiIds: [] });
+    const heya = mockHeya("h1", { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",

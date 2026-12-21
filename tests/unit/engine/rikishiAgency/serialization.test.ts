@@ -9,6 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("agency state persistence", () => {
@@ -31,7 +32,7 @@ describe("agency state persistence", () => {
 
   it("rikishi.agency round-trips through save/load", () => {
     const world = MockFactory.createWorld();
-    const r = MockFactory.createRikishi({
+    const r = mockRikishi("r1", {
       id: "r1",
       heyaId: "h1",
       agency: {

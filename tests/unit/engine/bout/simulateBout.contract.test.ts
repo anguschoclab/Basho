@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBout } from "@/engine/bout/boutResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 /**
  * `simulateBout` contract — the world-less measurement harness.
@@ -10,8 +11,8 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
  * scripts (compare-engines, measure-*) rely on this remaining pure.
  */
 describe("simulateBout — world-less harness contract", () => {
-  const east = MockFactory.createRikishi("east");
-  const west = MockFactory.createRikishi("west");
+  const east = mockRikishi("east");
+  const west = mockRikishi("west");
 
   it("resolves a decisive bout", () => {
     const { result } = simulateBout(east, west, "contract-1");

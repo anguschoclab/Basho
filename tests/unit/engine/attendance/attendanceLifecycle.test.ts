@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -10,7 +11,7 @@ import type { BashoState } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithYokozuna() {
-  const yoko = MockFactory.createRikishi("y1", {
+  const yoko = mockRikishi("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,

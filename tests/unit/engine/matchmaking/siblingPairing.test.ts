@@ -6,10 +6,11 @@
 import { describe, it, expect } from "vitest";
 import { scorePairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function fixture(aOverrides = {}, bOverrides = {}) {
-  const a = MockFactory.createRikishi("r-a", { heyaId: "heya-1", ...aOverrides });
-  const b = MockFactory.createRikishi("r-b", { heyaId: "heya-2", ...bOverrides });
+  const a = mockRikishi("r-a", { heyaId: "heya-1", ...aOverrides });
+  const b = mockRikishi("r-b", { heyaId: "heya-2", ...bOverrides });
   const basho = MockFactory.createBasho({ id: "basho-1", day: 3 });
   return { a, b, basho };
 }

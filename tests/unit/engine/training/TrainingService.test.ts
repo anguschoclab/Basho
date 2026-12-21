@@ -7,7 +7,7 @@ import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 
 describe("TrainingService.applyWeeklyTraining", () => {
   let world: WorldState;
@@ -23,7 +23,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
   }
 
   function makeRikishi(id: string, heyaId: string): Rikishi {
-    return MockFactory.createRikishi(id, {
+    return mockRikishi(id, {
       heyaId,
       birthYear: 2000,
       stats: {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -30,7 +31,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
       compassion: traits && "compassion" in traits ? 80 : 50,
     },
   });
-  const heya = MockFactory.createHeya("heya-a", {
+  const heya = mockHeya("heya-a", {
     oyakataId: "oya-a",
     funds: -1000,
     reputation: 60,
@@ -41,7 +42,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
   const world = MockFactory.createWorld({
     heyas: new Map([
       ["heya-a", heya],
-      ["player-heya", MockFactory.createHeya("player-heya")],
+      ["player-heya", mockHeya("player-heya")],
     ]),
     oyakata: new Map([["oya-a", oyakata]]),
     playerHeyaId: "player-heya",

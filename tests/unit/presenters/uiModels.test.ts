@@ -4,13 +4,14 @@ import { describe, it, expect } from "vitest";
 import { projectHeya } from "@/presenters/projections/heyaUI";
 import { projectRikishi } from "@/presenters/rikishi";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function makeMockWorld(seed: string): WorldState {
   const heyaId = "h1";
   const rikishiId = "r1";
-  const rikishi = MockFactory.createRikishi(rikishiId, { heyaId });
-  const heya = MockFactory.createHeya(heyaId, { rikishiIds: [rikishiId] });
+  const rikishi = mockRikishi(rikishiId, { heyaId });
+  const heya = mockHeya(heyaId, { rikishiIds: [rikishiId] });
   return MockFactory.createWorld({
     seed,
     playerHeyaId: heyaId,

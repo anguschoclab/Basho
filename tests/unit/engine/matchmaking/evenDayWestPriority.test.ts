@@ -14,10 +14,11 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function m(id: string, num: number, side: "east" | "west") {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     rank: "maegashira",
     rankNumber: num,
     division: "makuuchi",

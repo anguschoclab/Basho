@@ -14,6 +14,7 @@ import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -50,7 +51,7 @@ function worldWithHeya(opts: {
     },
   });
   world.oyakata.set(oya.id, oya);
-  const heya = MockFactory.createHeya(opts.heyaId, { oyakataId: oya.id });
+  const heya = mockHeya(opts.heyaId, { oyakataId: oya.id });
   heya.consecutiveUnderperformanceBasho = opts.underperformanceBasho ?? 0;
   if (opts.funds !== undefined) heya.funds = opts.funds;
   world.heyas.set(opts.heyaId, heya);

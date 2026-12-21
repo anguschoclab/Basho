@@ -3,6 +3,7 @@ import { applyGyojiOfficiation, boutImportanceForBout } from "@/engine/bout/reso
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 /**
@@ -38,7 +39,7 @@ function resultFor(day: number, overrides: Partial<BoutResult> = {}): BoutResult
 }
 
 function rikishi(rank: "yokozuna" | "ozeki" | "sekiwake" | "maegashira") {
-  return MockFactory.createRikishi(`r-${rank}`, { rank });
+  return mockRikishi(`r-${rank}`, { rank });
 }
 
 describe("boutImportanceForBout", () => {

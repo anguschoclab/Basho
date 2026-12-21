@@ -9,10 +9,11 @@
 import { describe, it, expect } from "vitest";
 import { deriveDisposition } from "@/engine/npc/agency/RikishiAgencyService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function rikishi(over: Partial<Rikishi>): Rikishi {
-  return MockFactory.createRikishi({ id: "r1", heyaId: "h1", ...over } as Partial<Rikishi>);
+  return mockRikishi("r1", { id: "r1", heyaId: "h1", ...over } as Partial<Rikishi>);
 }
 
 describe("deriveDisposition", () => {

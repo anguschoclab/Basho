@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { buyPhysioSession, PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
 
 function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
-  const heya = MockFactory.createHeya("h1", { funds: opts.funds ?? 1_000_000 });
-  const r = MockFactory.createRikishi("r1", { heyaId: "h1" });
+  const heya = mockHeya("h1", { funds: opts.funds ?? 1_000_000 });
+  const r = mockRikishi("r1", { heyaId: "h1" });
   r.injured = opts.injured ?? true;
   r.injuryWeeksRemaining = opts.weeks ?? 3;
   r.injuryStatus = {

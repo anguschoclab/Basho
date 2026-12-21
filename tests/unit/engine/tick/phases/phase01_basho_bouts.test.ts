@@ -5,10 +5,11 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -61,7 +62,7 @@ function makeWorldForPhase(
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", MockFactory.createHeya("test-heya", { rikishiIds: ["east", "west"] })],
+      ["test-heya", mockHeya("test-heya", { rikishiIds: ["east", "west"] })],
     ]),
     currentBasho: basho,
     cyclePhase: "active_basho",

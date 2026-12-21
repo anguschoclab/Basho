@@ -21,7 +21,7 @@ import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");
@@ -122,7 +122,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     world.heyas.set("h-npc", heya);
     world.rikishi.set(
       "r-succ",
-      MockFactory.createRikishi("r-succ", { heyaId: "h-npc", division: "makuuchi" })
+      mockRikishi("r-succ", { heyaId: "h-npc", division: "makuuchi" })
     );
     world.playerHeyaId = "h-player";
 

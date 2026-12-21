@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { generateYearlyIntake, promoteIntake } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("youth academy person identity", () => {
   it("mints identity at intake and carries it unchanged into promotion", () => {
-    const heya = MockFactory.createHeya("h-academy", {
+    const heya = mockHeya("h-academy", {
       rikishiIds: [],
       youthAcademy: {
         level: 1,

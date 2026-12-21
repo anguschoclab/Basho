@@ -38,13 +38,14 @@
 import { describe, it, expect } from "vitest";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function lowerDivisionWorld() {
   const world = MockFactory.createWorld();
   const lowers: Rikishi[] = [];
   for (let i = 1; i <= 8; i++) {
-    const r = MockFactory.createRikishi(`mk-${i}`, {
+    const r = mockRikishi(`mk-${i}`, {
       division: "makushita",
       rank: "makushita",
       rankNumber: i,
@@ -56,7 +57,7 @@ function lowerDivisionWorld() {
   }
   const sekitori: Rikishi[] = [];
   for (let i = 1; i <= 4; i++) {
-    const r = MockFactory.createRikishi(`m-${i}`, {
+    const r = mockRikishi(`m-${i}`, {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: i,

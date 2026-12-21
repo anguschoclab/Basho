@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 /**
@@ -17,7 +17,7 @@ describe("V16-B02 election cadence", () => {
       await import("@/engine/tick/phases/phase01_week_governance");
     const mkWorld = (week: number, year: number) => {
       const world = MockFactory.createWorld({ week, year });
-      world.heyas.set("h-elect", MockFactory.createHeya("h-elect", { ichimon: "Dewanoumi" }));
+      world.heyas.set("h-elect", mockHeya("h-elect", { ichimon: "Dewanoumi" }));
       world.playerHeyaId = "player-x";
       return world;
     };
