@@ -6076,9 +6076,19 @@
           "durationMs": 39
         },
         {
+          "file": "tests/unit/helpers/factoryCharacterization.test.ts",
+          "testCount": 13,
+          "durationMs": 4
+        },
+        {
           "file": "tests/unit/helpers/factoryContracts.test.ts",
           "testCount": 23,
           "durationMs": 20
+        },
+        {
+          "file": "tests/unit/helpers/factoryCore.test.ts",
+          "testCount": 8,
+          "durationMs": 4
         },
         {
           "file": "tests/unit/helpers/fixtureOverrides.test.ts",
