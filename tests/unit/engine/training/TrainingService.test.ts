@@ -5,8 +5,9 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+
 import type { Heya } from "@/engine/types/heya";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("TrainingService.applyWeeklyTraining", () => {
   let world: WorldState;

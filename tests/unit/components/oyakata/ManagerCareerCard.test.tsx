@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ManagerCareerCard } from "@/components/oyakata/ManagerCareerCard";
-import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 describe("ManagerCareerCard", () => {

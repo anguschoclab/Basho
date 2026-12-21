@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { TalentCandidate } from "@/engine/types/talent";

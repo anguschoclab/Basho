@@ -13,7 +13,8 @@ vi.mock("@/engine/media/MediaService", () => ({
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockWorld, makeMockHeya, makeMediaState } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMediaState } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   calculateWeeklyWelfareDelta,
   computeInjuryPressure,

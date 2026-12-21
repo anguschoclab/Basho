@@ -4,9 +4,10 @@ import { useRosterData } from "@/hooks/useRosterData";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({

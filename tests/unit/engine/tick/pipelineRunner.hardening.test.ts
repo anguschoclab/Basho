@@ -8,9 +8,10 @@ import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function createMockWorld(dayIndex: number): WorldState {
   return {

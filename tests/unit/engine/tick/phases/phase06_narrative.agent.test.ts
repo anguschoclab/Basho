@@ -3,8 +3,8 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { makeMockHeya, makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult, BoutResult } from "@/engine/types/basho";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {

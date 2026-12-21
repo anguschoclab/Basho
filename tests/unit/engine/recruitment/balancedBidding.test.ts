@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 // This is a focused unit check on the multiplier ordering that the bid loop relies on.
 describe("balanced bidding ordering", () => {

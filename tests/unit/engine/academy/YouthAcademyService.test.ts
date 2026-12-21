@@ -15,7 +15,8 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
 function makeWorld(cash = 10_000_000): WorldState {

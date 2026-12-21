@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { perceivedTalentSeed, scoutingNoiseSpread } from "@/engine/recruitment/perceivedTalent";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,

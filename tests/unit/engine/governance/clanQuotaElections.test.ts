@@ -10,7 +10,8 @@
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
 import type { WorldState } from "@/engine/types/world";
 import type { IchimonName } from "@/engine/types/economy";

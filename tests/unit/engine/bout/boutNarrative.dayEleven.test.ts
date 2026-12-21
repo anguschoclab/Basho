@@ -10,8 +10,8 @@ import { phase01_week_health } from "@/engine/tick/phases/phase01_week_health";
 import { treatInjury } from "@/engine/health/HealthActions";
 import { TREATMENT_COST_PER_WEEK } from "@/constants/engine/health";
 import { buyPhysioSession, PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
-import { makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";

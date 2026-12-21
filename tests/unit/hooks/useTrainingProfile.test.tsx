@@ -6,7 +6,8 @@ import type { WorldState } from "@/engine/types/world";
 import type { TrainingProfile } from "@/engine/types/training";
 import type { WelfareState } from "@/engine/types/economy";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate, SuitorRef } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";

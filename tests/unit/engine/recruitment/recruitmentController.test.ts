@@ -5,7 +5,8 @@ import {
 } from "@/engine/generation/RecruitmentController";
 import { HEYA_ROSTER_TARGETS } from "@/constants/engine/generation";
 import { TOTAL_ACTIVE_THRESHOLD } from "@/constants/engine/recruitmentExtended";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 

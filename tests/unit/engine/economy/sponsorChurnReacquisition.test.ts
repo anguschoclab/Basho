@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { processSponsorChurn } from "@/engine/economy/sponsorshipMutations";
 import { filterEligibleSponsors } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Koenkai } from "@/engine/types/sponsors";
 

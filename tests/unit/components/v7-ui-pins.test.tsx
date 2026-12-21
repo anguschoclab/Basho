@@ -42,7 +42,8 @@ import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { mockOyakata, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);

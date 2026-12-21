@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { tickTalentPoolYear } from "@/engine/generation/TalentPoolStateService";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { validateWorldIdIntegrity } from "@/engine/core/idIntegrity";
 import type { WorldState } from "@/engine/types/world";

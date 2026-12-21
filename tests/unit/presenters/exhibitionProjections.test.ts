@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { projectExhibitions } from "@/presenters/projections/exhibitionProjections";
 import type { WorldState, PendingExhibition } from "@/engine/types/world";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(pending: PendingExhibition[] = [], playerHeyaId = "h1"): WorldState {
   return makeMockWorld({

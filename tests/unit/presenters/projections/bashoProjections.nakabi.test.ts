@@ -6,7 +6,8 @@ import { describe, it, expect } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { isNakabiDay } from "@/engine/basho/NakabiService";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(day: number): WorldState {
   return makeMockWorld({

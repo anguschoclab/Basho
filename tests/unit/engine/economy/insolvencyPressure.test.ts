@@ -9,8 +9,8 @@ import {
   NON_SEKITORI_OVERHEAD_MONTHLY,
   FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
 } from "@/constants/engine/economic";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";

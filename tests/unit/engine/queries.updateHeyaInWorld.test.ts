@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { updateHeyaInWorld } from "@/engine/core/queries";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeHeya(id: string, funds: number = 100): Heya {
   return makeMockHeya(id, {

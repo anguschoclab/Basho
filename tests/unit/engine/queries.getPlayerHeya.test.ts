@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { getPlayerHeya } from "@/engine/core/queries";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(playerHeyaId?: string, heyas?: Map<string, Heya>): WorldState {
   return makeMockWorld({

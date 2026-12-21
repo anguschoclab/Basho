@@ -11,7 +11,7 @@ import type { WorldState } from "@/engine/types/world";
 import { toIdMap } from "@/engine/utils/index";
 import { createDefaultRecords } from "@/engine/history/records";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()

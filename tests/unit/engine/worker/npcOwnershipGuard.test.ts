@@ -8,7 +8,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 
 function makeRt(world: ReturnType<typeof makeMockWorld>): WorkerRuntime {

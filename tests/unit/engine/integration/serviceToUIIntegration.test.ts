@@ -4,8 +4,8 @@
  * through presenter projections to produce UI-ready digests.
  */
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockBoutResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { NarrativeService } from "@/engine/narrative/NarrativeService";

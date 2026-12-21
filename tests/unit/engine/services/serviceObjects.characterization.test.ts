@@ -15,8 +15,8 @@ import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
-import { mockBashoResult, makeMockWorld, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { mockBashoResult, makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { GlobalCupMatch } from "@/engine/types/globalCup";
 
@@ -88,6 +88,9 @@ describe("CrisisService — golden master", () => {
 describe("DynastyService — golden master", () => {
   function worldWithOyakata(age: number, successors: Array<ReturnType<typeof mockRikishi>> = []) {
     const heya = makeMockHeya("heya-1", {
+      // Migration-explicit input restoration: golden master pins output for
+      // the legacy utils default heya name (hyphenated).
+      name: "Heya-heya-1",
       oyakataId: "oya-1",
       rikishiIds: successors.map((r) => r.id),
     });

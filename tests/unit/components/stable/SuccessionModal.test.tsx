@@ -9,8 +9,8 @@ vi.mock("@/engine/legacy/successionEligibility", () => ({
 }));
 
 import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
-import { mockOyakata as canonicalMockOyakata, makeMockWorld as baseMakeMockWorld, makeMockHeya as baseMakeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as canonicalMockRikishi } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata as canonicalMockOyakata, makeMockWorld as baseMakeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as canonicalMockRikishi, createHeyaFixture as baseMakeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@tanstack/react-router", async () =>

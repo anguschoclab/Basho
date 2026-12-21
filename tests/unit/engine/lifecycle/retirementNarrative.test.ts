@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { assertDefined } from "@tests/helpers/assertions";

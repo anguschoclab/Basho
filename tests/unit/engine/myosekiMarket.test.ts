@@ -3,7 +3,8 @@ import { buyMyoseki, leaseMyoseki } from "@/engine/governance/myosekiMarket";
 import type { WorldState, MyosekiMarket } from "@/engine/types/index";
 import { MYOSEKI_LEASE_RATE_PERCENT } from "@/constants/engine/economic";
 import { IdMapRuntime, Id } from "@/engine/types/index";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("buyMyoseki", () => {
   it("processes a successful purchase and deducts funds", () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { deriveRecentAchievements } from "@/engine/tick/phases/phase06_narrative";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 import type { BashoResult, BoutResult, KeyBoutEntry } from "@/engine/types/basho";
 

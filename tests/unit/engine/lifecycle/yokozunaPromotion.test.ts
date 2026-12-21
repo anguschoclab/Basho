@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { makeMockBasho, makeMockHeya, makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho, makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MediaState } from "@/engine/types/media";
 import type { HistoryIndex, RikishiHistoryEntry } from "@/engine/history/historyIndex";

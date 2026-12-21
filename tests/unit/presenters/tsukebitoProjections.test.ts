@@ -3,8 +3,8 @@ import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections"
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import { Rank } from "@/engine/types/banzuke";
 
 function makeRikishi(

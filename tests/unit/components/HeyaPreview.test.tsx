@@ -3,7 +3,7 @@ import React from "react";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { HeyaPreview } from "@/components/menu/HeyaPreview";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

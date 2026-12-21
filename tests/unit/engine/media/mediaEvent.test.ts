@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { handleMediaEvent } from "@/engine/media/MediaService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 describe("handleMediaEvent", () => {
   let mockWorld: WorldState;
