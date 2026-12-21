@@ -1,9 +1,9 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { useGame } from "@/state/game/useGame";
 import StablePage from "@/pages/StablePage";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@/state/game/useGame");

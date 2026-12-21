@@ -12,7 +12,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineCommand } from "@/engine/worker/types";
 
@@ -23,7 +23,7 @@ function craftedWorld(seed: string): WorldState {
     politicalCapital: 50,
   });
   const oyakata = MockFactory.createOyakata("o-player", { heyaId: "h-player" });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed,
     year: 2026,
     playerHeyaId: "h-player",

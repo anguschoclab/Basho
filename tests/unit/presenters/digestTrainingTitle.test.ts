@@ -8,9 +8,9 @@
  * key — so training items display under "Governance & Compliance". The fix
  * adds a dedicated `ui.digest.sections.training` template and resolves it.
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { EngineEvent } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
@@ -62,7 +61,7 @@ function commandResults() {
 }
 
 async function loadCultureWorld() {
-  const world = MockFactory.createWorld({ seed: "culture-worker" });
+  const world = makeMockWorld({ seed: "culture-worker" });
   world.playerHeyaId = "heya-p";
   world.heyas.set("heya-p", mockHeya("heya-p", { funds: 5_000_000 }));
   world.heyas.set("heya-npc", mockHeya("heya-npc", { funds: 5_000_000 }));

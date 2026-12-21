@@ -1,8 +1,7 @@
 // src/engine/legacy/__tests__/BloodlineService.test.ts
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 

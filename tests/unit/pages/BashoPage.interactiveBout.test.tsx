@@ -17,7 +17,7 @@ import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyn
 import { simulateBoutForToday } from "@/engine/core/world";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -118,7 +118,7 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
       ]
     : [playerMatch];
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: "h-player",
     cyclePhase: "active_basho",
     currentBashoName: "hatsu",

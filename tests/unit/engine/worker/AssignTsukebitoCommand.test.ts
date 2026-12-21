@@ -7,8 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { setTsukebito, clearTsukebito } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("Tsukebito worker commands", () => {
   it("SET_TSUKEBITO command type is defined", () => {

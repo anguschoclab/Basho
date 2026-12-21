@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -49,7 +48,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => MockFactory.createWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -87,7 +86,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
       infrastructure,
       constructionQueue,
     });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       seed: "build-infra-test",
       playerHeyaId: HEYA_ID,
       heyas: new Map([[HEYA_ID, heya]]),

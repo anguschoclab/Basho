@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { upcomingSeasonalObservances } from "@/engine/uranai/seasonalObservances";
 import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
@@ -12,7 +11,7 @@ describe("seasonal observance calendar", () => {
       shikona: "Yakuman",
       personId: "p1",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "seasonal",
       rikishi: new Map([["r1", rikishi]]),
       activeRikishiIds: new Set(["r1"]),
@@ -57,7 +56,7 @@ describe("seasonal observance calendar", () => {
   });
 
   it("is deterministic and does not expose hidden beliefs or exact birth time", () => {
-    const world = MockFactory.createWorld({ seed: "seasonal" });
+    const world = makeMockWorld({ seed: "seasonal" });
     const a = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 45);
     const b = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 45);
     expect(a).toEqual(b);

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { projectPersonUranai } from "@/presenters/projections/uranaiProjections";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("uranai presenter privacy", () => {
   it("exposes attributed chart labels and banded beliefs but never raw hidden values", () => {
-    const world = MockFactory.createWorld({ seed: "present-culture" });
+    const world = makeMockWorld({ seed: "present-culture" });
     const person = createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 });
     world.personIdentities = new Map([["p", person]]);
     const dto = projectPersonUranai(world, "p", "h");
@@ -17,7 +17,7 @@ describe("uranai presenter privacy", () => {
   });
 
   it("keeps exact birth-time knowledge consultation-gated and projects only observer-safe readings", () => {
-    const world = MockFactory.createWorld({ seed: "present-culture" });
+    const world = makeMockWorld({ seed: "present-culture" });
     const person = createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 });
     expect(typeof person.birthTime).toBe("object");
     world.personIdentities = new Map([["p", person]]);

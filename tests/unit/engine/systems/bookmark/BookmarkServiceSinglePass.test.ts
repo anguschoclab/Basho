@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   addBookmark,
@@ -6,7 +7,6 @@ import {
   getBookmarksByType,
   getAllBookmarks,
 } from "@/engine/bookmark/BookmarkService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 

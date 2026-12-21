@@ -3,8 +3,7 @@ import { phase02_context } from "@/engine/tick/phases/phase02_context";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { computeDisplayTrainingMultiplier } from "@/engine/training/TrainingMath";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("Phase 2: Context", () => {
   let world: WorldState;

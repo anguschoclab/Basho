@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
@@ -5,7 +6,6 @@ import * as GameContext from "@/state/game/useGame";
 import HallOfFamePage from "@/pages/HallOfFamePage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 import type { UIHofInductee } from "@/presenters/projections/hofProjection";
 
 vi.mock("@/state/game/useGame");

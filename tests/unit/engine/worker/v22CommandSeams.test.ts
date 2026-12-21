@@ -3,8 +3,8 @@
  * Directly exercises the same handler maps the worker dispatch table uses.
  */
 import { describe, expect, it, vi } from "vitest";
-import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -30,7 +30,7 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([
       [PLAYER, mockHeya(PLAYER)],

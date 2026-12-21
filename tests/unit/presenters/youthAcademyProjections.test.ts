@@ -3,8 +3,7 @@ import { projectYouthAcademy } from "@/presenters/projections/youthAcademyProjec
 import type { WorldState } from "@/engine/types/world";
 import type { YouthAcademyState } from "@/engine/recruitment/YouthAcademyService";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { YouthProspect } from "@/engine/types/academy";
 
 function makeAcademy(overrides: Partial<YouthAcademyState> = {}): YouthAcademyState {

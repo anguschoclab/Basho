@@ -3,8 +3,7 @@ import {
   applyPhysicalMaturationTick,
   applyWeightJourneyTick,
 } from "@/engine/training/WeightJourney";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 
@@ -17,7 +16,7 @@ import type { Heya } from "@/engine/types/heya";
  * curves + peakAgeOffset pace them, developmentSpeed scales the rate.
  */
 
-const W: WorldState = MockFactory.createWorld({ seed: "test-maturation", year: 2025 });
+const W: WorldState = makeMockWorld({ seed: "test-maturation", year: 2025 });
 const HEYA: Heya = mockHeya("heya-1", { funds: 100000 });
 
 function teen(over: Parameters<typeof mockRikishi>[1]) {

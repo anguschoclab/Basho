@@ -8,8 +8,8 @@ import { logEventImpact } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { selectHolidayDigest } from "@/presenters/projections/holidayDigestProjections";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {

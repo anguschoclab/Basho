@@ -17,8 +17,7 @@
  * is the baseline-scenario inventory, not a proof of exhaustive ownership.
  */
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
@@ -91,11 +90,33 @@ function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
   const rikishi = Array.from({ length: 6 }, (_, i) =>
     mockRikishi(`r-${i}`, { heyaId: heya.id })
   );
-  return MockFactory.createWorld({
+  return makeMockWorld({
     cyclePhase,
     heyas: new Map([[heya.id, heya]]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     playerHeyaId: heya.id,
+    // Ownership-matrix input restoration: generateGovernanceHeadline no-ops
+    // unless mediaState pre-exists (MediaEventService early-return), and the
+    // MF-legacy world carried it as a convenience default. The pin's value is
+    // capturing the governance→mediaState ownership edge — real production
+    // behavior once any media phase has lazy-created the segment — so the
+    // presence is written explicitly.
+    economy: {
+      mediaState: {
+        version: "1.0.0",
+        heyaPressure: {},
+        mediaHeat: {},
+        headlines: [],
+        bashoStreaks: {},
+        streakHeadlinesFired: {},
+        promoWatchFired: {},
+        retirementWatchFired: {},
+        titleRaceDayFired: {},
+        injuryWithdrawalFired: {},
+        mediaHeatHistory: {},
+        absenceAnnouncements: [],
+      },
+    } as never,
   });
 }
 

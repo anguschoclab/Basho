@@ -7,8 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { projectHOFUIDigest } from "@/presenters/projections/hofProjection";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { HoFInductee, HallOfFameState } from "@/engine/history/hallOfFame";
@@ -33,7 +32,7 @@ function worldWithInductee(): WorldState {
       stats: { highestRank: "yokozuna", careerWins: 500, careerLosses: 200 },
     } as HoFInductee,
   ];
-  return MockFactory.createWorld({
+  return makeMockWorld({
     year: 2026,
     rikishi: new Map([
       ["ind1", inductee],

@@ -1,7 +1,7 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { getAllBookmarks, getBookmarksByType } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { BookmarkEntry } from "@/engine/types/world";
 
 function worldWithBookmarks(bookmarks: BookmarkEntry[]): WorldState {

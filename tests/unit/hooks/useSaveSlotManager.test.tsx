@@ -1,9 +1,9 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useSaveSlotManager } from "@/hooks/useSaveSlotManager";
 import type { SaveSlotInfo } from "@/engine/persistence/saveload";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@/presenters/uiDigest", () => ({
   BASHO_CALENDAR: {

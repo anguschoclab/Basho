@@ -15,7 +15,7 @@ import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useSponsorsDerived } from "@/hooks/useSponsorsDerived";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorRelationship, Koenkai } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
 
@@ -47,7 +47,7 @@ function worldWith(
   const heya = mockHeya(PLAYER_HEYA, {
     ...(koenkai ? { koenkaiId: koenkai.koenkaiId } : {}),
   });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: PLAYER_HEYA,
     week: WEEK,
     heyas: new Map([[PLAYER_HEYA, heya]]),
@@ -176,7 +176,7 @@ describe("useSponsorsDerived — canonical kōenkai keying", () => {
       members: [rel("s1")],
     });
     const heya = mockHeya(PLAYER_HEYA, { koenkaiId: "KN-REAL" });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: PLAYER_HEYA,
       week: WEEK,
       heyas: new Map([[PLAYER_HEYA, heya]]),

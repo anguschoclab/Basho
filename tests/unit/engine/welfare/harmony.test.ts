@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   deriveStableHarmony,
   harmonyBandFor,
@@ -18,7 +17,7 @@ function worldWith(morale: number, welfareRisk: number, scandal: number) {
     activeDiet: "maintenance",
   };
   heya.scandalScore = scandal;
-  return MockFactory.createWorld({
+  return makeMockWorld({
     heyas: new Map([["h1", heya]]),
     staff: new Map(),
     playerHeyaId: "h1",

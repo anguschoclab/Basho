@@ -28,7 +28,7 @@ import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { economyCommands } from "@/engine/worker/commands/economy";
 import { governanceCommands } from "@/engine/worker/commands/governance";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -52,7 +52,7 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 function twoHeyaWorld(rikishi: Rikishi[] = [], overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([
       [PLAYER, mockHeya(PLAYER, { funds: HEYA_FUNDS })],

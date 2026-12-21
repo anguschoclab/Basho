@@ -13,8 +13,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,7 +34,7 @@ function makeRt(world: WorldState): WorkerRuntime {
 describe("SET_SCOUTING_INVESTMENT — canonical impact-resolved world write", () => {
   it("resolves a new world instead of mutating the input world in place", () => {
     const target = mockRikishi("r-scout", { heyaId: "h-npc" });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: "h-player",
       heyas: new Map([
         ["h-player", mockHeya("h-player")],

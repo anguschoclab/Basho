@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 /** W AA10 — NPC defiance: a seeded minority refuses the withdrawal advice. */
 describe("phase_pre_basho_assessment — NPC defiance", () => {

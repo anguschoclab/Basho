@@ -7,8 +7,7 @@ import {
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { evaluateNpcDegeiko } from "@/engine/training/DegeikoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -21,7 +20,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function buildWorld(seed: string, playerHeyaId = "heya_player"): WorldState {
-  const world = MockFactory.createWorld({ seed, playerHeyaId, week: 10 });
+  const world = makeMockWorld({ seed, playerHeyaId, week: 10 });
   const player = mockHeya(playerHeyaId, { name: "Player Beya", prestige: 60 });
   const npcA = mockHeya("heya_npc_a", { name: "Alpha Beya", prestige: 80 });
   const npcB = mockHeya("heya_npc_b", { name: "Beta Beya", prestige: 40 });

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { MatchSchedule } from "@/engine/types/basho";
 import { makeMockBasho } from "@tests/unit/engine/utils";
@@ -46,7 +45,7 @@ function world() {
     (id) => id,
     () => ({ wins: 0, losses: 0, absences: 0 })
   );
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi,
     playerHeyaId: "h1",
     cyclePhase: "active_basho",

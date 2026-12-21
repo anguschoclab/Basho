@@ -8,8 +8,7 @@
  * rejections instead of assuming success.
  */
 import { describe, expect, it, vi } from "vitest";
-import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -19,7 +18,6 @@ import { heyaCommands } from "@/engine/worker/commands/heya";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 const PLAYER = "h-player";
 const RIVAL = "h-rival";
@@ -39,7 +37,7 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([
       [PLAYER, mockHeya(PLAYER)],

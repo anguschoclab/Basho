@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
 import type { StrategyContext } from "@/engine/npc/strategy/NPCStrategyFramework";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -21,7 +21,7 @@ function makeCtx(
     heyaId: "h1",
     ...oyakataOverrides,
   });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([["h1", heya]]),
     oyakata: new Map([["o1", oyakata]]),
     ...worldOverrides,
@@ -97,7 +97,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     // This is a type-level test — if StrategyContext had rikishi or staff,
     // this would need them. The interface only has world, heya, oyakata.
     const ctx: StrategyContext = {
-      world: MockFactory.createWorld(),
+      world: makeMockWorld(),
       heya: mockHeya("h1"),
       oyakata: MockFactory.createOyakata("o1"),
     };

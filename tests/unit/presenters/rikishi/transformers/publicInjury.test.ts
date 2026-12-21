@@ -8,8 +8,7 @@
  * careerHistory record — never from hidden proneness/durability stats.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { projectPublicInjuryAvailability } from "@/presenters/rikishi/transformers/publicInjury";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -37,7 +36,7 @@ function worldWith(
   rikishi: Rikishi[],
   opts: { scouting?: Record<string, ScoutedRikishi> } = {}
 ): WorldState {
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     playerHeyaId: PLAYER_HEYA,
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
   });

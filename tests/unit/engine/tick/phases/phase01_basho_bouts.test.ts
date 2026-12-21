@@ -4,8 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
@@ -56,7 +55,7 @@ function makeWorldForPhase(
     isActive: true,
     ...bashoOverrides,
   };
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -147,7 +146,7 @@ describe("phase01_basho_bouts", () => {
   });
 
   it("Test 6.5: does nothing when no currentBasho", () => {
-    const world = MockFactory.createWorld({ currentBasho: undefined, cyclePhase: "active_basho" });
+    const world = makeMockWorld({ currentBasho: undefined, cyclePhase: "active_basho" });
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
     expect(result.competition.basho).toBeUndefined();

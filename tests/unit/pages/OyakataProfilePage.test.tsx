@@ -11,7 +11,7 @@ import React from "react";
 import OyakataProfilePage, { PlayerOyakataRedirect } from "@/pages/OyakataProfilePage";
 import { useGame } from "@/state/game/useGame";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -84,7 +84,7 @@ function profileWorld(options: {
   playerHeyaId?: string;
   scoutingHeyaIds?: string[];
 }): WorldState {
-  const world = MockFactory.createWorld({ year: 2030, playerHeyaId: options.playerHeyaId });
+  const world = makeMockWorld({ year: 2030, playerHeyaId: options.playerHeyaId });
   for (const o of options.oyakata) world.oyakata.set(o.id, o);
   for (const h of options.heyas ?? []) world.heyas.set(h.id, h);
   if (options.scoutingHeyaIds?.length) {

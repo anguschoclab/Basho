@@ -2,12 +2,11 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
 import { applyWeeklyTraining, ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("TrainingService.applyWeeklyTraining", () => {
   let world: WorldState;
@@ -73,7 +72,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
     heyasMap.set("heya-player", makeHeya("heya-player"));
     heyasMap.set("heya-npc", makeHeya("heya-npc"));
 
-    const w = MockFactory.createWorld({
+    const w = makeMockWorld({
       playerHeyaId: "heya-player",
       rikishi: rikishiMap,
       heyas: heyasMap,

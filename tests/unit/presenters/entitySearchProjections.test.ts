@@ -15,7 +15,7 @@ import {
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -66,7 +66,7 @@ function heyaFixture(overrides: Partial<Heya> = {}): Heya {
 }
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,

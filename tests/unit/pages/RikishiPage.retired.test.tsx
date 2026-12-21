@@ -7,11 +7,10 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 const mockNavigate = vi.fn();
 let mockParams: Record<string, string> = {};
@@ -83,7 +82,7 @@ vi.mock("@/presenters/projections/PerceptionPresenter", () => ({
 import RikishiPage from "@/pages/RikishiPage";
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,

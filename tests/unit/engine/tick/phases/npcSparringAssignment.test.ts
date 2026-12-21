@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringState } from "@/engine/types/training";
@@ -53,7 +53,7 @@ describe("NPC Sparring Pair Assignment", () => {
       quirks: [],
       managerFlags: {},
     });
-    world = MockFactory.createWorld({ week: 1, year: 1990 });
+    world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);

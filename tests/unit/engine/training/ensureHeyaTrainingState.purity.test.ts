@@ -8,9 +8,9 @@
  * map entry in place (`state.activeProfile = {...}`). On a worker-owned world
  * that is a silent divergence from the authoritative copy.
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { HeyaTrainingState } from "@/engine/types/training";
 

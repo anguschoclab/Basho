@@ -4,8 +4,8 @@ import { render, screen, fireEvent, cleanup, act } from "@testing-library/react"
 import * as GameContext from "@/state/game/useGame";
 import StaffPage from "@/pages/StaffPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { Staff } from "@/engine/types/staff";
 
 vi.mock("@/state/game/useGame");

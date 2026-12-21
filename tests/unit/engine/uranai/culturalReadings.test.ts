@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
   commitCulturalAction,
@@ -18,7 +17,7 @@ import { buildEventSections } from "@/engine/worker/digestProjections";
 function fixture() {
   const person = createPersonIdentity({ id: "p-read", seed: "reading", birthYear: 1990 });
   const heya = mockHeya("h-read", { funds: 10_000_000 });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     seed: "reading-world",
     heyas: new Map([["h-read", heya]]),
     personIdentities: new Map([["p-read", person]]),

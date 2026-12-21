@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { phase01_daily_welfare } from "@/engine/tick/phases/phase01_daily_welfare";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -56,7 +55,7 @@ function makeWorldWithDiet(
     ...rikishiOverrides,
   });
 
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([[heya.id, heya]]),
     rikishi: new Map([[rikishi.id, rikishi]]),
     activeRikishiIds: new Set([rikishi.id]),
@@ -146,7 +145,7 @@ describe("phase01_daily_welfare", () => {
     const r1 = mockRikishi("r1", { heyaId: heya.id, fatigue: 5 });
     const r2 = mockRikishi("r2", { heyaId: heya.id, fatigue: 5 });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([[heya.id, heya]]),
       rikishi: new Map([
         [r1.id, r1],

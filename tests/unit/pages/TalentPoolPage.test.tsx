@@ -5,9 +5,9 @@ import * as GameContext from "@/state/game/useGame";
 import TalentPoolPage from "@/pages/TalentPoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 let mockSearch: { pool?: string; focus?: string } = {};
 

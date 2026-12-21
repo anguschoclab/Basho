@@ -8,8 +8,7 @@ import { describe, it, expect } from "vitest";
 import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections";
 import { projectNakabi } from "@/presenters/projections/nakabiProjections";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
@@ -36,7 +35,7 @@ function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
 }
 
 function worldWith(rikishiList: Rikishi[], extra: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed: "avatar-prop",
     year: 2025,
     week: 8,

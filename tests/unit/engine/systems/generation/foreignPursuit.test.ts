@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -48,7 +48,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   tp.candidates["gaijin"] = gaijin;
   tp.pools.foreign.candidatesVisible.push("gaijin");
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     heyas,
     oyakata,
     rikishi: new Map(),

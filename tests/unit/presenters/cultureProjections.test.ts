@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { projectStableCulture } from "@/presenters/projections/cultureProjections";
 import { calculateRokuyo, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
@@ -17,7 +16,7 @@ describe("projectStableCulture", () => {
       shikona: "Yakuman",
       personId: "p2",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "culture-projection",
       rikishi: new Map([
         ["r1", rikishi],

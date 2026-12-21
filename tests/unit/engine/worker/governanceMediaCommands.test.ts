@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceRuling } from "@/engine/types/economy";
 
 function worldWithUnresolvedRuling() {
   const heyaId = "h1";
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     playerHeyaId: heyaId,
     heyas: new Map([[heyaId, mockHeya(heyaId)]]),
   });

@@ -4,8 +4,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import CandidatePoolPage from "@/pages/CandidatePoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 vi.mock("@tanstack/react-router", () => ({

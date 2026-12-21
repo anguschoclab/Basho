@@ -6,8 +6,7 @@ import {
 import type { EngineEvent } from "@/engine/types/events";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceRuling } from "@/engine/types/economy";
 
 function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {

@@ -8,9 +8,9 @@
  * bucketed then discarded, and basho/milestone/facility events were never
  * bucketed at all.
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent, EventCategory } from "@/engine/types/events";
 

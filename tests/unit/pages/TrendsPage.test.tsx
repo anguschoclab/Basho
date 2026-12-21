@@ -4,7 +4,8 @@ import { render, screen, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import TrendsPage from "@/pages/TrendsPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, mockBashoResult, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { mockBashoResult } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/useGame");
 

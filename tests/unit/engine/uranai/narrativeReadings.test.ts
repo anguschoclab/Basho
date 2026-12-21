@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { recentCulturalReadingForRikishi } from "@/engine/uranai/narrativeReadings";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("recentCulturalReadingForRikishi", () => {
   it("returns only the latest in-window reading for the rikishi person and heya", () => {
     const rikishi = mockRikishi("r1", { personId: "p1", heyaId: "h1" });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.calendar = { year: 2026, month: 1, currentDay: 10, currentWeek: 2 };
     world.narrative.culture = {
       version: 1,

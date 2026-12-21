@@ -9,8 +9,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { requestDegeiko, applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 
@@ -19,7 +18,7 @@ function buildWorld(seed: string): WorldState {
   const guestB = mockRikishi("guest-b", { heyaId: "heya-g" });
   const hostA = mockRikishi("host-a", { heyaId: "heya-h" });
   const hostB = mockRikishi("host-b", { heyaId: "heya-h" });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     seed,
     year: 2026,
     week: 10,

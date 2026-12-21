@@ -21,8 +21,7 @@
  *    `stats.weight` is also never updated during the journey.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   isEligibleForTsukebito,
   isJuniorTsukebitoEligible,
@@ -193,7 +192,7 @@ describe("applyWeightJourneyTick — breakthrough threshold (S7 WeightJourney)",
       funds: 5_000_000,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([[HEYA, heya]]),
       rikishi: new Map([["wj-1", rikishi]]),
     });

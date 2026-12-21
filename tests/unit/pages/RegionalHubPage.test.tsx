@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import RegionalHubPage from "@/pages/RegionalHubPage";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let mockWorld: WorldState;
@@ -32,7 +32,7 @@ describe("RegionalHubPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     playerHeya = mockHeya("heya_player", { name: "Player Heya" });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: "heya_player",
       heyas: new Map([["heya_player", playerHeya]]),
     });

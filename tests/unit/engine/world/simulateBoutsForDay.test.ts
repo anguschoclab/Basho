@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { simulateBoutsForDay } from "@/engine/core/world";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 // Use standard MockFactory rather than locally redefining makeRikishi/makeWorldWithMatches
 // to pass the factoryDiscipline.test.ts check.
@@ -34,7 +33,7 @@ function _makeTestWorld(
     ...bashoOverrides,
   };
 
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([
       ["east1", east1],
       ["west1", west1],
@@ -127,7 +126,7 @@ describe("simulateBoutsForDay", () => {
   });
 
   it("Test 4: returns empty array if no current basho", () => {
-    const world = MockFactory.createWorld({ currentBasho: undefined });
+    const world = makeMockWorld({ currentBasho: undefined });
     const result = simulateBoutsForDay(world);
     expect(result.results).toHaveLength(0);
     expect(result.world).toBe(world);

@@ -9,8 +9,8 @@ import { render } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import type { GameState } from "@/state/game/gameTypes";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let Dashboard: React.ComponentType;

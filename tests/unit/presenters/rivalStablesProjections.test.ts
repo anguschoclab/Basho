@@ -13,7 +13,7 @@ import { describe, it, expect } from "vitest";
 import { projectRivalStables } from "@/presenters/projections/rivalStablesProjections";
 import type { NPCDecisionDTO } from "@/presenters/projections/npcAgentProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithRival(opts: {
@@ -49,7 +49,7 @@ function worldWithRival(opts: {
     ichimon: opts.ichimon,
   });
   const playerHeya = mockHeya("h-player");
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     heyas: new Map([
       ["h-rival", rivalHeya],
       ["h-player", playerHeya],
@@ -115,7 +115,7 @@ describe("projectRivalStables — WS7 rival intel", () => {
   it("exposes the last surfaced plan id from the public feed", () => {
     const oya = MockFactory.createOyakata("o-rival", { heyaId: "h-rival" });
     const rivalHeya = mockHeya("h-rival", { oyakataId: "o-rival" });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       heyas: new Map([
         ["h-rival", rivalHeya],
         ["h-player", mockHeya("h-player")],

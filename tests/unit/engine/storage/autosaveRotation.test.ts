@@ -17,7 +17,7 @@ import {
 import { setStorageProvider, resetStorageProvider } from "@/engine/persistence/storageProvider";
 import type { IStorageProvider } from "@/engine/persistence/storageProvider";
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 
 function createMemStorage(): IStorageProvider & { dump: Record<string, string> } {
@@ -42,7 +42,7 @@ const KEY = SaveSlotService.getAutosaveKey();
 const backupKey = (n: number) => `${SaveSlotService.toSlotKey(`autosave_${n}`)}`;
 
 function worldAtYear(year: number) {
-  return MockFactory.createWorld({ year });
+  return makeMockWorld({ year });
 }
 
 describe("autosave rotation (T3.1)", () => {

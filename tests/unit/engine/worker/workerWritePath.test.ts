@@ -11,8 +11,7 @@
  * present in the world the worker syncs back after a subsequent TICK_DAY.
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { MediaState } from "@/engine/types/media";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -93,7 +92,7 @@ function lastSyncedWorld(): WorldState {
 
 /** Loads a world with one player heya, then runs `cmd`, then ticks a day. */
 async function runThenTick(cmd: EngineCommand, mutate?: (w: WorldState) => void) {
-  const world = MockFactory.createWorld({ seed: "write-path" });
+  const world = makeMockWorld({ seed: "write-path" });
   world.playerHeyaId = "heya-p";
   world.heyas.set(
     "heya-p",

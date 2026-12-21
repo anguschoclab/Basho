@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
@@ -36,7 +36,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => MockFactory.createWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({

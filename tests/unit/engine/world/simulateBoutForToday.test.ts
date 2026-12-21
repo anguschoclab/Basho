@@ -3,8 +3,7 @@ import { simulateBoutForToday } from "@/engine/core/world";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
@@ -55,7 +54,7 @@ function makeWorldWithMatches(
     isActive: true,
     ...bashoOverrides,
   };
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -184,7 +183,7 @@ describe("simulateBoutForToday", () => {
   });
 
   it("Test 2.8: returns { world } unchanged when no currentBasho", () => {
-    const world = MockFactory.createWorld({ currentBasho: undefined });
+    const world = makeMockWorld({ currentBasho: undefined });
     const result = simulateBoutForToday(world, 0);
     expect(result.world).toBe(world);
     expect(result.result).toBeUndefined();

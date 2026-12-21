@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 /**
  * V5-B09 regression: player bout tactics chosen in the UI are stored in
@@ -74,7 +73,7 @@ function makeWorld(): WorldState {
     ]),
     isActive: true,
   };
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([
       ["east", east],
       ["west", west],

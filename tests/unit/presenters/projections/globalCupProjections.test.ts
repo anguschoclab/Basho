@@ -13,8 +13,7 @@
 
 import { describe, it, expect } from "vitest";
 import { projectGlobalCup } from "@/presenters/projections/globalCupProjections";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { GlobalCupState, GlobalCupPhase } from "@/engine/types/globalCup";
 import type { WorldState } from "@/engine/types/world";
@@ -42,7 +41,7 @@ function cupState(overrides: Partial<GlobalCupState> = {}): GlobalCupState {
 }
 
 function worldWithCup(cup: GlobalCupState | undefined): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     ...(cup ? { globalCup: cup } : {}),
     rikishi: new Map([
       ["r1", mockRikishi("r1", { shikona: "Terunofuji", heyaId: "h1" })],

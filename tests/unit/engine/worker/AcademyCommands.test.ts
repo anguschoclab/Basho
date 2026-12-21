@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildYouthAcademy, getYouthAcademy } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(funds = 10_000_000): WorldState {
   // economics.cash was an invented field — heya.funds is the real cash channel.

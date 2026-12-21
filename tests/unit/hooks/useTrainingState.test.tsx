@@ -4,12 +4,12 @@
  * V17-F14 — the hook cached world.training.heyaStates once at mount and never
  * resynced on world/playerHeyaId change, leaving stale UI after LOAD_WORLD.
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useTrainingState } from "@/hooks/useTrainingState";
 import { createDefaultTrainingState } from "@/presenters/uiDigest";
 import type { WorldState } from "@/presenters/uiDigest";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 const sendCommand = vi.fn();
 vi.mock("@/state/stores/gameStore", () => ({

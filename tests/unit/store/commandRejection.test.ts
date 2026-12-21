@@ -13,7 +13,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // Worker seam: the store only calls postMessage on the worker — the partial
@@ -41,7 +41,7 @@ describe("sendCommand rejection feedback", () => {
 
     const accepted = useGameStore
       .getState()
-      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: MockFactory.createWorld({}) });
+      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: makeMockWorld({}) });
 
     expect(accepted).toBe(false);
     expect(mockPostMessage).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe("sendCommand rejection feedback", () => {
 
     const accepted = useGameStore
       .getState()
-      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: MockFactory.createWorld({}) });
+      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: makeMockWorld({}) });
 
     expect(accepted).toBe(true);
     expect(mockPostMessage).toHaveBeenCalledTimes(1);

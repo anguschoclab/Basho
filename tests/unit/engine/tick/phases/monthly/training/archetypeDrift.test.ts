@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processArchetypeDrift } from "@/engine/tick/phases/monthly/training/archetypeDrift";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -11,7 +10,7 @@ describe("processArchetypeDrift", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = MockFactory.createWorld();
+    world = makeMockWorld();
     builder = createImpactBuilder("test");
   });
 

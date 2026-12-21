@@ -11,14 +11,14 @@ import { describe, it, expect } from "vitest";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const JUNGYO_MONTH = 8; // summer tour — the long gauntlet
 
 function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
-  const world = MockFactory.createWorld();
+  const world = makeMockWorld();
   world.transientContext = {
     boundaries: { monthBoundary: true, yearBoundary: false },
   } as WorldState["transientContext"];
