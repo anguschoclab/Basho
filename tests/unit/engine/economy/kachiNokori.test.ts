@@ -5,7 +5,7 @@ import {
   buildPostBashoPayload,
   KACHI_NOKORI_THRESHOLD,
 } from "@/engine/economy/KachiNokoriService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("calculateKachiNokori", () => {
   it("returns 0 when wins <= 8", () => {

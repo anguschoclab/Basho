@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { hometownTier, applyHometownBonus } from "@/engine/basho/geography";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName, BoutResult } from "@/engine/types/basho";
 
@@ -66,7 +66,7 @@ describe("hometownTier — prefecture and region matching", () => {
 
 describe("applyHometownBonus — bout-clone mental boost", () => {
   it("home tier applies a larger mental bonus than region tier", () => {
-    const base = mockRikishi("r-1", { mental: 60 });
+    const base = mockRikishi("r-1", { stats: { mental: 60 } });
     const home = applyHometownBonus(base, "home");
     const region = applyHometownBonus(base, "region");
 
@@ -78,7 +78,7 @@ describe("applyHometownBonus — bout-clone mental boost", () => {
   });
 
   it("null tier is a no-op", () => {
-    const base = mockRikishi("r-2", { mental: 60 });
+    const base = mockRikishi("r-2", { stats: { mental: 60 } });
     const out = applyHometownBonus(base, null);
     expect(out.stats!.mental).toBe(60);
   });

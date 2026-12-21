@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { PushBattleState, EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Division } from "@/engine/types/banzuke";
@@ -55,11 +55,13 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     // Use technique=0 so techBonus=0 → base prob=0.8, boosted=0.88 (no cap interference)
     // style:"oshi" so isPusher condition passes for oshidashi selection
     const eastWithFavored = mockRikishi("east", {
-      technique: 0,
       style: "oshi",
       favoredKimarite: ["oshidashi"],
+      stats: {
+        technique: 0,
+      },
     });
-    const west = mockRikishi("west", { technique: 0 });
+    const west = mockRikishi("west", { stats: { technique: 0 },});
 
     // Push battle with east near edge (east at 3.8+, west near 0)
     // Actually: westNearEdge = abs(westLeadFoot) > 3.5 → pusherSide = east
@@ -84,7 +86,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     st.phase = { tag: "push_battle", state: push };
 
     // Run without favored — get baseline successProbability
-    const eastNoFavored = mockRikishi("east-no-fav", { technique: 0, style: "oshi" }); // no favoredKimarite
+    const eastNoFavored = mockRikishi("east-no-fav", { style: "oshi", stats: { technique: 0 },}); // no favoredKimarite
     const westNoFavored = mockRikishi("west-no-favored");
     const baseAttempt = evaluateKimariteAttempt(
       eastNoFavored,
@@ -187,9 +189,11 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     // Use technique=100 → techBonus = 0.2, base edge oshidashi=0.75+0.2=0.95
     // With +0.08 favored → 1.03, should cap at 0.97
     const eastHighTech = mockRikishi("east-high", {
-      technique: 100,
       style: "oshi",
       favoredKimarite: ["oshidashi"],
+      stats: {
+        technique: 100,
+      },
     });
     const push: PushBattleState = {
       contestLine: 2.6,

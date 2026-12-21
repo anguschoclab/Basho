@@ -5,7 +5,7 @@ import {
   calculateTorque,
   computeNetTorque,
 } from "@/engine/bout/boutGrip";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("initBeltBattle", () => {
@@ -79,8 +79,8 @@ describe("initBeltBattle", () => {
 
 describe("evolveGripGeometry", () => {
   it("arm reach increases when technique margin > 12", () => {
-    const east = mockRikishi("r1", { technique: 70 });
-    const west = mockRikishi("r2", { technique: 50 });
+    const east = mockRikishi("r1", { stats: { technique: 70 },});
+    const west = mockRikishi("r2", { stats: { technique: 50 },});
     const rng = new SeededRNG("test-seed");
     const belt = initBeltBattle(rng, east, west, "east");
 

@@ -2,13 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useKenshoData } from "@/hooks/useKenshoData";
 import * as GameContext from "@/state/game/useGame";
-import {
-  mockRikishi,
-  makeMockHeya,
-  makeMockWorld,
-  makeMockBasho,
-  mockBoutResult,
-} from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";

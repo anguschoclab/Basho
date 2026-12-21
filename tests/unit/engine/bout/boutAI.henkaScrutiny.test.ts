@@ -2,7 +2,7 @@
  * W O — Post-henka scrutiny in NPC tactic selection & repeat-henka defense physics.
  */
 import { describe, it, expect } from "vitest";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
@@ -67,8 +67,8 @@ describe("resolveTachiaiV2 — repeat-henka defense bonus", () => {
     // is what tips it. (The legacy fixture paired a technique-45 trickster
     // with a balance-95 wall: under the realistic scale that matchup correctly
     // converts ~never, leaving no room for the repeat effect to be visible.)
-    const east = mockRikishi("e1", { technique: 75, speed: 70, power: 50, aggression: 50 });
-    const west = mockRikishi("w1", { balance: 65, speed: 30, aggression: 20, power: 50 });
+    const east = mockRikishi("e1", { stats: { technique: 75, speed: 70, power: 50, aggression: 50 } });
+    const west = mockRikishi("w1", { stats: { balance: 65, speed: 30, aggression: 20, power: 50 } });
 
     const countHenkaWins = (basho?: BashoState) => {
       let wins = 0;

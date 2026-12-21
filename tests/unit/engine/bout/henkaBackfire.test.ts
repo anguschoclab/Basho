@@ -4,7 +4,8 @@
  * hatakikomi finish — "the tricky move backfired, down on his hands").
  */
 import { describe, it, expect } from "vitest";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -36,8 +37,8 @@ function runTachiai(
 describe("resolveTachiaiV2 — henka backfire", () => {
   it("resolves the bout against the trickster on a badly-read henka", () => {
     // Low-technique trickster sidestepping a balanced, low-overcommit defender.
-    const east = mockRikishi("e1", { technique: 15, speed: 70, power: 50, aggression: 50 });
-    const west = mockRikishi("w1", { balance: 165, speed: 30, aggression: 10, power: 25 });
+    const east = mockRikishi("e1", { stats: { technique: 15, speed: 70, power: 50, aggression: 50 },});
+    const west = mockRikishi("w1", { stats: { balance: 165, speed: 30, aggression: 10, power: 25 },});
 
     let backfires = 0;
     for (const seed of SEEDS) {
@@ -59,8 +60,8 @@ describe("resolveTachiaiV2 — henka backfire", () => {
 
   it("logs henka_failed on an unsuccessful henka that is not a backfire", () => {
     // Closer scores — the trick fails but the trickster survives.
-    const east = mockRikishi("e2", { technique: 45, speed: 70, power: 50, aggression: 50 });
-    const west = mockRikishi("w2", { balance: 95, speed: 30, aggression: 20, power: 45 });
+    const east = mockRikishi("e2", { stats: { technique: 45, speed: 70, power: 50, aggression: 50 },});
+    const west = mockRikishi("w2", { stats: { balance: 95, speed: 30, aggression: 20, power: 45 },});
 
     let failed = 0;
     for (const seed of SEEDS) {
@@ -79,8 +80,8 @@ describe("resolveTachiaiV2 — henka backfire", () => {
   });
 
   it("never logs a backfire on a successful henka", () => {
-    const east = mockRikishi("e3", { technique: 160, speed: 90, power: 60, aggression: 60 });
-    const west = mockRikishi("w3", { balance: 20, speed: 25, aggression: 80, power: 120 });
+    const east = mockRikishi("e3", { stats: { technique: 160, speed: 90, power: 60, aggression: 60 },});
+    const west = mockRikishi("w3", { stats: { balance: 20, speed: 25, aggression: 80, power: 120 },});
     for (const seed of SEEDS) {
       const { log } = runTachiai(east, west, seed);
       if (log.some((e) => e.data?.event === "henka_success")) {

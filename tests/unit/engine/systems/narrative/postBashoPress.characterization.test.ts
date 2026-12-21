@@ -12,7 +12,8 @@ import {
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
 import { toIdMap } from "@/engine/utils/index";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const RNG = () => rngFromSeed("press-char-seed", "narrative", "post_basho_press");
@@ -68,7 +69,21 @@ describe("PostBashoPressService — golden master", () => {
   });
 
   it("generateLowerDivisionChampionLines across divisions", () => {
-    const champ = mockRikishi("r-ld", { shikona: "Lowermaru", division: "juryo" });
+    const champ = mockRikishi("r-ld", {
+      shikona: "Lowermaru",
+      division: "juryo",
+      // Migration-explicit input restoration: the snapshot pins output for
+      // the pre-migration utils defaults — restored explicitly, not retrained.
+      nationality: "JP",
+      birthYear: 1995,
+      careerWins: 20,
+      careerLosses: 10,
+      condition: 90,
+      currentBashoWins: 3,
+      currentBashoLosses: 1,
+      rankNumber: 5,
+      heyaId: "heya-r-ld",
+    });
     expect({
       juryo: PostBashoPressService.generateLowerDivisionChampionLines(champ, RNG(), "hatsu", 2026),
       makushita: PostBashoPressService.generateLowerDivisionChampionLines(

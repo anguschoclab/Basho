@@ -9,7 +9,8 @@ import {
   generateYokozunaTsuna,
   upgradeKeshoMawashi,
 } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { makeMockWorldWithBrands, mockKeshoMawashi, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorldWithBrands, mockKeshoMawashi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
   samplePromotionJuryo,

@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("1.75D spatial engine", () => {
   it("is deterministic (non-divergence)", () => {
     const bout = { id: "det-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 70, speed: 60, weight: 120 });
-    const west = mockRikishi("r2", { power: 65, speed: 55, weight: 130 });
+    const east = mockRikishi("r1", { weight: 120, stats: { power: 70, speed: 60 },});
+    const west = mockRikishi("r2", { weight: 130, stats: { power: 65, speed: 55 },});
     const basho = makeMockBasho();
 
     const results = Array.from({ length: 10 }, () => resolveBoutPhysics(bout, east, west, basho));
@@ -20,8 +21,8 @@ describe("1.75D spatial engine", () => {
 
   it("returns result with momentum and archetype fields", () => {
     const bout = { id: "snap-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 70, speed: 60, weight: 120 });
-    const west = mockRikishi("r2", { power: 65, speed: 55, weight: 130 });
+    const east = mockRikishi("r1", { weight: 120, stats: { power: 70, speed: 60 },});
+    const west = mockRikishi("r2", { weight: 130, stats: { power: 65, speed: 55 },});
     const basho = makeMockBasho();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
@@ -33,8 +34,8 @@ describe("1.75D spatial engine", () => {
 
   it("boutLog contains engagement entries with spatial data", () => {
     const bout = { id: "log-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 70, speed: 60, weight: 120 });
-    const west = mockRikishi("r2", { power: 65, speed: 55, weight: 130 });
+    const east = mockRikishi("r1", { weight: 120, stats: { power: 70, speed: 60 },});
+    const west = mockRikishi("r2", { weight: 130, stats: { power: 65, speed: 55 },});
     const basho = makeMockBasho();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
@@ -47,8 +48,8 @@ describe("1.75D spatial engine", () => {
 
   it("resolves without NaN or infinite loops for extreme stats", () => {
     const bout = { id: "extreme-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 99, speed: 99, weight: 200, balance: 1 });
-    const west = mockRikishi("r2", { power: 99, speed: 99, weight: 200, balance: 1 });
+    const east = mockRikishi("r1", { weight: 200, stats: { power: 99, speed: 99, balance: 1 },});
+    const west = mockRikishi("r2", { weight: 200, stats: { power: 99, speed: 99, balance: 1 },});
     const basho = makeMockBasho();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);

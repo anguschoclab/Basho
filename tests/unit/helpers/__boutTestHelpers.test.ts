@@ -8,7 +8,7 @@ import {
   makeMinimalBoutResult,
   makeBoutWorld,
 } from "@tests/helpers/boutTestHelpers";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { beforeEach } from "vitest";

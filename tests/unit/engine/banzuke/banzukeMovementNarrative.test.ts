@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBanzukeMovementNarrative } from "@/engine/banzuke/banzukeMovementNarrative";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
 function makeMovement(overrides: Partial<MovementEvent> = {}): MovementEvent {

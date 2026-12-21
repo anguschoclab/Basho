@@ -4,7 +4,7 @@ import {
   getCohortMembers,
   getCohortSummary,
 } from "@/engine/generation/CohortTracking";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Cohort Tracking System (B10)", () => {

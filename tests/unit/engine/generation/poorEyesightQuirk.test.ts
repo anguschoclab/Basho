@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { assignQuirk, hasPoorEyesight, applyGlasses } from "@/engine/generation/QuirkAssignment";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("Poor Eyesight Quirk (B5)", () => {

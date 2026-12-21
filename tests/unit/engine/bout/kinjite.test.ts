@@ -8,7 +8,8 @@ import {
 } from "@/engine/bout/kinjite";
 import { KINJITE_MAX_SUSPICION, KINJITE_SUSPICION_BASE } from "@/constants/engine/bout";
 import { SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, KinjiteFoul } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { ShimpanPanel } from "@/engine/types/gyoji";
@@ -57,8 +58,8 @@ function makeBoutResult(winner: "east" | "west" = "east"): BoutResult {
 }
 
 function makeDesperateSetup() {
-  const east = mockRikishi("r-east", { aggression: 95, technique: 25, heyaId: "heya-east" });
-  const west = mockRikishi("r-west", { technique: 70, heyaId: "heya-west" });
+  const east = mockRikishi("r-east", { heyaId: "heya-east", stats: { aggression: 95, technique: 25 },});
+  const west = mockRikishi("r-west", { heyaId: "heya-west", stats: { technique: 70 },});
   const bout = makeBoutContext({ day: 15 });
   const basho = makeMockBasho({ day: 15 });
   basho.standings = new Map([
@@ -93,7 +94,7 @@ function makePanel(accuracy = 70): ShimpanPanel {
 
 describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
   it("high-technique rikishi get the baseline rate (no brawler bonus)", () => {
-    const winner = mockRikishi("r-east", { aggression: 60, technique: 80 });
+    const winner = mockRikishi("r-east", { stats: { aggression: 60, technique: 80 },});
     const bout = makeBoutContext({ day: 1 });
     const basho = makeMockBasho({ day: 1 });
     basho.standings = new Map([["r-east", { wins: 3, losses: 2 }]]);
@@ -104,7 +105,7 @@ describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
   });
 
   it("adds desperation bonuses even without a brawler ratio", () => {
-    const winner = mockRikishi("r-east", { aggression: 60, technique: 80 });
+    const winner = mockRikishi("r-east", { stats: { aggression: 60, technique: 80 },});
     const bout = makeBoutContext({ day: 15 });
     const basho = makeMockBasho({ day: 15 });
     basho.standings = new Map([["r-east", { wins: 7, losses: 7 }]]);
@@ -113,7 +114,7 @@ describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
   });
 
   it("returns > 0 for high-aggression/low-technique on day 15 with 7-7", () => {
-    const winner = mockRikishi("r-east", { aggression: 95, technique: 25 });
+    const winner = mockRikishi("r-east", { stats: { aggression: 95, technique: 25 },});
     const bout = makeBoutContext({ day: 15 });
     const basho = makeMockBasho({ day: 15 });
     basho.standings = new Map([["r-east", { wins: 7, losses: 7 }]]);
@@ -122,7 +123,7 @@ describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
   });
 
   it("scales with desperation — day 15 + 7-7 > day 1", () => {
-    const winner = mockRikishi("r-east", { aggression: 95, technique: 25 });
+    const winner = mockRikishi("r-east", { stats: { aggression: 95, technique: 25 },});
 
     const day15Bout = makeBoutContext({ day: 15 });
     const day15Basho = makeMockBasho({ day: 15 });
@@ -140,9 +141,11 @@ describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
 
   it("adds bonus for kadoban ozeki", () => {
     const winner = mockRikishi("r-east", {
-      aggression: 95,
-      technique: 25,
       rank: "ozeki",
+      stats: {
+        aggression: 95,
+        technique: 25,
+      },
     });
 
     const kadobanBout = makeBoutContext({ day: 12 });
@@ -160,7 +163,7 @@ describe("Kinjite (hansoku/DQ) — calculateHansokuChance", () => {
   });
 
   it("caps at maximum probability", () => {
-    const winner = mockRikishi("r-east", { aggression: 100, technique: 1 });
+    const winner = mockRikishi("r-east", { stats: { aggression: 100, technique: 1 },});
     const bout = makeBoutContext({ day: 15 });
     const basho = makeMockBasho({ day: 15 });
     basho.standings = new Map([["r-east", { wins: 7, losses: 7 }]]);
@@ -185,8 +188,8 @@ describe("Kinjite — rollFoulSuspicion", () => {
   });
 
   it("fires far less often for a high-technique winner than a desperate brawler", () => {
-    const east = mockRikishi("r-east", { aggression: 60, technique: 80 });
-    const west = mockRikishi("r-west", { technique: 70 });
+    const east = mockRikishi("r-east", { stats: { aggression: 60, technique: 80 },});
+    const west = mockRikishi("r-west", { stats: { technique: 70 },});
     const { bout, basho } = makeDesperateSetup();
     let balancedCount = 0;
     for (let i = 0; i < 2000; i++) {
@@ -239,11 +242,13 @@ describe("Kinjite — rollFoulSuspicion", () => {
     expect(firingSeed).not.toBeNull();
     // Mirror: swap rikishi and flip the apparent winner. The west rikishi in the
     // mirrored bout is the aggressive one — same stats as r-east above.
-    const mirroredEast = mockRikishi("r-west", { technique: 70, heyaId: "heya-west" });
+    const mirroredEast = mockRikishi("r-west", { heyaId: "heya-west", stats: { technique: 70 },});
     const mirroredWest = mockRikishi("r-east", {
-      aggression: 95,
-      technique: 25,
       heyaId: "heya-east",
+      stats: {
+        aggression: 95,
+        technique: 25,
+      },
     });
     const mirroredBasho = makeMockBasho({ day: 15 });
     mirroredBasho.standings = new Map([

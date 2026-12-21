@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { checkStopCondition, type AutoSimConfig } from "@/engine/simulation/AutoSimService";
-import { makeMockWorld, mockRikishi, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { StopCondition } from "@/engine/simulation/AutoSimService";
 import type { BashoSimResult } from "@/engine/types/basho";

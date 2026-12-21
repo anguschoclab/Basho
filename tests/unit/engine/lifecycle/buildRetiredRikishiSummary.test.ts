@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildRetiredRikishiSummary } from "@/engine/lifecycle/buildRetiredRikishiSummary";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
@@ -55,6 +55,7 @@ describe("buildRetiredRikishiSummary", () => {
     ];
 
     const rikishi = mockRikishi("r-1", {
+      shikona: "Wrestler-r-1",
       careerWins: 118,
       careerLosses: 67,
       careerHistory: snapshots,

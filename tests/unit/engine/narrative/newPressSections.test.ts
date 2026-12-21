@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { makeMockWorld, mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("PostBashoPressService — New Champion Sections", () => {

@@ -8,7 +8,7 @@ import {
   MASS_CA_SHARE,
   massScore,
 } from "@/engine/development/caPa";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
 const stats = (v: number): RikishiStats =>

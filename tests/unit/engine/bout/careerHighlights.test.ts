@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { recordCareerHighlight, getFavoriteHighlight } from "@/engine/bout/CareerHighlights";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 

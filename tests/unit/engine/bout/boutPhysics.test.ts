@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("boutPhysics", () => {
   describe("resolveBoutPhysics", () => {

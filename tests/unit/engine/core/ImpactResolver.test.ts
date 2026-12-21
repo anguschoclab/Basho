@@ -9,7 +9,8 @@ import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
@@ -58,7 +59,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies rikishi entity updates", () => {
-      const rikishi = mockRikishi("r1", { shikona: "Test", power: 50 });
+      const rikishi = mockRikishi("r1", { shikona: "Test", stats: { power: 50 } });
       world.rikishi.set(rikishi.id, rikishi);
 
       const impact: StateImpact = {

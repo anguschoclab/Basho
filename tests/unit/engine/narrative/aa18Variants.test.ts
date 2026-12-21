@@ -6,7 +6,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { makeMockWorld, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 beforeAll(async () => {
