@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -69,7 +70,7 @@ function zeroPushState(): PushBattleState {
 }
 
 function beltTorqueAdvantageAfterOneTick(eastCounter: TacticalFamily): number {
-  const east = MockFactory.createRikishi("east-counterer", {
+  const east = mockRikishi("east-counterer", {
     stats: {
       power: 5,
       speed: 50,
@@ -84,7 +85,7 @@ function beltTorqueAdvantageAfterOneTick(eastCounter: TacticalFamily): number {
     },
     combatProfile: combatProfile(eastCounter),
   });
-  const west = MockFactory.createRikishi("west-dominant", {
+  const west = mockRikishi("west-dominant", {
     stats: {
       power: 100,
       speed: 50,
@@ -135,7 +136,7 @@ function builtResultUpsert(east: Rikishi, west: Rikishi, winner: "east" | "west"
 }
 
 function lowerDivisionRikishi(id: string, rankNumber: number): Rikishi {
-  return MockFactory.createRikishi(id, {
+  return mockRikishi(id, {
     division: "makushita",
     rank: "makushita",
     rankNumber,
@@ -158,13 +159,13 @@ describe("V22-25 — belt counter reduces the non-countering side's torque", () 
 
 describe("V22-27 — upset uses full rank position, not rankNumber alone", () => {
   it("a low makuuchi win over a juryo callup is not a phantom upset", () => {
-    const east = MockFactory.createRikishi("m16", {
+    const east = mockRikishi("m16", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 16,
       side: "east",
     });
-    const west = MockFactory.createRikishi("j3", {
+    const west = mockRikishi("j3", {
       division: "juryo",
       rank: "juryo",
       rankNumber: 3,
@@ -175,13 +176,13 @@ describe("V22-27 — upset uses full rank position, not rankNumber alone", () =>
   });
 
   it("a maegashira beating a yokozuna is an upset even at the same rankNumber", () => {
-    const east = MockFactory.createRikishi("m1", {
+    const east = mockRikishi("m1", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 1,
       side: "east",
     });
-    const west = MockFactory.createRikishi("y1", {
+    const west = mockRikishi("y1", {
       division: "makuuchi",
       rank: "yokozuna",
       rankNumber: 1,
@@ -261,11 +262,11 @@ describe("V22-36 — retired sanyo elders do not keep a caucus vote", () => {
     const world = MockFactory.createWorld();
     world.heyas.set(
       "heya-active",
-      MockFactory.createHeya("heya-active", { ichimon: "Dewanoumi", oyakataId: "active-elder" })
+      mockHeya("heya-active", { ichimon: "Dewanoumi", oyakataId: "active-elder" })
     );
     world.heyas.set(
       "heya-retired",
-      MockFactory.createHeya("heya-retired", { ichimon: "Dewanoumi", oyakataId: "retired-elder" })
+      mockHeya("heya-retired", { ichimon: "Dewanoumi", oyakataId: "retired-elder" })
     );
     world.oyakata.set(
       "active-elder",
@@ -295,7 +296,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
       receiverRosterIds.push(id);
       world.rikishi.set(
         id,
-        MockFactory.createRikishi(id, {
+        mockRikishi(id, {
           heyaId: "receiver",
           division: "sandanme",
           rank: "sandanme",
@@ -307,7 +308,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
 
     world.heyas.set(
       "receiver",
-      MockFactory.createHeya("receiver", {
+      mockHeya("receiver", {
         oyakataId: "receiver-master",
         rikishiIds: receiverRosterIds,
         ichimon: "Dewanoumi",
@@ -318,7 +319,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
       MockFactory.createOyakata("receiver-master", { heyaId: "receiver", age: 64 })
     );
 
-    const donor = MockFactory.createRikishi("donor-heir", {
+    const donor = mockRikishi("donor-heir", {
       heyaId: "donor",
       division: "juryo",
       rank: "juryo",
@@ -331,7 +332,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     world.rikishi.set(donor.id, donor);
     world.heyas.set(
       "donor",
-      MockFactory.createHeya("donor", {
+      mockHeya("donor", {
         oyakataId: "donor-master",
         rikishiIds: [donor.id],
         ichimon: "Dewanoumi",
@@ -342,7 +343,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
       MockFactory.createOyakata("donor-master", { heyaId: "donor", age: 40 })
     );
 
-    const chairedLegend = MockFactory.createRikishi("chaired-legend", {
+    const chairedLegend = mockRikishi("chaired-legend", {
       division: "makuuchi",
       rank: "yokozuna",
       rankNumber: 1,
@@ -351,7 +352,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     world.historicalRikishi.set(chairedLegend.id, chairedLegend);
     world.heyas.set(
       "legend-chair-heya",
-      MockFactory.createHeya("legend-chair-heya", { oyakataId: "legend-chair" })
+      mockHeya("legend-chair-heya", { oyakataId: "legend-chair" })
     );
     world.oyakata.set(
       "legend-chair",
@@ -375,7 +376,7 @@ describe("V22-35 — elections use the post-succession world", () => {
       transientContext: { boundaries: { yearBoundary: true, monthBoundary: false } },
       hallOfFame: { version: "1.0.0", inductees: [], inducted: {}, lastProcessedYear: 0 },
     });
-    const heir = MockFactory.createRikishi("heir", {
+    const heir = mockRikishi("heir", {
       heyaId: "h-election",
       division: "juryo",
       rank: "juryo",
@@ -392,7 +393,7 @@ describe("V22-35 — elections use the post-succession world", () => {
     world.oyakata.set(predecessor.id, predecessor);
     world.heyas.set(
       "h-election",
-      MockFactory.createHeya("h-election", {
+      mockHeya("h-election", {
         oyakataId: predecessor.id,
         rikishiIds: [heir.id],
         ichimon: "Dewanoumi",
@@ -411,7 +412,7 @@ describe("V22-35 — elections use the post-succession world", () => {
 
 describe("V22-45 — fast advance keeps basho-day micro effects", () => {
   it("advanceDaysFast matches advanceOneDay fatigue recovery during active_basho", () => {
-    const rikishi = MockFactory.createRikishi("r-fast", {
+    const rikishi = mockRikishi("r-fast", {
       heyaId: "h-fast",
       fatigue: 10,
       injured: false,
@@ -428,7 +429,7 @@ describe("V22-45 — fast advance keeps basho-day micro effects", () => {
         day: 1,
       }),
     });
-    world.heyas.set("h-fast", MockFactory.createHeya("h-fast", { rikishiIds: [rikishi.id] }));
+    world.heyas.set("h-fast", mockHeya("h-fast", { rikishiIds: [rikishi.id] }));
 
     const fast = advanceDaysFast(world, 1);
     const stepped = advanceOneDay(world);

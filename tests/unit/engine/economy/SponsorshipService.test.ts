@@ -22,7 +22,7 @@ import type {
   SponsorRelationship,
 } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngFromSeed } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -167,7 +167,7 @@ describe("SponsorshipService", () => {
         ]),
       });
 
-      const heya = MockFactory.createHeya("heya-1", {
+      const heya = mockHeya("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4", "r5"],
       });
 
@@ -184,7 +184,7 @@ describe("SponsorshipService", () => {
         ]),
       });
 
-      const heya = MockFactory.createHeya("heya-1", {
+      const heya = mockHeya("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4"],
       });
 
@@ -263,7 +263,7 @@ describe("SponsorshipService", () => {
     });
 
     it("evaluates satisfaction and updates koenkai band", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
         reputation: 20,
@@ -307,7 +307,7 @@ describe("SponsorshipService", () => {
     });
 
     it("retains sponsors if satisfaction is high enough", () => {
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
         reputation: 100,
@@ -389,7 +389,7 @@ describe("SponsorshipService", () => {
         members,
       });
 
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         funds: opts.funds ?? 10_000_000,
         rikishiIds: [],
         koenkaiId: "k1",
@@ -503,7 +503,7 @@ describe("SponsorshipService", () => {
           ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
         ]),
       });
-      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"] });
+      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"] });
       // yokozuna=40 + maegashira=8 = 48
       expect(computeHeyaPrestigeScore(heya, world)).toBe(48);
     });
@@ -516,7 +516,7 @@ describe("SponsorshipService", () => {
           ["r3", mockRikishi("r3", { rank: "yokozuna" })],
         ]),
       });
-      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2", "r3"] });
+      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2", "r3"] });
       // 3*40 = 120 -> capped 100
       expect(computeHeyaPrestigeScore(heya, world)).toBe(100);
     });
@@ -525,7 +525,7 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         rikishi: new Map([["r1", mockRikishi("r1", { rank: "makushita", division: "makushita" })]]),
       });
-      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"] });
+      const heya = mockHeya("h1", { rikishiIds: ["r1"] });
       expect(computeHeyaPrestigeScore(heya, world)).toBe(0);
     });
   });
@@ -567,7 +567,7 @@ describe("SponsorshipService", () => {
           ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })],
         ]),
       });
-      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"] });
+      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"] });
       // prestige = 40 + 30 = 70 -> strong
       expect(recalculateKoenkaiBand(heya, world)).toBe("strong");
     });
@@ -577,7 +577,7 @@ describe("SponsorshipService", () => {
 
   describe("adjustKoenkaiBandToPrestige", () => {
     it("does nothing when band matches target", () => {
-      const heya = MockFactory.createHeya("h1", { rikishiIds: [], koenkaiBand: "none" });
+      const heya = mockHeya("h1", { rikishiIds: [], koenkaiBand: "none" });
       const koenkai = MockFactory.createKoenkai("k1", {
         heyaId: "h1",
         strengthBand: "none",
@@ -600,7 +600,7 @@ describe("SponsorshipService", () => {
     });
 
     it("trims weakest members on band downgrade", () => {
-      const heya = MockFactory.createHeya("h1", { rikishiIds: [], koenkaiBand: "strong" });
+      const heya = mockHeya("h1", { rikishiIds: [], koenkaiBand: "strong" });
       const members: SponsorRelationship[] = [
         MockFactory.createSponsorRelationship("sr1", {
           sponsorId: "s1",
@@ -692,7 +692,7 @@ describe("SponsorshipService", () => {
           rikishiMap = new Map();
       }
 
-      const heya = MockFactory.createHeya("h1", {
+      const heya = mockHeya("h1", {
         rikishiIds: Array.from(rikishiMap.keys()),
         koenkaiBand: opts.currentBand,
       });
@@ -1043,7 +1043,7 @@ describe("V22-20 — genesis mirror invariant and startedAtTick units", () => {
     const rikishiMap = new Map([
       ["r1", mockRikishi("r1", { rank: "ozeki", division: "makuuchi" })],
     ]);
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["r1"],
       koenkaiBand: "none",
     });

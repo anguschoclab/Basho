@@ -22,6 +22,7 @@ import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
@@ -43,7 +44,7 @@ function tenureWorld(): { world: WorldState; oya: Oyakata } {
     name: "Oya",
   });
   world.oyakata.set("o1", oya);
-  world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: "o1" }));
+  world.heyas.set("h1", mockHeya("h1", { oyakataId: "o1" }));
   return { world, oya };
 }
 
@@ -61,7 +62,7 @@ function bashoWith(
 describe("applyBashoTenure", () => {
   it("increments bashoServed for every heya with entrants", () => {
     const { world } = tenureWorld();
-    const r = MockFactory.createRikishi({ id: "r1", heyaId: "h1" });
+    const r = mockRikishi("r1", { id: "r1", heyaId: "h1" });
     world.rikishi.set("r1", r);
     const basho = bashoWith({ r1: { wins: 8, losses: 7, heyaId: "h1" } });
 
@@ -76,7 +77,7 @@ describe("applyBashoTenure", () => {
 
   it("credits a championship to the yusho winner's oyakata", () => {
     const { world } = tenureWorld();
-    world.rikishi.set("r1", MockFactory.createRikishi({ id: "r1", heyaId: "h1" }));
+    world.rikishi.set("r1", mockRikishi("r1", { id: "r1", heyaId: "h1" }));
     const basho = bashoWith({ r1: { wins: 14, losses: 1, heyaId: "h1" } });
 
     const builder = createImpactBuilder("test");
@@ -89,7 +90,7 @@ describe("applyBashoTenure", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi({
+      mockRikishi("r1", {
         id: "r1",
         heyaId: "h1",
         division: "makuuchi",
@@ -183,7 +184,7 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", { heyaId: "h1", division: "makuuchi", rank: "maegashira" })
+      mockRikishi("r1", { heyaId: "h1", division: "makuuchi", rank: "maegashira" })
     );
 
     const next = publishRanks(
@@ -198,7 +199,7 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", {
+      mockRikishi("r1", {
         heyaId: "h1",
         division: "makuuchi",
         rank: "sekiwake",
@@ -217,7 +218,7 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", {
+      mockRikishi("r1", {
         heyaId: "h1",
         division: "makuuchi",
         rank: "sekiwake",
@@ -234,7 +235,7 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", {
+      mockRikishi("r1", {
         heyaId: "h1",
         division: "makuuchi",
         rank: "ozeki",
@@ -252,11 +253,11 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
+      mockRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
     );
     world.rikishi.set(
       "r2",
-      MockFactory.createRikishi("r2", { heyaId: "h1", division: "makushita", rank: "makushita" })
+      mockRikishi("r2", { heyaId: "h1", division: "makushita", rank: "makushita" })
     );
 
     const next = publishRanks(world, [
@@ -270,11 +271,11 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
+      mockRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
     );
     world.rikishi.set(
       "r2",
-      MockFactory.createRikishi("r2", { heyaId: "h1", division: "makuuchi", rank: "maegashira" })
+      mockRikishi("r2", { heyaId: "h1", division: "makuuchi", rank: "maegashira" })
     );
 
     const next = publishRanks(
@@ -290,14 +291,14 @@ describe("applyNewRanks promotion tenure accounting", () => {
   it("credits each heya's oyakata only for his own rikishi", () => {
     const { world } = tenureWorld();
     world.oyakata.set("o2", MockFactory.createOyakata("o2", { heyaId: "h2" }));
-    world.heyas.set("h2", MockFactory.createHeya("h2", { oyakataId: "o2" }));
+    world.heyas.set("h2", mockHeya("h2", { oyakataId: "o2" }));
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
+      mockRikishi("r1", { heyaId: "h1", division: "makushita", rank: "makushita" })
     );
     world.rikishi.set(
       "rB",
-      MockFactory.createRikishi("rB", { heyaId: "h2", division: "makushita", rank: "makushita" })
+      mockRikishi("rB", { heyaId: "h2", division: "makushita", rank: "makushita" })
     );
 
     const next = publishRanks(world, [
@@ -312,7 +313,7 @@ describe("applyNewRanks promotion tenure accounting", () => {
     const { world } = tenureWorld();
     world.rikishi.set(
       "r1",
-      MockFactory.createRikishi("r1", { heyaId: "h1", division: "juryo", rank: "juryo" })
+      mockRikishi("r1", { heyaId: "h1", division: "juryo", rank: "juryo" })
     );
 
     const next = publishRanks(world, [promoteEntry("r1", "makuuchi", "maegashira")]);

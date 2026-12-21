@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import {
   fillVacanciesForNPC,
   fillVacanciesForNPCWithBidding,
@@ -57,7 +58,7 @@ describe("fillVacanciesForNPC", () => {
   it("returns an empty impact when no candidates are visible", () => {
     const heyaId = "npc-heya" as Id;
     const world = MockFactory.createWorld({
-      heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
+      heyas: new Map([[heyaId, mockHeya(heyaId)]]),
       recruitment: { talentPool: makeTalentPool("cand-1") },
       economy: {},
     });
@@ -72,7 +73,7 @@ describe("fillVacanciesForNPC", () => {
 
   it("produces an impact that materializes a candidate into a new rikishi for an NPC heya", () => {
     const heyaId = "npc-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
@@ -97,7 +98,7 @@ describe("fillVacanciesForNPC", () => {
 
   it("adds the new rikishi to the NPC heya's roster in the impact", () => {
     const heyaId = "npc-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
@@ -146,7 +147,7 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("preserves the candidate person identity, birthplace, and birthday through materialization", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-identity-seed",
@@ -171,7 +172,7 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("produces a rikishi update for the new recruit in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
@@ -186,7 +187,7 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("links the new rikishi to the correct heya in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
@@ -203,7 +204,7 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("describes removal of the candidate from talentPool in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
@@ -228,8 +229,8 @@ describe("materializeCandidateToRikishiInternal", () => {
 describe("materialization duplicate guard", () => {
   it("does not mint a second rikishi when the candidate's personId is already materialized", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: ["person-cand-1"] });
-    const existing = MockFactory.createRikishi("person-cand-1" as Id, { heyaId });
+    const heya = mockHeya(heyaId, { rikishiIds: ["person-cand-1"] });
+    const existing = mockRikishi("person-cand-1" as Id, { heyaId });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map([["person-cand-1" as Id, existing]]),
@@ -256,8 +257,8 @@ describe("materialization duplicate guard", () => {
 
   it("skips already-materialized candidates in finalizeSignedCandidates without duplicating roster ids", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: ["person-cand-signed"] });
-    const existing = MockFactory.createRikishi("person-cand-signed" as Id, { heyaId });
+    const heya = mockHeya(heyaId, { rikishiIds: ["person-cand-signed"] });
+    const existing = mockRikishi("person-cand-signed" as Id, { heyaId });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map([["person-cand-signed" as Id, existing]]),
@@ -286,7 +287,7 @@ describe("materialization duplicate guard", () => {
 describe("finalizeSignedCandidates", () => {
   it("produces an impact that converts all signed candidates into rikishi", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
@@ -322,7 +323,7 @@ describe("finalizeSignedCandidates", () => {
 
   it("handles undefined candidate entries without crashing", () => {
     const heyaId = "test-heya" as Id;
-    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const heya = mockHeya(heyaId, { rikishiIds: [] });
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
@@ -350,7 +351,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
   const oyakata = new Map();
   for (const hid of heyaIds) {
     const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, MockFactory.createHeya(hid as Id, { oyakataId, rikishiIds: [] }));
+    heyas.set(hid, mockHeya(hid as Id, { oyakataId, rikishiIds: [] }));
     oyakata.set(oyakataId, MockFactory.createOyakata(oyakataId, { heyaId: hid as Id }));
   }
 
@@ -407,7 +408,7 @@ describe("fillVacanciesForNPCWithBidding", () => {
     const world = makeWorldForBidding([strongId, weakId], ["cand-1"]);
 
     // Give the strong heya sekitori so it has a lower balance multiplier
-    const strongRikishi = MockFactory.createRikishi("strong-r1", {
+    const strongRikishi = mockRikishi("strong-r1", {
       heyaId: strongId as Id,
       division: "makuuchi",
     });

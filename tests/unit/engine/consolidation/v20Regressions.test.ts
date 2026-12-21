@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -36,10 +37,10 @@ const playoff = isPlayoffScenario;
 describe("V20-E1 — cross-division standings leak", () => {
   const mkWorld = () => {
     const world = MockFactory.createWorld();
-    const jLeader = MockFactory.createRikishi("j-lead", { division: "juryo" });
-    const mE = MockFactory.createRikishi("m-e1", { division: "makuuchi" });
-    const mW = MockFactory.createRikishi("m-w1", { division: "makuuchi" });
-    const mOther = MockFactory.createRikishi("m-o1", { division: "makuuchi" });
+    const jLeader = mockRikishi("j-lead", { division: "juryo" });
+    const mE = mockRikishi("m-e1", { division: "makuuchi" });
+    const mW = mockRikishi("m-w1", { division: "makuuchi" });
+    const mOther = mockRikishi("m-o1", { division: "makuuchi" });
     for (const r of [jLeader, mE, mW, mOther]) world.rikishi.set(r.id, r);
     const standings = new Map<string, { wins: number; losses: number }>([
       ["j-lead", { wins: 14, losses: 0 }],
@@ -72,7 +73,7 @@ describe("V20-E1 — cross-division standings leak", () => {
 describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
   const buildWorld = (seed: string) => {
     const world = MockFactory.createWorld({ seed });
-    const heya = MockFactory.createHeya("heya_a");
+    const heya = mockHeya("heya_a");
     const oyakata = MockFactory.createOyakata(heya.oyakataId, {
       heyaId: heya.id,
       archetype: "traditionalist",
@@ -80,7 +81,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
     });
     world.heyas.set(heya.id, heya);
     world.oyakata.set(oyakata.id, oyakata);
-    const r = MockFactory.createRikishi("r-j2m", {
+    const r = mockRikishi("r-j2m", {
       heyaId: heya.id,
       division: "juryo",
       rank: "juryo",
@@ -131,12 +132,12 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
 describe("V20-E5 — maezumo exclusion", () => {
   it("maezumo bout results do not write standings or career counters", () => {
     const world = MockFactory.createWorld();
-    const filler = MockFactory.createRikishi("mz-1", {
+    const filler = mockRikishi("mz-1", {
       division: "jonokuchi",
       isMaezumo: true,
       careerWins: 0,
     });
-    const opp = MockFactory.createRikishi("jk-1", {
+    const opp = mockRikishi("jk-1", {
       division: "jonokuchi",
       careerWins: 0,
     });
@@ -166,7 +167,7 @@ describe("V20-E5 — maezumo exclusion", () => {
 
   it("maezumo rikishi do not land on record boards", () => {
     const world = MockFactory.createWorld();
-    const filler = MockFactory.createRikishi("mz-1", {
+    const filler = mockRikishi("mz-1", {
       isMaezumo: true,
       careerWins: 40,
       careerLosses: 5,
@@ -196,7 +197,7 @@ describe("V20-E7 — eighth-bout flag is day-gated", () => {
       ["mk-3", "makushita"],
       ["sd-donor", "sandanme"],
     ] as const) {
-      const r = MockFactory.createRikishi(id, { division });
+      const r = mockRikishi(id, { division });
       world.rikishi.set(id, r);
       ids.push(id);
     }
@@ -240,8 +241,8 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
     let verified = false;
     for (let i = 0; i < 300 && !verified; i++) {
       const world = MockFactory.createWorld({ seed: `v20-e13-${i}` });
-      const playerHeya = MockFactory.createHeya("heya_p");
-      const npcHeya = MockFactory.createHeya("heya_n");
+      const playerHeya = mockHeya("heya_p");
+      const npcHeya = mockHeya("heya_n");
       // Replace the roster wholesale: with only player+NPC heyas the sibling
       // fallback (`?? heyaId`) is forced into the main recruit's own stable —
       // the only configuration where the stale-base clobber manifests.
@@ -287,7 +288,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
 describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
   it("candidate minted by the NPC fill is absent after finalize merges", () => {
     const world = MockFactory.createWorld();
-    const npcHeya = MockFactory.createHeya("heya_n");
+    const npcHeya = mockHeya("heya_n");
     world.heyas.set(npcHeya.id, npcHeya);
     // Bidding requires the heya's oyakata to exist in world.oyakata.
     world.oyakata.set(
@@ -361,12 +362,12 @@ describe("PR#1202 — getHeyaRoster contract", () => {
   it("returns all and only non-retired heya members", async () => {
     const { EntityCollection } = await import("@/engine/core/EntityCollection");
     const world = MockFactory.createWorld();
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ["a1", "a2", "r1"] });
+    const heya = mockHeya("h1", { rikishiIds: ["a1", "a2", "r1"] });
     world.heyas.set(heya.id, heya);
-    const active1 = MockFactory.createRikishi("a1", { heyaId: heya.id });
-    const active2 = MockFactory.createRikishi("a2", { heyaId: heya.id });
-    const retired = MockFactory.createRikishi("r1", { heyaId: heya.id, isRetired: true });
-    const other = MockFactory.createRikishi("o1", { heyaId: heya.id }); // heyaId match but NOT in roster ids
+    const active1 = mockRikishi("a1", { heyaId: heya.id });
+    const active2 = mockRikishi("a2", { heyaId: heya.id });
+    const retired = mockRikishi("r1", { heyaId: heya.id, isRetired: true });
+    const other = mockRikishi("o1", { heyaId: heya.id }); // heyaId match but NOT in roster ids
     for (const r of [active1, active2, retired, other]) world.rikishi.set(r.id, r);
     world.activeRikishiIds = new Set([active1.id, active2.id, other.id]);
 
@@ -378,9 +379,9 @@ describe("PR#1202 — getHeyaRoster contract", () => {
     // Edges: unknown heya → empty; all-retired heya → empty.
     expect(EntityCollection.getHeyaRoster(world, "nope")).toEqual([]);
     const world2 = MockFactory.createWorld();
-    const h2 = MockFactory.createHeya("h2");
+    const h2 = mockHeya("h2");
     world2.heyas.set(h2.id, h2);
-    const onlyRetired = MockFactory.createRikishi("rr", {
+    const onlyRetired = mockRikishi("rr", {
       heyaId: h2.id,
       isRetired: true,
     });

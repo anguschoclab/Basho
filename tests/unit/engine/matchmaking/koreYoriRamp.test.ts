@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------
@@ -34,15 +35,15 @@ function isElitePairing(p: { eastId: string; westId: string }, eliteIds: Set<str
 
 describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   it("steps a runaway sole leader up into the elite block on day 13", () => {
-    const leader = MockFactory.createRikishi({
+    const leader = mockRikishi("m8-leader", {
       id: "m8-leader",
       rank: "maegashira",
       rankNumber: 8,
       heyaId: "heya-l",
     });
-    const yoko = MockFactory.createRikishi({ id: "yoko", rank: "yokozuna", heyaId: "heya-y" });
-    const ozeki = MockFactory.createRikishi({ id: "ozeki", rank: "ozeki", heyaId: "heya-o" });
-    const m6 = MockFactory.createRikishi({
+    const yoko = mockRikishi("yoko", { id: "yoko", rank: "yokozuna", heyaId: "heya-y" });
+    const ozeki = mockRikishi("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-o" });
+    const m6 = mockRikishi("m6", {
       id: "m6",
       rank: "maegashira",
       rankNumber: 6,
@@ -73,10 +74,10 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   });
 
   it("begins elite-vs-elite clashes on day 14 without the finale tag", () => {
-    const yoko1 = MockFactory.createRikishi({ id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
-    const yoko2 = MockFactory.createRikishi({ id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
-    const ozeki = MockFactory.createRikishi({ id: "ozeki", rank: "ozeki", heyaId: "heya-c" });
-    const m5 = MockFactory.createRikishi({
+    const yoko1 = mockRikishi("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
+    const yoko2 = mockRikishi("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
+    const ozeki = mockRikishi("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-c" });
+    const m5 = mockRikishi("m5", {
       id: "m5",
       rank: "maegashira",
       rankNumber: 5,
@@ -109,15 +110,15 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   });
 
   it("keeps plain win-bucket Swiss through day 12 — no early elite block", () => {
-    const yoko1 = MockFactory.createRikishi({ id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
-    const yoko2 = MockFactory.createRikishi({ id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
-    const m5a = MockFactory.createRikishi({
+    const yoko1 = mockRikishi("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
+    const yoko2 = mockRikishi("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
+    const m5a = mockRikishi("m5a", {
       id: "m5a",
       rank: "maegashira",
       rankNumber: 5,
       heyaId: "heya-c",
     });
-    const m5b = MockFactory.createRikishi({
+    const m5b = mockRikishi("m5b", {
       id: "m5b",
       rank: "maegashira",
       rankNumber: 6,

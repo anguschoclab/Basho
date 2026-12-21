@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
 import { handleMediaEvent } from "@/engine/media/MediaEventService";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
@@ -65,7 +66,7 @@ function worldWithRuling(): { world: WorldState; ruling: GovernanceRuling } {
   };
   const world = MockFactory.createWorld({
     playerHeyaId: "player-heya",
-    heyas: new Map([["player-heya", MockFactory.createHeya("player-heya", { scandalScore: 40 })]]),
+    heyas: new Map([["player-heya", mockHeya("player-heya", { scandalScore: 40 })]]),
     economy: { governanceLog: [ruling] },
   });
   return { world, ruling };
@@ -115,7 +116,7 @@ describe("governance projection — media-resolved ruling must leave BOTH surfac
 
 describe("projectHeya — fabricated fields must reflect real world state (V18-S8-1)", () => {
   it("achievements.yushoCount reflects heya.historicalYusho", () => {
-    const heya = MockFactory.createHeya("heya-1", { historicalYusho: 4 });
+    const heya = mockHeya("heya-1", { historicalYusho: 4 });
     const world = MockFactory.createWorld({ heyas: new Map([["heya-1", heya]]) });
     expect(
       projectHeya(heya, world).achievements.yushoCount,
@@ -124,7 +125,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
   });
 
   it("achievements.specialPrizeCount reflects roster sansho totals", () => {
-    const r1 = MockFactory.createRikishi("r1", { heyaId: "heya-1" });
+    const r1 = mockRikishi("r1", { heyaId: "heya-1" });
     r1.stats.achievements = {
       kinboshiEarned: 0,
       ginboshiEarned: 0,
@@ -133,7 +134,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
       specialPrizes: { shukunSho: 1, kantoSho: 2, ginoSho: 1 },
       mochikyukinPoints: 0,
     };
-    const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["r1"] });
+    const heya = mockHeya("heya-1", { rikishiIds: ["r1"] });
     const world = MockFactory.createWorld({
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r1", r1]]),
@@ -145,8 +146,8 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
   });
 
   it("rivalStableIds reflects world.narrative.rivalriesState.heyaRivalryPairs", () => {
-    const heyaA = MockFactory.createHeya("heya-a");
-    const heyaB = MockFactory.createHeya("heya-b");
+    const heyaA = mockHeya("heya-a");
+    const heyaB = mockHeya("heya-b");
     const world = MockFactory.createWorld({
       heyas: new Map([
         ["heya-a", heyaA],
@@ -175,7 +176,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
   });
 
   it("monthlyExpense reflects the heya's real computed burn, not a hardcoded 0", () => {
-    const heya = MockFactory.createHeya("heya-1", {
+    const heya = mockHeya("heya-1", {
       funds: 5_000_000,
       facilities: { training: 30, recovery: 20, nutrition: 15 },
       staffIds: ["s1", "s2"],
@@ -198,7 +199,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
     // r-retired is 50 → checkRetirement fires "Mandatory Age Retirement"
     // deterministically; r-active is 20 → continues. Both entered via the
     // same recruitment cohort.
-    const active = MockFactory.createRikishi("r-active", {
+    const active = mockRikishi("r-active", {
       heyaId: "h1",
       recruitmentCohortId: "2025-hatsu",
       division: "makuuchi",
@@ -206,7 +207,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
       rankNumber: 5,
       birthYear: 2030,
     });
-    const retiree = MockFactory.createRikishi("r-retired", {
+    const retiree = mockRikishi("r-retired", {
       heyaId: "h1",
       recruitmentCohortId: "2025-hatsu",
       division: "juryo",
@@ -222,7 +223,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
         ["r-retired", retiree],
       ]),
       heyas: new Map([
-        ["h1", MockFactory.createHeya("h1", { rikishiIds: ["r-active", "r-retired"] })],
+        ["h1", mockHeya("h1", { rikishiIds: ["r-active", "r-retired"] })],
       ]),
       playerHeyaId: "h1",
     });
@@ -256,7 +257,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
   it("keeps a cohort visible after its last member retires", () => {
     // Only member of 2024-kyushu retires — the cohort must not vanish
     // from HistoryDashboard.
-    const retiree = MockFactory.createRikishi("r-last", {
+    const retiree = mockRikishi("r-last", {
       heyaId: "h1",
       recruitmentCohortId: "2024-kyushu",
       division: "juryo",
@@ -267,7 +268,7 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
     const world = MockFactory.createWorld({
       year: YEAR,
       rikishi: new Map([["r-last", retiree]]),
-      heyas: new Map([["h1", MockFactory.createHeya("h1", { rikishiIds: ["r-last"] })]]),
+      heyas: new Map([["h1", mockHeya("h1", { rikishiIds: ["r-last"] })]]),
       playerHeyaId: "h1",
     });
     const next = resolveImpacts(world, [processAllRetirements(world).impact]);

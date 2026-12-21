@@ -2,60 +2,61 @@ import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi, scorePairing } from "@/engine/matchmaking/index";
 import { applyDramaBudget } from "@/engine/matchmaking/DramaMatchmaker";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function buildFullUpperDeck() {
-  const y1 = MockFactory.createRikishi("y1", {
+  const y1 = mockRikishi("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     heyaId: "h-y1",
     side: "east",
   });
-  const y2 = MockFactory.createRikishi("y2", {
+  const y2 = mockRikishi("y2", {
     rank: "yokozuna",
     division: "makuuchi",
     heyaId: "h-y2",
     side: "west",
   });
-  const o1 = MockFactory.createRikishi("o1", {
+  const o1 = mockRikishi("o1", {
     rank: "ozeki",
     division: "makuuchi",
     heyaId: "h-o1",
     side: "east",
   });
-  const s1 = MockFactory.createRikishi("s1", {
+  const s1 = mockRikishi("s1", {
     rank: "sekiwake",
     division: "makuuchi",
     heyaId: "h-s1",
     side: "east",
   });
-  const k1 = MockFactory.createRikishi("k1", {
+  const k1 = mockRikishi("k1", {
     rank: "komusubi",
     division: "makuuchi",
     heyaId: "h-k1",
     side: "east",
   });
-  const m1 = MockFactory.createRikishi("m1", {
+  const m1 = mockRikishi("m1", {
     rank: "maegashira",
     rankNumber: 1,
     division: "makuuchi",
     heyaId: "h-m1",
     side: "east",
   });
-  const m2 = MockFactory.createRikishi("m2", {
+  const m2 = mockRikishi("m2", {
     rank: "maegashira",
     rankNumber: 2,
     division: "makuuchi",
     heyaId: "h-m2",
     side: "west",
   });
-  const m3 = MockFactory.createRikishi("m3", {
+  const m3 = mockRikishi("m3", {
     rank: "maegashira",
     rankNumber: 3,
     division: "makuuchi",
     heyaId: "h-m3",
     side: "east",
   });
-  const m4 = MockFactory.createRikishi("m4", {
+  const m4 = mockRikishi("m4", {
     rank: "maegashira",
     rankNumber: 4,
     division: "makuuchi",
@@ -147,7 +148,7 @@ describe("Yokozuna joi back-loading", () => {
   });
 
   it("pairs Yokozuna vs Ozeki on Days 11-13 while reserving Yokozuna-vs-Yokozuna for Day 15 finale", () => {
-    const o2 = MockFactory.createRikishi("o2", {
+    const o2 = mockRikishi("o2", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "h-o2",
@@ -223,19 +224,19 @@ describe("Yokozuna joi back-loading", () => {
   });
 
   it("applyDramaBudget refuses swaps that violate same-heya, sibling, or locked back-load pairings", () => {
-    const y1 = MockFactory.createRikishi("y1", { rank: "yokozuna", heyaId: "hA" });
-    const m1 = MockFactory.createRikishi("m1", {
+    const y1 = mockRikishi("y1", { rank: "yokozuna", heyaId: "hA" });
+    const m1 = mockRikishi("m1", {
       rank: "maegashira",
       rankNumber: 1,
       heyaId: "hB",
     });
-    const m2 = MockFactory.createRikishi("m2", {
+    const m2 = mockRikishi("m2", {
       rank: "maegashira",
       rankNumber: 2,
       heyaId: "hA",
       siblingIds: ["m3"],
     });
-    const m3 = MockFactory.createRikishi("m3", {
+    const m3 = mockRikishi("m3", {
       rank: "maegashira",
       rankNumber: 3,
       heyaId: "hC",

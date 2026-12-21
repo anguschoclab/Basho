@@ -11,6 +11,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createDefaultRecords } from "@/engine/history/records";
 import { onBashoEnded, onRikishiRetired } from "@/engine/history/records";
@@ -35,7 +36,7 @@ describe("createDefaultRecords", () => {
 
 describe("onBashoEnded — new leaderboards", () => {
   it("populates careerBouts as wins+losses+absences across the career", () => {
-    const ironman = MockFactory.createRikishi("r_iron", {
+    const ironman = mockRikishi("r_iron", {
       heyaId: "h1",
       division: "makuuchi",
       careerWins: 300,
@@ -68,7 +69,7 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates consecutiveAppearances from consecutiveBashoFought", () => {
-    const vet = MockFactory.createRikishi("r_vet", {
+    const vet = mockRikishi("r_vet", {
       heyaId: "h1",
       consecutiveBashoFought: 55,
     });
@@ -82,7 +83,7 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates makuuchiBouts from the makuuchi division record only", () => {
-    const r = MockFactory.createRikishi("r_m", {
+    const r = mockRikishi("r_m", {
       heyaId: "h1",
       division: "makuuchi",
       divisionRecords: {
@@ -101,7 +102,7 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates kinboshiConceded from the yokozuna achievements ledger", () => {
-    const yoko = MockFactory.createRikishi("r_y", {
+    const yoko = mockRikishi("r_y", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -124,21 +125,21 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates oldestMakuuchiKachiKoshi with age for makuuchi KK winners only", () => {
-    const vetMakuuchi = MockFactory.createRikishi("r_old_mk", {
+    const vetMakuuchi = mockRikishi("r_old_mk", {
       heyaId: "h1",
       division: "makuuchi",
       age: 42,
       currentBashoWins: 8,
       currentBashoLosses: 7,
     });
-    const vetJuryo = MockFactory.createRikishi("r_old_ju", {
+    const vetJuryo = mockRikishi("r_old_ju", {
       heyaId: "h1",
       division: "juryo",
       age: 44,
       currentBashoWins: 9,
       currentBashoLosses: 6,
     });
-    const vetMakeKoshi = MockFactory.createRikishi("r_old_lose", {
+    const vetMakeKoshi = mockRikishi("r_old_lose", {
       heyaId: "h1",
       division: "makuuchi",
       age: 45,
@@ -163,7 +164,7 @@ describe("onBashoEnded — new leaderboards", () => {
 
 describe("onRikishiRetired — active-board cleanup", () => {
   it("removes the retiree from every new active board, keeps allTime", () => {
-    const r = MockFactory.createRikishi("r_ret", {
+    const r = mockRikishi("r_ret", {
       heyaId: "h1",
       division: "makuuchi",
       age: 40,

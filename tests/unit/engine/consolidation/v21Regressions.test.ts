@@ -7,6 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
@@ -107,17 +108,17 @@ function win(day: number, winner: string, loser: string, n: number): MatchSchedu
 describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
   function buildWorld(): { world: WorldState; basho: ReturnType<typeof MockFactory.createBasho> } {
     const world = MockFactory.createWorld({});
-    const jLeader = MockFactory.createRikishi("j-lead", { division: "juryo" });
-    const mLeader = MockFactory.createRikishi("m-lead", {
+    const jLeader = mockRikishi("j-lead", { division: "juryo" });
+    const mLeader = mockRikishi("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const candidate = MockFactory.createRikishi("cand", {
+    const candidate = mockRikishi("cand", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const pendingE = MockFactory.createRikishi("pend-e", { division: "juryo" });
-    const pendingW = MockFactory.createRikishi("pend-w", { division: "juryo" });
+    const pendingE = mockRikishi("pend-e", { division: "juryo" });
+    const pendingW = mockRikishi("pend-w", { division: "juryo" });
     for (const r of [jLeader, mLeader, candidate, pendingE, pendingW]) world.rikishi.set(r.id, r);
 
     // Resolved day<15 bouts: candidate racks up 8 wins, one scalp = m-lead.
@@ -125,7 +126,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
     for (let i = 0; i < 7; i++) resolved.push(win(i + 1, "cand", `fodder-${i}`, i));
     resolved.push(win(8, "cand", "m-lead", 8));
     const fodder = [...Array(7)].map((_, i) =>
-      MockFactory.createRikishi(`fodder-${i}`, { division: "makuuchi" })
+      mockRikishi(`fodder-${i}`, { division: "makuuchi" })
     );
     for (const r of fodder) world.rikishi.set(r.id, r);
 
@@ -278,13 +279,13 @@ describe("V21-07 — TalentCandidate.poolType is persisted at generation", () =>
 // sibling `popularity` clamps at 100.
 describe("V20-E10 — marketability clamps at 100", () => {
   it("a kinboshi bout cannot push marketability past 100", () => {
-    const winner = MockFactory.createRikishi("w", {
+    const winner = mockRikishi("w", {
       division: "makuuchi",
       heyaId: "h1",
       marketability: 99,
     });
-    const loser = MockFactory.createRikishi("l", { division: "makuuchi" });
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ["w"] });
+    const loser = mockRikishi("l", { division: "makuuchi" });
+    const heya = mockHeya("h1", { rikishiIds: ["w"] });
     const world = MockFactory.createWorld({
       rikishi: new Map([
         ["w", winner],
@@ -318,12 +319,12 @@ describe("V20-E10 — marketability clamps at 100", () => {
 // wrong man while the resolver's own victory line names the right one.
 describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout's", () => {
   it("press conference context carries the resolver's winner for juryo", () => {
-    const mLeader = MockFactory.createRikishi("m-lead", {
+    const mLeader = mockRikishi("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const jKuji = MockFactory.createRikishi("j-kuji", { division: "juryo" });
-    const jLoser = MockFactory.createRikishi("j-loser", { division: "juryo" });
+    const jKuji = mockRikishi("j-kuji", { division: "juryo" });
+    const jLoser = mockRikishi("j-loser", { division: "juryo" });
     const world = MockFactory.createWorld({
       rikishi: new Map([
         ["m-lead", mLeader],

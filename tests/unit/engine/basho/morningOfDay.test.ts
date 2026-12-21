@@ -3,6 +3,7 @@ import { resolveMorningOfDay } from "@/engine/basho/morningOfDay";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 
@@ -38,7 +39,7 @@ function worldWithTodayCard(
 
 describe("resolveMorningOfDay", () => {
   it("withdraws a seriously injured NPC scheduled to fight", () => {
-    const hurt = MockFactory.createRikishi("r-serious", {
+    const hurt = mockRikishi("r-serious", {
       heyaId: "npc-heya",
       injured: true,
       injuryStatus: {
@@ -49,7 +50,7 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 8,
       },
     });
-    const opp = MockFactory.createRikishi("r-opp", { heyaId: "other-heya" });
+    const opp = mockRikishi("r-opp", { heyaId: "other-heya" });
     const world = worldWithTodayCard([hurt, opp]);
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -59,7 +60,7 @@ describe("resolveMorningOfDay", () => {
   });
 
   it("surfaces a blocking kyujo_decision for an injured player rikishi", () => {
-    const hurt = MockFactory.createRikishi("r-player", {
+    const hurt = mockRikishi("r-player", {
       heyaId: "player-heya",
       injured: true,
       injuryStatus: {
@@ -70,12 +71,12 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 2,
       },
     });
-    const opp = MockFactory.createRikishi("r-opp", { heyaId: "npc-heya" });
+    const opp = mockRikishi("r-opp", { heyaId: "npc-heya" });
     const world = worldWithTodayCard([hurt, opp], 4, "player-heya");
     // Player heya must exist for the decision detector.
     world.heyas.set(
       "player-heya",
-      MockFactory.createHeya("player-heya", { rikishiIds: ["r-player"] })
+      mockHeya("player-heya", { rikishiIds: ["r-player"] })
     );
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -88,7 +89,7 @@ describe("resolveMorningOfDay", () => {
   });
 
   it("does not surface a decision for a minor injury", () => {
-    const hurt = MockFactory.createRikishi("r-minor", {
+    const hurt = mockRikishi("r-minor", {
       heyaId: "player-heya",
       injured: true,
       injuryStatus: {
@@ -99,11 +100,11 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 1,
       },
     });
-    const opp = MockFactory.createRikishi("r-opp", { heyaId: "npc-heya" });
+    const opp = mockRikishi("r-opp", { heyaId: "npc-heya" });
     const world = worldWithTodayCard([hurt, opp], 4, "player-heya");
     world.heyas.set(
       "player-heya",
-      MockFactory.createHeya("player-heya", { rikishiIds: ["r-minor"] })
+      mockHeya("player-heya", { rikishiIds: ["r-minor"] })
     );
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -115,7 +116,7 @@ describe("resolveMorningOfDay", () => {
 
 describe("advanceBashoDay — morning evaluation on the new day", () => {
   it("schedules the next day then withdraws NPC serious injuries on it", () => {
-    const hurt = MockFactory.createRikishi("r-serious", {
+    const hurt = mockRikishi("r-serious", {
       heyaId: "npc-heya",
       division: "makuuchi",
       injured: true,
@@ -129,7 +130,7 @@ describe("advanceBashoDay — morning evaluation on the new day", () => {
     });
     // Enough healthy rikishi to form the day's card.
     const fillers = Array.from({ length: 9 }, (_, i) =>
-      MockFactory.createRikishi(`r-f${i}`, { heyaId: `heya-${i}`, division: "makuuchi" })
+      mockRikishi(`r-f${i}`, { heyaId: `heya-${i}`, division: "makuuchi" })
     );
     const world = MockFactory.createWorld({
       cyclePhase: "active_basho",
@@ -151,7 +152,7 @@ describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", (
     // bashoSlice ADVANCE_DAY calls advanceBashoDay directly, bypassing the
     // tick phases entirely — the expiry must live in this shared function.
     const entrants = Array.from({ length: 10 }, (_, i) =>
-      MockFactory.createRikishi(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
+      mockRikishi(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
     );
     const world = MockFactory.createWorld({
       cyclePhase: "active_basho",

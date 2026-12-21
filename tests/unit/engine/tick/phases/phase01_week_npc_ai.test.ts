@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -26,7 +26,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
@@ -69,7 +69,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
@@ -109,7 +109,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["retired", "apprentice"],
       oyakataId: "o1",
     });
@@ -153,7 +153,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["injured", "apprentice"],
       oyakataId: "o1",
     });
@@ -195,7 +195,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["sekitori", "apprentice"],
       oyakataId: "o1",
     });
@@ -239,7 +239,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["mentor", "withMentor"],
       oyakataId: "o1",
     });
@@ -280,7 +280,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
@@ -305,7 +305,7 @@ describe("phase01_week_npc_ai mentorship", () => {
 
   it("empty heya does not crash", () => {
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
@@ -327,7 +327,7 @@ describe("phase01_week_npc_ai mentorship", () => {
 describe("phase01_week_npc_ai perceptionCache", () => {
   it("writes a perception snapshot for each processed NPC heya", () => {
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
@@ -347,7 +347,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
 
   it("merges new snapshots over the existing cache", () => {
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
@@ -389,7 +389,7 @@ describe("phase01_week_npc_ai sparring", () => {
     const d2 = mockRikishi("d2", { heyaId: "h1", stats: { power: 65, technique: 50 },});
 
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
-    const heya = MockFactory.createHeya("h1", {
+    const heya = mockHeya("h1", {
       rikishiIds: ["a1", "a2", "b1", "c1", "d1", "d2"],
       oyakataId: "o1",
     });

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout, absentRikishi } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -18,24 +19,24 @@ import type { MatchSchedule } from "@/engine/types/basho";
  */
 describe("absentRikishi — canonical absence gate", () => {
   it("healthy rikishi is not absent", () => {
-    expect(absentRikishi(MockFactory.createRikishi("r1"))).toBe(false);
+    expect(absentRikishi(mockRikishi("r1"))).toBe(false);
   });
 
   it("injured-but-not-kyujo rikishi is NOT absent (fights hurt)", () => {
-    const r = MockFactory.createRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
+    const r = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
     expect(absentRikishi(r)).toBe(false);
   });
 
   it("isKyujo rikishi is absent", () => {
-    expect(absentRikishi(MockFactory.createRikishi("r1", { isKyujo: true }))).toBe(true);
+    expect(absentRikishi(mockRikishi("r1", { isKyujo: true }))).toBe(true);
   });
 
   it("isRetired rikishi is absent", () => {
-    expect(absentRikishi(MockFactory.createRikishi("r1", { isRetired: true }))).toBe(true);
+    expect(absentRikishi(mockRikishi("r1", { isRetired: true }))).toBe(true);
   });
 
   it("injured AND kyujo is absent (kyujo is what makes him absent)", () => {
-    expect(absentRikishi(MockFactory.createRikishi("r1", { injured: true, isKyujo: true }))).toBe(
+    expect(absentRikishi(mockRikishi("r1", { injured: true, isKyujo: true }))).toBe(
       true
     );
   });
@@ -54,16 +55,16 @@ describe("resolveBout — fusensho gate uses canonical absence", () => {
   const basho = MockFactory.createBasho();
 
   it("injured rikishi still fights — real kimarite, not fusensho", () => {
-    const east = MockFactory.createRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
-    const west = MockFactory.createRikishi("west");
+    const east = mockRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
+    const west = mockRikishi("west");
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).not.toBe("fusensho");
     expect(result.winnerRikishiId).not.toBe("");
   });
 
   it("isKyujo rikishi yields fusensho; healthy opponent wins", () => {
-    const east = MockFactory.createRikishi("east", { isKyujo: true });
-    const west = MockFactory.createRikishi("west");
+    const east = mockRikishi("east", { isKyujo: true });
+    const west = mockRikishi("west");
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(west.id);
@@ -71,16 +72,16 @@ describe("resolveBout — fusensho gate uses canonical absence", () => {
   });
 
   it("isRetired rikishi yields fusensho", () => {
-    const east = MockFactory.createRikishi("east");
-    const west = MockFactory.createRikishi("west", { isRetired: true });
+    const east = mockRikishi("east");
+    const west = mockRikishi("west", { isRetired: true });
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(east.id);
   });
 
   it("both absent → double fusenpai (no winner)", () => {
-    const east = MockFactory.createRikishi("east", { isKyujo: true });
-    const west = MockFactory.createRikishi("west", { isRetired: true });
+    const east = mockRikishi("east", { isKyujo: true });
+    const west = mockRikishi("west", { isRetired: true });
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe("");
@@ -110,8 +111,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   }
 
   it("fusensho loser records a fusenpai LOSS (JSA same-day convention)", () => {
-    const east = MockFactory.createRikishi("east", { isKyujo: true });
-    const west = MockFactory.createRikishi("west");
+    const east = mockRikishi("east", { isKyujo: true });
+    const west = mockRikishi("west");
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
@@ -129,8 +130,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   });
 
   it("injured rikishi resolves a real bout with normal W/L standings", () => {
-    const east = MockFactory.createRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
-    const west = MockFactory.createRikishi("west");
+    const east = mockRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
+    const west = mockRikishi("west");
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
@@ -148,8 +149,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   });
 
   it("career records apply per-bout through the shared path", () => {
-    const east = MockFactory.createRikishi("east");
-    const west = MockFactory.createRikishi("west");
+    const east = mockRikishi("east");
+    const west = mockRikishi("west");
     const world = worldWithBasho([east, west]);
     const { world: next, result } = resolveAndApplyBout(
       world,

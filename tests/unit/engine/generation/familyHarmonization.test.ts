@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
   ensureRikishiFamilyNetwork,
@@ -15,7 +16,7 @@ import { materializeCandidateToRikishiInternal } from "@/engine/generation/Talen
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithSubject(seed: string) {
-  const rikishi = MockFactory.createRikishi("r-subj", {
+  const rikishi = mockRikishi("r-subj", {
     heyaId: "h1",
     personId: "p-subj",
     rank: "maegashira",
@@ -66,8 +67,8 @@ describe("family birthplace coherence", () => {
       const world = MockFactory.createWorld({
         seed: `kyodai-place-${i}`,
         heyas: new Map([
-          ["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })],
-          ["heya-2", MockFactory.createHeya("heya-2", { rikishiIds: [] })],
+          ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
+          ["heya-2", mockHeya("heya-2", { rikishiIds: [] })],
         ]),
         rikishi: new Map(),
         year: 2026,
@@ -106,8 +107,8 @@ describe("kyodai graph unification", () => {
       const world = MockFactory.createWorld({
         seed: `kyodai-graph-${i}`,
         heyas: new Map([
-          ["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })],
-          ["heya-2", MockFactory.createHeya("heya-2", { rikishiIds: [] })],
+          ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
+          ["heya-2", mockHeya("heya-2", { rikishiIds: [] })],
         ]),
         rikishi: new Map(),
         year: 2026,
@@ -151,8 +152,8 @@ describe("kyodai graph unification", () => {
       const world = MockFactory.createWorld({
         seed: `kyodai-shared-${i}`,
         heyas: new Map([
-          ["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })],
-          ["heya-2", MockFactory.createHeya("heya-2", { rikishiIds: [] })],
+          ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
+          ["heya-2", mockHeya("heya-2", { rikishiIds: [] })],
         ]),
         rikishi: new Map(),
         year: 2026,
@@ -207,7 +208,7 @@ describe("sibling edge resolution in the network builder", () => {
     // Eldest brother born 2000, younger born 2003 — the parent's age must be
     // coherent for the FIRSTBORN, and whichever brother's network builds last
     // must not decide the parent's birthYear.
-    const elder = MockFactory.createRikishi("r-elder", {
+    const elder = mockRikishi("r-elder", {
       heyaId: "h1",
       shikona: "Elder",
       personId: "p-elder",
@@ -216,7 +217,7 @@ describe("sibling edge resolution in the network builder", () => {
       realName: "Ichiro Tanaka",
       siblingPersonIds: ["p-younger"],
     });
-    const younger = MockFactory.createRikishi("r-younger", {
+    const younger = mockRikishi("r-younger", {
       heyaId: "h2",
       shikona: "Younger",
       personId: "p-younger",
@@ -319,8 +320,8 @@ describe("blood type inheritance", () => {
       const world = MockFactory.createWorld({
         seed: `blood-${i}`,
         heyas: new Map([
-          ["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })],
-          ["heya-2", MockFactory.createHeya("heya-2", { rikishiIds: [] })],
+          ["heya-1", mockHeya("heya-1", { rikishiIds: [] })],
+          ["heya-2", mockHeya("heya-2", { rikishiIds: [] })],
         ]),
         rikishi: new Map(),
         year: 2026,

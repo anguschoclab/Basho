@@ -23,6 +23,7 @@ import { heyaCodec } from "@/engine/persistence/codec/entities";
 import { SaveValidationError } from "@/engine/persistence/codec/core";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -33,7 +34,7 @@ function encodeThenDecode(r: Rikishi): Rikishi {
 
 describe("codec validation — honest rejection of corrupt input", () => {
   it("rejects an invalid rank string instead of coercing it", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const corrupt = { ...r, rank: "bogus_rank" };
     expect(() =>
       rikishiCodec.encode(malformedInput<Rikishi>(corrupt, "bogus_rank must be rejected, not coerced"), "r")
@@ -48,7 +49,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
   });
 
   it("rejects missing required fields with a path-aware error", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
       unknown
@@ -58,7 +59,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
   });
 
   it("rejects wrong-typed fields", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
       unknown
@@ -68,7 +69,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
   });
 
   it("rejects unknown keys — save shape must match this version's codec", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
       unknown
@@ -80,7 +81,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
   it("rejects present-but-incomplete economics rather than inventing numbers", () => {
     // The tolerance era filled missing economics numerics with 0. A partial
     // economics object is corrupt — it must reject, not be repaired.
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
       unknown
@@ -93,7 +94,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
 
   it("rejects a world whose rikishi carries an invalid rank (integration)", () => {
     const world = MockFactory.createWorld({ seed: "codec-validation" });
-    const r = MockFactory.createRikishi("r-bad", {});
+    const r = mockRikishi("r-bad", {});
     world.rikishi.set("r-bad", r);
     world.activeRikishiIds.add("r-bad");
 
@@ -111,14 +112,14 @@ describe("codec validation — honest rejection of corrupt input", () => {
 
 describe("codec validation — absence is preserved, never invented", () => {
   it("absent optional economics round-trips as absent", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     delete (r as { economics?: unknown }).economics;
     const loaded = encodeThenDecode(r);
     expect(loaded.economics).toBeUndefined();
   });
 
   it("absent optional scalar fields round-trip as absent", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     delete (r as { debutYear?: unknown }).debutYear;
     delete (r as { talentSeed?: unknown }).talentSeed;
     const loaded = encodeThenDecode(r);
@@ -129,7 +130,7 @@ describe("codec validation — absence is preserved, never invented", () => {
   });
 
   it("avatar identity is stripped from the save and deterministically rebuilt", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
       unknown
@@ -143,20 +144,20 @@ describe("codec validation — fidelity, no silent mutation", () => {
     // The tolerance era deduped ID arrays in place. The codec neither repairs
     // nor mutates: what is written is what comes back. (Duplicate IDs are a
     // cross-reference integrity concern, not a shape-validation concern.)
-    const r = MockFactory.createRikishi("r1", { favoredKimarite: ["yorikiri", "yorikiri"] });
+    const r = mockRikishi("r1", { favoredKimarite: ["yorikiri", "yorikiri"] });
     const loaded = encodeThenDecode(r);
     expect(loaded.favoredKimarite).toEqual(["yorikiri", "yorikiri"]);
   });
 
   it("encode does not mutate the source entity", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const snapshot = JSON.parse(JSON.stringify(r));
     rikishiCodec.encode(r, "r");
     expect(JSON.parse(JSON.stringify(r))).toEqual(snapshot);
   });
 
   it("a valid factory rikishi round-trips exactly", () => {
-    const r = MockFactory.createRikishi("r1", {});
+    const r = mockRikishi("r1", {});
     const loaded = encodeThenDecode(r);
     const { avatarConfig: _a, ...restExpected } = r;
     const { avatarConfig: _b, ...restActual } = loaded;
@@ -164,13 +165,13 @@ describe("codec validation — fidelity, no silent mutation", () => {
   });
 
   it("a valid factory heya round-trips exactly", () => {
-    const h = MockFactory.createHeya("h1", {});
+    const h = mockHeya("h1", {});
     const loaded = heyaCodec.decode(heyaCodec.encode(h, "h"), "h");
     expect(loaded).toEqual(h);
   });
 
   it("populated absorbedRikishiIds survives the round-trip — merger capacity decay is save-safe", () => {
-    const h = MockFactory.createHeya("h1", {});
+    const h = mockHeya("h1", {});
     h.absorbedRikishiIds = ["absorbed-a", "absorbed-b", "absorbed-c"];
     const loaded = heyaCodec.decode(heyaCodec.encode(h, "h"), "h");
     expect(loaded).toEqual(h);

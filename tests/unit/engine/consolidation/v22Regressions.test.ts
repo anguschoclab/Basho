@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
 import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -48,7 +49,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
     // 10 makuuchi rikishi spread across three heyas — enough for a real
     // day-1 card (5 bouts) with no same-heya pairing pressure.
     for (let i = 0; i < 10; i++) {
-      const r = MockFactory.createRikishi(`mk-${i}`, {
+      const r = mockRikishi(`mk-${i}`, {
         division: "makuuchi",
         rank: "maegashira",
         rankNumber: i + 1,
@@ -60,7 +61,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
     for (let h = 0; h < 3; h++) {
       const ids = [`mk-${h}`, `mk-${h + 3}`, `mk-${h + 6}`];
       if (h === 0) ids.push("mk-9");
-      world.heyas.set(`heya-${h}`, MockFactory.createHeya(`heya-${h}`, { rikishiIds: ids }));
+      world.heyas.set(`heya-${h}`, mockHeya(`heya-${h}`, { rikishiIds: ids }));
     }
 
     const resolved = resolveImpacts(world, [phase00_preflight(world)]);
@@ -80,7 +81,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
 // san'yaku rikishi (san'yaku ⊂ sekitori; overlap guaranteed).
 describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
   it("a komusubi receives BOTH the basho allowance and the patronage gift", () => {
-    const komu = MockFactory.createRikishi("komu", {
+    const komu = mockRikishi("komu", {
       division: "makuuchi",
       rank: "komusubi",
       rankNumber: 1,
@@ -97,7 +98,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
         popularity: 50,
       },
     });
-    const leader = MockFactory.createRikishi("m-lead", {
+    const leader = mockRikishi("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 2,
@@ -145,7 +146,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
 describe("V22-44 — jungyo writes compose on live rikishi state", () => {
   it("stipend adds to LIVE cash and attendance increments the LIVE count", () => {
     const world = MockFactory.createWorld();
-    const live = MockFactory.createRikishi("jungyo-r", {
+    const live = mockRikishi("jungyo-r", {
       heyaId: "heya-a",
       economics: {
         cash: 100_000,
@@ -200,7 +201,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // sort it before the distressed receiver).
     world.heyas.set(
       "heya-00-benefactor",
-      MockFactory.createHeya("heya-00-benefactor", {
+      mockHeya("heya-00-benefactor", {
         ichimon: "Dewanoumi",
         funds: 80_000_000,
         consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -213,7 +214,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // rescue; funds -5M + FACTION_BAILOUT_AMOUNT >= 0 → rescuable.
     world.heyas.set(
       "heya-01-distressed",
-      MockFactory.createHeya("heya-01-distressed", {
+      mockHeya("heya-01-distressed", {
         ichimon: "Dewanoumi",
         funds: -5_000_000,
         runwayBand: "desperate",
@@ -235,7 +236,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // Merger target for the failing heya — same clan, modest+ prestige.
     world.heyas.set(
       "heya-02-target",
-      MockFactory.createHeya("heya-02-target", {
+      mockHeya("heya-02-target", {
         ichimon: "Dewanoumi",
         funds: 10_000_000,
         prestigeBand: "respected",
@@ -243,7 +244,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     );
     // Fillers — mergers are blocked at or below HEYA_FLOOR.
     for (let i = 10; world.heyas.size <= HEYA_FLOOR; i++) {
-      world.heyas.set(`heya-${i}`, MockFactory.createHeya(`heya-${i}`, { prestigeBand: "modest" }));
+      world.heyas.set(`heya-${i}`, mockHeya(`heya-${i}`, { prestigeBand: "modest" }));
     }
 
     const impact = runGovernanceReview(world);
@@ -281,7 +282,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     // both heirs are lendable in one pass.
     world.heyas.set(
       "heya-donor",
-      MockFactory.createHeya("heya-donor", {
+      mockHeya("heya-donor", {
         rikishiIds: ["heir-1", "heir-2"],
         rosterTarget: 10,
       })
@@ -293,7 +294,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     for (const hid of ["heir-1", "heir-2"]) {
       world.rikishi.set(
         hid,
-        MockFactory.createRikishi(hid, {
+        mockRikishi(hid, {
           heyaId: "heya-donor",
           division: "makuuchi",
           sekitoriBashoCount: 20, // meetsInheritBar
@@ -306,7 +307,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     // recv-a iterate first.
     for (const hid of ["heya-recv-a", "heya-recv-b"]) {
       const members = [`${hid}-m1`, `${hid}-m2`, `${hid}-m3`];
-      world.heyas.set(hid, MockFactory.createHeya(hid, { rikishiIds: members, rosterTarget: 4 }));
+      world.heyas.set(hid, mockHeya(hid, { rikishiIds: members, rosterTarget: 4 }));
       world.oyakata.set(
         `oyakata_${hid}`,
         MockFactory.createOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })
@@ -317,7 +318,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
       for (const mid of members) {
         world.rikishi.set(
           mid,
-          MockFactory.createRikishi(mid, {
+          mockRikishi(mid, {
             heyaId: hid,
             division: "makushita",
             rankNumber: 15,

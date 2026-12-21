@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
 import { scheduleDivisionDay, scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { toKeyedMap } from "@/engine/utils/index";
@@ -20,7 +21,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
   const mk = (id: string, heyaId: string) => {
     rikishi.set(
       id,
-      MockFactory.createRikishi(id, {
+      mockRikishi(id, {
         heyaId,
         division: "makuuchi",
         rank: "maegashira",
@@ -49,15 +50,15 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
   const heyas = new Map([
     [
       "heya-req",
-      MockFactory.createHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
+      mockHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
     ],
     [
       "heya-riv",
-      MockFactory.createHeya("heya-riv", { rikishiIds: ["riv-0", "riv-1", "riv-2", "riv-3"] }),
+      mockHeya("heya-riv", { rikishiIds: ["riv-0", "riv-1", "riv-2", "riv-3"] }),
     ],
     [
       "heya-neu",
-      MockFactory.createHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
+      mockHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
     ],
   ]);
 
@@ -127,7 +128,7 @@ describe("matchmakingOverride consumer", () => {
     const mk = (id: string, heyaId: string) => {
       rikishi.set(
         id,
-        MockFactory.createRikishi(id, { heyaId, division: "makuuchi", rank: "maegashira" })
+        mockRikishi(id, { heyaId, division: "makuuchi", rank: "maegashira" })
       );
     };
     for (let i = 0; i < 6; i++) mk(`req-${i}`, "heya-req");
@@ -141,19 +142,19 @@ describe("matchmakingOverride consumer", () => {
       heyas: new Map([
         [
           "heya-req",
-          MockFactory.createHeya("heya-req", {
+          mockHeya("heya-req", {
             rikishiIds: [...Array(6)].map((_, i) => `req-${i}`),
           }),
         ],
         [
           "heya-rivA",
-          MockFactory.createHeya("heya-rivA", {
+          mockHeya("heya-rivA", {
             rikishiIds: [...Array(6)].map((_, i) => `rivA-${i}`),
           }),
         ],
         [
           "heya-rivB",
-          MockFactory.createHeya("heya-rivB", {
+          mockHeya("heya-rivB", {
             rikishiIds: [...Array(6)].map((_, i) => `rivB-${i}`),
           }),
         ],
@@ -227,7 +228,7 @@ function buildJuryoRequesterWorld(): WorldState {
   // 4 juryo rikishi for the requester + 4 neutral juryo — no makuuchi at all.
   const rikishi = new Map<string, Rikishi>();
   const mk = (id: string, heyaId: string) => {
-    rikishi.set(id, MockFactory.createRikishi(id, { heyaId, division: "juryo", rank: "juryo" }));
+    rikishi.set(id, mockRikishi(id, { heyaId, division: "juryo", rank: "juryo" }));
   };
   for (let i = 0; i < 4; i++) mk(`req-${i}`, "heya-req");
   for (let i = 0; i < 4; i++) mk(`neu-${i}`, "heya-neu");
@@ -262,13 +263,13 @@ function buildJuryoRequesterWorld(): WorldState {
     heyas: new Map([
       [
         "heya-req",
-        MockFactory.createHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
+        mockHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
       ],
       [
         "heya-neu",
-        MockFactory.createHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
+        mockHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
       ],
-      ["heya-riv", MockFactory.createHeya("heya-riv", { rikishiIds: [] })],
+      ["heya-riv", mockHeya("heya-riv", { rikishiIds: [] })],
     ]),
     currentBasho: basho,
     rivalriesState,

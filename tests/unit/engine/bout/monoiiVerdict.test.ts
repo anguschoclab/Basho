@@ -3,6 +3,7 @@ import { applyMonoiiVerdict, flipResultWinner } from "@/engine/bout/resolution/m
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -66,8 +67,8 @@ function verdictParams(
 
 describe("flipResultWinner", () => {
   it("flips winner/loser sides and ids, records apparent sides", () => {
-    const east = MockFactory.createRikishi("r-east", { rankNumber: 5 });
-    const west = MockFactory.createRikishi("r-west", { rankNumber: 10 });
+    const east = mockRikishi("r-east", { rankNumber: 5 });
+    const west = mockRikishi("r-west", { rankNumber: 10 });
     const result = baseResult();
 
     const flipped = flipResultWinner(result, east, west);
@@ -82,8 +83,8 @@ describe("flipResultWinner", () => {
   });
 
   it("recomputes upset — favored apparent loser means no upset", () => {
-    const east = MockFactory.createRikishi("r-east", { rankNumber: 10 });
-    const west = MockFactory.createRikishi("r-west", { rankNumber: 3 });
+    const east = mockRikishi("r-east", { rankNumber: 10 });
+    const west = mockRikishi("r-west", { rankNumber: 3 });
     const result = baseResult({ upset: true });
 
     const flipped = flipResultWinner(result, east, west);
@@ -96,8 +97,8 @@ describe("flipResultWinner", () => {
 
 describe("applyMonoiiVerdict", () => {
   it("reversed generic mono-ii flips the winner", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     const result = baseResult({ monoiiOutcome: "reversed" });
     const params = verdictParams(result, east, west);
 
@@ -109,8 +110,8 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("does NOT double-flip a confirmed foul review (already applied)", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     const result = baseResult({
       monoiiOutcome: "reversed",
       foulReview: {
@@ -133,8 +134,8 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("upheld / absent outcomes leave the result unchanged", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     for (const outcome of ["upheld", undefined] as const) {
       const result = baseResult({ monoiiOutcome: outcome });
       const params = verdictParams(result, east, west);
@@ -145,8 +146,8 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("applyBoutResult attributes the flipped winner — standings see truth", () => {
-    const east = MockFactory.createRikishi("r-east");
-    const west = MockFactory.createRikishi("r-west");
+    const east = mockRikishi("r-east");
+    const west = mockRikishi("r-west");
     const world = MockFactory.createWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 5 }),
