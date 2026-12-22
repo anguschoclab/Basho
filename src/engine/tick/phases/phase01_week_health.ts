@@ -10,6 +10,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { DeepPartial } from "@/engine/types/common";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import {
@@ -78,7 +79,22 @@ export function phase01_week_health(world: WorldState): StateImpact {
     }
 
     if (changed) {
-      builder.updateRikishi(id, r);
+      // Minimal-patch conversion (D6 write-volume extinction): the full-clone
+      // write cost ~168 leaves per injured rikishi per week at 96% no-op.
+      // `r` is a shallow clone chain, so any key the mutation steps did not
+      // reassign still carries the exact base reference (scalars compare by
+      // value) — strict !== is a precise reassignment detector. Fresh-cloned
+      // nested objects (injuryStatus) may write once extra when content is
+      // coincidentally identical — semantically safe, tiny volume cost.
+      // Keys reassigned to undefined write explicit undefined, the same
+      // clear semantics the full write had under entity-patch merge.
+      const patch: Record<string, unknown> = {};
+      for (const key of Object.keys(r) as Array<keyof Rikishi>) {
+        if (r[key] !== rikishi[key]) patch[key] = r[key];
+      }
+      if (Object.keys(patch).length > 0) {
+        builder.updateRikishi(id, patch as DeepPartial<Rikishi>);
+      }
     }
   }
 
