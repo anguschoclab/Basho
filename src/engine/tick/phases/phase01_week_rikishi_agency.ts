@@ -16,7 +16,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import type { RikishiRequest } from "@/engine/npc/agency/types";
+import type { RikishiAgencyState, RikishiRequest } from "@/engine/npc/agency/types";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya } from "@/engine/core/queries";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
@@ -49,9 +49,22 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
 
     const disposition = deriveDisposition(world, r);
     const generated = generateRequests(world, r, disposition, pendingKeys);
-    builder.updateRikishi(rid, {
-      agency: generated.length > 0 ? { ...disposition, lastRequestWeek: week } : disposition,
-    });
+    // Minimal-patch conversion (D6 write-volume extinction): the agency
+    // object was rewritten wholesale per rikishi per week at 81% no-op.
+    // lastEvaluatedWeek rolls every week by design, so the write itself
+    // never fully skips — but the other six leaves only write when their
+    // values actually change. All leaves are scalar; strict !== is exact,
+    // and explicit-undefined carries the same clear semantics the full
+    // write had under entity-patch merge.
+    const nextAgency =
+      generated.length > 0 ? { ...disposition, lastRequestWeek: week } : disposition;
+    const agencyPatch: Record<string, unknown> = {};
+    for (const key of Object.keys(nextAgency) as Array<keyof RikishiAgencyState>) {
+      if (nextAgency[key] !== r.agency?.[key]) agencyPatch[key] = nextAgency[key];
+    }
+    if (Object.keys(agencyPatch).length > 0) {
+      builder.updateRikishi(rid, { agency: agencyPatch as Partial<RikishiAgencyState> });
+    }
     for (const req of generated) {
       newRequests.push(req);
       pendingKeys.add(pendingRequestKey(req));
