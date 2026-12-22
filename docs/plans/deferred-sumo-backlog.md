@@ -301,26 +301,43 @@ Work remaining (measurement-first — do not jump to a rewrite):
      patches 307 → 30; no-op share 94.6% → 77.3% — the remaining writes are
      mostly real work. Across the full D6 arc: 1,591,676 → 60,714 leaves/week
      (−96.2%, including the unfuse in (c)). Post-conversion distribution, largest remaining producers:
-     applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (the next
-     conversion candidate — NOT the same algebra: applyArchetypeEvolution
-     reads `updates.stats ?? rikishi.stats` for its ratio decisions, so the
-     updates object is both the patch-to-be-written AND an intra-step read
-     channel — the frozen-base read pattern. Naive minimal-patching would
-     corrupt archetype-evolution decisions with undefined-ratio fallbacks.
-     Correct design: processRikishiWeekly threads the full post-growth
-     stats object as a first-class value from applyGrowthStep through to
-     applyArchetypeEvolution (signature plumbing), then diffs newStats
-     against raw rikishi.stats leaf-by-leaf for the write — raw comparison,
-     since applyStatBounds' floor/ceiling clamps and `?? 50` coercion are
-     load-bearing normalization for out-of-range state. Also note
-     updates.fatigue is written by TWO steps in sequence (applyFatigueStep,
-     then the drill-vector accumulation reads `updates.fatigue || 0` and
-     rewrites) — same read-channel entanglement, same treatment. Verified
-     analysis 2026-12-22; needs its own paired equivalence run), merged cross-producer 14k at 77.8%,
+     applyWeeklyTraining 11.7k leaves/week at 80.5% no-op — ✅ CONVERTED
+     2026-12-22 (470814623): 11,665 → 2,278 leaves, no-op 80.5% → 0.0%.
+     The read-write entanglement analysis below was implemented exactly as
+     designed — applyGrowthStep diffs newStats against raw rikishi.stats
+     over STAT_GROUP keys (the complete writable set), applyArchetypeEvolution
+     reconstructs effective stats as `{ ...base, ...patch }` instead of
+     reading the bare patch, and the fatigue channel consolidates both step
+     writes into one gated write preserving the exact `(x || 0)` NaN-collapse
+     coercion. Byte-equivalence hash unchanged; the discriminating empirical
+     probe: an age-31 speedster with power NATURALLY ABSENT from the minimal
+     patch correctly evolved power=65 into the ratio decision — a bare-patch
+     read would have fallen back to 50/50 and never fired. Same day,
+     phase01_daily_welfare leaf-level conversion (9552796b2): diet branches
+     wrote full stats spreads to adjust only `mental` (~10 leaves/day at
+     ~90% no-op, fresh reference defeating the object-level gate even when
+     clamped), and descriptor writes were all-or-nothing — one band crossing
+     rewrote all ~10 leaves at 99-100% no-op on non-triggering bands. Now
+     mental-leaf-only and descriptor leaf-diffed (content comparison for the
+     array/object leaves): 20,573 → 5,512 leaves, no-op 73.2% → 0.0%,
+     byte-equivalence hash again unchanged.
+     **Arc state: 1,591,676 → 29,647 entity leaves/week (−98.1%)**, no-op
+     share 98.9% → 56.4% overall with every converted producer at 0.0%.
+     Remaining volume is dominated by channels NOT yet converted:
+     the culture channel (21,179 leaves/week at 73.2% no-op — uranai/
+     culturalActions territory, ACTIVE FOREIGN LANE as of 2026-12-22 —
+     conversion requires coordination, do not touch unilaterally),
+     merged cross-producer 12.7k at 75.5% (same uranai/dramaGenerator
+     mergeImpacts surface), phase01_week_rikishi_agency 4.1k at 81.1%,
+     phase01_week_npc_ai 2.1k at 93.7%, phase01_week_health 1.2k at
+     96.2% — the last three are lane-clear conversion candidates
+     (smaller prizes, same algebra, each needs its own paired
+     equivalence run).
      applyWeeklyOtotodeshiEffects 5.9k at 89.9% — ✅ CONVERTED 2026-12-22
      (same raw-comparison minimal-patch algebra; byte-equivalence hash
-     unchanged, tsukebito suites 20/20). Final arc state after all same-day
-     conversions: **55,386 leaves/week — 1,591,676 → 55,386 (−96.5%)**. Two tick-welfare unit tests
+     unchanged, tsukebito suites 20/20). Arc state after that day's
+     conversions: 55,386 leaves/week (−96.5%) — superseded same-day by the
+     training + daily-welfare conversions above: **29,647 (−98.1%)**. Two tick-welfare unit tests
      were converted to behavioral resolution assertions — they coupled to
      the self-write implementation detail the conversion deliberately
      removes.
