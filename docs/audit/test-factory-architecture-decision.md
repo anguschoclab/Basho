@@ -532,3 +532,48 @@ piece immediately.
 Remaining endgame tail (non-blocking): the transitional alias sweep
 (`createRikishiFixture as mockRikishi` → canonical names) and local-factory
 allowlist shrinkage audit are deferred polish, tracked in the megaplan.
+
+## Alias sweep + allowlist canonical-backing COMPLETE (2026-12-22, 1436f185b/fc86b2408/66808c25d/fb00b5bcf)
+
+**Alias sweep** — 874 files / 8543 renames: transitional `createXFixture as
+mockY` aliases eliminated suite-wide in one wave. Semantics-preserving by
+construction (file-local binding rename); typecheck the complete surface —
+clean. Sweep-purity proven byte-exactly by in-memory replay of the transform
+against HEAD for all 877 files (the one foreign-mixed file excluded). The
+transform was pure enough that the committed diffstat is perfectly symmetric
+(9408/9408). Keep-set finding: SponsorshipService.test.ts's reverse alias
+(`createKoenkai as createKoenkaiFixture`) is genuine disambiguation against
+the production function under test — retained deliberately. Codemod-discipline
+incident: regex surgery corrupted RosterList/MentorAssignmentPanel mid-wave;
+reverted cleanly and redone with exact-boundary edits per the forward-patch
+prohibition.
+
+**Allowlist canonical-backing migration** — the honest reframing of the
+"shrinkage" program: census classified all 173 entries — 150 already-converged
+honest wrappers, 23 canonical-bypassing candidates. 14 migrated across three
+verified waves (5 makeOyakata, pipelineRunner pair, initializeBasho,
+HoshitoriChart, specialPrizes, RosterList, MentorAssignmentPanel,
+BashoStandingsEvolution, actionQueue). The migration harvest — every find a
+type-dishonesty artifact invisible behind the legacy `as` casts:
+
+- memoryStore legacy traits included `loyalty`/`charisma` keys that DO NOT
+  EXIST in OyakataTraits — dead at runtime, invisible to the type
+- RosterList invented `record` (a UIRivalEntry field) and `descriptor`
+  (misplaced into perceivedStats) — neither exists on UIRikishiDTO
+- specialPrizes passed fake kimarite ids "k1"/"k2"/"k3" — the type violation
+  hidden entirely by the cast; replaced with real distinct ids
+- pipelineRunner's heyas were `{id, name}`-only literals cast to Heya
+
+Files deliberately NOT migrated (classified legitimate): deliberate-sparse
+UI-fallback data (HistoryPage, ExhibitionBout), real-generator delegation
+(CandidatePoolService — generateInitialWorld is integration construction,
+not fixture dishonesty), domain composites without core equivalents
+(BoutCard MatchRowData, physicsTrio BoutContext), presenter-summary shapes
+(actionQueue makeTraining/makeFinance), vi.fn mocks miscaught by the name
+regex (KeshoEditor). Census false positives corrected: unaliased canonical
+delegation (BoutPreMatchOverlay, KeshoEditor) read as bypassing.
+
+Honest count disclosure: the allowlist barely shrinks — file-local ergonomic
+wrappers that now delegate to canonical construction are the correct
+permanent state, and the gate is purely syntactic. The program's real output
+is dishonesty elimination, not count reduction.
