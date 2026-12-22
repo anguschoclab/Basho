@@ -277,13 +277,20 @@ Work remaining (measurement-first — do not jump to a rewrite):
      mutation exists) and the welfare loop skips reference-unchanged patch
      keys; (b) ✅ LANDED same commit — mentorship/sparring minimal-patch
      conversions, both channels now 0.0% no-op (every emitted write real);
-     (c) the `phase01_daily_micro` fusion internally re-resolves sub-phase
-     impacts to thread state, then the pipeline resolves the fused impact
-     again — the heavy write-sets are merged twice; the fusion's premise (4
-     resolutions → 1) does not survive contact with its implementation
-     (still 4 resolutions, one of them doubled). Re-examining whether the
-     threading resolutions can be key-scoped is a small producer-side
-     project, not resolver work.
+     (c) ✅ LANDED 2026-12-22 (0304aa364) — the `phase01_daily_micro`
+     fusion internally re-resolved sub-phase impacts to thread state, then
+     the pipeline resolved the fused impact again — economy/welfare/sponsors
+     write-sets were merged+resolved TWICE per day (7 resolution passes
+     over the same write volume where 4 suffice). Correct resolution turned
+     out to be deletion, not key-scoping: the pipeline runner resolves each
+     phase's impact before executing the next, so cross-phase reads are
+     correct by construction with the four phases as individual pipeline
+     entries — the fusion was redundant for correctness AND strictly
+     dominated in cost. Byte-equivalence verified (sha256 448a2efb…
+     identical to the fused baseline over 12.7MB / 4 weeks); write-volume
+     81,287 → 60,714 leaves/week (−25%); entity patches 10,675 → 6,583
+     (−38%). Fusion file + pin test excised; mergeImpacts retains
+     legitimate consumers elsewhere.
 
      **Residuals (a)+(b) verification** (d8fc1d843): semantic equivalence
      byte-identical — sha256 448a2efb… over 12,704,234 bytes of canonical
@@ -292,8 +299,8 @@ Work remaining (measurement-first — do not jump to a rewrite):
      reusable harness). Write-volume probe before/after at the same fixture:
      weekly leaf writes 344,757 → **81,287 (−76%)**; fully-redundant entity
      patches 307 → 30; no-op share 94.6% → 77.3% — the remaining writes are
-     mostly real work. Across the full D6 arc: 1,591,676 → 81,287 leaves/week
-     (−94.9%). Post-conversion distribution, largest remaining producers:
+     mostly real work. Across the full D6 arc: 1,591,676 → 60,714 leaves/week
+     (−96.2%, including the unfuse in (c)). Post-conversion distribution, largest remaining producers:
      applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (same full-object
      stats pattern — the next conversion candidate, needs its own paired
      equivalence run), merged cross-producer 14k at 77.8%,
@@ -301,6 +308,22 @@ Work remaining (measurement-first — do not jump to a rewrite):
      were converted to behavioral resolution assertions — they coupled to
      the self-write implementation detail the conversion deliberately
      removes.
+
+     **Repair-semantics follow-up** (eb35e3d3c, same day): the full suite
+     caught what the byte-identical equivalence proof could not — the
+     conversions initially compared computed-next against the finiteOr-
+     COERCED current value, but the coercion fallback is load-bearing
+     repair semantics for corrupted state: a NaN/undefined stat must still
+     be overwritten with the finite computed value (statsIntegrity pins
+     this). Fixed by comparing against the RAW stat value — repair writes
+     survive, numeric self-writes still skipped, uncorrupted-state behavior
+     unchanged (equivalence hash re-verified byte-identical). Lesson now
+     recorded in the verification tier: equivalence proofs bound their
+     fixture's state space — real simulation states carry no corrupted
+     stats, so the corrupted-state edge was invisible to the harness. They
+     complement the full suite, never replace it. Two further
+     patch-coupling tests (v19Regressions ceiling test, mentorshipTick)
+     converted to behavioral resolution assertions.
 5. Re-run year-horizon determinism and the broader perf gate after any
    structural slice.
 
