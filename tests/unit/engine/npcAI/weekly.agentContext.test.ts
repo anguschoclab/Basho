@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { AIPlan } from "@/engine/npc/types";
@@ -62,7 +61,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
   it("evaluates the strongest available talent-pool candidate through the fog channel", () => {
     const { world } = setupWorld();
     world.recruitment.talentPool = {
-      ...mockTalentPoolState(),
+      ...createTalentPoolFixture(),
       candidates: {
         weak: createCandidate("weak", { talentSeed: 30, availabilityState: "available" }),
         strong: createCandidate("strong", { talentSeed: 95, availabilityState: "available" }),

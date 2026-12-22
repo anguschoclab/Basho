@@ -5,8 +5,7 @@ import { AwardLogEntry, BashoName, BoutResult } from "@/engine/types/basho";
 import { Rikishi } from "@/engine/types/rikishi";
 import { MatchSchedule } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function divRecords(
   makuuchi: [number, number] = [0, 0],

@@ -18,11 +18,10 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
 import { join } from "path";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import { collectSource, SRC } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { EventCategory } from "@/engine/types/events";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createSponsor, createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 
 /**
  * All 19 EventCategory values defined in the type system.

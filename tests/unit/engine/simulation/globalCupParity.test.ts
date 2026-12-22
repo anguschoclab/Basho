@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { TalentPoolService } from "@/engine/generation/TalentPoolService";
-import { mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD pick challengers from the talent pool if available", () => {
@@ -37,7 +36,7 @@ describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD fallback to generated challengers if talent pool is empty", () => {
     const world = generateInitialWorld("test-seed-gc-fallback");
     // Ensure no foreign candidates
-    world.recruitment.talentPool = { ...mockTalentPoolState(), candidates: {} };
+    world.recruitment.talentPool = { ...createTalentPoolFixture(), candidates: {} };
 
     const participants = GlobalCupService.selectParticipants(world);
     const challengers = participants.filter((p) => p.isChallenger);

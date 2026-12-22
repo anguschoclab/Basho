@@ -1,3 +1,4 @@
+import { createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
 import { processOyakataMood } from "@/engine/tick/phases/npc_ai/mood";
@@ -5,7 +6,6 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
 import { createEmptyImpact } from "@/engine/core/StateImpact";
-import { mockOyakata } from "@tests/unit/engine/utils";
 
 function makeOyakata(mood: Oyakata["mood"] = "content"): Oyakata {
   return {
