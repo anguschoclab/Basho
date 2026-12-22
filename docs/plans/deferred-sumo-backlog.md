@@ -21,7 +21,7 @@ operational prerequisite for measurement-driven sign-off of the P1 items.
 | Tier | Items | Why |
 | --- | --- | --- |
 | **P1** — next substantive work | D12 · D6 | ~~D13~~ resolved 2026-12-20 with calibration residuals; D12 is a measured superlinear sim cost with a defined structural fix's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
-| **P2** — cheap enabling work | D14 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D4's next step is a cheap re-measurement that either closes or properly scopes it. (D15 superseded 2026-12-20 — absorbed into the active consolidated test-quality plan.) |
+| **P2** — cheap enabling work | ~~D14~~ · D4 | ~~D14 resolved 2026-12-22 — ledger corrected with dated evidence (4/7 rows closed), kachi-koshi canonicalized with edge-case disclosure, CLAUDE.md/audit annotations landed~~; D4's next step is a cheap re-measurement that either closes or properly scopes it. (D15 superseded 2026-12-20 — absorbed into the active consolidated test-quality plan.) |
 | **P3** — realism/calibration tail | D16 · D7 · D10 · ~~D17~~ | Calibration decisions and realism texture; ~~the measured event-presentation coverage tail~~ D17 resolved 2026-12-22 — 0 bare-type titles in 122,308 events over 3 autosim bashos. |
 | **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
 | **Watch only** | late-run NPC wealth accumulation · batch-harness compression | Monitor; no scheduled work. |
@@ -76,7 +76,43 @@ Constraints: do not reopen the henka calibration; preserve byte-level
 determinism for unchanged inputs; verify with probe-bout-endings-invivo +
 `measure:kimarite` + compare-engines + determinism double-run.
 
-### D12 — Rivalry-pairs copy-on-write scaling + diagnostic memory attribution 🔶 OPEN / measured — P1
+### D12 — Rivalry-pairs copy-on-write scaling + diagnostic memory attribution ✅ RESOLVED 2026-12-22 — structural fix landed and verified
+
+**Resolution (commit 96a9e5515)**: the loop-carried delta-accumulation design
+landed. The hook writes key-level deltas (O(1) per bout) into an accumulator
+owned by the day loop, flushed as one merged copy at day end — adopted in
+BOTH batch bout paths (simulateBoutsForDay interactive tick, simulateDay in
+TournamentSimulator autosim). Verification evidence chain:
+
+- **byte-equivalence**: controlled same-tree serialized-world comparison —
+  45.9MB dumps byte-identical (md5 6bb5493f…) with/without the change;
+  bench-autosim-hash hash-full identical across versions (f96ea978…).
+  Correctness argument: a rikishi pair updates only when it fights and
+  fights at most once per day, so no mid-day reader can observe the
+  deferral; heya pairs (multi-update per day) read-your-writes inside the
+  accumulator.
+- **attribution**: production-instrumented measurement — baseline copies
+  cost 26.55s/sim-year inside the copy statements alone (15,158 per-bout
+  copies); post-fix flush cost 0.169s/year over 90 day-end flushes — 99.4%
+  of the copy cost eliminated; legacy-path executions: zero.
+- **wall**: quiet-machine interleaved pair 113.2s → 81.3s (−28%) at the
+  1-year autosim horizon — consistent with attribution plus GC-pressure
+  relief (~7.6GB/year of copy garbage eliminated). Machine noise on this
+  box spans 81–135s for identical configs, so the direct attribution is
+  the primary evidence.
+- **design verdict for D6**: the winning pattern was per-day batching with
+  key-disjointness analysis, NOT key-level delta upserts in the resolver —
+  the resolver's wholesale-replace semantics were left untouched (43 call
+  sites un-audited for mutation semantics). The batching pattern transfers
+  to any segment-channel state whose writes are key-disjoint within a
+  batching window; the write-volume census (D6, foreign stream in flight)
+  determines which producers qualify.
+
+The memory-attribution ledger below remains partially open (retained-state
+growth unproven) but the CPU item — the P1 substance — is closed.
+
+---
+
 
 Cross-reference: this is the first quantified instance of the D6 write-volume
 / copy-on-resolve class — its structural fix (key-level delta upserts vs
@@ -160,20 +196,125 @@ Measured state and attribution:
 
 Work remaining (measurement-first — do not jump to a rewrite):
 
-1. Triage the machine-sensitivity of the perf/slow gates first (see the
-   2026-12-19 verification-tier section) — structural perf work cannot be
-   certified while those tiers are red for non-engine reasons.
-2. Refresh `culture-overhead.json` at current HEAD.
-3. Build the write-volume/patch-entry attribution harness (which subsystems
-   emit how many patch entries per weekly tick; no-op write share). No
-   surviving script covers this — it must be written.
-4. Decide whether a structural resolver project is justified — key-level
-   delta application, batching, or copy-on-write avoidance — using D12's
-   measured rivalry-pairs case as the design test-bed.
+1. ~~Triage the machine-sensitivity of the perf/slow gates~~ ✅ DONE
+   2026-12-22 — see the verification-tier triage outcome section: two noise
+   classes fixed and RED-verified, the slow-engine-sims attrition signal
+   handed to D16 as genuine calibration evidence.
+2. ~~Refresh `culture-overhead.json` at current HEAD~~ ✅ DONE 2026-12-22 —
+   steady offseason week **12.1% at p50 / 13.6% median-paired** (control p50
+   102.1ms vs ablated 89.8ms); autosim basho 1.6%/1.6%. Directionally
+   unchanged from the Dec-5 baseline — cultural overhead persists as a
+   double-digit offseason cost.
+3. ~~Build the write-volume/patch-entry attribution harness~~ ✅ DONE
+   2026-12-22 — `scripts/measure/probe-write-volume.ts` exists, built on a
+   measurement-only observer hook in ImpactResolver (null-check cost when
+   unset; `setImpactObserver`). Headline measurement, steady offseason week
+   (same long-interim fixture as the culture harness, stable across 1- and
+   3-week windows):
+
+   - **1.59M leaf writes per week, 98.9% no-op** — leaf values deep-equal
+     to pre-resolution state. ~10,900 entity patches/week.
+   - **~97% of ALL leaf volume is one producer pattern**:
+     `phase01_daily_welfare` full-object-patches every active rikishi every
+     day (`const next = { ...r }` mutated in a few fields, then
+     `updateRikishi(id, next)` — the whole entity lands as the patch; the
+     builder stores patches verbatim, no diffing). ~188 leaves/rikishi/day
+     to actually change ~1–5 (weight/fatigue/condition/mental/descriptor).
+     This violates the minimal-patch rule in AGENTS.md.
+   - The leaves are counted twice in the attribution because
+     `phase01_daily_micro` internally re-resolves its sub-phase impacts to
+     thread state (economy→welfare→sponsors→drama), then the pipeline
+     resolves the fused impact again — the fusion that was meant to reduce
+     4 resolutions to 1 actually performs 4 resolutions anyway, with the
+     heavy welfare write-set resolved TWICE. The double count is real
+     resolver cost, not a measurement artifact, but readers should not read
+     it as 2× logical writes.
+   - `deepMerge` has no reference-equality short-circuit: even where the
+     full-object patch carries identical references, every nested plain
+     object is fully recursed and re-allocated. The write bloat is
+     therefore allocation amplification, not just traversal.
+   - Secondary offenders at two orders of magnitude less volume:
+     `applyWeeklyTraining` ~80% no-op of ~12k leaves/week;
+     `applyMentorshipBonuses` 141/299 fully-redundant patches (whole patches
+     that change nothing); culture channel ~20k leaves/week at ~73% no-op.
+   - Fully-redundant whole patches are rare overall (2.9%) — the waste is
+     patch BLOAT (full-object writes with a few real leaves), not empty
+     patches. The correct first lever is producer-side minimal patches,
+     not patch omission or a resolver rewrite.
+4. ~~Decide whether a structural resolver project is justified~~ ✅ DECIDED
+   2026-12-22 — **NO wholesale resolver rewrite for the weekly-tick class;
+   structural work is justified ONLY for the collection-scale copy class
+   (D12)**. Evidence chain:
+
+   - `scripts/measure/probe-minimal-patch-upside.ts` what-if experiment
+     (paired same-source trees, methodology mirroring the culture harness):
+     converting the welfare phase to mutation-surface-only patches cut the
+     steady offseason week by **27% median-paired** (control p50 114ms →
+     variant 83ms; delta 30.7ms median).
+   - SEMANTIC-EQUIVALENCE GATE PASSED: 4-week horizon canonical
+     serialization byte-identical (8,486,837 bytes) between full-object and
+     minimal-patch variants — the mutation surface of the welfare loop is
+     exactly descriptor/weight/stats/fatigue/condition, verified empirically
+     rather than by inspection.
+   - The fix was implemented in production (phase01_daily_welfare.ts) and
+     the write-volume probe re-run as before/after evidence: weekly leaf
+     writes **1,591,676 → 344,080 (−78%)**; welfare-channel leaves
+     771,974 → 148,176 per resolution pass. Tick suites 412/412 green.
+   - Interpretation: the resolver's copy cost was a symptom; the disease
+     was producer-side write bloat in one phase. Key-level delta
+     application / copy-on-write avoidance in the resolver would have
+     optimized a cost that should not exist at all.
+   - What REMAINS structurally justified: the D12 rivalry-pairs class —
+     O(pairs-dict) copies per bout growing superlinearly in time cannot be
+     fixed producer-side, because the producer genuinely needs keyed access
+     into a large shared dictionary. Key-level delta upserts are the
+     correct structural lever there (in-flight in the rivalry lane at
+     decision time).
+   - Residual opportunities, in descending measured order, none of them
+     resolver-structural: (a) welfare residual 148k leaves/week at 96.6%
+     no-op — the descriptor object is reconstructed fresh every day but
+     content-identical almost always; a content-diff gate before writing
+     would capture most of the remainder (~3-5% of the week); (b)
+     `applyMentorshipBonuses` 141/299 and `applyWeeklySparring` 82/103
+     FULLY-redundant patches — producers emitting empty patches outright,
+     fixable with zero-delta write gates at the producer; (c) the
+     `phase01_daily_micro` fusion internally re-resolves sub-phase impacts
+     to thread state, then the pipeline resolves the fused impact again —
+     the heavy write-sets are merged twice; the fusion's premise (4
+     resolutions → 1) does not survive contact with its implementation
+     (still 4 resolutions, one of them doubled). Re-examining whether the
+     threading resolutions can be key-scoped is a small producer-side
+     project, not resolver work.
 5. Re-run year-horizon determinism and the broader perf gate after any
    structural slice.
 
-### D14 — Audit/onboarding truthfulness cleanup 🧭 OPEN — P2 quick win
+### D14 — Audit/onboarding truthfulness cleanup ✅ RESOLVED 2026-12-22
+
+All four items closed with verification:
+
+- `duplicate-divergence-ledger.md` hand-corrected with dated evidence —
+  four of seven rows closed (kachi-koshi canonicalized, finance/NPC parity
+  closed on architecture evidence, uiDigest-barrel overlap moot since the
+  Wave-7 restructure, test factories resolved by the migration endgame);
+  two rows marked unverified-since-seed rather than falsely current.
+- The kachi-koshi canonicalization turned out non-trivial as registered —
+  the literal `wins > losses` diverges from canonical
+  `wins >= floor(fights/2)+1` exactly in the partial-participation edge
+  (they are mathematically identical under complete absence accounting).
+  Canonical is the real-world-correct stricter direction; implemented at
+  all three sites with the delta disclosed in the ledger row. Owning
+  suites 159/159 green, typecheck exit 0.
+- `.claude/CLAUDE.md` presenters map corrected to the seven intentional
+  modules (verified against file contents, not just the commit message).
+- `torikumi-realism-audit.md` straggler row annotated as pre-repair
+  measurement (Fix B depth-1 repair landed 2026-12-06 in `1ec70a097`).
+- `heya-economy-structural-analysis.md` kimarite row annotated as the
+  pre-D13-repair measurement it is.
+- Gates: staleDocs 5/5, typos clean on all edited docs.
+
+Original item text follows for the record:
+
+
 
 Found during the 2026-12-19 backlog verification: documentation artifacts
 have drifted from the code they describe, and stale audit rows actively
@@ -220,7 +361,7 @@ testing, static enforcement — is consolidated and actively executed under the
 current implementation plan (see `docs/plans/megaplan.md` test-honesty row).
 This item is closed as a tracking entry; the consolidated plan is the live source.
 
-### D4 — Engine worker bundle weight ⏸ OPEN — P2 re-measure / P3 reduction
+### D4 — Engine worker bundle weight 🔻 OPEN — re-measured 2026-12-22, reduction now urgent
 
 `engine.worker` is a fully self-contained bundling of the static engine. It
 measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
@@ -229,6 +370,22 @@ measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
 deferred. The "current local artifact ~1.1MB" figure previously recorded
 here is stale — no production artifact exists in this checkout, so the
 current size is unknown until built.
+
+**2026-12-22 re-measurement (production `bun run build`, artifact
+`dist/assets/engine.worker-*.js`):** current size **1,238,266 bytes** —
+headroom against the 1.25MB interim cap is **11,734 bytes (0.94%) — thin**,
+and growth measured 1,182,403 → 1,238,266 (+55,863 bytes) across the 19
+days since the Dec-3 measurement (~2.9k/day). At anything like that rate
+the cap blows within days, so re-baselining again is a treadmill and the
+reduction levers are now urgent rather than deferrable. Composition
+analysis (sourcemap span-attribution, 1,198kB accounted): **engine/bout
+206kB (17.2%)**, engine/npc 117kB (9.8%), engine/generation 90kB (7.5%),
+node_modules 77kB (6.4%), engine/events 72kB (6.0%), engine/tick 58kB,
+core 47kB, economy 44kB, lifecycle 41kB, uranai 38kB, banzuke 38kB. Top
+files are narrative/prose-heavy: chainRegistry 41.6k, bout aftermath 26.1k,
+eventPresentation 21.7k, bout stakes 21.6k — supporting the register's
+narrative-static-linking lever: events+bout-narrative content alone is
+roughly 130-150kB of the bundle.
 
 Next step is cheap: `bun run build`, record the exact current worker size
 and cap headroom. If headroom is comfortable, close or icebox the reduction.
@@ -241,7 +398,7 @@ the self-contained worker bundle. Any reduction must preserve byte-level
 determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
 gate.
 
-### D16 — Demographic equilibrium tail decision 🔻 OPEN — P3 calibration decision
+### D16 — Demographic equilibrium tail decision 🔻 OPEN — P3 calibration decision — measurement inputs complete 2026-12-22
 
 Promoted 2026-12-19 from the D3 residual notes. Post-repair 25-year
 validation: population stabilizes around **~506 vs in-game target ~530**
@@ -251,6 +408,47 @@ backfill channels supply the rest), and roster median **9** — thin but at
 the edge of the realistic small-stable band (real-world small stables run
 4–10). Stable, not collapsing — the alternative on record is inflationary
 non-equilibrium, so this is a calibration decision, not a regression.
+
+**2026-12-22 measurement inputs for the accept-vs-tune decision**
+(`probe-attrition-funnel.ts --years 3` at HEAD, seed e2e-year-of-bashos-v1):
+
+1. **Attrition composition in the window: youth dropout carries 77%**
+   (113/147 realized over 3y; lower-div stagnation 16, fallen-from-salary
+   9, everything else noise). The age-driven channels are structurally dead
+   in the measurement window: natural-age pass-all-gates pool is ZERO
+   (nobody reaches 34), ceiling-stall pool ZERO (only 14 rikishi aged 30+
+   exist at all, none with makushita peak), stall-channel losing-season
+   gate strangles 92→18.
+2. **The long-run metabolism is already in-band**: the register's own
+   25-year measurement is ~52 retirements/yr on ~506 actives ≈ **10.3%,
+   inside the 7-20% band**. The attrition gate's red (5.87% vs 7% floor)
+   is specific to the years-1-3 faithful window — the post-genesis
+   transient, not the equilibrium.
+3. **Structural root cause identified: the genesis age pyramid is
+   truncated.** Genesis mints p90 age 26, max ~30, only 6/590 aged 31+.
+   `AGE_BY_RANK` max caps in `constants/engine/development.ts` structurally
+   prevent veteran existence at mint time: yokozuna max 34, maegashira max
+   31, juryo max 29, makushita max 27 — real sumo veterans run 4-6 years
+   past those caps in every salaried division (active makuuchi span to
+   ~38). Because attrition channels are age-gated, no hazard tuning can
+   lift windowed turnover while the population has no veterans to retire.
+   Caveat for implementation: `rollAgeForRank` serves both genesis and
+   ongoing intake — recruits SHOULD be young, so the lift must be
+   genesis-specific, not a table-wide change.
+
+Decision framing with evidence in hand:
+- **Accept-ish path**: re-window the attrition gate to post-maturation
+  years (or mature the fixture before measurement) — cheap and honest, but
+  accepts that years 1-3 of every playthrough run a thin-veteran world,
+  which is also a realism/texture defect beyond the metric.
+- **Tune path**: genesis-specific veteran seeding (worldgen-only age
+  distribution repair, intake untouched) — repairs both the texture and
+  the gate window; needs paired multi-seed diagnostics and care that
+  seeded veterans carry plausible career histories (careerHistory length
+  is already uniformly 6 — seeded veterans need generated backstory
+  entries or the histories look synthetic).
+- Either way the population-level question (~506 vs ~530) is orthogonal
+  and small; the register's original framing stands.
 
 Scope: decide accept-vs-tune first. If tuning: intake/backfill/retention
 knobs with paired multi-seed diagnostics; acceptance = population nearer
@@ -455,7 +653,60 @@ wealth accumulation stays a soft watch item (see Watch items). The kimarite
 inversion (item 6b) is RESOLVED as of 2026-12-19 (`cdf72c0f0`) — see the
 audit doc item-6b entry.
 
-## 2026-12-19 verification-tier state
+## 2026-12-22 verification-tier triage outcome (D6 step 1 complete for noise classes)
+
+The 2026-12-19 red tiers were triaged to root cause. Verdict per failure
+class — two noise classes fixed, one genuine engine signal handed to D16:
+
+- **Cultural perf absolute-ms failures — pure hardware noise, zero engine
+  regression.** Worktree experiment at the calibration commit vs HEAD:
+  identical workload shape (45 heyas / 588 rikishi) and identical warm
+  timings; the budgets never passed on CI even at calibration time. Fixed in
+  `101bf2481`: tests rewritten to hardware-independent within-process ratio
+  assertions (warm vs cold-reference measurements), consistent with the
+  perf-gate normalization pattern of `fd811b9b2`. Every surviving guard is
+  sabotage-RED-verified both directions: aisho pair-score cache ~84x,
+  observance-subject cache ~11.5x, solar-term astronomy ~37x discrimination.
+  The person-level profile-cache layer measured inherently
+  non-discriminating (~1.5x signal, below the wall-clock noise floor of the
+  honest workload shape) — the test claiming to guard it was removed and the
+  measurement analysis documented in the file header rather than kept as
+  metric theater.
+- **Orphan-audit id-stability failure — test-design defect, not audit-logic
+  regression.** `mergeEntityPatch` is absent from the committed tracker
+  (stale since Dec 6); fresh ids allocate in sorted `file|symbol` order, so
+  probe insertion legitimately shifts unindexed entries. The test conflated
+  the real invariant (tracker-INDEXED entries never renumber — ORPH-XXXX
+  citations in GENUINE_ORPHANS depend on it) with an impossible one
+  (unindexed entries stable despite sorted-order allocation). Fixed by
+  narrowing the shift-check to tracker-indexed entries (population verified
+  non-vacuous: 257/257 tracker rows still reference existing files).
+  RED-verified with the reuse path sabotaged at `priorByKey` population —
+  fails at the shift assertion — green post-revert, zero residue. Note: the
+  audit consistency tests scan the live worktree, so local runs race
+  in-flight deletion waves; CI runs on a frozen checkout and is unaffected.
+- **slow-engine-sims — REAL SIGNAL, not noise; handed to D16.** Transition
+  pinned Dec 18→19 (8.5-min success → 23-min failure → 30-min cancellation
+  by Dec 21). The failing assertion is the emergent-realism band:
+  post-transient annual attrition measured **5.87% vs the 7% floor**. The
+  window matches the retirement-cadence repair and succession-funnel work
+  (`e63e1b62a`, `e0fcfba15`); runtime inflation is the secondary symptom of
+  higher population. This is the tier working exactly as designed — the
+  demographic calibration question is D16 scope, not gate triage, and must
+  NOT be normalized away.
+- **Perf-gate workflow — the hardware-normalized gate itself passes.** The
+  red is the unit-test job: `testQualityRatchet` migration-wave
+  reconciliation (foreign-owned, burns down as waves rebaseline) and
+  `functionLengthBudget` on bout-lane extraction files (documented
+  user-lane reaction).
+
+Consequence: D6 step 1 gate triage is complete for the noise classes. Once
+the two fixes ride to main, the tier certifies again — with the demographic
+attrition signal standing as the live D16 evidence. D6 steps 2–5
+(culture-overhead refresh, write-volume attribution, resolver decision) are
+unblocked.
+
+## 2026-12-19 verification-tier state — superseded in part by the 2026-12-22 triage above
 
 Current gate state at/near HEAD `d321e6a46`, verified against CI and local
 scans. **None of this is deferred work** — it belongs in the live queue —
