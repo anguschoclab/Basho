@@ -301,9 +301,22 @@ Work remaining (measurement-first — do not jump to a rewrite):
      patches 307 → 30; no-op share 94.6% → 77.3% — the remaining writes are
      mostly real work. Across the full D6 arc: 1,591,676 → 60,714 leaves/week
      (−96.2%, including the unfuse in (c)). Post-conversion distribution, largest remaining producers:
-     applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (same full-object
-     stats pattern — the next conversion candidate, needs its own paired
-     equivalence run), merged cross-producer 14k at 77.8%,
+     applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (the next
+     conversion candidate — NOT the same algebra: applyArchetypeEvolution
+     reads `updates.stats ?? rikishi.stats` for its ratio decisions, so the
+     updates object is both the patch-to-be-written AND an intra-step read
+     channel — the frozen-base read pattern. Naive minimal-patching would
+     corrupt archetype-evolution decisions with undefined-ratio fallbacks.
+     Correct design: processRikishiWeekly threads the full post-growth
+     stats object as a first-class value from applyGrowthStep through to
+     applyArchetypeEvolution (signature plumbing), then diffs newStats
+     against raw rikishi.stats leaf-by-leaf for the write — raw comparison,
+     since applyStatBounds' floor/ceiling clamps and `?? 50` coercion are
+     load-bearing normalization for out-of-range state. Also note
+     updates.fatigue is written by TWO steps in sequence (applyFatigueStep,
+     then the drill-vector accumulation reads `updates.fatigue || 0` and
+     rewrites) — same read-channel entanglement, same treatment. Verified
+     analysis 2026-12-22; needs its own paired equivalence run), merged cross-producer 14k at 77.8%,
      applyWeeklyOtotodeshiEffects 5.9k at 89.9% — ✅ CONVERTED 2026-12-22
      (same raw-comparison minimal-patch algebra; byte-equivalence hash
      unchanged, tsukebito suites 20/20). Final arc state after all same-day
