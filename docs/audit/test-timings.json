@@ -2,9 +2,9 @@
   "generatedAt": "2026-12-22T03:54:07.610Z",
   "suites": {
     "slow": {
-      "totalDurationMs": 232416,
-      "fileCount": 15,
-      "testCount": 75,
+      "totalDurationMs": 239818,
+      "fileCount": 17,
+      "testCount": 83,
       "files": [
         {
           "file": "src/tests/slow/engine/archival/simulationInvariants.test.ts",
@@ -40,6 +40,16 @@
           "file": "src/tests/slow/engine/banzuke/yokozunaPresence.test.ts",
           "testCount": 1,
           "durationMs": 4982
+        },
+        {
+          "file": "tests/slow/engine/events/eventResolutionEquivalence.test.ts",
+          "testCount": 5,
+          "durationMs": 3715
+        },
+        {
+          "file": "tests/slow/engine/events/eventCorpusCharacterization.test.ts",
+          "testCount": 3,
+          "durationMs": 3687
         },
         {
           "file": "src/tests/slow/audit/knipGuard.test.ts",
@@ -116,9 +126,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 118655,
-      "fileCount": 1354,
-      "testCount": 12593,
+      "totalDurationMs": 119032,
+      "fileCount": 1357,
+      "testCount": 12603,
       "files": [
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -344,6 +354,11 @@
           "file": "tests/unit/engine/generation/WorldFactory.gyoji.test.ts",
           "testCount": 4,
           "durationMs": 360
+        },
+        {
+          "file": "tests/unit/engine/events/eventHandWriterScan.test.ts",
+          "testCount": 2,
+          "durationMs": 345
         },
         {
           "file": "tests/unit/engine/almanac/almanacEnrichment.test.ts",
@@ -778,6 +793,11 @@
         {
           "file": "tests/unit/engine/core/ImpactBuilder.test.ts",
           "testCount": 76,
+          "durationMs": 130
+        },
+        {
+          "file": "tests/unit/engine/generation/genesisKyodai.test.ts",
+          "testCount": 6,
           "durationMs": 130
         },
         {
@@ -1903,6 +1923,16 @@
         {
           "file": "tests/unit/presenters/uiModels.test.ts",
           "testCount": 7,
+          "durationMs": 50
+        },
+        {
+          "file": "tests/unit/engine/events/eventCodec.test.ts",
+          "testCount": 2,
+          "durationMs": 50
+        },
+        {
+          "file": "tests/unit/engine/events/eventDedupeKey.test.ts",
+          "testCount": 6,
           "durationMs": 50
         },
         {
@@ -4879,11 +4909,6 @@
           "file": "tests/unit/engine/generation/familyNetwork.test.ts",
           "testCount": 3,
           "durationMs": 20
-        },
-        {
-          "file": "tests/unit/engine/generation/genesisKyodai.test.ts",
-          "testCount": 6,
-          "durationMs": 130
         },
         {
           "file": "tests/unit/engine/generation/worldFactoryGenesisPools.test.ts",
