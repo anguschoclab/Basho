@@ -310,6 +310,13 @@ describe("P1.2: Basho pipeline — phase does not run outside active_basho", () 
     advanceOneDay(world);
 
     expect(worldEngine.simulateBoutsForDay).not.toHaveBeenCalled();
+
+    // Positive control in-test: the same pipeline DOES fire the bout phase in
+    // active_basho — the negative above is discrimination, not broken wiring.
+    const activeWorld = makeBashoWorld(1, { cyclePhase: "active_basho" });
+    vi.mocked(worldEngine.simulateBoutsForDay).mockClear();
+    advanceOneDay(activeWorld);
+    expect(worldEngine.simulateBoutsForDay).toHaveBeenCalled();
   });
 });
 

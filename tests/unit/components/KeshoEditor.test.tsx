@@ -16,6 +16,7 @@ vi.mock("@/components/avatar/SumoAvatar", () => ({
 }));
 
 import { KeshoEditor } from "@/components/kesho/KeshoEditor";
+import { KESHO_PRESET } from "@/constants/ui/drawingPalette";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
@@ -56,5 +57,15 @@ describe("KeshoEditor accessibility (PR #922)", () => {
     const save = screen.getByRole("button", { name: /save authority/i });
     fireEvent.click(save);
     expect(mockSetKeshoConfig).toHaveBeenCalledTimes(1);
+    // Argument evidence: the flush targets this rikishi and carries the
+    // Deep Ocean preset colors — not just any config.
+    const [rikishiId, savedConfig] = mockSetKeshoConfig.mock.calls[0] as [
+      string,
+      { primaryColor?: string; secondaryColor?: string; accentColor?: string },
+    ];
+    expect(rikishiId).toBe("r1");
+    expect(savedConfig.primaryColor).toBe(KESHO_PRESET.NAVY);
+    expect(savedConfig.secondaryColor).toBe(KESHO_PRESET.OCEAN);
+    expect(savedConfig.accentColor).toBe(KESHO_PRESET.WHITE);
   });
 });
