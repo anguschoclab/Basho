@@ -475,7 +475,14 @@ export function applyWeeklySparring(world: WorldState): StateImpact {
         // rather than pulling an above-ceiling stat down (S7-37).
         const ceiling = getEffectiveCeiling(weaker, stat, world);
         const next = current >= ceiling ? current : Math.min(ceiling, current + bonus);
-        if (next !== current) statsPatch[stat] = next;
+        // Compare against the RAW stat, not the finiteOr-coerced value:
+        // the coercion fallback is load-bearing repair semantics — a
+        // NaN/undefined stat must still be overwritten with the finite
+        // computed value (statsIntegrity pins this for corrupted state).
+        // `next !== raw` is always true for non-finite or missing raw
+        // values, so repair writes survive while numeric self-writes are
+        // still skipped.
+        if (next !== weaker.stats?.[stat]) statsPatch[stat] = next;
       });
       if (Object.keys(statsPatch).length > 0) {
         builder.updateRikishi(weaker.id, { stats: statsPatch });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -71,9 +72,15 @@ describe("applyMentorshipBonuses", () => {
     // preserved, never clamped down.
     const world = makeWorldWithPair({ stats: { technique: 140 } }, { stats: { technique: 98, adaptability: 50 } });
     const impact = applyMentorshipBonuses(world);
-    const update = impact.entities?.rikishiUpdates?.get("apprentice");
-    expect((assertDefined(update).stats as { technique: number }).technique).toBe(98);
-    expect((assertDefined(update).stats as { adaptability: number }).adaptability).toBe(49);
+    // Behavioral assertions via resolution: the producer now emits minimal
+    // stat leaves only (D6 write-volume residual) — the over-ceiling
+    // technique is preserved by NOT being rewritten, so the correct
+    // contract is the resolved state, not the presence of a self-writing
+    // patch key.
+    const updatedWorld = resolveImpacts(world, [impact]);
+    const resolved = updatedWorld.rikishi.get("apprentice");
+    expect(assertDefined(resolved).stats.technique).toBe(98);
+    expect(assertDefined(resolved).stats.adaptability).toBe(49);
   });
 
   it("handles multiple apprentices of the same mentor", () => {

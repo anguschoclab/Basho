@@ -14,6 +14,7 @@ import { getBashoInfo } from "@/engine/calendar/calendar";
 import { recordGyojiBout } from "@/engine/officials/GyojiService";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getEffectiveCeiling } from "@/engine/training/TrainingMath";
 import { tickWeekCandidatePool } from "@/engine/generation/CandidatePoolService";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -195,13 +196,18 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
     world.rikishi.set(apprentice.id, apprentice);
     world.rikishi.set(app2.id, app2);
     const impact = applyMentorshipBonuses(world);
-    const updates = impact.entities?.rikishiUpdates;
     const ceiling = getEffectiveCeiling(app2, "technique", world);
 
+    // Behavioral assertions via resolution: the producer now emits minimal
+    // stat leaves only (D6 write-volume residual) — an over-ceiling stat is
+    // preserved by NOT being rewritten, so the correct contract is the
+    // resolved state, not the presence of a self-writing patch key.
+    const updatedWorld = resolveImpacts(world, [impact]);
+
     // Already over ceiling → bleed must not grow it further.
-    expect(updates?.get("app1")?.stats?.technique).toBe(85);
+    expect(updatedWorld.rikishi.get("app1")?.stats?.technique).toBe(85);
     // Below ceiling → bleed clamps to the effective ceiling, not 99.
-    const app2Tech = updates?.get("app2")?.stats?.technique;
+    const app2Tech = updatedWorld.rikishi.get("app2")?.stats?.technique;
     expect(assertDefined(app2Tech)).toBeLessThanOrEqual(ceiling);
     expect(assertDefined(app2Tech)).toBeGreaterThan(61);
   });

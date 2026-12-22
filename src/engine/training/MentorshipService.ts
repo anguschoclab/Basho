@@ -272,9 +272,16 @@ export function applyMentorshipBonuses(world: WorldState): StateImpact {
     // emit only leaves that actually change, and skip the patch outright
     // when neither does. Nested minimal patches are safe end-to-end under
     // deep-union composition (AGENTS.md).
+    //
+    // Compare against the RAW stat, not the finiteOr-coerced value: the
+    // coercion fallback is load-bearing repair semantics — a NaN/undefined
+    // stat must still be overwritten with the finite computed value
+    // (statsIntegrity pins this for corrupted state). `next !== raw` is
+    // always true for non-finite or missing raw values, so repair writes
+    // survive while numeric self-writes are still skipped.
     const statsPatch: { technique?: number; adaptability?: number } = {};
-    if (techniqueNext !== techniqueCur) statsPatch.technique = techniqueNext;
-    if (adaptabilityNext !== adaptabilityCur) statsPatch.adaptability = adaptabilityNext;
+    if (techniqueNext !== apprentice.stats?.technique) statsPatch.technique = techniqueNext;
+    if (adaptabilityNext !== apprentice.stats?.adaptability) statsPatch.adaptability = adaptabilityNext;
     if (statsPatch.technique === undefined && statsPatch.adaptability === undefined) continue;
 
     builder.updateRikishi(apprentice.id, {
