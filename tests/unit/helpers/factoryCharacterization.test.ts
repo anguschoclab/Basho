@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi, makeMockHeya, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya, makeMockWorld, makeMockBasho, mockOyakata } from "@tests/unit/engine/utils";
 
 /**
  * Characterization pins for the two legacy rikishi facades.
@@ -324,5 +324,47 @@ describe("legacy facade characterization — MockFactory.createBasho", () => {
     expect(b.dohyoCondition).toBeUndefined();
     expect(b.attendance).toBeUndefined();
     expect(b.maezumo).toBeUndefined();
+  });
+});
+
+describe("legacy facade characterization — utils.mockOyakata", () => {
+  it("pins the exact default shape including the hyphenated heyaId derivation", () => {
+    const o = mockOyakata("x");
+    expect(o.id).toBe("x");
+    expect(o.heyaId).toBe("heya-x");
+    expect(o.name).toBe("Oyakata x");
+    expect(o.shikona).toBe("Ex-Rikishi x");
+    expect(o.age).toBe(50);
+    expect(o.archetype).toBe("traditionalist");
+    expect(o.traits).toEqual({ ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+    expect(o.yearsInCharge).toBe(5);
+    expect(o.successionReadiness).toBe("stable");
+  });
+
+  it("pins mergeFixture deep-merge algebra on nested traits", () => {
+    const o = mockOyakata("x", { traits: { ambition: 80 } });
+    // deep-merge: sibling trait defaults survive a partial override
+    expect(o.traits).toEqual({ ambition: 80, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+  });
+});
+
+describe("legacy facade characterization — MockFactory.createOyakata", () => {
+  it("pins the exact default shape including the underscored heyaId derivation", () => {
+    const o = MockFactory.createOyakata("x");
+    expect(o.id).toBe("x");
+    expect(o.heyaId).toBe("heya_x");
+    expect(o.name).toBe("Oyakata x");
+    expect(o.shikona).toBe("Ex-Rikishi x");
+    expect(o.age).toBe(50);
+    expect(o.archetype).toBe("traditionalist");
+    expect(o.traits).toEqual({ ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+    expect(o.yearsInCharge).toBe(5);
+    expect(o.successionReadiness).toBe("stable");
+  });
+
+  it("pins shallow-spread algebra — partial traits override DESTROYS siblings", () => {
+    const o = MockFactory.createOyakata("x", { traits: { ambition: 80 } as never });
+    // shallow spread: the traits object is replaced wholesale
+    expect(o.traits).toEqual({ ambition: 80 });
   });
 });

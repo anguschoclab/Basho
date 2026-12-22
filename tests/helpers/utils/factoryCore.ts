@@ -3,6 +3,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import type { MediaState } from "@/engine/types/media";
 import type { BashoResult, BashoState } from "@/engine/types/basho";
+import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
@@ -238,6 +239,40 @@ export function emptyMediaState(): MediaState {
     mediaHeatHistory: {},
     absenceAnnouncements: [],
   };
+}
+
+// ── Oyakata builder ────────────────────────────────────────────────────────
+
+/**
+ * Construct a type-complete Oyakata on the neutral profile both legacy
+ * facades shared. The pair diverged in two ways: heyaId derivation
+ * (utils `heya-${id}` hyphenated vs MF `heya_${id}` underscored) and merge
+ * algebra (utils already mergeFixture; MF shallow spread — a partial traits
+ * override destroyed sibling defaults). The core adopts the utils shape on
+ * both axes: mergeFixture is the established core algebra everywhere, and
+ * utils-format heyaId makes the algebra-matching population fully
+ * transparent. MF-side tests relying on the underscored derivation or on
+ * shallow-spread traits replacement write those requirements explicitly.
+ * Production generation (HeyaFactory/generateOyakata) is rng-driven with
+ * generated names — neither legacy default is production-truthful, so the
+ * neutral profile stands.
+ */
+export function createOyakataFixture(
+  id: string,
+  overrides: FixtureOverrides<Oyakata> = {}
+): Oyakata {
+  const base = {
+    id,
+    heyaId: `heya-${id}`,
+    name: `Oyakata ${id}`,
+    shikona: `Ex-Rikishi ${id}`,
+    age: 50,
+    archetype: "traditionalist",
+    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    yearsInCharge: 5,
+    successionReadiness: "stable",
+  } as Oyakata;
+  return mergeFixture<Oyakata>(base, overrides);
 }
 
 // ── Basho builder ──────────────────────────────────────────────────────────

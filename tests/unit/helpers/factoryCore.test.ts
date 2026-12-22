@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Contract tests for the canonical unified factory core.
@@ -295,5 +295,32 @@ describe("unified factory core — createBashoFixture", () => {
     expect(b.bashoName).toBe("kyushu");
     expect(b.isActive).toBe(false);
     expect(b.currentDay).toBeUndefined();
+  });
+});
+
+describe("unified factory core — createOyakataFixture", () => {
+  it("produces the complete required Oyakata shape on the neutral profile", () => {
+    const o = createOyakataFixture("x");
+    expect(o.id).toBe("x");
+    expect(o.heyaId).toBe("heya-x");
+    expect(o.name).toBe("Oyakata x");
+    expect(o.shikona).toBe("Ex-Rikishi x");
+    expect(o.age).toBe(50);
+    expect(o.archetype).toBe("traditionalist");
+    expect(o.traits).toEqual({ ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+    expect(o.yearsInCharge).toBe(5);
+    expect(o.successionReadiness).toBe("stable");
+  });
+
+  it("deep-merges nested traits overrides against sibling defaults", () => {
+    const o = createOyakataFixture("x", { traits: { ambition: 80 } });
+    expect(o.traits).toEqual({ ambition: 80, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+  });
+
+  it("honors scalar overrides", () => {
+    const o = createOyakataFixture("x", { age: 65, archetype: "innovator" as never, heyaId: "custom" });
+    expect(o.age).toBe(65);
+    expect(o.archetype).toBe("innovator");
+    expect(o.heyaId).toBe("custom");
   });
 });
