@@ -361,7 +361,7 @@ testing, static enforcement — is consolidated and actively executed under the
 current implementation plan (see `docs/plans/megaplan.md` test-honesty row).
 This item is closed as a tracking entry; the consolidated plan is the live source.
 
-### D4 — Engine worker bundle weight 🔻 OPEN — composition audit complete 2026-12-22, architectural decision needed
+### D4 — Engine worker bundle weight 🔻 OPEN — lever-2 landed 2026-12-22 (−12.6kB), architectural decision remains for the ~134kB narrative lever
 
 `engine.worker` is a fully self-contained bundling of the static engine. It
 measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
@@ -400,6 +400,24 @@ worker) and tu-vung 13kB probably dead — recovery 10-25kB but the package
 exports map blocks the clean path. Everything else is diffuse worker-live
 logic. No cheap lever exists; the decision is when, not whether, to do the
 relocation architecture. Interim triage options documented in the audit.
+
+**Lever-2 IMPLEMENTED 2026-12-22** (commit 7e9876c66): the nhatnguyet
+render-module surgery landed — ve-svg.js + van-ban.js aliased to tripwire
+stubs (`src/engine/vendor/nhatnguyetRenderStubs.ts`) via a resolveId plugin
+registered in both the main plugins array and `worker.plugins` (vite worker
+builds are a separate rolldown pass that does not inherit main plugins —
+verified trap). Worker −12,656 bytes in the original measurement
+(1,239,488 → 1,226,832); re-measured 1,227,883 after foreign growth, both
+render modules verified eliminated from the artifact, determinism
+year-horizon byte-identical, uranai/calendar suites 69/69, budget gate 3/3.
+The audit's "tu-vung probably dead" hypothesis is disproved — the engine
+consumes localized calendar names end-to-end, so the vocabulary tables are
+legitimate weight. Failed approaches recorded in the commit message:
+rolldown does not tree-shake unused star-re-exported modules even when
+declared side-effect-free (isolated repro); the packages' exports maps
+block deep imports; vite regex resolve.alias mangles relative replacements.
+Remaining levers are all architectural (narrative relocation ~134kB) —
+still user-decision territory, but the runway pressure is halved.
 
 Any reduction must preserve byte-level
 determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
@@ -549,6 +567,27 @@ cannot fall past the drift target's floors. The correct future scope — if the
 2011 texture is ever wanted — is league-wide crisis GENERATION in
 governance/scandal dynamics, which is its own workstream, not attendance
 tuning.
+
+**Cross-validation addendum** (2026-12-22, second measurement lane): an
+independent interest-only-texture harness exists at
+`scripts/sim/probe-attendance-collapse.ts` (paired analytic dose-response +
+end-to-end on matured worlds). Its measurements are consistent with the
+scenario-seeded surface — interest-only crisis at depth 22 yields a realized
+sell-through ratio ~0.50 of control (the "elite-vacuum" texture, shallower
+than the scandal texture, matching the real-world contrast between the
+yokozuna-drought decline and the 2011 match-fixing collapse). The drift-floor
+arithmetic confirms the input-depth reframe analytically: interest target =
+42 + 0.65×star + 0.25×quality + 0.1×market − 0.15×scandal, so even a stacked
+star-collapse (star ~15, quality ~20, market ~20) floors near ~59 before
+scandal pressure — interest-20 inputs are unreachable in-vivo regardless of
+texture, and tuning to them would distort the reachable crisis band
+(interest ~44-55). A pivot tune (baseIntercept 0.25→0.15 /
+interestCoeff 0.0062→0.007376, healthy-neutral at interest 85 by
+construction) was built and paired-verified against the interest-only
+texture in this lane, then correctly retracted before commit: it overshoots
+the scandal texture (39.6% → ~35% at the sustained-crisis point) and
+calibrates a state the game never generates. Recorded here so the
+experiment is not repeated.
 
 ### D17 — Event-presentation coverage tail ✅ RESOLVED 2026-12-22
 
