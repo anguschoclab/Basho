@@ -4,6 +4,43 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 
+/**
+ * D4 worker-bundle lever: the @nhatnguyet bazi/lunar libraries reach their
+ * calculation surface (castBaZi, toLunar, solarTerms — the only engine uses)
+ * through `export *` barrel chains that also pull in their SVG chart renderer
+ * (ve-svg.js) and prose text renderer (van-ban.js). Rolldown does not
+ * tree-shake unused star-re-exported modules even when declared
+ * side-effect-free (verified 2026-12-22 with an isolated repro), and the
+ * packages' exports maps block deep imports, so the two render modules are
+ * redirected to tripwire stubs instead. Nothing in the engine calls them;
+ * if that ever changes the stub throws at runtime. Verified: worker bundle
+ * −12,656 bytes, determinism year-horizon byte-identical, uranai/calendar
+ * suites green.
+ *
+ * Build-system traps this avoids (both verified):
+ *  - vite worker builds do NOT inherit the main plugins array — the plugin
+ *    must be returned from worker.plugins() or the worker pass silently
+ *    bundles the real render modules while the main pass is clean.
+ *  - vite resolve.alias with regex keys mangles relative specifiers
+ *    (the replacement is treated as a package-root-relative path); a
+ *    resolveId hook is the correct mechanism.
+ */
+function nhatnguyetRenderStubPlugin() {
+  const stubPath = fileURLToPath(
+    new URL("./src/engine/vendor/nhatnguyetRenderStubs.ts", import.meta.url)
+  );
+  return {
+    name: "nhatnguyet-render-stub",
+    enforce: "pre" as const,
+    resolveId(source: string) {
+      if (source.endsWith("ve-svg.js") || source.endsWith("van-ban.js")) {
+        return stubPath;
+      }
+      return null;
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -12,6 +49,7 @@ export default defineConfig({
       include: /\.(jsx|tsx)$/,
     }),
     tailwindcss(),
+    nhatnguyetRenderStubPlugin(),
   ],
   resolve: {
     alias: {
@@ -20,6 +58,10 @@ export default defineConfig({
   },
   worker: {
     format: "es",
+    // Worker bundling is a separate rolldown pass that does not inherit the
+    // main plugins array — the render-stub plugin must be re-registered here
+    // or the worker bundle silently keeps the real render modules.
+    plugins: () => [nhatnguyetRenderStubPlugin()],
   },
   build: {
     rollupOptions: {
