@@ -2,7 +2,7 @@ import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import type { MediaState } from "@/engine/types/media";
-import type { BashoResult } from "@/engine/types/basho";
+import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
@@ -238,6 +238,41 @@ export function emptyMediaState(): MediaState {
     mediaHeatHistory: {},
     absenceAnnouncements: [],
   };
+}
+
+// ── Basho builder ──────────────────────────────────────────────────────────
+
+/**
+ * Construct a type-complete BashoState on the production-aligned profile
+ * (initializeBasho in generation/WorldFactory.ts): day AND currentDay both
+ * set, kinboshiThisBasho ledger present. World-dependent production fields
+ * (dohyoCondition, attendance, maezumo) are genuinely contextual — they stay
+ * caller-supplied via overrides rather than invented here. The id is a fixed
+ * deterministic string (production draws rng.uuid("BS"), which tests cannot
+ * and should not replicate); tests correlating basho ids write them
+ * explicitly. `mergeFixture` deep-merge algebra throughout, consistent with
+ * the other core builders — nested plain objects compose, arrays/Maps/class
+ * instances replace wholesale, explicit `undefined` clears.
+ *
+ * Legacy divergence being converged: utils.makeMockBasho defaulted id to
+ * "test-basho", MockFactory.createBasho to "basho_default"; both omitted
+ * currentDay and kinboshiThisBasho. Tests depending on the utils id write
+ * `id: "test-basho"` explicitly when migrating.
+ */
+export function createBashoFixture(overrides: FixtureOverrides<BashoState> = {}): BashoState {
+  const base: BashoState = {
+    id: "basho_default",
+    year: DEFAULT_START_YEAR,
+    bashoNumber: 1,
+    bashoName: "hatsu",
+    day: 1,
+    currentDay: 1,
+    matches: [],
+    standings: new Map(),
+    isActive: true,
+    kinboshiThisBasho: {},
+  };
+  return mergeFixture<BashoState>(base, overrides);
 }
 
 // ── World builder ──────────────────────────────────────────────────────────

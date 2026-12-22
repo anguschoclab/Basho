@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 
 /**
  * Characterization pins for the two legacy rikishi facades.
@@ -277,5 +277,52 @@ describe("legacy facade characterization — MockFactory.createWorld", () => {
   it("pins shared channel synthesis — same flat-key routing as utils", () => {
     const w = MockFactory.createWorld({ currentBashoName: "aki" });
     expect(w.competition?.bashoName).toBe("aki");
+  });
+});
+
+describe("legacy facade characterization — utils.makeMockBasho", () => {
+  it("pins the exact default shape and the absent production fields", () => {
+    const b = makeMockBasho();
+    expect(b.id).toBe("test-basho");
+    expect(b.year).toBe(2026);
+    expect(b.bashoNumber).toBe(1);
+    expect(b.bashoName).toBe("hatsu");
+    expect(b.day).toBe(1);
+    expect(b.matches).toEqual([]);
+    expect(b.standings.size).toBe(0);
+    expect(b.isActive).toBe(true);
+    // Production sets these at initializeBasho — both legacies omit them.
+    expect(b.currentDay).toBeUndefined();
+    expect(b.kinboshiThisBasho).toBeUndefined();
+    expect(b.dohyoCondition).toBeUndefined();
+    expect(b.attendance).toBeUndefined();
+    expect(b.maezumo).toBeUndefined();
+  });
+
+  it("pins wholesale replacement of overrides (shallow spread)", () => {
+    const standings = new Map([["r1", { wins: 1 }]]) as never;
+    const b = makeMockBasho({ day: 7, standings, bashoName: "aki" });
+    expect(b.day).toBe(7);
+    expect(b.standings).toBe(standings);
+    expect(b.bashoName).toBe("aki");
+  });
+});
+
+describe("legacy facade characterization — MockFactory.createBasho", () => {
+  it("pins the exact default shape — identical to utils except the id default", () => {
+    const b = MockFactory.createBasho();
+    expect(b.id).toBe("basho_default");
+    expect(b.year).toBe(2026);
+    expect(b.bashoNumber).toBe(1);
+    expect(b.bashoName).toBe("hatsu");
+    expect(b.day).toBe(1);
+    expect(b.matches).toEqual([]);
+    expect(b.standings.size).toBe(0);
+    expect(b.isActive).toBe(true);
+    expect(b.currentDay).toBeUndefined();
+    expect(b.kinboshiThisBasho).toBeUndefined();
+    expect(b.dohyoCondition).toBeUndefined();
+    expect(b.attendance).toBeUndefined();
+    expect(b.maezumo).toBeUndefined();
   });
 });

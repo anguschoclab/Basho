@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Contract tests for the canonical unified factory core.
@@ -252,5 +252,48 @@ describe("unified factory core — createWorldFixture", () => {
   it("seeds narrative.events with the versioned empty channel", () => {
     const w = createWorldFixture();
     expect(w.narrative?.events).toEqual({ version: "1.0.0", log: [], dedupe: {} });
+  });
+});
+
+describe("unified factory core — createBashoFixture", () => {
+  it("adopts the production-aligned structural profile", () => {
+    const b = createBashoFixture();
+    // production initializeBasho sets day AND currentDay plus the kinboshi
+    // ledger — both legacy facades omitted them
+    expect(b.day).toBe(1);
+    expect(b.currentDay).toBe(1);
+    expect(b.kinboshiThisBasho).toEqual({});
+    expect(b.year).toBe(2026);
+    expect(b.bashoNumber).toBe(1);
+    expect(b.bashoName).toBe("hatsu");
+    expect(b.matches).toEqual([]);
+    expect(b.standings.size).toBe(0);
+    expect(b.isActive).toBe(true);
+    expect(typeof b.id).toBe("string");
+    // world-dependent production fields stay caller-supplied
+    expect(b.dohyoCondition).toBeUndefined();
+    expect(b.attendance).toBeUndefined();
+    expect(b.maezumo).toBeUndefined();
+  });
+
+  it("deep-merges nested plain-object overrides against defaults", () => {
+    const b = createBashoFixture({ kinboshiThisBasho: { r1: 2 } });
+    expect(b.kinboshiThisBasho).toEqual({ r1: 2 });
+  });
+
+  it("replaces Map and array overrides wholesale", () => {
+    const standings = new Map([["r1", { wins: 3 }]]) as never;
+    const matches = [{ boutId: "m1" }] as never;
+    const b = createBashoFixture({ standings, matches });
+    expect(b.standings).toBe(standings);
+    expect(b.matches).toBe(matches);
+  });
+
+  it("honors scalar overrides and explicit undefined clearing", () => {
+    const b = createBashoFixture({ day: 15, bashoName: "kyushu", isActive: false, currentDay: undefined });
+    expect(b.day).toBe(15);
+    expect(b.bashoName).toBe("kyushu");
+    expect(b.isActive).toBe(false);
+    expect(b.currentDay).toBeUndefined();
   });
 });
