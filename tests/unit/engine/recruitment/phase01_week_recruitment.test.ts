@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -55,7 +55,7 @@ function buildWorldWithPool(opts: {
   // Oyakata for each heya
   const oyakata = new Map();
   for (const heya of heyas.values()) {
-    oyakata.set(heya.oyakataId, MockFactory.createOyakata(heya.oyakataId, { heyaId: heya.id }));
+    oyakata.set(heya.oyakataId, mockOyakata(heya.oyakataId, { heyaId: heya.id }));
   }
 
   // Build talent pool with visible available candidates

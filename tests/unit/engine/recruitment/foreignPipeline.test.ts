@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -21,7 +21,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
     heyaOverrides?: Parameters<typeof makeMockHeya>[1];
     candidates: TalentCandidate[];
   }) {
-    const oyakata = MockFactory.createOyakata("oy-1" as Id, {
+    const oyakata = mockOyakata("oy-1" as Id, {
       heyaId: HEYA,
       age: 50,
       ...opts.oyakataOverrides,
@@ -105,7 +105,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   });
 
   it("pipeline bonus raises an established channel's aggression above the base", () => {
-    const o = MockFactory.createOyakata("oy-x" as Id, { age: 50 });
+    const o = mockOyakata("oy-x" as Id, { age: 50 });
     const base = foreignSlotBidAggression(o);
     const pipelined = foreignSlotBidAggression(o, { heyaHadForeigner: true });
     expect(pipelined).toBeGreaterThan(base);

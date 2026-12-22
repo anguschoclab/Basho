@@ -6,8 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v22.md §1 queue.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
 import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -289,7 +288,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     );
     world.oyakata.set(
       "oyakata_heya-donor",
-      MockFactory.createOyakata("oyakata_heya-donor", { heyaId: "heya-donor", age: 50 })
+      mockOyakata("oyakata_heya-donor", { heyaId: "heya-donor", age: 50 })
     );
     for (const hid of ["heir-1", "heir-2"]) {
       world.rikishi.set(
@@ -310,7 +309,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
       world.heyas.set(hid, mockHeya(hid, { rikishiIds: members, rosterTarget: 4 }));
       world.oyakata.set(
         `oyakata_${hid}`,
-        MockFactory.createOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })
+        mockOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })
       );
       // Unqualified members — makushita below the top-10 fallback, no
       // sekitori history → hasQualifiedHeir stays false, and they can never

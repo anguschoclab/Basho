@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { ELECTION_INCUMBENCY_BONUS } from "@/constants/engine/succession";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -68,7 +67,7 @@ describe("person identity lifecycle continuity", () => {
       birthYear: 1985,
       personId: "p-heir",
     });
-    const oldOyakata = MockFactory.createOyakata("o-old", { heyaId: "h-succession", age: 66 });
+    const oldOyakata = mockOyakata("o-old", { heyaId: "h-succession", age: 66 });
     const heya = mockHeya("h-succession", {
       oyakataId: "o-old",
       rikishiIds: ["r-heir"],

@@ -3,7 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -41,7 +41,7 @@ function buildStabilityWorld(): WorldState {
       rosterTarget: 30,
     });
     heyas.set(heyaId, heya);
-    oyakata.set(heya.oyakataId, MockFactory.createOyakata(heya.oyakataId, { heyaId }));
+    oyakata.set(heya.oyakataId, mockOyakata(heya.oyakataId, { heyaId }));
   }
 
   // Build a large hidden candidate pool so supply never runs dry

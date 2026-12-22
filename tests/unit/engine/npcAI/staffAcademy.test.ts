@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -38,7 +38,7 @@ function makeDecisions(overrides: Partial<AgentDecisions> = {}): AgentDecisions 
 }
 
 function makeWorld(heyaOverrides: Parameters<typeof MockFactory.createHeya>[1] = {}): WorldState {
-  const oyakata = MockFactory.createOyakata("oya-a", { heyaId: "heya-a" });
+  const oyakata = mockOyakata("oya-a", { heyaId: "heya-a" });
   const heya = mockHeya("heya-a", {
     oyakataId: "oya-a",
     funds: 500_000_000,

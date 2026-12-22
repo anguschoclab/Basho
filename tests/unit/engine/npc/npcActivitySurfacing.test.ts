@@ -7,8 +7,7 @@ import {
 } from "@/engine/npc/eventSurfacing";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
-import { mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as mockHeya, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -21,7 +20,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
   world: WorldState;
   heya: Heya;
 } {
-  const oyakata = MockFactory.createOyakata("oya-a", {
+  const oyakata = mockOyakata("oya-a", {
     heyaId: "heya-a",
     traits: {
       ambition: traits?.ambition ?? 50,

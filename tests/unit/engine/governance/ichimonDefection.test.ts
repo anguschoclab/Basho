@@ -13,8 +13,7 @@ import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function baseWorld(): WorldState {
@@ -56,7 +55,7 @@ describe("ichimon migration on succession", () => {
     const world = baseWorld();
     world.seed = seed;
     world.heyas.set("h1", mockHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
-    world.oyakata = new Map([["o1", MockFactory.createOyakata("o1", { heyaId: "h1", age: 66 })]]);
+    world.oyakata = new Map([["o1", mockOyakata("o1", { heyaId: "h1", age: 66 })]]);
     const heir = mockRikishi("r-heir", {
       heyaId: "h1",
       division: "makuuchi",

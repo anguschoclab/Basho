@@ -17,7 +17,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { executeMerger } from "@/engine/economy/mergers";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -34,7 +34,7 @@ function seedHeyaAndOyakata(world: WorldState, rikishiIds: string[] = []): void 
     // still fire (pool ordering alone must not be the thing protecting it).
     makeMockHeya(HEYA, { rikishiIds, reputation: 60, oyakataId: "o-a", funds: 50_000_000 })
   );
-  world.oyakata.set("o-a", MockFactory.createOyakata("o-a", { heyaId: HEYA }));
+  world.oyakata.set("o-a", mockOyakata("o-a", { heyaId: HEYA }));
 }
 
 function worldWithOccupiedForeignSlot(): WorldState {
@@ -196,8 +196,8 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
 
   it("a merger disperses excess foreign rikishi instead of stacking the target", () => {
     const world = makeMockWorld({ week: 1, year: 2030 });
-    const targetOya = MockFactory.createOyakata("o-t", { heyaId: "h-target" });
-    const sourceOya = MockFactory.createOyakata("o-s", { heyaId: "h-source" });
+    const targetOya = mockOyakata("o-t", { heyaId: "h-target" });
+    const sourceOya = mockOyakata("o-s", { heyaId: "h-source" });
     world.oyakata.set("o-t", targetOya);
     world.oyakata.set("o-s", sourceOya);
     world.heyas.set(

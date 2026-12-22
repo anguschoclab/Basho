@@ -15,11 +15,10 @@ import {
 } from "@/engine/npc/ArchetypeAdaptation";
 import type { OyakataMemory } from "@/engine/npc/types";
 import { buildMetaPerception } from "@/engine/npc/MetaPerception";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { MetaPerception } from "@/engine/npc/types";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
-import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -14,7 +13,7 @@ import {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function makeOyakataForHeya(heyaId: string): Oyakata {
-  return MockFactory.createOyakata(`oy_${heyaId}`, {
+  return mockOyakata(`oy_${heyaId}`, {
     heyaId,
     archetype: "traditionalist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },

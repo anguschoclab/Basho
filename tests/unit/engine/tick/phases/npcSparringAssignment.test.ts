@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringState } from "@/engine/types/training";
@@ -55,7 +55,7 @@ describe("NPC Sparring Pair Assignment", () => {
     });
     world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
-    oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
     world.playerHeyaId = "player-heya";
@@ -178,7 +178,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const playerHeyaId = "player-heya" as Id;
     const playerOyakataId = "player-oyakata" as Id;
     const playerHeya = mockHeya(playerHeyaId, { oyakataId: playerOyakataId });
-    const playerOyakata = MockFactory.createOyakata(playerOyakataId, {
+    const playerOyakata = mockOyakata(playerOyakataId, {
       heyaId: playerHeyaId,
       archetype: "traditionalist",
     });
@@ -235,7 +235,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const heyaBId = "heya-spar-2" as Id;
     const oyakataBId = "oyakata-spar-2" as Id;
     const heyaB = mockHeya(heyaBId, { oyakataId: oyakataBId });
-    const oyakataB = MockFactory.createOyakata(oyakataBId, {
+    const oyakataB = mockOyakata(oyakataBId, {
       heyaId: heyaBId,
       archetype: "traditionalist",
     });

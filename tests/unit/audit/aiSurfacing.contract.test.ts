@@ -20,7 +20,7 @@ import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNP
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");
@@ -37,7 +37,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     const world = withEvents(makeMockWorld({ week: 10, year: 2030 }));
     // Dominant ichimon leader → coordinated_pressure, targeting the strongest
     // outsider (the player stable).
-    const leaderOya = MockFactory.createOyakata("o-lead", { heyaId: "h-lead" });
+    const leaderOya = mockOyakata("o-lead", { heyaId: "h-lead" });
     const leaderHeya = makeMockHeya("h-lead", {
       oyakataId: "o-lead",
       ichimon: "Dewanoumi",
@@ -68,7 +68,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
         funds: 50_000_000,
       })
     );
-    world.oyakata.set("o-a", MockFactory.createOyakata("o-a", { heyaId: "heya-a" }));
+    world.oyakata.set("o-a", mockOyakata("o-a", { heyaId: "heya-a" }));
     world.playerHeyaId = "h-player";
     world.recruitment.talentPool = MockFactory.createTalentPool();
     const foreignCand = MockFactory.createCandidate("fc1", {
@@ -94,7 +94,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
 
   it("forced succession surfaces a succession row", () => {
     const world = withEvents(makeMockWorld({ week: 10, year: 5 }));
-    const oya = MockFactory.createOyakata("o-old", {
+    const oya = mockOyakata("o-old", {
       heyaId: "h-npc",
       age: 45,
       tenure: {
@@ -134,7 +134,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
 
   it("a grudge-driven escalation surfaces a vendetta row", () => {
     const world = withEvents(makeMockWorld({ week: 10, year: 2030 }));
-    const oya = MockFactory.createOyakata("o-a", { heyaId: "h-a", grudges: ["h-b"] });
+    const oya = mockOyakata("o-a", { heyaId: "h-a", grudges: ["h-b"] });
     world.oyakata.set("o-a", oya);
     world.heyas.set("h-a", makeMockHeya("h-a", { oyakataId: "o-a", funds: 50_000_000 }));
     world.heyas.set("h-b", makeMockHeya("h-b", {}));

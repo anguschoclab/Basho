@@ -10,8 +10,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
@@ -29,7 +28,7 @@ describe("share-proportional board seats", () => {
       }) as Heya & { ichimon: string };
       h.ichimon = "Dewanoumi";
       world.heyas.set(`a${i}`, h);
-      world.oyakata.set(`oya-a${i}`, MockFactory.createOyakata(`oya-a${i}`, { heyaId: `a${i}` }));
+      world.oyakata.set(`oya-a${i}`, mockOyakata(`oya-a${i}`, { heyaId: `a${i}` }));
       stocks[`stk-a${i}`] = {
         id: `stk-a${i}`,
         name: `A Stock ${i}`,
@@ -44,7 +43,7 @@ describe("share-proportional board seats", () => {
       }) as Heya & { ichimon: string };
       g.ichimon = "Tokitsukaze";
       world.heyas.set(`z${i}`, g);
-      world.oyakata.set(`oya-z${i}`, MockFactory.createOyakata(`oya-z${i}`, { heyaId: `z${i}` }));
+      world.oyakata.set(`oya-z${i}`, mockOyakata(`oya-z${i}`, { heyaId: `z${i}` }));
     }
     world.economy.myosekiMarket = { stocks, history: [] };
 

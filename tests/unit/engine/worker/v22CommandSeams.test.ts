@@ -3,8 +3,7 @@
  * Directly exercises the same handler maps the worker dispatch table uses.
  */
 import { describe, expect, it, vi } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -132,7 +131,7 @@ describe("V22-07 — succession cannot be forced on a rival stable", () => {
     const world = baseWorld();
     const successor = mockRikishi("r-successor", { heyaId: RIVAL });
     world.rikishi.set(successor.id, successor);
-    const oldMaster = MockFactory.createOyakata("o-rival", { heyaId: RIVAL });
+    const oldMaster = mockOyakata("o-rival", { heyaId: RIVAL });
     world.oyakata.set(oldMaster.id, oldMaster);
     world.heyas.set(
       RIVAL,

@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { PRESTIGE_ORDER } from "@/engine/history/prestige";

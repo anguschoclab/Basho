@@ -8,10 +8,9 @@ import {
   EVENT_LOG_TRIM_SLACK,
   isDurableEvent,
 } from "@/engine/events/events";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { EngineEventType, EventsState } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
-import { mockOyakata } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("events.test.ts - Core Bus", () => {

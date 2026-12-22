@@ -8,12 +8,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { executeAgentDecisions } from "@/engine/npc/execution";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { GovernanceStatus } from "@/engine/types/economy";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
-import { mockOyakata } from "@tests/unit/engine/utils";
 
 function baseDecisions(): AgentDecisions {
   return {

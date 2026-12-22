@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -11,7 +11,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function baseWorld(): WorldState {
-  const oyakata = MockFactory.createOyakata("oya-p", { heyaId: "heya-p" });
+  const oyakata = mockOyakata("oya-p", { heyaId: "heya-p" });
   const player = mockHeya("heya-p", {
     oyakataId: "oya-p",
     rikishiIds: [],

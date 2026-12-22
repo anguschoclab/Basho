@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { processDramaTick, checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { resolveCrisis } from "@/engine/governance/services/GovernanceService";
@@ -101,7 +100,7 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     // "emergency_loan" — whose copy reads "Borrow ¥10,000,000 from loan sharks
     // at exorbitant interest rates". A loan implies repayment: it must create
     // a Loan entry (principal + interest), not just inject free funds.
-    const oyakata = MockFactory.createOyakata("oya-npc", {
+    const oyakata = mockOyakata("oya-npc", {
       heyaId: "npc-heya",
       traits: { ambition: 50, patience: 50, risk: 80, tradition: 50, compassion: 50 },
     });

@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -74,7 +74,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
   const buildWorld = (seed: string) => {
     const world = makeMockWorld({ seed });
     const heya = mockHeya("heya_a");
-    const oyakata = MockFactory.createOyakata(heya.oyakataId, {
+    const oyakata = mockOyakata(heya.oyakataId, {
       heyaId: heya.id,
       archetype: "traditionalist",
       formerShikona: "Takanohana",
@@ -293,7 +293,7 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
     // Bidding requires the heya's oyakata to exist in world.oyakata.
     world.oyakata.set(
       npcHeya.oyakataId,
-      MockFactory.createOyakata(npcHeya.oyakataId, { heyaId: npcHeya.id })
+      mockOyakata(npcHeya.oyakataId, { heyaId: npcHeya.id })
     );
 
     const pool = MockFactory.createTalentPool();
@@ -399,7 +399,7 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
   it("dedupes within the same tick only", async () => {
     const { consolidateOyakataMemoryPure } = await import("@/engine/tick/phases/npc_ai/memory");
     const world = makeMockWorld({ week: 10 });
-    const oyakata = MockFactory.createOyakata("oy1", { heyaId: "h1" });
+    const oyakata = mockOyakata("oy1", { heyaId: "h1" });
     let evSeq = 0;
     const mkEvent = (summary: string) =>
       mockEngineEvent({
@@ -446,7 +446,7 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
     expect(summaries).toEqual(["dup", "uniq"]);
 
     // An older-tick observation with the same summary must not suppress.
-    const oyakata2 = MockFactory.createOyakata("oy2", { heyaId: "h1" });
+    const oyakata2 = mockOyakata("oy2", { heyaId: "h1" });
     (oyakata2 as { memory?: { observations: unknown[] } }).memory = {
       observations: [{ type: "incident", summary: "dup", importance: 6, tick: 3 }],
     };

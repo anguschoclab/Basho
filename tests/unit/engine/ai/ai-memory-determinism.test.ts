@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { chooseTactic } from "@/engine/bout/BoutAI";
 import { SeededRNG } from "@/engine/core/rng";
-import { mockOyakata } from "@tests/unit/engine/utils";
 
 describe("AI memory and decision determinism", () => {
   it("StrategicPlanner.createPlan returns the same plan for identical contexts", () => {

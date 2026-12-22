@@ -10,8 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { AvatarConfig } from "@/engine/types/avatar";
 import {
@@ -227,8 +226,8 @@ describe("role-aware default stage", () => {
 
 describe("weight memory for elders", () => {
   it("keeps fullness on oyakata when weight is known", () => {
-    const heavy = deriveAvatarStage(oyakataStageInput(MockFactory.createOyakata("o-h", { age: 60, weight: 170 })));
-    const unknown = deriveAvatarStage(oyakataStageInput(MockFactory.createOyakata("o-u", { age: 60 })));
+    const heavy = deriveAvatarStage(oyakataStageInput(mockOyakata("o-h", { age: 60, weight: 170 })));
+    const unknown = deriveAvatarStage(oyakataStageInput(mockOyakata("o-u", { age: 60 })));
     expect(heavy.fullness).toBe(2);
     expect(unknown.fullness).toBe(0);
   });

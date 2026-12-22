@@ -11,8 +11,7 @@
  * settings.careerMode) → issueYearlyObjectives (real).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineCommand } from "@/engine/worker/types";
 
@@ -22,7 +21,7 @@ function craftedWorld(seed: string): WorldState {
     funds: 10_000_000,
     politicalCapital: 50,
   });
-  const oyakata = MockFactory.createOyakata("o-player", { heyaId: "h-player" });
+  const oyakata = mockOyakata("o-player", { heyaId: "h-player" });
   return makeMockWorld({
     seed,
     year: 2026,

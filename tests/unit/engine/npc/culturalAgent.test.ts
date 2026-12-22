@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { spawnCulturalAgent } from "@/engine/npc/agents/CulturalAgent";
 import { executeAgentDecisions } from "@/engine/npc/execution";
@@ -20,7 +19,7 @@ function culturalFixture(
     funds: options.funds ?? 10_000_000,
     runwayBand: "comfortable",
   });
-  const oyakata = MockFactory.createOyakata("o-npc", {
+  const oyakata = mockOyakata("o-npc", {
     heyaId: "h-npc",
     archetype: tradition >= 70 ? "traditionalist" : "scientist",
     traits: { ambition: 50, patience: 50, risk: 40, tradition, compassion: 60 },

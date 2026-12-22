@@ -6,11 +6,11 @@
  * scoring toward rivalry_suppression — bounded, never overriding need.
  */
 
+import { createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnRivalryAgent } from "@/engine/npc/agents/RivalryAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
-import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 30, patience: 50, risk: 30, tradition: 50, compassion: 50 };
 

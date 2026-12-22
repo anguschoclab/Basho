@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emitSekitoriPresser } from "@/engine/banzuke/publish/sekitoriPresser";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
 const PROMO: MovementEvent = {

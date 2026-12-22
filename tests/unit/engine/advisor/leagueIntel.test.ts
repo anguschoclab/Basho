@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -101,7 +101,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
   it("watches a rival oyakata approaching mandatory retirement", () => {
     const world = baseWorld();
-    const oya = MockFactory.createOyakata("o-rival", {
+    const oya = mockOyakata("o-rival", {
       heyaId: "h-rival",
       successionReadiness: "mandatory",
     });

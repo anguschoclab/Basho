@@ -8,8 +8,7 @@ import {
   OyakataName,
 } from "@/components/shared/ClickableName";
 import { GameContext, type GameContextValue } from "@/state/game/gameContextInstance";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -23,7 +22,7 @@ vi.mock("@tanstack/react-router", async () =>
 // ── Helpers ────────────────────────────────────────────────
 function worldWithOyakata(id: string): WorldState {
   const world = makeMockWorld();
-  world.oyakata.set(id, MockFactory.createOyakata(id, { name: "Chiganoura" } as Partial<Oyakata>));
+  world.oyakata.set(id, mockOyakata(id, { name: "Chiganoura" } as Partial<Oyakata>));
   return world;
 }
 

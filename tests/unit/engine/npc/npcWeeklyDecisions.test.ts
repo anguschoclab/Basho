@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
 
@@ -54,7 +54,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
-    oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
@@ -128,7 +128,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
-    oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
@@ -221,7 +221,7 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
-    oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
@@ -287,7 +287,7 @@ describe("NPC Weekly Decisions — mood override", () => {
 
     const world = makeMockWorld({ week: 1, year: 1990 });
     const heya = mockHeya(heyaId, { oyakataId });
-    const oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    const oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
 

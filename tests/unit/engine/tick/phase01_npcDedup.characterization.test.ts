@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rank } from "@/engine/types/banzuke";
 
@@ -30,7 +29,7 @@ function buildDupRosterWorld(): WorldState {
   world.heyas.set("h-npc", npcHeya);
   world.heyas.set("h-player", playerHeya);
   world.playerHeyaId = "h-player";
-  world.oyakata.set("o-npc", MockFactory.createOyakata("o-npc", { heyaId: "h-npc" }));
+  world.oyakata.set("o-npc", mockOyakata("o-npc", { heyaId: "h-npc" }));
 
   const mk = (id: string, rank: Rank, technique: number) =>
     world.rikishi.set(

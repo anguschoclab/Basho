@@ -9,7 +9,7 @@ import {
   logEventImpact,
 } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 
@@ -542,7 +542,7 @@ describe("ImpactBuilder", () => {
   describe("addOyakata", () => {
     it("should add an oyakata to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      const oyakata = MockFactory.createOyakata("o1", { name: "Test" });
+      const oyakata = mockOyakata("o1", { name: "Test" });
       builder.addOyakata(oyakata);
 
       const impact = builder.build();
@@ -552,7 +552,7 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addOyakata(MockFactory.createOyakata("o1"));
+      const result = builder.addOyakata(mockOyakata("o1"));
 
       expect(result).toBe(builder);
     });

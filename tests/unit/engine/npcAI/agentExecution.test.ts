@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
@@ -40,7 +40,7 @@ interface WorldOpts {
 }
 
 function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string } {
-  const oyakata = MockFactory.createOyakata("oya-a", {
+  const oyakata = mockOyakata("oya-a", {
     heyaId: "heya-a",
     ...opts.oyakataOverrides,
   });

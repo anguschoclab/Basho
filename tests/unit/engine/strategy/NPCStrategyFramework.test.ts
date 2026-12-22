@@ -19,8 +19,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { impactHasEffects } from "@/engine/core/StateImpact";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 
 // ============================================================================
 // Test Fixtures

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
 import type { StrategyContext } from "@/engine/npc/strategy/NPCStrategyFramework";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -17,7 +16,7 @@ function makeCtx(
     politicalCapital: 50,
     ...heyaOverrides,
   });
-  const oyakata = MockFactory.createOyakata("o1", {
+  const oyakata = mockOyakata("o1", {
     heyaId: "h1",
     ...oyakataOverrides,
   });
@@ -99,7 +98,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     const ctx: StrategyContext = {
       world: makeMockWorld(),
       heya: mockHeya("h1"),
-      oyakata: MockFactory.createOyakata("o1"),
+      oyakata: mockOyakata("o1"),
     };
     // Should compile without rikishi or staff — the construction typechecks;
     // runtime smoke: the context carries the three core references

@@ -20,8 +20,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { DynastyService } from "@/engine/legacy/DynastyService";
@@ -220,7 +219,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       birthYear: 1997, // age 30 → accomplished + conversion-eligible
       careerWins: 320,
     });
-    const oya1 = MockFactory.createOyakata("oya1", {
+    const oya1 = mockOyakata("oya1", {
       heyaId: "h1",
       age: 66,
       name: "Master One",

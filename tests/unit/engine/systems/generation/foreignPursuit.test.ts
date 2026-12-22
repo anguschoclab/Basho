@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -23,7 +23,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   // stable that has never fielded a foreigner.
   oyakata.set(
     oid,
-    MockFactory.createOyakata(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
+    mockOyakata(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
   );
 
   const tp = MockFactory.createTalentPool({});

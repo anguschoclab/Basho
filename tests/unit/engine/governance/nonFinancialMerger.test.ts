@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import {
   CHRONIC_UNDERPERFORMANCE_BASHO,
   PRESTIGE_COLLAPSE_BAND,
@@ -91,7 +90,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     world.heyas.set("heya-source", source);
     world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya-source" }));
     world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya-source" }));
-    world.oyakata.set("o-src", MockFactory.createOyakata("o-src", { heyaId: "heya-source" }));
+    world.oyakata.set("o-src", mockOyakata("o-src", { heyaId: "heya-source" }));
     world.economy.myosekiMarket = {
       stocks: {
         "ms-held": {

@@ -25,8 +25,7 @@
 
 import { describe, it, expect } from "vitest";
 import { mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -68,13 +67,13 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
   it("keeps EVERY succession's elder-stock transfer (DynastyService.tickSuccessionCheck)", () => {
     // Two stables whose oyakata are past the age-65 cliff, each holding a
     // distinct elder stock, each with a sekitori successor in the roster.
-    const oyaA = MockFactory.createOyakata("oyaA", {
+    const oyaA = mockOyakata("oyaA", {
       heyaId: "heyaA",
       age: 66,
       name: "Oya A",
       yearsInCharge: 12,
     });
-    const oyaB = MockFactory.createOyakata("oyaB", {
+    const oyaB = mockOyakata("oyaB", {
       heyaId: "heyaB",
       age: 66,
       name: "Oya B",

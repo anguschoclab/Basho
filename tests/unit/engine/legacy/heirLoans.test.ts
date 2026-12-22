@@ -11,8 +11,7 @@
 import { describe, it, expect } from "vitest";
 import { planHeirLoans } from "@/engine/legacy/heirLoans";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -42,7 +41,7 @@ function setRoster(world: WorldState, heyaId: string, ids: string[]): void {
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function masterOyakata(id: string, heyaId: string, age: number, extra: Partial<Oyakata> = {}): Oyakata {
-  return MockFactory.createOyakata(id, {
+  return mockOyakata(id, {
     heyaId,
     age,
     yearsInCharge: 10,

@@ -15,15 +15,14 @@
 import { describe, it, expect } from "vitest";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 
 const oyakata = (quirks: string[], age = 50): Oyakata =>
-  MockFactory.createOyakata("oy1", { quirks, age } as Partial<Oyakata>);
+  mockOyakata("oy1", { quirks, age } as Partial<Oyakata>);
 
 describe("quirk-driven bid suppression", () => {
   it("a Domestic-Only Traditionalist never bids on foreign talent", () => {

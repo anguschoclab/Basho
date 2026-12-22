@@ -15,7 +15,7 @@ import {
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -74,7 +74,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
 }
 
 function oyakataFixture(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
-  return MockFactory.createOyakata(id, {
+  return mockOyakata(id, {
     name: `Oyakata ${id}`,
     shikona: `Ex-Rikishi ${id}`,
     heyaId: "h2",

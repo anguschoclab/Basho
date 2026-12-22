@@ -3,8 +3,7 @@ import { consolidateOyakataMemory } from "@/engine/npc/handlers";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
@@ -38,7 +37,7 @@ describe("NPC AI Agentic Refactor", () => {
     oyakataId: oyakataId,
   });
 
-  const oyakata = MockFactory.createOyakata(oyakataId, {
+  const oyakata = mockOyakata(oyakataId, {
     heyaId,
     archetype: "traditionalist",
     mood: "content",

@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { evaluatePlayerFounding, foundPlayerStable } from "@/engine/lifecycle/playerFounding";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 
 function playerWorld(overrides: {
@@ -13,7 +12,7 @@ function playerWorld(overrides: {
   heyaCount?: number;
 }) {
   const rosterIds = overrides.rosterIds ?? ["r1", "r2", "r3", "r4"];
-  const oyakata = MockFactory.createOyakata("player_o", {
+  const oyakata = mockOyakata("player_o", {
     heyaId: "player_h",
     shikona: "Testmaster",
   });

@@ -11,8 +11,8 @@ import {
   projectStableBashoForm,
   projectStableLeague,
 } from "@/presenters/projections/heyaProjections";
-import { mockOyakata, mockRetiredSummary } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { mockRetiredSummary } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { BashoResult } from "@/engine/types/basho";

@@ -16,7 +16,7 @@ import {
   foreignRetentionMultiplier,
 } from "@/engine/npc/ForeignSlotPolicy";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -25,7 +25,7 @@ function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
 }
 
 function makeOyakata(overrides: Partial<Oyakata>): Oyakata {
-  return MockFactory.createOyakata("o1", overrides);
+  return mockOyakata("o1", overrides);
 }
 
 describe("candidateConsumesForeignSlot", () => {

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { onBoutResolvedOpponentModels } from "@/engine/npc/opponentLearning";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -56,7 +55,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; we
   const east = mockRikishi("east", { heyaId: eastHeyaId });
   const west = mockRikishi("west", { heyaId: westHeyaId, style: "yotsu" });
 
-  const oyaA = MockFactory.createOyakata("oya-a", {
+  const oyaA = mockOyakata("oya-a", {
     heyaId: eastHeyaId,
     memory: {
       observations: [],
@@ -67,7 +66,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; we
       opponentModels: opts.eastModels ?? {},
     },
   });
-  const oyaB = MockFactory.createOyakata("oya-b", {
+  const oyaB = mockOyakata("oya-b", {
     heyaId: westHeyaId,
     memory: {
       observations: [],
@@ -79,7 +78,7 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; east: Rikishi; we
     },
   });
 
-  const oyaP = MockFactory.createOyakata("oya-player", {
+  const oyaP = mockOyakata("oya-player", {
     heyaId: "player-heya",
     memory: {
       observations: [],

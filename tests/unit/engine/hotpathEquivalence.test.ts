@@ -21,7 +21,7 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
@@ -405,7 +405,7 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
         ["h2", mockHeya("h2")],
       ]),
       oyakata: new Map([
-        ["o-seated", MockFactory.createOyakata("o-seated", { formerRikishiId: "legend-chaired" })],
+        ["o-seated", mockOyakata("o-seated", { formerRikishiId: "legend-chaired" })],
       ]),
       historicalRikishi: new Map([
         ["legend-chaired", chaired],

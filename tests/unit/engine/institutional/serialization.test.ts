@@ -4,15 +4,14 @@
 
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 
 describe("institutional state round-trip", () => {
   it("oyakata.tenure survives save/load", () => {
     const world = makeMockWorld();
     world.oyakata.set(
       "o1",
-      MockFactory.createOyakata("o1", {
+      mockOyakata("o1", {
         heyaId: "h1",
         age: 55,
         yearsInCharge: 4,

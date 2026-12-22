@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -103,8 +102,8 @@ function makeFixture(opts: FixtureOptions = {}): {
       ["player-heya", mockHeya("player-heya", { rikishiIds: [] })],
     ]),
     oyakata: new Map([
-      ["oyakata_heya-a", MockFactory.createOyakata("oyakata_heya-a", { heyaId: "heya-a" })],
-      ["oyakata_heya-b", MockFactory.createOyakata("oyakata_heya-b", { heyaId: "heya-b" })],
+      ["oyakata_heya-a", mockOyakata("oyakata_heya-a", { heyaId: "heya-a" })],
+      ["oyakata_heya-b", mockOyakata("oyakata_heya-b", { heyaId: "heya-b" })],
     ]),
     playerHeyaId: opts.playerHeyaId ?? "player-heya",
     currentBasho: basho,

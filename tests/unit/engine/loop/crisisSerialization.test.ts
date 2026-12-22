@@ -3,8 +3,7 @@ import { CrisisService } from "@/engine/narrative/CrisisService";
 import { evaluatePendingDecisions } from "@/engine/npc/decision/LoopDecisionEngine";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -53,7 +52,7 @@ describe("world-stored crises are serializable", () => {
 
   it("triggerCrisis stores a cloneable activeCrisis on the heya", () => {
     const heya = mockHeya("heya-a", { funds: -1000 });
-    const oyakata = MockFactory.createOyakata("oya-a", { heyaId: "heya-a" });
+    const oyakata = mockOyakata("oya-a", { heyaId: "heya-a" });
     const world = makeWorld({
       heyas: new Map([["heya-a", heya]]),
       oyakata: new Map([["oya-a", oyakata]]),

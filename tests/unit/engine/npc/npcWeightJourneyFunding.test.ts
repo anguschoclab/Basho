@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
@@ -29,7 +29,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   beforeEach(() => {
     world = makeMockWorld({ week: 1, year: 1990 });
     heya = mockHeya(heyaId, { oyakataId });
-    oyakata = MockFactory.createOyakata(oyakataId, {
+    oyakata = mockOyakata(oyakataId, {
       heyaId,
       archetype: "traditionalist",
       traits: { ambition: 90, patience: 50, risk: 50, tradition: 50, compassion: 50 },

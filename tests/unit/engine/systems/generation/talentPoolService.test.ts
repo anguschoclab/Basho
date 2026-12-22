@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import {
   fillVacanciesForNPC,
   fillVacanciesForNPCWithBidding,
@@ -352,7 +352,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
   for (const hid of heyaIds) {
     const oyakataId = `oyakata_${hid}` as Id;
     heyas.set(hid, mockHeya(hid as Id, { oyakataId, rikishiIds: [] }));
-    oyakata.set(oyakataId, MockFactory.createOyakata(oyakataId, { heyaId: hid as Id }));
+    oyakata.set(oyakataId, mockOyakata(oyakataId, { heyaId: hid as Id }));
   }
 
   const tp = MockFactory.createTalentPool({});
