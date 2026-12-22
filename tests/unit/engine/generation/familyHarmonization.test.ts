@@ -5,8 +5,7 @@
  * than minting parallel mothers/fathers for one family.
  */
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
   ensureRikishiFamilyNetwork,
@@ -78,7 +77,7 @@ describe("family birthplace coherence", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        MockFactory.createTalentPool().pools
+        createTalentPoolFixture().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const brother = upserts.find((p) => p.id === candidate.personId);
@@ -118,7 +117,7 @@ describe("kyodai graph unification", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        MockFactory.createTalentPool().pools
+        createTalentPoolFixture().pools
       );
       const added = Array.from(result.impact.entities?.rikishiUpdates?.keys() ?? []);
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
@@ -163,7 +162,7 @@ describe("kyodai graph unification", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        MockFactory.createTalentPool().pools
+        createTalentPoolFixture().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const brotherPerson = upserts.find((p) => p.id === candidate.personId);
@@ -331,7 +330,7 @@ describe("blood type inheritance", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        MockFactory.createTalentPool().pools
+        createTalentPoolFixture().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const mother = upserts.find((p) => p.id.endsWith(":mother"));

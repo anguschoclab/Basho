@@ -14,8 +14,7 @@ import {
   STAFF_RESULT_CAP,
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -109,7 +108,7 @@ function talentPoolFixture(
   hidden: Partial<Record<TalentPoolType, string[]>> = {},
   playerScouting: TalentPoolWorldState["playerScouting"] = {}
 ): TalentPoolWorldState {
-  const tp = MockFactory.createTalentPool({
+  const tp = createTalentPoolFixture({
     candidates: Object.fromEntries(candidates.map((c) => [c.candidateId, c])),
     playerScouting,
   });

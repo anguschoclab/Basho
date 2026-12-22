@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createCandidate, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate, scriptedRng, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -51,7 +51,7 @@ function buildWorldWithHiddenPool(opts: {
     hiddenFor.push(cId);
   }
 
-  const pool: TalentPoolWorldState = MockFactory.createTalentPool({ candidates });
+  const pool: TalentPoolWorldState = createTalentPoolFixture({ candidates });
   pool.pools.high_school.candidatesVisible = [];
   pool.pools.high_school.candidatesHidden = hiddenHs;
   pool.pools.university.candidatesVisible = [];

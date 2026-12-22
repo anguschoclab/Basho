@@ -27,8 +27,7 @@ import { heyaCommands } from "@/engine/worker/commands/heya";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { economyCommands } from "@/engine/worker/commands/economy";
 import { governanceCommands } from "@/engine/worker/commands/governance";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -275,7 +274,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-          talentPool: MockFactory.createTalentPool({
+          talentPool: createTalentPoolFixture({
             candidates: { c1: createCandidate("c1") },
           }),
         },
@@ -298,7 +297,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-          candidatePool: MockFactory.createTalentPool({
+          candidatePool: createTalentPoolFixture({
             candidates: { c1: createCandidate("c1") },
           }),
         },
@@ -319,7 +318,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-          talentPool: MockFactory.createTalentPool({
+          talentPool: createTalentPoolFixture({
             candidates: { c1: createCandidate("c1") },
           }),
         },

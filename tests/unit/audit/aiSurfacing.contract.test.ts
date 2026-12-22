@@ -19,8 +19,7 @@ import { DynastyService } from "@/engine/legacy/DynastyService";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");
@@ -70,7 +69,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     );
     world.oyakata.set("o-a", mockOyakata("o-a", { heyaId: "heya-a" }));
     world.playerHeyaId = "h-player";
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     const foreignCand = createCandidate("fc1", {
       candidateId: "fc1",
       nationality: "Georgia",

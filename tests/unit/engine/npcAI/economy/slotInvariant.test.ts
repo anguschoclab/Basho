@@ -17,8 +17,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { executeMerger } from "@/engine/economy/mergers";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
@@ -50,7 +49,7 @@ function worldWithOccupiedForeignSlot(): WorldState {
       joinedHeyaDate: "2029",
     })
   );
-  world.recruitment.talentPool = MockFactory.createTalentPool();
+  world.recruitment.talentPool = createTalentPoolFixture();
   return world;
 }
 
@@ -130,7 +129,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
   it("with a free slot, a foreign candidate can be signed", () => {
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     const foreignCand = createCandidate("fc2", {
       candidateId: "fc2",
       nationality: "Georgia",
@@ -151,7 +150,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
     // bid on. The resolution loop must track slot consumption per heya.
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 3; i++) {
       addCandidate(
         world,
@@ -304,7 +303,7 @@ describe("offer path — slot semantics", () => {
     // The candidate must exist in BOTH stores — tickWeekCandidatePool prunes
     // candidatePool entries absent from the main talentPool.
     addCandidate(world, "foreign", foreignCand);
-    world.recruitment.candidatePool = MockFactory.createTalentPool();
+    world.recruitment.candidatePool = createTalentPoolFixture();
     world.recruitment.candidatePool.candidates[foreignCand.candidateId] = foreignCand;
 
     const impact = tickWeekCandidatePool(world);
@@ -322,7 +321,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
       await import("@/engine/generation/TalentPoolMaterialization");
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 2; i++) {
       const c = createCandidate(`fc-final${i}`, {
         candidateId: `fc-final${i}`,
@@ -360,7 +359,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
         joinedHeyaDate: "2024",
       })
     );
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
 
     const foreignCand = createCandidate("fc3", {
       candidateId: "fc3",
@@ -386,7 +385,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     // call must see the slot consumed by the first signing.
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 2; i++) {
       addCandidate(
         world,
@@ -427,7 +426,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     );
     // activeRikishiIds must reflect the desynced rikishi for the scan to see it.
     world.activeRikishiIds = new Set(["r-foreign"]);
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     addCandidate(
       world,
       "foreign",

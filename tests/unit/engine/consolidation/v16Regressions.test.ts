@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 /**
@@ -134,7 +133,7 @@ describe("V16-B12b talent-pool materialization roster", () => {
       heyas: new Map([["npc-heya", heya]]),
       economy: {},
     });
-    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = createTalentPoolFixture();
     world.recruitment.talentPool.candidates = { "cand-1": c1, "cand-2": c2 };
     world.recruitment.talentPool.pools.high_school.candidatesVisible.push("cand-1", "cand-2");
 

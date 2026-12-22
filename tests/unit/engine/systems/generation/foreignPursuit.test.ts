@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -26,7 +25,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
     mockOyakata(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
   );
 
-  const tp = MockFactory.createTalentPool({});
+  const tp = createTalentPoolFixture({});
   // Two strong domestics — their bids outrank any foreign pursuit bid.
   for (const cid of ["dom-1", "dom-2"]) {
     const c = createCandidate(cid as Id, {

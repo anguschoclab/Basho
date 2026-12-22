@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 
@@ -73,7 +72,7 @@ describe("hidden gems: backfill path signs a high-TRUE-talent candidate into a l
       visibleIds.push(dId);
     }
 
-    const pool = MockFactory.createTalentPool({ candidates });
+    const pool = createTalentPoolFixture({ candidates });
     pool.pools.high_school.candidatesVisible = visibleIds;
 
     const world = buildHeyaWorld();

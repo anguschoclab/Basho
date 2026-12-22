@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import {
   getForeignCountInHeya,
   getForeignCountsByHeya,
@@ -10,7 +9,7 @@ import type { Id } from "@/engine/types/common";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeWorldWithTalentPool(overrides: Partial<WorldState> = {}): WorldState {
-  const tp = MockFactory.createTalentPool({});
+  const tp = createTalentPoolFixture({});
   return makeMockWorld({ recruitment: { talentPool: tp }, economy: {}, ...overrides });
 }
 

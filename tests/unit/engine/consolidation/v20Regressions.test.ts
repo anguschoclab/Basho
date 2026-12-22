@@ -6,8 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v20.md.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
@@ -253,7 +252,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
 
       const cand = createCandidate("c1", { availabilityState: "signed" });
       const candidates = { c1: cand };
-      const pools = MockFactory.createTalentPool().pools;
+      const pools = createTalentPoolFixture().pools;
 
       const beforeIds = new Set(world.rikishi.keys());
       const { impact } = materializeCandidateToRikishiInternal(
@@ -295,7 +294,7 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
       mockOyakata(npcHeya.oyakataId, { heyaId: npcHeya.id })
     );
 
-    const pool = MockFactory.createTalentPool();
+    const pool = createTalentPoolFixture();
     const signed = createCandidate("c-signed", {
       availabilityState: "signed",
       personId: "p-signed",

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import {
   fillVacanciesForNPC,
   fillVacanciesForNPCWithBidding,
@@ -35,7 +34,7 @@ function makeTalentPool(
         : [],
   });
 
-  const pool = MockFactory.createTalentPool({
+  const pool = createTalentPoolFixture({
     lastYearlyRefreshYear: 2024,
     candidates: {
       [candidateId]: candidate,
@@ -355,7 +354,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
     oyakata.set(oyakataId, mockOyakata(oyakataId, { heyaId: hid as Id }));
   }
 
-  const tp = MockFactory.createTalentPool({});
+  const tp = createTalentPoolFixture({});
   for (const cid of candidateIds) {
     const candidate = createCandidate(cid as Id, {
       candidateId: cid as Id,

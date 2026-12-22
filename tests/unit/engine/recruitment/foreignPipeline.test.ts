@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -33,7 +33,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
     });
     const candidates: Record<string, TalentCandidate> = {};
     for (const c of opts.candidates) candidates[c.candidateId] = c;
-    const pool = MockFactory.createTalentPool({ candidates });
+    const pool = createTalentPoolFixture({ candidates });
     pool.pools.foreign.candidatesVisible = opts.candidates
       .filter((c) => c.nationality !== "Japan")
       .map((c) => c.candidateId);

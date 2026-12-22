@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,
@@ -10,7 +10,6 @@ import {
 } from "@/constants/engine/scoutingPerception";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeOyakata(heyaId: string): Oyakata {
   return {
@@ -72,7 +71,7 @@ describe("scouting noise calibration", () => {
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: MockFactory.createTalentPool().pools,
+          pools: createTalentPoolFixture().pools,
         },
       },
       economy: {},
@@ -124,7 +123,7 @@ describe("scouting noise calibration", () => {
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: MockFactory.createTalentPool().pools,
+          pools: createTalentPoolFixture().pools,
         },
       },
       economy: {},
@@ -192,7 +191,7 @@ describe("competitive-balance handicap does not create absolute talent lockout",
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: MockFactory.createTalentPool().pools,
+          pools: createTalentPoolFixture().pools,
         },
       },
       economy: {},

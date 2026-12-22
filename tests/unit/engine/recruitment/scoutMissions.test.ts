@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import {
   sendScout,
   tickScoutMissions,
@@ -118,7 +117,7 @@ describe("tickScoutMissions (P4)", () => {
 
   it("established foreign pipeline reveals +1 candidate on an international mission", () => {
     const { world } = mk();
-    const pool = MockFactory.createTalentPool({ candidates: {} });
+    const pool = createTalentPoolFixture({ candidates: {} });
     for (const id of ["fc1", "fc2", "fc3", "fc4", "fc5"]) {
       pool.pools.foreign.candidatesHidden.push(id);
     }
@@ -126,7 +125,7 @@ describe("tickScoutMissions (P4)", () => {
 
     const runMission = (hadForeigner: boolean) => {
       world.heyas.get("h1")!.hadForeigner = hadForeigner;
-      world.recruitment.talentPool = MockFactory.createTalentPool({ candidates: {} });
+      world.recruitment.talentPool = createTalentPoolFixture({ candidates: {} });
       for (const id of ["fc1", "fc2", "fc3", "fc4", "fc5"]) {
         world.recruitment.talentPool.pools.foreign.candidatesHidden.push(id);
       }

@@ -23,8 +23,7 @@
 import { describe, it, expect } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -38,7 +37,7 @@ function poolWithStamp(
   lastRefreshWeek: number,
   opts: { seedOneCandidate?: boolean } = {}
 ): TalentPoolWorldState {
-  const tp = MockFactory.createTalentPool();
+  const tp = createTalentPoolFixture();
   for (const pt of ["high_school", "university", "foreign"] as const) {
     tp.pools[pt].lastRefreshWeek = lastRefreshWeek;
   }

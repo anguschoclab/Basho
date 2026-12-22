@@ -20,8 +20,7 @@
  * entry point), poachCandidate, and finalizeSignedCandidates + resolveImpacts.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_candidate_pool } from "@/engine/tick/phases/phase01_week_candidate_pool";
 import { poachCandidate } from "@/engine/generation/CandidatePoolService";
 import { finalizeSignedCandidates } from "@/engine/generation/TalentPoolService";
@@ -45,7 +44,7 @@ function watchedCandidateWorld(week = 1): WorldState {
     talentSeed: 70,
     availabilityState: "available",
   });
-  const talentPool = MockFactory.createTalentPool();
+  const talentPool = createTalentPoolFixture();
   talentPool.candidates[CAND] = candidate;
   talentPool.pools.high_school.candidatesVisible = [CAND];
 
@@ -57,7 +56,7 @@ function watchedCandidateWorld(week = 1): WorldState {
       [PLAYER, mockHeya(PLAYER)],
       [NPC, mockHeya(NPC, { reputation: 100 })],
     ]),
-    recruitment: { talentPool, candidatePool: MockFactory.createTalentPool() },
+    recruitment: { talentPool, candidatePool: createTalentPoolFixture() },
     economy: {},
   });
 }
@@ -142,7 +141,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
         },
       ],
     });
-    const candidatePool = MockFactory.createTalentPool();
+    const candidatePool = createTalentPoolFixture();
     candidatePool.candidates[CAND] = candidate;
     candidatePool.pools.high_school.candidatesVisible = [CAND];
 
@@ -153,7 +152,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
       heyas: new Map([[PLAYER, mockHeya(PLAYER, { rikishiIds: [] })]]),
       // The signing lives on the candidatePool (watchlist); the main talent
       // pool is empty — the only thing finalize could act on is the watchlist.
-      recruitment: { talentPool: MockFactory.createTalentPool(), candidatePool },
+      recruitment: { talentPool: createTalentPoolFixture(), candidatePool },
       economy: {},
     });
 

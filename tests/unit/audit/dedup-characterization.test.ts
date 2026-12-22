@@ -8,8 +8,7 @@
  * of the parallel implementation a no-op.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -350,7 +349,7 @@ describe("F2 candidate signing eligibility", () => {
       birthYear: 2026 - age,
       ...(tsukedashi ? { tsukedashi } : {}),
     });
-    const tp = MockFactory.createTalentPool();
+    const tp = createTalentPoolFixture();
     tp.candidates["cand-1"] = cand;
     tp.pools.high_school.candidatesVisible = ["cand-1"];
     world.recruitment.talentPool = tp;

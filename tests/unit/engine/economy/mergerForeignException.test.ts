@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { executeMerger } from "@/engine/economy/mergers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
 
 /**
@@ -81,7 +80,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
 
     // Post-merger the target holds two foreign-slot rikishi — so the
     // recruitment freeze applies (cannot sign another foreigner).
-    const tp = MockFactory.createTalentPool({});
+    const tp = createTalentPoolFixture({});
     const cand = createCandidate("cand-f" as Id, {
       nationality: "Georgia",
       availabilityState: "available",

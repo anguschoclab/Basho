@@ -3,7 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { allocateVacancies } from "@/engine/generation/RecruitmentController";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -65,7 +65,7 @@ function buildStallWorld(): WorldState {
     });
     visible.push(cId);
   }
-  const pool: TalentPoolWorldState = MockFactory.createTalentPool({ candidates });
+  const pool: TalentPoolWorldState = createTalentPoolFixture({ candidates });
   pool.pools.high_school.candidatesVisible = visible.slice(0, 100);
   pool.pools.university.candidatesVisible = visible.slice(100, 200);
   pool.pools.foreign.candidatesVisible = visible.slice(200);

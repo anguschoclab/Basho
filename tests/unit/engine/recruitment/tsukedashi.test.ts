@@ -10,8 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const tdCandidate = (overrides: Partial<TalentCandidate> = {}): TalentCandidate =>
@@ -31,7 +30,7 @@ describe("tsukedashi — age-gate exception", () => {
     const world = makeMockWorld({ year: 2032 });
     const c = tdCandidate({ tsukedashi: "makushita" });
     world.recruitment.talentPool = {
-      ...MockFactory.createTalentPool(),
+      ...createTalentPoolFixture(),
       candidates: { "c-td": c },
     };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
@@ -42,7 +41,7 @@ describe("tsukedashi — age-gate exception", () => {
     const world = makeMockWorld({ year: 2032 });
     const c = tdCandidate({ tsukedashi: undefined });
     world.recruitment.talentPool = {
-      ...MockFactory.createTalentPool(),
+      ...createTalentPoolFixture(),
       candidates: { "c-td": c },
     };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
@@ -53,7 +52,7 @@ describe("tsukedashi — age-gate exception", () => {
     const world = makeMockWorld({ year: 2034 }); // age 26
     const c = tdCandidate({ tsukedashi: "makushita" });
     world.recruitment.talentPool = {
-      ...MockFactory.createTalentPool(),
+      ...createTalentPoolFixture(),
       candidates: { "c-td": c },
     };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
@@ -62,7 +61,7 @@ describe("tsukedashi — age-gate exception", () => {
 });
 
 describe("tsukedashi — banzuke debut placement", () => {
-  const pools = MockFactory.createTalentPool().pools;
+  const pools = createTalentPoolFixture().pools;
 
   it("makushita tsukedashi debuts at makushita rank 60, skipping maezumo", () => {
     const world = makeMockWorld({ year: 2032 });

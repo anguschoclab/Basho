@@ -24,8 +24,7 @@ import {
 import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { TalentCandidate } from "@/engine/types/talent";
@@ -66,7 +65,7 @@ describe("tsukedashi debut gate", () => {
     const heya = mockHeya("h1" as Id, { rikishiIds: [] });
     world.heyas.set("h1" as Id, heya);
     const candidate = tdCandidate("cand-td", "makushita");
-    const pools = MockFactory.createTalentPool({ candidates: { "cand-td": candidate } }).pools;
+    const pools = createTalentPoolFixture({ candidates: { "cand-td": candidate } }).pools;
 
     const res = materializeCandidateToRikishiInternal(
       world,

@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const HEYA_IDS = ["h1", "h2", "h3", "h4", "h5", "h6"];
 
@@ -23,7 +22,7 @@ function buildWorld() {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates: { c1: candidate },
-        pools: MockFactory.createTalentPool().pools,
+        pools: createTalentPoolFixture().pools,
       },
     },
     economy: {},

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -53,7 +52,7 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
       visibleIds.push(dId);
     }
 
-    const pool = MockFactory.createTalentPool({ candidates });
+    const pool = createTalentPoolFixture({ candidates });
     pool.pools.high_school.candidatesVisible = visibleIds;
 
     const world = buildHeyaWorld();
