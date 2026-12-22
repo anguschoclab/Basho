@@ -1,5 +1,11 @@
 # Type-aware lint benchmark — measured cost and findings volume
 
+> **STALENESS NOTICE:** point-in-time measurement (2026-12-21/22); cost
+> figures and findings counts may be superseded by later lint-config,
+> dependency, or codebase changes. The wave-2 codemod disproval and the
+> unsafe-* deferral decision are dated verdicts, re-evaluated only if the
+> strict-compiler surface changes.
+
 Phase 6B-4 measurement, 2026-12-21. Methodology: hyperfine + direct timing,
 `@typescript-eslint` 8.75.0, classic `projectService` parser option,
 five candidate rules (`no-unnecessary-type-assertion`, `no-unsafe-assignment`,

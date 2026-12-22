@@ -1,6 +1,7 @@
 # Duplicate and Divergence Ledger
 
 > Status: GENERATED, hand-corrected 2026-12-22 (rows verified against current truth with dated evidence; six of seven rows closed; rivalry-heat-bands row correctly awaits the active foreign refactor lane)
+> **STALENESS NOTICE:** row verdicts are point-in-time bounded-sample verdicts (grep/import-graph scans as disclosed per row, not exhaustive behavior diffs) and may be superseded by later refactors — re-verify a row before acting on it if its date is old.
 > Generated: 2026-12-05
 > Commit: 4ea055fe6
 > Methodology: Seeded from validated plan evidence. Literal duplicate exports are already zero; this ledger tracks semantic review work.
