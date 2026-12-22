@@ -19,7 +19,10 @@ export type SeasonalObservanceKind =
   | "birthday"
   | "omisoka"
   | "tanabata"
-  | "toji";
+  | "toji"
+  | "sumiyoshi_pilgrimage"
+  | "atsuta_dedication"
+  | "kushida_observance";
 
 export interface SeasonalObservance {
   id: string;
@@ -137,6 +140,88 @@ function pushNationalObservances(
     );
   }
 
+}
+
+/** D9 regional breadth — the honbasho circuit's shrine customs. Every stable
+ * travels to every tournament, so these are universal texture rather than
+ * heya-location-keyed: they mark the rhythm of the sumo year's movement
+ * through the regions. Each entry is anchored to a documented real custom:
+ *
+ * - Sumiyoshi Taisha (Osaka): yokozuna dedication ring-entering ceremonies
+ *   ahead of the March tournament are a living tradition (late February),
+ *   and the shrine's sumo ties reach back to the ancient Sumoe ritual.
+ * - Atsuta Jingū (Nagoya): the annual dedication ceremony ahead of the July
+ *   tournament, where yokozuna pray for the tournament's safety.
+ * - Kushida Shrine (Fukuoka): two centuries of chikara-ishi power stones
+ *   dedicated by strong wrestlers; stables lodge across the region through
+ *   the November tournament season.
+ *
+ * Dates are representative fixed anchors — the real ceremonies float with
+ * each year's basho start date, so exact reproduction is neither possible
+ * nor meaningful for calendar texture. Descriptions stay factual about the
+ * documented custom and never claim the player's stable itself performs the
+ * dedication. */
+function pushRegionalCircuitObservances(
+  rows: SeasonalObservance[],
+  from: CivilDate,
+  daysAhead: number
+): void {
+  for (const date of recurringCandidates(from, 2, 28)) {
+    push(
+      rows,
+      {
+        id: `sumiyoshi:${formatCivilDate(date)}`,
+        kind: "sumiyoshi_pilgrimage",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Sumiyoshi Taisha pilgrimage",
+        description:
+          "Ahead of the Osaka tournament, the sumo world keeps its custom of visiting Sumiyoshi Taisha — a shrine tied to sumo since the ancient Sumoe ritual, where yokozuna perform dedication ring-entering ceremonies in the pre-basho weeks.",
+        recommendedEventKind: "sumiyoshi_pilgrimage",
+        recommendedRitual: "kito",
+      },
+      from,
+      daysAhead
+    );
+  }
+
+  for (const date of recurringCandidates(from, 7, 5)) {
+    push(
+      rows,
+      {
+        id: `atsuta:${formatCivilDate(date)}`,
+        kind: "atsuta_dedication",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Atsuta Jingū dedication",
+        description:
+          "Ahead of the Nagoya tournament, yokozuna traditionally perform a dedication ring-entering ceremony at Atsuta Jingū, praying for the tournament's safety — the sumo world's long-standing Nagoya custom.",
+        recommendedEventKind: "atsuta_dedication",
+        recommendedRitual: "kito",
+      },
+      from,
+      daysAhead
+    );
+  }
+
+  for (const date of recurringCandidates(from, 11, 3)) {
+    push(
+      rows,
+      {
+        id: `kushida:${formatCivilDate(date)}`,
+        kind: "kushida_observance",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Kushida Shrine observance",
+        description:
+          "In the Kyushu tournament season, stables lodge across the Fukuoka region. Kushida Shrine holds two centuries of chikara-ishi power stones dedicated by strong wrestlers — a fitting visit in the rhythm of the season.",
+        recommendedEventKind: "kushida_observance",
+        recommendedRitual: "kito",
+      },
+      from,
+      daysAhead
+    );
+  }
 }
 
 /** Build the stable's forward-looking cultural calendar. National dates use
@@ -269,6 +354,7 @@ export function upcomingSeasonalObservances(
   }
 
   pushNationalObservances(rows, from, daysAhead);
+  pushRegionalCircuitObservances(rows, from, daysAhead);
 
   const taian = findNextRokuyoDate(from, "taian");
   push(

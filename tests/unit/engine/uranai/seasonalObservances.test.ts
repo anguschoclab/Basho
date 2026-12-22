@@ -148,3 +148,71 @@ describe("D9 breadth observances", () => {
     expect((readings[0] as { ritual?: string }).ritual).toBe("ema");
   });
 });
+
+describe("D9 regional breadth — basho-circuit shrine observances", () => {
+  it("includes the Sumiyoshi, Atsuta, and Kushida observances in their pre-basho windows", () => {
+    const world = createWorldFixture({ seed: "seasonal-d9-regional" });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Test Stable" }));
+    const rows = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 400);
+    const kinds = rows.map((row) => row.kind);
+
+    expect(kinds).toContain("sumiyoshi_pilgrimage");
+    expect(kinds).toContain("atsuta_dedication");
+    expect(kinds).toContain("kushida_observance");
+
+    // Sumiyoshi Taisha — the documented pre-haru-basho dedication custom
+    // (late February, ahead of the mid-March Osaka tournament).
+    const sumiyoshi = assertDefined(
+      rows.find((row) => row.kind === "sumiyoshi_pilgrimage"),
+      "sumiyoshi observance"
+    );
+    expect(sumiyoshi.date).toEqual({ year: 2026, month: 2, day: 28 });
+    expect(sumiyoshi.recommendedRitual).toBe("kito");
+    expect(sumiyoshi.description).toContain("Sumiyoshi Taisha");
+
+    // Atsuta Jingū — the documented annual pre-nagoya-basho dedication
+    // ceremony (early July, ahead of the mid-July tournament).
+    const atsuta = assertDefined(
+      rows.find((row) => row.kind === "atsuta_dedication"),
+      "atsuta observance"
+    );
+    expect(atsuta.date).toEqual({ year: 2026, month: 7, day: 5 });
+    expect(atsuta.recommendedRitual).toBe("kito");
+    expect(atsuta.description).toContain("Atsuta");
+
+    // Kushida Shrine — the Fukuoka power-stone sumo heritage, in the
+    // pre-basho weeks of the Kyushu tournament season.
+    const kushida = assertDefined(
+      rows.find((row) => row.kind === "kushida_observance"),
+      "kushida observance"
+    );
+    expect(kushida.date.month).toBe(11);
+    expect(kushida.date.day).toBeLessThanOrEqual(8);
+    expect(kushida.recommendedRitual).toBe("kito");
+    expect(kushida.description).toContain("Kushida");
+  });
+
+  it("regional observances are stable-wide texture — no individual targeting", () => {
+    const world = createWorldFixture({ seed: "seasonal-d9-regional-wide" });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Test Stable" }));
+    const rows = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 400);
+    for (const kind of ["sumiyoshi_pilgrimage", "atsuta_dedication", "kushida_observance"]) {
+      const row = assertDefined(
+        rows.find((r) => r.kind === kind),
+        `${kind} observance`
+      );
+      expect(row.targetPersonId).toBeUndefined();
+    }
+  });
+
+  it("regional observances recur across year boundaries like other annual observances", () => {
+    const world = createWorldFixture({ seed: "seasonal-d9-regional-recur" });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Test Stable" }));
+    // A lookahead starting in December must still find next year's sumiyoshi
+    // observance — the regional circuit is annual, not one-shot.
+    const rows = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 12, day: 1 }, 120);
+    const sumiyoshi = rows.filter((row) => row.kind === "sumiyoshi_pilgrimage");
+    expect(sumiyoshi.length).toBeGreaterThanOrEqual(1);
+    expect(sumiyoshi[0].date.year).toBe(2027);
+  });
+});

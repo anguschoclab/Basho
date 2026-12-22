@@ -20,7 +20,10 @@ export type CulturalEventKind =
   | "taian_observance"
   | "omisoka"
   | "tanabata"
-  | "toji";
+  | "toji"
+  | "sumiyoshi_pilgrimage"
+  | "atsuta_dedication"
+  | "kushida_observance";
 export type CulturalRitualKind =
   "omikuji" | "yakubarai" | "kito" | "oharai" | "ema" | "omamori" | "hamaya" | "goma" | "ofuda";
 

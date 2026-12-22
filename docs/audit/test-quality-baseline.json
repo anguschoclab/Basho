@@ -27348,7 +27348,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 25,
+      "expectCalls": 41,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

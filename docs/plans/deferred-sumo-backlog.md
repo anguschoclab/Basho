@@ -711,7 +711,7 @@ at identity creation), and there is limited marriage/event-chain texture in
 its own workstream with contract tests first; do not bolt it onto the uranai
 release criteria.
 
-### D9 — Seasonal/shrine coverage breadth 🔶 PARTIAL 2026-12-22 — national observances added, regional breadth remains optional
+### D9 — Seasonal/shrine coverage breadth 🔶 PARTIAL 2026-12-22 — national observances + regional basho-circuit customs added
 
 Launch coverage exists (`seasonalObservances` — hatsumōde, setsubun,
 yakudoshi preparation, taian observance, birthdays, and the explicitly
@@ -726,9 +726,28 @@ oharai purification), tanabata (July 7, ema votive wishes), and tōji (winter
 solstice through the solar-terms machinery, kito prayer) joined the cultural
 calendar, with the executionRequest ritual mapping extended so they do not
 fall through to the kito default. Verified presenter/player-facing only — no
-NPC coupling, zero simulation surface. Remaining optional scope: genuinely
-regional/local custom breadth, which needs cultural-accuracy review per item
-and is open-ended content work rather than a bounded task.
+NPC coupling, zero simulation surface.
+
+**Regional breadth progress** (2026-12-22): the honbasho circuit's shrine
+customs joined the calendar — Sumiyoshi Taisha pilgrimage (late February,
+pre-haru-basho), Atsuta Jingū dedication (early July, pre-nagoya), and
+Kushida Shrine observance (early November, pre-kyushu). Cultural accuracy
+was verified per item against documented sources before implementation:
+the Sumiyoshi dedication ring-entering tradition is living practice (2026
+edition Feb 28) atop a sumo tie reaching back to the ancient Sumoe ritual;
+the Atsuta dedication is explicitly annual and documented across years
+(July 2025/2026, prayer for the tournament's safety); Kushida holds two
+centuries of wrestler-dedicated chikara-ishi power stones in the region
+where stables lodge through the Kyushu season. All three are stable-wide
+texture with the kito prayer ritual (semantically correct fall-through, no
+mapping change needed); dates are representative fixed anchors since the
+real ceremonies float with each year's basho start; descriptions state the
+documented custom without claiming the player's stable performs the
+dedication itself. Same verification profile as the national observances —
+presenter-only, no NPC coupling, zero simulation surface. Remaining
+optional scope: further local/custom breadth (e.g. event-driven texture
+like the Tomioka Hachiman yokozuna name-carving, which belongs to the
+promotion surface rather than the calendar), still open-ended content work.
 
 ## Watch items (no scheduled work)
 
