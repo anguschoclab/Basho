@@ -6,7 +6,6 @@
  * Saves that predate the field backfill it from the careerHistory tail.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -38,7 +37,7 @@ function snapshot(overrides: Partial<CareerSnapshot>): CareerSnapshot {
 }
 
 function runPublish(
-  rikishiOverrides: Parameters<typeof MockFactory.createRikishi>[1],
+  rikishiOverrides: Parameters<typeof mockRikishi>[1],
   standings: { wins: number; losses: number }
 ) {
   const r = mockRikishi("r1", {

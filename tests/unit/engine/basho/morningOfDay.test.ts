@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { resolveMorningOfDay } from "@/engine/basho/morningOfDay";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -15,7 +14,7 @@ import type { MatchSchedule } from "@/engine/types/basho";
  * hurt" (and the decision that enables it) actually exists.
  */
 function worldWithTodayCard(
-  entrants: ReturnType<typeof MockFactory.createRikishi>[],
+  entrants: ReturnType<typeof mockRikishi>[],
   day = 4,
   playerHeyaId?: string
 ): WorldState {

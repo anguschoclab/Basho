@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { simulateBoutForToday, simulateBoutsForDay } from "@/engine/core/world";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -12,7 +11,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * BoutResults for the same fixture — same winner, kimarite, and log.
  */
 function worldWithMatch(): {
-  world: ReturnType<typeof MockFactory.createWorld>;
+  world: ReturnType<typeof makeMockWorld>;
   match: MatchSchedule;
   east: Rikishi;
   west: Rikishi;

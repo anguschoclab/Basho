@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, beforeAll } from "vitest";
 import { updateH2H, generateH2HCommentary, getH2HReport } from "@/engine/bout/h2h";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { MatchResultLog } from "@/engine/types/records";
 import type { BoutResult } from "@/engine/types/basho";
@@ -31,7 +30,7 @@ function makeLog(
   };
 }
 
-function makeH2HWorld(...rikishiList: ReturnType<typeof MockFactory.createRikishi>[]) {
+function makeH2HWorld(...rikishiList: ReturnType<typeof mockRikishi>[]) {
   return makeMockWorld({ rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
 }
 

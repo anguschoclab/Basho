@@ -3,7 +3,6 @@ import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNP
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 
@@ -17,7 +16,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   const HEYA = "pipeline-heya" as Id;
 
   function buildWorld(opts: {
-    oyakataOverrides?: Parameters<typeof MockFactory.createOyakata>[1];
+    oyakataOverrides?: Parameters<typeof mockOyakata>[1];
     heyaOverrides?: Parameters<typeof makeMockHeya>[1];
     candidates: TalentCandidate[];
   }) {

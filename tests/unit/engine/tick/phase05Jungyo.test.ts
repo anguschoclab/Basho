@@ -10,7 +10,6 @@
 import { describe, it, expect } from "vitest";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -28,7 +27,7 @@ function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
   return world;
 }
 
-function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof MockFactory.createRikishi>[1] = {}) {
+function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof mockRikishi>[1] = {}) {
   const r = mockRikishi(id, {
     division: "makuuchi",
     rank: "yokozuna",

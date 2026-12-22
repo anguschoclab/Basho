@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -33,8 +32,8 @@ function makeDecisions(overrides: Partial<AgentDecisions> = {}): AgentDecisions 
 }
 
 interface WorldOpts {
-  heyaOverrides?: Parameters<typeof MockFactory.createHeya>[1];
-  oyakataOverrides?: Parameters<typeof MockFactory.createOyakata>[1];
+  heyaOverrides?: Parameters<typeof mockHeya>[1];
+  oyakataOverrides?: Parameters<typeof mockOyakata>[1];
   myosekiMarket?: import("@/engine/types/world").EconomyState["myosekiMarket"];
   rivalriesState?: WorldState["narrative"]["rivalriesState"];
 }

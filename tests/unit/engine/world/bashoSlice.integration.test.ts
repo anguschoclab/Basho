@@ -4,7 +4,6 @@ import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
@@ -37,7 +36,7 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(
   day: number = 1,
   matchesPerDay: number = 1
-): ReturnType<typeof MockFactory.createWorld> {
+): ReturnType<typeof makeMockWorld> {
   const east = makeRikishi("east");
   const west = makeRikishi("west", { side: "west" });
   const matches: MatchSchedule[] = [];

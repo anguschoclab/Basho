@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -59,7 +58,7 @@ function buildWorldWithPool(opts: {
   }
 
   // Build talent pool with visible available candidates
-  const candidates: Record<string, ReturnType<typeof MockFactory.createCandidate>> = {};
+  const candidates: Record<string, ReturnType<typeof createCandidate>> = {};
   const visibleIds: string[] = [];
   for (let i = 0; i < opts.visibleCandidates; i++) {
     const cId = `cand-${i}`;

@@ -16,7 +16,6 @@ import { describe, expect, it } from "vitest";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { SaveGame } from "@/engine/types/save";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
@@ -80,7 +79,7 @@ describe("serialization determinism", () => {
 });
 
 describe("scenario round-trips — critical resume state", () => {
-  function roundTripBytes(world: ReturnType<typeof MockFactory.createWorld>): {
+  function roundTripBytes(world: ReturnType<typeof makeMockWorld>): {
     original: string;
     resaved: string;
   } {

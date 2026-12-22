@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createWorldFixture as makeMockWorld, createCandidate, scriptedRng, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
@@ -18,7 +17,7 @@ function buildWorldWithHiddenPool(opts: {
   for (let i = 0; i < opts.activeCount; i++) activeIds.add(`r-${i}`);
 
   // Build talent pool with all candidates hidden, none visible
-  const candidates: Record<string, ReturnType<typeof MockFactory.createCandidate>> = {};
+  const candidates: Record<string, ReturnType<typeof createCandidate>> = {};
   const hiddenHs: string[] = [];
   const hiddenUni: string[] = [];
   const hiddenFor: string[] = [];

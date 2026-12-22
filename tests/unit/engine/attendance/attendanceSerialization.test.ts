@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -19,7 +18,7 @@ function worldWithAttendance() {
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
-  let basho: ReturnType<typeof MockFactory.createBasho> = {
+  let basho: ReturnType<typeof makeMockBasho> = {
     ...makeMockBasho({ bashoName: "hatsu", day: 1 }),
     attendance: initializeBashoAttendance(world, "hatsu"),
   };

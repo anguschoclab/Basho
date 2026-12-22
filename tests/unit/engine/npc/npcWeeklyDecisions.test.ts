@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
@@ -46,9 +45,9 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   const heyaId = "heya-1" as Id;
   const oyakataId = "oyakata-1" as Id;
 
-  let world: ReturnType<typeof MockFactory.createWorld>;
-  let heya: ReturnType<typeof MockFactory.createHeya>;
-  let oyakata: ReturnType<typeof MockFactory.createOyakata>;
+  let world: ReturnType<typeof makeMockWorld>;
+  let heya: ReturnType<typeof mockHeya>;
+  let oyakata: ReturnType<typeof mockOyakata>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
@@ -120,9 +119,9 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   const heyaId = "heya-yoko" as Id;
   const oyakataId = "oyakata-yoko" as Id;
 
-  let world: ReturnType<typeof MockFactory.createWorld>;
-  let heya: ReturnType<typeof MockFactory.createHeya>;
-  let oyakata: ReturnType<typeof MockFactory.createOyakata>;
+  let world: ReturnType<typeof makeMockWorld>;
+  let heya: ReturnType<typeof mockHeya>;
+  let oyakata: ReturnType<typeof mockOyakata>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
@@ -213,9 +212,9 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
   const heyaId = "heya-2" as Id;
   const oyakataId = "oyakata-2" as Id;
 
-  let world: ReturnType<typeof MockFactory.createWorld>;
-  let heya: ReturnType<typeof MockFactory.createHeya>;
-  let oyakata: ReturnType<typeof MockFactory.createOyakata>;
+  let world: ReturnType<typeof makeMockWorld>;
+  let heya: ReturnType<typeof mockHeya>;
+  let oyakata: ReturnType<typeof mockOyakata>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 
@@ -87,7 +86,7 @@ describe("onBoutResolvedInjury — inBoutInjury consumer", () => {
 
   it("an in-bout injury on an already-injured rikishi aggravates", () => {
     const east = mockRikishi("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof MockFactory.createRikishi>;
+    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof mockRikishi>;
     const world = makeMockWorld({
       rikishi: new Map([
         [east.id, east],
@@ -194,7 +193,7 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
 
   it("in-bout aggravation logs the escalated severity actually applied", () => {
     const east = mockRikishi("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof MockFactory.createRikishi>;
+    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof mockRikishi>;
     const world = makeMockWorld({
       rikishi: new Map([
         [east.id, east],

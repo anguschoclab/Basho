@@ -6,7 +6,6 @@
  * Item ids reference docs/audit/archive/bug-registry-v21.md.
  */
 import { describe, it, expect, vi } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createSponsor, createSponsorRelationship, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
@@ -105,7 +104,7 @@ function win(day: number, winner: string, loser: string, n: number): MatchSchedu
 // already scopes to makuuchi with the comment "a lower-division zensho must
 // never outrank it"; the AM committee must agree with the PM verdict.
 describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
-  function buildWorld(): { world: WorldState; basho: ReturnType<typeof MockFactory.createBasho> } {
+  function buildWorld(): { world: WorldState; basho: ReturnType<typeof makeMockBasho> } {
     const world = makeMockWorld({});
     const jLeader = mockRikishi("j-lead", { division: "juryo" });
     const mLeader = mockRikishi("m-lead", {

@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -22,9 +21,9 @@ function makeMarketStock(id: string, askingPrice: number): MyosekiStock {
 describe("NPC Weight Journey Funding Awareness", () => {
   const heyaId = "heya-wj" as Id;
   const oyakataId = "oyakata-wj" as Id;
-  let world: ReturnType<typeof MockFactory.createWorld>;
-  let heya: ReturnType<typeof MockFactory.createHeya>;
-  let oyakata: ReturnType<typeof MockFactory.createOyakata>;
+  let world: ReturnType<typeof makeMockWorld>;
+  let heya: ReturnType<typeof mockHeya>;
+  let oyakata: ReturnType<typeof mockOyakata>;
 
   beforeEach(() => {
     world = makeMockWorld({ week: 1, year: 1990 });

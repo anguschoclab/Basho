@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -42,9 +41,9 @@ const basePersona: import("@/engine/npc/personas/NPCPersonaService").NPCPersona 
 describe("NPC Sparring Pair Assignment", () => {
   const heyaId = "heya-spar-1" as Id;
   const oyakataId = "oyakata-spar-1" as Id;
-  let world: ReturnType<typeof MockFactory.createWorld>;
-  let heya: ReturnType<typeof MockFactory.createHeya>;
-  let oyakata: ReturnType<typeof MockFactory.createOyakata>;
+  let world: ReturnType<typeof makeMockWorld>;
+  let heya: ReturnType<typeof mockHeya>;
+  let oyakata: ReturnType<typeof mockOyakata>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);

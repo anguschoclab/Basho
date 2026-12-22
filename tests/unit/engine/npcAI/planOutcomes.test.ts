@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { evaluatePlanOutcome, computePlanBaseline } from "@/engine/npc/planOutcomes";
 import { toKeyedMap } from "@/engine/utils/index";
@@ -39,7 +38,7 @@ function makePlan(planId: string, baseline = BASELINE): AIPlan {
 }
 
 interface WorldOpts {
-  heyaOverrides?: Parameters<typeof MockFactory.createHeya>[1];
+  heyaOverrides?: Parameters<typeof mockHeya>[1];
   rikishiRanks?: Rank[];
   history?: BashoResult[];
   rivalriesState?: RivalriesState;

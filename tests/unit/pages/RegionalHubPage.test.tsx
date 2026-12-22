@@ -2,12 +2,11 @@ import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import RegionalHubPage from "@/pages/RegionalHubPage";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let mockWorld: WorldState;
-let playerHeya: ReturnType<typeof MockFactory.createHeya>;
+let playerHeya: ReturnType<typeof mockHeya>;
 const mockSendCommand = vi.fn();
 
 vi.mock("@/state/game/useGame", () => ({

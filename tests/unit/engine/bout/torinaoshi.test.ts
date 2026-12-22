@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
@@ -45,9 +44,9 @@ function monoiiResult(overrides: Partial<BoutResult> = {}): BoutResult {
 
 function params(
   result: BoutResult,
-  east: ReturnType<typeof MockFactory.createRikishi>,
-  west: ReturnType<typeof MockFactory.createRikishi>,
-  world?: ReturnType<typeof MockFactory.createWorld>
+  east: ReturnType<typeof mockRikishi>,
+  west: ReturnType<typeof mockRikishi>,
+  world?: ReturnType<typeof makeMockWorld>
 ) {
   const bout: BoutContext = {
     id: result.boutId,

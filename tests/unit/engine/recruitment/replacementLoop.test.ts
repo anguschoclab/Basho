@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -45,7 +44,7 @@ function buildStabilityWorld(): WorldState {
   }
 
   // Build a large hidden candidate pool so supply never runs dry
-  const candidates: Record<string, ReturnType<typeof MockFactory.createCandidate>> = {};
+  const candidates: Record<string, ReturnType<typeof createCandidate>> = {};
   const hiddenHs: string[] = [];
   const hiddenUni: string[] = [];
   const hiddenFor: string[] = [];

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { AIPlan } from "@/engine/npc/types";
@@ -41,7 +40,7 @@ describe("Recruitment bid policy isolation (V14-B10)", () => {
   const oyaA = "oya-a" as Id;
   const oyaB = "oya-b" as Id;
 
-  let world: ReturnType<typeof MockFactory.createWorld>;
+  let world: ReturnType<typeof makeMockWorld>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
