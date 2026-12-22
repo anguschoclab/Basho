@@ -13,8 +13,8 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import type { BoutContext } from "@/engine/types/basho";
 import type { BashoState } from "@/engine/types/basho";
+import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 type ReadSet = Map<string, number>;
@@ -59,11 +59,10 @@ function wrapReadLogger<T>(obj: T, path: string, reads: ReadSet, depth = 0): T {
 function makeBoutContext(east: Rikishi, west: Rikishi, day: number, id: string): BoutContext {
   return {
     id,
-    eastRikishiId: east.id,
-    westRikishiId: west.id,
+    rikishiEastId: east.id,
+    rikishiWestId: west.id,
     day,
-    division: east.division,
-  } as BoutContext;
+      } as BoutContext;
 }
 
 function scenario(

@@ -121,9 +121,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 118433,
-      "fileCount": 1359,
-      "testCount": 12701,
+      "totalDurationMs": 121005,
+      "fileCount": 1362,
+      "testCount": 12710,
       "files": [
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -179,6 +179,16 @@
           "file": "tests/unit/audit/duplicateExportGate.test.ts",
           "testCount": 3,
           "durationMs": 1376
+        },
+        {
+          "file": "tests/unit/engine/bout/boutSnapshotCapture.test.ts",
+          "testCount": 3,
+          "durationMs": 1333
+        },
+        {
+          "file": "tests/unit/engine/bout/narrativeInputReadSet.test.ts",
+          "testCount": 3,
+          "durationMs": 1234
         },
         {
           "file": "tests/unit/engine/officials/worldFactoryPools.test.ts",
@@ -6919,6 +6929,11 @@
           "file": "tests/unit/presenters/digestEventRef.test.ts",
           "testCount": 5,
           "durationMs": 50
+        },
+        {
+          "file": "tests/unit/engine/bout/structuredBoutCodec.test.ts",
+          "testCount": 3,
+          "durationMs": 5
         }
       ]
     },
