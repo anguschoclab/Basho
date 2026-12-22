@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1417
+    "fileCount": 1414
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 0,
+    "assertionNever": 10,
     "assertionUnknown": 2,
     "unknownDoubleAssertion": 13,
     "anyParameter": 0,
@@ -15,15 +15,15 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2001,
-    "positiveBareToHaveBeenCalled": 7,
+    "nonNullAssertion": 2083,
+    "positiveBareToHaveBeenCalled": 8,
     "negativeBareToHaveBeenCalled": 100,
     "cardinalityOnlyInvocation": 180,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
     "toBeDefined": 24,
     "toBeDefinedRedundantNarrowing": 0,
-    "expectCalls": 19674,
+    "expectCalls": 19789,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -465,29 +465,6 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/helpers/utils/MockFactory.ts": {
-      "assertionAny": 0,
-      "assertionNever": 0,
-      "assertionUnknown": 0,
-      "unknownDoubleAssertion": 0,
-      "anyParameter": 0,
-      "anyVariableOrProperty": 0,
-      "anyReturn": 0,
-      "anyTypeReference": 0,
-      "tsExpectError": 0,
-      "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
-      "positiveBareToHaveBeenCalled": 0,
-      "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
-      "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
-      "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 0,
-      "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 0
-    },
     "tests/helpers/utils/domStubs.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -538,7 +515,7 @@
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 0,
+      "unknownDoubleAssertion": 1,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -555,7 +532,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 0,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 0
+      "localFactoryDefinitions": 4
     },
     "tests/helpers/utils/fixtureOverrides.ts": {
       "assertionAny": 0,
@@ -19919,7 +19896,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 29,
+      "expectCalls": 30,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -25330,7 +25307,7 @@
     },
     "tests/unit/engine/tick/phaseOwnership.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 0,
+      "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -27421,29 +27398,6 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/unit/engine/utils.ts": {
-      "assertionAny": 0,
-      "assertionNever": 0,
-      "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
-      "anyParameter": 0,
-      "anyVariableOrProperty": 0,
-      "anyReturn": 0,
-      "anyTypeReference": 0,
-      "tsExpectError": 0,
-      "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
-      "positiveBareToHaveBeenCalled": 0,
-      "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
-      "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
-      "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 0,
-      "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 4
-    },
     "tests/unit/engine/utils/Logger.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -28893,29 +28847,6 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/unit/helpers/factoryCharacterization.test.ts": {
-      "assertionAny": 0,
-      "assertionNever": 0,
-      "assertionUnknown": 0,
-      "unknownDoubleAssertion": 0,
-      "anyParameter": 0,
-      "anyVariableOrProperty": 0,
-      "anyReturn": 0,
-      "anyTypeReference": 0,
-      "tsExpectError": 0,
-      "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
-      "positiveBareToHaveBeenCalled": 0,
-      "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
-      "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
-      "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 58,
-      "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 0
-    },
     "tests/unit/helpers/factoryContracts.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -28935,13 +28866,13 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 150,
+      "expectCalls": 104,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/helpers/factoryCore.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 0,
+      "assertionNever": 9,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -28958,7 +28889,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 42,
+      "expectCalls": 138,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -29602,7 +29533,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 3,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -32620,5 +32551,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-21T21:21:42.624Z"
+  "generatedAt": "2026-12-22T03:50:13.681Z"
 }
