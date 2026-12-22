@@ -16,7 +16,10 @@ export type SeasonalObservanceKind =
   | "shrine_anniversary"
   | "yakudoshi_preparation"
   | "taian_observance"
-  | "birthday";
+  | "birthday"
+  | "omisoka"
+  | "tanabata"
+  | "toji";
 
 export interface SeasonalObservance {
   id: string;
@@ -191,6 +194,71 @@ export function upcomingSeasonalObservances(
         );
       }
     }
+  }
+
+  // D9 breadth — nationally uniform observances. Dates are the validated
+  // Japanese-calendar fixtures: ōmisoka is the civil year-end, tanabata the
+  // seventh of July, and tōji the winter solstice computed through the same
+  // solar-terms machinery as setsubun rather than a hardcoded date.
+  for (const date of recurringCandidates(from, 12, 31)) {
+    push(
+      rows,
+      {
+        id: `omisoka:${formatCivilDate(date)}`,
+        kind: "omisoka",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Ōmisoka",
+        description:
+          "The year-end observance — closing out the old year with purification and preparation before the new one begins.",
+        recommendedEventKind: "omisoka",
+        recommendedRitual: "oharai",
+      },
+      from,
+      daysAhead
+    );
+  }
+
+  for (const date of recurringCandidates(from, 7, 7)) {
+    push(
+      rows,
+      {
+        id: `tanabata:${formatCivilDate(date)}`,
+        kind: "tanabata",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Tanabata",
+        description:
+          "The star festival — wishes written for the season ahead, a fitting texture for hopes of health and advancement.",
+        recommendedEventKind: "tanabata",
+        recommendedRitual: "ema",
+      },
+      from,
+      daysAhead
+    );
+  }
+
+  for (const year of [from.year, from.year + 1]) {
+    const solstice = solarTermsForYear(year).find((term) => term.longitude === 270);
+    if (!solstice) continue;
+    const [y, m, d] = solstice.date.slice(0, 10).split("-").map(Number);
+    const date = { year: y, month: m, day: d };
+    push(
+      rows,
+      {
+        id: `toji:${formatCivilDate(date)}`,
+        kind: "toji",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: "Tōji",
+        description:
+          "The winter solstice — the turning of the season's depth, traditionally observed with quiet endurance and care for health through the cold months.",
+        recommendedEventKind: "toji",
+        recommendedRitual: "kito",
+      },
+      from,
+      daysAhead
+    );
   }
 
   const taian = findNextRokuyoDate(from, "taian");

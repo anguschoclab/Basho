@@ -278,11 +278,14 @@ function executionRequest(action: CulturalScheduledAction): CulturalActionReques
         ? "yakubarai"
         : action.eventKind === "setsubun"
           ? "goma"
-          : action.eventKind === "shrine_anniversary" ||
-              action.eventKind === "birthday" ||
-              action.eventKind === "anniversary"
-            ? "ema"
-            : "kito";
+          : action.eventKind === "omisoka"
+            ? "oharai"
+            : action.eventKind === "shrine_anniversary" ||
+                action.eventKind === "birthday" ||
+                action.eventKind === "anniversary" ||
+                action.eventKind === "tanabata"
+              ? "ema"
+              : "kito";
   return {
     kind: "ritual",
     ritual,

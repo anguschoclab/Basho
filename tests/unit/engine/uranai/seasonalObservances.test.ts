@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { upcomingSeasonalObservances } from "@/engine/uranai/seasonalObservances";
 import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("seasonal observance calendar", () => {
   it("combines national observances, yakudoshi preparation, birthdays, Taian, and stable tradition", () => {
@@ -63,5 +64,87 @@ describe("seasonal observance calendar", () => {
     const json = JSON.stringify(a);
     expect(json).not.toContain("birthTime");
     expect(json).not.toContain("ritualAffinity");
+  });
+});
+
+describe("D9 breadth observances", () => {
+  it("includes ōmisoka, tanabata, and tōji with correct dates and ritual recommendations", () => {
+    const world = createWorldFixture({ seed: "seasonal-d9" });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Test Stable" }));
+    const rows = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 400);
+    const kinds = rows.map((row) => row.kind);
+
+    expect(kinds).toContain("omisoka");
+    expect(kinds).toContain("tanabata");
+    expect(kinds).toContain("toji");
+
+    const omisoka = assertDefined(
+      rows.find((row) => row.kind === "omisoka"),
+      "omisoka observance"
+    );
+    expect(omisoka.date).toEqual({ year: 2026, month: 12, day: 31 });
+    expect(omisoka.recommendedRitual).toBe("oharai");
+
+    const tanabata = assertDefined(
+      rows.find((row) => row.kind === "tanabata"),
+      "tanabata observance"
+    );
+    expect(tanabata.date).toEqual({ year: 2026, month: 7, day: 7 });
+    expect(tanabata.recommendedRitual).toBe("ema");
+
+    // Tōji is the winter solstice — computed through the same solar-terms
+    // machinery as setsubun (longitude 270), never a hardcoded date.
+    const toji = assertDefined(
+      rows.find((row) => row.kind === "toji"),
+      "toji observance"
+    );
+    const solstice = assertDefined(
+      solarTermsForYear(2026).find((term) => term.longitude === 270),
+      "winter solstice term"
+    );
+    const [sy, sm, sd] = solstice.date.slice(0, 10).split("-").map(Number);
+    expect(toji.date).toEqual({ year: sy, month: sm, day: sd });
+    expect(toji.date.month).toBe(12);
+  });
+
+  it("a scheduled tanabata observance executes through the real path with the ema ritual", async () => {
+    // Seam test: schedule the observance into culture state, run the real
+    // execution pass on the date, and observe the committed reading's ritual
+    // — tanabata must map to ema (votive wishes), not the kito default.
+    const { executeScheduledCulturalActions } = await import("@/engine/uranai/culturalActions");
+    const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
+    const world = createWorldFixture({ seed: "seasonal-d9-exec" });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Test Stable", funds: 5_000_000 }));
+    const date = { year: 2026, month: 7, day: 7 };
+    world.personIdentities = new Map([
+      ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })],
+    ]);
+    world.narrative.culture = {
+      version: 1,
+      heyas: {
+        h1: {
+          ritualPolicy: { observance: "casual", weeklyBudgetYen: 500_000 },
+          scheduledActions: {
+            "tanabata-test": {
+              id: "tanabata-test",
+              heyaId: "h1",
+              targetPersonId: "p1",
+              eventKind: "tanabata",
+              date,
+              actionKey: "ritual:h1:p1:tanabata-test",
+              costYen: 20_000,
+              status: "scheduled",
+            },
+          },
+        },
+      },
+    };
+
+    const { impacts, results } = executeScheduledCulturalActions(world, date);
+    expect(results).toHaveLength(1);
+    const executed = resolveImpacts(world, impacts);
+    const readings = Object.values(executed.narrative.culture?.heyas.h1?.readings ?? {});
+    expect(readings).toHaveLength(1);
+    expect((readings[0] as { ritual?: string }).ritual).toBe("ema");
   });
 });

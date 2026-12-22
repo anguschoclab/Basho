@@ -17,7 +17,10 @@ export type CulturalEventKind =
   | "setsubun"
   | "shrine_anniversary"
   | "yakudoshi_preparation"
-  | "taian_observance";
+  | "taian_observance"
+  | "omisoka"
+  | "tanabata"
+  | "toji";
 export type CulturalRitualKind =
   "omikuji" | "yakubarai" | "kito" | "oharai" | "ema" | "omamori" | "hamaya" | "goma" | "ofuda";
 
