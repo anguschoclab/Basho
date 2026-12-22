@@ -117,8 +117,8 @@
     },
     "fast": {
       "totalDurationMs": 118655,
-      "fileCount": 1354,
-      "testCount": 12584,
+      "fileCount": 1353,
+      "testCount": 12580,
       "files": [
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -204,11 +204,6 @@
           "file": "tests/unit/engine/recruitment/youthAcademy.test.ts",
           "testCount": 12,
           "durationMs": 783
-        },
-        {
-          "file": "tests/unit/engine/tick/phases/phase01_daily_micro.fused.test.ts",
-          "testCount": 4,
-          "durationMs": 782
         },
         {
           "file": "tests/unit/audit/deep-nesting.test.ts",
