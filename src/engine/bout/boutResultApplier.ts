@@ -59,6 +59,49 @@ function computeUpdatedStandings(
 
 // ─── 1.5/1.6. Bout metrics + kinboshi tracking ───────────────────────────────
 
+type BoutMetricRecord = NonNullable<BashoState["boutMetrics"]>[string];
+
+/**
+ * Edge crisis survived: the winner's OWN escapes only. `data.side` marks
+ * the rikishi IN crisis — the legacy side-blind count credited the winner
+ * with escapes the loser performed. Feeds banzuke performance scoring and
+ * KihakuService (+10 each), so attribution is gameplay-affecting and must
+ * be side-correct. Winner-only accumulation is deliberate: the metric
+ * rewards spirit that converted to results; whether a losing escaper
+ * deserves spirit credit is a design expansion, not this metric's defect.
+ */
+function applyEdgeCrisisMetrics(
+  result: BoutResult,
+  winner: Rikishi,
+  loser: Rikishi,
+  wMetrics: BoutMetricRecord,
+  ensureMetrics: (id: string) => BoutMetricRecord
+): void {
+  let edgeEscapes = 0;
+  for (const e of result.log ?? []) {
+    if (e.phase !== "edge_crisis") continue;
+    const data = e.data as Record<string, unknown> | undefined;
+    if (data?.escaped === true && data?.side === result.winner) {
+      edgeEscapes++;
+    }
+  }
+  wMetrics.edgeCrisisSurvived += edgeEscapes;
+  // Comeback win: winner was in edge crisis and survived
+  if (edgeEscapes > 0) wMetrics.comebackWins++;
+  // W P — failed edge conversions: `data.side` marks the rikishi IN crisis
+  // (the defender); when that side escapes, the OTHER rikishi failed to
+  // finish at the tawara. Deliberately side-aware, unlike the legacy
+  // side-blind `edgeCrisisSurvived` above.
+  for (const e of result.log ?? []) {
+    if (e.phase !== "edge_crisis") continue;
+    const data = e.data as Record<string, unknown> | undefined;
+    if (data?.escaped !== true) continue;
+    const failedId = data?.side === result.winner ? loser.id : winner.id;
+    const fMetrics = ensureMetrics(failedId);
+    fMetrics.edgeFailedConversions = (fMetrics.edgeFailedConversions ?? 0) + 1;
+  }
+}
+
 function updateBoutMetrics(
   basho: BashoState,
   winner: Rikishi,
@@ -99,36 +142,7 @@ function updateBoutMetrics(
     wMetrics.kimariteUsed[result.kimarite] = (wMetrics.kimariteUsed[result.kimarite] ?? 0) + 1;
     wMetrics.boutDurations.push(result.duration ?? 0);
     if (result.upset) wMetrics.upsetCount++;
-    // Edge crisis survived: the winner's OWN escapes only. `data.side` marks
-    // the rikishi IN crisis — the legacy side-blind count credited the winner
-    // with escapes the loser performed. Feeds banzuke performance scoring and
-    // KihakuService (+10 each), so attribution is gameplay-affecting and must
-    // be side-correct. Winner-only accumulation is deliberate: the metric
-    // rewards spirit that converted to results; whether a losing escaper
-    // deserves spirit credit is a design expansion, not this metric's defect.
-    let edgeEscapes = 0;
-    for (const e of result.log ?? []) {
-      if (e.phase !== "edge_crisis") continue;
-      const data = e.data as Record<string, unknown> | undefined;
-      if (data?.escaped === true && data?.side === result.winner) {
-        edgeEscapes++;
-      }
-    }
-    wMetrics.edgeCrisisSurvived += edgeEscapes;
-    // Comeback win: winner was in edge crisis and survived
-    if (edgeEscapes > 0) wMetrics.comebackWins++;
-    // W P — failed edge conversions: `data.side` marks the rikishi IN crisis
-    // (the defender); when that side escapes, the OTHER rikishi failed to
-    // finish at the tawara. Deliberately side-aware, unlike the legacy
-    // side-blind `edgeCrisisSurvived` above.
-    for (const e of result.log ?? []) {
-      if (e.phase !== "edge_crisis") continue;
-      const data = e.data as Record<string, unknown> | undefined;
-      if (data?.escaped !== true) continue;
-      const failedId = data?.side === result.winner ? loser.id : winner.id;
-      const fMetrics = ensureMetrics(failedId);
-      fMetrics.edgeFailedConversions = (fMetrics.edgeFailedConversions ?? 0) + 1;
-    }
+    applyEdgeCrisisMetrics(result, winner, loser, wMetrics, ensureMetrics);
     // Opponent tier for SOS calculation (4.3)
     const loserTier = loser.rankNumber ?? 99;
     wMetrics.opponentTiers.push(loserTier);

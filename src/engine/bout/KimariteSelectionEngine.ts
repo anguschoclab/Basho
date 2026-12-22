@@ -207,6 +207,86 @@ function computeSuccessProbability(
   return successProb;
 }
 
+/**
+ * D13 measurement-only: abisetaoshi crush-discriminator census — when the
+ * current bare window opens, bucket the physically-motivated candidate
+ * discriminators to measure their separation power before composing them:
+ * winner lead-leg load (forward weight investment = the press signature) and
+ * victim edge proximity (mid-ring crush vs edge force-out geography).
+ */
+function censusAbisetaoshiClauses(
+  applicable: Array<{ id: string }>,
+  side: "east" | "west",
+  ctx: SpatialBoutContext
+): void {
+  if (!applicable.some((s) => s.id === "abisetaoshi")) return;
+  const wLoad = side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad;
+  const wBucket =
+    wLoad < 0.5 ? "back" : wLoad < 0.65 ? "neutral" : wLoad < 0.8 ? "forward" : "deep";
+  bumpEndingDiag(`abisetaoshi_clause_wload_${wBucket}`);
+  const lFoot = side === "east" ? ctx.westLeadFoot : ctx.eastLeadFoot;
+  bumpEndingDiag(`abisetaoshi_clause_victimpos_${Math.abs(lFoot) >= TAWARA_RADIUS - 2.0 ? "edge" : "midring"}`);
+  const lLoad = side === "east" ? ctx.westLeadLegLoad : ctx.eastLeadLegLoad;
+  const lBucket =
+    lLoad < 0.3 ? "deepback" : lLoad < 0.5 ? "back" : lLoad < 0.65 ? "neutral" : "forward";
+  bumpEndingDiag(`abisetaoshi_clause_vload_${lBucket}`);
+  // Victim compromise depth — JSA: arched backward LIKE A BOW or hips broken
+  // LOW. Deep collapse vs marginal lean separation power census.
+  const lCog = Math.abs(side === "east" ? ctx.westCoGOffset : ctx.eastCoGOffset);
+  const bal = Math.max(0, 100 - lCog * 200);
+  const bBucket = bal < 40 ? "broken" : bal < 60 ? "deep" : "marginal";
+  bumpEndingDiag(`abisetaoshi_clause_vbal_${bBucket}`);
+}
+
+/**
+ * D13 measurement-only: abisetaoshi NEAR-MISS joint census. The clause
+ * composition landed production at 0.5x target in the 20-basho deep run —
+ * the winner-forward floor or victim-arch ceiling is too strict. This
+ * census evaluates the BASE keys (belt + power + victim lean) independent
+ * of the two clauses and joint-buckets (winner load x victim load) so the
+ * threshold refinement reads the mass distribution around the current cut,
+ * including states the clauses reject. Buckets: winner a<0.5 b<0.65 c<0.8
+ * d>=0.8; victim 1<0.3 2<0.45 3<0.65 4>=0.65.
+ */
+function censusAbisetaoshiNearMiss(
+  side: "east" | "west",
+  attacker: Rikishi,
+  ctx: SpatialBoutContext
+): void {
+  const grip = side === "east" ? ctx.eastGrip : ctx.westGrip;
+  const wBelt = grip !== "none" && grip !== "outside";
+  const vCog = Math.abs(side === "east" ? ctx.westCoGOffset : ctx.eastCoGOffset);
+  const vBal = Math.max(0, KIMARITE_BALANCE_BASE - vCog * KIMARITE_BALANCE_COG_SCALE);
+  const wPower = attacker.stats.power ?? 0;
+  // exact base keys from the abisetaoshi condition (kimariteStrategies.ts:305).
+  if (wBelt && wPower >= 70 && vBal <= 74) {
+    const wL = (side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad) ?? 0.5;
+    const vL = (side === "east" ? ctx.westLeadLegLoad : ctx.eastLeadLegLoad) ?? 0.5;
+    const wb = wL < 0.5 ? "a" : wL < 0.65 ? "b" : wL < 0.8 ? "c" : "d";
+    const vb = vL < 0.3 ? "1" : vL < 0.45 ? "2" : vL < 0.65 ? "3" : "4";
+    bumpEndingDiag(`abjoint_${wb}${vb}`);
+    bumpEndingDiag(`abjoint_verdict_${wL >= 0.65 && vL <= 0.45 ? "accept" : "reject"}`);
+  }
+}
+
+/**
+ * D13 measurement-only: kimedashi grip census. Migration-era composition
+ * requires inside grips (shitate/morozashi) for the arm lock; the 20-basho
+ * deep run measured 0.4x target with window-dominated production — either
+ * inside grips are structurally rare in exit-forcing states (composition
+ * starves) or the base state itself is rare. Bucket the attacker grip in
+ * every victim-at-edge belt state to read the distribution.
+ */
+function censusKimedashiGrips(side: "east" | "west", ctx: SpatialBoutContext): void {
+  const vFoot = side === "east" ? ctx.westLeadFoot : ctx.eastLeadFoot;
+  const victimAtEdge = Math.abs(vFoot) >= TAWARA_RADIUS - 2.0;
+  const aGrip = side === "east" ? ctx.eastGrip : ctx.westGrip;
+  const aBelt = aGrip !== "none" && aGrip !== "outside";
+  if (victimAtEdge && aBelt) {
+    bumpEndingDiag(`kdgrip_${aGrip}`);
+  }
+}
+
 /** Evaluates one side's attempt: filter, weight, roll, success prob. */
 function evaluateSideAttempt(
   side: "east" | "west",
@@ -250,29 +330,10 @@ function evaluateSideAttempt(
   bumpEndingDiag("eval_window_ticks");
   for (const s of applicable) bumpEndingDiag(`win_${s.id}`);
 
-  // D13 measurement-only: abisetaoshi crush-discriminator census — when the
-  // current bare window opens, bucket the physically-motivated candidate
-  // discriminators to measure their separation power before composing them:
-  // winner lead-leg load (forward weight investment = the press signature) and
-  // victim edge proximity (mid-ring crush vs edge force-out geography).
-  if (applicable.some((s) => s.id === "abisetaoshi")) {
-    const wLoad = side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad;
-    const wBucket =
-      wLoad < 0.5 ? "back" : wLoad < 0.65 ? "neutral" : wLoad < 0.8 ? "forward" : "deep";
-    bumpEndingDiag(`abisetaoshi_clause_wload_${wBucket}`);
-    const lFoot = side === "east" ? ctx.westLeadFoot : ctx.eastLeadFoot;
-    bumpEndingDiag(`abisetaoshi_clause_victimpos_${Math.abs(lFoot) >= TAWARA_RADIUS - 2.0 ? "edge" : "midring"}`);
-    const lLoad = side === "east" ? ctx.westLeadLegLoad : ctx.eastLeadLegLoad;
-    const lBucket =
-      lLoad < 0.3 ? "deepback" : lLoad < 0.5 ? "back" : lLoad < 0.65 ? "neutral" : "forward";
-    bumpEndingDiag(`abisetaoshi_clause_vload_${lBucket}`);
-    // Victim compromise depth — JSA: arched backward LIKE A BOW or hips broken
-    // LOW. Deep collapse vs marginal lean separation power census.
-    const lCog = Math.abs(side === "east" ? ctx.westCoGOffset : ctx.eastCoGOffset);
-    const bal = Math.max(0, 100 - lCog * 200);
-    const bBucket = bal < 40 ? "broken" : bal < 60 ? "deep" : "marginal";
-    bumpEndingDiag(`abisetaoshi_clause_vbal_${bBucket}`);
-  }
+  censusAbisetaoshiClauses(applicable, side, ctx);
+
+  censusAbisetaoshiNearMiss(side, attacker, ctx);
+  censusKimedashiGrips(side, ctx);
 
   const { weighted, totalWeight } = weightStrategies(
     applicable,

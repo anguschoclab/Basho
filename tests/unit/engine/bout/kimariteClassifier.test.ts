@@ -978,6 +978,27 @@ describe("abisetaoshi — full-body-weight press composition", () => {
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
+  it("abisetaoshi stays OPEN at moderate arch depth — the hips-breaking-low variant (T-AB6)", () => {
+    // Census-driven refinement: the 20-basho deep run measured production at
+    // 0.5x target with the 0.3 ceiling, and the near-miss joint census showed
+    // the rejected mass concentrated at victim load 0.3-0.45 — victims with
+    // hips breaking low but not yet full bow-arch. The JSA definition admits
+    // both failure modes ("arched backward like a bow OR the hips break").
+    const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.4 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("abisetaoshi is CLOSED when the victim lean is shallow — weight barely back is force-out territory (T-AB7)", () => {
+    const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.46 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
   it("abisetaoshi stays OPEN at the boundary arch depth (T-AB5)", () => {
     const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.29 });
     const st = makeEngineState();

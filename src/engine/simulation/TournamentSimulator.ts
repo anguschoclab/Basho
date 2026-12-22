@@ -123,6 +123,35 @@ type StandingsMap = Map<string, { wins: number; losses: number; absences?: numbe
  * all come from the canonical applier — no sim-local bookkeeping.
  * Returns the (possibly replaced) basho state.
  */
+/**
+ * D12 flush — one merged copy per day replaces the per-bout full copies.
+ * Applies accumulated key-level rivalry deltas as a single narrative impact.
+ */
+function flushRivalryAccumulator(
+  world: WorldState,
+  accumulator: ReturnType<typeof createRivalryAccumulator>
+): WorldState {
+  if (
+    Object.keys(accumulator.pairs).length === 0 &&
+    Object.keys(accumulator.heyaPairs).length === 0
+  ) {
+    return world;
+  }
+  const base = ensureRivalriesState(world);
+  const flushBuilder = createImpactBuilder("rivalryDayFlush");
+  flushBuilder.updateNarrative({
+    rivalriesState: {
+      version: base.version,
+      pairs: { ...base.pairs, ...accumulator.pairs },
+      heyaRivalryPairs: {
+        ...(base.heyaRivalryPairs || {}),
+        ...accumulator.heyaPairs,
+      },
+    },
+  });
+  return resolveImpacts(world, [flushBuilder.build()]);
+}
+
 function simulateDay(
   workingWorld: WorldState,
   activeBasho: BashoState,
@@ -254,25 +283,7 @@ function simulateDay(
     }
   }
 
-  // D12 flush — one merged copy per day replaces the per-bout full copies.
-  if (
-    Object.keys(rivalryAccumulator.pairs).length > 0 ||
-    Object.keys(rivalryAccumulator.heyaPairs).length > 0
-  ) {
-    const base = ensureRivalriesState(workingWorld);
-    const flushBuilder = createImpactBuilder("rivalryDayFlush");
-    flushBuilder.updateNarrative({
-      rivalriesState: {
-        version: base.version,
-        pairs: { ...base.pairs, ...rivalryAccumulator.pairs },
-        heyaRivalryPairs: {
-          ...(base.heyaRivalryPairs || {}),
-          ...rivalryAccumulator.heyaPairs,
-        },
-      },
-    });
-    workingWorld = resolveImpacts(workingWorld, [flushBuilder.build()]);
-  }
+  workingWorld = flushRivalryAccumulator(workingWorld, rivalryAccumulator);
 
   // Sync the sekitori-only return map from the authoritative basho
   // standings at day end. A fusenshō sits in the losses column (fusenpai

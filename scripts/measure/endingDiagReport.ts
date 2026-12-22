@@ -195,7 +195,7 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
     funnelRows.push([tech, win, sel, conv, fail]);
   }
   // measurement-only clause censuses (e.g. abisetaoshi_clause_*) — printed raw.
-  const clauseKeys = Object.keys(d).filter((k) => k.includes("_clause_"));
+  const clauseKeys = Object.keys(d).filter((k) => k.includes("_clause_") || k.startsWith("abjoint_") || k.startsWith("kdgrip_"));
   if (clauseKeys.length > 0) {
     console.log(`    clause census:`);
     for (const k of clauseKeys.sort()) console.log(`      ${k}: ${g(k)}`);

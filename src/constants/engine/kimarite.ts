@@ -165,7 +165,12 @@ export const ABISETAOSHI_WINNER_FORWARD_LOAD = 0.65;
  * of window-open victims pass. Engine note: belt victims structurally never
  * lean forward pre-terminally, so the backward arch is the substrate's only
  * deep-compromise representation. */
-export const ABISETAOSHI_VICTIM_BACK_ARCH_MAX = 0.3;
+export const ABISETAOSHI_VICTIM_BACK_ARCH_MAX = 0.45;
+// Refinement history: 0.3 → 0.45 after the 20-basho deep run measured 0.5x
+// target production and the near-miss joint census (abjoint_*) showed the
+// rejected mass concentrated at victim load 0.3-0.45 — the hips-breaking-low
+// failure mode the JSA definition admits alongside the full bow-arch. The
+// winner-forward floor (0.65) remains the primary crush-press discriminator.
 
 /** D13 victim-lean gate scale correction. The balance() helper is
  * 100 - |cog| x 200 and bodies collapse at |cog| ~0.175-0.25 (footSpread/2),
