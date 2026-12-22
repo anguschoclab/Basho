@@ -160,11 +160,25 @@ attribution and the residual structural item:
   counts; retained-state growth is REAL and the dominant driver is identified):
   after a single simulated year the serialized world grows 4.2MB → 42.3MB
   (10x), carrying 29,039 per-rikishi history entries and 24,180 h2h records
-  across 684 rikishi. The decisive structural fact: **retirement never removes
-  the rikishi entity from `world.rikishi`** (processRetirements.ts writes
-  retirementYear/economics flags only — no entity deletion exists anywhere in
-  the retirement path), so every career's full history/h2h mass persists
-  forever and generations stack. Bounds audit: world-level ledgers ARE capped
+  across 684 rikishi. ~~The decisive structural fact: retirement never removes
+  the rikishi entity~~ **RETRACTED 2026-12-22 within hours — that structural
+  claim was wrong, written from incomplete reading of the retirement path.
+  Correction: processRetirements.ts step 1 is "retireRikishi — flags + move
+  to historical + activeRikishiIds removal" — retirees LEAVE world.rikishi
+  into world.historicalRikishi, and even that residence is temporary: "the
+  full record remains in world.historicalRikishi until year-end
+  summarization", after which the full career record moves to cold storage
+  (opfsArchive/electronArchive — OUTSIDE the serialized world state) leaving
+  only summaries. Generation-stacking in the active map does not occur, and
+  the probe's own data confirms it (rikishi count 700→693 in yr3 despite
+  continued intake — entities leave). The measured growth is still real
+  (+38/+17.8/+13.3MB serialized per year over yrs 1-3) but the attribution
+  is NOT career-log stacking in the active map — the residual driver is
+  unidentified as of this correction; candidates: historicalRikishi in
+  residence before year-end summarization, post-archival career summaries,
+  HOF/prestige accumulation, basho-result archives. The probe measured only
+  active-map structures — misattributing the growth to them was the error.
+  Bounds audit: world-level ledgers ARE capped
   (boundHistoryArrays HISTORY_MAX_ENTRIES=500), the events log IS capped
   (MAX_LIVE_EVENT_LOG=10,000 plus durable exceptions — measured 12,129 at
   yr1, saturated), but per-rikishi `history`/`h2h` and `rivalriesState.pairs`
@@ -177,10 +191,11 @@ attribution and the residual structural item:
   (+24,180 then +19,141 — rematches hit existing records, sublinear as
   predicted); pairs decelerating (+7,874 then +2,232 — pair saturation);
   serialized +17.8MB in year 2. Caveat on the steady-state projection: the
-  measured years carry ZERO retirements (young genesis world — careers end
-  at measurement years 5-15), so generation-stacking has not yet begun in
-  the probe window; when it does, per-year marginal growth INCREASES above
-  the linear floor as intact career logs pile up in the permanent map. Consumer audit for any future capping
+  measured years are pre-equilibrium. NOTE: the generation-stacking
+  projection originally appended here was retracted — see the correction
+  above; marginal serialized growth is in fact DECELERATING over yrs 1-3
+  (+38/+17.8/+13.3MB) consistent with h2h/pairs saturation, while active-map
+  hist entries stay linear at ~28k/year. Consumer audit for any future capping
   design: per-rikishi history consumers read per-basho slices
   (stakes.ts filters by bashoId) or cached aggregates (kimariteWins); HOF/
   prestige consume the CAPPED world-level ledger, not per-rikishi logs — so
