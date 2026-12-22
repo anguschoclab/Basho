@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { InfrastructureState } from "@/engine/types/infrastructure";
 
 function makeHeyaWithInfra(infra: Record<string, InfrastructureState>): Heya {
-  return mockHeya("heya_test", {
+  return createHeyaFixture("heya_test", {
     infrastructure: infra,
   });
 }
@@ -64,7 +64,7 @@ describe("InfrastructureService.getHeyaBonuses", () => {
   });
 
   it("returns identity bonuses for heya with no infrastructure", () => {
-    const heya = mockHeya("empty_heya");
+    const heya = createHeyaFixture("empty_heya");
 
     const bonuses = InfrastructureService.getHeyaBonuses(heya);
 

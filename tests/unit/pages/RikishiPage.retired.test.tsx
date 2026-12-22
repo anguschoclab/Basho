@@ -10,7 +10,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 const mockNavigate = vi.fn();
 let mockParams: Record<string, string> = {};
@@ -82,7 +82,7 @@ vi.mock("@/presenters/projections/PerceptionPresenter", () => ({
 import RikishiPage from "@/pages/RikishiPage";
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,
@@ -90,7 +90,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
 }
 
 function fullRetired(overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi("r9", {
+  return createRikishiFixture("r9", {
     shikona: "Oldmaster",
     heyaId: "h1",
     isRetired: true,
@@ -174,7 +174,7 @@ describe("RikishiPage — retired rikishi resolution", () => {
       rikishi: new Map([
         ["r-npc", fullRetired({ id: "r-npc", isRetired: false, heyaId: "h-npc" })],
       ]),
-      heyas: new Map([["h-npc", mockHeya("h-npc", { name: "NPC Heya" })]]),
+      heyas: new Map([["h-npc", createHeyaFixture("h-npc", { name: "NPC Heya" })]]),
     });
     mockParams = { rikishiId: "r-npc" };
     render(<RikishiPage />);

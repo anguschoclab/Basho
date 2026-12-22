@@ -32,7 +32,7 @@ vi.mock("@/engine/bout/kimarite/kimariteStrategies", async (importOriginal) => {
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture, makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -54,7 +54,7 @@ interface BattleFixtureOpts {
 }
 
 function battleRikishi(id: string, stats: Record<string, number> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     stats: {
       power: 50,
       speed: 50,
@@ -309,7 +309,7 @@ describe("battle race — anti-stalemate convergence is preserved (guard)", () =
         { id: `even-${i}`, day: 1, rikishiEastId: east.id, rikishiWestId: west.id },
         east,
         west,
-        makeMockBasho()
+        createBashoFixture()
       );
       if (result.isTimeout) timeouts++;
     }

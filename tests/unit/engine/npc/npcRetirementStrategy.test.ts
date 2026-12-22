@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { DefaultRetirementStrategy } from "@/engine/npc/strategy/npcRetirementStrategy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createDefaultRecords } from "@/engine/history/records";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -23,9 +23,9 @@ function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
 describe("npcRetirementStrategy — year source and force-retire guard", () => {
   it("stamps retirementYear from world.year (2050), not calendar.year (2026)", () => {
     // Rikishi born 2005 => age 45 at world.year 2050 => mandatory retirement
-    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r45"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r45"] });
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-npc-year",
@@ -41,9 +41,9 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
   });
 
   it("NPC retirements emit the full unified bookkeeping (events + records cleanup)", () => {
-    const r = mockRikishi("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r45"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r45"] });
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-npc-bookkeeping",
@@ -76,7 +76,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
   it("force-retire rule never targets rikishi under age 28", () => {
     // 16 rikishi all age 20 (born 2030 at world.year 2050), heya full at 16
     const ids: string[] = [];
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-npc-force",
@@ -84,9 +84,9 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
     for (let i = 0; i < 16; i++) {
       const id = `young_${i}`;
       ids.push(id);
-      world.rikishi.set(id, mockRikishi(id, { birthYear: 2030, rank: "jonokuchi", stats: { power: 30 } }));
+      world.rikishi.set(id, createRikishiFixture(id, { birthYear: 2030, rank: "jonokuchi", stats: { power: 30 } }));
     }
-    const heya = makeMockHeya("heya-1", { rikishiIds: ids });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ids });
     const oyakata = mockOyakata({
       traits: { ambition: 80, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     });

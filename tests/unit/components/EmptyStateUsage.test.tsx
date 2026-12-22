@@ -1,6 +1,6 @@
 /**
  */
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { EventFeed } from "@/components/dashboard/EventFeed";
@@ -45,7 +45,7 @@ function mockState(state: Partial<GameState>) {
 describe("EmptyState usage in dashboard widgets", () => {
   it("EventFeed renders 'No recent events' message when empty", () => {
     mockState({
-      world: makeMockWorld(),
+      world: createWorldFixture(),
     });
     render(<EventFeed />);
     expect(screen.getByText("No recent events")).toBeTruthy();
@@ -53,7 +53,7 @@ describe("EmptyState usage in dashboard widgets", () => {
 
   it("StableHealthWidget renders 'No stable selected' when no heya", () => {
     mockState({
-      world: { ...makeMockWorld(), heyas: new Map() },
+      world: { ...createWorldFixture(), heyas: new Map() },
       playerHeyaId: null,
     });
     render(<StableHealthWidget />);

@@ -10,7 +10,7 @@
  * Every on-screen number must derive from real state; these rows must be
  * removed or bound to real fields.
  */
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import React from "react";
 import { render, cleanup } from "@testing-library/react";
@@ -55,7 +55,7 @@ describe("StableWidget — honesty", () => {
     vi.mocked(GameContext.useGame).mockReturnValue(
       mockGameContext({
         state: {
-          world: makeMockWorld({
+          world: createWorldFixture({
             year: 2026,
             week: 5,
             playerHeyaId: "h1",

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { deriveRecentAchievements } from "@/engine/tick/phases/phase06_narrative";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 import type { BashoResult, BoutResult, KeyBoutEntry } from "@/engine/types/basho";
 
@@ -41,7 +41,7 @@ function filler(i: number): EngineEvent {
 }
 
 function worldWithLog(log: EngineEvent[]) {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.narrative.events = { version: "1.0.0", log, dedupe: {} };
   return world;
 }
@@ -114,11 +114,11 @@ describe("deriveRecentAchievements — event window", () => {
 
 describe("deriveRecentAchievements — roster-scoped paths", () => {
   function worldWithLastBasho(lastBasho: Partial<BashoResult>) {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.playerHeyaId = "heya-player";
-    world.heyas.set("heya-player", makeMockHeya("heya-player", { rikishiIds: ["r-mine"] }));
-    world.rikishi.set("r-mine", mockRikishi("r-mine", { heyaId: "heya-player" }));
-    world.rikishi.set("r-theirs", mockRikishi("r-theirs", { heyaId: "heya-other" }));
+    world.heyas.set("heya-player", createHeyaFixture("heya-player", { rikishiIds: ["r-mine"] }));
+    world.rikishi.set("r-mine", createRikishiFixture("r-mine", { heyaId: "heya-player" }));
+    world.rikishi.set("r-theirs", createRikishiFixture("r-theirs", { heyaId: "heya-other" }));
     world.history.ledger = [
       {
         id: "b1",
@@ -168,7 +168,7 @@ describe("deriveRecentAchievements — roster-scoped paths", () => {
   });
 
   it("returns empty achievements when there is no basho history", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.playerHeyaId = "heya-player";
     expect(deriveRecentAchievements(world)).toEqual({ list: [], subjects: {} });
   });

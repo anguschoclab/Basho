@@ -1,11 +1,11 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("EraDriftService kimarite reset", () => {
   it("wipes globalKimariteStats at the year boundary (root cause of empty topKimarite)", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 500, yorikiri: 300 },
     });
     const impact = processYearlyEraDrift(world);
@@ -14,7 +14,7 @@ describe("EraDriftService kimarite reset", () => {
   });
 
   it("preserves allTimeKimariteStats across the year boundary", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 500, yorikiri: 300 },
       allTimeKimariteStats: { oshidashi: 4000, yorikiri: 2400, tsutaezori: 2 },
     });

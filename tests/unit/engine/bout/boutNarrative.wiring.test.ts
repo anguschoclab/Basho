@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
@@ -45,10 +45,10 @@ function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult 
 }
 
 function makeTestWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>
 ): WorldState {
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     matches: [],
     standings: new Map([
       [east.id, { wins: 0, losses: 0 }],
@@ -56,7 +56,7 @@ function makeTestWorld(
     ]),
   });
 
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -68,14 +68,14 @@ function makeTestWorld(
     heyas: new Map([
       [
         east.heyaId,
-        makeMockHeya(east.heyaId, {
+        createHeyaFixture(east.heyaId, {
           name: "East Heya",
           rikishiIds: [east.id],
         }),
       ],
       [
         west.heyaId,
-        makeMockHeya(west.heyaId, {
+        createHeyaFixture(west.heyaId, {
           name: "West Heya",
           rikishiIds: [west.id],
         }),
@@ -91,9 +91,9 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
   describe("resolveBout generates narrative for healthy bouts", () => {
     it("populates pbpLines with phase and voice metadata", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
-      const basho = makeMockBasho();
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
+      const basho = createBashoFixture();
       const ctx = makeBoutContext();
 
       const { result } = resolveBout(ctx, east, west, basho);
@@ -112,9 +112,9 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
   describe("resolveBout fusensho narrative", () => {
     it("returns fusensho with a default-win pbp line (W L)", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { isKyujo: true });
-      const basho = makeMockBasho();
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { isKyujo: true });
+      const basho = createBashoFixture();
       const ctx = makeBoutContext();
 
       const { result } = resolveBout(ctx, east, west, basho);
@@ -135,8 +135,8 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
   describe("applyBoutResult emits BOUT_RESOLVED events", () => {
     it("queues a BOUT_RESOLVED event in the returned StateImpact", () => {
-      const east = mockRikishi("east", { injured: false, rank: "maegashira" });
-      const west = mockRikishi("west", { injured: false, rank: "maegashira" });
+      const east = createRikishiFixture("east", { injured: false, rank: "maegashira" });
+      const west = createRikishiFixture("west", { injured: false, rank: "maegashira" });
       const world = makeTestWorld(east, west);
       const match: MatchSchedule = {
         boutId: "test-bout",
@@ -155,8 +155,8 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
     });
 
     it("events queued by applyBoutResult reach world.narrative.events.log after applyImpact", () => {
-      const east = mockRikishi("east", { injured: false, rank: "maegashira" });
-      const west = mockRikishi("west", { injured: false, rank: "maegashira" });
+      const east = createRikishiFixture("east", { injured: false, rank: "maegashira" });
+      const west = createRikishiFixture("west", { injured: false, rank: "maegashira" });
       const world = makeTestWorld(east, west);
       const match: MatchSchedule = {
         boutId: "test-bout",
@@ -178,12 +178,12 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
   describe("applyBoutResult emits MENTOR_MENTEE_BOUT when applicable", () => {
     it("queues a MENTOR_MENTEE_BOUT event when mentor faces apprentice", () => {
-      const mentor = mockRikishi("mentor", {
+      const mentor = createRikishiFixture("mentor", {
         injured: false,
         rank: "maegashira",
         menteeIds: ["apprentice"],
       });
-      const apprentice = mockRikishi("apprentice", {
+      const apprentice = createRikishiFixture("apprentice", {
         injured: false,
         rank: "maegashira",
         mentorId: "mentor",

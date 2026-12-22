@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
@@ -75,7 +75,7 @@ function makeOpponent(id: string, overrides: Partial<OpponentRow> = {}): Opponen
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? makeMockWorld(overrides) : null;
+  const world = overrides ? createWorldFixture(overrides) : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world }, updateWorld: vi.fn() }));
 }
 
@@ -192,7 +192,7 @@ describe("OpponentScoutingTab sorting", () => {
     const mockNavigate = vi.fn();
     vi.mocked(GameContext.useGame).mockReturnValue(
       mockGameContext({
-        state: { world: makeMockWorld({ playerHeyaId: "h1" }) },
+        state: { world: createWorldFixture({ playerHeyaId: "h1" }) },
         updateWorld: vi.fn(),
       })
     );

@@ -7,7 +7,7 @@ import {
   H2H_STREAK_THRESHOLD,
 } from "@/constants/engine/generation";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 vi.mock("@/engine/bard/BardEngine", () => ({
@@ -18,8 +18,8 @@ vi.mock("@/engine/bard/BardEngine", () => ({
 
 describe("generateH2HCommentary", () => {
   it("handles winning streak properly by avoiding domination thresholds", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -46,8 +46,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles losing streak properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -74,8 +74,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles domination properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -104,8 +104,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles domination for P2 properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -134,8 +134,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles deadlock properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -161,8 +161,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles first meeting properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {};
 
@@ -177,8 +177,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles recent meeting properly (fallback of streak)", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {
@@ -206,8 +206,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles fallback generic properly", () => {
-    const r1 = mockRikishi("r1", { id: "r1", shikona: "Akebono" });
-    const r2 = mockRikishi("r2", { id: "r2", shikona: "Takanohana" });
+    const r1 = createRikishiFixture("r1", { id: "r1", shikona: "Akebono" });
+    const r2 = createRikishiFixture("r2", { id: "r2", shikona: "Takanohana" });
 
     r1.h2h = {
       r2: {

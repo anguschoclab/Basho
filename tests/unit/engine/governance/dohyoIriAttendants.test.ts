@@ -5,11 +5,11 @@ import {
   ATTENDANT_POPULARITY_BOOST,
 } from "@/engine/governance/ceremonies/yokozunaAttendants";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeYokozuna(): Rikishi {
-  return mockRikishi("yoko-1", {
+  return createRikishiFixture("yoko-1", {
     shikona: "Yokozuna A",
     heyaId: "heya-1",
     dohyoIriStyle: "unryu",
@@ -26,7 +26,7 @@ function makeYokozuna(): Rikishi {
 }
 
 function makeAttendant(id: string, rankNum: number): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     heyaId: "heya-1",
     rankNumber: rankNum,
@@ -84,7 +84,7 @@ describe("assignYokozunaAttendants", () => {
     const r2 = makeAttendant("r-2", 8);
     const r3 = makeAttendant("r-3", 12);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [yoko.id, yoko],
         [r1.id, r1],
@@ -108,7 +108,7 @@ describe("assignYokozunaAttendants", () => {
     const r2 = makeAttendant("r-2", 8);
     const r3 = makeAttendant("r-3", 12);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [yoko.id, yoko],
         [r1.id, r1],
@@ -134,7 +134,7 @@ describe("assignYokozunaAttendants", () => {
     const r2 = makeAttendant("r-2", 8);
     const r3 = makeAttendant("r-3", 12);
 
-    const world1 = makeMockWorld({
+    const world1 = createWorldFixture({
       rikishi: new Map([
         [yoko.id, { ...yoko }],
         [r1.id, { ...r1 }],
@@ -142,7 +142,7 @@ describe("assignYokozunaAttendants", () => {
         [r3.id, { ...r3 }],
       ]),
     });
-    const world2 = makeMockWorld({
+    const world2 = createWorldFixture({
       rikishi: new Map([
         [yoko.id, { ...yoko }],
         [r1.id, { ...r1 }],
@@ -166,7 +166,7 @@ describe("assignYokozunaAttendants", () => {
     const r1 = makeAttendant("r-1", 5);
     const r2 = makeAttendant("r-2", 8);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [yoko.id, yoko],
         [r1.id, r1],
@@ -185,7 +185,7 @@ describe("assignYokozunaAttendants", () => {
     const yoko = makeYokozuna();
     const r1 = makeAttendant("r-1", 5);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [yoko.id, yoko],
         [r1.id, r1],
@@ -206,7 +206,7 @@ describe("assignYokozunaAttendants", () => {
     const r1 = makeAttendant("r-1", 5);
     const r2 = makeAttendant("r-2", 8);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [yoko.id, yoko],
         [r1.id, r1],

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { assignSparringPair } from "@/engine/training/SparringService";
@@ -47,7 +47,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => createWorldFixture({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -62,14 +62,14 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 await import("@/engine/worker/engine.worker");
 
 function makeWorldWithRikishi(): WorldState {
-  const a = mockRikishi("r1", { heyaId: "h1", rank: "makushita" });
-  const b = mockRikishi("r2", { heyaId: "h1", rank: "makushita" });
+  const a = createRikishiFixture("r1", { heyaId: "h1", rank: "makushita" });
+  const b = createRikishiFixture("r2", { heyaId: "h1", rank: "makushita" });
   const rikishi = new Map([
     [a.id, a],
     [b.id, b],
   ]);
-  const heya = makeMockHeya("h1", { rikishiIds: Array.from(rikishi.keys()) });
-  return makeMockWorld({
+  const heya = createHeyaFixture("h1", { rikishiIds: Array.from(rikishi.keys()) });
+  return createWorldFixture({
     rikishi,
     heyas: new Map([["h1", heya]]),
     playerHeyaId: "h1",

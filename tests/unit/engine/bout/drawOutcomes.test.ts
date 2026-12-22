@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -18,7 +18,7 @@ import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function buildDeadlockPair(): { east: Rikishi; west: Rikishi; basho: BashoState } {
-  const base = mockRikishi("draw-base");
+  const base = createRikishiFixture("draw-base");
   const stats = {
     ...base.stats,
     strength: 95,
@@ -45,7 +45,7 @@ function buildDeadlockPair(): { east: Rikishi; west: Rikishi; basho: BashoState 
     familyPreferences: { push: 0, belt: 100, trick: 0, speed: 0 },
     preferredGrip: "none",
   };
-  const east = mockRikishi("draw-east", {
+  const east = createRikishiFixture("draw-east", {
     shikona: "Azumaura",
     style: "yotsu",
     weight: 165,
@@ -54,7 +54,7 @@ function buildDeadlockPair(): { east: Rikishi; west: Rikishi; basho: BashoState 
     stats,
     combatProfile,
   });
-  const west = mockRikishi("draw-west", {
+  const west = createRikishiFixture("draw-west", {
     shikona: "Nishioka",
     style: "yotsu",
     weight: 165,
@@ -63,7 +63,7 @@ function buildDeadlockPair(): { east: Rikishi; west: Rikishi; basho: BashoState 
     stats,
     combatProfile,
   });
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     id: "draw-test-basho",
     day: 5,
     dohyoCondition: "heavy",
@@ -249,7 +249,7 @@ describe("azukari / itamiwake / mizu-iri draw outcomes", () => {
     const makuuchi = [...world.rikishi.values()].filter((r) => r.division === "makuuchi");
     const east = makuuchi[0];
     const west = makuuchi[7];
-    const basho = makeMockBasho({ id: "probe-8" });
+    const basho = createBashoFixture({ id: "probe-8" });
     const ctx = { id: "b-0-7-d8-87", day: 8, rikishiEastId: east.id, rikishiWestId: west.id };
     const { result } = applyMonoiiVerdict({
       bout: ctx,
@@ -306,7 +306,7 @@ describe("azukari / itamiwake / mizu-iri draw outcomes", () => {
       [west.id, { wins: 2, losses: 2, absences: 0 }],
     ]);
 
-    const world: WorldState = makeMockWorld({
+    const world: WorldState = createWorldFixture({
       year: 2026,
       activeRikishiIds: new Set([east.id, west.id]),
       rikishi: new Map([

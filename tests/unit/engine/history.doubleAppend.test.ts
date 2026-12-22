@@ -8,12 +8,12 @@
 import { describe, it, expect } from "vitest";
 import { runHistoryUpdates } from "@/engine/history/history";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("careerHistory double-append fix", () => {
   it("runHistoryUpdates does NOT append to careerHistory (publishBanzukeUpdate is sole appender)", () => {
-    const rikishi = mockRikishi("r-double-append", {
+    const rikishi = createRikishiFixture("r-double-append", {
       careerHistory: [
         {
           id: "ch-existing",
@@ -38,7 +38,7 @@ describe("careerHistory double-append fix", () => {
       careerWins: 50,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       activeRikishiIds: new Set(["r-double-append"]),
       rikishi: new Map([["r-double-append", rikishi]]),
       history: [
@@ -60,13 +60,13 @@ describe("careerHistory double-append fix", () => {
   });
 
   it("runHistoryUpdates still records milestones (yusho, career win thresholds)", () => {
-    const rikishi = mockRikishi("r-milestones", {
+    const rikishi = createRikishiFixture("r-milestones", {
       careerHistory: [],
       careerWins: 100, // Threshold milestone
       milestones: [],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       activeRikishiIds: new Set(["r-milestones"]),
       rikishi: new Map([["r-milestones", rikishi]]),
       history: [

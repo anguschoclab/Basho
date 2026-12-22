@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { checkNaturalizations } from "@/engine/lifecycle/naturalization";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { NATURALIZATION_CAREER_WINS_THRESHOLD } from "@/constants/engine/generation";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("checkNaturalizations", () => {
   // RNG seed: nat_rikishi_24_2025 — deterministic, produces roll < 5 (passes 5% chance)
   it("naturalizes an eligible rikishi if the chance roll passes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2025;
 
-    const heya = mockHeya("heya_24");
-    const rikishi = mockRikishi("rikishi_24", {
+    const heya = createHeyaFixture("heya_24");
+    const rikishi = createRikishiFixture("rikishi_24", {
       id: "rikishi_24",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD + 1,
@@ -34,11 +34,11 @@ describe("checkNaturalizations", () => {
 
   // RNG seed: nat_rikishi_fail_1_2025 — deterministic, produces roll >= 5 (fails 5% chance)
   it("does not naturalize an eligible rikishi if chance roll fails", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2025;
 
-    const heya = mockHeya("heya_fail_1");
-    const rikishi = mockRikishi("rikishi_fail_1", {
+    const heya = createHeyaFixture("heya_fail_1");
+    const rikishi = createRikishiFixture("rikishi_fail_1", {
       id: "rikishi_fail_1",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD + 1,
@@ -57,11 +57,11 @@ describe("checkNaturalizations", () => {
 
   // Uses same seed as test 1 (nat_rikishi_24_2025) but rikishi is ineligible due to low careerWins
   it("does not naturalize if the rikishi is ineligible despite a passing chance roll", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2025;
 
-    const heya = mockHeya("heya_ineligible");
-    const rikishi = mockRikishi("rikishi_24", {
+    const heya = createHeyaFixture("heya_ineligible");
+    const rikishi = createRikishiFixture("rikishi_24", {
       id: "rikishi_24",
       nationality: "Mongolia",
       careerWins: NATURALIZATION_CAREER_WINS_THRESHOLD - 10,
@@ -81,11 +81,11 @@ describe("checkNaturalizations", () => {
 
   // RNG seed: nat_rikishi_24_2025 — same as test 1, roll passes. Yokozuna age 32 qualifies via age rule.
   it("does naturalize if Yokozuna is old enough", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2025;
 
-    const heya = mockHeya("heya_yokozuna");
-    const rikishi = mockRikishi("rikishi_24", {
+    const heya = createHeyaFixture("heya_yokozuna");
+    const rikishi = createRikishiFixture("rikishi_24", {
       id: "rikishi_24",
       nationality: "Georgia",
       birthYear: 2025 - 32,

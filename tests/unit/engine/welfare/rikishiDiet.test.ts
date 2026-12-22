@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { calculateWeeklyWelfareDelta } from "@/engine/welfare/WelfareCalculations";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DIET_COSTS } from "@/constants/engine/economic";
 import type { DietRegimen } from "@/engine/types/economy";
 
 function mk(diets: Record<string, DietRegimen | undefined>, heyaDiet: DietRegimen) {
-  const heya = mockHeya("h1", { funds: 10_000_000 });
+  const heya = createHeyaFixture("h1", { funds: 10_000_000 });
   const rikishi = Object.keys(diets).map((id) => {
-    const r = mockRikishi(id, { heyaId: "h1" });
+    const r = createRikishiFixture(id, { heyaId: "h1" });
     if (diets[id]) (r as { diet?: string }).diet = diets[id];
     return r;
   });
@@ -20,7 +20,7 @@ function mk(diets: Record<string, DietRegimen | undefined>, heyaDiet: DietRegime
     weeksInState: 0,
     activeDiet: heyaDiet,
   };
-  return makeMockWorld({
+  return createWorldFixture({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     activeRikishiIds: new Set(rikishi.map((r) => r.id)),
@@ -67,12 +67,12 @@ describe("expected-injury floor", () => {
     // stable ratcheted to the sanction threshold (25-yr run: 16/18 heyas
     // sanctioned → recruitment freeze → population collapse).
     const ids = Array.from({ length: 16 }, (_, i) => `r${i}`);
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
     const rikishi = ids.map((id, i) => {
-      const r = mockRikishi(id, { heyaId: "h1" });
+      const r = createRikishiFixture(id, { heyaId: "h1" });
       if (i === 0) r.injured = true;
       return r;
     });
@@ -84,7 +84,7 @@ describe("expected-injury floor", () => {
       complianceState: "compliant",
       weeksInState: 0,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       rikishi: new Map(rikishi.map((r) => [r.id, r])),
       activeRikishiIds: new Set(ids),
@@ -96,12 +96,12 @@ describe("expected-injury floor", () => {
 
   it("pressure beyond the allowance still accrues risk", () => {
     const ids = Array.from({ length: 16 }, (_, i) => `r${i}`);
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
     const rikishi = ids.map((id, i) => {
-      const r = mockRikishi(id, { heyaId: "h1" });
+      const r = createRikishiFixture(id, { heyaId: "h1" });
       // 3 serious injuries = pressure 24, far above the 2-injury allowance
       if (i < 3) {
         r.injured = true;
@@ -117,7 +117,7 @@ describe("expected-injury floor", () => {
       complianceState: "compliant",
       weeksInState: 0,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       rikishi: new Map(rikishi.map((r) => [r.id, r])),
       activeRikishiIds: new Set(ids),

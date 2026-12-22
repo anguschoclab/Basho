@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 
 /**
@@ -42,7 +42,7 @@ const match = {
 } as MatchSchedule;
 
 function hurt(weeks = 2) {
-  return mockRikishi("r-hurt", {
+  return createRikishiFixture("r-hurt", {
     injured: true,
     injuryWeeksRemaining: weeks,
     injuryStatus: {
@@ -58,9 +58,9 @@ function hurt(weeks = 2) {
 
 describe("onBoutResolvedInjury — inBoutInjury consumer", () => {
   it("applies a physics-produced in-bout injury to the named rikishi", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],
@@ -85,9 +85,9 @@ describe("onBoutResolvedInjury — inBoutInjury consumer", () => {
   });
 
   it("an in-bout injury on an already-injured rikishi aggravates", () => {
-    const east = mockRikishi("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof mockRikishi>;
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof createRikishiFixture>;
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],
@@ -113,12 +113,12 @@ describe("onBoutResolvedInjury — inBoutInjury consumer", () => {
 
 describe("onBoutResolvedInjury — competing-injured aggravation", () => {
   it("an injured loser takes an aggravation roll across enough days", () => {
-    const east = mockRikishi("r-east");
+    const east = createRikishiFixture("r-east");
     const west = hurt(2);
     // Vary dayIndexGlobal to vary the deterministic aggravation stream.
     let aggravated = 0;
     for (let day = 0; day < 300; day++) {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: day,
         rikishi: new Map([
           [east.id, east],
@@ -141,12 +141,12 @@ describe("onBoutResolvedInjury — competing-injured aggravation", () => {
 
   it("an injured loser no longer starves the winner's roll", () => {
     const west = hurt(2);
-    const east = mockRikishi("r-east");
+    const east = createRikishiFixture("r-east");
     // Winner carries an elevated risk override — before the fix, the
     // `loser.injured` early-return made this path unreachable.
     let winnerHits = 0;
     for (let day = 0; day < 300; day++) {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: day,
         rikishi: new Map([
           [east.id, east],
@@ -169,9 +169,9 @@ describe("onBoutResolvedInjury — competing-injured aggravation", () => {
 
 describe("onBoutResolvedInjury — injury event severity threading", () => {
   it("physics-produced in-bout injury logs the applied severity in event data", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],
@@ -192,9 +192,9 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
   });
 
   it("in-bout aggravation logs the escalated severity actually applied", () => {
-    const east = mockRikishi("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof mockRikishi>;
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof createRikishiFixture>;
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],
@@ -217,11 +217,11 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
   });
 
   it("competing-while-injured aggravation events carry the aggravated severity", () => {
-    const east = mockRikishi("r-east");
+    const east = createRikishiFixture("r-east");
     const west = hurt(2);
     let aggravatedEvents = 0;
     for (let day = 0; day < 300; day++) {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: day,
         rikishi: new Map([
           [east.id, east],
@@ -246,11 +246,11 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
   });
 
   it("fresh bout injuries (loser/winner rolls) thread a valid rolled severity", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     let injuryEvents = 0;
     for (let day = 0; day < 300; day++) {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: day,
         rikishi: new Map([
           [east.id, east],

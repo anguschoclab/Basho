@@ -6,7 +6,7 @@ import {
 } from "@/engine/governance/services/MyosekiTradingService";
 import { buyMyoseki, leaseMyoseki, tickMyosekiMarket } from "@/engine/governance/myosekiMarket";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { MyosekiMarket } from "@/engine/types/myoseki";
 
@@ -38,7 +38,7 @@ function makeMarket(): MyosekiMarket {
 }
 
 function makeWorldWithMarket(market?: MyosekiMarket) {
-  const world = makeMockWorld({});
+  const world = createWorldFixture({});
   if (market) {
     world.economy.myosekiMarket = market;
   }
@@ -52,14 +52,14 @@ function makeWorldWithMarket(market?: MyosekiMarket) {
  * the convention `h-${buyerId}`.
  */
 function callPurchase(
-  world: ReturnType<typeof makeMockWorld>,
+  world: ReturnType<typeof createWorldFixture>,
   stockId: string,
   buyerId: string,
   buyerFunds: number
 ) {
   const heyaId = `h-${buyerId}`;
   if (!(world.heyas as Map<string, unknown>).has(heyaId)) {
-    (world.heyas as Map<string, unknown>).set(heyaId, makeMockHeya(heyaId, { funds: buyerFunds }));
+    (world.heyas as Map<string, unknown>).set(heyaId, createHeyaFixture(heyaId, { funds: buyerFunds }));
   }
   return buyMyoseki(world, buyerId, heyaId, stockId);
 }
@@ -236,11 +236,11 @@ describe("V18 — buyMyoseki self-purchase", () => {
     market.stocks[stockId].holderId = "oya-1";
     // status stays "available" — the stock is listed by its own owner
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["h-self", makeMockHeya("h-self", { funds: 600_000_000, oyakataId: "oya-1" })],
+        ["h-self", createHeyaFixture("h-self", { funds: 600_000_000, oyakataId: "oya-1" })],
       ]),
-      oyakata: new Map([["oya-1", mockOyakata("oya-1", { heyaId: "h-self" })]]),
+      oyakata: new Map([["oya-1", createOyakataFixture("oya-1", { heyaId: "h-self" })]]),
     });
     world.economy.myosekiMarket = market;
 
@@ -257,9 +257,9 @@ describe("V18 — buyMyoseki self-purchase", () => {
 
 describe("V18 — leaseMyoseki self-lease", () => {
   it("leasing your own stock must not enable a recurring self-drain", () => {
-    const world = makeMockWorld({
-      heyas: new Map([["h-self", makeMockHeya("h-self", { funds: 10_000, oyakataId: "oya-1" })]]),
-      oyakata: new Map([["oya-1", mockOyakata("oya-1", { heyaId: "h-self" })]]),
+    const world = createWorldFixture({
+      heyas: new Map([["h-self", createHeyaFixture("h-self", { funds: 10_000, oyakataId: "oya-1" })]]),
+      oyakata: new Map([["oya-1", createOyakataFixture("oya-1", { heyaId: "h-self" })]]),
       economy: {
         myosekiMarket: {
           stocks: {

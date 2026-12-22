@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
@@ -15,14 +15,14 @@ import { assertDefined } from "@tests/helpers/assertions";
  * participants).
  */
 function mkWorld(streaks: Record<string, number>, boostedIds: string[]) {
-  const world = makeMockWorld();
-  const heyas = ["h1", "h2", "h3", "h4"].map((h) => mockHeya(h as Id, {}));
+  const world = createWorldFixture();
+  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h as Id, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();
   for (let i = 0; i < 14; i++) {
     const id = `r${i}` as Id;
     const isBoosted = boostedIds.includes(id);
-    const r = mockRikishi(id, {
+    const r = createRikishiFixture(id, {
       heyaId: heyas[i % 4].id,
       division: "makuuchi",
       rank: i < 2 ? "ozeki" : "maegashira",
@@ -57,7 +57,7 @@ function mkWorld(streaks: Record<string, number>, boostedIds: string[]) {
   }
   // A non-sekitori rikishi carrying a stale streak — never appears in
   // `standings` but must still be reset by the sweep.
-  const fringe = mockRikishi("fringe1" as Id, {
+  const fringe = createRikishiFixture("fringe1" as Id, {
     heyaId: heyas[0].id,
     division: "jonokuchi",
     rank: "jonokuchi",

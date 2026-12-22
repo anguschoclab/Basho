@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { toIdMap } from "@/engine/utils/index";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 
@@ -40,7 +40,7 @@ function makeResultFixture(yusho: string, extras: Partial<BashoResult> = {}): Ba
 }
 
 // Migration-explicit input restoration: this golden master pins exact
-// production output for fixed inputs, so the pre-migration utils.mockRikishi
+// production output for fixed inputs, so the pre-migration utils.createRikishiFixture
 // defaults the snapshots were recorded against are written explicitly here
 // rather than retraining the snapshots onto new arbitrary input data.
 const legacyRikishiInput = {
@@ -53,8 +53,8 @@ const legacyRikishiInput = {
   rankNumber: 5,
 } as const;
 
-function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1]) {
-  return mockRikishi(id, {
+function legacyRikishi(id: string, overrides: Parameters<typeof createRikishiFixture>[1]) {
+  return createRikishiFixture(id, {
     shikona: `Wrestler-${id}`,
     heyaId: `heya-${id}`,
     ...legacyRikishiInput,
@@ -70,13 +70,13 @@ function postBashoWorld(): WorldState {
     legacyRikishi("r_m5", { rank: "maegashira", rankNumber: 5 }),
     legacyRikishi("r_m10", { rank: "maegashira", rankNumber: 10 }),
   ];
-  return makeMockWorld({
+  return createWorldFixture({
     year: YEAR,
     cyclePhase: "post_basho",
     rikishi: toIdMap(rikishi),
     activeRikishiIds: new Set(rikishi.map((r) => r.id)),
     history: [makeResultFixture("r_m5")],
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       year: YEAR,
       bashoNumber: 1,
       bashoName: "hatsu",
@@ -96,8 +96,8 @@ describe("publishBanzukeUpdate — golden master", () => {
   beforeEach(() => BardEngine.resetCache());
 
   it("guard: non-post_basho phase and missing basho produce empty impacts", () => {
-    const inter = makeMockWorld({ cyclePhase: "interim" });
-    const noBasho = makeMockWorld({ cyclePhase: "post_basho", currentBasho: undefined });
+    const inter = createWorldFixture({ cyclePhase: "interim" });
+    const noBasho = createWorldFixture({ cyclePhase: "post_basho", currentBasho: undefined });
     expect(digest(publishBanzukeUpdate(inter))).toMatchSnapshot();
     expect(digest(publishBanzukeUpdate(noBasho))).toMatchSnapshot();
   });

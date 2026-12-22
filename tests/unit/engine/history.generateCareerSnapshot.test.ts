@@ -6,12 +6,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { generateCareerSnapshot } from "@/engine/history/history";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { RikishiEconomics } from "@/engine/types/economy";
 
 describe("generateCareerSnapshot — totalEarningsAtBasho", () => {
   it("snapshots totalEarnings from rikishi.economics", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     const economics: RikishiEconomics = {
       cash: 100000,
       retirementFund: 50000,
@@ -21,22 +21,22 @@ describe("generateCareerSnapshot — totalEarningsAtBasho", () => {
       currentBashoEarnings: 21000,
       popularity: 75,
     };
-    const rikishi = mockRikishi("r1", { economics });
+    const rikishi = createRikishiFixture("r1", { economics });
 
     const snapshot = generateCareerSnapshot(world, rikishi);
     expect(snapshot.totalEarningsAtBasho).toBe(500000);
   });
 
   it("defaults totalEarningsAtBasho to 0 when economics is undefined", () => {
-    const world = makeMockWorld({ year: 2025 });
-    const rikishi = mockRikishi("r1", { economics: undefined });
+    const world = createWorldFixture({ year: 2025 });
+    const rikishi = createRikishiFixture("r1", { economics: undefined });
 
     const snapshot = generateCareerSnapshot(world, rikishi);
     expect(snapshot.totalEarningsAtBasho).toBe(0);
   });
 
   it("defaults totalEarningsAtBasho to 0 when economics.totalEarnings is undefined", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     const economics = {
       cash: 0,
       retirementFund: 0,
@@ -45,7 +45,7 @@ describe("generateCareerSnapshot — totalEarningsAtBasho", () => {
       currentBashoEarnings: 0,
       popularity: 50,
     } as RikishiEconomics;
-    const rikishi = mockRikishi("r1", { economics });
+    const rikishi = createRikishiFixture("r1", { economics });
 
     const snapshot = generateCareerSnapshot(world, rikishi);
     expect(snapshot.totalEarningsAtBasho).toBe(0);

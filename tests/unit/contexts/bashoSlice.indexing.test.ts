@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { bashoSlice } from "@/state/game/bashoSlice";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
@@ -34,7 +34,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
     isActive: true,
     kinboshiThisBasho: {},
   };
-  const eastRikishi = mockRikishi("east", {
+  const eastRikishi = createRikishiFixture("east", {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -65,7 +65,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
       },
     },
   });
-  const westRikishi = mockRikishi("west", {
+  const westRikishi = createRikishiFixture("west", {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 2,
@@ -96,8 +96,8 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
       },
     },
   });
-  const heya = mockHeya("test-heya", { rikishiIds: ["east", "west"] });
-  const world = makeMockWorld({
+  const heya = createHeyaFixture("test-heya", { rikishiIds: ["east", "west"] });
+  const world = createWorldFixture({
     currentBasho: basho,
     cyclePhase: "active_basho",
     rikishi: new Map([

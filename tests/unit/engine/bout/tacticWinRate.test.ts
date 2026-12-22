@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutTactic } from "@/engine/types/combat";
 
@@ -9,17 +9,17 @@ import type { BoutTactic } from "@/engine/types/combat";
 function eastWinRate(tactic: BoutTactic, n = 300): number {
   let wins = 0;
   for (let day = 1; day <= n; day++) {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       stats: { power: 60, speed: 60, balance: 60, technique: 60 },
       momentum: 50,
       fatigue: 0,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       stats: { power: 60, speed: 60, balance: 60, technique: 60 },
       momentum: 50,
       fatigue: 0,
     });
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
     const ctx: BoutContext = {
       id: `b-${day}`,
       day,
@@ -44,9 +44,9 @@ describe("tactic win-rate (end-to-end)", () => {
 
   it("is deterministic: identical winner for the same tactic+seed", () => {
     const mk = () => {
-      const east = mockRikishi("r-east", { stats: { power: 60, speed: 60, balance: 60 } });
-      const west = mockRikishi("r-west", { stats: { power: 60, speed: 60, balance: 60 } });
-      const basho = makeMockBasho();
+      const east = createRikishiFixture("r-east", { stats: { power: 60, speed: 60, balance: 60 } });
+      const west = createRikishiFixture("r-west", { stats: { power: 60, speed: 60, balance: 60 } });
+      const basho = createBashoFixture();
       const ctx: BoutContext = {
         id: "b-1",
         day: 7,

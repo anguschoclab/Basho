@@ -9,7 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
@@ -34,11 +34,11 @@ function baseDecisions(): AgentDecisions {
 }
 
 function desperateWorld(): { world: WorldState; oya: Oyakata } {
-  const world = makeMockWorld({ week: 10, year: 5 });
-  const h = mockHeya("h1", { oyakataId: "o1", runwayBand: "desperate" });
+  const world = createWorldFixture({ week: 10, year: 5 });
+  const h = createHeyaFixture("h1", { oyakataId: "o1", runwayBand: "desperate" });
   h.funds = -8_000_000;
   world.heyas.set("h1", h);
-  const oya = mockOyakata("o1", {
+  const oya = createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },

@@ -15,7 +15,7 @@ import {
   foreignSlotBidAggression,
   foreignRetentionMultiplier,
 } from "@/engine/npc/ForeignSlotPolicy";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createOyakataFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -24,7 +24,7 @@ function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
 }
 
 function makeOyakata(overrides: Partial<Oyakata>): Oyakata {
-  return mockOyakata("o1", overrides);
+  return createOyakataFixture("o1", overrides);
 }
 
 describe("candidateConsumesForeignSlot", () => {
@@ -55,11 +55,11 @@ describe("candidateConsumesForeignSlot", () => {
 
 describe("foreignSlotOccupied", () => {
   it("a naturalized incumbent still occupies the slot (post-2010 binding)", () => {
-    const world = makeMockWorld({ year: 2030 });
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
+    const world = createWorldFixture({ year: 2030 });
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -70,11 +70,11 @@ describe("foreignSlotOccupied", () => {
   });
 
   it("a dual citizen incumbent does not occupy the slot", () => {
-    const world = makeMockWorld({ year: 2030 });
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
+    const world = createWorldFixture({ year: 2030 });
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -85,11 +85,11 @@ describe("foreignSlotOccupied", () => {
   });
 
   it("a foreign incumbent occupies the slot", () => {
-    const world = makeMockWorld({ year: 2030 });
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
+    const world = createWorldFixture({ year: 2030 });
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["r1"] }));
     world.rikishi.set(
       "r1",
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         id: "r1",
         heyaId: "h1",
         nationality: "Mongolia",
@@ -144,14 +144,14 @@ describe("foreignRetentionMultiplier — §9.3 sunk-cost reluctance", () => {
   } as Partial<Oyakata>);
 
   it("foreign-slot rikishi are retained measurably longer than natives", () => {
-    const foreign = mockRikishi("rf", {
+    const foreign = createRikishiFixture("rf", {
       id: "rf",
       heyaId: "h1",
       nationality: "Georgia",
       citizenshipStatus: "foreign",
       joinedHeyaDate: "2028",
     });
-    const native = mockRikishi("rn", {
+    const native = createRikishiFixture("rn", {
       id: "rn",
       heyaId: "h1",
       nationality: "Japan",

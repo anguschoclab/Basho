@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { tickTalentPoolYear } from "@/engine/generation/TalentPoolStateService";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { validateWorldIdIntegrity } from "@/engine/core/idIntegrity";
 import type { WorldState } from "@/engine/types/world";
@@ -100,7 +100,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({ year: 2025 });
+    world = createWorldFixture({ year: 2025 });
   });
 
   it("removes aged-out candidates from the candidates object", () => {
@@ -218,7 +218,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
 
     // A heya exists so request/heya refs resolve independently of the person
     // tombstone under test.
-    world.heyas.set("heya-a", makeMockHeya("heya-a", { id: "heya-a", rikishiIds: [] }));
+    world.heyas.set("heya-a", createHeyaFixture("heya-a", { id: "heya-a", rikishiIds: [] }));
 
     // Records written while the prospect was live keep referencing his
     // personId after he leaves the pool (production: signing-offer events

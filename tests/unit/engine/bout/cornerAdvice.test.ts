@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { getAdvice } from "@/engine/bout/CornerAdvice";
 import type { CornerAdviceContext } from "@/engine/bout/CornerAdvice";
 
 describe("getAdvice", () => {
   function makeCtx(overrides: Partial<CornerAdviceContext> = {}): CornerAdviceContext {
     return {
-      playerRikishi: mockRikishi("p1", {
+      playerRikishi: createRikishiFixture("p1", {
         stats: {
           power: 60,
           speed: 60,
@@ -20,7 +20,7 @@ describe("getAdvice", () => {
           aggression: 50,
         },
       }),
-      opponent: mockRikishi("o1", {
+      opponent: createRikishiFixture("o1", {
         style: "yotsu",
         history: Array.from({ length: 8 }, () => ({
           opponentId: "x",
@@ -47,7 +47,7 @@ describe("getAdvice", () => {
 
   it("warns when the player is fatigued and suggests a safer approach", () => {
     const ctx = makeCtx({
-      playerRikishi: mockRikishi("p1", { fatigue: 85 }),
+      playerRikishi: createRikishiFixture("p1", { fatigue: 85 }),
     });
     const advice = getAdvice(ctx);
     const warning = advice.find((a) => a.title.includes("Fatigue warning"));
@@ -57,7 +57,7 @@ describe("getAdvice", () => {
 
   it("does not duplicate the fatigue warning when already suggesting STANDARD", () => {
     const ctx = makeCtx({
-      playerRikishi: mockRikishi("p1", {
+      playerRikishi: createRikishiFixture("p1", {
         fatigue: 85,
         stats: {
           power: 30,
@@ -72,7 +72,7 @@ describe("getAdvice", () => {
           aggression: 50,
         },
       }),
-      opponent: mockRikishi("o1", {
+      opponent: createRikishiFixture("o1", {
         style: "oshi",
         history: Array.from({ length: 8 }, () => ({
           opponentId: "x",
@@ -109,7 +109,7 @@ describe("getAdvice", () => {
   it("hasScoutingOffice:false with low power → STANDARD, still no counter read", () => {
     const ctx = makeCtx({
       hasScoutingOffice: false,
-      playerRikishi: mockRikishi("p1", {
+      playerRikishi: createRikishiFixture("p1", {
         stats: {
           power: 30,
           speed: 30,

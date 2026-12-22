@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 function makeMatch(
   boutId: string,
@@ -93,7 +93,7 @@ describe("KihakuService — countYushoContentionWins", () => {
 
 describe("KihakuService — extractFromBasho", () => {
   it("returns hasMetrics=false when no bout metrics exist", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5 }]]),
       matches: [],
@@ -103,7 +103,7 @@ describe("KihakuService — extractFromBasho", () => {
   });
 
   it("returns hasMetrics=true when bout metrics exist", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: {
         r1: {
           kimariteUsed: {},
@@ -124,7 +124,7 @@ describe("KihakuService — extractFromBasho", () => {
   });
 
   it("detects make-koshi when losses > wins", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: {
         r1: {
           kimariteUsed: {},
@@ -143,7 +143,7 @@ describe("KihakuService — extractFromBasho", () => {
   });
 
   it("detects kachi-koshi when wins >= losses", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: {
         r1: {
           kimariteUsed: {},
@@ -164,17 +164,17 @@ describe("KihakuService — extractFromBasho", () => {
 
 describe("KihakuService — evaluateRikishi", () => {
   it("returns 50 for a rikishi with no bout metrics", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5 }]]),
       matches: [],
     });
-    const rikishi = mockRikishi("r1", { currentBashoWins: 10, absentFinalDay: false });
+    const rikishi = createRikishiFixture("r1", { currentBashoWins: 10, absentFinalDay: false });
     expect(KihakuService.evaluateRikishi(rikishi, basho, sameDivisionLookup("r1"))).toBe(50);
   });
 
   it("calculates score from metrics with playoff wins", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: {
         r1: {
           kimariteUsed: {},
@@ -188,7 +188,7 @@ describe("KihakuService — evaluateRikishi", () => {
       standings: new Map([["r1", { wins: 13, losses: 2 }]]),
       matches: [makeMatch("playoff-1", 15, "r1", "r2")],
     });
-    const rikishi = mockRikishi("r1", { currentBashoWins: 13, absentFinalDay: false });
+    const rikishi = createRikishiFixture("r1", { currentBashoWins: 13, absentFinalDay: false });
     // 2*15 + 1*10 + 1*20 + 1*8 (yusho-contention: r1 has 13 wins, leader has 14, within 1) = 68
     expect(KihakuService.evaluateRikishi(rikishi, basho, sameDivisionLookup("r1", "r2"))).toBe(68);
   });

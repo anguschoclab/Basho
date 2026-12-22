@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { tickWeekEventChains } from "@/engine/events/chains/chainService";
 import { tickScoutMissions } from "@/engine/recruitment/scoutMissions";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -7,7 +7,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 
 function baseWorld(): WorldState {
-  const heya = mockHeya("h1", { funds: 50_000_000 });
+  const heya = createHeyaFixture("h1", { funds: 50_000_000 });
   heya.welfareState = {
     welfareRisk: 20,
     complianceState: "compliant",
@@ -16,9 +16,9 @@ function baseWorld(): WorldState {
     activeDiet: "maintenance",
   };
   const rikishi = Array.from({ length: 8 }, (_, i) =>
-    mockRikishi(`r${i}`, { heyaId: "h1", division: "makuuchi" })
+    createRikishiFixture(`r${i}`, { heyaId: "h1", division: "makuuchi" })
   );
-  return makeMockWorld({
+  return createWorldFixture({
     week: 1,
     playerHeyaId: "h1",
     heyas: new Map([["h1", heya]]),

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { allocateVacancies } from "@/engine/generation/RecruitmentController";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -34,17 +34,17 @@ function buildStallWorld(): WorldState {
     const count = i === 0 ? 0 : ROSTER_PER_HEYA;
     for (let j = 0; j < count; j++) {
       const rId = `${heyaId}-r${j}`;
-      rikishi.set(rId, mockRikishi(rId, { heyaId }));
+      rikishi.set(rId, createRikishiFixture(rId, { heyaId }));
       ids.push(rId);
       activeIds.add(rId);
     }
-    const heya = mockHeya(heyaId, {
+    const heya = createHeyaFixture(heyaId, {
       oyakataId: `oyakata-${heyaId}` as Id,
       rikishiIds: ids,
       rosterTarget: HEYA_TARGET,
     });
     heyas.set(heyaId, heya);
-    oyakata.set(heya.oyakataId, mockOyakata(heya.oyakataId, { heyaId }));
+    oyakata.set(heya.oyakataId, createOyakataFixture(heya.oyakataId, { heyaId }));
     if (i > 0) {
       npcBidPolicies[heyaId] = {
         shouldBid: false,
@@ -69,7 +69,7 @@ function buildStallWorld(): WorldState {
   pool.pools.university.candidatesVisible = visible.slice(100, 200);
   pool.pools.foreign.candidatesVisible = visible.slice(200);
 
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "backfill-stall-seed",
     cyclePhase: "interim",
     week: 10,
@@ -135,7 +135,7 @@ describe("backfill intake vs. organic bid policies", () => {
     let world = buildStallWorld();
     // Found a new NPC stable — empty roster, non-sanctioned, own small target.
     const newId = "heya-new" as Id;
-    const newHeya = mockHeya(newId, {
+    const newHeya = createHeyaFixture(newId, {
       oyakataId: "oyakata-new" as Id,
       rikishiIds: [],
       rosterTarget: 10,
@@ -143,7 +143,7 @@ describe("backfill intake vs. organic bid policies", () => {
     const heyas = new Map(world.heyas);
     heyas.set(newId, newHeya);
     const oyakata = new Map(world.oyakata);
-    oyakata.set(newHeya.oyakataId, mockOyakata(newHeya.oyakataId, { heyaId: newId }));
+    oyakata.set(newHeya.oyakataId, createOyakataFixture(newHeya.oyakataId, { heyaId: newId }));
     world = { ...world, heyas, oyakata };
 
     // Live target: 5×24 + 10 = 130 vs 100 active → gap 30; the empty stable

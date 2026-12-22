@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 
 /**
@@ -9,8 +9,8 @@ import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
  * Guards the dedup-removal change (rosterSize now reads array length directly).
  */
 function setupWorld() {
-  const world = makeMockWorld();
-  const heya = makeMockHeya("h1", {
+  const world = createWorldFixture();
+  const heya = createHeyaFixture("h1", {
     oyakataId: "o1",
     runwayBand: "comfortable",
     rikishiIds: [],
@@ -18,7 +18,7 @@ function setupWorld() {
   world.heyas.set("h1", heya);
   // "tyrant" carries the hard-driving semantics the original "hardliner"
   // label intended — the invented archetype was hidden by the cast.
-  world.oyakata.set("o1", mockOyakata("o1", {
+  world.oyakata.set("o1", createOyakataFixture("o1", {
     name: "Oya",
     archetype: "tyrant",
     traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
@@ -32,7 +32,7 @@ describe("makeNPCWeeklyDecision — rosterSize injury-risk ratio", () => {
     const { world, heya } = setupWorld();
     // All 3 roster members are high-risk -> ratio = 1.0 > threshold
     for (const id of ["r1", "r2", "r3"]) {
-      world.rikishi.set(id, mockRikishi(id, { heyaId: "h1", condition: 15, fatigue: 70 }));
+      world.rikishi.set(id, createRikishiFixture(id, { heyaId: "h1", condition: 15, fatigue: 70 }));
     }
     heya.rikishiIds = ["r1", "r2", "r3"];
 
@@ -43,9 +43,9 @@ describe("makeNPCWeeklyDecision — rosterSize injury-risk ratio", () => {
 
   it("does not downgrade when the high-risk share stays under the threshold", () => {
     const { world, heya } = setupWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { heyaId: "h1", condition: 15, fatigue: 70 }));
+    world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "h1", condition: 15, fatigue: 70 }));
     for (const id of ["r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11"]) {
-      world.rikishi.set(id, mockRikishi(id, { heyaId: "h1", condition: 95, fatigue: 5 }));
+      world.rikishi.set(id, createRikishiFixture(id, { heyaId: "h1", condition: 95, fatigue: 5 }));
     }
     heya.rikishiIds = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11"];
 

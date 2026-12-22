@@ -4,7 +4,7 @@ import { render, cleanup } from "@testing-library/react";
 import { StableWidget } from "@/components/dashboard/StableWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
@@ -45,8 +45,8 @@ function worldWithCareer(opts: {
   tenure?: Partial<NonNullable<Oyakata["tenure"]>>;
   underperformanceBasho?: number;
 }): WorldState {
-  const world = makeMockWorld({ year: 2030, week: 5, playerHeyaId: "h-me" });
-  const me = makeMockHeya("h-me", {
+  const world = createWorldFixture({ year: 2030, week: 5, playerHeyaId: "h-me" });
+  const me = createHeyaFixture("h-me", {
     politicalCapital: opts.playerCapital ?? 50,
     reputation: 50,
   });
@@ -55,7 +55,7 @@ function worldWithCareer(opts: {
   world.heyas.set("h-me", me);
   world.oyakata.set(
     "o-me",
-    mockOyakata("o-me", {
+    createOyakataFixture("o-me", {
       heyaId: "h-me",
       tenure: {
         startedYear: 2025,
@@ -71,7 +71,7 @@ function worldWithCareer(opts: {
     })
   );
   for (const [id, cap] of opts.others ?? []) {
-    world.heyas.set(id, makeMockHeya(id, { politicalCapital: cap, reputation: 0 }));
+    world.heyas.set(id, createHeyaFixture(id, { politicalCapital: cap, reputation: 0 }));
   }
   return world;
 }

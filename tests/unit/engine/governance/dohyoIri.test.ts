@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, rank: Rank = "ozeki"): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     rank,
     division: "makuuchi",

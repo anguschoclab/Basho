@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnFinanceAgent, type FinanceAgentContext } from "@/engine/npc/agents/FinanceAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -21,7 +21,7 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
 function makeCtx(overrides: Partial<FinanceAgentContext> = {}): FinanceAgentContext {
   return {
     oyakata: makeOyakata(),
-    world: makeMockWorld(),
+    world: createWorldFixture(),
     runwayBand: "comfortable",
     funds: 500_000_000,
     monthlyBurn: 10_000_000,
@@ -71,7 +71,7 @@ describe("spawnFinanceAgent", () => {
   });
 
   it("does not buy myoseki when conservative", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: { myosekiMarket: { stocks: { s1: makeStock("s1") }, history: [] } },
     });
     const result = spawnFinanceAgent(makeCtx({ world, runwayBand: "desperate" }));
@@ -80,7 +80,7 @@ describe("spawnFinanceAgent", () => {
 
   it("buys myoseki when ambitious with comfortable runway and affordable stock", () => {
     const stock = makeStock("s1", { askingPrice: 50_000_000, prestigeTier: "elite" });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: { myosekiMarket: { stocks: { s1: stock }, history: [] } },
     });
     const oyakata = makeOyakata({
@@ -102,7 +102,7 @@ describe("spawnFinanceAgent", () => {
   it("returns myosekiId from first prioritized stock when buying", () => {
     const elite = makeStock("elite", { askingPrice: 40_000_000, prestigeTier: "elite" });
     const modest = makeStock("modest", { askingPrice: 30_000_000, prestigeTier: "modest" });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: { myosekiMarket: { stocks: { elite, modest }, history: [] } },
     });
     const oyakata = makeOyakata({
@@ -128,7 +128,7 @@ describe("spawnFinanceAgent", () => {
 
   it("does not buy when no affordable stocks (all above 50% of funds)", () => {
     const expensive = makeStock("s1", { askingPrice: 300_000_000 });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: { myosekiMarket: { stocks: { s1: expensive }, history: [] } },
     });
     const oyakata = makeOyakata({

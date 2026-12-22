@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runAlmanacNarrativeUpdate } from "@/engine/almanac/narrativeEnrichment";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
@@ -47,7 +47,7 @@ describe("runAlmanacNarrativeUpdate", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
   });
 
   it("returns empty impact when no currentBasho", () => {
@@ -57,8 +57,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("scans basho.matches for notable bouts per active rikishi", () => {
-    const r1 = mockRikishi("r1", { careerWins: 99 });
-    const r2 = mockRikishi("r2", { careerWins: 10 });
+    const r1 = createRikishiFixture("r1", { careerWins: 99 });
+    const r2 = createRikishiFixture("r2", { careerWins: 10 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -69,7 +69,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       matches: [makeMatch({ result })],
     });
     world.competition.basho = basho;
@@ -81,8 +81,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("builds NotableBoutEntry for each notable bout", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -93,7 +93,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       upset: true,
       pbpLines: [makePbpLine("Upset!", { tags: ["upset"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -103,7 +103,7 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("appends to rikishi.almanacRecord.notableBouts", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
     r1.almanacRecord = {
       rikishiId: "r1",
       shikona: "Wrestler-r1",
@@ -128,7 +128,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       promotionHistory: [],
     };
     world.rikishi.set("r1", r1);
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r2", r2);
 
     const result = makeBoutResult({
@@ -138,7 +138,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -147,8 +147,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("appends NarrativeHighlight for each notable bout", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -159,7 +159,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -168,8 +168,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("creates almanacRecord if it doesn't exist", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -180,7 +180,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     expect(r1.almanacRecord).toBeUndefined();
     const impact = runAlmanacNarrativeUpdate(world);
@@ -189,8 +189,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("handles rikishi with no notable bouts (no changes to notableBouts)", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -202,7 +202,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       excitementScore: 10,
       pbpLines: [makePbpLine("Routine", { tags: ["crowd_roar"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -211,8 +211,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("respects memory caps (does not exceed max entries)", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -227,7 +227,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       });
       matches.push(makeMatch({ boutId: `b-${i}`, result }));
     }
-    world.competition.basho = makeMockBasho({ matches });
+    world.competition.basho = createBashoFixture({ matches });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -236,9 +236,9 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("attributes notable bouts to both winner and loser, not uninvolved rikishi", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
-    const r3 = mockRikishi("r3", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
+    const r3 = createRikishiFixture("r3", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
     world.rikishi.set("r3", r3);
@@ -257,7 +257,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       matches: [
         makeMatch({ boutId: "b-r2-beats-r1", result: bout12 }),
         makeMatch({ boutId: "b-r3-wins", result: bout34 }),
@@ -283,8 +283,8 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("does NOT build promotionHistory (that's in Phase 4B)", () => {
-    const r1 = mockRikishi("r1", { careerWins: 5 });
-    const r2 = mockRikishi("r2", { careerWins: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 5 });
+    const r2 = createRikishiFixture("r2", { careerWins: 5 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -295,7 +295,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = createBashoFixture({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);

@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
-import { createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const tdCandidate = (overrides: Partial<TalentCandidate> = {}): TalentCandidate =>
@@ -27,7 +27,7 @@ const tdCandidate = (overrides: Partial<TalentCandidate> = {}): TalentCandidate 
 
 describe("tsukedashi — age-gate exception", () => {
   it("a tsukedashi-qualified candidate may debut under 25 (24 is legal)", () => {
-    const world = makeMockWorld({ year: 2032 });
+    const world = createWorldFixture({ year: 2032 });
     const c = tdCandidate({ tsukedashi: "makushita" });
     world.recruitment.talentPool = {
       ...createTalentPoolFixture(),
@@ -38,7 +38,7 @@ describe("tsukedashi — age-gate exception", () => {
   });
 
   it("a non-qualified 24-year-old is still rejected by the under-23 gate", () => {
-    const world = makeMockWorld({ year: 2032 });
+    const world = createWorldFixture({ year: 2032 });
     const c = tdCandidate({ tsukedashi: undefined });
     world.recruitment.talentPool = {
       ...createTalentPoolFixture(),
@@ -49,7 +49,7 @@ describe("tsukedashi — age-gate exception", () => {
   });
 
   it("a tsukedashi candidate at 25+ is still rejected — the exception is bounded", () => {
-    const world = makeMockWorld({ year: 2034 }); // age 26
+    const world = createWorldFixture({ year: 2034 }); // age 26
     const c = tdCandidate({ tsukedashi: "makushita" });
     world.recruitment.talentPool = {
       ...createTalentPoolFixture(),
@@ -64,7 +64,7 @@ describe("tsukedashi — banzuke debut placement", () => {
   const pools = createTalentPoolFixture().pools;
 
   it("makushita tsukedashi debuts at makushita rank 60, skipping maezumo", () => {
-    const world = makeMockWorld({ year: 2032 });
+    const world = createWorldFixture({ year: 2032 });
     const c = tdCandidate({ tsukedashi: "makushita" });
     const res = materializeCandidateToRikishiInternal(
       world,
@@ -81,7 +81,7 @@ describe("tsukedashi — banzuke debut placement", () => {
   });
 
   it("sandanme tsukedashi debuts at sandanme rank 80", () => {
-    const world = makeMockWorld({ year: 2032 });
+    const world = createWorldFixture({ year: 2032 });
     const c = tdCandidate({ tsukedashi: "sandanme" });
     const res = materializeCandidateToRikishiInternal(
       world,
@@ -97,7 +97,7 @@ describe("tsukedashi — banzuke debut placement", () => {
   });
 
   it("a standard recruit still debuts at jonokuchi via maezumo", () => {
-    const world = makeMockWorld({ year: 2032 });
+    const world = createWorldFixture({ year: 2032 });
     const c = tdCandidate({ tsukedashi: undefined, birthYear: 2014 });
     const res = materializeCandidateToRikishiInternal(
       world,

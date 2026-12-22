@@ -5,17 +5,17 @@
 import { describe, it, expect } from "vitest";
 import { evaluateObjectives, issueYearlyObjectives } from "@/engine/objectives/ObjectivesService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { PlayerObjective } from "@/engine/types/objectives";
 
 function careerWorld(settings?: WorldState["settings"]): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "obj-test",
     year: 2030,
     playerHeyaId: "h-player",
     heyas: new Map([
-      ["h-player", makeMockHeya("h-player", { funds: 10_000_000, politicalCapital: 50 })],
+      ["h-player", createHeyaFixture("h-player", { funds: 10_000_000, politicalCapital: 50 })],
     ]),
     rikishi: new Map(),
     settings: settings ?? { careerMode: "career", archiveMode: "standard" },
@@ -26,7 +26,7 @@ function careerWorld(settings?: WorldState["settings"]): WorldState {
 function withSekitori(world: WorldState, count: number) {
   for (let i = 0; i < count; i++) {
     const id = `r-sek-${i}`;
-    world.rikishi.set(id, mockRikishi(id, { heyaId: "h-player", division: "makuuchi" }));
+    world.rikishi.set(id, createRikishiFixture(id, { heyaId: "h-player", division: "makuuchi" }));
   }
 }
 

@@ -128,6 +128,29 @@ export const AGE_BY_RANK: Record<Rank, { mean: number; stdDev: number; min: numb
     jonokuchi: { mean: 17, stdDev: 1.5, min: 15, max: 21 },
   };
 
+/**
+ * Genesis-only age distribution — D16. Genesis mints a cross-sectional
+ * snapshot of an ongoing ecosystem: survivors accumulate at rank, so the
+ * means sit a year or two above the intake table and the max caps extend
+ * into the real veteran span (active makuuchi veterans fight to ~38,
+ * juryo grinders to mid-30s). The intake table (AGE_BY_RANK) stays narrow
+ * because recruits genuinely are young — the two channels must not share
+ * a distribution (register warning: rollAgeForRank serves both).
+ */
+export const GENESIS_AGE_BY_RANK: Record<Rank, { mean: number; stdDev: number; min: number; max: number }> =
+  {
+    yokozuna: { mean: 30, stdDev: 3.5, min: 22, max: 36 },
+    ozeki: { mean: 28.5, stdDev: 3.5, min: 21, max: 36 },
+    sekiwake: { mean: 27.5, stdDev: 3, min: 20, max: 35 },
+    komusubi: { mean: 27, stdDev: 3, min: 20, max: 34 },
+    maegashira: { mean: 28, stdDev: 4, min: 19, max: 38 },
+    juryo: { mean: 26, stdDev: 3.5, min: 18, max: 36 },
+    makushita: { mean: 23, stdDev: 3, min: 16, max: 32 },
+    sandanme: { mean: 21, stdDev: 2.5, min: 15, max: 28 },
+    jonidan: { mean: 19, stdDev: 2, min: 15, max: 25 },
+    jonokuchi: { mean: 18, stdDev: 1.5, min: 15, max: 23 },
+  };
+
 /** Size potential ranges (post-maturity ceiling). */
 export const SIZE_POTENTIAL = {
   heightCm: { mean: 183, stdDev: 7, min: 165, max: 208 },

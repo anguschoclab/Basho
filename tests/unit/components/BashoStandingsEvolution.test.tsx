@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * WS3 — the chart must derive from the canonical flat `matches` array
@@ -292,8 +292,8 @@ describe("BashoStandingsEvolution component (WS3)", () => {
       ]),
     };
     const rikishiMap = new Map([
-      ["r1", mockRikishi("r1", { shikona: "Alpha", rank: "maegashira" })],
-      ["r2", mockRikishi("r2", { shikona: "Beta", rank: "maegashira" })],
+      ["r1", createRikishiFixture("r1", { shikona: "Alpha", rank: "maegashira" })],
+      ["r2", createRikishiFixture("r2", { shikona: "Beta", rank: "maegashira" })],
     ]);
 
     render(

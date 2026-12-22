@@ -20,7 +20,7 @@ import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { BoutLogEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeBout(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -71,7 +71,7 @@ function runBattle(seed: string, east: Rikishi, west: Rikishi, ticks: number) {
   return { phaseTag, st: stableStateSnapshot(st), boutLog, results };
 }
 
-type RikishiOverrides = Parameters<typeof mockRikishi>[1];
+type RikishiOverrides = Parameters<typeof createRikishiFixture>[1];
 const MATCHUPS: Array<[label: string, east: RikishiOverrides, west: RikishiOverrides]> = [
   [
     "balanced-50s",
@@ -95,8 +95,8 @@ describe("resolveTachiaiV2 — golden master", () => {
     for (const seed of ["tachiai-A", "tachiai-B"]) {
       it(`${label} / ${seed}`, () => {
         const bout = makeBout();
-        const east = mockRikishi("r-east", eOv);
-        const west = mockRikishi("r-west", wOv);
+        const east = createRikishiFixture("r-east", eOv);
+        const west = createRikishiFixture("r-west", wOv);
         const st = initEngineStateV2(bout, east, west);
         const boutLog: BoutLogEntry[] = [];
         resolveTachiaiV2(new SeededRNG(seed), bout, east, west, st, boutLog);
@@ -111,8 +111,8 @@ describe("battle ticks — golden master (belt or push per tachiai outcome)", ()
   for (const [label, eOv, wOv] of MATCHUPS) {
     for (const seed of ["battle-A", "battle-B", "battle-C"]) {
       it(`${label} / ${seed}`, () => {
-        const east = mockRikishi("r-east", eOv);
-        const west = mockRikishi("r-west", wOv);
+        const east = createRikishiFixture("r-east", eOv);
+        const west = createRikishiFixture("r-west", wOv);
         const { phaseTag, st, boutLog, results } = runBattle(seed, east, west, 12);
         expect(phaseTag).toMatchSnapshot();
         expect(results).toMatchSnapshot();

@@ -13,14 +13,14 @@ vi.mock("@/state/game/useGame", () => ({
 }));
 
 import { YushoRaceWidget } from "@/components/dashboard/YushoRaceWidget";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorldWithBasho(rikishi: Rikishi[], wins: number[]): WorldState {
-  const world = makeMockWorld();
-  world.competition.basho = makeMockBasho({
+  const world = createWorldFixture();
+  world.competition.basho = createBashoFixture({
     standings: toKeyedMap(
       rikishi,
       (r) => r.id,
@@ -45,7 +45,7 @@ describe("YushoRaceWidget", () => {
   });
 
   it("renders EmptyState when no active basho", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     delete world.competition.basho;
     mockUseGame.mockReturnValue({ state: { world } });
 
@@ -59,8 +59,8 @@ describe("YushoRaceWidget", () => {
   });
 
   it("renders EmptyState when no contenders", () => {
-    const world = makeMockWorld();
-    world.competition.basho = makeMockBasho({ standings: new Map() });
+    const world = createWorldFixture();
+    world.competition.basho = createBashoFixture({ standings: new Map() });
     mockUseGame.mockReturnValue({ state: { world } });
 
     render(
@@ -73,12 +73,12 @@ describe("YushoRaceWidget", () => {
   });
 
   it("renders top contenders with avatars and badges", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       division: "makuuchi",
       shikona: "Alpha",
       currentBashoWins: 10,
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       division: "makuuchi",
       shikona: "Beta",
       currentBashoWins: 8,
@@ -98,7 +98,7 @@ describe("YushoRaceWidget", () => {
   });
 
   it("navigates to banzuke on header action click", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       division: "makuuchi",
       shikona: "Alpha",
       currentBashoWins: 10,

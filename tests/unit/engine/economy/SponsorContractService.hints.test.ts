@@ -12,7 +12,7 @@ import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
-import { createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
   const rel: SponsorRelationship = createSponsorRelationship("rel1", {
@@ -50,7 +50,7 @@ function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
     sponsors: new Map([["s1", sponsor]]),
     koenkais: new Map(),
   };
-  return makeMockWorld({
+  return createWorldFixture({
     economy: { sponsorPool: pool },
     week: 10,
   });
@@ -111,7 +111,7 @@ describe("renewSponsorContract — hints optimization", () => {
       ...sponsor.relationships[0],
       relId: "rel2",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors: new Map([["s1", sponsor]]),

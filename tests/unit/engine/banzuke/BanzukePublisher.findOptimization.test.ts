@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName } from "@/engine/types/basho";
@@ -15,13 +15,13 @@ function makeWorldForPublish(
   for (const r of rikishiList) {
     rikishiMap.set(r.id, r);
   }
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     day: 15,
     standings: standingsMap,
     bashoName: "hatsu" as BashoName,
     isActive: false,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: rikishiMap,
     currentBasho: basho,
     cyclePhase: "post_basho",
@@ -50,7 +50,7 @@ function findLoggedEvents(
 
 describe("BanzukePublisher.findOptimization — regression tests", () => {
   it("kadoban+promotion duplicate events: banzuke_movement uses promotion event fields, not kadoban status", () => {
-    const r = mockRikishi("r-ozeki", {
+    const r = createRikishiFixture("r-ozeki", {
       shikona: "OzekiFaller",
       rank: "ozeki",
       rankNumber: 1,
@@ -78,7 +78,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
   });
 
   it("sanyakuPromotionThisBasho set when maegashira promoted to sanyaku", () => {
-    const r = mockRikishi("r-maegashira-1", {
+    const r = createRikishiFixture("r-maegashira-1", {
       shikona: "RisingStar",
       rank: "maegashira",
       rankNumber: 1,
@@ -104,7 +104,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
   });
 
   it("sanyakuPromotionThisBasho not set when rikishi stays maegashira", () => {
-    const r = mockRikishi("r-maegashira-low", {
+    const r = createRikishiFixture("r-maegashira-low", {
       shikona: "SteadyRiki",
       rank: "maegashira",
       rankNumber: 15,
@@ -130,7 +130,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
   });
 
   it("ozeki_promotion BASHO_STATUS event fires when new entry rank is ozeki", () => {
-    const r = mockRikishi("r-sekiwake", {
+    const r = createRikishiFixture("r-sekiwake", {
       shikona: "NextOzeki",
       rank: "sekiwake",
       rankNumber: 1,
@@ -154,7 +154,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
   });
 
   it("yokozuna promotion assigns dohyo-iri style", () => {
-    const r = mockRikishi("r-ozeki-yusho", {
+    const r = createRikishiFixture("r-ozeki-yusho", {
       shikona: "YokozunaHopeful",
       rank: "ozeki",
       rankNumber: 1,

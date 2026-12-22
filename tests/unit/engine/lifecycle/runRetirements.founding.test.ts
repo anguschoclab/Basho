@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorldState } from "@/engine/types/world";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP, FOUNDING_CHANCE } from "@/constants/engine/economic";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorldWithMyoseki(overrides: Partial<WorldState> = {}): WorldState {
-  const world = makeMockWorld(overrides);
+  const world = createWorldFixture(overrides);
   world.economy.myosekiMarket = {
     stocks: {
       "ms-1": {
@@ -36,10 +36,10 @@ describe("runRetirements — stable founding", () => {
     // Use a seed that we know triggers founding (FOUNDING_CHANCE = 0.35)
     // We'll try a few seeds to find one that triggers; but the logic should
     // be deterministic: if rng.bool(FOUNDING_CHANCE) returns true, found.
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r-ret"] });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r-ret"] });
     world.heyas.set("heya-1", heya);
 
-    const retiree = mockRikishi("r-ret", {
+    const retiree = createRikishiFixture("r-ret", {
       heyaId: "heya-1",
       rank: "ozeki",
       birthYear: 1980,
@@ -93,12 +93,12 @@ describe("runRetirements — stable founding", () => {
 
   it("lower-division deshi follow the founder to the branched stable", () => {
     // Parent roster: founder + three unsalaried deshi + a sekitori who stays.
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       rikishiIds: ["r-ret", "r-jk", "r-sd", "r-ms", "r-juryo"],
     });
     world.heyas.set("heya-1", heya);
 
-    const retiree = mockRikishi("r-ret", {
+    const retiree = createRikishiFixture("r-ret", {
       heyaId: "heya-1",
       rank: "ozeki",
       division: "makuuchi",
@@ -109,10 +109,10 @@ describe("runRetirements — stable founding", () => {
       economics: { retirementFund: 200_000_000 },
     });
     world.rikishi.set("r-ret", retiree);
-    world.rikishi.set("r-jk", mockRikishi("r-jk", { heyaId: "heya-1", division: "jonokuchi" }));
-    world.rikishi.set("r-sd", mockRikishi("r-sd", { heyaId: "heya-1", division: "sandanme" }));
-    world.rikishi.set("r-ms", mockRikishi("r-ms", { heyaId: "heya-1", division: "makushita" }));
-    world.rikishi.set("r-juryo", mockRikishi("r-juryo", { heyaId: "heya-1", division: "juryo" }));
+    world.rikishi.set("r-jk", createRikishiFixture("r-jk", { heyaId: "heya-1", division: "jonokuchi" }));
+    world.rikishi.set("r-sd", createRikishiFixture("r-sd", { heyaId: "heya-1", division: "sandanme" }));
+    world.rikishi.set("r-ms", createRikishiFixture("r-ms", { heyaId: "heya-1", division: "makushita" }));
+    world.rikishi.set("r-juryo", createRikishiFixture("r-juryo", { heyaId: "heya-1", division: "juryo" }));
 
     let foundSeed: string | null = null;
     for (let i = 0; i < 100; i++) {
@@ -153,13 +153,13 @@ describe("runRetirements — stable founding", () => {
   it("does NOT found a stable when heya count is at cap", () => {
     // Fill world to cap
     for (let i = 0; i < HEYA_COUNT_CAP; i++) {
-      world.heyas.set(`heya-${i}`, makeMockHeya(`heya-${i}`));
+      world.heyas.set(`heya-${i}`, createHeyaFixture(`heya-${i}`));
     }
 
-    const heya = makeMockHeya("heya-cap", { rikishiIds: ["r-ret2"] });
+    const heya = createHeyaFixture("heya-cap", { rikishiIds: ["r-ret2"] });
     world.heyas.set("heya-cap", heya);
 
-    const retiree = mockRikishi("r-ret2", {
+    const retiree = createRikishiFixture("r-ret2", {
       heyaId: "heya-cap",
       rank: "yokozuna",
       birthYear: 1979,
@@ -194,10 +194,10 @@ describe("runRetirements — stable founding", () => {
   });
 
   it("does NOT found a stable when RNG says no", () => {
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r-ret3"] });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r-ret3"] });
     world.heyas.set("heya-1", heya);
 
-    const retiree = mockRikishi("r-ret3", {
+    const retiree = createRikishiFixture("r-ret3", {
       heyaId: "heya-1",
       rank: "sekiwake",
       birthYear: 1980,

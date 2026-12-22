@@ -6,7 +6,7 @@
  * Saves that predate the field backfill it from the careerHistory tail.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
@@ -37,16 +37,16 @@ function snapshot(overrides: Partial<CareerSnapshot>): CareerSnapshot {
 }
 
 function runPublish(
-  rikishiOverrides: Parameters<typeof mockRikishi>[1],
+  rikishiOverrides: Parameters<typeof createRikishiFixture>[1],
   standings: { wins: number; losses: number }
 ) {
-  const r = mockRikishi("r1", {
+  const r = createRikishiFixture("r1", {
     division: "makuuchi",
     rank: "maegashira",
     ...rikishiOverrides,
   });
-  const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-  const lastBasho = makeMockBasho({ bashoName: "hatsu", matches: [] });
+  const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+  const lastBasho = createBashoFixture({ bashoName: "hatsu", matches: [] });
   const builder = createImpactBuilder("test");
   buildPerformanceList(world, lastBasho, [["r1", standings]], builder);
   const next = resolveImpacts(world, [builder.build()]);
@@ -73,13 +73,13 @@ describe("consecutiveBashoFought — basho-publish update", () => {
   it("resets to 0 on a full-kyujo basho (synthesized absence row)", () => {
     // No standings row at all → the eligible-set synthesis produces a
     // full-absence entry.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       division: "makuuchi",
       rank: "maegashira",
       consecutiveBashoFought: 44,
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const lastBasho = makeMockBasho({ bashoName: "hatsu", matches: [] });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const lastBasho = createBashoFixture({ bashoName: "hatsu", matches: [] });
     const builder = createImpactBuilder("test");
     buildPerformanceList(world, lastBasho, [], builder);
     const next = resolveImpacts(world, [builder.build()]);

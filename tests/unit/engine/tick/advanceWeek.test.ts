@@ -6,7 +6,7 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type {
   HeyaTrainingState,
   IndividualFocus,
@@ -48,16 +48,16 @@ function makeTrainingState(
 
 describe("TrainingService.applyWeeklyTraining — injured rikishi on protect focus", () => {
   it("reduces fatigue when injured rikishi has protect focus", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       fatigue: 60,
     });
-    const heya = makeMockHeya("h1", { name: "TestHeya", rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { name: "TestHeya", rikishiIds: ["r1"] });
 
     const focusSlots: IndividualFocus[] = [{ rikishiId: "r1", focusType: "protect" }];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
       training: { heyaStates: makeTrainingState("h1", "balanced", "normal", focusSlots) },
@@ -71,16 +71,16 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi on protect foc
   });
 
   it("reduces fatigue when injured rikishi has rebuild focus", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       fatigue: 70,
     });
-    const heya = makeMockHeya("h1", { name: "TestHeya", rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { name: "TestHeya", rikishiIds: ["r1"] });
 
     const focusSlots: IndividualFocus[] = [{ rikishiId: "r1", focusType: "rebuild" }];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
       training: { heyaStates: makeTrainingState("h1", "balanced", "high", focusSlots) },
@@ -100,15 +100,15 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi on protect foc
 
 describe("TrainingService.applyWeeklyTraining — injured rikishi with no protection", () => {
   it("still accumulates fatigue when injured with no protect/rebuild focus", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       fatigue: 60,
     });
-    const heya = makeMockHeya("h1", { name: "TestHeya", rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { name: "TestHeya", rikishiIds: ["r1"] });
 
     // No focus slots for this rikishi
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
       training: { heyaStates: makeTrainingState("h1", "punishing", "low") },
@@ -129,14 +129,14 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi with no protec
 
 describe("TrainingService.applyWeeklyTraining — healthy rikishi growth", () => {
   it("does not apply growth to injured rikishi", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       stats: { power: 60 },
     });
-    const heya = makeMockHeya("h1", { name: "TestHeya", rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { name: "TestHeya", rikishiIds: ["r1"] });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
       training: { heyaStates: makeTrainingState("h1", "intensive", "normal") },
@@ -152,14 +152,14 @@ describe("TrainingService.applyWeeklyTraining — healthy rikishi growth", () =>
   });
 
   it("keeps fatigue within [0, 100] bounds", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: false,
       fatigue: 95,
     });
-    const heya = makeMockHeya("h1", { name: "TestHeya", rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { name: "TestHeya", rikishiIds: ["r1"] });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
       training: { heyaStates: makeTrainingState("h1", "punishing", "low") },

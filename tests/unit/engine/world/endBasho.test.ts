@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { endBasho } from "@/engine/core/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 // Mock post-basho resolution to avoid complex setup
 vi.mock("@/engine/core/SimulationRunner", () => ({
@@ -8,7 +8,7 @@ vi.mock("@/engine/core/SimulationRunner", () => ({
 }));
 
 function makeTestBasho(standings: ConstructorParameters<typeof Map<string, { wins: number; losses: number; absences: number }>>[0] = []) {
-  return makeMockBasho({
+  return createBashoFixture({
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
@@ -25,7 +25,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
     // This test verifies that onBashoEnded is called only once during endBasho.
     // After fix, endBasho should not call onBashoEnded if it's already called
     // in concludeBashoCompetition.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       currentBasho: makeTestBasho(),
       cyclePhase: "active_basho",
     });
@@ -37,7 +37,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
   });
 
   it("Test 9.2: endBasho returns a world with basho results recorded", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       currentBasho: makeTestBasho(),
       cyclePhase: "active_basho",
     });
@@ -46,13 +46,13 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
   });
 
   it("Test 9.3: endBasho handles missing currentBasho gracefully", () => {
-    const world = makeMockWorld({ currentBasho: undefined });
+    const world = createWorldFixture({ currentBasho: undefined });
     expect(() => endBasho(world)).not.toThrow();
   });
 
   it("Test 9.4: endBasho preserves rikishi data", () => {
-    const rikishi = mockRikishi("r1");
-    const world = makeMockWorld({
+    const rikishi = createRikishiFixture("r1");
+    const world = createWorldFixture({
       rikishi: new Map([["r1", rikishi]]),
       currentBasho: makeTestBasho([["r1", { wins: 8, losses: 7, absences: 0 }]]),
       cyclePhase: "active_basho",

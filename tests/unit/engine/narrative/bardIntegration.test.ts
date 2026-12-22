@@ -4,7 +4,7 @@ import * as RegistryService from "@/engine/lifecycle/RegistryService";
 import * as NPCStrategyService from "@/engine/npc/strategy/NPCStrategyService";
 import { SeededRNG } from "@/engine/core/rng";
 import { EventBus } from "@/engine/events/events";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, mockBashoResult, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, mockBashoResult, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 
 function makeEventBusReturn(): EngineEvent {
@@ -40,11 +40,11 @@ describe("Bard Engine Integration", () => {
       availabilityState: "in_talks",
       competingSuitors: [{ heyaId: "heya-1", interestBand: "all_in", offerType: "standard", deadlineWeek: 1 }],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       week: 2,
       year: 2026,
       dayIndexGlobal: 1,
-      heyas: new Map([[ "heya-1", mockHeya("heya-1", { name: "Test Heya", reputation: 50 }) ]]),
+      heyas: new Map([[ "heya-1", createHeyaFixture("heya-1", { name: "Test Heya", reputation: 50 }) ]]),
       recruitment: {
         talentPool: mockTalentPoolState(
           { c1: candidate },
@@ -66,8 +66,8 @@ describe("Bard Engine Integration", () => {
   });
 
   it("RegistryService logs LIFECYCLE_EVENT with wins_milestone status", () => {
-    const r1 = mockRikishi("r1", { shikona: "Wrestler 1", careerWins: 100, currentBashoWins: 1 });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Wrestler 1", careerWins: 100, currentBashoWins: 1 });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
       // runCareerJournalUpdates early-returns without a completed basho in the ledger.

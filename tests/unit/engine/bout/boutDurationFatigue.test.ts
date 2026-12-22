@@ -5,14 +5,14 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule, BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [
         "east",
-        mockRikishi("east", {
+        createRikishiFixture("east", {
           shikona: "East Rikishi",
           fatigue: winnerFatigue,
           division: "makuuchi",
@@ -23,7 +23,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
       ],
       [
         "west",
-        mockRikishi("west", {
+        createRikishiFixture("west", {
           shikona: "West Rikishi",
           fatigue: loserFatigue,
           division: "makuuchi",
@@ -36,7 +36,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
     heyas: new Map([
       [
         "test-heya",
-        mockHeya("test-heya", {
+        createHeyaFixture("test-heya", {
           name: "Test Heya",
           rikishiIds: ["east", "west"],
         }),
@@ -44,7 +44,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {
-      basho: makeMockBasho({
+      basho: createBashoFixture({
         id: "test-basho",
         year: 2025,
         day: 1,

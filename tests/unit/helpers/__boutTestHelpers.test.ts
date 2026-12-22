@@ -8,7 +8,7 @@ import {
   makeMinimalBoutResult,
   makeBoutWorld,
 } from "@tests/helpers/boutTestHelpers";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { beforeEach } from "vitest";
@@ -50,8 +50,8 @@ describe("boutTestHelpers", () => {
     });
 
     it("produces a result usable by generateBoutNarrative without errors", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", currentBashoWins: 5 });
-      const west = mockRikishi("r-west", { shikona: "Beta", currentBashoWins: 2 });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", currentBashoWins: 5 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", currentBashoWins: 2 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -79,8 +79,8 @@ describe("boutTestHelpers", () => {
     });
 
     it("produces a result usable by generateBoutNarrative without errors", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", currentBashoWins: 6 });
-      const west = mockRikishi("r-west", { shikona: "Beta", currentBashoWins: 3 });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", currentBashoWins: 6 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", currentBashoWins: 3 });
       const world = makeBoutWorld(east, west);
       const result = makeMinimalBoutResult();
       expect(() => {
@@ -91,19 +91,19 @@ describe("boutTestHelpers", () => {
 
   describe("makeBoutWorld", () => {
     it("creates a world with two rikishi", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       expect(world.rikishi.get("r-east")).toBe(east);
       expect(world.rikishi.get("r-west")).toBe(west);
     });
 
     it("includes currentBasho when provided via overrides", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
         competition: {
-          basho: makeMockBasho({
+          basho: createBashoFixture({
             id: "b1",
             year: 2025,
             bashoNumber: 1,
@@ -116,8 +116,8 @@ describe("boutTestHelpers", () => {
     });
 
     it("does not include currentBasho when not provided", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       expect(world.competition.basho).toBeUndefined();
     });

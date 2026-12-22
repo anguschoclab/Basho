@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveBatchDivisionPlayoffs, simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -13,24 +13,24 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * Red until resolveBatchDivisionPlayoffs exists and is wired.
  */
 
-function buildTiedWorld(): ReturnType<typeof makeMockWorld> {
-  const world = makeMockWorld({ seed: "batch-playoff-test" });
+function buildTiedWorld(): ReturnType<typeof createWorldFixture> {
+  const world = createWorldFixture({ seed: "batch-playoff-test" });
   const roster: Rikishi[] = [];
   // 3 jonokuchi tied at the top — tomoe-sen territory
   for (let i = 1; i <= 3; i++) {
     roster.push(
-      mockRikishi(`jk-${i}`, { division: "jonokuchi", rank: "jonokuchi", rankNumber: i, side: "east" })
+      createRikishiFixture(`jk-${i}`, { division: "jonokuchi", rank: "jonokuchi", rankNumber: i, side: "east" })
     );
   }
   // 2 sandanme tied — single kettei-sen
   for (let i = 1; i <= 2; i++) {
     roster.push(
-      mockRikishi(`sd-${i}`, { division: "sandanme", rank: "sandanme", rankNumber: i, side: "east" })
+      createRikishiFixture(`sd-${i}`, { division: "sandanme", rank: "sandanme", rankNumber: i, side: "east" })
     );
   }
   // 1 makushita clear winner — no playoff
   roster.push(
-    mockRikishi("ms-1", { division: "makushita", rank: "makushita", rankNumber: 1, side: "east" })
+    createRikishiFixture("ms-1", { division: "makushita", rank: "makushita", rankNumber: 1, side: "east" })
   );
   for (const r of roster) world.rikishi.set(r.id, r);
   return world;
@@ -39,7 +39,7 @@ function buildTiedWorld(): ReturnType<typeof makeMockWorld> {
 describe("batch-path lower-division playoffs", () => {
   it("resolves playoffs for tied lower divisions and crowns single leaders directly", () => {
     const world = buildTiedWorld();
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings.set("jk-1", { wins: 7, losses: 0 });
     basho.standings.set("jk-2", { wins: 7, losses: 0 });
     basho.standings.set("jk-3", { wins: 7, losses: 0 });
@@ -69,7 +69,7 @@ describe("batch-path lower-division playoffs", () => {
 
   it("produces no playoff for divisions without tied leaders", () => {
     const world = buildTiedWorld();
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings.set("jk-1", { wins: 7, losses: 0 });
     basho.standings.set("jk-2", { wins: 6, losses: 1 });
 
@@ -88,9 +88,9 @@ describe("batch-path lower-division playoffs", () => {
  */
 describe("per-division kimarite capture (batch path)", () => {
   function mkDivisionWorld() {
-    const world = makeMockWorld({ seed: "kimarite-div-test" });
+    const world = createWorldFixture({ seed: "kimarite-div-test" });
     const mk = (id: string, division: Rikishi["division"], rank: Rikishi["rank"], n: number) =>
-      mockRikishi(id, { division, rank, rankNumber: n, side: n % 2 === 0 ? "east" : "west" });
+      createRikishiFixture(id, { division, rank, rankNumber: n, side: n % 2 === 0 ? "east" : "west" });
     const roster: Rikishi[] = [];
     for (let i = 1; i <= 14; i++) roster.push(mk(`mk-${i}`, "makuuchi", "maegashira", i));
     for (let i = 1; i <= 4; i++) roster.push(mk(`jy-${i}`, "juryo", "juryo", i));

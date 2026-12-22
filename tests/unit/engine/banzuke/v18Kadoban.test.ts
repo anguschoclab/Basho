@@ -23,7 +23,7 @@
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, Division, Rank } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeEntry(
   id: string,
@@ -56,12 +56,12 @@ function banzukeWith(rRank: Rank): BanzukeEntry[] {
 }
 
 function worldFor(entries: BanzukeEntry[], kadoban: Parameters<typeof updateBanzuke>[3]) {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.competition.ozekiKadoban = kadoban;
   for (const e of entries) {
     world.rikishi.set(
       e.rikishiId,
-      mockRikishi(e.rikishiId, {
+      createRikishiFixture(e.rikishiId, {
         rank: e.position.rank,
         division: e.division,
         heyaId: "heya-1",

@@ -15,17 +15,17 @@ import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getH2HReport } from "@/engine/bout/h2h";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 
 function makeBoutWorld(): { world: WorldState; match: MatchSchedule; result: BoutResult } {
-  const world = makeMockWorld({ year: 2025 });
-  const east = mockRikishi("east", { division: "makuuchi", rank: "maegashira" });
-  const west = mockRikishi("west", { division: "makuuchi", rank: "maegashira" });
+  const world = createWorldFixture({ year: 2025 });
+  const east = createRikishiFixture("east", { division: "makuuchi", rank: "maegashira" });
+  const west = createRikishiFixture("west", { division: "makuuchi", rank: "maegashira" });
   world.rikishi.set("east", east);
   world.rikishi.set("west", west);
-  world.competition.basho = makeMockBasho({
+  world.competition.basho = createBashoFixture({
     id: "hatsu-2025",
     bashoName: "hatsu",
     year: 2025,

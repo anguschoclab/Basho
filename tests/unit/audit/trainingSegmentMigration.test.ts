@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 import type { WorldState } from "@/engine/types/world";
 
@@ -46,13 +46,13 @@ function trainingSegment(world: WorldState): TrainingSegmentShape | undefined {
 
 describe("WorldState training segment — structural contract", () => {
   it("world.training exists as a substructure", () => {
-    const world = makeMockWorld({ seed: "training-segment-test" });
+    const world = createWorldFixture({ seed: "training-segment-test" });
     const segment = trainingSegment(world);
     expect(typeof segment, "world.training substructure missing").toBe("object");
   });
 
   it("training fields are readable through world.training, with trainingState renamed", () => {
-    const world = makeMockWorld({ seed: "training-segment-test" });
+    const world = createWorldFixture({ seed: "training-segment-test" });
     const segment = trainingSegment(world);
     expect(typeof segment, "world.training substructure missing").toBe("object");
     if (!segment) return;
@@ -75,7 +75,7 @@ describe("WorldState training segment — structural contract", () => {
     // factory world would make this test vacuously green pre-migration; after
     // migration the factory must fold these legacy convenience overrides into
     // the nested segment instead of emitting flat keys.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "training-segment-test",
       trainingState: new Map(),
       sparringPairs: new Map(),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -10,12 +10,12 @@ import { OPENING_SELLOUT_BASHO_STREAK } from "@/constants/engine/attendance";
 import type { BashoAttendanceDay } from "@/engine/types/attendance";
 
 function worldWithYokozuna() {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
@@ -55,7 +55,7 @@ describe("basho attendance summary aggregation", () => {
     const sales = Array.from({ length: 15 }, (_, i) => 9000 + i * 100);
     const days = sales.map((sold, i) => dayEntry(i + 1, sold));
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK)!;
@@ -72,7 +72,7 @@ describe("basho attendance summary aggregation", () => {
     const attendance = initializeBashoAttendance(world, "hatsu");
     const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, 10000));
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK)!;
@@ -80,7 +80,7 @@ describe("basho attendance summary aggregation", () => {
   });
 
   it("returns undefined when the basho carries no attendance", () => {
-    const basho = makeMockBasho({ bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ bashoName: "hatsu", day: 15 });
     expect(buildAttendanceSummary(basho, 0)).toBeUndefined();
   });
 });
@@ -90,7 +90,7 @@ describe("defensive completion", () => {
     const world = worldWithYokozuna();
     const attendance = initializeBashoAttendance(world, "hatsu");
     const partial = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days: [dayEntry(1, 10816), dayEntry(2, 10816)] },
     };
     const filled = fillMissingAttendanceDays(world, partial);
@@ -106,7 +106,7 @@ describe("defensive completion", () => {
     const attendance = initializeBashoAttendance(world, "hatsu");
     const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, 10000));
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const filled = fillMissingAttendanceDays(world, basho);

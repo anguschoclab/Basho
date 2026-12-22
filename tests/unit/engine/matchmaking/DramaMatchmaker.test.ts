@@ -5,14 +5,14 @@ import {
   isMakuuchiDebut,
 } from "@/engine/matchmaking/DramaMatchmaker";
 import { toIdMap, toKeyedMap } from "@/engine/utils/index";
-import { createRikishiFixture as mockRikishi, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 
 describe("DramaMatchmaker", () => {
   describe("scoreDrama", () => {
     it("scores 7-7 kachi-koshi showdown on Day 15 as 100", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 7, currentBashoLosses: 7 });
       const standings = new Map([
         ["a", { wins: 7, losses: 7 }],
         ["b", { wins: 7, losses: 7 }],
@@ -27,8 +27,8 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scores yusho contender matchup as 85", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 12, currentBashoLosses: 2 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 11, currentBashoLosses: 3 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 12, currentBashoLosses: 2 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 11, currentBashoLosses: 3 });
       const standings = new Map([
         ["a", { wins: 12, losses: 2 }],
         ["b", { wins: 11, losses: 3 }],
@@ -43,12 +43,12 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scores ozeki kadoban survival as 90", () => {
-      const ozeki = mockRikishi("ozeki", {
+      const ozeki = createRikishiFixture("ozeki", {
         rank: "ozeki",
         currentBashoWins: 6,
         currentBashoLosses: 5,
       });
-      const opponent = mockRikishi("opp", { currentBashoWins: 8, currentBashoLosses: 3 });
+      const opponent = createRikishiFixture("opp", { currentBashoWins: 8, currentBashoLosses: 3 });
       const standings = new Map([
         ["ozeki", { wins: 6, losses: 5 }],
         ["opp", { wins: 8, losses: 3 }],
@@ -62,12 +62,12 @@ describe("DramaMatchmaker", () => {
     });
 
     it("does not apply kadoban bonus before day 10", () => {
-      const ozeki = mockRikishi("ozeki", {
+      const ozeki = createRikishiFixture("ozeki", {
         rank: "ozeki",
         currentBashoWins: 2,
         currentBashoLosses: 5,
       });
-      const opponent = mockRikishi("opp", {
+      const opponent = createRikishiFixture("opp", {
         rank: "sekiwake",
         currentBashoWins: 4,
         currentBashoLosses: 3,
@@ -83,8 +83,8 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scores kinboshi hunt as 50", () => {
-      const maegashira = mockRikishi("maegashira", { rank: "maegashira", rankNumber: 10 });
-      const yokozuna = mockRikishi("yokozuna", { rank: "yokozuna" });
+      const maegashira = createRikishiFixture("maegashira", { rank: "maegashira", rankNumber: 10 });
+      const yokozuna = createRikishiFixture("yokozuna", { rank: "yokozuna" });
       const standings = new Map([
         ["maegashira", { wins: 5, losses: 7 }],
         ["yokozuna", { wins: 10, losses: 2 }],
@@ -98,8 +98,8 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scores senshuraku elite matchup as 70", () => {
-      const yokozuna = mockRikishi("yokozuna", { rank: "yokozuna" });
-      const ozeki = mockRikishi("ozeki", { rank: "ozeki" });
+      const yokozuna = createRikishiFixture("yokozuna", { rank: "yokozuna" });
+      const ozeki = createRikishiFixture("ozeki", { rank: "ozeki" });
       const standings = new Map([
         ["yokozuna", { wins: 8, losses: 6 }],
         ["ozeki", { wins: 8, losses: 6 }],
@@ -113,8 +113,8 @@ describe("DramaMatchmaker", () => {
     });
 
     it("returns null for low-drama matchups", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 5, currentBashoLosses: 5 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 5, currentBashoLosses: 5 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 5, currentBashoLosses: 5 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 5, currentBashoLosses: 5 });
       const standings = new Map([
         ["a", { wins: 5, losses: 5 }],
         ["b", { wins: 5, losses: 5 }],
@@ -128,10 +128,10 @@ describe("DramaMatchmaker", () => {
 
   describe("applyDramaBudget", () => {
     it("adds drama labels to high-drama pairings", () => {
-      const rikishiA = mockRikishi("a", { rank: "maegashira", rankNumber: 10 });
-      const rikishiB = mockRikishi("b", { rank: "yokozuna" });
-      const rikishiC = mockRikishi("c", { rank: "maegashira", rankNumber: 5 });
-      const rikishiD = mockRikishi("d", { rank: "maegashira", rankNumber: 6 });
+      const rikishiA = createRikishiFixture("a", { rank: "maegashira", rankNumber: 10 });
+      const rikishiB = createRikishiFixture("b", { rank: "yokozuna" });
+      const rikishiC = createRikishiFixture("c", { rank: "maegashira", rankNumber: 5 });
+      const rikishiD = createRikishiFixture("d", { rank: "maegashira", rankNumber: 6 });
 
       const rikishiMap = new Map([
         ["a", rikishiA],
@@ -161,10 +161,10 @@ describe("DramaMatchmaker", () => {
     });
 
     it("does not create rematches when swapping", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiC = mockRikishi("c", { currentBashoWins: 8, currentBashoLosses: 6 });
-      const rikishiD = mockRikishi("d", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiC = createRikishiFixture("c", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiD = createRikishiFixture("d", { currentBashoWins: 8, currentBashoLosses: 6 });
 
       const rikishiMap = new Map([
         ["a", rikishiA],
@@ -200,7 +200,7 @@ describe("DramaMatchmaker", () => {
     it("respects swap budget limit of 3", () => {
       // Create a scenario where many swaps could improve drama
       const rikishi = Array.from({ length: 10 }, (_, i) =>
-        mockRikishi(`r${i}`, { currentBashoWins: 7, currentBashoLosses: 7 })
+        createRikishiFixture(`r${i}`, { currentBashoWins: 7, currentBashoLosses: 7 })
       );
 
       const rikishiMap = toIdMap(rikishi);
@@ -227,10 +227,10 @@ describe("DramaMatchmaker", () => {
     });
 
     it("increases total drama score through swaps", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiC = mockRikishi("c", { currentBashoWins: 8, currentBashoLosses: 6 });
-      const rikishiD = mockRikishi("d", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiC = createRikishiFixture("c", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiD = createRikishiFixture("d", { currentBashoWins: 8, currentBashoLosses: 6 });
 
       const rikishiMap = new Map([
         ["a", rikishiA],
@@ -265,12 +265,12 @@ describe("DramaMatchmaker", () => {
 
   describe("applyDramaBudget — cache behavioral equivalence", () => {
     it("produces identical results regardless of score caching", () => {
-      const rikishiA = mockRikishi("a", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiB = mockRikishi("b", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiC = mockRikishi("c", { currentBashoWins: 8, currentBashoLosses: 6 });
-      const rikishiD = mockRikishi("d", { currentBashoWins: 8, currentBashoLosses: 6 });
-      const rikishiE = mockRikishi("e", { currentBashoWins: 7, currentBashoLosses: 7 });
-      const rikishiF = mockRikishi("f", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiA = createRikishiFixture("a", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiB = createRikishiFixture("b", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiC = createRikishiFixture("c", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiD = createRikishiFixture("d", { currentBashoWins: 8, currentBashoLosses: 6 });
+      const rikishiE = createRikishiFixture("e", { currentBashoWins: 7, currentBashoLosses: 7 });
+      const rikishiF = createRikishiFixture("f", { currentBashoWins: 7, currentBashoLosses: 7 });
 
       const rikishiMap = new Map([
         ["a", rikishiA],
@@ -307,7 +307,7 @@ describe("DramaMatchmaker", () => {
 
     it("handles sequential swaps correctly (cache updated after first swap)", () => {
       const rikishi = Array.from({ length: 8 }, (_, i) =>
-        mockRikishi(`r${i}`, { currentBashoWins: 7, currentBashoLosses: 7 })
+        createRikishiFixture(`r${i}`, { currentBashoWins: 7, currentBashoLosses: 7 })
       );
 
       const rikishiMap = toIdMap(rikishi);
@@ -340,12 +340,12 @@ describe("DramaMatchmaker", () => {
 
   describe("scoreDrama — demotion_danger", () => {
     it("scores sekiwake with <6 wins on day 12 as demotion_danger", () => {
-      const sekiwake = mockRikishi("seki", {
+      const sekiwake = createRikishiFixture("seki", {
         rank: "sekiwake",
         currentBashoWins: 5,
         currentBashoLosses: 7,
       });
-      const opponent = mockRikishi("opp", {
+      const opponent = createRikishiFixture("opp", {
         rank: "maegashira",
         currentBashoWins: 8,
         currentBashoLosses: 4,
@@ -363,12 +363,12 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scores komusubi with <6 wins on day 12 as demotion_danger", () => {
-      const komusubi = mockRikishi("komu", {
+      const komusubi = createRikishiFixture("komu", {
         rank: "komusubi",
         currentBashoWins: 4,
         currentBashoLosses: 8,
       });
-      const opponent = mockRikishi("opp", {
+      const opponent = createRikishiFixture("opp", {
         rank: "maegashira",
         currentBashoWins: 7,
         currentBashoLosses: 5,
@@ -385,12 +385,12 @@ describe("DramaMatchmaker", () => {
     });
 
     it("does not score demotion_danger for sekiwake with 8 wins on day 12", () => {
-      const sekiwake = mockRikishi("seki", {
+      const sekiwake = createRikishiFixture("seki", {
         rank: "sekiwake",
         currentBashoWins: 8,
         currentBashoLosses: 4,
       });
-      const opponent = mockRikishi("opp", {
+      const opponent = createRikishiFixture("opp", {
         rank: "maegashira",
         currentBashoWins: 7,
         currentBashoLosses: 5,
@@ -406,12 +406,12 @@ describe("DramaMatchmaker", () => {
     });
 
     it("does not score demotion_danger before day 12", () => {
-      const sekiwake = mockRikishi("seki", {
+      const sekiwake = createRikishiFixture("seki", {
         rank: "sekiwake",
         currentBashoWins: 3,
         currentBashoLosses: 7,
       });
-      const opponent = mockRikishi("opp", {
+      const opponent = createRikishiFixture("opp", {
         rank: "maegashira",
         currentBashoWins: 6,
         currentBashoLosses: 4,
@@ -429,14 +429,14 @@ describe("DramaMatchmaker", () => {
 
   describe("scoreDrama — debut_showcase", () => {
     it("scores rookie debut vs sanyaku as debut_showcase", () => {
-      const rookie = mockRikishi("rookie", {
+      const rookie = createRikishiFixture("rookie", {
         rank: "maegashira",
         division: "makuuchi",
         careerWins: 5,
         careerLosses: 3,
         careerHistory: [],
       });
-      const sanyaku = mockRikishi("sanyaku", {
+      const sanyaku = createRikishiFixture("sanyaku", {
         rank: "sekiwake",
         division: "makuuchi",
         careerWins: 200,
@@ -455,14 +455,14 @@ describe("DramaMatchmaker", () => {
     });
 
     it("does not score debut_showcase when rookie vs ozeki (ozeki is not sanyaku here)", () => {
-      const rookie = mockRikishi("rookie", {
+      const rookie = createRikishiFixture("rookie", {
         rank: "maegashira",
         division: "makuuchi",
         careerWins: 5,
         careerLosses: 3,
         careerHistory: [],
       });
-      const ozeki = mockRikishi("ozeki", {
+      const ozeki = createRikishiFixture("ozeki", {
         rank: "ozeki",
         division: "makuuchi",
         careerWins: 200,
@@ -504,7 +504,7 @@ describe("DramaMatchmaker", () => {
   // ── PR #808 equivalence: for...of loop produces same result as .filter().length ──
   describe("debut showcase equivalence (PR #808)", () => {
     it("scoreDrama triggers debut_showcase when rookie has 0 makuuchi bouts via careerHistory", () => {
-      const rookie = mockRikishi("rookie", {
+      const rookie = createRikishiFixture("rookie", {
         shikona: "Rookie",
         rank: "maegashira",
         division: "makuuchi",
@@ -514,7 +514,7 @@ describe("DramaMatchmaker", () => {
         careerLosses: 4,
         careerHistory: [mockCareerSnapshot({ division: "juryo" })],
       });
-      const sanyaku = mockRikishi("sanyaku", {
+      const sanyaku = createRikishiFixture("sanyaku", {
         shikona: "Sanyaku",
         rank: "komusubi",
         division: "makuuchi",
@@ -536,7 +536,7 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scoreDrama does not trigger debut_showcase when rookie has prior makuuchi bouts", () => {
-      const notRookie = mockRikishi("not-rookie", {
+      const notRookie = createRikishiFixture("not-rookie", {
         shikona: "NotRookie",
         rank: "maegashira",
         division: "makuuchi",
@@ -546,7 +546,7 @@ describe("DramaMatchmaker", () => {
         careerLosses: 7,
         careerHistory: [mockCareerSnapshot({ division: "makuuchi" }), mockCareerSnapshot({ division: "juryo" })],
       });
-      const sanyaku = mockRikishi("sanyaku2", {
+      const sanyaku = createRikishiFixture("sanyaku2", {
         shikona: "Sanyaku2",
         rank: "komusubi",
         division: "makuuchi",
@@ -567,7 +567,7 @@ describe("DramaMatchmaker", () => {
     });
 
     it("scoreDrama handles undefined careerHistory without crashing", () => {
-      const rookie = mockRikishi("rookie-no-history", {
+      const rookie = createRikishiFixture("rookie-no-history", {
         shikona: "NoHistory",
         rank: "maegashira",
         division: "makuuchi",
@@ -576,7 +576,7 @@ describe("DramaMatchmaker", () => {
         careerWins: 0,
         careerLosses: 0,
       });
-      const sanyaku = mockRikishi("sanyaku3", {
+      const sanyaku = createRikishiFixture("sanyaku3", {
         shikona: "Sanyaku3",
         rank: "komusubi",
         division: "makuuchi",

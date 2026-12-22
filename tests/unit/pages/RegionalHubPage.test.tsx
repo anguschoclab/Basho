@@ -2,11 +2,11 @@ import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import RegionalHubPage from "@/pages/RegionalHubPage";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let mockWorld: WorldState;
-let playerHeya: ReturnType<typeof mockHeya>;
+let playerHeya: ReturnType<typeof createHeyaFixture>;
 const mockSendCommand = vi.fn();
 
 vi.mock("@/state/game/useGame", () => ({
@@ -30,8 +30,8 @@ vi.mock("@/components/layout/page-shell/index", () => ({
 describe("RegionalHubPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    playerHeya = mockHeya("heya_player", { name: "Player Heya" });
-    const world = makeMockWorld({
+    playerHeya = createHeyaFixture("heya_player", { name: "Player Heya" });
+    const world = createWorldFixture({
       playerHeyaId: "heya_player",
       heyas: new Map([["heya_player", playerHeya]]),
     });

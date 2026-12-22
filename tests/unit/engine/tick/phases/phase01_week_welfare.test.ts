@@ -13,7 +13,7 @@ vi.mock("@/engine/media/MediaService", () => ({
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, makeMediaState } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, makeMediaState } from "@tests/helpers/utils/factoryCore";
 import {
   calculateWeeklyWelfareDelta,
   computeInjuryPressure,
@@ -27,7 +27,7 @@ describe("Phase 01: Week Welfare", () => {
   function createWorld(heyas: Heya[], mediaState?: Partial<MediaState>): WorldState {
     const heyaMap = new Map<string, Heya>();
     for (const h of heyas) heyaMap.set(h.id, h);
-    return makeMockWorld({
+    return createWorldFixture({
       competition: {},
       heyas: heyaMap,
       calendar: { currentWeek: 1 },
@@ -42,7 +42,7 @@ describe("Phase 01: Week Welfare", () => {
     welfareRisk: number,
     complianceState: ComplianceState = "compliant"
   ): Heya {
-    return makeMockHeya(id, {
+    return createHeyaFixture(id, {
       welfareState: {
         welfareRisk,
         activeDiet: "maintenance",

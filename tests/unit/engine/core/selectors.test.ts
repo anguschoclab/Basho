@@ -6,23 +6,23 @@ import {
   getStableFinances,
   selectInjuredRikishi,
 } from "@/engine/core/selectors";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
 describe("selectors", () => {
   describe("getActiveRikishi", () => {
     it("should return empty array if no active rikishi", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       world.rikishi.clear();
       world.activeRikishiIds.clear();
       expect(getActiveRikishi(world)).toEqual([]);
     });
 
     it("should return active rikishi from world", () => {
-      const r1 = mockRikishi("r1", { isRetired: false });
-      const r2 = mockRikishi("r2", { isRetired: true });
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1", { isRetired: false });
+      const r2 = createRikishiFixture("r2", { isRetired: true });
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -36,8 +36,8 @@ describe("selectors", () => {
     });
 
     it("should return memoized result if dayIndexGlobal unchanged", () => {
-      const r1 = mockRikishi("r1", { isRetired: false });
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1", { isRetired: false });
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         dayIndexGlobal: 0,
       });
@@ -45,7 +45,7 @@ describe("selectors", () => {
       const result1 = getActiveRikishi(world);
 
       // Mutate internal state directly to bypass set wrapper to test memoization
-      const r2 = mockRikishi("r2", { isRetired: false });
+      const r2 = createRikishiFixture("r2", { isRetired: false });
       world.activeRikishiIds.add("r2");
       world.rikishi.set("r2", r2);
 
@@ -64,12 +64,12 @@ describe("selectors", () => {
 
   describe("getEligibleOpponents", () => {
     it("should exclude self, injured, and same-heya rikishi", () => {
-      const me = mockRikishi("me", { heyaId: "h1" });
-      const oppEligible = mockRikishi("opp1", { heyaId: "h2", injured: false });
-      const oppSameHeya = mockRikishi("opp2", { heyaId: "h1", injured: false });
-      const oppInjured = mockRikishi("opp3", { heyaId: "h2", injured: true });
+      const me = createRikishiFixture("me", { heyaId: "h1" });
+      const oppEligible = createRikishiFixture("opp1", { heyaId: "h2", injured: false });
+      const oppSameHeya = createRikishiFixture("opp2", { heyaId: "h1", injured: false });
+      const oppInjured = createRikishiFixture("opp3", { heyaId: "h2", injured: true });
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           ["me", me],
           ["opp1", oppEligible],
@@ -84,16 +84,16 @@ describe("selectors", () => {
     });
 
     it("should return empty if target rikishi not found", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       expect(getEligibleOpponents(world, "ghost")).toEqual([]);
     });
   });
 
   describe("getAvailableStables", () => {
     it("should return all stables and memoize", () => {
-      const h1 = makeMockHeya("h1");
-      const h2 = makeMockHeya("h2");
-      const world = makeMockWorld({
+      const h1 = createHeyaFixture("h1");
+      const h2 = createHeyaFixture("h2");
+      const world = createWorldFixture({
         heyas: new Map([
           ["h1", h1],
           ["h2", h2],
@@ -104,7 +104,7 @@ describe("selectors", () => {
       const result1 = getAvailableStables(world);
       expect(result1).toHaveLength(2);
 
-      world.heyas.set("h3", makeMockHeya("h3"));
+      world.heyas.set("h3", createHeyaFixture("h3"));
 
       // Still returns 2 due to memoization
       const result2 = getAvailableStables(world);
@@ -118,33 +118,33 @@ describe("selectors", () => {
 
   describe("getStableFinances", () => {
     it("should return stable funds", () => {
-      const world = makeMockWorld({
-        heyas: new Map([["h1", makeMockHeya("h1", { funds: 12345 })]]),
+      const world = createWorldFixture({
+        heyas: new Map([["h1", createHeyaFixture("h1", { funds: 12345 })]]),
       });
       expect(getStableFinances(world, "h1")).toBe(12345);
     });
 
     it("should return 0 if stable not found", () => {
-      expect(getStableFinances(makeMockWorld(), "nope")).toBe(0);
+      expect(getStableFinances(createWorldFixture(), "nope")).toBe(0);
     });
   });
 
   describe("selectInjuredRikishi", () => {
     it("should return an empty array if there are no rikishi", () => {
-      const world = makeMockWorld({ rikishi: new Map() });
+      const world = createWorldFixture({ rikishi: new Map() });
       expect(selectInjuredRikishi(world)).toEqual([]);
     });
 
     it("should return an empty array if world.rikishi is missing", () => {
-      const world = makeMockWorld({ rikishi: undefined });
+      const world = createWorldFixture({ rikishi: undefined });
       expect(selectInjuredRikishi(world)).toEqual([]);
     });
 
     it("should include rikishi flagged via the flat injured field and exclude healthy ones", () => {
-      const r1 = mockRikishi("r1", { injured: true });
-      const r2 = mockRikishi("r2", { injured: false });
+      const r1 = createRikishiFixture("r1", { injured: true });
+      const r2 = createRikishiFixture("r2", { injured: false });
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -156,7 +156,7 @@ describe("selectors", () => {
     });
 
     it("should include rikishi flagged via injury.isInjured even when injured is false", () => {
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         injured: false,
         injury: {
           type: "sprain",
@@ -165,7 +165,7 @@ describe("selectors", () => {
           weeksRemaining: 2,
         },
       });
-      const r2 = mockRikishi("r2", {
+      const r2 = createRikishiFixture("r2", {
         injured: false,
         injury: {
           type: "sprain",
@@ -175,7 +175,7 @@ describe("selectors", () => {
         },
       });
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -187,8 +187,8 @@ describe("selectors", () => {
     });
 
     it("should memoize the result if the world object is the same", () => {
-      const r1 = mockRikishi("r1", { injured: true });
-      const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
+      const r1 = createRikishiFixture("r1", { injured: true });
+      const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
 
       const result1 = selectInjuredRikishi(world);
       const result2 = selectInjuredRikishi(world);

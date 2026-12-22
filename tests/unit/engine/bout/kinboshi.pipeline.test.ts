@@ -17,7 +17,7 @@ import { describe, it, expect } from "vitest";
 import { simulateBoutForToday } from "@/engine/core/world";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -31,7 +31,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  * winner first to make that explicit).
  */
 function makeKinboshiWorld(): { world: WorldState; match: MatchSchedule } {
-  const east = mockRikishi("r-east", {
+  const east = createRikishiFixture("r-east", {
     rank: "maegashira",
     division: "makuuchi",
     shikona: "Underdog East",
@@ -44,7 +44,7 @@ function makeKinboshiWorld(): { world: WorldState; match: MatchSchedule } {
     currentBashoWins: 3,
     currentBashoLosses: 1,
   });
-  const west = mockRikishi("r-west", {
+  const west = createRikishiFixture("r-west", {
     rank: "yokozuna",
     division: "makuuchi",
     shikona: "Grand Champion",
@@ -61,7 +61,7 @@ function makeKinboshiWorld(): { world: WorldState; match: MatchSchedule } {
     westRikishiId: "r-west",
   };
 
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     year: 2025,
     bashoName: "hatsu",
     day: 1,
@@ -72,7 +72,7 @@ function makeKinboshiWorld(): { world: WorldState; match: MatchSchedule } {
     ]),
   });
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map<string, Rikishi>([
       ["r-east", east],
       ["r-west", west],

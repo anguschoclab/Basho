@@ -4,7 +4,7 @@ import {
   recruitmentBalanceMultipliers,
 } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -14,7 +14,7 @@ function worldWithStables(spec: Record<string, number>): WorldState {
   for (const [heyaId, sekitoriCount] of Object.entries(spec)) {
     const ids: string[] = [];
     for (let i = 0; i < sekitoriCount; i++) {
-      const r = mockRikishi(`${heyaId}-s${i}`, {
+      const r = createRikishiFixture(`${heyaId}-s${i}`, {
         heyaId,
         division: "makuuchi",
         rank: "maegashira",
@@ -22,9 +22,9 @@ function worldWithStables(spec: Record<string, number>): WorldState {
       rikishi.set(r.id, r);
       ids.push(r.id);
     }
-    heyas.set(heyaId, makeMockHeya(heyaId, { rikishiIds: ids }));
+    heyas.set(heyaId, createHeyaFixture(heyaId, { rikishiIds: ids }));
   }
-  return makeMockWorld({ heyas, rikishi });
+  return createWorldFixture({ heyas, rikishi });
 }
 
 beforeEach(() => clearQueryCaches());
@@ -78,7 +78,7 @@ describe("recruitmentBalanceMultipliers", () => {
   });
 
   it("returns 1 for all requested heyas when world has no heyas", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const batch = recruitmentBalanceMultipliers(world, ["a", "b"]);
     expect(batch.get("a")).toBe(1);
     expect(batch.get("b")).toBe(1);

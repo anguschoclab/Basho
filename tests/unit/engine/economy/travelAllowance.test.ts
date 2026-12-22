@@ -5,7 +5,7 @@ import {
   deductTsukebitoCosts,
 } from "@/engine/economy/TravelAllowanceService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Rank } from "@/engine/types/banzuke";
 import {
@@ -23,18 +23,18 @@ import {
 
 describe("distributeKoenkaiToSekitori", () => {
   it("distributes koenkai evenly among sekitori in a heya", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", division: "makuuchi" });
-    const r2 = mockRikishi("r2", { heyaId: "h1", division: "makuuchi" });
-    const r3 = mockRikishi("r3", { heyaId: "h1", division: "juryo" });
-    const r4 = mockRikishi("r4", { heyaId: "h1", division: "makushita" });
-    const r5 = mockRikishi("r5", { heyaId: "h1", division: "makushita" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", division: "makuuchi" });
+    const r3 = createRikishiFixture("r3", { heyaId: "h1", division: "juryo" });
+    const r4 = createRikishiFixture("r4", { heyaId: "h1", division: "makushita" });
+    const r5 = createRikishiFixture("r5", { heyaId: "h1", division: "makushita" });
 
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       koenkaiBand: "moderate",
       rikishiIds: ["r1", "r2", "r3", "r4", "r5"],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -64,13 +64,13 @@ describe("distributeKoenkaiToSekitori", () => {
   });
 
   it("skips heyas with no sekitori", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", division: "makushita" });
-    const heya = makeMockHeya("h1", {
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", division: "makushita" });
+    const heya = createHeyaFixture("h1", {
       koenkaiBand: "moderate",
       rikishiIds: ["r1"],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -84,13 +84,13 @@ describe("distributeKoenkaiToSekitori", () => {
   it("distributes the supporter floor among sekitori for none-band heyas", () => {
     // The none band carries a small informal-supporter floor — even the
     // weakest heya's sekitori receive modest travel money.
-    const r1 = mockRikishi("r1", { heyaId: "h1", division: "makuuchi" });
-    const heya = makeMockHeya("h1", {
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", {
       koenkaiBand: "none",
       rikishiIds: ["r1"],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -103,12 +103,12 @@ describe("distributeKoenkaiToSekitori", () => {
   });
 
   it("handles undefined rikishiIds gracefully", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       koenkaiBand: "moderate",
       rikishiIds: undefined,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -123,14 +123,14 @@ describe("distributeKoenkaiToSekitori", () => {
 
 describe("payTravelAllowance", () => {
   it("pays yokozuna the correct monthly allowance with 70/30 split", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -147,14 +147,14 @@ describe("payTravelAllowance", () => {
   });
 
   it("pays juryo the correct monthly allowance", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "juryo",
       rank: "juryo",
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -170,14 +170,14 @@ describe("payTravelAllowance", () => {
   });
 
   it("skips non-sekitori (makushita and below)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makushita",
       rank: "makushita",
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -189,14 +189,14 @@ describe("payTravelAllowance", () => {
   });
 
   it("handles unknown rank gracefully (allowance = 0)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: malformedInput<Rank>("invalid_rank", "unknown ranks use the service fallback/no-allowance path"),
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -208,13 +208,13 @@ describe("payTravelAllowance", () => {
   });
 
   it("initializes economics if missing", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -230,14 +230,14 @@ describe("payTravelAllowance", () => {
 
 describe("deductTsukebitoCosts", () => {
   it("deducts correct tsukebito cost from yokozuna cash", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
       economics: { cash: 1_000_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -250,14 +250,14 @@ describe("deductTsukebitoCosts", () => {
   });
 
   it("deducts correct tsukebito cost from juryo cash", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "juryo",
       rank: "juryo",
       economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -271,14 +271,14 @@ describe("deductTsukebitoCosts", () => {
   });
 
   it("skips non-sekitori", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makushita",
       rank: "makushita",
       economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -290,14 +290,14 @@ describe("deductTsukebitoCosts", () => {
   });
 
   it("floors cash at 0 when cost exceeds balance", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
       economics: { cash: 100_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -309,14 +309,14 @@ describe("deductTsukebitoCosts", () => {
   });
 
   it("handles unknown rank gracefully (cost = 0)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: malformedInput<Rank>("invalid_rank", "unknown ranks use the service fallback/no-allowance path"),
       economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -332,17 +332,17 @@ describe("deductTsukebitoCosts", () => {
 
 describe("distributeKoenkaiToSekitori — duplicate rikishiIds", () => {
   it("credits travel allowance once per sekitori even if ID is duplicated", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       koenkaiBand: "moderate",
       rikishiIds: ["r1", "r1"], // same ID listed twice
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -360,14 +360,14 @@ describe("distributeKoenkaiToSekitori — duplicate rikishiIds", () => {
 
 describe("payTravelAllowance — duplicate rikishiIds", () => {
   it("pays travel allowance once per sekitori even if ID is duplicated", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
       economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });

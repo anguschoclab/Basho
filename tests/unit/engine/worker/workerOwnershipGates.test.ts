@@ -14,7 +14,7 @@
  * (control — proves the harness isn't just dead).
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -77,10 +77,10 @@ const triggerMessage = async (data: EngineCommand) => {
 };
 
 function gateWorld(): WorldState {
-  const playerHeya = makeMockHeya("h-player", { rikishiIds: ["r-player"] });
-  const rivalHeya = makeMockHeya("h-rival", { rikishiIds: ["r-rival"] });
-  const rivalRikishi = mockRikishi("r-rival", { heyaId: "h-rival" });
-  const playerRikishi = mockRikishi("r-player", { heyaId: "h-player" });
+  const playerHeya = createHeyaFixture("h-player", { rikishiIds: ["r-player"] });
+  const rivalHeya = createHeyaFixture("h-rival", { rikishiIds: ["r-rival"] });
+  const rivalRikishi = createRikishiFixture("r-rival", { heyaId: "h-rival" });
+  const playerRikishi = createRikishiFixture("r-player", { heyaId: "h-player" });
   const oyakata = new Map<string, Oyakata>([
     ["o-player", { id: "o-player", heyaId: "h-player" } as Oyakata],
     ["o-rival", { id: "o-rival", heyaId: "h-rival" } as Oyakata],
@@ -107,7 +107,7 @@ function gateWorld(): WorldState {
       })
     ],
   });
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "h-player",
     heyas: new Map([
       ["h-player", playerHeya],

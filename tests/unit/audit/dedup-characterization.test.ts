@@ -8,7 +8,7 @@
  * of the parallel implementation a no-op.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -58,7 +58,7 @@ describe("D1 loan repayment characterization", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
     builder = createImpactBuilder("test");
   });
 
@@ -76,7 +76,7 @@ describe("D1 loan repayment characterization", () => {
   });
 
   it("live impl: partial payment persists updated remainingBalance", () => {
-    const heya = mockHeya("h-1", { funds: 1000 });
+    const heya = createHeyaFixture("h-1", { funds: 1000 });
     heya.activeLoans = [loan({})];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -88,7 +88,7 @@ describe("D1 loan repayment characterization", () => {
   });
 
   it("live impl: full payoff removes loan and emits FINANCIAL_ALERT", () => {
-    const heya = mockHeya("h-1", { funds: 1000 });
+    const heya = createHeyaFixture("h-1", { funds: 1000 });
     heya.activeLoans = [loan({ remainingBalance: 100 })];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -106,7 +106,7 @@ describe("D1 loan repayment characterization", () => {
     // Documents the known divergence vs the dead impl: Math.min(payment,
     // negative balance) yields a negative totalPayment -> funds INCREASE, and
     // the loan is treated as paid off (event emitted). Pinning current truth.
-    const heya = mockHeya("h-1", { funds: 1000 });
+    const heya = createHeyaFixture("h-1", { funds: 1000 });
     heya.activeLoans = [loan({ remainingBalance: -50 })];
     const heyaUpdates: HeyaUpdates = {};
 
@@ -254,7 +254,7 @@ describe("D11 kihaku label ladder", () => {
 // ============================================================================
 
 function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: "elite" | "modest" | "respected" } = {}) {
-  const world = makeMockWorld({ year: 2026, week: 10 });
+  const world = createWorldFixture({ year: 2026, week: 10 });
   const stockId = "stock-1";
   world.economy.myosekiMarket = {
     stocks: {
@@ -270,8 +270,8 @@ function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: "elite"
     },
     history: [],
   }
-  const buyer = mockHeya("heya-buyer", { funds: 500_000_000 });
-  const seller = mockHeya("heya-seller", { funds: 0 });
+  const buyer = createHeyaFixture("heya-buyer", { funds: 500_000_000 });
+  const seller = createHeyaFixture("heya-seller", { funds: 0 });
   world.heyas = new Map([
     ["heya-buyer", buyer],
     ["heya-seller", seller],
@@ -344,7 +344,7 @@ describe("F1 myoseki purchase canonical contract", () => {
 
 describe("F2 candidate signing eligibility", () => {
   function candidateWorld(age: number, tsukedashi?: "makushita" | "sandanme") {
-    const world = makeMockWorld({ year: 2026, week: 10 });
+    const world = createWorldFixture({ year: 2026, week: 10 });
     const cand = createCandidate("cand-1", {
       birthYear: 2026 - age,
       ...(tsukedashi ? { tsukedashi } : {}),
@@ -353,7 +353,7 @@ describe("F2 candidate signing eligibility", () => {
     tp.candidates["cand-1"] = cand;
     tp.pools.high_school.candidatesVisible = ["cand-1"];
     world.recruitment.talentPool = tp;
-    const heya = mockHeya("heya-1", { funds: 0, reputation: 10, rikishiIds: [] });
+    const heya = createHeyaFixture("heya-1", { funds: 0, reputation: 10, rikishiIds: [] });
     world.heyas = new Map([["heya-1", heya]]);
     return { world, cand };
   }
@@ -384,7 +384,7 @@ describe("F2 candidate signing eligibility", () => {
 
 describe("F3 pool initializer parity", () => {
   it("talent pool default caps 450/300/200 + reserves 400/250/150", () => {
-    const world = makeMockWorld({ year: 2026, week: 5 });
+    const world = createWorldFixture({ year: 2026, week: 5 });
     (world as { talentPool?: unknown }).talentPool = undefined;
     const tp = ensureTalentPoolState(world);
     const caps = (pt: TalentPoolType) => [
@@ -399,7 +399,7 @@ describe("F3 pool initializer parity", () => {
   });
 
   it("candidate pool default caps 50/40/30", () => {
-    const world = makeMockWorld({ year: 2026, week: 5 });
+    const world = createWorldFixture({ year: 2026, week: 5 });
     (world as { candidatePool?: unknown }).candidatePool = undefined;
     const cp = ensureCandidatePoolState(world);
     const caps = (pt: TalentPoolType) => [

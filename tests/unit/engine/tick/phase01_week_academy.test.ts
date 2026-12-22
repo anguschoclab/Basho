@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createProspect } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createProspect } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_academy } from "@/engine/tick/phases/phase01_week_academy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { YouthProspect } from "@/engine/types/academy";
 
 function heyaWithAcademy(id: string, prospects: YouthProspect[]) {
-  return mockHeya(id, {
+  return createHeyaFixture(id, {
     rikishiIds: [],
     youthAcademy: {
       level: 1,
@@ -22,7 +22,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("promotes a ceilinged NPC prospect (parity: academy grads were zero)", () => {
     const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-npc", [ceilinged]);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-autograd",
       year: 2027,
       playerHeyaId: "h-player",
@@ -45,7 +45,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
       age: 16,
     });
     const heya = heyaWithAcademy("h-npc", [agedOut]);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-ageout",
       year: 2030,
       playerHeyaId: "h-player",
@@ -60,7 +60,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("keeps an underdeveloped young prospect in the academy", () => {
     const young = createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
     const heya = heyaWithAcademy("h-npc", [young]);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-young",
       year: 2027,
       playerHeyaId: "h-player",
@@ -76,7 +76,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("never auto-graduates the player heya — manual control is the player's decision", () => {
     const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-player", [ceilinged]);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-player",
       year: 2027,
       playerHeyaId: "h-player",
@@ -93,7 +93,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     // displaced the vacancy recruitment loop — academies must substitute
     // for intake in thin stables, not inflate full ones.
     const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
-    const heya = mockHeya("h-npc", {
+    const heya = createHeyaFixture("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
       youthAcademy: {
@@ -105,7 +105,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-noheadroom",
       year: 2027,
       playerHeyaId: "h-player",
@@ -122,7 +122,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     // Enrolled at 16 in 2026; effective age 20 by 2030 — no roster room,
     // so he leaves the sport instead of debuting.
     const agingOut = createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
-    const heya = mockHeya("h-npc", {
+    const heya = createHeyaFixture("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
       youthAcademy: {
@@ -134,7 +134,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-washout",
       year: 2030,
       playerHeyaId: "h-player",
@@ -150,7 +150,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
   it("graduates into a thin stable below target — academy substitutes for vacancy intake", () => {
     const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
-    const heya = mockHeya("h-npc", {
+    const heya = createHeyaFixture("h-npc", {
       rikishiIds: ["x1"],
       rosterTarget: 13,
       youthAcademy: {
@@ -162,7 +162,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
         lastIntakeYear: 2026,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "academy-thin",
       year: 2027,
       playerHeyaId: "h-player",

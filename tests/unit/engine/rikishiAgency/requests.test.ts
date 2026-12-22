@@ -10,18 +10,18 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { readSrcFile } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWith(rikishi: Rikishi[], heyaId = "h-npc"): WorldState {
-  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
+  const world = createWorldFixture({ cyclePhase: "interim", week: 10 });
   const map = new Map<string, Rikishi>();
   for (const r of rikishi) map.set(r.id, r);
   world.rikishi = map;
-  world.heyas.set(heyaId, mockHeya(heyaId, { rikishiIds: rikishi.map((r) => r.id) }));
+  world.heyas.set(heyaId, createHeyaFixture(heyaId, { rikishiIds: rikishi.map((r) => r.id) }));
   return world;
 }
 
@@ -43,7 +43,7 @@ describe("phase01_week_rikishi_agency — registration", () => {
 
 describe("request generation", () => {
   it("exhausted rikishi requests rest", () => {
-    const r = mockRikishi("r-tired", {
+    const r = createRikishiFixture("r-tired", {
       id: "r-tired",
       heyaId: "h-npc",
       fatigue: 85,
@@ -57,7 +57,7 @@ describe("request generation", () => {
   });
 
   it("does not duplicate a pending request of the same type", () => {
-    const r = mockRikishi("r-tired", {
+    const r = createRikishiFixture("r-tired", {
       id: "r-tired",
       heyaId: "h-npc",
       fatigue: 85,
@@ -82,7 +82,7 @@ describe("request generation", () => {
   });
 
   it("does not let another rikishi's same-type pending request block a new request", () => {
-    const r = mockRikishi("r-tired", {
+    const r = createRikishiFixture("r-tired", {
       id: "r-tired",
       heyaId: "h-npc",
       fatigue: 85,
@@ -107,7 +107,7 @@ describe("request generation", () => {
   });
 
   it("respects the request cooldown after a recent request", () => {
-    const r = mockRikishi("r-cd", {
+    const r = createRikishiFixture("r-cd", {
       id: "r-cd",
       heyaId: "h-npc",
       fatigue: 85,
@@ -127,7 +127,7 @@ describe("request generation", () => {
   });
 
   it("healthy content rikishi generate no requests", () => {
-    const r = mockRikishi("r-ok", {
+    const r = createRikishiFixture("r-ok", {
       id: "r-ok",
       heyaId: "h-npc",
       fatigue: 10,
@@ -140,7 +140,7 @@ describe("request generation", () => {
   });
 
   it("writes disposition state onto each rikishi", () => {
-    const r = mockRikishi("r1", { id: "r1", heyaId: "h-npc" });
+    const r = createRikishiFixture("r1", { id: "r1", heyaId: "h-npc" });
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     const agency = next.rikishi.get("r1")!.agency;

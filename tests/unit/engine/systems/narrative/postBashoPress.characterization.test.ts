@@ -12,20 +12,20 @@ import {
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
 import { toIdMap } from "@/engine/utils/index";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const RNG = () => rngFromSeed("press-char-seed", "narrative", "post_basho_press");
 
-function worldWith(...rs: Array<ReturnType<typeof mockRikishi>>): WorldState {
-  return makeMockWorld({
+function worldWith(...rs: Array<ReturnType<typeof createRikishiFixture>>): WorldState {
+  return createWorldFixture({
     rikishi: toIdMap(rs),
     activeRikishiIds: new Set(rs.map((r) => r.id)),
   });
 }
 
 const CHAMPION = () =>
-  mockRikishi("r-champ", {
+  createRikishiFixture("r-champ", {
     shikona: "Championmaru",
     rank: "ozeki",
     division: "makuuchi",
@@ -43,8 +43,8 @@ describe("PostBashoPressService — golden master", () => {
   });
 
   it("generatePrizeWinnerLines (young + veteran age branches)", () => {
-    const young = mockRikishi("r-prize-y", { shikona: "Youngmaru", birthYear: 2002 });
-    const veteran = mockRikishi("r-prize-v", { shikona: "Olderman", birthYear: 1985 });
+    const young = createRikishiFixture("r-prize-y", { shikona: "Youngmaru", birthYear: 2002 });
+    const veteran = createRikishiFixture("r-prize-v", { shikona: "Olderman", birthYear: 1985 });
     expect({
       young: PostBashoPressService.generatePrizeWinnerLines(young, RNG(), "hatsu", 2026),
       veteran: PostBashoPressService.generatePrizeWinnerLines(veteran, RNG(), "hatsu", 2026),
@@ -52,7 +52,7 @@ describe("PostBashoPressService — golden master", () => {
   });
 
   it("generateYokozunaBidLines across win counts", () => {
-    const ozeki = mockRikishi("r-ozeki", { shikona: "Ozesho", rank: "ozeki" });
+    const ozeki = createRikishiFixture("r-ozeki", { shikona: "Ozesho", rank: "ozeki" });
     expect({
       w12: PostBashoPressService.generateYokozunaBidLines(ozeki, RNG(), "hatsu", 2026, 12),
       w13: PostBashoPressService.generateYokozunaBidLines(ozeki, RNG(), "hatsu", 2026, 13),
@@ -61,14 +61,14 @@ describe("PostBashoPressService — golden master", () => {
   });
 
   it("generateOzekiStakeLines", () => {
-    const r = mockRikishi("r-stake", { shikona: "Stakegawa", rank: "sekiwake" });
+    const r = createRikishiFixture("r-stake", { shikona: "Stakegawa", rank: "sekiwake" });
     expect(
       PostBashoPressService.generateOzekiStakeLines(r, RNG(), "hatsu", 2026)
     ).toMatchSnapshot();
   });
 
   it("generateLowerDivisionChampionLines across divisions", () => {
-    const champ = mockRikishi("r-ld", {
+    const champ = createRikishiFixture("r-ld", {
       shikona: "Lowermaru",
       division: "juryo",
       // Migration-explicit input restoration: the snapshot pins output for
@@ -97,9 +97,9 @@ describe("PostBashoPressService — golden master", () => {
 
   it("generatePressConference — full assembly over a fixture world", () => {
     const champ = CHAMPION();
-    const junYusho = mockRikishi("r-jun", { shikona: "Runnerup", rank: "sekiwake" });
-    const prize = mockRikishi("r-prize", { shikona: "Prizeman", birthYear: 1988 });
-    const ozekiBid = mockRikishi("r-bid", {
+    const junYusho = createRikishiFixture("r-jun", { shikona: "Runnerup", rank: "sekiwake" });
+    const prize = createRikishiFixture("r-prize", { shikona: "Prizeman", birthYear: 1988 });
+    const ozekiBid = createRikishiFixture("r-bid", {
       shikona: "Biddyama",
       rank: "ozeki",
       currentBashoWins: 13,

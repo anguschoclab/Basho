@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("AutoSimService — yokozuna vacancy check behavior", () => {
   it("world with an active yokozuna should detect hasYokozuna=true", () => {
-    const world = makeMockWorld();
-    const yokozuna = mockRikishi("yoko-1", { rank: "yokozuna", isRetired: false });
+    const world = createWorldFixture();
+    const yokozuna = createRikishiFixture("yoko-1", { rank: "yokozuna", isRetired: false });
     world.rikishi.set(yokozuna.id, yokozuna);
 
     // Simulate the check logic: Array.from(values).some(r => r.rank === "yokozuna" && !r.isRetired)
@@ -20,8 +20,8 @@ describe("AutoSimService — yokozuna vacancy check behavior", () => {
   });
 
   it("world with only retired yokozuna should detect hasYokozuna=false", () => {
-    const world = makeMockWorld();
-    const retiredYokozuna = mockRikishi("yoko-retired", {
+    const world = createWorldFixture();
+    const retiredYokozuna = createRikishiFixture("yoko-retired", {
       rank: "yokozuna",
       isRetired: true,
     });
@@ -38,8 +38,8 @@ describe("AutoSimService — yokozuna vacancy check behavior", () => {
   });
 
   it("world with no yokozuna should detect hasYokozuna=false", () => {
-    const world = makeMockWorld();
-    const ozeki = mockRikishi("ozeki-1", { rank: "ozeki" });
+    const world = createWorldFixture();
+    const ozeki = createRikishiFixture("ozeki-1", { rank: "ozeki" });
     world.rikishi.set(ozeki.id, ozeki);
 
     let hasYokozuna = false;
@@ -53,8 +53,8 @@ describe("AutoSimService — yokozuna vacancy check behavior", () => {
   });
 
   it("world with injured but active yokozuna should detect hasYokozuna=true", () => {
-    const world = makeMockWorld();
-    const injuredYokozuna = mockRikishi("yoko-injured", {
+    const world = createWorldFixture();
+    const injuredYokozuna = createRikishiFixture("yoko-injured", {
       rank: "yokozuna",
       isRetired: false,
       injured: true,
@@ -72,14 +72,14 @@ describe("AutoSimService — yokozuna vacancy check behavior", () => {
   });
 
   it("for...of loop with early exit matches Array.from().some() result", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // Add many rikishi with no yokozuna
     for (let i = 0; i < 50; i++) {
-      const r = mockRikishi(`r-${i}`, { rank: "maegashira", rankNumber: i + 1 });
+      const r = createRikishiFixture(`r-${i}`, { rank: "maegashira", rankNumber: i + 1 });
       world.rikishi.set(r.id, r);
     }
     // Add a yokozuna at the end
-    const yokozuna = mockRikishi("yoko-late", { rank: "yokozuna" });
+    const yokozuna = createRikishiFixture("yoko-late", { rank: "yokozuna" });
     world.rikishi.set(yokozuna.id, yokozuna);
 
     // Array.from().some() version

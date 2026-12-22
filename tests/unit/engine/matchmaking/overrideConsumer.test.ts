@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { scheduleDivisionDay, scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { toKeyedMap } from "@/engine/utils/index";
@@ -20,7 +20,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
   const mk = (id: string, heyaId: string) => {
     rikishi.set(
       id,
-      mockRikishi(id, {
+      createRikishiFixture(id, {
         heyaId,
         division: "makuuchi",
         rank: "maegashira",
@@ -49,19 +49,19 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
   const heyas = new Map([
     [
       "heya-req",
-      mockHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
+      createHeyaFixture("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
     ],
     [
       "heya-riv",
-      mockHeya("heya-riv", { rikishiIds: ["riv-0", "riv-1", "riv-2", "riv-3"] }),
+      createHeyaFixture("heya-riv", { rikishiIds: ["riv-0", "riv-1", "riv-2", "riv-3"] }),
     ],
     [
       "heya-neu",
-      mockHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
+      createHeyaFixture("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
     ],
   ]);
 
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     day: 1,
     matches: [],
     standings: toKeyedMap(
@@ -71,7 +71,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
     ),
   });
 
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     heyas,
     currentBasho: basho,
@@ -127,7 +127,7 @@ describe("matchmakingOverride consumer", () => {
     const mk = (id: string, heyaId: string) => {
       rikishi.set(
         id,
-        mockRikishi(id, { heyaId, division: "makuuchi", rank: "maegashira" })
+        createRikishiFixture(id, { heyaId, division: "makuuchi", rank: "maegashira" })
       );
     };
     for (let i = 0; i < 6; i++) mk(`req-${i}`, "heya-req");
@@ -136,29 +136,29 @@ describe("matchmakingOverride consumer", () => {
 
     const mkPair = (aId: string, bId: string, heat: number) =>
       ({ id: `${aId}|${bId}`, heyaAId: aId, heyaBId: bId, heat, aWins: 1, bWins: 1 });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       heyas: new Map([
         [
           "heya-req",
-          mockHeya("heya-req", {
+          createHeyaFixture("heya-req", {
             rikishiIds: [...Array(6)].map((_, i) => `req-${i}`),
           }),
         ],
         [
           "heya-rivA",
-          mockHeya("heya-rivA", {
+          createHeyaFixture("heya-rivA", {
             rikishiIds: [...Array(6)].map((_, i) => `rivA-${i}`),
           }),
         ],
         [
           "heya-rivB",
-          mockHeya("heya-rivB", {
+          createHeyaFixture("heya-rivB", {
             rikishiIds: [...Array(6)].map((_, i) => `rivB-${i}`),
           }),
         ],
       ]),
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         day: 1,
         matches: [],
         standings: toKeyedMap(
@@ -227,7 +227,7 @@ function buildJuryoRequesterWorld(): WorldState {
   // 4 juryo rikishi for the requester + 4 neutral juryo — no makuuchi at all.
   const rikishi = new Map<string, Rikishi>();
   const mk = (id: string, heyaId: string) => {
-    rikishi.set(id, mockRikishi(id, { heyaId, division: "juryo", rank: "juryo" }));
+    rikishi.set(id, createRikishiFixture(id, { heyaId, division: "juryo", rank: "juryo" }));
   };
   for (let i = 0; i < 4; i++) mk(`req-${i}`, "heya-req");
   for (let i = 0; i < 4; i++) mk(`neu-${i}`, "heya-neu");
@@ -247,7 +247,7 @@ function buildJuryoRequesterWorld(): WorldState {
     },
   };
 
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     day: 1,
     matches: [],
     standings: toKeyedMap(
@@ -257,18 +257,18 @@ function buildJuryoRequesterWorld(): WorldState {
     ),
   });
 
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     heyas: new Map([
       [
         "heya-req",
-        mockHeya("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
+        createHeyaFixture("heya-req", { rikishiIds: ["req-0", "req-1", "req-2", "req-3"] }),
       ],
       [
         "heya-neu",
-        mockHeya("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
+        createHeyaFixture("heya-neu", { rikishiIds: ["neu-0", "neu-1", "neu-2", "neu-3"] }),
       ],
-      ["heya-riv", mockHeya("heya-riv", { rikishiIds: [] })],
+      ["heya-riv", createHeyaFixture("heya-riv", { rikishiIds: [] })],
     ]),
     currentBasho: basho,
     rivalriesState,

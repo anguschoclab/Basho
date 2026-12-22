@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makuuchi",
     rank: "maegashira",
     heyaId: "test-heya",
@@ -43,7 +43,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const r1 = makeRikishi("r1", { rank: "yokozuna" });
     const r2 = makeRikishi("r2", { rank: "ozeki" });
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -60,7 +60,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const rikishi = new Map<string, Rikishi>();
     for (let i = 1; i <= 3; i++) rikishi.set(`r${i}`, makeRikishi(`r${i}`));
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       currentBasho: basho,
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -74,7 +74,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const rikishi = new Map<string, Rikishi>();
     for (let i = 1; i <= 4; i++) rikishi.set(`r${i}`, makeRikishi(`r${i}`));
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       currentBasho: basho,
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -88,7 +88,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const r1 = makeRikishi("r1");
     const r2 = makeRikishi("r2");
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -105,20 +105,20 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
   it("Test 14.5: handles single rikishi (no playoff needed)", () => {
     const r1 = makeRikishi("r1");
     const basho = makeBasho();
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]), currentBasho: basho });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]), currentBasho: basho });
     const result = resolvePlayoffs(world, basho, ["r1"]);
     expect(result.winner).toBe("r1");
   });
 
   it("Test 14.6: handles empty candidates gracefully", () => {
     const basho = makeBasho();
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() => resolvePlayoffs(world, basho, [])).not.toThrow();
   });
 
   it("Test 14.7: handles missing rikishi gracefully", () => {
     const basho = makeBasho();
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() => resolvePlayoffs(world, basho, ["ghost1", "ghost2"])).not.toThrow();
   });
 
@@ -126,7 +126,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const r1 = makeRikishi("r1");
     const r2 = makeRikishi("r2");
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -143,7 +143,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const r1 = makeRikishi("r1");
     const r2 = makeRikishi("r2");
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -162,7 +162,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const rikishi = new Map<string, Rikishi>();
     for (let i = 1; i <= 4; i++) rikishi.set(`r${i}`, makeRikishi(`r${i}`));
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       currentBasho: basho,
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -178,7 +178,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const m1 = makeRikishi("m1", { rank: "maegashira", rankNumber: 10 });
     const y1 = makeRikishi("y1", { rank: "yokozuna" });
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", m1],
         ["y1", y1],
@@ -196,7 +196,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const rikishi = new Map<string, Rikishi>();
     for (let i = 1; i <= 5; i++) rikishi.set(`r${i}`, makeRikishi(`r${i}`));
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       currentBasho: basho,
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -209,7 +209,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
 
 describe("PlayoffResolver — tomoe-sen (JSA 3-way playoff)", () => {
   const makeWorld = (ids: string[], basho: BashoState) =>
-    makeMockWorld({
+    createWorldFixture({
       rikishi: new Map(ids.map((id) => [id, makeRikishi(id)])),
       currentBasho: basho,
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -354,7 +354,7 @@ describe("PlayoffResolver — kinboshi exclusion (honbasho-only rule)", () => {
       },
     });
     const basho = makeBasho();
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", m1],
         ["y1", y1],

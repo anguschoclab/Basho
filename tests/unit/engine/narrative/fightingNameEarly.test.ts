@@ -3,7 +3,7 @@ import {
   maybeAssignEarlyShikona,
   getEarlyShikonaMotivationBoost,
 } from "@/engine/generation/FightingNameEarly";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {
@@ -12,7 +12,7 @@ function mockRng(seed: string): SeededRNG {
 
 describe("Fighting Name Early System (B11)", () => {
   it("maybeAssignEarlyShikona sets flag for lower-division rikishi with some probability", () => {
-    const r = mockRikishi("fn-1", {
+    const r = createRikishiFixture("fn-1", {
       division: "makushita",
       shikona: "TestRikishi",
     });
@@ -31,7 +31,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("maybeAssignEarlyShikona does not set flag for sekitori (juryo+)", () => {
-    const r = mockRikishi("fn-2", {
+    const r = createRikishiFixture("fn-2", {
       division: "juryo",
       shikona: "TestRikishi",
     });
@@ -44,7 +44,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("maybeAssignEarlyShikona does not set flag for makuuchi", () => {
-    const r = mockRikishi("fn-3", {
+    const r = createRikishiFixture("fn-3", {
       division: "makuuchi",
       shikona: "TestRikishi",
     });
@@ -55,7 +55,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("maybeAssignEarlyShikona does not override existing flag", () => {
-    const r = mockRikishi("fn-4", {
+    const r = createRikishiFixture("fn-4", {
       division: "makushita",
       shikonaConferredEarly: true,
     });
@@ -66,7 +66,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("getEarlyShikonaMotivationBoost returns positive boost for lower divisions with flag", () => {
-    const r = mockRikishi("fn-5", {
+    const r = createRikishiFixture("fn-5", {
       division: "makushita",
       shikonaConferredEarly: true,
     });
@@ -76,7 +76,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("getEarlyShikonaMotivationBoost returns 0 for sekitori with flag", () => {
-    const r = mockRikishi("fn-6", {
+    const r = createRikishiFixture("fn-6", {
       division: "juryo",
       shikonaConferredEarly: true,
     });
@@ -86,7 +86,7 @@ describe("Fighting Name Early System (B11)", () => {
   });
 
   it("getEarlyShikonaMotivationBoost returns 0 without flag", () => {
-    const r = mockRikishi("fn-7", {
+    const r = createRikishiFixture("fn-7", {
       division: "makushita",
     });
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,17 +35,17 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("post-bout injury assessment narrative (6.3)", () => {
   it("post-bout injury assessment when inBoutInjury is non-null", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "EastRiki",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -72,9 +72,9 @@ describe("post-bout injury assessment narrative (6.3)", () => {
   });
 
   it("no injury assessment when inBoutInjury is null", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -92,17 +92,17 @@ describe("post-bout injury assessment narrative (6.3)", () => {
   });
 
   it("serious severity produces assessment text", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "EastRiki",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -130,17 +130,17 @@ describe("post-bout injury assessment narrative (6.3)", () => {
   });
 
   it("injured rikishi identified correctly (east/winner)", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "EastRiki",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

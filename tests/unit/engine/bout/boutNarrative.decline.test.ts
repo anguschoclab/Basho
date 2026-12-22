@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,9 +35,9 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("age-based decline narrative (6.4)", () => {
   it("battle of veterans pre-bout line when both rikishi are 30+", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", birthYear: 1990 });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", birthYear: 1990 });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -56,9 +56,9 @@ describe("age-based decline narrative (6.4)", () => {
   });
 
   it("no battle of veterans when one rikishi is under 30", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", birthYear: 2000 });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", birthYear: 2000 });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -74,13 +74,13 @@ describe("age-based decline narrative (6.4)", () => {
   });
 
   it("father time narrative when loser is in decline phase", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
-    const west = mockRikishi("r2", {
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
+    const west = createRikishiFixture("r2", {
       rank: "ozeki",
       division: "makuuchi",
       declinePhase: "early-decline",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -98,13 +98,13 @@ describe("age-based decline narrative (6.4)", () => {
   });
 
   it("defying age narrative when winner is in late-decline", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       declinePhase: "late-decline",
     });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -125,9 +125,9 @@ describe("age-based decline narrative (6.4)", () => {
   });
 
   it("no decline narrative when both are in peak phase", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -10,15 +10,15 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function baseWorld(): WorldState {
-  const oyakata = mockOyakata("oya-p", { heyaId: "heya-p" });
-  const player = mockHeya("heya-p", {
+  const oyakata = createOyakataFixture("oya-p", { heyaId: "heya-p" });
+  const player = createHeyaFixture("heya-p", {
     oyakataId: "oya-p",
     rikishiIds: [],
     funds: 100_000_000,
     runwayBand: "secure",
   });
-  const rival = mockHeya("heya-r", { rikishiIds: [], funds: 100_000_000 });
-  return makeMockWorld({
+  const rival = createHeyaFixture("heya-r", { rikishiIds: [], funds: 100_000_000 });
+  return createWorldFixture({
     heyas: new Map([
       ["heya-p", player],
       ["heya-r", rival],
@@ -31,12 +31,12 @@ function baseWorld(): WorldState {
 describe("league-aware advisor recommendations", () => {
   it("warns when a rival leads the yusho race over the player's sekitori", () => {
     const world = baseWorld();
-    const mine = mockRikishi("r-p", {
+    const mine = createRikishiFixture("r-p", {
       heyaId: "heya-p",
       division: "makuuchi",
       rank: "maegashira",
     });
-    const theirs = mockRikishi("r-r", {
+    const theirs = createRikishiFixture("r-r", {
       heyaId: "heya-r",
       division: "makuuchi",
       rank: "ozeki",
@@ -46,7 +46,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       day: 10,
       standings: new Map([
         ["r-r", { wins: 10, losses: 0 }],
@@ -64,7 +64,7 @@ describe("league-aware advisor recommendations", () => {
     const world = baseWorld();
     // Rival has a nearly empty roster → vacancies.
     world.heyas.get("heya-r")!.rikishiIds = ["x1"];
-    world.rikishi.set("x1", mockRikishi("x1", { heyaId: "heya-r" }));
+    world.rikishi.set("x1", createRikishiFixture("x1", { heyaId: "heya-r" }));
     // Talent pool with a visible top recruit.
     world.recruitment.talentPool = createTalentPoolFixture();
     world.recruitment.talentPool.candidates["cand-1"] = createCandidate("cand-1", {
@@ -81,12 +81,12 @@ describe("league-aware advisor recommendations", () => {
 
   it("surfaces opponent-model intel for today's opponent", () => {
     const world = baseWorld();
-    const mine = mockRikishi("r-p", {
+    const mine = createRikishiFixture("r-p", {
       heyaId: "heya-p",
       division: "makuuchi",
       rank: "maegashira",
     });
-    const theirs = mockRikishi("r-r", {
+    const theirs = createRikishiFixture("r-r", {
       heyaId: "heya-r",
       division: "makuuchi",
       rank: "maegashira",
@@ -96,7 +96,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       day: 5,
       standings: new Map(),
       matches: [

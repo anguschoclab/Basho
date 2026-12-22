@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { simulateBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**
@@ -19,7 +19,7 @@ const NUMERIC_STATS = [
 ] as const;
 
 function scaled(id: string, power: number): Rikishi {
-  const r = mockRikishi(id, { division: "makuuchi", rank: "maegashira" });
+  const r = createRikishiFixture(id, { division: "makuuchi", rank: "maegashira" });
   for (const k of NUMERIC_STATS) {
     r.stats[k] = power;
   }

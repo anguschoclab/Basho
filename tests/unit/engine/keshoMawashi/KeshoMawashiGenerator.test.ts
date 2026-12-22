@@ -9,7 +9,7 @@ import {
   generateYokozunaTsuna,
   upgradeKeshoMawashi,
 } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { createRikishiFixture as mockRikishi, makeMockWorldWithBrands, mockKeshoMawashi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeMockWorldWithBrands, mockKeshoMawashi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
   samplePromotionJuryo,
@@ -22,7 +22,7 @@ describe("KeshoMawashiGenerator", () => {
     it("generates valid kesho for juryo tier", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -40,7 +40,7 @@ describe("KeshoMawashiGenerator", () => {
     it("generates valid kesho for makuuchi tier", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -56,7 +56,7 @@ describe("KeshoMawashiGenerator", () => {
     it("generates valid kesho for sanyaku tier", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -71,7 +71,7 @@ describe("KeshoMawashiGenerator", () => {
     it("generates valid kesho for yokozuna tier", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -94,7 +94,7 @@ describe("KeshoMawashiGenerator", () => {
       brand!.traditionLevel = 1.0;
       let kesho: ReturnType<typeof generateKeshoMawashi> | undefined;
       for (let i = 0; i < 60 && kesho?.origin !== "heya_legacy"; i++) {
-        const rikishi = mockRikishi(`test-rikishi-${i}`, {
+        const rikishi = createRikishiFixture(`test-rikishi-${i}`, {
           heyaId: heya.id,
           nationality: "Japan",
         });
@@ -110,7 +110,7 @@ describe("KeshoMawashiGenerator", () => {
     it("assigns heyaBrandId from rikishi's heya", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -126,7 +126,7 @@ describe("KeshoMawashiGenerator", () => {
     it("creates kesho on makushita to juryo promotion", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",
@@ -144,7 +144,7 @@ describe("KeshoMawashiGenerator", () => {
     it("upgrades kesho on juryo to makuuchi promotion", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("rikishi-2", {
+      const rikishi = createRikishiFixture("rikishi-2", {
         id: "rikishi-2",
         heyaId: heya.id,
         nationality: "Japan",
@@ -174,7 +174,7 @@ describe("KeshoMawashiGenerator", () => {
     it("creates yokozuna tsuna on yokozuna promotion", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("rikishi-4", {
+      const rikishi = createRikishiFixture("rikishi-4", {
         id: "rikishi-4",
         heyaId: heya.id,
         nationality: "Japan",
@@ -213,7 +213,7 @@ describe("KeshoMawashiGenerator", () => {
     it("generates valid yokozuna tsuna", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -233,7 +233,7 @@ describe("KeshoMawashiGenerator", () => {
     it("sets correct conferral year and basho", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("test-rikishi", {
+      const rikishi = createRikishiFixture("test-rikishi", {
         heyaId: heya.id,
         nationality: "Japan",
       });

@@ -7,7 +7,7 @@
  * origin_first milestone.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
@@ -23,7 +23,7 @@ function promoteToMakuuchi(rikishiId: string): BanzukeEntry {
 }
 
 function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEntry[]) {
-  const lastBasho = makeMockBasho({ bashoName: "hatsu" });
+  const lastBasho = createBashoFixture({ bashoName: "hatsu" });
   const builder = createImpactBuilder("test");
   applyNewRanks(
       world,
@@ -45,12 +45,12 @@ function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEnt
 
 describe("origin-first detection at banzuke publish", () => {
   it("flags the first makuuchi rikishi from an origin", () => {
-    const pioneer = mockRikishi("r_pio", {
+    const pioneer = createRikishiFixture("r_pio", {
       division: "juryo",
       rank: "juryo",
       origin: "Tottori",
     });
-    const world = makeMockWorld({ rikishi: new Map([["r_pio", pioneer]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r_pio", pioneer]]) });
 
     const next = publish(world, [promoteToMakuuchi("r_pio")]);
     const r = next.rikishi.get("r_pio")!;
@@ -59,7 +59,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag when an active same-origin rikishi already reached makuuchi", () => {
-    const established = mockRikishi("r_est", {
+    const established = createRikishiFixture("r_est", {
       division: "makuuchi",
       rank: "maegashira",
       origin: "Tottori",
@@ -72,12 +72,12 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const newcomer = mockRikishi("r_new", {
+    const newcomer = createRikishiFixture("r_new", {
       division: "juryo",
       rank: "juryo",
       origin: "Tottori",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r_est", established],
         ["r_new", newcomer],
@@ -89,7 +89,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag when a historical same-origin rikishi peaked at makuuchi", () => {
-    const newcomer = mockRikishi("r_new", {
+    const newcomer = createRikishiFixture("r_new", {
       division: "juryo",
       rank: "juryo",
       origin: "Shimane",
@@ -104,7 +104,7 @@ describe("origin-first detection at banzuke publish", () => {
       isRetired: true,
       isSummary: true,
     } as RetiredRikishiSummary;
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r_new", newcomer]]),
       historicalRikishi: new Map([["r_old", retired]]),
     });
@@ -114,7 +114,7 @@ describe("origin-first detection at banzuke publish", () => {
   });
 
   it("does not flag a return to makuuchi (prior makuuchi bouts on record)", () => {
-    const returnee = mockRikishi("r_ret", {
+    const returnee = createRikishiFixture("r_ret", {
       division: "juryo",
       rank: "juryo",
       origin: "Saga",
@@ -127,14 +127,14 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r_ret", returnee]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r_ret", returnee]]) });
 
     const next = publish(world, [promoteToMakuuchi("r_ret")]);
     expect(next.rikishi.get("r_ret")!.firstFromOriginThisBasho).toBeFalsy();
   });
 
   it("flags the first san'yaku promotion from an origin", () => {
-    const pioneer = mockRikishi("r_san", {
+    const pioneer = createRikishiFixture("r_san", {
       division: "makuuchi",
       rank: "maegashira",
       origin: "Wakayama",
@@ -147,7 +147,7 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r_san", pioneer]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r_san", pioneer]]) });
 
     const entry = {
       rikishiId: "r_san",

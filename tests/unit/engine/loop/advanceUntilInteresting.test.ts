@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
-import { createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function base(): WorldState {
-  return makeMockWorld({ year: 2030, week: 5, playerHeyaId: "h-player" });
+  return createWorldFixture({ year: 2030, week: 5, playerHeyaId: "h-player" });
 }
 
 describe("shouldHaltAdvance — advance-until-interesting", () => {

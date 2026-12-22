@@ -82,10 +82,10 @@ vi.mock("@/hooks/usePlayerHeya", () => ({
 import { usePlayerHeya } from "@/hooks/usePlayerHeya";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { assertDefined } from "@tests/helpers/assertions";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as baseMakeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(): WorldState {
-  return baseMakeMockWorld({ year: 2026, week: 5 });
+  return createWorldFixture({ year: 2026, week: 5 });
 }
 
 function mockUseGame(world: WorldState | null) {
@@ -132,7 +132,7 @@ describe("FinancesWidget", () => {
 
   it("renders status and balance when heya exists", () => {
     mockUseGame(makeWorld());
-    mockPlayerHeya(makeMockHeya("h1", { name: "TestHeya", funds: 500000, runwayBand: "comfortable" }));
+    mockPlayerHeya(createHeyaFixture("h1", { name: "TestHeya", funds: 500000, runwayBand: "comfortable" }));
 
     renderWidget();
     expect(screen.getByText("Comfortable")).toBeTruthy();
@@ -141,7 +141,7 @@ describe("FinancesWidget", () => {
 
   it("shows risk indicator when financial risk present", () => {
     mockUseGame(makeWorld());
-    mockPlayerHeya(makeMockHeya("h1", { name: "TestHeya", funds: 1000, runwayBand: "desperate", riskIndicators: { financial: true, governance: false, rivalry: false } }));
+    mockPlayerHeya(createHeyaFixture("h1", { name: "TestHeya", funds: 1000, runwayBand: "desperate", riskIndicators: { financial: true, governance: false, rivalry: false } }));
 
     renderWidget();
     expect(screen.getByText(/INSOLVENCY RISK/)).toBeTruthy();
@@ -159,7 +159,7 @@ describe("FinancesWidget", () => {
  */
 describe("FinancesWidget — V22-17 visual separation contract", () => {
   function renderNegativeProjectionWidget() {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       name: "TestHeya",
       funds: 100000,
       runwayBand: "critical",
@@ -168,7 +168,7 @@ describe("FinancesWidget — V22-17 visual separation contract", () => {
       koenkaiBand: "none",
       facilities: { training: 100, recovery: 100, nutrition: 100 },
     });
-    const world = baseMakeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       week: 5,
       playerHeyaId: "h1",

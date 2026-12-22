@@ -3,7 +3,7 @@ import { WorldState } from "@/engine/types/world";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata } from "@/engine/types/oyakata";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakataFactory } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("NPC Sabotage Logic", () => {
   let mockWorld: WorldState;
@@ -12,18 +12,18 @@ describe("NPC Sabotage Logic", () => {
   let rivalHeya: Heya;
 
   beforeEach(() => {
-    mockWorld = makeMockWorld({ playerHeyaId: "player_1", dayIndexGlobal: 0 });
+    mockWorld = createWorldFixture({ playerHeyaId: "player_1", dayIndexGlobal: 0 });
 
-    mockHeya = makeMockHeya("heya_1", { name: "Saboteur Stable", politicalCapital: 50, scandalScore: 0 });
+    mockHeya = createHeyaFixture("heya_1", { name: "Saboteur Stable", politicalCapital: 50, scandalScore: 0 });
 
-    mockOyakata = mockOyakataFactory("oyakata_1", {
+    mockOyakata = createOyakataFixture("oyakata_1", {
       name: "Evil Master",
       archetype: "tyrant",
       traits: { ambition: 90, risk: 50, tradition: 50 },
       temperament: "Vindictive",
     });
 
-    rivalHeya = makeMockHeya("heya_rival", {
+    rivalHeya = createHeyaFixture("heya_rival", {
       name: "Victim Stable",
       politicalCapital: 10,
       scandalScore: 20, // Targetable scandal

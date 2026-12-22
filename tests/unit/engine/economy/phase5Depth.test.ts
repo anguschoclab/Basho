@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import * as TalentPoolScouting from "@/engine/generation/TalentPoolScouting";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -29,14 +29,14 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = makeMockWorld({
+    mockWorld = createWorldFixture({
       year: 2026,
       week: 1,
       playerHeyaId: "heya_1",
       heyas: new Map<string, Heya>([
         [
           "heya_1",
-          mockHeya("heya_1", {
+          createHeyaFixture("heya_1", {
             funds: 1000_000_000,
             regionalPresence: { Mongolia: 10, Georgia: 85 },
             trainingPhilosophy: {
@@ -173,7 +173,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
       if (!phil) throw new Error("Philosophy not found");
 
       // Start succession to Scientist (Technique/Scientific)
-      const incomingOyakata = mockOyakata("new_oyakata", {
+      const incomingOyakata = createOyakataFixture("new_oyakata", {
         archetype: "scientist",
       });
       phil = TrainingPhilosophyService.evolveForSuccessor(phil, incomingOyakata);

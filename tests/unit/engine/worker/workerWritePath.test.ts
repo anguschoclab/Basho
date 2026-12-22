@@ -11,7 +11,7 @@
  * present in the world the worker syncs back after a subsequent TICK_DAY.
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { MediaState } from "@/engine/types/media";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -92,11 +92,11 @@ function lastSyncedWorld(): WorldState {
 
 /** Loads a world with one player heya, then runs `cmd`, then ticks a day. */
 async function runThenTick(cmd: EngineCommand, mutate?: (w: WorldState) => void) {
-  const world = makeMockWorld({ seed: "write-path" });
+  const world = createWorldFixture({ seed: "write-path" });
   world.playerHeyaId = "heya-p";
   world.heyas.set(
     "heya-p",
-    mockHeya("heya-p", {
+    createHeyaFixture("heya-p", {
       name: "Player Heya",
       rikishiIds: [],
       funds: 50_000_000,
@@ -222,7 +222,7 @@ world.economy.mediaState = mockMediaState({ "heya-p": 5 });
     const w = await runThenTick(
       { type: "RETIRE_RIKISHI", rikishiId: "rik-1", reason: "player_initiated_intai" },
       (world) => {
-        world.rikishi.set("rik-1", mockRikishi("rik-1", { heyaId: "heya-p" }));
+        world.rikishi.set("rik-1", createRikishiFixture("rik-1", { heyaId: "heya-p" }));
         world.activeRikishiIds.add("rik-1");
       }
     );

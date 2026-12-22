@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 
 const PLAYER_HEYA_ID = "player-heya";
 
 describe("generateRecommendations", () => {
   it("returns empty list when no player heya exists", () => {
-    const world = makeMockWorld({ playerHeyaId: undefined });
+    const world = createWorldFixture({ playerHeyaId: undefined });
     expect(generateRecommendations(world)).toEqual([]);
   });
 
   it("warns about critical runway", () => {
-    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID });
-    const heya = makeMockHeya(PLAYER_HEYA_ID, { runwayBand: "critical" as const });
+    const world = createWorldFixture({ playerHeyaId: PLAYER_HEYA_ID });
+    const heya = createHeyaFixture(PLAYER_HEYA_ID, { runwayBand: "critical" as const });
     world.heyas.set(PLAYER_HEYA_ID, heya);
     const recs = generateRecommendations(world);
     const financeRec = recs.find((r) => r.category === "finance" && r.priority === "critical");
@@ -20,8 +20,8 @@ describe("generateRecommendations", () => {
   });
 
   it("warns about an undermanned roster", () => {
-    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID });
-    const heya = makeMockHeya(PLAYER_HEYA_ID, { rikishiIds: ["r1", "r2", "r3"] });
+    const world = createWorldFixture({ playerHeyaId: PLAYER_HEYA_ID });
+    const heya = createHeyaFixture(PLAYER_HEYA_ID, { rikishiIds: ["r1", "r2", "r3"] });
     world.heyas.set(PLAYER_HEYA_ID, heya);
     const recs = generateRecommendations(world);
     const rosterRec = recs.find((r) => r.id === "roster-undermanned");
@@ -29,10 +29,10 @@ describe("generateRecommendations", () => {
   });
 
   it("flags active heated rivalries", () => {
-    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID });
-    const heya = makeMockHeya(PLAYER_HEYA_ID);
+    const world = createWorldFixture({ playerHeyaId: PLAYER_HEYA_ID });
+    const heya = createHeyaFixture(PLAYER_HEYA_ID);
     world.heyas.set(PLAYER_HEYA_ID, heya);
-    const r1 = mockRikishi("r1", { heyaId: PLAYER_HEYA_ID });
+    const r1 = createRikishiFixture("r1", { heyaId: PLAYER_HEYA_ID });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
     world.narrative.rivalriesState = {
@@ -60,19 +60,19 @@ describe("generateRecommendations", () => {
   });
 
   it("generates bout advice when player has a match today", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: PLAYER_HEYA_ID,
     });
-    const heya = makeMockHeya(PLAYER_HEYA_ID);
-    const playerRikishi = mockRikishi("p1", { heyaId: PLAYER_HEYA_ID, style: "oshi" });
-    const opponent = mockRikishi("o1", { heyaId: "h2", style: "yotsu" });
+    const heya = createHeyaFixture(PLAYER_HEYA_ID);
+    const playerRikishi = createRikishiFixture("p1", { heyaId: PLAYER_HEYA_ID, style: "oshi" });
+    const opponent = createRikishiFixture("o1", { heyaId: "h2", style: "yotsu" });
     world.heyas.set(PLAYER_HEYA_ID, heya);
     world.rikishi.set("p1", playerRikishi);
     world.rikishi.set("o1", opponent);
     heya.rikishiIds = ["p1"];
 
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     basho.matches = [
       {
         day: 1,

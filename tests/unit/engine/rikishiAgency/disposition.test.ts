@@ -8,16 +8,16 @@
 
 import { describe, it, expect } from "vitest";
 import { deriveDisposition } from "@/engine/npc/agency/RikishiAgencyService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function rikishi(over: Partial<Rikishi>): Rikishi {
-  return mockRikishi("r1", { id: "r1", heyaId: "h1", ...over } as Partial<Rikishi>);
+  return createRikishiFixture("r1", { id: "r1", heyaId: "h1", ...over } as Partial<Rikishi>);
 }
 
 describe("deriveDisposition", () => {
   it("content rikishi — high motivation, low stress — is loyal and settled", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const r = rikishi({
       motivation: 80,
       momentum: 60,
@@ -31,7 +31,7 @@ describe("deriveDisposition", () => {
   });
 
   it("high stress + prior denials drive discontent", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const r = rikishi({
       motivation: 25,
       momentum: 10,
@@ -52,7 +52,7 @@ describe("deriveDisposition", () => {
   });
 
   it("an assigned mentor raises satisfaction", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const base = {
       motivation: 50,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 40 },
@@ -63,7 +63,7 @@ describe("deriveDisposition", () => {
   });
 
   it("is deterministic — same inputs, same disposition", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const r = rikishi({
       motivation: 55,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
@@ -74,7 +74,7 @@ describe("deriveDisposition", () => {
 
 describe("early-shikona motivation boost", () => {
   it("rikishi with shikonaConferredEarly in lower divisions get a motivation lift", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const base = {
       motivation: 50,
       momentum: 50,
@@ -93,7 +93,7 @@ describe("early-shikona motivation boost", () => {
   });
 
   it("upper-division rikishi get no early-shikona lift", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const base = {
       motivation: 50,
       momentum: 50,

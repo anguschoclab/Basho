@@ -13,11 +13,11 @@ import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function baseWorld(): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.heyas.clear();
   world.rikishi.clear();
   world.activeRikishiIds = new Set();
@@ -29,7 +29,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
     const world = baseWorld();
     world.heyas.set(
       "h1",
-      mockHeya("h1", {
+      createHeyaFixture("h1", {
         ichimon: "Dewanoumi",
         politicalCapital: 60,
         reputation: 50,
@@ -44,7 +44,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
 
   it("is a no-op when targeting the current clan", () => {
     const world = baseWorld();
-    world.heyas.set("h1", mockHeya("h1", { ichimon: "Dewanoumi" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi" }));
     const impact = changeHeyaIchimon(world, "h1", "Dewanoumi");
     expect(impact.entities?.heyaUpdates?.size ?? 0).toBe(0);
   });
@@ -54,9 +54,9 @@ describe("ichimon migration on succession", () => {
   function successionWorld(seed: string): WorldState {
     const world = baseWorld();
     world.seed = seed;
-    world.heyas.set("h1", mockHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
-    world.oyakata = new Map([["o1", mockOyakata("o1", { heyaId: "h1", age: 66 })]]);
-    const heir = mockRikishi("r-heir", {
+    world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
+    world.oyakata = new Map([["o1", createOyakataFixture("o1", { heyaId: "h1", age: 66 })]]);
+    const heir = createRikishiFixture("r-heir", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",

@@ -11,7 +11,7 @@ import {
   projectStableBashoForm,
   projectStableLeague,
 } from "@/presenters/projections/heyaProjections";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockRetiredSummary } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, mockRetiredSummary } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { BashoResult } from "@/engine/types/basho";
@@ -22,16 +22,16 @@ vi.mock("@/presenters/rikishi/index", () => ({
 }));
 
 function makeFixtureWorld() {
-  const r1 = mockRikishi("r1", { heyaId: "h1", birthYear: 1995, shikona: "Wrestler-r1" });
-  const r2 = mockRikishi("r2", { heyaId: "h1", birthYear: 2000, shikona: "Wrestler-r2" });
-  return makeMockWorld({
+  const r1 = createRikishiFixture("r1", { heyaId: "h1", birthYear: 1995, shikona: "Wrestler-r1" });
+  const r2 = createRikishiFixture("r2", { heyaId: "h1", birthYear: 2000, shikona: "Wrestler-r2" });
+  return createWorldFixture({
     rikishi: new Map([
       ["r1", r1],
       ["r2", r2],
     ]),
-    heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" })]]),
     oyakata: new Map([
-      ["o1", mockOyakata("o1", { quirks: ["strict"], traits: { ambition: 50, patience: 3, risk: 50, tradition: 50, compassion: 50 } })],
+      ["o1", createOyakataFixture("o1", { quirks: ["strict"], traits: { ambition: 50, patience: 3, risk: 50, tradition: 50, compassion: 50 } })],
     ]),
     year: 2025,
   });
@@ -105,11 +105,11 @@ describe("projectStableBashoForm", () => {
   function makeFormWorld(careerHistories: Record<string, CareerSnapshot[]>) {
     const ids = Object.keys(careerHistories);
     const rikishi = new Map(
-      ids.map((id) => [id, mockRikishi(id, { heyaId: "h1", careerHistory: careerHistories[id] })])
+      ids.map((id) => [id, createRikishiFixture(id, { heyaId: "h1", careerHistory: careerHistories[id] })])
     );
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi,
-      heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ids, oyakataId: "o1" })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ids, oyakataId: "o1" })]]),
       year: 2025,
     });
   }
@@ -176,15 +176,15 @@ describe("projectStableBashoForm", () => {
   it("returns [] for a missing heya, an empty roster, and absent careerHistory", () => {
     expect(projectStableBashoForm(makeFormWorld({ r1: [snap()] }), "nope")).toEqual([]);
 
-    const emptyRoster = makeMockWorld({
+    const emptyRoster = createWorldFixture({
       rikishi: new Map(),
-      heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: [], oyakataId: "o1" })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: [], oyakataId: "o1" })]]),
     });
     expect(projectStableBashoForm(emptyRoster, "h1")).toEqual([]);
 
-    const noHistory = makeMockWorld({
-      rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h1" })]]),
-      heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1"], oyakataId: "o1" })]]),
+    const noHistory = createWorldFixture({
+      rikishi: new Map([["r1", createRikishiFixture("r1", { heyaId: "h1" })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1"], oyakataId: "o1" })]]),
     });
     expect(projectStableBashoForm(noHistory, "h1")).toEqual([]);
   });
@@ -207,7 +207,7 @@ describe("projectStableLeague", () => {
       const ids: string[] = [];
       members.forEach((m, i) => {
         const id = `${heyaId}-r${i}`;
-        rikishi.set(id, mockRikishi(id, { heyaId: m.heyaId, careerHistory: m.careerHistory }));
+        rikishi.set(id, createRikishiFixture(id, { heyaId: m.heyaId, careerHistory: m.careerHistory }));
         ids.push(id);
       });
       heyaRoster.set(heyaId, ids);
@@ -215,14 +215,14 @@ describe("projectStableLeague", () => {
     const heyas = new Map(
       Object.keys(opts.rosters ?? {}).map((heyaId) => [
         heyaId,
-        makeMockHeya(heyaId, {
+        createHeyaFixture(heyaId, {
           name: `${heyaId}-beya`,
           rikishiIds: heyaRoster.get(heyaId) ?? [],
           oyakataId: `o-${heyaId}`,
         }),
       ])
     );
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi,
       heyas,
       historicalRikishi: opts.retired ?? new Map(),
@@ -285,7 +285,7 @@ describe("projectStableLeague", () => {
   });
 
   it("counts full-record retirees toward their last heya and skips summaries", () => {
-    const retiredFull = mockRikishi("ret-full", {
+    const retiredFull = createRikishiFixture("ret-full", {
       heyaId: "h2",
       careerHistory: [snap({ wins: 10, losses: 5 })],
     });

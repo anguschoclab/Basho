@@ -8,14 +8,14 @@ import {
   SUCCESSION_UNDERPERFORMANCE_BASHO,
 } from "@/constants/engine/succession";
 import { CAREER_MILESTONES } from "@/constants/ui/career";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function worldWith(heyas: Heya[], oyakataTenure?: Partial<NonNullable<Oyakata["tenure"]>>): WorldState {
-  const world = makeMockWorld({ year: 2030 });
+  const world = createWorldFixture({ year: 2030 });
   for (const h of heyas) world.heyas.set(h.id, h);
   if (oyakataTenure !== undefined) {
     const heyaId = heyas[0].id;
@@ -23,7 +23,7 @@ function worldWith(heyas: Heya[], oyakataTenure?: Partial<NonNullable<Oyakata["t
     heya.oyakataId = "oya-1";
     world.oyakata.set(
       "oya-1",
-      mockOyakata("oya-1", { name: "Boss", heyaId, tenure: oyakataTenure })
+      createOyakataFixture("oya-1", { name: "Boss", heyaId, tenure: oyakataTenure })
     );
   }
   return world;
@@ -31,7 +31,7 @@ function worldWith(heyas: Heya[], oyakataTenure?: Partial<NonNullable<Oyakata["t
 
 describe("projectManagerCareer", () => {
   it("missing tenure → zeroed scorecard, no crash", () => {
-    const world = worldWith([makeMockHeya("h1")]);
+    const world = worldWith([createHeyaFixture("h1")]);
     const p = projectManagerCareer(world, "h1");
     expect(p.tenure.bashoServed).toBe(0);
     expect(p.tenure.sekitoriProduced).toBe(0);
@@ -40,7 +40,7 @@ describe("projectManagerCareer", () => {
   });
 
   it("populated tenure → counters surfaced exactly", () => {
-    const world = worldWith([makeMockHeya("h1")], {
+    const world = worldWith([createHeyaFixture("h1")], {
       bashoServed: 12,
       championships: 2,
       sekitoriProduced: 4,
@@ -54,8 +54,8 @@ describe("projectManagerCareer", () => {
   });
 
   it("election standing: top-5 → boardSeat; rank-1 → chairman; outside → gapToBoard", () => {
-    const player = makeMockHeya("h1", { politicalCapital: 100, reputation: 60 });
-    const npc = makeMockHeya("h2", { politicalCapital: 10, reputation: 10 });
+    const player = createHeyaFixture("h1", { politicalCapital: 100, reputation: 60 });
+    const npc = createHeyaFixture("h2", { politicalCapital: 10, reputation: 10 });
     const world = worldWith([player, npc]);
     const p = projectManagerCareer(world, "h1");
     expect(p.election.rank).toBe(1);
@@ -63,17 +63,17 @@ describe("projectManagerCareer", () => {
     expect(p.election.chairman).toBe(true);
 
     const world2 = worldWith([
-      makeMockHeya("me", { politicalCapital: 0, reputation: 0 }),
-      makeMockHeya("n1", { politicalCapital: 90 }),
-      makeMockHeya("n2", { politicalCapital: 80 }),
-      makeMockHeya("n3", { politicalCapital: 70 }),
-      makeMockHeya("n4", { politicalCapital: 60 }),
-      makeMockHeya("n5", { politicalCapital: 55 }),
-      makeMockHeya("n6", { politicalCapital: 54 }),
-      makeMockHeya("n7", { politicalCapital: 53 }),
-      makeMockHeya("n8", { politicalCapital: 52 }),
-      makeMockHeya("n9", { politicalCapital: 51 }),
-      makeMockHeya("n10", { politicalCapital: 50 }),
+      createHeyaFixture("me", { politicalCapital: 0, reputation: 0 }),
+      createHeyaFixture("n1", { politicalCapital: 90 }),
+      createHeyaFixture("n2", { politicalCapital: 80 }),
+      createHeyaFixture("n3", { politicalCapital: 70 }),
+      createHeyaFixture("n4", { politicalCapital: 60 }),
+      createHeyaFixture("n5", { politicalCapital: 55 }),
+      createHeyaFixture("n6", { politicalCapital: 54 }),
+      createHeyaFixture("n7", { politicalCapital: 53 }),
+      createHeyaFixture("n8", { politicalCapital: 52 }),
+      createHeyaFixture("n9", { politicalCapital: 51 }),
+      createHeyaFixture("n10", { politicalCapital: 50 }),
     ]);
     const p2 = projectManagerCareer(world2, "me");
     expect(p2.election.boardSeat).toBe(false);
@@ -81,7 +81,7 @@ describe("projectManagerCareer", () => {
   });
 
   it("milestones: achieved flags at thresholds, in-progress fractions, deterministic order", () => {
-    const world = worldWith([makeMockHeya("h1", { prestigeBand: "elite" })], {
+    const world = worldWith([createHeyaFixture("h1", { prestigeBand: "elite" })], {
       bashoServed: 20,
       championships: 3,
       sekitoriProduced: 5,
@@ -103,7 +103,7 @@ describe("projectManagerCareer", () => {
   // the constants retune while the projector keeps literals.
   it("successionRisk fractions derive from SUCCESSION_* thresholds", () => {
     const world = worldWith(
-      [makeMockHeya("h1", { consecutiveUnderperformanceBasho: 4 })],
+      [createHeyaFixture("h1", { consecutiveUnderperformanceBasho: 4 })],
       {
         bashoServed: 10,
         insolvencyEvents: 2,
@@ -121,7 +121,7 @@ describe("projectManagerCareer", () => {
   // relies on Map insertion order — pinning the intended deterministic-id
   // outcome here is expected RED until runElections gains the same tiebreak.
   it("election standing matches runElections on an exact-score tie", () => {
-    const tied = (id: string) => makeMockHeya(id, { politicalCapital: 80, reputation: 40 });
+    const tied = (id: string) => createHeyaFixture(id, { politicalCapital: 80, reputation: 40 });
     // Insert "z-heya" first so insertion order ≠ id order on the tie.
     const world = worldWith([tied("z-heya"), tied("a-heya")]);
     const p = projectManagerCareer(world, "a-heya");
@@ -141,9 +141,9 @@ describe("projectManagerCareer", () => {
   // every heya in a short field sits on the board.
   it("boardSeat is true for rank ≤ board size even with fewer than 5 heyas", () => {
     const world = worldWith([
-      makeMockHeya("me", { politicalCapital: 1 }),
-      makeMockHeya("n1", { politicalCapital: 90 }),
-      makeMockHeya("n2", { politicalCapital: 80 }),
+      createHeyaFixture("me", { politicalCapital: 1 }),
+      createHeyaFixture("n1", { politicalCapital: 90 }),
+      createHeyaFixture("n2", { politicalCapital: 80 }),
     ]);
     const p = projectManagerCareer(world, "me");
     expect(p.election.rank).toBe(3);
@@ -154,7 +154,7 @@ describe("projectManagerCareer", () => {
   // declaration order (career progression), not alphabetical. Expected RED
   // until the projector stops sorting by id.
   it("milestones follow CAREER_MILESTONES declaration order", () => {
-    const world = worldWith([makeMockHeya("h1")]);
+    const world = worldWith([createHeyaFixture("h1")]);
     const p = projectManagerCareer(world, "h1");
     expect(p.milestones.map((m) => m.id)).toEqual(CAREER_MILESTONES.map((d) => d.id));
   });

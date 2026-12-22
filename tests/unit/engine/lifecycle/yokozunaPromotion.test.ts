@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MediaState } from "@/engine/types/media";
 import type { HistoryIndex, RikishiHistoryEntry } from "@/engine/history/historyIndex";
@@ -50,12 +50,12 @@ describe("Yokozuna Promotion Logic", () => {
       absenceAnnouncements: [],
     };
 
-    return makeMockWorld({
+    return createWorldFixture({
       year: 2025,
       rikishi: new Map([
         [
           mockRikishiId,
-          mockRikishi(mockRikishiId, {
+          createRikishiFixture(mockRikishiId, {
             shikona: "Ozeki Taro",
             rank: "ozeki",
             heyaId: "heya-1",
@@ -63,16 +63,16 @@ describe("Yokozuna Promotion Logic", () => {
           }),
         ],
       ]),
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         bashoName: "hatsu",
         bashoNumber: 1,
         standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
         matches: [],
       }),
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
+        ["heya-1", createHeyaFixture("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
       ]),
-      oyakata: new Map([["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
+      oyakata: new Map([["oyakata-1", createOyakataFixture("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
       historyIndex,
       economy: { mediaState },
       calendar: { currentWeek: 1, month: 1 },

@@ -11,24 +11,24 @@ import { describe, it, expect } from "vitest";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const SCHOOL = "Saitama Sakae";
 
 function worldWith(rikishi: Rikishi[]) {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     seed: "bonds",
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     heyas: new Map(
-      ["heya-1", "heya-2", "heya-3", "heya-4"].map((id) => [id, mockHeya(id)])
+      ["heya-1", "heya-2", "heya-3", "heya-4"].map((id) => [id, createHeyaFixture(id)])
     ),
   });
 }
 
 const recruit = (extra: Partial<Rikishi> = {}) =>
-  mockRikishi("new-guy", { heyaId: "heya-1", ...extra });
+  createRikishiFixture("new-guy", { heyaId: "heya-1", ...extra });
 
 const japaneseCandidate = () => createCandidate("cand-1", { nationality: "Japan" });
 
@@ -70,7 +70,7 @@ describe("mintFamilyBonds — sibling foreign-slot guard", () => {
 
 describe("mintFamilyBonds — keiko partners", () => {
   const alum = (id: string, heyaId: string, extra: Partial<Rikishi> = {}) =>
-    mockRikishi(id, { heyaId, schoolOrigin: SCHOOL, ...extra });
+    createRikishiFixture(id, { heyaId, schoolOrigin: SCHOOL, ...extra });
 
   // Insertion order mixes ineligible rikishi between eligible alumni:
   // same-heya / other-school / retired must be skipped without consuming a roll.
@@ -78,7 +78,7 @@ describe("mintFamilyBonds — keiko partners", () => {
     alum("alum-a", "heya-2"),
     alum("same-heya", "heya-1"),
     alum("alum-b", "heya-3"),
-    mockRikishi("other-school", { heyaId: "heya-4", schoolOrigin: "Waseda" }),
+    createRikishiFixture("other-school", { heyaId: "heya-4", schoolOrigin: "Waseda" }),
     alum("alum-c", "heya-4"),
     alum("retired-alum", "heya-2", { isRetired: true }),
   ];

@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { updateH2H } from "@/engine/bout/h2h";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { BoutResult } from "@/engine/types/basho";
 
 describe("updateH2H", () => {
   it("creates new records and sets streak to 1 for first win", () => {
-    const winner = mockRikishi("w1", { id: "w1", h2h: undefined });
-    const loser = mockRikishi("l1", { id: "l1", h2h: undefined });
+    const winner = createRikishiFixture("w1", { id: "w1", h2h: undefined });
+    const loser = createRikishiFixture("l1", { id: "l1", h2h: undefined });
 
     const boutResult = {
       boutId: "bout-1",
@@ -47,13 +47,13 @@ describe("updateH2H", () => {
   });
 
   it("increments active positive streak for winner and extends negative streak for loser", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       id: "w1",
       h2h: {
         l1: { wins: 2, losses: 0, streak: 2, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       id: "l1",
       h2h: {
         w1: { wins: 0, losses: 2, streak: -2, lastMatch: null },
@@ -75,13 +75,13 @@ describe("updateH2H", () => {
   });
 
   it("flips negative streak to positive 1 for winner and positive to negative 1 for loser", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       id: "w1",
       h2h: {
         l1: { wins: 1, losses: 2, streak: -2, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       id: "l1",
       h2h: {
         w1: { wins: 2, losses: 1, streak: 2, lastMatch: null },

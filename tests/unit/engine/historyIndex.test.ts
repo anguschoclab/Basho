@@ -10,7 +10,7 @@ import {
   getRikishiHistory,
   type HistoryIndex,
 } from "@/engine/history/historyIndex";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 
@@ -32,7 +32,7 @@ function makeMockBashoResult(overrides: Partial<BashoResult> = {}): BashoResult 
 describe("historyIndex", () => {
   describe("indexBashoResult", () => {
     it("creates history index entry for a basho result", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
@@ -44,7 +44,7 @@ describe("historyIndex", () => {
     });
 
     it("does not duplicate entry for same basho key", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const result = makeMockBashoResult();
 
       indexBashoResult(world, result);
@@ -56,9 +56,9 @@ describe("historyIndex", () => {
     });
 
     it("processes Map-based standings correctly", () => {
-      const r1 = mockRikishi("r1");
-      const r2 = mockRikishi("r2");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const r2 = createRikishiFixture("r2");
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -92,8 +92,8 @@ describe("historyIndex", () => {
     });
 
     it("processes Record-based standings correctly (Object.entries path)", () => {
-      const r1 = mockRikishi("r1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         currentBasho: {
           id: "test-basho",
@@ -117,8 +117,8 @@ describe("historyIndex", () => {
     });
 
     it("updates existing rikishi entry wins/losses from standings", () => {
-      const r1 = mockRikishi("r1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         currentBasho: {
           id: "test-basho",
@@ -147,7 +147,7 @@ describe("historyIndex", () => {
     });
 
     it("handles empty standings map", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         currentBasho: {
           id: "test-basho",
           year: 2025,
@@ -169,7 +169,7 @@ describe("historyIndex", () => {
     });
 
     it("handles undefined currentBasho (no standings)", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const result = makeMockBashoResult({ yusho: "r1" });
       indexBashoResult(world, result);
 
@@ -182,8 +182,8 @@ describe("historyIndex", () => {
 
   describe("indexBashoResult — multi-prize entry tracking", () => {
     it("updates first entry when rikishi has yusho AND ginoSho", () => {
-      const r1 = mockRikishi("r1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         currentBasho: {
           id: "test-basho",
@@ -218,8 +218,8 @@ describe("historyIndex", () => {
     });
 
     it("updates first entry when rikishi has yusho AND shukunsho", () => {
-      const r1 = mockRikishi("r1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         currentBasho: {
           id: "test-basho",
@@ -248,8 +248,8 @@ describe("historyIndex", () => {
     });
 
     it("creates new entry for standings-only rikishi (no prizes)", () => {
-      const r1 = mockRikishi("r1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         currentBasho: {
           id: "test-basho",
@@ -280,11 +280,11 @@ describe("historyIndex", () => {
       const standingsEntries: [string, { wins: number; losses: number }][] = [];
       for (let i = 0; i < 100; i++) {
         const rid = `r${i}`;
-        rikishiMap.set(rid, mockRikishi(rid));
+        rikishiMap.set(rid, createRikishiFixture(rid));
         standingsEntries.push([rid, { wins: i % 15, losses: 15 - (i % 15) }]);
       }
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: rikishiMap,
         currentBasho: {
           id: "test-basho",
@@ -327,7 +327,7 @@ describe("historyIndex", () => {
 describe("V14-R02: duplicate same-named basho in one year", () => {
   it("assigns distinct occurrence keys when two hatsu basho share a year", async () => {
     const { buildHistoryIndex } = await import("@/engine/history/historyIndex");
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" });
     world.history.ledger = [first, second];
@@ -339,7 +339,7 @@ describe("V14-R02: duplicate same-named basho in one year", () => {
   });
 
   it("indexBashoResult keeps both occurrences instead of early-returning", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" });
     world.history.ledger = [first, second];
@@ -372,14 +372,14 @@ describe("bashoKeyForRecord", () => {
   it("resolves occurrence by record id", () => {
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026 });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026 });
-    const world = makeMockWorld({ history: [first, second] });
+    const world = createWorldFixture({ history: [first, second] });
     expect(bashoKeyForRecord(world, second)).toBe("2026-1#2");
   });
 
   it("resolves occurrence by identity for id-less records", () => {
     const first = makeMockBashoResult({ year: 2026 });
     const second = makeMockBashoResult({ year: 2026 });
-    const world = makeMockWorld({ history: [first, second] });
+    const world = createWorldFixture({ history: [first, second] });
     expect(bashoKeyForRecord(world, second)).toBe("2026-1#2");
   });
 
@@ -388,7 +388,7 @@ describe("bashoKeyForRecord", () => {
     // history — it must resolve to the last matching record's occurrence.
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026 });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026 });
-    const world = makeMockWorld({ history: [first, second] });
+    const world = createWorldFixture({ history: [first, second] });
     const clone = { ...second, id: "patched-id-not-in-history" } as BashoResult;
     expect(bashoKeyForRecord(world, clone)).toBe("2026-1#2");
   });
@@ -397,13 +397,13 @@ describe("bashoKeyForRecord", () => {
     // Re-indexing a result not locatable in history still lands on the last
     // matching occurrence — keeps re-runs idempotent.
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026 });
-    const world = makeMockWorld({ history: [first] });
+    const world = createWorldFixture({ history: [first] });
     const fresh = makeMockBashoResult({ year: 2026 });
     expect(bashoKeyForRecord(world, fresh)).toBe("2026-1");
   });
 
   it("gives occurrence 1 for a record with no same-(year, bashoNumber) in history", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [makeMockBashoResult({ id: "hatsu-2026", year: 2026 })],
     });
     const fresh = makeMockBashoResult({ year: 2026, bashoNumber: 3, bashoName: "natsu" });
@@ -417,7 +417,7 @@ describe("listBashoSummaries", () => {
   });
 
   it("returns summaries in chronological bashoKeys order", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [
         makeMockBashoResult({ year: 2026, bashoNumber: 3, bashoName: "natsu" }),
         makeMockBashoResult({ year: 2025, bashoNumber: 6, bashoName: "kyushu" }),
@@ -431,7 +431,7 @@ describe("listBashoSummaries", () => {
   });
 
   it("includes occurrence-suffixed entries", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [
         makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" }),
         makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" }),
@@ -446,7 +446,7 @@ describe("listBashoSummaries", () => {
 
 describe("getBashoSummary", () => {
   it("returns the summary for an existing basho", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [makeMockBashoResult({ year: 2026, bashoNumber: 1, yusho: "r1" })],
     });
     const idx = buildHistoryIndex({ world });
@@ -462,7 +462,7 @@ describe("getBashoSummary", () => {
   });
 
   it("only resolves the first occurrence — #2 keys are unreachable by design", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [
         makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" }),
         makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" }),
@@ -480,7 +480,7 @@ describe("getRikishiHistory", () => {
   });
 
   it("returns the indexed entries for a rikishi", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [makeMockBashoResult({ year: 2026, bashoNumber: 1, yusho: "r1" })],
     });
     const idx = buildHistoryIndex({ world });
@@ -491,7 +491,7 @@ describe("getRikishiHistory", () => {
   });
 
   it("returns a copy — mutating the result does not corrupt the index", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [makeMockBashoResult({ year: 2026, bashoNumber: 1, yusho: "r1" })],
     });
     const idx = buildHistoryIndex({ world });

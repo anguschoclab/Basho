@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   createEmptyImpact,
@@ -149,7 +149,7 @@ describe("StateImpact metadata invariant", () => {
     // is never resolved.
     for (const { name, fn } of stateImpactPhases) {
       it(`${name} returns an object with metadata`, () => {
-        const world = makeMockWorld();
+        const world = createWorldFixture();
         let result: unknown;
         try {
           result = fn(world);
@@ -171,7 +171,7 @@ describe("StateImpact metadata invariant", () => {
 
   describe("metadata distinguishability from WorldState", () => {
     it("WorldState does not have a metadata property", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       expect("metadata" in world).toBe(false);
     });
 

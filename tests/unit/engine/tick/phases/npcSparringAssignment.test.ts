@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringState } from "@/engine/types/training";
@@ -41,9 +41,9 @@ const basePersona: import("@/engine/npc/personas/NPCPersonaService").NPCPersona 
 describe("NPC Sparring Pair Assignment", () => {
   const heyaId = "heya-spar-1" as Id;
   const oyakataId = "oyakata-spar-1" as Id;
-  let world: ReturnType<typeof makeMockWorld>;
-  let heya: ReturnType<typeof mockHeya>;
-  let oyakata: ReturnType<typeof mockOyakata>;
+  let world: ReturnType<typeof createWorldFixture>;
+  let heya: ReturnType<typeof createHeyaFixture>;
+  let oyakata: ReturnType<typeof createOyakataFixture>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
@@ -51,16 +51,16 @@ describe("NPC Sparring Pair Assignment", () => {
       quirks: [],
       managerFlags: {},
     });
-    world = makeMockWorld({ week: 1, year: 1990 });
-    heya = mockHeya(heyaId, { oyakataId });
-    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    world = createWorldFixture({ week: 1, year: 1990 });
+    heya = createHeyaFixture(heyaId, { oyakataId });
+    oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
     world.playerHeyaId = "player-heya";
   });
 
   function makeRikishi(id: string, arch: CombatArchetype, overrides: Partial<Rikishi> = {}): Rikishi {
-    return mockRikishi(id, {
+    return createRikishiFixture(id, {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -175,8 +175,8 @@ describe("NPC Sparring Pair Assignment", () => {
   it("does not assign pairs for player heya", () => {
     const playerHeyaId = "player-heya" as Id;
     const playerOyakataId = "player-oyakata" as Id;
-    const playerHeya = mockHeya(playerHeyaId, { oyakataId: playerOyakataId });
-    const playerOyakata = mockOyakata(playerOyakataId, {
+    const playerHeya = createHeyaFixture(playerHeyaId, { oyakataId: playerOyakataId });
+    const playerOyakata = createOyakataFixture(playerOyakataId, {
       heyaId: playerHeyaId,
       archetype: "traditionalist",
     });
@@ -232,8 +232,8 @@ describe("NPC Sparring Pair Assignment", () => {
     // only the final heya's assignments survived.
     const heyaBId = "heya-spar-2" as Id;
     const oyakataBId = "oyakata-spar-2" as Id;
-    const heyaB = mockHeya(heyaBId, { oyakataId: oyakataBId });
-    const oyakataB = mockOyakata(oyakataBId, {
+    const heyaB = createHeyaFixture(heyaBId, { oyakataId: oyakataBId });
+    const oyakataB = createOyakataFixture(oyakataBId, {
       heyaId: heyaBId,
       archetype: "traditionalist",
     });

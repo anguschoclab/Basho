@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { OyakataArchetype } from "@/engine/types/oyakata";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 
 function setupWorld(archetype: OyakataArchetype = "traditionalist") {
-  const world = makeMockWorld();
-  const heya = makeMockHeya("h1", {
+  const world = createWorldFixture();
+  const heya = createHeyaFixture("h1", {
     oyakataId: "o1",
     runwayBand: "comfortable",
     rikishiIds: [],
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", mockOyakata("o1", {
+  world.oyakata.set("o1", createOyakataFixture("o1", {
     name: "Oya",
     archetype,
     traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
@@ -23,7 +23,7 @@ function setupWorld(archetype: OyakataArchetype = "traditionalist") {
 describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
   it("adds high-risk rikishi to individualProtects", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       condition: 20,
       fatigue: 50,
@@ -37,7 +37,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
 
   it("removes protected IDs from individualPushes", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       condition: 10,
       fatigue: 60,
@@ -53,7 +53,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
 
   it("does not duplicate already-protected IDs", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       condition: 10,
       fatigue: 60,
@@ -70,7 +70,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
 
   it("does not add healthy rikishi to protects via injury risk reasoning", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       condition: 95,
       fatigue: 5,
@@ -84,8 +84,8 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
 
   it("reduces training intensity when high-risk ratio exceeds threshold", () => {
     const { world, heya } = setupWorld("tyrant");
-    const r1 = mockRikishi("r1", { heyaId: "h1", condition: 10, fatigue: 60 });
-    const r2 = mockRikishi("r2", { heyaId: "h1", condition: 10, fatigue: 60 });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", condition: 10, fatigue: 60 });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", condition: 10, fatigue: 60 });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
     heya.rikishiIds = ["r1", "r2"];
@@ -98,7 +98,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
 describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
   it("adds kadoban ozeki to protects and removes from pushes/develops", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "ozeki",
       condition: 90,
@@ -116,7 +116,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
 
   it("adds non-kadoban ozeki to pushes for Yokozuna run", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "ozeki",
       condition: 90,
@@ -131,7 +131,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
 
   it("adds yokozuna with council warnings to protects", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "yokozuna",
       councilWarnings: 1,
@@ -148,7 +148,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
 
   it("adds sekiwake to develops as Ozeki candidate", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "sekiwake",
       condition: 90,
@@ -163,7 +163,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
 
   it("does not add retired or injured rikishi to protects via promotion awareness", () => {
     const { world, heya } = setupWorld();
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "ozeki",
       isRetired: true,

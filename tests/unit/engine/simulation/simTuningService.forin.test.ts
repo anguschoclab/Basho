@@ -2,11 +2,11 @@ import { describe, it, expect } from "vitest";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { SimTuningService } from "@/engine/simulation/SimTuningService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("SimTuningService.topKimarite (for...in optimization)", () => {
   it("correctly sorts by count descending", () => {
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     const metrics = SimTuningService.calculateMetrics(world, {
       yokozunaVacancy: 0,
       uniqueWinners: 0,
@@ -29,7 +29,7 @@ describe("SimTuningService.topKimarite (for...in optimization)", () => {
     for (let i = 0; i < 15; i++) {
       stats[`kimarite_${i}`] = 100 - i;
     }
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     const metrics = SimTuningService.calculateMetrics(world, {
       yokozunaVacancy: 0,
       uniqueWinners: 0,
@@ -42,20 +42,20 @@ describe("SimTuningService.topKimarite (for...in optimization)", () => {
   });
 
   it("handles empty kimarite stats", () => {
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     const metrics = SimTuningService.calculateMetrics(world);
     expect(metrics.topKimarite).toEqual([]);
   });
 
   it("handles single entry", () => {
-    const world = makeMockWorld({ globalKimariteStats: { oshidashi: 42 } });
+    const world = createWorldFixture({ globalKimariteStats: { oshidashi: 42 } });
     const metrics = SimTuningService.calculateMetrics(world);
     expect(metrics.topKimarite).toHaveLength(1);
     expect(metrics.topKimarite[0]).toEqual({ id: "oshidashi", count: 42 });
   });
 
   it("falls back to world.globalKimariteStats when no cumulative provided", () => {
-    const world = makeMockWorld({ globalKimariteStats: { hatakikomi: 7 } });
+    const world = createWorldFixture({ globalKimariteStats: { hatakikomi: 7 } });
     expect(SimTuningService.calculateMetrics(world).topKimarite[0]).toEqual({
       id: "hatakikomi",
       count: 7,
@@ -65,12 +65,12 @@ describe("SimTuningService.topKimarite (for...in optimization)", () => {
 
 describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   it("computes correct rates per archetype", () => {
-    const r1 = mockRikishi("r1", { careerWins: 30, careerLosses: 10 });
+    const r1 = createRikishiFixture("r1", { careerWins: 30, careerLosses: 10 });
     r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
-    const r2 = mockRikishi("r2", { careerWins: 20, careerLosses: 20 });
+    const r2 = createRikishiFixture("r2", { careerWins: 20, careerLosses: 20 });
     r2.combatProfile = { ...r2.combatProfile!, archetype: "yotsu" };
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 
@@ -82,10 +82,10 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   });
 
   it("handles zero total (rate = 0)", () => {
-    const r1 = mockRikishi("r1", { careerWins: 0, careerLosses: 0 });
+    const r1 = createRikishiFixture("r1", { careerWins: 0, careerLosses: 0 });
     r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set("r1", r1);
 
     const metrics = SimTuningService.calculateMetrics(world);
@@ -95,13 +95,13 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   });
 
   it("handles unknown archetype (defaults to 'unknown')", () => {
-    const r1 = mockRikishi("r1", { careerWins: 10, careerLosses: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 10, careerLosses: 5 });
     r1.combatProfile = malformedInput<Rikishi["combatProfile"]>(
       undefined,
       "deliberately absent combatProfile — metrics must fall back to the unknown archetype bucket"
     );
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set("r1", r1);
 
     const metrics = SimTuningService.calculateMetrics(world);
@@ -111,12 +111,12 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   });
 
   it("handles multiple rikishi with same archetype", () => {
-    const r1 = mockRikishi("r1", { careerWins: 10, careerLosses: 5 });
+    const r1 = createRikishiFixture("r1", { careerWins: 10, careerLosses: 5 });
     r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
-    const r2 = mockRikishi("r2", { careerWins: 20, careerLosses: 10 });
+    const r2 = createRikishiFixture("r2", { careerWins: 20, careerLosses: 10 });
     r2.combatProfile = { ...r2.combatProfile!, archetype: "oshi" };
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
 

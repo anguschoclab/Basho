@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import {
   YOKOZUNA_VACANCY_STREAK_THRESHOLD,
@@ -12,9 +12,9 @@ import {
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
-  const world = makeMockWorld(overrides);
+  const world = createWorldFixture(overrides);
   world.cyclePhase = "post_basho";
-  world.competition.basho = makeMockBasho({
+  world.competition.basho = createBashoFixture({
     bashoName: "hatsu",
     standings: new Map(),
   });
@@ -29,7 +29,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
     });
 
     // Add an ozeki with 12 wins (not a yusho — yusho is 14)
-    const ozeki = mockRikishi("oz-1", {
+    const ozeki = createRikishiFixture("oz-1", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -65,7 +65,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1 },
     });
 
-    const ozeki = mockRikishi("oz-2", {
+    const ozeki = createRikishiFixture("oz-2", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -95,7 +95,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD },
     });
 
-    const ozeki = mockRikishi("oz-11", {
+    const ozeki = createRikishiFixture("oz-11", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -115,7 +115,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1 },
     });
 
-    const ozeki = mockRikishi("oz-p11", {
+    const ozeki = createRikishiFixture("oz-p11", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -137,7 +137,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD },
     });
 
-    const ozeki = mockRikishi("oz-10", {
+    const ozeki = createRikishiFixture("oz-10", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -159,7 +159,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK },
     });
 
-    const ozeki = mockRikishi("oz-deep", {
+    const ozeki = createRikishiFixture("oz-deep", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -183,7 +183,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD }, // ≥4 but <8
     });
 
-    const ozeki = mockRikishi("oz-shallow", {
+    const ozeki = createRikishiFixture("oz-shallow", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -207,7 +207,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK },
     });
 
-    const ozeki = mockRikishi("oz-weak", {
+    const ozeki = createRikishiFixture("oz-weak", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "heya-1",

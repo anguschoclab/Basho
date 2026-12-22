@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { bandIndex, computeStatureBand, runPrestigeDecay } from "@/engine/history/prestige";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BashoResult } from "@/engine/types/basho";
@@ -27,7 +27,7 @@ describe("Prestige System", () => {
 
   beforeEach(() => {
     clearQueryCaches(); // Clear memoization cache between tests
-    world = makeMockWorld({
+    world = createWorldFixture({
       id: "world-1",
       heyas: new Map(),
       rikishi: new Map(),
@@ -35,7 +35,7 @@ describe("Prestige System", () => {
       dayIndexGlobal: 0,
       economy: {},
     });
-    heya = makeMockHeya("heya-1", {
+    heya = createHeyaFixture("heya-1", {
       name: "Test Heya",
       statureBand: "new",
       prestigeBand: "unknown",
@@ -61,7 +61,7 @@ describe("Prestige System", () => {
 
   describe("computeStatureBand", () => {
     it('sets stature to "new" for empty or small rosters (<3)', () => {
-      const r1 = mockRikishi("r1", { heyaId: heya.id, rank: "jonokuchi" });
+      const r1 = createRikishiFixture("r1", { heyaId: heya.id, rank: "jonokuchi" });
       world.rikishi.set(r1.id, r1);
       heya.rikishiIds = [r1.id];
       expect(computeStatureBand(world, heya)).toBe("new");
@@ -69,7 +69,7 @@ describe("Prestige System", () => {
 
     it('sets stature to "fragile" for basic small rosters (>=3, low score)', () => {
       for (let i = 0; i < 3; i++) {
-        const r = mockRikishi(`r${i}`, { heyaId: heya.id, rank: "jonokuchi" });
+        const r = createRikishiFixture(`r${i}`, { heyaId: heya.id, rank: "jonokuchi" });
         world.rikishi.set(r.id, r);
         heya.rikishiIds?.push(r.id);
       }
@@ -78,7 +78,7 @@ describe("Prestige System", () => {
 
     it('sets stature to "rebuilding" for average score >= 10', () => {
       for (let i = 0; i < 3; i++) {
-        const r = mockRikishi(`r${i}`, { heyaId: heya.id, rank: "juryo" }); // weight 15
+        const r = createRikishiFixture(`r${i}`, { heyaId: heya.id, rank: "juryo" }); // weight 15
         world.rikishi.set(r.id, r);
         heya.rikishiIds?.push(r.id);
       }
@@ -87,7 +87,7 @@ describe("Prestige System", () => {
 
     it('sets stature to "established" for average score >= 20', () => {
       for (let i = 0; i < 3; i++) {
-        const r = mockRikishi(`r${i}`, { heyaId: heya.id, rank: "maegashira" }); // weight 30
+        const r = createRikishiFixture(`r${i}`, { heyaId: heya.id, rank: "maegashira" }); // weight 30
         world.rikishi.set(r.id, r);
         heya.rikishiIds?.push(r.id);
       }
@@ -95,16 +95,16 @@ describe("Prestige System", () => {
     });
 
     it('sets stature to "powerful" for max weight >= 60 and average score >= 30', () => {
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: heya.id, rank: "sekiwake" })); // weight 60
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: heya.id, rank: "maegashira" })); // weight 30
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: heya.id, rank: "sekiwake" })); // weight 60
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: heya.id, rank: "maegashira" })); // weight 30
       heya.rikishiIds = ["r1", "r2"];
       // avg = 45
       expect(computeStatureBand(world, heya)).toBe("powerful");
     });
 
     it('sets stature to "legendary" for max weight >= 100 and average score >= 40', () => {
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: heya.id, rank: "yokozuna" })); // weight 100
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: heya.id, rank: "maegashira" })); // weight 30
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: heya.id, rank: "yokozuna" })); // weight 100
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: heya.id, rank: "maegashira" })); // weight 30
       heya.rikishiIds = ["r1", "r2"];
       // avg = 65
       expect(computeStatureBand(world, heya)).toBe("legendary");
@@ -122,7 +122,7 @@ describe("Prestige System", () => {
 
     it("increases prestige for yusho", () => {
       heya.prestigeBand = "modest";
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         heyaId: heya.id,
         currentBashoWins: 15,
         currentBashoLosses: 0,
@@ -143,7 +143,7 @@ describe("Prestige System", () => {
 
     it("increases prestige for jun-yusho", () => {
       heya.prestigeBand = "struggling";
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         heyaId: heya.id,
         currentBashoWins: 14,
         currentBashoLosses: 1,
@@ -158,7 +158,7 @@ describe("Prestige System", () => {
       // Small roster < 5 penalty applies (-1). Junyusho gives (+1). Net shift: 0
       // Let's add 4 more so small roster penalty doesn't apply
       for (let i = 2; i <= 5; i++) {
-        const r = mockRikishi(`r${i}`, {
+        const r = createRikishiFixture(`r${i}`, {
           heyaId: heya.id,
           currentBashoWins: 8,
           currentBashoLosses: 7,
@@ -180,7 +180,7 @@ describe("Prestige System", () => {
     it("decreases prestige for terrible basho (<0.3 win rate)", () => {
       heya.prestigeBand = "respected";
       for (let i = 1; i <= 5; i++) {
-        const r = mockRikishi(`r${i}`, {
+        const r = createRikishiFixture(`r${i}`, {
           heyaId: heya.id,
           currentBashoWins: 3,
           currentBashoLosses: 12,
@@ -207,7 +207,7 @@ describe("Prestige System", () => {
       heya.prestigeBand = "elite";
       // Make them sekitori so they don't fail the sekitori check
       for (let i = 1; i <= 5; i++) {
-        const r = mockRikishi(`r${i}`, {
+        const r = createRikishiFixture(`r${i}`, {
           heyaId: heya.id,
           currentBashoWins: 7,
           currentBashoLosses: 8,
@@ -234,7 +234,7 @@ describe("Prestige System", () => {
       heya.prestigeBand = "elite";
       // Non-sekitori
       for (let i = 1; i <= 5; i++) {
-        const r = mockRikishi(`r${i}`, {
+        const r = createRikishiFixture(`r${i}`, {
           heyaId: heya.id,
           currentBashoWins: 8,
           currentBashoLosses: 7,
@@ -261,7 +261,7 @@ describe("Prestige System", () => {
       heya.prestigeBand = "respected";
       // Only 2 wrestlers
       for (let i = 1; i <= 2; i++) {
-        const r = mockRikishi(`r${i}`, {
+        const r = createRikishiFixture(`r${i}`, {
           heyaId: heya.id,
           currentBashoWins: 8,
           currentBashoLosses: 7,

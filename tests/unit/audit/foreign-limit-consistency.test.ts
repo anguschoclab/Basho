@@ -12,7 +12,7 @@ import { describe, it, expect } from "vitest";
 import { isAtForeignLimit } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { readSrcFile } from "@tests/helpers/fsScan";
 
 describe("foreign-slot limit consistency", () => {
@@ -27,23 +27,23 @@ describe("foreign-slot limit consistency", () => {
 
   it("returns true at the canonical limit (1 active foreign rikishi)", () => {
     const rikishiList = [
-      mockRikishi("f1", { id: "f1", nationality: "Mongolia", joinedHeyaDate: "2024" }),
+      createRikishiFixture("f1", { id: "f1", nationality: "Mongolia", joinedHeyaDate: "2024" }),
     ];
     expect(isAtForeignLimit(rikishiList, 2024)).toBe(true);
   });
 
   it("returns false when no foreign-at-debut rikishi count against the slot", () => {
     const rikishiList = [
-      mockRikishi("n1", { id: "n1", nationality: "Japan" }),
+      createRikishiFixture("n1", { id: "n1", nationality: "Japan" }),
       // Dual citizens held Japanese citizenship at debut — never consume.
-      mockRikishi("d1", { id: "d1", nationality: "Mongolia", citizenshipStatus: "dual" }),
+      createRikishiFixture("d1", { id: "d1", nationality: "Mongolia", citizenshipStatus: "dual" }),
     ];
     expect(isAtForeignLimit(rikishiList, 2024)).toBe(false);
   });
 
   it("naturalized (post-debut) rikishi still consume the slot — post-2010 JSA rule", () => {
     const rikishiList = [
-      mockRikishi("nat1", { id: "nat1", nationality: "Mongolia", joinedHeyaDate: "2018" }),
+      createRikishiFixture("nat1", { id: "nat1", nationality: "Mongolia", joinedHeyaDate: "2018" }),
     ];
     expect(isAtForeignLimit(rikishiList, 2024)).toBe(true);
   });

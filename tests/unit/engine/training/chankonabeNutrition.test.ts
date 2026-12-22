@@ -4,14 +4,14 @@ import {
   WEIGHT_JOURNEY_WEEKLY_GAIN,
 } from "@/engine/training/WeightJourney";
 import { NUTRITION_MULTIPLIERS } from "@/constants/engine/multipliers";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Heya } from "@/engine/types/heya";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
   it("weight gain scales with high nutrition facility level", () => {
-    const rikishi = mockRikishi("wj-nut-high", {
+    const rikishi = createRikishiFixture("wj-nut-high", {
       stats: {
         weight: 100,
         power: 50,
@@ -27,12 +27,12 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
       weightJourney: { targetKg: 30, progressKg: 0, stalled: false, phases: ["bulking"] },
     });
 
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 100000,
       facilities: { nutrition: 100, training: 50, recovery: 50 },
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["wj-nut-high", rikishi]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -47,7 +47,7 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
   });
 
   it("weight gain scales down with low nutrition facility level", () => {
-    const rikishi = mockRikishi("wj-nut-low", {
+    const rikishi = createRikishiFixture("wj-nut-low", {
       stats: {
         weight: 100,
         power: 50,
@@ -63,12 +63,12 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
       weightJourney: { targetKg: 30, progressKg: 0, stalled: false, phases: ["bulking"] },
     });
 
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 100000,
       facilities: { nutrition: 0, training: 50, recovery: 50 },
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["wj-nut-low", rikishi]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -83,7 +83,7 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
   });
 
   it("weight gain uses default nutrition when heya facilities undefined", () => {
-    const rikishi = mockRikishi("wj-nut-default", {
+    const rikishi = createRikishiFixture("wj-nut-default", {
       stats: {
         weight: 100,
         power: 50,
@@ -101,14 +101,14 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
 
     // Deliberate malformed input: legacy saves may predate required facilities —
     // exercises the defensive default-nutrition path.
-    const heyaPartial: Partial<Heya> = { ...makeMockHeya("heya-1", { funds: 100000 }) };
+    const heyaPartial: Partial<Heya> = { ...createHeyaFixture("heya-1", { funds: 100000 }) };
     delete heyaPartial.facilities;
     const heya = malformedInput<Heya>(
       heyaPartial,
       "legacy save without required facilities must use default nutrition"
     );
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["wj-nut-default", rikishi]]),
       heyas: new Map([["heya-1", heya]]),
     });

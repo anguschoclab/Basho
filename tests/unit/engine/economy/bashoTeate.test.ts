@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { payBashoTeate } from "@/engine/lifecycle/PrizeDistribution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank, Division } from "@/engine/types/banzuke";
@@ -19,7 +19,7 @@ const econ = (cash = 0, total = 0): RikishiEconomics =>
   });
 
 function worldWith(r: Rikishi, year = 2026): WorldState {
-  return makeMockWorld({ year, rikishi: new Map([[r.id, r]]) });
+  return createWorldFixture({ year, rikishi: new Map([[r.id, r]]) });
 }
 
 // Era-keyed teate — the July-2026 JSA revision raises allowances from
@@ -34,7 +34,7 @@ describe("payBashoTeate — centralized allowances (0-0 record: teate only)", ()
   ];
   for (const [division, y2026, y2027] of cases) {
     it(`${division} receives ¥${y2026} in 2026, ¥${y2027} in 2027`, () => {
-      const r = mockRikishi("r1", {
+      const r = createRikishiFixture("r1", {
         rank: division,
         division: division,
         currentBashoWins: 0,
@@ -53,17 +53,17 @@ describe("payBashoTeate — centralized allowances (0-0 record: teate only)", ()
   }
 
   it("sekitori (makuuchi/juryo) receives ¥0", () => {
-    const makuuchi = mockRikishi("r1", {
+    const makuuchi = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       economics: econ(),
     });
-    const juryo = mockRikishi("r2", {
+    const juryo = createRikishiFixture("r2", {
       rank: "juryo",
       division: "juryo",
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", makuuchi],
         ["r2", juryo],
@@ -76,7 +76,7 @@ describe("payBashoTeate — centralized allowances (0-0 record: teate only)", ()
   });
 
   it("total earnings increase matches the payment", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "makushita",
       division: "makushita",
       currentBashoWins: 0,

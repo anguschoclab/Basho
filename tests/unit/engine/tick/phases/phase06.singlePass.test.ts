@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createEmptyHallOfFame } from "@/engine/history/hallOfFame";
 
 describe("Single-pass yearly iteration (B2.1)", () => {
@@ -75,7 +75,7 @@ describe("Single-pass yearly iteration (B2.1)", () => {
   });
 
   it("phase06_yearly_boundary increments world.year by exactly one", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
       competition: { globalCup: { year: 2026, phase: "registration", isActive: true, participants: [], bracket: [], startedAtWeek: 1 } },
@@ -92,7 +92,7 @@ describe("Single-pass yearly iteration (B2.1)", () => {
   });
 
   it("hall of fame induction uses the nested history segment without mutating the input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
       competition: { globalCup: { year: 2026, phase: "registration", isActive: true, participants: [], bracket: [], startedAtWeek: 1 } },
@@ -106,7 +106,7 @@ describe("Single-pass yearly iteration (B2.1)", () => {
     world.history.hallOfFame = originalHoF;
     world.rikishi.set(
       "iron-veteran",
-      mockRikishi("iron-veteran", {
+      createRikishiFixture("iron-veteran", {
         shikona: "Iron Veteran",
         rank: "maegashira",
         careerWins: 200,

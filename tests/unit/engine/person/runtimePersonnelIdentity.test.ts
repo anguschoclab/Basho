@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { refreshStaffCandidatePool, hireStaffCandidate } from "@/engine/economy/staffPosts";
 import { hireAcademyStaff } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("runtime personnel person identity", () => {
   it("mints identities for monthly staff candidates and preserves them when hired", () => {
-    let world = makeMockWorld({ seed: "staff-identity", year: 2026 });
-    const heya = mockHeya("h-staff", { funds: 10_000_000 });
+    let world = createWorldFixture({ seed: "staff-identity", year: 2026 });
+    const heya = createHeyaFixture("h-staff", { funds: 10_000_000 });
     world.heyas.set("h-staff", heya);
     world = resolveImpacts(world, [refreshStaffCandidatePool(world)]);
     const candidate = world.recruitment.staffCandidatePool?.[0];
@@ -23,7 +23,7 @@ describe("runtime personnel person identity", () => {
   });
 
   it("mints canonical identity when hiring a named academy coach", () => {
-    const heya = mockHeya("h-academy-staff", {
+    const heya = createHeyaFixture("h-academy-staff", {
       funds: 10_000_000,
       youthAcademy: {
         level: 2,
@@ -34,7 +34,7 @@ describe("runtime personnel person identity", () => {
         lastIntakeYear: 0,
       },
     });
-    let world = makeMockWorld({
+    let world = createWorldFixture({
       seed: "academy-staff-id",
       heyas: new Map([["h-academy-staff", heya]]),
     });

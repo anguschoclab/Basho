@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceWithGates } from "@/engine/tick/advanceWithGates";
 
@@ -9,7 +9,7 @@ import { advanceWithGates } from "@/engine/tick/advanceWithGates";
 
 describe("P3.6: advanceWithGates", () => {
   it("advances until target reached, then stops", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -25,7 +25,7 @@ describe("P3.6: advanceWithGates", () => {
   });
 
   it("advances until gate triggered, then stops", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -41,7 +41,7 @@ describe("P3.6: advanceWithGates", () => {
   });
 
   it("advances until shouldHaltAdvance, then stops", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       // Keep the world out of the next basho — the advance would otherwise
@@ -66,7 +66,7 @@ describe("P3.6: advanceWithGates", () => {
   });
 
   it("respects maxDays cap", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -81,7 +81,7 @@ describe("P3.6: advanceWithGates", () => {
   });
 
   it("autonomous flag sets _autonomousSim on world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -97,7 +97,7 @@ describe("P3.6: advanceWithGates", () => {
   });
 
   it("does not mutate input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },

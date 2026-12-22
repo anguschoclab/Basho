@@ -4,7 +4,7 @@ import type { Rikishi, RikishiAchievements } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
 import type { KimariteId } from "@/engine/types/combat";
 import type { BoutResult } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 function makeAchievements(): RikishiAchievements {
   return {
@@ -18,7 +18,7 @@ function makeAchievements(): RikishiAchievements {
 }
 
 function makeRikishi(id: string, rank: Rank, achievements?: RikishiAchievements): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     rank,
     stats: {
       aggression: 50,

@@ -20,7 +20,7 @@ import type {
 } from "@/engine/types/banzuke";
 import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -63,13 +63,13 @@ function snapshotAssignment(result: ReturnType<typeof updateBanzuke>): string[] 
 
 function buildWorld(
   entries: BanzukeEntry[],
-  extraRikishi: { id: string; overrides?: Partial<ReturnType<typeof mockRikishi>> }[] = []
+  extraRikishi: { id: string; overrides?: Partial<ReturnType<typeof createRikishiFixture>> }[] = []
 ): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   for (const e of entries) {
     world.rikishi.set(
       e.rikishiId,
-      mockRikishi(e.rikishiId, {
+      createRikishiFixture(e.rikishiId, {
         rank: e.position.rank,
         rankNumber: e.position.rankNumber,
         division: e.division,
@@ -79,7 +79,7 @@ function buildWorld(
     );
   }
   for (const r of extraRikishi) {
-    world.rikishi.set(r.id, mockRikishi(r.id, r.overrides));
+    world.rikishi.set(r.id, createRikishiFixture(r.id, r.overrides));
   }
   return world;
 }
@@ -726,7 +726,7 @@ describe("slotAssignmentCharacterization — minimal edge case", () => {
 
 describe("slotAssignmentCharacterization — empty input", () => {
   it("scenario 9: no candidates — empty result, no crash", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = updateBanzuke([], new Map(), world, {});
 
     expect(result.newBanzuke.length).toBe(0);

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnPersonnelWorker } from "@/engine/npc/npcAIWorkers";
 import { SeededRNG } from "@/engine/core/rng";
@@ -62,7 +62,7 @@ function makePerception(rikishiId: Id): RikishiPerception {
 function makeWorld(rikishiList: Rikishi[]): WorldState {
   const rikishiMap = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishiMap.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test-seed",
     year: 2025,
     week: 10,

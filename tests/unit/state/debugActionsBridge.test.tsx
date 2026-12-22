@@ -15,7 +15,7 @@ import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorker } from "@tests/helpers/utils/mockWorker";
@@ -59,14 +59,14 @@ describe("T4 — window.__BASHO_GAME_ACTIONS__ debug bridge", () => {
 
   it("exposes updateWorld + syncWorld that drive the canonical LOAD_WORLD sync", () => {
     const { result } = renderHook(() => useGame(), { wrapper: GameProvider });
-    act(() => result.current.updateWorld(makeMockWorld()));
+    act(() => result.current.updateWorld(createWorldFixture()));
     workerPostMessage.mockClear();
 
     const actions = bridge();
     expect(typeof actions?.updateWorld).toBe("function");
     expect(typeof actions?.syncWorld).toBe("function");
 
-    const grafted = makeMockWorld({ year: 2042 });
+    const grafted = createWorldFixture({ year: 2042 });
     act(() => {
       assertDefined(actions).updateWorld(grafted);
       assertDefined(actions).syncWorld();

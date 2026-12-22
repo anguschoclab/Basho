@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { createPlan, shouldReplan } from "@/engine/npc/StrategicPlanner";
@@ -10,9 +10,9 @@ function buildCtx(
   overrides: Partial<AIContext> = {},
   perceptionOverrides: Partial<PerceptionSnapshot> = {}
 ): AIContext {
-  const world = overrides.world || makeMockWorld();
+  const world = overrides.world || createWorldFixture();
   const heyaId = overrides.heyaId || "h1";
-  const heya = makeMockHeya(heyaId);
+  const heya = createHeyaFixture(heyaId);
   world.heyas.set(heyaId, heya);
 
   const basePerception: PerceptionSnapshot = {
@@ -101,11 +101,11 @@ describe("createPlan", () => {
   });
 
   it("selects rivalry_suppression when the heya is in a rivalry cluster", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const heyaId = "h1";
-    const heya = makeMockHeya(heyaId);
-    const r1 = mockRikishi("r1", { heyaId });
-    const r2 = mockRikishi("r2", { heyaId });
+    const heya = createHeyaFixture(heyaId);
+    const r1 = createRikishiFixture("r1", { heyaId });
+    const r2 = createRikishiFixture("r2", { heyaId });
     world.heyas.set(heyaId, heya);
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
@@ -159,7 +159,7 @@ describe("shouldReplan", () => {
   });
 
   it("returns true when the plan is older than 8 weeks", () => {
-    const world = makeMockWorld({ week: 10 });
+    const world = createWorldFixture({ week: 10 });
     const ctx = buildCtx({ world });
     expect(shouldReplan(ctx, { planId: "status_quo", startedWeek: 1 })).toBe(true);
   });
@@ -170,7 +170,7 @@ describe("shouldReplan", () => {
   });
 
   it("returns false for a recent plan with stable signals", () => {
-    const world = makeMockWorld({ week: 5 });
+    const world = createWorldFixture({ week: 5 });
     const ctx = buildCtx({ world }, { runwayBand: "comfortable" });
     expect(shouldReplan(ctx, { planId: "yokozuna_push", startedWeek: 2 })).toBe(false);
   });

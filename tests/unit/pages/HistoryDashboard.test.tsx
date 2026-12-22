@@ -75,7 +75,7 @@ vi.mock("@/components/ui/tabs", () => {
 import { selectRetiredRikishi } from "@/presenters/selectors";
 import { retiredSummary } from "@tests/helpers/retiredSummary";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -91,7 +91,7 @@ function makeRecordEntry(rikishiId: string, shikona: string, value: number) {
 function makeRikishi(id: string, shikona: string, heyaId: string, rank?: Rank) {
   // Full union-member fixture; the undefined-rank case is legacy archive data
   // (rank is required on Rikishi but pre-migration saves may lack it).
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona,
     heyaId,
     ...(rank !== undefined

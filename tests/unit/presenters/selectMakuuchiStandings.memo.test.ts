@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { selectMakuuchiStandings } from "@/presenters/selectors";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(rikishiWins: number): WorldState {
-  const rikishi = mockRikishi("r1", { division: "makuuchi" });
-  const juryo = mockRikishi("r2", { division: "juryo" });
-  return makeMockWorld({
+  const rikishi = createRikishiFixture("r1", { division: "makuuchi" });
+  const juryo = createRikishiFixture("r2", { division: "juryo" });
+  return createWorldFixture({
     rikishi: new Map([
       ["r1", rikishi],
       ["r2", juryo],
     ]),
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       standings: new Map([
         ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
         ["r2", { wins: 5, losses: 10 }],
@@ -46,7 +46,7 @@ describe("selectMakuuchiStandings memoization", () => {
   });
 
   it("returns empty array when no basho is active", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     delete world.competition.basho;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });

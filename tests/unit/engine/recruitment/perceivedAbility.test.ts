@@ -7,7 +7,7 @@ import {
   PA_NOISE_MULT,
 } from "@/engine/recruitment/perceivedAbility";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
 const stats = (v: number): RikishiStats =>
@@ -25,7 +25,7 @@ const stats = (v: number): RikishiStats =>
   }) as RikishiStats;
 
 const rikishi = (id: string, heyaId: string, stat = 60, pa = 90) =>
-  mockRikishi(id, {
+  createRikishiFixture(id, {
     heyaId,
     stats: stats(stat),
     potential: {
@@ -40,8 +40,8 @@ const rikishi = (id: string, heyaId: string, stat = 60, pa = 90) =>
   });
 
 function worldWith(heyas: string[], rikishiList: ReturnType<typeof rikishi>[]) {
-  const heyaMap = new Map(heyas.map((id) => [id, makeMockHeya(id, { rikishiIds: [] })]));
-  return makeMockWorld({ heyas: heyaMap, rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
+  const heyaMap = new Map(heyas.map((id) => [id, createHeyaFixture(id, { rikishiIds: [] })]));
+  return createWorldFixture({ heyas: heyaMap, rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
 }
 
 describe("perceivedCA / perceivedPA", () => {

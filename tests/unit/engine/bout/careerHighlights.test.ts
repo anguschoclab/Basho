@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { recordCareerHighlight, getFavoriteHighlight } from "@/engine/bout/CareerHighlights";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a debut_win highlight", () => {
-    const r = mockRikishi("ch-1", {
+    const r = createRikishiFixture("ch-1", {
       careerHighlights: [],
     });
 
@@ -22,7 +22,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("recordCareerHighlight adds a seven_seven_win highlight", () => {
-    const r = mockRikishi("ch-2", {
+    const r = createRikishiFixture("ch-2", {
       careerHighlights: [],
     });
 
@@ -38,7 +38,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("recordCareerHighlight adds a kinboshi highlight", () => {
-    const r = mockRikishi("ch-3", {
+    const r = createRikishiFixture("ch-3", {
       careerHighlights: [],
     });
 
@@ -53,7 +53,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("recordCareerHighlight adds a yusho highlight", () => {
-    const r = mockRikishi("ch-4", {
+    const r = createRikishiFixture("ch-4", {
       careerHighlights: [],
     });
 
@@ -67,7 +67,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("recordCareerHighlight adds a playoff_win highlight", () => {
-    const r = mockRikishi("ch-5", {
+    const r = createRikishiFixture("ch-5", {
       careerHighlights: [],
     });
 
@@ -82,7 +82,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("recordCareerHighlight appends to existing highlights", () => {
-    const r = mockRikishi("ch-6", {
+    const r = createRikishiFixture("ch-6", {
       careerHighlights: [{ type: "debut_win", basho: "2024-hatsu", description: "First win" }],
     });
 
@@ -97,7 +97,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("getFavoriteHighlight returns the most significant highlight", () => {
-    const r = mockRikishi("ch-7", {
+    const r = createRikishiFixture("ch-7", {
       careerHighlights: [
         { type: "debut_win", basho: "2024-hatsu", description: "First win" },
         { type: "yusho", basho: "2025-haru", description: "Tournament win" },
@@ -110,12 +110,12 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("getFavoriteHighlight returns undefined when no highlights", () => {
-    const r = mockRikishi("ch-8", {});
+    const r = createRikishiFixture("ch-8", {});
     expect(getFavoriteHighlight(r)).toBeUndefined();
   });
 
   it("getFavoriteHighlight prioritizes yusho over kinboshi", () => {
-    const r = mockRikishi("ch-9", {
+    const r = createRikishiFixture("ch-9", {
       careerHighlights: [
         { type: "kinboshi", basho: "2025-natsu", description: "Upset" },
         { type: "yusho", basho: "2025-haru", description: "Tournament win" },

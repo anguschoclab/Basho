@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { AIContext } from "@/engine/npc/types";
 
 describe("buildAIContext — return shape (Step 2 regression)", () => {
   it("returns an AIContext with all required fields populated", () => {
-    const heya = mockHeya("heya-1");
-    const oyakata = mockOyakata("oy-1", { heyaId: "heya-1" });
-    const rikishi = mockRikishi("r-1", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1");
+    const oyakata = createOyakataFixture("oy-1", { heyaId: "heya-1" });
+    const rikishi = createRikishiFixture("r-1", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       oyakata: new Map([["oy-1", oyakata]]),
       rikishi: new Map([["r-1", rikishi]]),
@@ -34,8 +34,8 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
   });
 
   it("returns AIContext without oyakata/memory when oyakata is omitted", () => {
-    const heya = mockHeya("heya-1");
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1");
+    const world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       playerHeyaId: "heya-1",
     });
@@ -49,7 +49,7 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
   });
 
   it("satisfies the AIContext interface at compile time", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const ctx: AIContext = buildAIContext(world, "nonexistent");
     expect(ctx.heyaId).toBe("nonexistent");
   });

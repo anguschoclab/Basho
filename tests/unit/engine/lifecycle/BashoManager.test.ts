@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 // buildStartBashoImpact returns a StateImpact — resolution is the caller's job.
 // import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 
 function makeWorldForBasho(): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     cyclePhase: "pre_basho",
     competition: {
       basho: undefined,

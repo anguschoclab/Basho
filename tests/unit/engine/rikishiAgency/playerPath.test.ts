@@ -15,22 +15,22 @@ import {
   applyExpiredQueueDefaults,
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function playerWorld(reqs: RikishiRequest[]): WorldState {
-  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
-  const r = mockRikishi("r-p", {
+  const world = createWorldFixture({ cyclePhase: "interim", week: 10 });
+  const r = createRikishiFixture("r-p", {
     id: "r-p",
     heyaId: "h-player",
     fatigue: 85,
     shikona: "Tiredzan",
   } as Partial<Rikishi>);
   world.rikishi = new Map([[r.id, r]]);
-  world.heyas.set("h-player", mockHeya("h-player", { rikishiIds: ["r-p"] }));
+  world.heyas.set("h-player", createHeyaFixture("h-player", { rikishiIds: ["r-p"] }));
   world.playerHeyaId = "h-player";
   world.decisions.pendingRikishiRequests = reqs;
   return world;

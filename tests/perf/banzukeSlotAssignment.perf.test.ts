@@ -8,7 +8,7 @@
  *
  * Run via: npm run test:perf
  */
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
@@ -16,7 +16,7 @@ import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import type { Rank, Division } from "@/engine/types/banzuke";
 
 function makeLargeField(n: number): {
-  world: ReturnType<typeof makeMockWorld>;
+  world: ReturnType<typeof createWorldFixture>;
   banzuke: BanzukeEntry[];
   perf: Map<string, BashoPerformance>;
 } {
@@ -70,7 +70,7 @@ function makeLargeField(n: number): {
     }
   }
 
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   return { world, banzuke, perf: perfMap };
 }
 

@@ -19,14 +19,14 @@ import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { impactHasEffects } from "@/engine/core/StateImpact";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 // ============================================================================
 // Test Fixtures
 // ============================================================================
 
 const createMockHeya = (overrides: Partial<Heya> = {}): Heya =>
-  makeMockHeya("heya-1", {
+  createHeyaFixture("heya-1", {
     name: "Test Heya",
     funds: 500_000_000,
     politicalCapital: 50,
@@ -35,7 +35,7 @@ const createMockHeya = (overrides: Partial<Heya> = {}): Heya =>
   });
 
 const createMockOyakata = (overrides: Partial<Oyakata> = {}): Oyakata =>
-  mockOyakata("oya-1", {
+  createOyakataFixture("oya-1", {
     name: "Test Oyakata",
     archetype: "traditionalist",
     mood: "content",
@@ -46,7 +46,7 @@ const createMockContext = (
   heyaOverrides: Partial<Heya> = {},
   oyakataOverrides: Partial<Oyakata> = {}
 ): StrategyContext => ({
-  world: makeMockWorld({ year: 2025, week: 1 }),
+  world: createWorldFixture({ year: 2025, week: 1 }),
   heya: createMockHeya(heyaOverrides),
   oyakata: createMockOyakata(oyakataOverrides),
 });

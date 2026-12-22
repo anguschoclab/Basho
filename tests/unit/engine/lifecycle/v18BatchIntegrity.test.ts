@@ -20,7 +20,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { DynastyService } from "@/engine/legacy/DynastyService";
@@ -58,7 +58,7 @@ function chairStock(id: string, oyakataId: string): MyosekiStock {
 
 /** A sanctioned heya cannot approve a stable founding — keeps the conversion RNG path deterministic. */
 function sanctionedHeya(id: string): Heya {
-  return mockHeya(id, {
+  return createHeyaFixture(id, {
     welfareState: {
       welfareRisk: 0,
       activeDiet: "maintenance",
@@ -73,14 +73,14 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
   it("removes EVERY retiree from the active records leaderboards (records.ts)", () => {
     // Two maegashira retirees — not accomplished, so the ONLY worldFields writes
     // in the batch are the two onRikishiRetired `records` snapshots.
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "maegashira",
       division: "makuuchi",
       birthYear: 2000,
       careerWins: 50,
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h2",
       rank: "maegashira",
       division: "makuuchi",
@@ -92,7 +92,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
     records.active.careerWins = [recordEntry("r1", 50), recordEntry("r2", 60)];
     records.active.makuuchiWins = [recordEntry("r1", 50), recordEntry("r2", 60)];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -119,14 +119,14 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
   });
 
   it("registers a bloodline trait for EVERY accomplished retiree (LegacyService)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
       birthYear: 2000,
       careerWins: 320,
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h2",
       rank: "ozeki",
       division: "makuuchi",
@@ -134,7 +134,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
       careerWins: 310,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -157,14 +157,14 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
   });
 
   it("keeps EVERY merit-stock transfer and its transaction (retireeOyakataConversion)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
       birthYear: 2000,
       careerWins: 320,
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h2",
       rank: "ozeki",
       division: "makuuchi",
@@ -172,7 +172,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
       careerWins: 310,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -212,20 +212,20 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
     // Accomplished successor (ozeki, age 30) → retireRikishiFully queues a
     // merit-stock transfer to a NEW conversion oyakata; transferElderStock then
     // rewrites myosekiMarket from the stale base and erases it.
-    const s1 = mockRikishi("s1", {
+    const s1 = createRikishiFixture("s1", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
       birthYear: 1997, // age 30 → accomplished + conversion-eligible
       careerWins: 320,
     });
-    const oya1 = mockOyakata("oya1", {
+    const oya1 = createOyakataFixture("oya1", {
       heyaId: "h1",
       age: 66,
       name: "Master One",
       yearsInCharge: 12,
     });
-    const h1 = mockHeya("h1", {
+    const h1 = createHeyaFixture("h1", {
       oyakataId: "oya1",
       rikishiIds: ["s1"],
       welfareState: {
@@ -237,7 +237,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       },
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2027,
       rikishi: new Map([["s1", s1]]),
       heyas: new Map([["h1", h1]]),

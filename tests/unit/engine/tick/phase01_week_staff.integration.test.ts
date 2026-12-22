@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_staff } from "@/engine/tick/phases/phase01_week_staff";
 import { generateStaff } from "@/engine/economy/staff";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Staff } from "@/engine/types/staff";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -16,8 +16,8 @@ describe("phase01_week_staff — integration (no mocking)", () => {
     const s1 = makeStaff("s1", "h1", { fatigue: 20, morale: 50 });
     const s2 = makeStaff("s2", "h1", { fatigue: 10, morale: 60 });
     const rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
-    const heya = makeMockHeya("h1", { staffIds: [s1.id, s2.id], rikishiIds });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: [s1.id, s2.id], rikishiIds });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff: new Map([
         [s1.id, s1],
@@ -38,7 +38,7 @@ describe("phase01_week_staff — integration (no mocking)", () => {
   });
 
   it("empty world (no heyas, no staff) returns empty impact without crashing", () => {
-    const world = makeMockWorld() as WorldState;
+    const world = createWorldFixture() as WorldState;
     const impact = phase01_week_staff(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });
@@ -47,14 +47,14 @@ describe("phase01_week_staff — integration (no mocking)", () => {
     // Heya A: overloaded (10 rikishi, 2 staff → loadFactor 1.25)
     const sA = makeStaff("sA", "hA", { fatigue: 20, morale: 50 });
     const rikishiA = Array.from({ length: 10 }, (_, i) => `rA${i}`);
-    const heyaA = makeMockHeya("hA", { staffIds: [sA.id], rikishiIds: rikishiA });
+    const heyaA = createHeyaFixture("hA", { staffIds: [sA.id], rikishiIds: rikishiA });
 
     // Heya B: normal (2 rikishi, 2 staff → loadFactor 0.25)
     const sB1 = makeStaff("sB1", "hB", { fatigue: 30, morale: 50 });
     const sB2 = makeStaff("sB2", "hB", { fatigue: 25, morale: 50 });
-    const heyaB = makeMockHeya("hB", { staffIds: [sB1.id, sB2.id], rikishiIds: ["rB1", "rB2"] });
+    const heyaB = createHeyaFixture("hB", { staffIds: [sB1.id, sB2.id], rikishiIds: ["rB1", "rB2"] });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
         ["hA", heyaA],
         ["hB", heyaB],

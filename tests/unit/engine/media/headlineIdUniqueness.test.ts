@@ -4,7 +4,7 @@ import { generateGovernanceHeadline } from "@/engine/media/MediaService";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { createDefaultMediaState } from "@/engine/media/MediaStateService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 function makeResult(overrides: Partial<BoutResult>): BoutResult {
@@ -29,9 +29,9 @@ function makeResult(overrides: Partial<BoutResult>): BoutResult {
 }
 
 function worldWithPairing(year: number) {
-  const r1 = mockRikishi("r1", { heyaId: "h1" });
-  const r2 = mockRikishi("r2", { heyaId: "h2" });
-  return makeMockWorld({
+  const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+  const r2 = createRikishiFixture("r2", { heyaId: "h2" });
+  return createWorldFixture({
     year,
     week: 10,
     rikishi: new Map([
@@ -39,8 +39,8 @@ function worldWithPairing(year: number) {
       ["r2", r2],
     ]),
     heyas: new Map([
-      ["h1", makeMockHeya("h1")],
-      ["h2", makeMockHeya("h2")],
+      ["h1", createHeyaFixture("h1")],
+      ["h2", createHeyaFixture("h2")],
     ]),
     economy: { mediaState: createDefaultMediaState() },
   });
@@ -118,10 +118,10 @@ describe("media headline id uniqueness (V17-D01)", () => {
  */
 describe("governance headline id uniqueness (V18)", () => {
   it("two same-label governance headlines on one day mint distinct ids", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       week: 10,
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       economy: { mediaState: createDefaultMediaState() },
     });
 
@@ -150,10 +150,10 @@ describe("governance headline id uniqueness (V18)", () => {
   it("two identical scandals through reportScandal mint distinct headline ids", () => {
     // The real production caller: reportScandal passes `salt: reason`, so
     // two identical misconduct reports share the exact same label.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       week: 10,
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       economy: { mediaState: createDefaultMediaState() },
     });
 
@@ -169,10 +169,10 @@ describe("governance headline id uniqueness (V18)", () => {
     // Both impacts are built from the SAME stale world — headlineSeq is
     // unread between them, so both mint identical MH ids. mergeHeadlines
     // is the hard invariant: identical ids must never coexist in the array.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       week: 10,
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       economy: { mediaState: createDefaultMediaState() },
     });
 
@@ -199,10 +199,10 @@ describe("governance headline id uniqueness (V18)", () => {
   it("headlineSeq advances past MAX_HEADLINES rotation so mints stay distinct", () => {
     // After rotation, headlines.length is capped — seq must keep climbing
     // or two mints in the same week produce identical ids.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       week: 10,
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       economy: {
         mediaState: {
           ...createDefaultMediaState(),

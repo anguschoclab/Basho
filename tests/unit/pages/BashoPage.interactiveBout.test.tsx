@@ -16,7 +16,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { simulateBoutForToday } from "@/engine/core/world";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -74,25 +74,25 @@ function resetWorkerStore() {
 }
 
 function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }): WorldState {
-  const npcEast = mockRikishi("npc-east", {
+  const npcEast = createRikishiFixture("npc-east", {
     shikona: "NpcEast",
     heyaId: "h-npc",
     side: "east",
     rankNumber: 3,
   });
-  const npcWest = mockRikishi("npc-west", {
+  const npcWest = createRikishiFixture("npc-west", {
     shikona: "NpcWest",
     heyaId: "h-npc",
     side: "west",
     rankNumber: 4,
   });
-  const playerEast = mockRikishi("player-east", {
+  const playerEast = createRikishiFixture("player-east", {
     shikona: "Playeruma",
     heyaId: "h-player",
     side: "east",
     rankNumber: 1,
   });
-  const playerWest = mockRikishi("player-west", {
+  const playerWest = createRikishiFixture("player-west", {
     shikona: "Rivalwest",
     heyaId: "h-npc",
     side: "west",
@@ -117,7 +117,7 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
       ]
     : [playerMatch];
 
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "h-player",
     cyclePhase: "active_basho",
     currentBashoName: "hatsu",
@@ -128,15 +128,15 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
       ["player-west", playerWest],
     ]),
     heyas: new Map([
-      ["h-player", mockHeya("h-player", { rikishiIds: ["player-east"] })],
+      ["h-player", createHeyaFixture("h-player", { rikishiIds: ["player-east"] })],
       [
         "h-npc",
-        mockHeya("h-npc", {
+        createHeyaFixture("h-npc", {
           rikishiIds: ["npc-east", "npc-west", "player-west"],
         }),
       ],
     ]),
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       day: 1,
       matches,
       standings: new Map([

@@ -2,16 +2,16 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { handleMediaEvent } from "@/engine/media/MediaService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("handleMediaEvent", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-mockWorld = makeMockWorld({
+mockWorld = createWorldFixture({
       heyas: new Map([
-        ["heya1", makeMockHeya("heya1", { rikishiIds: ["rikishi1"] })],
-        ["heya2", makeMockHeya("heya2", { rikishiIds: ["rikishi2"] })],
+        ["heya1", createHeyaFixture("heya1", { rikishiIds: ["rikishi1"] })],
+        ["heya2", createHeyaFixture("heya2", { rikishiIds: ["rikishi2"] })],
       ]),
       playerHeyaId: "heya1",
     });

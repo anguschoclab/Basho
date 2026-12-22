@@ -14,11 +14,11 @@ import {
   OTOTODESHI_MENTAL_GAIN,
 } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeSenior(id: string, rankNum: number): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Senior ${id}`,
     heyaId: "heya-1",
     rank: "sekiwake",
@@ -39,7 +39,7 @@ function makeSenior(id: string, rankNum: number): Rikishi {
 }
 
 function makeJunior(id: string, rankNum: number): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Junior ${id}`,
     heyaId: "heya-1",
     rank: "makushita",
@@ -66,7 +66,7 @@ describe("Tsukebito eligibility", () => {
   });
 
   it("maegashira are not eligible for tsukebito", () => {
-    const riki = mockRikishi("r-1", {
+    const riki = createRikishiFixture("r-1", {
       shikona: "Riki r-1",
       heyaId: "heya-1",
       rank: "maegashira",
@@ -109,7 +109,7 @@ describe("Tsukebito assignment", () => {
       makeJunior("j-3", 25),
       makeJunior("j-4", 30),
     ];
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const assignment = assignTsukebito(world, senior, juniors);
     expect(assignment.seniorId).toBe("s-1");
@@ -117,14 +117,14 @@ describe("Tsukebito assignment", () => {
   });
 
   it("returns empty assignment for ineligible senior", () => {
-    const senior = mockRikishi("s-1", {
+    const senior = createRikishiFixture("s-1", {
       shikona: "Senior s-1",
       heyaId: "heya-1",
       rank: "maegashira",
       rankNumber: 1,
     });
     const juniors = [makeJunior("j-1", 15)];
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const assignment = assignTsukebito(world, senior, juniors);
     expect(assignment.tsukebitoIds).toEqual([]);
@@ -132,7 +132,7 @@ describe("Tsukebito assignment", () => {
 
   it("returns empty assignment when no eligible juniors", () => {
     const senior = makeSenior("s-1", 1);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const assignment = assignTsukebito(world, senior, []);
     expect(assignment.tsukebitoIds).toEqual([]);
@@ -141,8 +141,8 @@ describe("Tsukebito assignment", () => {
   it("assignment is deterministic given same world seed", () => {
     const senior = makeSenior("s-1", 1);
     const juniors = [makeJunior("j-1", 15), makeJunior("j-2", 20), makeJunior("j-3", 25)];
-    const world1 = makeMockWorld({});
-    const world2 = makeMockWorld({});
+    const world1 = createWorldFixture({});
+    const world2 = createWorldFixture({});
 
     const a1 = assignTsukebito(world1, senior, juniors);
     const a2 = assignTsukebito(world2, senior, juniors);
@@ -154,7 +154,7 @@ describe("Weekly tsukebito benefits", () => {
   it("senior gets technique boost from tsukebito", () => {
     const senior = makeSenior("s-1", 1);
     const junior = makeJunior("j-1", 15);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [senior.id, senior],
         [junior.id, junior],
@@ -173,7 +173,7 @@ describe("Weekly tsukebito benefits", () => {
   it("tsukebito gets technique exposure and morale boost", () => {
     const senior = makeSenior("s-1", 1);
     const junior = makeJunior("j-1", 15);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [senior.id, senior],
         [junior.id, junior],
@@ -191,7 +191,7 @@ describe("Weekly tsukebito benefits", () => {
 
   it("no benefits when assignment is empty", () => {
     const senior = makeSenior("s-1", 1);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[senior.id, senior]]),
     });
 
@@ -208,7 +208,7 @@ describe("Ototodeshi effects", () => {
   it("junior-most rikishi get fatigue penalty and mental gain", () => {
     const riki1 = makeJunior("j-1", 40);
     const riki2 = makeJunior("j-2", 35);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [riki1.id, riki1],
         [riki2.id, riki2],
@@ -226,7 +226,7 @@ describe("Ototodeshi effects", () => {
   it("higher-ranked rikishi are not affected by ototodeshi", () => {
     const senior = makeSenior("s-1", 5);
     const junior = makeJunior("j-1", 40);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [senior.id, senior],
         [junior.id, junior],
@@ -243,7 +243,7 @@ describe("Ototodeshi effects", () => {
   it("rikishi from other heya are not affected", () => {
     const riki = makeJunior("j-1", 40);
     riki.heyaId = "heya-2";
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
     });
 

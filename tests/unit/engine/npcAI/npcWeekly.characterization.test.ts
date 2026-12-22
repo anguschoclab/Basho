@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { toIdMap } from "@/engine/utils/index";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -36,16 +36,16 @@ function digest(decision: unknown): string {
 }
 
 function worldWithHeya(
-  rikishi: Array<ReturnType<typeof mockRikishi>> = [],
-  heyaOverrides: Parameters<typeof makeMockHeya>[1] = {},
+  rikishi: Array<ReturnType<typeof createRikishiFixture>> = [],
+  heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {},
   oyakata?: Oyakata
 ): WorldState {
-  const heya = makeMockHeya("heya-1", {
+  const heya = createHeyaFixture("heya-1", {
     oyakataId: oyakata?.id,
     rikishiIds: rikishi.map((r) => r.id),
     ...heyaOverrides,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([[heya.id, heya]]),
     rikishi: toIdMap(rikishi),
     activeRikishiIds: new Set(rikishi.map((r) => r.id)),
@@ -60,7 +60,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
   beforeEach(() => BardEngine.resetCache());
 
   it("missing heya → minimal decision (no agent layer)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     expect(digest(makeNPCWeeklyDecision(world, "ghost-heya"))).toMatchSnapshot();
   });
 
@@ -75,20 +75,20 @@ describe("makeNPCWeeklyDecision — golden master", () => {
   });
 
   it("ozeki roster → promotion-aware pushes", () => {
-    const ozeki = mockRikishi("r-oz", { shikona: "Ozesho", rank: "ozeki", heyaId: "heya-1" });
+    const ozeki = createRikishiFixture("r-oz", { shikona: "Ozesho", rank: "ozeki", heyaId: "heya-1" });
     const world = worldWithHeya([ozeki], {}, mockOyakata("oya-1"));
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 
   it("kadoban ozeki → protect instead of push", () => {
-    const ozeki = mockRikishi("r-kad", { shikona: "Kadoban", rank: "ozeki", heyaId: "heya-1" });
+    const ozeki = createRikishiFixture("r-kad", { shikona: "Kadoban", rank: "ozeki", heyaId: "heya-1" });
     const world = worldWithHeya([ozeki], {}, mockOyakata("oya-1"));
     world.competition.ozekiKadoban = { "r-kad": { isKadoban: true, consecutiveMakeKoshi: 1 } };
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 
   it("yokozuna with 2+ council warnings → intensity reduced", () => {
-    const yoko = mockRikishi("r-yoko", {
+    const yoko = createRikishiFixture("r-yoko", {
       shikona: "Yokoyama",
       rank: "yokozuna",
       heyaId: "heya-1",
@@ -100,7 +100,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
 
   it("high-risk roster → injury-risk reduction fires", () => {
     const rs = [1, 2, 3, 4].map((i) =>
-      mockRikishi(`r-hr${i}`, {
+      createRikishiFixture(`r-hr${i}`, {
         shikona: `Risky${i}`,
         heyaId: "heya-1",
         condition: 20,
@@ -113,8 +113,8 @@ describe("makeNPCWeeklyDecision — golden master", () => {
 
   it("sekiwake + komusubi → develop list", () => {
     const rs = [
-      mockRikishi("r-sek", { shikona: "Sekitori", rank: "sekiwake", heyaId: "heya-1" }),
-      mockRikishi("r-kom", { shikona: "Komusubi", rank: "komusubi", heyaId: "heya-1" }),
+      createRikishiFixture("r-sek", { shikona: "Sekitori", rank: "sekiwake", heyaId: "heya-1" }),
+      createRikishiFixture("r-kom", { shikona: "Komusubi", rank: "komusubi", heyaId: "heya-1" }),
     ];
     const world = worldWithHeya(rs, {}, mockOyakata("oya-1"));
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();

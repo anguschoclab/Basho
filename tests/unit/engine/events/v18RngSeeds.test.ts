@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
@@ -94,10 +94,10 @@ const CTX: NarrativeContext = {
 
 function twinWorlds(seedA: string, seedB: string): [WorldState, WorldState] {
   const build = (seed: string) => {
-    const heya = mockHeya("heya-1", { rikishiIds: ["r1", "r2"] });
-    const r1 = mockRikishi("r1", { heyaId: "heya-1" });
-    const r2 = mockRikishi("r2", { heyaId: "heya-1" });
-    return makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r1", "r2"] });
+    const r1 = createRikishiFixture("r1", { heyaId: "heya-1" });
+    const r2 = createRikishiFixture("r2", { heyaId: "heya-1" });
+    return createWorldFixture({
       seed,
       year: 2025,
       week: 12,
@@ -230,7 +230,7 @@ describe("cross-seed narrative divergence (V18-S5-1)", () => {
   });
 
   it("narrative/PostBashoPressService.ts — generatePressConference", () => {
-    const champion = mockRikishi("champ", {
+    const champion = createRikishiFixture("champ", {
       heyaId: "heya-1",
       shikona: "Champion A",
       rank: "ozeki",
@@ -241,11 +241,11 @@ describe("cross-seed narrative divergence (V18-S5-1)", () => {
       careerHistory: [],
     });
     const build = (seed: string) =>
-      makeMockWorld({
+      createWorldFixture({
         seed,
         year: 2025,
         rikishi: new Map([["champ", champion]]),
-        heyas: new Map([["heya-1", mockHeya("heya-1")]]),
+        heyas: new Map([["heya-1", createHeyaFixture("heya-1")]]),
       });
     const ctx = { yushoId: "champ", junYushoIds: [], bashoName: "hatsu", year: 2025 };
 

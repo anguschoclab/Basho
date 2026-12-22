@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { projectBanzukeUIDigest } from "@/presenters/projections/dashboardProjections";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@/presenters/rikishi/index", () => ({
@@ -27,7 +27,7 @@ function makeFixtureWorld() {
     division: Rikishi["division"],
     rankNumber: number,
     side: Rikishi["side"]
-  ) => mockRikishi(id, { heyaId: "h1", division, rankNumber, side });
+  ) => createRikishiFixture(id, { heyaId: "h1", division, rankNumber, side });
   const rikishi = new Map<string, Rikishi>([
     ["m1", mk("m1", "makuuchi", 1, "east")],
     ["m2", mk("m2", "makuuchi", 1, "west")],
@@ -36,7 +36,7 @@ function makeFixtureWorld() {
     ["j1", mk("j1", "juryo", 1, "east")],
     ["j2", mk("j2", "juryo", 2, "east")],
   ]);
-  return makeMockWorld({ rikishi });
+  return createWorldFixture({ rikishi });
 }
 
 describe("projectBanzukeUIDigest — division counts", () => {

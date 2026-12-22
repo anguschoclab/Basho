@@ -8,7 +8,7 @@
  * careerHistory record — never from hidden proneness/durability stats.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import { projectPublicInjuryAvailability } from "@/presenters/rikishi/transformers/publicInjury";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -35,7 +35,7 @@ function worldWith(
   rikishi: Rikishi[],
   opts: { scouting?: Record<string, ScoutedRikishi> } = {}
 ): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     playerHeyaId: PLAYER_HEYA,
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
   });
@@ -67,7 +67,7 @@ function scoutingEntry(rikishiId: string, scoutingLevel: number): ScoutedRikishi
 }
 
 function injuredRikishi(id: string, heyaId: string): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     heyaId,
     injured: true,
     injuryWeeksRemaining: 6,
@@ -91,7 +91,7 @@ describe("projectPublicInjuryAvailability — status", () => {
   });
 
   it("healthy rikishi with a clean record → status healthy, durable frame", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       careerHistory: [
         historyRow("makuuchi", 8, 7),
@@ -117,7 +117,7 @@ describe("projectPublicInjuryAvailability — status", () => {
   });
 
   it("kyūjō for non-injury reasons reports the reason, not an episode", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       isKyujo: true,
       kyujoReason: "personal",
@@ -128,7 +128,7 @@ describe("projectPublicInjuryAvailability — status", () => {
   });
 
   it("kyūjō with a filed medical certificate shows the public diagnosis", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "rival_heya",
       isKyujo: true,
       kyujoReason: "injury",
@@ -148,7 +148,7 @@ describe("projectPublicInjuryAvailability — status", () => {
   });
 
   it("recently returned rikishi reports returning status", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       recentlyReturnedFromInjury: true,
     });
@@ -157,7 +157,7 @@ describe("projectPublicInjuryAvailability — status", () => {
   });
 
   it("legacy malformed record: injured flag without injuryStatus degrades honestly", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       injured: true,
       injuryWeeksRemaining: 2,
@@ -210,7 +210,7 @@ describe("projectPublicInjuryAvailability — disclosure tiers", () => {
 
 describe("projectPublicInjuryAvailability — public record & durability", () => {
   it("derives missed days from careerHistory across mixed divisions", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       careerHistory: [
         historyRow("makuuchi", 8, 5), // 2 missed
@@ -226,7 +226,7 @@ describe("projectPublicInjuryAvailability — public record & durability", () =>
   });
 
   it("thin public record → no pattern, not a fabricated verdict", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: PLAYER_HEYA,
       careerHistory: [historyRow("makuuchi", 8, 7)],
     });
@@ -237,7 +237,7 @@ describe("projectPublicInjuryAvailability — public record & durability", () =>
   });
 
   it("no career history → no fabricated missed-days figure", () => {
-    const r = mockRikishi("r1", { heyaId: PLAYER_HEYA });
+    const r = createRikishiFixture("r1", { heyaId: PLAYER_HEYA });
     const p = projectPublicInjuryAvailability(r, worldWith([r]));
     expect(p.recordedBasho).toBe(0);
     expect(p.missedDaysRecent).toBeUndefined();
@@ -245,7 +245,7 @@ describe("projectPublicInjuryAvailability — public record & durability", () =>
   });
 
   it("never exposes hidden proneness or raw durability stats", () => {
-    const r = mockRikishi("r1", { heyaId: PLAYER_HEYA });
+    const r = createRikishiFixture("r1", { heyaId: PLAYER_HEYA });
     const p = projectPublicInjuryAvailability(r, worldWith([r]));
     const keys = Object.keys(p);
     for (const k of keys) {

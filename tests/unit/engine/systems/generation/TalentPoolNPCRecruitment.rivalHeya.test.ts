@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -13,10 +13,10 @@ function makeWorldForBidding(
   const oyakata = new Map();
   for (const hid of heyaIds) {
     const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, mockHeya(hid as Id, { oyakataId, rikishiIds: [] }));
+    heyas.set(hid, createHeyaFixture(hid as Id, { oyakataId, rikishiIds: [] }));
     oyakata.set(
       oyakataId,
-      mockOyakata(oyakataId, {
+      createOyakataFixture(oyakataId, {
         heyaId: hid as Id,
         temperament: oyakataOverrides[hid]?.temperament,
       })
@@ -34,7 +34,7 @@ function makeWorldForBidding(
     tp.pools.high_school.candidatesVisible.push(cid);
   }
 
-  return makeMockWorld({
+  return createWorldFixture({
     heyas,
     oyakata,
     rikishi: new Map(),

@@ -14,7 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -37,11 +37,11 @@ function perf(id: string, wins: number, losses: number, absences = 0): BashoPerf
 }
 
 function buildWorld(entries: BanzukeEntry[]): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   for (const e of entries) {
     world.rikishi.set(
       e.rikishiId,
-      mockRikishi(e.rikishiId, {
+      createRikishiFixture(e.rikishiId, {
         rank: e.position.rank,
         rankNumber: e.position.rankNumber,
         division: e.division,

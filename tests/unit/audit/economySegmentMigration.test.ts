@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 
 /**
@@ -28,18 +28,18 @@ const ECONOMY_FIELDS = [
 
 describe("WorldState economy segment — structural contract", () => {
   it("world.economy exists as a substructure", () => {
-    const world = makeMockWorld({ seed: "economy-segment-test" });
+    const world = createWorldFixture({ seed: "economy-segment-test" });
     expect(typeof world.economy, "world.economy substructure missing").toBe("object");
   });
 
   it("economy fields are readable through world.economy", () => {
-    const world = makeMockWorld({ seed: "economy-segment-test" });
+    const world = createWorldFixture({ seed: "economy-segment-test" });
     world.economy.governanceLog = [];
     expect(world.economy.governanceLog).toEqual([]);
   });
 
   it("flat legacy economy fields no longer exist on the world object", () => {
-    const world = makeMockWorld({ seed: "economy-segment-test" });
+    const world = createWorldFixture({ seed: "economy-segment-test" });
     for (const key of ECONOMY_FIELDS) {
       expect(
         key in world,

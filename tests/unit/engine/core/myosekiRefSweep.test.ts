@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MyosekiMarket, MyosekiStock } from "@/engine/types/myoseki";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -27,11 +27,11 @@ function stock(id: string, ownerId: string, holderId = ownerId): MyosekiStock {
 }
 
 function worldWithMarket(oyakataIds: string[], stocks: MyosekiStock[]): WorldState {
-  const world = makeMockWorld({
-    heyas: new Map([["h1", makeMockHeya("h1", { oyakataId: "o-old" })]]),
+  const world = createWorldFixture({
+    heyas: new Map([["h1", createHeyaFixture("h1", { oyakataId: "o-old" })]]),
   });
   world.oyakata = new Map(
-    oyakataIds.map((id) => [id, mockOyakata(id, { heyaId: "h1", name: id })])
+    oyakataIds.map((id) => [id, createOyakataFixture(id, { heyaId: "h1", name: id })])
   );
   world.economy.myosekiMarket = {
     stocks: Object.fromEntries(stocks.map((s) => [s.id, s])),

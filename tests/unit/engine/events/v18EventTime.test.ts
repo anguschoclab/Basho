@@ -20,13 +20,13 @@
 import { describe, it, expect } from "vitest";
 import { logEngineEvent } from "@/engine/events/events";
 import { formatEventTime } from "@/engine/utils/formatters";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("V18-E1 — events during active_basho carry basho day and bashoNumber", () => {
   it("stamps basho-day (1-15) and bashoNumber, not calendar month-day", () => {
-    const basho = makeMockBasho({ day: 5, bashoNumber: 3 });
-    const world = makeMockWorld({
+    const basho = createBashoFixture({ day: 5, bashoNumber: 3 });
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       currentBasho: basho,
       calendar: { currentWeek: 20, month: 5, currentDay: 20 },
@@ -51,7 +51,7 @@ describe("V18-E1 — events during active_basho carry basho day and bashoNumber"
   });
 
   it("non-basho events keep week-based coordinates (control)", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       currentBasho: undefined,
       calendar: { currentWeek: 40, month: 8 },

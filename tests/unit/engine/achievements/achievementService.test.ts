@@ -5,27 +5,27 @@
 import { describe, it, expect } from "vitest";
 import { checkYearlyAchievements } from "@/engine/achievements/AchievementService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("checkYearlyAchievements (T1.5)", () => {
   it("awards first_sekitori when a makuuchi rikishi exists", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "ach",
       year: 2030,
       playerHeyaId: "h1",
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
-      rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h1", division: "makuuchi" })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
+      rikishi: new Map([["r1", createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi" })]]),
     });
     const resolved = resolveImpacts(world, [checkYearlyAchievements(world)]);
     expect(resolved.history.achievements?.some((a) => a.id === "first_sekitori")).toBe(true);
   });
 
   it("awards solvent at ¥50M+ and never re-awards", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "ach2",
       year: 2030,
       playerHeyaId: "h1",
-      heyas: new Map([["h1", makeMockHeya("h1", { funds: 60_000_000 })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { funds: 60_000_000 })]]),
       rikishi: new Map(),
     });
     const once = resolveImpacts(world, [checkYearlyAchievements(world)]);
@@ -36,11 +36,11 @@ describe("checkYearlyAchievements (T1.5)", () => {
   });
 
   it("awards nothing below all thresholds", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "ach3",
       year: 2030,
       playerHeyaId: "h1",
-      heyas: new Map([["h1", makeMockHeya("h1", { funds: 1_000 })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { funds: 1_000 })]]),
       rikishi: new Map(),
     });
     const resolved = resolveImpacts(world, [checkYearlyAchievements(world)]);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
 function crisisSetOn(impact: StateImpact, heyaId: string): boolean {
@@ -17,8 +17,8 @@ function playerCrisisSet(impact: StateImpact): boolean {
 
 describe("checkTriggeredDrama — player vs NPC crisis routing", () => {
   it("triggers a crisis for the player heya identified by world.playerHeyaId", () => {
-    const playerHeya = makeMockHeya("player_heya", { funds: -1_000_000 });
-    const world = makeMockWorld({
+    const playerHeya = createHeyaFixture("player_heya", { funds: -1_000_000 });
+    const world = createWorldFixture({
       playerHeyaId: "player_heya",
       heyas: new Map([["player_heya", playerHeya]]),
     });
@@ -29,9 +29,9 @@ describe("checkTriggeredDrama — player vs NPC crisis routing", () => {
   it("player crisis is not starved by an insolvent NPC sorting earlier", () => {
     // "aaa_npc" sorts before "zzz_player" — the NPC consumes the single
     // per-tick NPC slot, but the player must still get their own crisis.
-    const npc = makeMockHeya("aaa_npc", { funds: -1_000_000 });
-    const playerHeya = makeMockHeya("zzz_player", { funds: -2_000_000 });
-    const world = makeMockWorld({
+    const npc = createHeyaFixture("aaa_npc", { funds: -1_000_000 });
+    const playerHeya = createHeyaFixture("zzz_player", { funds: -2_000_000 });
+    const world = createWorldFixture({
       playerHeyaId: "zzz_player",
       heyas: new Map([
         ["aaa_npc", npc],
@@ -46,9 +46,9 @@ describe("checkTriggeredDrama — player vs NPC crisis routing", () => {
   it("player heya does not consume the bounded NPC crisis slot", () => {
     // Player sorts first — with correct routing the NPC after it should
     // still receive the single NPC crisis for the tick.
-    const playerHeya = makeMockHeya("aaa_player", { funds: -1_000_000 });
-    const npc = makeMockHeya("zzz_npc", { funds: -2_000_000 });
-    const world = makeMockWorld({
+    const playerHeya = createHeyaFixture("aaa_player", { funds: -1_000_000 });
+    const npc = createHeyaFixture("zzz_npc", { funds: -2_000_000 });
+    const world = createWorldFixture({
       playerHeyaId: "aaa_player",
       heyas: new Map([
         ["aaa_player", playerHeya],
@@ -68,11 +68,11 @@ describe("checkTriggeredDrama — player vs NPC crisis routing", () => {
       description: "Already open",
       options: [],
     };
-    const playerHeya = makeMockHeya("player_heya", {
+    const playerHeya = createHeyaFixture("player_heya", {
       funds: -1_000_000,
       activeCrisis: existing,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "player_heya",
       heyas: new Map([["player_heya", playerHeya]]),
     });

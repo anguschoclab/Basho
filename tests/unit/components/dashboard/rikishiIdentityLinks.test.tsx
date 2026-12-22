@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { DashboardTrainingColumn } from "@/components/dashboard/DashboardColumns";
 import { useDashboardDerived } from "@/hooks/useDashboardDerived";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { DashboardDerived } from "@/hooks/useDashboardDerived";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -43,9 +43,9 @@ describe("dashboard rikishi identity links", () => {
   });
 
   it("builds active-roster row labels as rikishi profile links", () => {
-    const rikishi = mockRikishi("r1", { shikona: "Aobajo", heyaId: "h1" });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const rikishi = createRikishiFixture("r1", { shikona: "Aobajo", heyaId: "h1" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),

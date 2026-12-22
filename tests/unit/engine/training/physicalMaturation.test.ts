@@ -3,7 +3,7 @@ import {
   applyPhysicalMaturationTick,
   applyWeightJourneyTick,
 } from "@/engine/training/WeightJourney";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 
@@ -16,11 +16,11 @@ import type { Heya } from "@/engine/types/heya";
  * curves + peakAgeOffset pace them, developmentSpeed scales the rate.
  */
 
-const W: WorldState = makeMockWorld({ seed: "test-maturation", year: 2025 });
-const HEYA: Heya = mockHeya("heya-1", { funds: 100000 });
+const W: WorldState = createWorldFixture({ seed: "test-maturation", year: 2025 });
+const HEYA: Heya = createHeyaFixture("heya-1", { funds: 100000 });
 
-function teen(over: Parameters<typeof mockRikishi>[1]) {
-  return mockRikishi("teen-1", {
+function teen(over: Parameters<typeof createRikishiFixture>[1]) {
+  return createRikishiFixture("teen-1", {
     birthYear: 2025 - 16, // age 16
     stats: { height: 170, weight: 95, power: 40 },
     potential: {
@@ -108,7 +108,7 @@ describe("physical maturation — natural weight fill-out", () => {
 describe("development-speed spectrum on physical growth", () => {
   it("a prodigy bulks faster on a formal weight journey (Hakuho trajectory)", () => {
     const mk = (speed: number) =>
-      mockRikishi(`wj-${speed}`, {
+      createRikishiFixture(`wj-${speed}`, {
         stats: { weight: 100, power: 50, balance: 50 },
         potential: {
           weightKg: 160,

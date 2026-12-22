@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { classifyHiwaza, maybeClassifyHiwaza } from "@/engine/bout/hiwaza";
 import { isBodyFalling } from "@/engine/bout/boutSpatial";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { EngineStateV2, PhysicalBody, PushBattleState } from "@/engine/types/combat-spatial";
 
@@ -70,8 +70,8 @@ describe("classifyHiwaza", () => {
   // is stochastic — fatigue-modulated, matching the gate's own probabilistic
   // philosophy. Contract: distributional, not pointwise.
   function allocationSamples(stamina: number, fatigue: number, n = 300) {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina } });
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina } });
     const st = makeState({}, { cogOffset: 0.6, boutFatigue: fatigue });
     const seeded = new SeededRNG(`alloc-${stamina}-${fatigue}`);
     const counts: Record<string, number> = {};
@@ -110,8 +110,8 @@ describe("classifyHiwaza", () => {
     // East loser: at the edge (leadingFootX 4.0 >= EDGE_THRESHOLD 3.8)
     // and still moving toward their own edge, but below the charge-out
     // speed threshold — a plain step-out, not an over-eager charge.
-    const east = mockRikishi("e");
-    const west = mockRikishi("w");
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w");
     const st = makeState({ leadingFootX: 4.0, velocityX: 1 }, {});
     expect(classifyHiwaza("west", east, west, st, rng)).toBe("fumidashi");
   });
@@ -119,15 +119,15 @@ describe("classifyHiwaza", () => {
   it("returns isamiashi when the loser charges themselves out", () => {
     // Over-eager attacker's exit: west loser at -4.0 still carrying real
     // outward speed (|velocityX| >= 2) → charged themselves past the tawara.
-    const east = mockRikishi("e");
-    const west = mockRikishi("w");
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w");
     const st = makeState({ leadingFootX: 3.9 }, { leadingFootX: -4.0, velocityX: -3 });
     expect(classifyHiwaza("east", east, west, st, rng)).toBe("isamiashi");
   });
 
   it("returns null for a clean contested finish", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w");
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w");
     const st = makeState({ velocityX: -2 }, { velocityX: 0.5 });
     expect(classifyHiwaza("east", east, west, st, rng)).toBeNull();
   });
@@ -135,8 +135,8 @@ describe("classifyHiwaza", () => {
 
 describe("maybeClassifyHiwaza", () => {
   it("respects the probability gate (no reclassification when roll fails)", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 5 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 5 },});
     const st = makeState({}, { cogOffset: 0.6 });
     // rng.next() = 0.99 > any plausible gate → null even though the state qualifies
     const highRng = { next: () => 0.99 };
@@ -144,8 +144,8 @@ describe("maybeClassifyHiwaza", () => {
   });
 
   it("reclassifies when the gate passes and the state qualifies", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 5 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 5 },});
     const st = makeState({}, { cogOffset: 0.6 });
     const lowRng = { next: () => 0 };
     expect(maybeClassifyHiwaza("east", east, west, st, lowRng)).toBe("koshikudake");
@@ -165,8 +165,8 @@ describe("collapse predicate / isBodyFalling agreement", () => {
   // threshold but BELOW the raw one is physically falling (the bout ended
   // because they fell) yet pre-fix classified as null — gate volume wasted.
   it("classifies a fatigue-eroded collapse victim into the ladder, not null", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 5 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 5 },});
     // footSpread 0.4, boutFatigue 15 → effective spread 0.4/1.15 = 0.348,
     // fall threshold 0.174. cogOffset 0.185 is falling but below raw 0.2.
     const st = makeState({}, { cogOffset: 0.185, footSpread: 0.4, boutFatigue: 15 });
@@ -177,8 +177,8 @@ describe("collapse predicate / isBodyFalling agreement", () => {
   // T-A2 — the fatigue channel isolated: high base stamina (no stamina
   // ladder channel) but severe in-bout exhaustion → koshikudake.
   it("classifies deep in-bout exhaustion into the exhausted band regardless of base stamina", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 80 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 80 },});
     const st = makeState({}, { cogOffset: 0.185, footSpread: 0.4, boutFatigue: 15 });
     // low roll → the koshikudake slice of the exhausted band — pins that the
     // fatigue channel alone (no stamina channel) reaches exhaustion allocation
@@ -192,8 +192,8 @@ describe("collapse predicate / isBodyFalling agreement", () => {
   // hiwaza collapse predicate MUST hold. The two predicates share one source
   // of truth after the fix; this sweep fails pre-fix for every fatigued row.
   it("never diverges from isBodyFalling across the fatigue/footspread grid", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 80 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 80 },});
     const failures: string[] = [];
     for (const footSpread of [0.35, 0.4, 0.47]) {
       for (const boutFatigue of [0, 5, 10, 15, 20, 30]) {
@@ -227,8 +227,8 @@ describe("state-aware reclassification gate", () => {
   // ending-channel shares, so one uniform probability cannot allocate the
   // family correctly). Probe roll values; at least one must discriminate.
   it("accepts collapse and step-out states at different rates", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 80 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 80 },});
     // Collapse state: deep fatigue victim mid-ring.
     const collapseState = makeState({}, { cogOffset: 0.3, footSpread: 0.4, boutFatigue: 15 });
     // Step-out state: east loser at the rope drifting out slowly.
@@ -251,8 +251,8 @@ describe("state-aware reclassification gate", () => {
   // T-A4b — sanity bounds: both branches produce at very low rolls, neither
   // produces at high rolls (the gates are small percentages).
   it("both branches accept at near-zero rolls and reject at high rolls", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 80 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 80 },});
     const collapseState = makeState({}, { cogOffset: 0.3, footSpread: 0.4, boutFatigue: 15 });
     const stepoutState = makeState({ leadingFootX: 4.0, velocityX: 1 }, {});
     for (const roll of [0.5, 0.9]) {
@@ -265,8 +265,8 @@ describe("state-aware reclassification gate", () => {
   // rng-consumption shape, which determinism auditing depends on): exactly
   // one rng roll consumed per call on every path.
   it("consumes rolls in the pinned state-dependent shape — clean 0, step-out 1, collapse 2", () => {
-    const east = mockRikishi("e");
-    const west = mockRikishi("w", { stats: { stamina: 5 },});
+    const east = createRikishiFixture("e");
+    const west = createRikishiFixture("w", { stats: { stamina: 5 },});
     // collapse state: allocation roll + gate roll
     const collapseState = makeState({}, { cogOffset: 0.6 });
     // step-out state: deterministic classification, gate roll only

@@ -24,7 +24,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -45,10 +45,10 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     // Two active rikishi above the careerWins > 100 gate. Each
     // updateAllTimeRecords call snapshots world.records + its own rikishi;
     // the second snapshot lacks the first rikishi's entry and overwrites it.
-    const r1 = mockRikishi("r1", { heyaId: "h1", careerWins: 300 });
-    const r2 = mockRikishi("r2", { heyaId: "h1", careerWins: 200 });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", careerWins: 300 });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", careerWins: 200 });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2027,
       rikishi: new Map([
         ["r1", r1],
@@ -66,13 +66,13 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
   it("keeps EVERY succession's elder-stock transfer (DynastyService.tickSuccessionCheck)", () => {
     // Two stables whose oyakata are past the age-65 cliff, each holding a
     // distinct elder stock, each with a sekitori successor in the roster.
-    const oyaA = mockOyakata("oyaA", {
+    const oyaA = createOyakataFixture("oyaA", {
       heyaId: "heyaA",
       age: 66,
       name: "Oya A",
       yearsInCharge: 12,
     });
-    const oyaB = mockOyakata("oyaB", {
+    const oyaB = createOyakataFixture("oyaB", {
       heyaId: "heyaB",
       age: 66,
       name: "Oya B",
@@ -84,7 +84,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     const veteranCareer = Array.from({ length: 13 }, () =>
       mockCareerSnapshot({ division: "makuuchi", rank: "maegashira" })
     );
-    const sA = mockRikishi("sA", {
+    const sA = createRikishiFixture("sA", {
       heyaId: "heyaA",
       division: "makuuchi",
       rank: "maegashira",
@@ -92,7 +92,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       careerWins: 0,
       careerHistory: veteranCareer,
     });
-    const sB = mockRikishi("sB", {
+    const sB = createRikishiFixture("sB", {
       heyaId: "heyaB",
       division: "makuuchi",
       rank: "maegashira",
@@ -100,16 +100,16 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       careerWins: 0,
       careerHistory: veteranCareer,
     });
-    const heyaA = mockHeya("heyaA", {
+    const heyaA = createHeyaFixture("heyaA", {
       oyakataId: "oyaA",
       rikishiIds: ["sA"],
     });
-    const heyaB = mockHeya("heyaB", {
+    const heyaB = createHeyaFixture("heyaB", {
       oyakataId: "oyaB",
       rikishiIds: ["sB"],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2027,
       rikishi: new Map([
         ["sA", sA],

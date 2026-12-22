@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
@@ -33,11 +33,11 @@ function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult 
 }
 
 function makeWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>,
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>,
   rivalriesState?: RivalriesState
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -80,8 +80,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("first meeting → h2h.first_meeting line in opening phase", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
@@ -99,8 +99,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("domination (5 meetings, 4-1 split) → h2h.domination line with P1 as dominant", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({ meetings: 5, aWins: 4, bWins: 1 });
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
@@ -123,8 +123,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("deadlock (4 meetings, 2-2 split) → h2h.deadlock line", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({ meetings: 4, aWins: 2, bWins: 2 });
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
@@ -146,8 +146,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("P1/P2 mapping correct when east is bId (west has smaller ID)", () => {
-    const east = mockRikishi("r-west", { shikona: "EastMan" });
-    const west = mockRikishi("r-east", { shikona: "WestMan" });
+    const east = createRikishiFixture("r-west", { shikona: "EastMan" });
+    const west = createRikishiFixture("r-east", { shikona: "WestMan" });
     const state = makePair({
       key: "r-east|r-west",
       aId: "r-east",
@@ -181,8 +181,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("h2h.recent with lastKimarite and lastWinnerId shows correct winner and kimarite", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({
       meetings: 3,
       aWins: 2,
@@ -210,8 +210,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("h2h.recent not shown when lastKimarite is undefined", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({
       meetings: 3,
       aWins: 2,
@@ -243,8 +243,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("no rivalry state → no error, first_meeting line appears", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const world = makeWorld(east, west, undefined);
     const result = makeMinimalBoutResult();
 
@@ -272,8 +272,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("rivalry state exists but pair not found → first_meeting", () => {
-    const east = mockRikishi("r-a", { shikona: "Alpha" });
-    const west = mockRikishi("r-b", { shikona: "Beta" });
+    const east = createRikishiFixture("r-a", { shikona: "Alpha" });
+    const west = createRikishiFixture("r-b", { shikona: "Beta" });
     const state: RivalriesState = {
       version: "1.0.0",
       pairs: {
@@ -322,8 +322,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("all rivalry lines have phase 'opening'", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({ meetings: 5, aWins: 4, bWins: 1 });
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
@@ -340,8 +340,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("no [MISSING:] tokens in any rivalry line", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({
       meetings: 5,
       aWins: 4,
@@ -369,8 +369,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
   });
 
   it("deterministic: same seed → same lines", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama" });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji" });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama" });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji" });
     const state = makePair({ meetings: 5, aWins: 4, bWins: 1 });
     const world1 = makeWorld(east, west, state);
     const world2 = makeWorld(east, west, state);

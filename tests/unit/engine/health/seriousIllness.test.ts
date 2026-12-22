@@ -9,10 +9,10 @@ import { tickSeriousIllness } from "@/engine/health/SeriousIllnessService";
 import { deceasedRikishi } from "@/engine/lifecycle/processRetirements";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { ILLNESS_WEEKS_TO_TERMINAL } from "@/constants/engine/illness";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 const illRikishi = (id: string, overrides: Record<string, unknown> = {}) =>
-  mockRikishi(id, {
+  createRikishiFixture(id, {
     division: "makuuchi",
     rank: "maegashira",
     seriousIllness: {
@@ -36,7 +36,7 @@ describe("SeriousIllnessService — progression", () => {
         weeksSinceOnset: ILLNESS_WEEKS_TO_TERMINAL - 1,
       },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]), week: 10 });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]), week: 10 });
     const builder = createImpactBuilder("test");
     const changed = tickSeriousIllness(world, r, builder);
     expect(changed).toBe(true);
@@ -49,7 +49,7 @@ describe("SeriousIllnessService — progression", () => {
 
   it("recovers a non-terminal illness and clears the kyujo flag", () => {
     const r = illRikishi("r2");
-    const world = makeMockWorld({ rikishi: new Map([["r2", r]]), week: 1 });
+    const world = createWorldFixture({ rikishi: new Map([["r2", r]]), week: 1 });
     const builder = createImpactBuilder("test");
     // Iterate weeks until the recovery roll lands (p=0.08/wk → effectively certain within 100).
     let recovered = false;
@@ -75,7 +75,7 @@ describe("SeriousIllnessService — progression", () => {
         terminal: true,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r3", r]]),
       week: 1,
       activeRikishiIds: new Set(["r3"]),
@@ -97,8 +97,8 @@ describe("SeriousIllnessService — progression", () => {
   });
 
   it("does not touch healthy or retired rikishi", () => {
-    const healthy = mockRikishi("h1", { division: "juryo", rank: "juryo" });
-    const world = makeMockWorld({ rikishi: new Map([["h1", healthy]]), week: 5 });
+    const healthy = createRikishiFixture("h1", { division: "juryo", rank: "juryo" });
+    const world = createWorldFixture({ rikishi: new Map([["h1", healthy]]), week: 5 });
     const builder = createImpactBuilder("test");
     // Even over many weeks, a single rikishi at 1e-5 virtually never onsets —
     // assert the flagless path only (no onset assertion — that's statistical).
@@ -111,9 +111,9 @@ describe("SeriousIllnessService — onset", () => {
     // Old rikishi (age 55 → ~3.8x onset) across 300 weeks: E[onsets] ≈ 4+.
     const roster = new Map();
     for (let i = 0; i < 400; i++) {
-      roster.set(`r${i}`, mockRikishi(`r${i}`, { birthYear: 1970 }));
+      roster.set(`r${i}`, createRikishiFixture(`r${i}`, { birthYear: 1970 }));
     }
-    const world = makeMockWorld({ rikishi: roster, year: 2025, week: 1 });
+    const world = createWorldFixture({ rikishi: roster, year: 2025, week: 1 });
     const builder = createImpactBuilder("test");
     let onsets = 0;
     for (let w = 1; w <= 300; w++) {
@@ -134,7 +134,7 @@ describe("SeriousIllnessService — onset", () => {
 
 describe("deceasedRikishi — bookkeeping", () => {
   it("emits a deceased lifecycle event and keeps intai-kin", () => {
-    const r = mockRikishi("d1", {
+    const r = createRikishiFixture("d1", {
       division: "makuuchi",
       rank: "maegashira",
       careerWins: 150,
@@ -142,7 +142,7 @@ describe("deceasedRikishi — bookkeeping", () => {
       economics: { cash: 1000, totalEarnings: 5000, kinboshiCount: 0, retirementFund: 0, careerKenshoWon: 0, currentBashoEarnings: 0, popularity: 0 },
       heyaId: "heya-1",
     });
-    const world = makeMockWorld({ rikishi: new Map([["d1", r]]), year: 2026 });
+    const world = createWorldFixture({ rikishi: new Map([["d1", r]]), year: 2026 });
     const builder = createImpactBuilder("test");
     deceasedRikishi(world, r, "Deceased — cancer", builder);
     const impact = builder.build();

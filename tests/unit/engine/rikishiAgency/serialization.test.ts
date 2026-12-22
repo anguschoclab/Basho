@@ -8,12 +8,12 @@
 
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("agency state persistence", () => {
   it("pendingRikishiRequests round-trips through save/load", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.decisions.pendingRikishiRequests = [
       {
         id: "req-x",
@@ -30,8 +30,8 @@ describe("agency state persistence", () => {
   });
 
   it("rikishi.agency round-trips through save/load", () => {
-    const world = makeMockWorld();
-    const r = mockRikishi("r1", {
+    const world = createWorldFixture();
+    const r = createRikishiFixture("r1", {
       id: "r1",
       heyaId: "h1",
       agency: {

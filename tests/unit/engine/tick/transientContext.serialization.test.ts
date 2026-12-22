@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 
@@ -10,7 +10,7 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 
 describe("P3.5: transientContext serialization", () => {
   it("serializeWorld does not include transientContext", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       },
@@ -21,7 +21,7 @@ describe("P3.5: transientContext serialization", () => {
   });
 
   it("deserializeWorld produces a world with transientContext (rebuilt)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const serialized = SerializationService.serializeWorld(world);
     const deserialized = SerializationService.deserializeWorld(serialized);
 
@@ -30,7 +30,7 @@ describe("P3.5: transientContext serialization", () => {
   });
 
   it("transientContext.boundaries is not stale after load", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: true },
       },

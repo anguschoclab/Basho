@@ -20,12 +20,12 @@ vi.mock("@/components/shared/ClickableName", () => ({
 
 import { useGame } from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function mockState(worldOverrides: Partial<WorldState>) {
   vi.mocked(useGame).mockReturnValue(
-    mockGameContext({ state: { world: { ...makeMockWorld(), ...worldOverrides } } })
+    mockGameContext({ state: { world: { ...createWorldFixture(), ...worldOverrides } } })
   );
 }
 
@@ -117,7 +117,7 @@ describe("PreBashoAssessment", () => {
         },
         interimDaysRemaining: 3,
       },
-      rikishi: new Map([["r1", mockRikishi("r1", { shikona: "TestRikishi" })]]),
+      rikishi: new Map([["r1", createRikishiFixture("r1", { shikona: "TestRikishi" })]]),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);
     expect(screen.getByText("75%")).toBeTruthy();

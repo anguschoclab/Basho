@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
@@ -22,7 +22,7 @@ function mkDivision(
   side: "east" | "west" = "east",
   overrides: Partial<Rikishi> = {}
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division,
     rank: division === "makuuchi" ? "maegashira" : division,
     rankNumber,
@@ -32,7 +32,7 @@ function mkDivision(
 }
 
 function buildWorld(rikishiList: Rikishi[], playerHeyaId?: string): WorldState {
-  const world = makeMockWorld({ seed: "cascade-test", ...(playerHeyaId ? { playerHeyaId } : {}) });
+  const world = createWorldFixture({ seed: "cascade-test", ...(playerHeyaId ? { playerHeyaId } : {}) });
   for (const r of rikishiList) world.rikishi.set(r.id, r);
   return world;
 }
@@ -57,7 +57,7 @@ describe("lower-division callup cascade", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s1",
       divisions: ["makushita", "sandanme"],
@@ -97,7 +97,7 @@ describe("lower-division callup cascade", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s2",
       divisions: ["makushita", "sandanme", "jonidan", "jonokuchi"],
@@ -136,7 +136,7 @@ describe("lower-division callup cascade", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s3",
       divisions: ["makushita", "sandanme"],
@@ -156,7 +156,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     ]);
     const { scheduled, impact } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s4",
       divisions: ["jonokuchi"],
@@ -178,7 +178,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
   });
 
   it("reuses an existing maezumo entrant instead of minting another", () => {
-    const maezumo = mockRikishi("maezumo-0", {
+    const maezumo = createRikishiFixture("maezumo-0", {
       division: "jonokuchi",
       rank: "jonokuchi",
       rankNumber: 999,
@@ -192,7 +192,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     ]);
     const { scheduled, impact } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s5",
       divisions: ["jonokuchi"],
@@ -208,7 +208,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     // Two maezumo already minted (cap) and busy → day 13 odd jonokuchi →
     // a rikishi who already completed 7 bouts fights again.
     const busy = (id: string) =>
-      mockRikishi(id, {
+      createRikishiFixture(id, {
         division: "jonokuchi",
         rank: "jonokuchi",
         rankNumber: 998,
@@ -225,7 +225,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
       mz1,
       mz2,
     ]);
-    const basho = makeMockBasho({ day: 13 });
+    const basho = createBashoFixture({ day: 13 });
     // mz1/mz2 are unavailable; jk-vet has six official bouts behind him, so
     // his ordinary day-13 card is the 7th and the fixed fill becomes the 8th.
     // The historical opponents are ranked placeholders — maezumo opponents
@@ -270,7 +270,7 @@ describe("juryo odd-day starvation (regression)", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s7",
       divisions: ["makushita", "juryo"],
@@ -305,7 +305,7 @@ describe("player-rikishi callup surfacing", () => {
     );
     const { impact } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "s8",
       divisions: ["juryo", "makuuchi"],
@@ -339,7 +339,7 @@ describe("no-byes sweep (odd-pool day sweep)", () => {
       for (let i = 1; i <= 11; i++) roster.push(mkDivision(div, `${div}-${i}`, i));
     }
     const world = buildWorld(roster);
-    const basho = makeMockBasho({ day: 1, matches: [] });
+    const basho = createBashoFixture({ day: 1, matches: [] });
 
     const seenPairs = new Set<string>();
     const barViolations: string[] = [];

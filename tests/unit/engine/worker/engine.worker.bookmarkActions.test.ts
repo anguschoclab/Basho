@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
@@ -46,7 +46,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => createWorldFixture({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -61,7 +61,7 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 await import("@/engine/worker/engine.worker");
 
 function makeWorldWithBookmarks(bookmarks: BookmarkEntry[] = []): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     recruitment: { playerKnowledge: { bookmarks } },
     economy: {},
   });

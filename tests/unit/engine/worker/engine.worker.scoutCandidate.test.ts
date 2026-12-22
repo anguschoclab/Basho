@@ -9,7 +9,7 @@
  * failure-signaling contract.
  */
 import { describe, it, expect, vi, beforeEach, afterAll, type Mock } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
@@ -60,7 +60,7 @@ describe("engine.worker — recruitment failure signaling", () => {
     await triggerMessage({
       type: "LOAD_WORLD",
       clientRevision: 0,
-      world: makeMockWorld({}),
+      world: createWorldFixture({}),
     });
     vi.clearAllMocks();
 
@@ -84,7 +84,7 @@ describe("engine.worker — recruitment failure signaling", () => {
     await triggerMessage({
       type: "LOAD_WORLD",
       clientRevision: 0,
-      world: makeMockWorld({}),
+      world: createWorldFixture({}),
     });
     vi.clearAllMocks();
 

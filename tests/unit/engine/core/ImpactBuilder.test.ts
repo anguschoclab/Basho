@@ -8,7 +8,7 @@ import {
   updateHeyaImpact,
   logEventImpact,
 } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createOyakataFixture, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 
@@ -541,7 +541,7 @@ describe("ImpactBuilder", () => {
   describe("addOyakata", () => {
     it("should add an oyakata to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      const oyakata = mockOyakata("o1", { name: "Test" });
+      const oyakata = createOyakataFixture("o1", { name: "Test" });
       builder.addOyakata(oyakata);
 
       const impact = builder.build();
@@ -551,7 +551,7 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addOyakata(mockOyakata("o1"));
+      const result = builder.addOyakata(createOyakataFixture("o1"));
 
       expect(result).toBe(builder);
     });
@@ -577,7 +577,7 @@ describe("ImpactBuilder", () => {
   describe("addRikishi", () => {
     it("should add a rikishi to the impact and active IDs", () => {
       const builder = new ImpactBuilder("test_source");
-      const rikishi = mockRikishi("r1", { shikona: "Test" });
+      const rikishi = createRikishiFixture("r1", { shikona: "Test" });
       builder.addRikishi(rikishi);
 
       const impact = builder.build();
@@ -588,7 +588,7 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addRikishi(mockRikishi("r1"));
+      const result = builder.addRikishi(createRikishiFixture("r1"));
 
       expect(result).toBe(builder);
     });

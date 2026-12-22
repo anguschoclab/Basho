@@ -30,7 +30,7 @@ import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -41,12 +41,12 @@ const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
 /** Minimal active-basho world: one unresolved day-1 bout (player vs NPC). */
 function activeBashoWorld(): WorldState {
-  const east = mockRikishi("east", { heyaId: "h-player", side: "east" });
-  const west = mockRikishi("west", { heyaId: "h-npc", side: "west" });
+  const east = createRikishiFixture("east", { heyaId: "h-player", side: "east" });
+  const west = createRikishiFixture("west", { heyaId: "h-npc", side: "west" });
   const matches: MatchSchedule[] = [
     { boutId: "b1", day: 1, eastRikishiId: "east", westRikishiId: "west" },
   ];
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "h-player",
     cyclePhase: "active_basho",
     rikishi: new Map([
@@ -54,10 +54,10 @@ function activeBashoWorld(): WorldState {
       ["west", west],
     ]),
     heyas: new Map([
-      ["h-player", mockHeya("h-player", { rikishiIds: ["east"] })],
-      ["h-npc", mockHeya("h-npc", { rikishiIds: ["west"] })],
+      ["h-player", createHeyaFixture("h-player", { rikishiIds: ["east"] })],
+      ["h-npc", createHeyaFixture("h-npc", { rikishiIds: ["west"] })],
     ]),
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       day: 1,
       matches,
       standings: new Map([

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { adjustKoenkaiBandToPrestige } from "@/engine/economy/SponsorshipService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { KoenkaiBandType } from "@/engine/types/narrative";
@@ -40,10 +40,10 @@ function makeWorldWithSponsors(
     koenkais: new Map([[koenkai.koenkaiId, koenkai]]),
   };
 
-  const heya = makeMockHeya("h1", { koenkaiBand: heyaBand, rikishiIds: ["r1"] });
-  const r1 = mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" });
+  const heya = createHeyaFixture("h1", { koenkaiBand: heyaBand, rikishiIds: ["r1"] });
+  const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "yokozuna" });
 
-  return makeMockWorld({
+  return createWorldFixture({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r1]]),
     economy: { sponsorPool },
@@ -146,14 +146,14 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
       ]),
     };
     // Each heya upgrades weak→moderate (yokozuna prestige=40).
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["h1", makeMockHeya("h1", { koenkaiBand: "weak", rikishiIds: ["r1"] })],
-        ["h2", makeMockHeya("h2", { koenkaiBand: "weak", rikishiIds: ["r2"] })],
+        ["h1", createHeyaFixture("h1", { koenkaiBand: "weak", rikishiIds: ["r1"] })],
+        ["h2", createHeyaFixture("h2", { koenkaiBand: "weak", rikishiIds: ["r2"] })],
       ]),
       rikishi: new Map([
-        ["r1", mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" })],
-        ["r2", mockRikishi("r2", { heyaId: "h2", rank: "yokozuna" })],
+        ["r1", createRikishiFixture("r1", { heyaId: "h1", rank: "yokozuna" })],
+        ["r2", createRikishiFixture("r2", { heyaId: "h2", rank: "yokozuna" })],
       ]),
       economy: { sponsorPool },
     });

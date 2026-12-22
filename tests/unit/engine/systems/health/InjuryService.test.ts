@@ -9,7 +9,7 @@ import {
 import { SIMULATION_CONFIG } from "@/engine/core/SimulationConfig";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { rngFromSeed, SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBoutResult, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
@@ -18,31 +18,31 @@ import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 describe("InjuryService", () => {
   describe("calculateWeeklyInjuryChance", () => {
     it("returns base chance when fatigue is 0 and durability is 60", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 });
+      const rikishi = createRikishiFixture("r1", { durability: 60 });
       const chance = calculateWeeklyInjuryChance(rikishi, 0);
       expect(chance).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 0.75, 5); // 1.35 - 60/100 = 0.75
     });
 
     it("increases chance with high fatigue", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 });
+      const rikishi = createRikishiFixture("r1", { durability: 60 });
       const chance = calculateWeeklyInjuryChance(rikishi, 100);
       // fatigueMult = 1 + 100/200 = 1.5
       expect(chance).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 1.5 * 0.75, 5);
     });
 
     it("clamps fatigue at 100", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 });
+      const rikishi = createRikishiFixture("r1", { durability: 60 });
       const chance1 = calculateWeeklyInjuryChance(rikishi, 100);
       const chance2 = calculateWeeklyInjuryChance(rikishi, 150);
       expect(chance1).toEqual(chance2);
     });
 
     it("clamps durability multiplier between 0.6 and 1.35", () => {
-      const rikishiHighDur = mockRikishi("r1", { durability: 100 }); // 1.35 - 1.0 = 0.35, clamped to 0.6
+      const rikishiHighDur = createRikishiFixture("r1", { durability: 100 }); // 1.35 - 1.0 = 0.35, clamped to 0.6
       const chanceHigh = calculateWeeklyInjuryChance(rikishiHighDur, 0);
       expect(chanceHigh).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 0.6, 5);
 
-      const rikishiLowDur = mockRikishi("r2", { durability: -50 }); // 1.35 - (-0.5) = 1.85, clamped to 1.35
+      const rikishiLowDur = createRikishiFixture("r2", { durability: -50 }); // 1.35 - (-0.5) = 1.85, clamped to 1.35
       const chanceLow = calculateWeeklyInjuryChance(rikishiLowDur, 0);
       expect(chanceLow).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 1.35, 5);
     });
@@ -51,7 +51,7 @@ describe("InjuryService", () => {
   describe("rollWeeklyInjury", () => {
     it("returns null if rng rolls higher than chance", () => {
       const rng = { next: () => 0.99 } as SeededRNG;
-      const rikishi = mockRikishi("r1");
+      const rikishi = createRikishiFixture("r1");
       const result = rollWeeklyInjury({ rng, rikishi, fatigue: 0 });
       expect(result).toBeNull();
     });
@@ -59,7 +59,7 @@ describe("InjuryService", () => {
     it("returns an injury if rng rolls lower than chance", () => {
       const rng = scriptedRng([0.0001, 0.5, 0.5, 0.5, 0.5]);
 
-      const rikishi = mockRikishi("r1");
+      const rikishi = createRikishiFixture("r1");
       const result = rollWeeklyInjury({ rng, rikishi, fatigue: 100 });
       expect(result).not.toBeNull();
       expect(result?.severity).toBe("minor");
@@ -68,7 +68,7 @@ describe("InjuryService", () => {
     it("returns serious injury correctly", () => {
       const rng = scriptedRng([0.0001, 0.96, 0.5, 0.5, 0.9]);
 
-      const rikishi = mockRikishi("r1");
+      const rikishi = createRikishiFixture("r1");
       const result = rollWeeklyInjury({ rng, rikishi, fatigue: 100 });
       expect(result).not.toBeNull();
       expect(result?.severity).toBe("serious");
@@ -82,7 +82,7 @@ describe("InjuryService", () => {
 
   describe("onBoutResolvedInjury", () => {
     it("returns empty impact if no result", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const impact = onBoutResolvedInjury(world, {
         match: {} as MatchSchedule,
         result: null,
@@ -93,9 +93,9 @@ describe("InjuryService", () => {
     });
 
     it("returns empty impact if loser is already injured", () => {
-      const world = makeMockWorld();
-      const east = mockRikishi("e1", { injured: true });
-      const west = mockRikishi("w1", { injured: false });
+      const world = createWorldFixture();
+      const east = createRikishiFixture("e1", { injured: true });
+      const west = createRikishiFixture("w1", { injured: false });
       const result = mockBoutResult({ winner: "west", kimarite: "yorikiri" });
 
       const impact = onBoutResolvedInjury(world, {
@@ -108,9 +108,9 @@ describe("InjuryService", () => {
     });
 
     it("applies bout injury based on violent kimarite", () => {
-      const world = makeMockWorld();
-      const east = mockRikishi("e1", { injured: false });
-      const west = mockRikishi("w1", { injured: false });
+      const world = createWorldFixture();
+      const east = createRikishiFixture("e1", { injured: false });
+      const west = createRikishiFixture("w1", { injured: false });
       const result = mockBoutResult({ winner: "west", kimarite: "uwatenage" }); // violent
 
       vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(scriptedRng([0.01, 0.5, 0.5]));
@@ -140,14 +140,14 @@ describe("InjuryService", () => {
 
   describe("toInjuryEvent", () => {
     it("returns null if not injured or no currentInjury", () => {
-      const r1 = mockRikishi("r1", { injured: false });
-      const r2 = mockRikishi("r2", { injured: true });
+      const r1 = createRikishiFixture("r1", { injured: false });
+      const r2 = createRikishiFixture("r2", { injured: true });
       expect(toInjuryEvent(r1)).toBeNull();
       expect(toInjuryEvent(r2)).toBeNull();
     });
 
     it("returns formatted event when injured", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         injured: true,
         currentInjury: {
           id: "ij-1",

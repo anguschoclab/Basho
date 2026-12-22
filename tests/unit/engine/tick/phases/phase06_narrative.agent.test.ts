@@ -3,7 +3,7 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult, BoutResult } from "@/engine/types/basho";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
@@ -24,7 +24,7 @@ function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
   const rikishi = new Map([
     [
       "r1",
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         shikona: "Champion",
         heyaId: "heya-1",
         division: "makuuchi",
@@ -33,7 +33,7 @@ function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
     ],
     [
       "r2",
-      mockRikishi("r2", {
+      createRikishiFixture("r2", {
         shikona: "Veteran",
         heyaId: "heya-1",
         division: "makuuchi",
@@ -44,7 +44,7 @@ function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
   const heyas = new Map([
     [
       "heya-1",
-      makeMockHeya("heya-1", {
+      createHeyaFixture("heya-1", {
         name: "Test Heya",
         rikishiIds: ["r1", "r2"],
         oyakataId: "oyakata-1",
@@ -52,7 +52,7 @@ function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
     ],
   ]);
   const oyakata = new Map([["oyakata-1", makeOyakata({ heyaId: "heya-1" })]]);
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "heya-1",
     heyas,
     rikishi,

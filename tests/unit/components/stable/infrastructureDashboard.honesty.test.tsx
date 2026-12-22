@@ -16,12 +16,12 @@ import { InfrastructureDashboard } from "@/components/stable/InfrastructureDashb
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 function heyaUnderConstruction(): Heya {
   const firstFacilityId = Object.keys(FACILITY_REGISTRY)[0];
-  return mockHeya("h1", {
+  return createHeyaFixture("h1", {
     constructionQueue: [
       {
         facilityId: firstFacilityId,

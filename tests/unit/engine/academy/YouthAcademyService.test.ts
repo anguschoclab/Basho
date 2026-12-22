@@ -15,16 +15,16 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
 function makeWorld(cash = 10_000_000): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "academy-test",
     year: 2026,
     week: 1,
     heyas: new Map([
-      ["h1", makeMockHeya("h1", { name: "Test Heya", funds: cash, rikishiIds: [] })],
+      ["h1", createHeyaFixture("h1", { name: "Test Heya", funds: cash, rikishiIds: [] })],
     ]),
     rikishi: new Map(),
     playerHeyaId: "h1",

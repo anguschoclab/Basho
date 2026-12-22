@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 // ── S5-4: AutoSim bashoSeed must disambiguate repeat names ───────────────
 // `seed-basho-${year}-${name}` mints the identical seed when a same-named
@@ -18,7 +18,7 @@ describe("S5-4 — AutoSim bashoSeed uniqueness", () => {
       },
     }));
     const { runAutoSim } = await import("@/engine/simulation/AutoSimService");
-    const world = makeMockWorld({ year: 2024, seed: "s5-4" });
+    const world = createWorldFixture({ year: 2024, seed: "s5-4" });
     delete (world.competition as { bashoName?: string }).bashoName;
     runAutoSim(world, {
       duration: { type: "basho", count: 2 },

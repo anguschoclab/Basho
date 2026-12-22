@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
@@ -33,10 +33,10 @@ function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult 
 }
 
 function makeWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -51,8 +51,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("structure", () => {
     it("every PbpLine has non-empty text, unique id, phase, and voice", () => {
-      const east = mockRikishi("r-east", { shikona: "Asanoyama", injured: false });
-      const west = mockRikishi("r-west", { shikona: "Terunofuji", injured: false });
+      const east = createRikishiFixture("r-east", { shikona: "Asanoyama", injured: false });
+      const west = createRikishiFixture("r-west", { shikona: "Terunofuji", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -76,12 +76,12 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("phase coverage", () => {
     it("produces opening, entrance, ritual, tachiai, finish, ceremony phases for a normal bout", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Asanoyama",
         injured: false,
         rank: "yokozuna",
       });
-      const west = mockRikishi("r-west", { shikona: "Terunofuji", injured: false, rank: "ozeki" });
+      const west = createRikishiFixture("r-west", { shikona: "Terunofuji", injured: false, rank: "ozeki" });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -101,8 +101,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("opening (venue framing)", () => {
     it("generates an opening line with phase 'opening'", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -118,12 +118,12 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       // Dynasty detection (BloodlineService.checkDynastyNarrative) reads
       // rikishi.lineage.bloodlineTraitId + world.bloodlineRegistry.traits — the
       // surname of ancestorShikona must match the rikishi's shikona first token.
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Taiho Mitsuo",
         injured: false,
         lineage: { bloodlineTraitId: "trait-taiho" },
       });
-      const west = mockRikishi("r-west", { shikona: "Kakuryu", injured: false });
+      const west = createRikishiFixture("r-west", { shikona: "Kakuryu", injured: false });
       const world = makeWorld(east, west);
       world.bloodlineRegistry = {
         traits: {
@@ -149,8 +149,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("drama", () => {
     it("generates drama line when result.dramaticContext is set with score > 0", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const dramaCtx: DramaContext = {
         label: "make_or_break",
@@ -165,8 +165,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("does not generate drama line when dramaticContext is absent", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -179,8 +179,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("ritual salt", () => {
     it("generates salt lines for dramatic voice (day 14, elite)", () => {
-      const east = mockRikishi("r-east", { rank: "yokozuna", injured: false });
-      const west = mockRikishi("r-west", { rank: "ozeki", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "yokozuna", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "ozeki", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -191,8 +191,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("may skip salt for understated voice (day 1, non-elite)", () => {
-      const east = mockRikishi("r-east", { rank: "maegashira", injured: false });
-      const west = mockRikishi("r-west", { rank: "maegashira", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "maegashira", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "maegashira", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -207,8 +207,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("clinch phase (derived from belt engagement)", () => {
     it("generates clinch line when a belt engagement entry is present", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -236,8 +236,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("only emits clinch once even with multiple belt engagements", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -267,8 +267,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("momentum phase (derived from large differential)", () => {
     it("generates momentum line when engagement has large force differential", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -296,8 +296,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("does not generate momentum for small differentials", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -327,8 +327,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("tactical phase (derived from speed/trick engagements)", () => {
     it("generates tactical line on speed (lateral) engagement", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -362,8 +362,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("generates tactical line with rear_take tag on large lateral offset", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -397,8 +397,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("generates tactical line on trick engagement", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -426,8 +426,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("generates tactical line with henka tag on henka_success tachiai", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -454,8 +454,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("finish", () => {
     it("generates finish line with phase 'finish'", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -468,8 +468,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("edge_crisis phase", () => {
     it("generates edge_crisis line with phase 'edge_crisis'", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({
         log: [
@@ -488,8 +488,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("ceremony phase", () => {
     it("generates ceremony line after finish for non-fusensho bouts", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -500,8 +500,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("uses dramatic ceremony templates for dramatic voice", () => {
-      const east = mockRikishi("r-east", { rank: "yokozuna", injured: false });
-      const west = mockRikishi("r-west", { rank: "ozeki", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "yokozuna", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "ozeki", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -520,8 +520,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("does not generate ceremony for fusensho bouts", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({ kimarite: "fusensho", kimariteName: "Fusensho" });
 
@@ -542,8 +542,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("awards", () => {
     it("generates kinboshi award line with phase 'award' and tags ['kinboshi']", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({ awardFact: "kinboshi" });
 
@@ -556,8 +556,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("generates ginboshi award line with phase 'award' and tags ['ginboshi']", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({ awardFact: "ginboshi" });
 
@@ -572,8 +572,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("closing", () => {
     it("generates closing line for dramatic voice (day 14, elite)", () => {
-      const east = mockRikishi("r-east", { rank: "yokozuna", injured: false });
-      const west = mockRikishi("r-west", { rank: "ozeki", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "yokozuna", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "ozeki", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -584,8 +584,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("does not generate closing line for non-dramatic voice (day 1, non-elite)", () => {
-      const east = mockRikishi("r-east", { rank: "maegashira", injured: false });
-      const west = mockRikishi("r-west", { rank: "maegashira", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "maegashira", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "maegashira", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -598,8 +598,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("voice metadata", () => {
     it("all lines have voice matching the context voice style", () => {
-      const east = mockRikishi("r-east", { rank: "yokozuna", injured: false });
-      const west = mockRikishi("r-west", { rank: "ozeki", injured: false });
+      const east = createRikishiFixture("r-east", { rank: "yokozuna", injured: false });
+      const west = createRikishiFixture("r-west", { rank: "ozeki", injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -614,8 +614,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("MISSING filter", () => {
     it("lines containing [MISSING: are filtered out", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -628,8 +628,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("deleted fields", () => {
     it("result.narrative is undefined after generation", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -639,8 +639,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
     });
 
     it("result.pbp is undefined after generation", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
@@ -652,8 +652,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("determinism", () => {
     it("same inputs produce identical pbpLines", () => {
-      const east = mockRikishi("r-east", { injured: false });
-      const west = mockRikishi("r-west", { injured: false });
+      const east = createRikishiFixture("r-east", { injured: false });
+      const west = createRikishiFixture("r-west", { injured: false });
       const world = makeWorld(east, west);
 
       const result1 = makeMinimalBoutResult();

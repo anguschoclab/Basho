@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectBashoSummary, projectBoutRow } from "@/presenters/projections/bashoUI";
-import { createRikishiFixture as mockRikishi, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, BashoResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { IdMapRuntime } from "@/engine/types/common";
@@ -78,7 +78,7 @@ describe("Basho UI Presenters", () => {
       };
 
       const mockMap = new Map<string, Rikishi>();
-      mockMap.set("r_123", mockRikishi("r_123", { shikona: "Hakuho" }));
+      mockMap.set("r_123", createRikishiFixture("r_123", { shikona: "Hakuho" }));
 
       const world: Partial<WorldState> = {
         rikishi: mockMap as IdMapRuntime<Rikishi>,
@@ -145,7 +145,7 @@ describe("Basho UI Presenters", () => {
       const mockMap = new Map<string, Rikishi>();
       mockMap.set(
         "e_2",
-        mockRikishi("e_2", {
+        createRikishiFixture("e_2", {
           shikona: "Asashoryu",
           rank: "yokozuna",
           rankNumber: 1,
@@ -155,7 +155,7 @@ describe("Basho UI Presenters", () => {
       );
       mockMap.set(
         "w_2",
-        mockRikishi("w_2", {
+        createRikishiFixture("w_2", {
           shikona: "Takakeisho",
           rank: "ozeki",
           rankNumber: 1,
@@ -196,7 +196,7 @@ describe("Basho UI Presenters", () => {
       const mockMap = new Map<string, Rikishi>();
       mockMap.set(
         "e_3",
-        mockRikishi("e_3", {
+        createRikishiFixture("e_3", {
           shikona: "Rikishi A",
           rank: "maegashira",
           rankNumber: undefined,
@@ -204,7 +204,7 @@ describe("Basho UI Presenters", () => {
       );
       mockMap.set(
         "w_3",
-        mockRikishi("w_3", {
+        createRikishiFixture("w_3", {
           shikona: "Rikishi B",
           rank: "juryo",
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createSponsor } from "@tests/helpers/utils/factoryCore";
 import {
   tickMonthlyKoenkaiDemands,
   resolveKoenkaiDemand,
@@ -10,7 +10,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Koenkai } from "@/engine/types/sponsors";
 
 function makeWorld(withKoenkai = true) {
-  const heya = mockHeya("h1", { funds: 5_000_000 });
+  const heya = createHeyaFixture("h1", { funds: 5_000_000 });
   heya.koenkaiId = "k1";
   const koenkai: Koenkai = {
     koenkaiId: "k1",
@@ -43,7 +43,7 @@ function makeWorld(withKoenkai = true) {
     ["s1", createSponsor("s1", { satisfaction: 60 })],
     ["s2", createSponsor("s2", { satisfaction: 40 })],
   ]);
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     week: 10,
     playerHeyaId: "h1",
     heyas: new Map([["h1", heya]]),

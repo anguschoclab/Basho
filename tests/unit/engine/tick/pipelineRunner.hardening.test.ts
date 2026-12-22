@@ -11,7 +11,7 @@ import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 function createMockWorld(dayIndex: number): WorldState {
   return {
@@ -34,7 +34,7 @@ describe("Pipeline runner hardening (B3.1-2)", () => {
 
     const mutatingPhase: PipelinePhase = (world) => {
       // Mutate the shared heyas map directly (bad practice, but tests recovery)
-      world.heyas.set("heya2", makeMockHeya("heya2", { name: "Bad" }));
+      world.heyas.set("heya2", createHeyaFixture("heya2", { name: "Bad" }));
       throw new Error("Mutation then throw");
     };
     mutatingPhase.touches = ["heyas"];

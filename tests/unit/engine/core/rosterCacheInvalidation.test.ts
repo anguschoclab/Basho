@@ -12,15 +12,15 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function worldWithRoster(): { world: WorldState; heya: Heya } {
-  const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-  const world = makeMockWorld({
+  const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+  const world = createWorldFixture({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map<string, Rikishi>([
-      ["r1", mockRikishi("r1", { heyaId: "h1" })],
-      ["r2", mockRikishi("r2", { heyaId: "h1" })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1" })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1" })],
     ]),
     year: 2020,
     week: 5,

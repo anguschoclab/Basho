@@ -1,24 +1,24 @@
 import { describe, it, expect } from "vitest";
 import { processDramaTick } from "@/engine/bard/dramaGenerator";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("dramaGenerator", () => {
   describe("processDramaTick", () => {
     it("returns a StateImpact without throwing on empty world", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const result = processDramaTick(world);
       expect(result).toBeTruthy();
     });
 
     it("handles empty activeRikishiIds set gracefully", () => {
-      const world = makeMockWorld({ activeRikishiIds: new Set() });
+      const world = createWorldFixture({ activeRikishiIds: new Set() });
       const result = processDramaTick(world);
       expect(result).toBeTruthy();
     });
 
     it("handles activeRikishiIds with IDs not in rikishi map (filtered out)", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["ghost1", "ghost2"]),
         rikishi: new Map(),
       });
@@ -27,10 +27,10 @@ describe("dramaGenerator", () => {
     });
 
     it("processes scandal event path with valid active rikishi", () => {
-      const r1 = mockRikishi("r1", { heyaId: "h1" });
-      const r2 = mockRikishi("r2", { heyaId: "h1" });
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+      const r2 = createRikishiFixture("r2", { heyaId: "h1" });
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -46,9 +46,9 @@ describe("dramaGenerator", () => {
     });
 
     it("handles mixed valid and invalid IDs in activeRikishiIds", () => {
-      const r1 = mockRikishi("r1", { heyaId: "h1" });
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
+      const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture({
         rikishi: new Map([["r1", r1]]),
         heyas: new Map([["h1", heya]]),
         activeRikishiIds: new Set(["r1", "missing1", "missing2"]),

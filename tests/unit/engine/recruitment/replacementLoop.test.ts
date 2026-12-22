@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -29,18 +29,18 @@ function buildStabilityWorld(): WorldState {
     const perHeya = i === 0 ? 0 : POPULATION_TARGET / (HEYA_COUNT - 1);
     for (let j = 0; j < perHeya; j++) {
       const rId = `${heyaId}-r${j}`;
-      const r = mockRikishi(rId, { heyaId });
+      const r = createRikishiFixture(rId, { heyaId });
       rikishi.set(rId, r);
       ids.push(rId);
       activeIds.add(rId);
     }
-    const heya = mockHeya(heyaId, {
+    const heya = createHeyaFixture(heyaId, {
       oyakataId: `oyakata-${heyaId}` as Id,
       rikishiIds: ids,
       rosterTarget: 30,
     });
     heyas.set(heyaId, heya);
-    oyakata.set(heya.oyakataId, mockOyakata(heya.oyakataId, { heyaId }));
+    oyakata.set(heya.oyakataId, createOyakataFixture(heya.oyakataId, { heyaId }));
   }
 
   // Build a large hidden candidate pool so supply never runs dry
@@ -82,7 +82,7 @@ function buildStabilityWorld(): WorldState {
   pool.pools.foreign.candidatesVisible = [];
   pool.pools.foreign.candidatesHidden = hiddenFor;
 
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "stability-test-seed",
     cyclePhase: "pre_basho",
     week: 1,

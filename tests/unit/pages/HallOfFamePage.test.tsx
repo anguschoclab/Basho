@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
@@ -116,7 +116,7 @@ function makeInductee(id: string, overrides: Partial<UIHofInductee> = {}): UIHof
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? makeMockWorld(overrides) : null;
+  const world = overrides ? createWorldFixture(overrides) : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 

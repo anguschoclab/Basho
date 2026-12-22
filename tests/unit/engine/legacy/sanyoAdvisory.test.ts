@@ -14,7 +14,7 @@ import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { expireSanyoAdvisors } from "@/engine/legacy/successionAging";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function mustOya(world: WorldState, id: string) {
@@ -24,11 +24,11 @@ function mustOya(world: WorldState, id: string) {
 }
 
 function successionWorld(elderStatus: "toshiyori" | "jun_toshiyori", age: number) {
-  const world = makeMockWorld({ year: 2030 });
-  const heya = makeMockHeya("h1", { oyakataId: "oya-old" });
+  const world = createWorldFixture({ year: 2030 });
+  const heya = createHeyaFixture("h1", { oyakataId: "oya-old" });
   heya.dynasty = [];
   world.heyas.set("h1", heya);
-  const oya = mockOyakata("oya-old", {
+  const oya = createOyakataFixture("oya-old", {
     heyaId: "h1",
     age,
     elderStatus,
@@ -46,7 +46,7 @@ function successionWorld(elderStatus: "toshiyori" | "jun_toshiyori", age: number
     },
   });
   world.oyakata.set("oya-old", oya);
-  const successor = mockRikishi("r-succ", { heyaId: "h1", division: "makuuchi" });
+  const successor = createRikishiFixture("r-succ", { heyaId: "h1", division: "makuuchi" });
   world.rikishi.set("r-succ", successor);
   return world;
 }
@@ -85,14 +85,14 @@ describe("expireSanyoAdvisors — advisory sweep", () => {
     // all active processing (caucus votes, succession checks, loan pools),
     // not entity removal. Non-sanyo retirees leave outright because they
     // never take the emeritus path at all.
-    const world = makeMockWorld({ year: 2036 });
-    const lapsed = mockOyakata("oya-lapsed", {
+    const world = createWorldFixture({ year: 2036 });
+    const lapsed = createOyakataFixture("oya-lapsed", {
       age: 71,
       elderStatus: "sanyo",
       isEmeritus: true,
       sanyoExpiryYear: 2035,
     });
-    const inTerm = mockOyakata("oya-in-term", {
+    const inTerm = createOyakataFixture("oya-in-term", {
       age: 67,
       elderStatus: "sanyo",
       isEmeritus: true,
@@ -110,8 +110,8 @@ describe("expireSanyoAdvisors — advisory sweep", () => {
   });
 
   it("does not re-stamp an already-retired sanyo — the sweep is idempotent", () => {
-    const world = makeMockWorld({ year: 2037 });
-    const alreadyOut = mockOyakata("oya-done", {
+    const world = createWorldFixture({ year: 2037 });
+    const alreadyOut = createOyakataFixture("oya-done", {
       age: 72,
       elderStatus: "sanyo",
       isEmeritus: true,

@@ -3,7 +3,7 @@ import { buyMyoseki, leaseMyoseki } from "@/engine/governance/myosekiMarket";
 import type { WorldState, MyosekiMarket } from "@/engine/types/index";
 import { MYOSEKI_LEASE_RATE_PERCENT } from "@/constants/engine/economic";
 import { IdMapRuntime, Id } from "@/engine/types/index";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("buyMyoseki", () => {
   it("processes a successful purchase and deducts funds", () => {
@@ -14,7 +14,7 @@ describe("buyMyoseki", () => {
     const mockHeyaMap = new Map([
       [
         heyaId,
-        makeMockHeya(heyaId, {
+        createHeyaFixture(heyaId, {
           funds: 5000,
           prestige: 10,
           reputation: 10,
@@ -23,7 +23,7 @@ describe("buyMyoseki", () => {
       ],
     ]);
 
-    const world = makeMockWorld({ seed: "test", heyas: mockHeyaMap });
+    const world = createWorldFixture({ seed: "test", heyas: mockHeyaMap });
     world.economy.myosekiMarket = {
       stocks: {
         [stockId]: {
@@ -52,7 +52,7 @@ describe("leaseMyoseki", () => {
     const stockId = "myoseki_1" as Id;
     const lesseeId = "oyakata_1" as Id;
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.economy.myosekiMarket = {
       stocks: {
         [stockId]: {

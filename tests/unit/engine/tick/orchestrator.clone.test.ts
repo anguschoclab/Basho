@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { tickOrchestrator, advanceDaysFastOrchestrator } from "@/engine/tick/tickOrchestrator";
 
@@ -9,7 +9,7 @@ import { tickOrchestrator, advanceDaysFastOrchestrator } from "@/engine/tick/tic
 
 describe("P2.1: tickOrchestrator does not clone input", () => {
   it("returns a new world reference (not the same object as input)", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
@@ -18,7 +18,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
   });
 
   it("does not mutate the input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
@@ -29,7 +29,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
   });
 
   it("advances the day by exactly 1", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
@@ -40,7 +40,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
 
 describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   it("returns a new world reference (not the same object as input)", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
@@ -49,7 +49,7 @@ describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   });
 
   it("does not mutate the input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
@@ -59,7 +59,7 @@ describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   });
 
   it("advances the day by exactly N", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });

@@ -4,15 +4,15 @@ import {
   type NarrativeAgentContext,
 } from "@/engine/npc/agents/NarrativeAgent";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("NarrativeAgent", () => {
   it("should trigger championship celebration for yusho in post_basho", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      mockRikishi("r1", { rank: "yokozuna", shikona: "Yokozuna A" }),
+      createRikishiFixture("r1", { rank: "yokozuna", shikona: "Yokozuna A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -32,10 +32,10 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger yokozuna promotion", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [mockRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
+    const topRikishi = [createRikishiFixture("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -54,10 +54,10 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger yokozuna promotion with heroic tone if traditionalist", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [mockRikishi("r1", { rank: "ozeki", shikona: "Ozeki A" })];
+    const topRikishi = [createRikishiFixture("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -74,10 +74,10 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger retirement ceremony", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [mockRikishi("r1", { isRetired: true, shikona: "Retired A" })];
+    const topRikishi = [createRikishiFixture("r1", { isRetired: true, shikona: "Retired A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -96,11 +96,11 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger underdog victory for kinboshi if not ambitious", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      mockRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
+      createRikishiFixture("r1", { rank: "maegashira", shikona: "Underdog A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -120,11 +120,11 @@ describe("NarrativeAgent", () => {
   });
 
   it("should not trigger underdog victory for kinboshi if ambitious", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 80, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      mockRikishi("r1", { rank: "maegashira", shikona: "Underdog A" }),
+      createRikishiFixture("r1", { rank: "maegashira", shikona: "Underdog A" }),
     ];
 
     const ctx: NarrativeAgentContext = {
@@ -140,11 +140,11 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger media spotlight if publicity hawk in mid_basho", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
       managerFlags: { publicityHawk: true },
     });
-    const topRikishi = [mockRikishi("r1", { shikona: "Star A" })];
+    const topRikishi = [createRikishiFixture("r1", { shikona: "Star A" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,
@@ -163,12 +163,12 @@ describe("NarrativeAgent", () => {
   });
 
   it("should trigger legacy milestone if traditionalist in post_basho", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      mockRikishi("fixture", {
-        ...mockRikishi("r1", { shikona: "Veteran A" }),
+      createRikishiFixture("fixture", {
+        ...createRikishiFixture("r1", { shikona: "Veteran A" }),
         stats: { experience: 120 },
       }),
     ];
@@ -190,10 +190,10 @@ describe("NarrativeAgent", () => {
   });
 
   it("should not trigger any event if no conditions are met", () => {
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
     });
-    const topRikishi = [mockRikishi("r1", { rank: "maegashira" })];
+    const topRikishi = [createRikishiFixture("r1", { rank: "maegashira" })];
 
     const ctx: NarrativeAgentContext = {
       oyakata,

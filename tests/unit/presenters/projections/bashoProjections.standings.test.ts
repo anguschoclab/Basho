@@ -10,7 +10,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { projectRikishi } from "@/presenters/rikishi/index";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@/presenters/rikishi/index", () => ({
@@ -28,16 +28,16 @@ vi.mock("@/presenters/rikishi/index", () => ({
 function makeStandingsWorld() {
   const rikishi = new Map<string, Rikishi>();
   for (let i = 0; i < 12; i++) {
-    const r = mockRikishi(`r${i}`, {
+    const r = createRikishiFixture(`r${i}`, {
       heyaId: "h1",
       rankNumber: i + 1,
       currentBashoRecord: { wins: i, losses: 15 - i },
     });
     rikishi.set(`r${i}`, r);
   }
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
-    currentBasho: makeMockBasho({ day: 1, matches: [] }),
+    currentBasho: createBashoFixture({ day: 1, matches: [] }),
   });
 }
 
@@ -59,7 +59,7 @@ describe("projectBashoUIDigest — standings", () => {
     const rikishi = new Map<string, Rikishi>([
       [
         "y1",
-        mockRikishi("y1", {
+        createRikishiFixture("y1", {
           heyaId: "h1",
           rank: "yokozuna",
           currentBashoRecord: { wins: 8, losses: 7 },
@@ -67,7 +67,7 @@ describe("projectBashoUIDigest — standings", () => {
       ],
       [
         "m1",
-        mockRikishi("m1", {
+        createRikishiFixture("m1", {
           heyaId: "h1",
           rank: "maegashira",
           rankNumber: 1,
@@ -75,9 +75,9 @@ describe("projectBashoUIDigest — standings", () => {
         }),
       ],
     ]);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
-      currentBasho: makeMockBasho({ day: 1, matches: [] }),
+      currentBasho: createBashoFixture({ day: 1, matches: [] }),
     });
     const digest = projectBashoUIDigest(world);
     expect(digest!.standings.map((s) => s.rikishi.id)).toEqual(["y1", "m1"]);

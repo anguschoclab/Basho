@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import type {
   AIPlan,
@@ -68,7 +68,7 @@ describe("AI types can be constructed", () => {
 
   it("AIContext accepts optional fields", () => {
     const ctx: AIContext = {
-      world: makeMockWorld({}),
+      world: createWorldFixture({}),
       heyaId: "h1",
       oyakata: {
         id: "o1",

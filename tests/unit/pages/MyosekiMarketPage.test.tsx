@@ -33,7 +33,7 @@ import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 // GameStoreState is not exported; infer it from the store hook itself.
 type GameStoreState = ReturnType<typeof useGameStore.getState>;
@@ -82,14 +82,14 @@ describe("MyosekiMarketPage", () => {
   });
 
   it("shows loading state when no myosekiMarket", () => {
-    mockState(makeMockWorld());
+    mockState(createWorldFixture());
     render(<MyosekiMarketPage />);
     expect(screen.getByRole("heading", { name: "Loading Market Records" })).toBeTruthy();
   });
 
   it("disables Buy button when playerFunds < askingPrice", () => {
-    const heya = makeMockHeya("heya1", { funds: 500 });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya1", { funds: 500 });
+    const world = createWorldFixture({
       economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
@@ -101,8 +101,8 @@ describe("MyosekiMarketPage", () => {
   });
 
   it("enables Buy button when playerFunds >= askingPrice", () => {
-    const heya = makeMockHeya("heya1", { funds: 2000 });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya1", { funds: 2000 });
+    const world = createWorldFixture({
       economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
@@ -137,7 +137,7 @@ function makeSortWorld(stocks: Array<Partial<MyosekiStock> & { id: string }>): W
       ...s,
     };
   }
-  return makeMockWorld({
+  return createWorldFixture({
     economy: { myosekiMarket: { stocks: stockMap, history: [] } },
   });
 }
@@ -335,8 +335,8 @@ describe("MyosekiMarketPage — My Shares actions", () => {
   it("dispatches LIST_MYOSEKI_FOR_SALE for a held stock owned by the player", () => {
     const send = vi.fn(() => true);
     mockSendCommand(send);
-    const heya = makeMockHeya("heya1", { funds: 0, oyakataId: "oy-player" });
-    mockState(makeMockWorld({
+    const heya = createHeyaFixture("heya1", { funds: 0, oyakataId: "oy-player" });
+    mockState(createWorldFixture({
       economy: {
         myosekiMarket: makeMarket({
           stock1: makeStock({
@@ -360,8 +360,8 @@ describe("MyosekiMarketPage — My Shares actions", () => {
   it("dispatches RETURN_MYOSEKI_LEASE for a stock leased by the player", () => {
     const send = vi.fn(() => true);
     mockSendCommand(send);
-    const heya = makeMockHeya("heya1", { funds: 0, oyakataId: "oy-player" });
-    mockState(makeMockWorld({
+    const heya = createHeyaFixture("heya1", { funds: 0, oyakataId: "oy-player" });
+    mockState(createWorldFixture({
       economy: {
         myosekiMarket: makeMarket({
           stock1: makeStock({

@@ -7,7 +7,7 @@ import {
   NON_SEKITORI_OVERHEAD_MONTHLY,
 } from "@/constants/engine/economic";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -18,15 +18,15 @@ describe("processHeyaEconomics — monthly rank-scaled heya overhead", () => {
 
   beforeEach(() => {
     // 1 yokozuna + 1 maegashira + 3 non-sekitori
-    const r1 = mockRikishi("r-yoko", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-1" });
-    const r2 = mockRikishi("r-maeg", {
+    const r1 = createRikishiFixture("r-yoko", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-1" });
+    const r2 = createRikishiFixture("r-maeg", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
     });
-    const r3 = mockRikishi("r-ms1", { rank: "makushita", division: "makushita", heyaId: "heya-1" });
-    const r4 = mockRikishi("r-ms2", { rank: "makushita", division: "makushita", heyaId: "heya-1" });
-    const r5 = mockRikishi("r-sd1", { rank: "sandanme", division: "sandanme", heyaId: "heya-1" });
+    const r3 = createRikishiFixture("r-ms1", { rank: "makushita", division: "makushita", heyaId: "heya-1" });
+    const r4 = createRikishiFixture("r-ms2", { rank: "makushita", division: "makushita", heyaId: "heya-1" });
+    const r5 = createRikishiFixture("r-sd1", { rank: "sandanme", division: "sandanme", heyaId: "heya-1" });
 
     const rikishiMap = new Map([
       ["r-yoko", r1],
@@ -36,11 +36,11 @@ describe("processHeyaEconomics — monthly rank-scaled heya overhead", () => {
       ["r-sd1", r5],
     ]);
 
-    heya = makeMockHeya("heya-1", {
+    heya = createHeyaFixture("heya-1", {
       funds: 50_000_000,
       rikishiIds: ["r-yoko", "r-maeg", "r-ms1", "r-ms2", "r-sd1"],
     });
-    world = makeMockWorld({
+    world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       rikishi: rikishiMap,
     });

@@ -1,12 +1,12 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { mergeFixture } from "@tests/helpers/utils/fixtureOverrides";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("mergeFixture", () => {
   it("deep-merges plain-object overrides while preserving unspecified defaults", () => {
-    const rikishi = mockRikishi("r1");
+    const rikishi = createRikishiFixture("r1");
     const merged = mergeFixture(rikishi, { stats: { power: 85 } });
 
     expect(merged.stats.power).toBe(85);
@@ -16,7 +16,7 @@ describe("mergeFixture", () => {
   });
 
   it("accepts typed nested overrides without a cast", () => {
-    const rikishi = mockRikishi("r1");
+    const rikishi = createRikishiFixture("r1");
     const merged = mergeFixture(rikishi, {
       combatProfile: { familyPreferences: { push: 80 } },
     });
@@ -29,7 +29,7 @@ describe("mergeFixture", () => {
   });
 
   it("rejects impossible top-level fixture fields at compile time", () => {
-    const rikishi = mockRikishi("r1");
+    const rikishi = createRikishiFixture("r1");
 
     mergeFixture(rikishi, {
       // @ts-expect-error root archetype is not part of Rikishi

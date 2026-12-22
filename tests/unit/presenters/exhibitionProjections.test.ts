@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { projectExhibitions } from "@/presenters/projections/exhibitionProjections";
 import type { WorldState, PendingExhibition } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(pending: PendingExhibition[] = [], playerHeyaId = "h1"): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test",
     year: 2024,
     week: 5,
     heyas: new Map([
-      ["h1", makeMockHeya("h1")],
-      ["h2", makeMockHeya("h2")],
+      ["h1", createHeyaFixture("h1")],
+      ["h2", createHeyaFixture("h2")],
     ]),
     rikishi: new Map(),
     playerHeyaId,

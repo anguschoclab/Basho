@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { PRESTIGE_ORDER } from "@/engine/history/prestige";
@@ -15,20 +15,20 @@ describe("governanceReview", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
   });
 
   describe("runGovernanceReview", () => {
     it("should process financial insolvency properly without an ichimon bailout (no faction)", () => {
       // 1. Arrange
-      const poorHeya = makeMockHeya("heya-poor", {
+      const poorHeya = createHeyaFixture("heya-poor", {
         funds: -5000000,
         runwayBand: "desperate",
         ichimon: undefined,
       });
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya-poor" }));
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya-poor" }));
-      world.rikishi.set("r3", mockRikishi("r3", { heyaId: "heya-poor" }));
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "heya-poor" }));
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "heya-poor" }));
+      world.rikishi.set("r3", createRikishiFixture("r3", { heyaId: "heya-poor" }));
       world.heyas.set("heya-poor", poorHeya);
       world.playerHeyaId = "heya-rich"; // It is not the player
 
@@ -43,14 +43,14 @@ describe("governanceReview", () => {
     });
 
     it("should issue bailout loan if funds are below threshold", () => {
-      const poorHeya = makeMockHeya("heya-poor", {
+      const poorHeya = createHeyaFixture("heya-poor", {
         funds: LOAN_ISSUANCE_THRESHOLD - 1000,
         runwayBand: "desperate",
         ichimon: undefined,
       });
-      world.rikishi.set("r4", mockRikishi("r4", { heyaId: "heya-poor" }));
-      world.rikishi.set("r5", mockRikishi("r5", { heyaId: "heya-poor" }));
-      world.rikishi.set("r6", mockRikishi("r6", { heyaId: "heya-poor" }));
+      world.rikishi.set("r4", createRikishiFixture("r4", { heyaId: "heya-poor" }));
+      world.rikishi.set("r5", createRikishiFixture("r5", { heyaId: "heya-poor" }));
+      world.rikishi.set("r6", createRikishiFixture("r6", { heyaId: "heya-poor" }));
       world.heyas.set("heya-poor", poorHeya);
 
       const impact = runGovernanceReview(world);
@@ -62,23 +62,23 @@ describe("governanceReview", () => {
     });
 
     it("should process ichimon bailout when possible", () => {
-      const poorHeya = makeMockHeya("heya-poor", {
+      const poorHeya = createHeyaFixture("heya-poor", {
         funds: -1000,
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
       });
 
-      const richHeya = makeMockHeya("heya-rich", {
+      const richHeya = createHeyaFixture("heya-rich", {
         funds: 500000000,
         ichimon: "Dewanoumi",
       });
 
-      world.rikishi.set("r7", mockRikishi("r7", { heyaId: "heya-poor" }));
-      world.rikishi.set("r8", mockRikishi("r8", { heyaId: "heya-poor" }));
-      world.rikishi.set("r9", mockRikishi("r9", { heyaId: "heya-poor" }));
-      world.rikishi.set("r10", mockRikishi("r10", { heyaId: "heya-rich" }));
-      world.rikishi.set("r11", mockRikishi("r11", { heyaId: "heya-rich" }));
-      world.rikishi.set("r12", mockRikishi("r12", { heyaId: "heya-rich" }));
+      world.rikishi.set("r7", createRikishiFixture("r7", { heyaId: "heya-poor" }));
+      world.rikishi.set("r8", createRikishiFixture("r8", { heyaId: "heya-poor" }));
+      world.rikishi.set("r9", createRikishiFixture("r9", { heyaId: "heya-poor" }));
+      world.rikishi.set("r10", createRikishiFixture("r10", { heyaId: "heya-rich" }));
+      world.rikishi.set("r11", createRikishiFixture("r11", { heyaId: "heya-rich" }));
+      world.rikishi.set("r12", createRikishiFixture("r12", { heyaId: "heya-rich" }));
 
       world.heyas.set("heya-poor", poorHeya);
       world.heyas.set("heya-rich", richHeya);
@@ -97,7 +97,7 @@ describe("governanceReview", () => {
     it("should execute insolvency merger for NPC stables with extreme debt", () => {
       // Already carrying a benefactor loan = "beyond saving": no further
       // rescue is issued, queued equity stays terminal, the merger fires.
-      const poorHeya = makeMockHeya("heya-poor", {
+      const poorHeya = createHeyaFixture("heya-poor", {
         funds: MERGER_THRESHOLD - 1000,
         runwayBand: "desperate",
         activeLoans: [
@@ -115,29 +115,29 @@ describe("governanceReview", () => {
         ],
       });
       // Add rikishi to avoid triggering low-roster merger logic simultaneously
-      world.rikishi.set("r-m1", mockRikishi("r-m1", { heyaId: "heya-poor" }));
-      world.rikishi.set("r-m2", mockRikishi("r-m2", { heyaId: "heya-poor" }));
-      world.rikishi.set("r-m3", mockRikishi("r-m3", { heyaId: "heya-poor" }));
+      world.rikishi.set("r-m1", createRikishiFixture("r-m1", { heyaId: "heya-poor" }));
+      world.rikishi.set("r-m2", createRikishiFixture("r-m2", { heyaId: "heya-poor" }));
+      world.rikishi.set("r-m3", createRikishiFixture("r-m3", { heyaId: "heya-poor" }));
       world.heyas.set("heya-poor", poorHeya);
 
-      const targetHeya = makeMockHeya("heya-target", {
+      const targetHeya = createHeyaFixture("heya-target", {
         funds: 500000000,
         rikishiIds: ["rt1", "rt2", "rt3"],
       });
-      world.rikishi.set("rt1", mockRikishi("rt1", { heyaId: "heya-target" }));
-      world.rikishi.set("rt2", mockRikishi("rt2", { heyaId: "heya-target" }));
-      world.rikishi.set("rt3", mockRikishi("rt3", { heyaId: "heya-target" }));
+      world.rikishi.set("rt1", createRikishiFixture("rt1", { heyaId: "heya-target" }));
+      world.rikishi.set("rt2", createRikishiFixture("rt2", { heyaId: "heya-target" }));
+      world.rikishi.set("rt3", createRikishiFixture("rt3", { heyaId: "heya-target" }));
       world.heyas.set("heya-target", targetHeya);
       world.playerHeyaId = "heya-player"; // Not the player
 
       // Add enough heyas to exceed HEYA_FLOOR so merger is not blocked
       world.heyas.set(
         "heya-player",
-        makeMockHeya("heya-player", { rikishiIds: ["rp1", "rp2", "rp3"] })
+        createHeyaFixture("heya-player", { rikishiIds: ["rp1", "rp2", "rp3"] })
       );
-      world.rikishi.set("rp1", mockRikishi("rp1", { heyaId: "heya-player" }));
-      world.rikishi.set("rp2", mockRikishi("rp2", { heyaId: "heya-player" }));
-      world.rikishi.set("rp3", mockRikishi("rp3", { heyaId: "heya-player" }));
+      world.rikishi.set("rp1", createRikishiFixture("rp1", { heyaId: "heya-player" }));
+      world.rikishi.set("rp2", createRikishiFixture("rp2", { heyaId: "heya-player" }));
+      world.rikishi.set("rp3", createRikishiFixture("rp3", { heyaId: "heya-player" }));
       for (let i = 0; i < 8; i++) {
         const id = `heya-fill-${i}`;
         world.heyas.set(
@@ -146,11 +146,11 @@ describe("governanceReview", () => {
           // prestigeBand, which is merger-target-eligible — under the
           // type-incomplete legacy facade they were undefined (ineligible),
           // which this test's sole-eligible-target premise silently relied on.
-          makeMockHeya(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] })
+          createHeyaFixture(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] })
         );
-        world.rikishi.set(`rf${i}1`, mockRikishi(`rf${i}1`, { heyaId: id }));
-        world.rikishi.set(`rf${i}2`, mockRikishi(`rf${i}2`, { heyaId: id }));
-        world.rikishi.set(`rf${i}3`, mockRikishi(`rf${i}3`, { heyaId: id }));
+        world.rikishi.set(`rf${i}1`, createRikishiFixture(`rf${i}1`, { heyaId: id }));
+        world.rikishi.set(`rf${i}2`, createRikishiFixture(`rf${i}2`, { heyaId: id }));
+        world.rikishi.set(`rf${i}3`, createRikishiFixture(`rf${i}3`, { heyaId: id }));
       }
 
       const impact = runGovernanceReview(world);
@@ -174,21 +174,21 @@ describe("governanceReview", () => {
       // runwayBand "secure" → the old desperate-gate skipped the whole
       // insolvency review forever. Terminal equity alone must now reach
       // the merger check.
-      const zombie = makeMockHeya("h-zombie", {
+      const zombie = createHeyaFixture("h-zombie", {
         funds: MERGER_THRESHOLD - 500_000,
         runwayBand: "secure", // cashflow-neutral: income covers a thin roster
       });
       for (const rid of ["z1", "z2", "z3", "z4"]) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-zombie" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-zombie" }));
       }
       world.heyas.set("h-zombie", zombie);
 
       world.playerHeyaId = "h-player";
       for (let i = 0; i < 10; i++) {
         const id = `f-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`ff${i}1`, `ff${i}2`, `ff${i}3`] }));
+        world.heyas.set(id, createHeyaFixture(id, { rikishiIds: [`ff${i}1`, `ff${i}2`, `ff${i}3`] }));
         for (const rid of [`ff${i}1`, `ff${i}2`, `ff${i}3`]) {
-          world.rikishi.set(rid, mockRikishi(rid, { heyaId: id }));
+          world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: id }));
         }
       }
 
@@ -205,19 +205,19 @@ describe("governanceReview", () => {
     it("does not stack a second merger when terminal debt and roster collapse coincide", () => {
       // Terminal debt + roster <= 1 used to queue two executeMerger impacts
       // for the same source — the roster could scatter between targets.
-      const corpse = makeMockHeya("h-corpse", {
+      const corpse = createHeyaFixture("h-corpse", {
         funds: MERGER_THRESHOLD - 1000,
         runwayBand: "desperate",
         rikishiIds: ["only-1"],
       });
-      world.rikishi.set("only-1", mockRikishi("only-1", { heyaId: "h-corpse" }));
+      world.rikishi.set("only-1", createRikishiFixture("only-1", { heyaId: "h-corpse" }));
       world.heyas.set("h-corpse", corpse);
       world.playerHeyaId = "h-player";
       for (let i = 0; i < 10; i++) {
         const id = `g-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`gf${i}1`, `gf${i}2`, `gf${i}3`] }));
+        world.heyas.set(id, createHeyaFixture(id, { rikishiIds: [`gf${i}1`, `gf${i}2`, `gf${i}3`] }));
         for (const rid of [`gf${i}1`, `gf${i}2`, `gf${i}3`]) {
-          world.rikishi.set(rid, mockRikishi(rid, { heyaId: id }));
+          world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: id }));
         }
       }
 
@@ -233,21 +233,21 @@ describe("governanceReview", () => {
       // desperate) but the board must still lose confidence eventually —
       // the counter feeds the forced-succession trigger that is the player
       // heya's only exit from terminal debt.
-      const zombie = makeMockHeya("h-zombie2", {
+      const zombie = createHeyaFixture("h-zombie2", {
         funds: MERGER_THRESHOLD - 500_000,
         runwayBand: "secure",
         oyakataId: "oy-z",
       });
-      world.oyakata.set("oy-z", mockOyakata("oy-z", { heyaId: "h-zombie2", name: "Zed" }));
+      world.oyakata.set("oy-z", createOyakataFixture("oy-z", { heyaId: "h-zombie2", name: "Zed" }));
       for (const rid of ["z21", "z22", "z23", "z24"]) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-zombie2" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-zombie2" }));
       }
       world.heyas.set("h-zombie2", zombie);
       world.playerHeyaId = "h-zombie2"; // player-guarded → no merger
       for (let i = 0; i < 10; i++) {
         const id = `h-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`hf${i}1`] }));
-        world.rikishi.set(`hf${i}1`, mockRikishi(`hf${i}1`, { heyaId: id }));
+        world.heyas.set(id, createHeyaFixture(id, { rikishiIds: [`hf${i}1`] }));
+        world.rikishi.set(`hf${i}1`, createRikishiFixture(`hf${i}1`, { heyaId: id }));
       }
 
       const impact = runGovernanceReview(world);
@@ -262,7 +262,7 @@ describe("governanceReview", () => {
       // ladder exhausted — benefactor loan held) draws a ¥10M gift that lifts
       // it to -5.5M — still insolvent, still sinking, but above the -15M
       // merger line. The clan must write off a stable the gift cannot save.
-      const zombie = makeMockHeya("h-zombie", {
+      const zombie = createHeyaFixture("h-zombie", {
         funds: MERGER_THRESHOLD - 500_000,
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
@@ -281,11 +281,11 @@ describe("governanceReview", () => {
         ],
       });
       for (const rid of ["z1", "z2", "z3"]) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-zombie" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-zombie" }));
       }
       world.heyas.set("h-zombie", zombie);
 
-      const patron = makeMockHeya("h-patron", {
+      const patron = createHeyaFixture("h-patron", {
         funds: 500_000_000,
         ichimon: "Dewanoumi",
         prestigeBand: "respected",
@@ -293,15 +293,15 @@ describe("governanceReview", () => {
       });
       world.heyas.set("h-patron", patron);
       for (const rid of patron.rikishiIds ?? []) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-patron" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-patron" }));
       }
       world.playerHeyaId = "h-player";
-      world.heyas.set("h-player", makeMockHeya("h-player", { rikishiIds: ["pp1"] }));
+      world.heyas.set("h-player", createHeyaFixture("h-player", { rikishiIds: ["pp1"] }));
       for (let i = 0; i < 9; i++) {
         const id = `w-fill-${i}`;
-        world.heyas.set(id, makeMockHeya(id, { rikishiIds: [`wf${i}1`, `wf${i}2`] }));
+        world.heyas.set(id, createHeyaFixture(id, { rikishiIds: [`wf${i}1`, `wf${i}2`] }));
         for (const rid of [`wf${i}1`, `wf${i}2`]) {
-          world.rikishi.set(rid, mockRikishi(rid, { heyaId: id }));
+          world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: id }));
         }
       }
 
@@ -321,7 +321,7 @@ describe("governanceReview", () => {
     it("still fires the ichimon gift when it restores the stable to solvency", () => {
       // Rescue preserved for a savable stable: benefactor loan held (ladder
       // exhausted) but ¥10M clears the debt — the clan genuinely saves it.
-      const drowning = makeMockHeya("h-drowning", {
+      const drowning = createHeyaFixture("h-drowning", {
         funds: -8_000_000,
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
@@ -340,18 +340,18 @@ describe("governanceReview", () => {
         ],
       });
       for (const rid of ["d1", "d2", "d3"]) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-drowning" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-drowning" }));
       }
       world.heyas.set("h-drowning", drowning);
 
-      const patron = makeMockHeya("h-patron2", {
+      const patron = createHeyaFixture("h-patron2", {
         funds: 500_000_000,
         ichimon: "Dewanoumi",
         rikishiIds: ["pu1", "pu2", "pu3"],
       });
       world.heyas.set("h-patron2", patron);
       for (const rid of patron.rikishiIds ?? []) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-patron2" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-patron2" }));
       }
       world.playerHeyaId = "h-player2";
 
@@ -366,24 +366,24 @@ describe("governanceReview", () => {
       // Loan lands first in the same review: -6M + (6M deficit + ¥10M buffer)
       // = +10M queued — a gift on top would be ¥10M of the patron's money
       // spent on a stable that no longer needs it.
-      const needy = makeMockHeya("h-needy", {
+      const needy = createHeyaFixture("h-needy", {
         funds: -6_000_000,
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
       });
       for (const rid of ["n1", "n2", "n3"]) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-needy" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-needy" }));
       }
       world.heyas.set("h-needy", needy);
 
-      const patron = makeMockHeya("h-patron3", {
+      const patron = createHeyaFixture("h-patron3", {
         funds: 500_000_000,
         ichimon: "Dewanoumi",
         rikishiIds: ["px1", "px2", "px3"],
       });
       world.heyas.set("h-patron3", patron);
       for (const rid of patron.rikishiIds ?? []) {
-        world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-patron3" }));
+        world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h-patron3" }));
       }
       world.playerHeyaId = "h-player3";
 
@@ -398,13 +398,13 @@ describe("governanceReview", () => {
     });
 
     it("extends ichimon bailout gifts to the player heya", () => {
-      const player = makeMockHeya("h-player", {
+      const player = createHeyaFixture("h-player", {
         funds: -1000,
         runwayBand: "desperate",
         ichimon: "Dewanoumi",
         rikishiIds: ["pp1", "pp2", "pp3"],
       });
-      const patron = makeMockHeya("h-patron", {
+      const patron = createHeyaFixture("h-patron", {
         funds: 500000000,
         ichimon: "Dewanoumi",
         rikishiIds: ["pt1", "pt2", "pt3"],
@@ -412,7 +412,7 @@ describe("governanceReview", () => {
       for (const h of [player, patron]) {
         world.heyas.set(h.id, h);
         for (const rid of h.rikishiIds ?? []) {
-          world.rikishi.set(rid, mockRikishi(rid, { heyaId: h.id }));
+          world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: h.id }));
         }
       }
       world.playerHeyaId = "h-player";
@@ -425,7 +425,7 @@ describe("governanceReview", () => {
     });
 
     it("should trigger prestige erosion for sanctioned stables", () => {
-      const heya = makeMockHeya("heya-sanctioned", {
+      const heya = createHeyaFixture("heya-sanctioned", {
         welfareState: {
           complianceState: "sanctioned",
           welfareRisk: 80,
@@ -444,7 +444,7 @@ describe("governanceReview", () => {
     });
 
     it("should decrease scandal score for good standing stables", () => {
-      const heya = makeMockHeya("heya-good", {
+      const heya = createHeyaFixture("heya-good", {
         scandalScore: 10,
         governanceStatus: "good_standing",
       });
@@ -464,19 +464,19 @@ describe("governanceReview", () => {
       // is computed as `benefactor.funds - charged` off the INPUT world, so
       // the merger credit is clobbered — the benefactorCharges map covers
       // repeated gifts but not an earlier same-batch credit.
-      const absorbed = makeMockHeya("a-collapsed", {
+      const absorbed = createHeyaFixture("a-collapsed", {
         funds: 40_000_000,
         prestigeBand: "struggling",
         consecutiveUnderperformanceBasho: 6,
         rikishiIds: ["ra1", "ra2", "ra3"],
       });
-      const benefactor = makeMockHeya("m-benefactor", {
+      const benefactor = createHeyaFixture("m-benefactor", {
         funds: 100_000_000,
         ichimon: "Dewanoumi",
         prestigeBand: "respected",
         rikishiIds: ["rb1", "rb2", "rb3"],
       });
-      const insolvent = makeMockHeya("z-insolvent", {
+      const insolvent = createHeyaFixture("z-insolvent", {
         funds: -1_000_000,
         // Merger-target-ineligible, like the legacy undefined band was —
         // otherwise it joins the RNG-selected candidate pool and the transfer
@@ -486,13 +486,13 @@ describe("governanceReview", () => {
         ichimon: "Dewanoumi",
         rikishiIds: ["rc1", "rc2", "rc3"],
       });
-      const player = makeMockHeya("p-player", { rikishiIds: ["rp1", "rp2", "rp3"] });
+      const player = createHeyaFixture("p-player", { rikishiIds: ["rp1", "rp2", "rp3"] });
       world.playerHeyaId = "p-player";
 
       for (const h of [absorbed, benefactor, insolvent, player]) {
         world.heyas.set(h.id, h);
         for (const rid of h.rikishiIds ?? []) {
-          world.rikishi.set(rid, mockRikishi(rid, { heyaId: h.id, nationality: "Japan" }));
+          world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: h.id, nationality: "Japan" }));
         }
       }
       // HEYA_FLOOR=10 — fillers keep the merger paths unblocked; none are
@@ -502,10 +502,10 @@ describe("governanceReview", () => {
         // Explicitly merger-target-ineligible — unified defaults give
         // respected prestigeBand; the legacy undefined band was ineligible,
         // which the "none are merger candidates" premise silently relied on.
-        world.heyas.set(id, makeMockHeya(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] }));
-        world.rikishi.set(`rf${i}1`, mockRikishi(`rf${i}1`, { heyaId: id, nationality: "Japan" }));
-        world.rikishi.set(`rf${i}2`, mockRikishi(`rf${i}2`, { heyaId: id, nationality: "Japan" }));
-        world.rikishi.set(`rf${i}3`, mockRikishi(`rf${i}3`, { heyaId: id, nationality: "Japan" }));
+        world.heyas.set(id, createHeyaFixture(id, { prestigeBand: "struggling", rikishiIds: [`rf${i}1`, `rf${i}2`, `rf${i}3`] }));
+        world.rikishi.set(`rf${i}1`, createRikishiFixture(`rf${i}1`, { heyaId: id, nationality: "Japan" }));
+        world.rikishi.set(`rf${i}2`, createRikishiFixture(`rf${i}2`, { heyaId: id, nationality: "Japan" }));
+        world.rikishi.set(`rf${i}3`, createRikishiFixture(`rf${i}3`, { heyaId: id, nationality: "Japan" }));
       }
 
       const impact = runGovernanceReview(world);

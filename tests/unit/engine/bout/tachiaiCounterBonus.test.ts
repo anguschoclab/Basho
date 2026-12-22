@@ -7,7 +7,7 @@ import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutLogEntry } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { CombatProfile } from "@/engine/types/combat";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -42,8 +42,8 @@ function findCounterLog(boutLog: BoutLogEntry[]): BoutLogEntry | undefined {
 
 describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   it("applies counter bonus to player east side when OSHI_THRUST counters belt-dominant opponent", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     west.combatProfile = {
       archetype: "yotsu",
       familyPreferences: { push: 10, belt: 70, trick: 10, speed: 10 },
@@ -70,7 +70,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   });
 
   it("applies counter bonus to player west side when OSHI_THRUST counters belt-dominant opponent", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
     east.combatProfile = {
       archetype: "yotsu",
       familyPreferences: { push: 10, belt: 70, trick: 10, speed: 10 },
@@ -86,7 +86,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
         pushVelocityBonus: 0,
       },
     };
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     const bout = makeBoutContext({
       playerSide: "west",
       playerTactic: "OSHI_THRUST",
@@ -98,8 +98,8 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   });
 
   it("does NOT apply counter bonus when playerTactic is STANDARD", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     west.combatProfile = {
       archetype: "yotsu",
       familyPreferences: { push: 10, belt: 70, trick: 10, speed: 10 },
@@ -126,8 +126,8 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   });
 
   it("does NOT apply counter bonus when opponent has no combatProfile", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     west.combatProfile = malformedInput<CombatProfile>(undefined, "combatProfile deliberately absent — defensive branch probe");
     const bout = makeBoutContext({
       playerSide: "east",
@@ -140,8 +140,8 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   });
 
   it("does NOT apply counter bonus when tactic does not counter opponent family", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     // push-dominant opponent; YOTSU_BELT (belt) does NOT counter push
     west.combatProfile = {
       archetype: "oshi",
@@ -169,8 +169,8 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   });
 
   it("logs exactly COUNTER_TACTIC_BONUS (5) as the counterBonus value", () => {
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50 },});
     west.combatProfile = {
       archetype: "yotsu",
       familyPreferences: { push: 10, belt: 70, trick: 10, speed: 10 },
@@ -199,8 +199,8 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   it("sets tachiaiWinner to player side when counter bonus is decisive", () => {
     // Equal stats; counter bonus of +5 vs ±4 jitter should give east >50% win chance.
     // Run multiple iterations to confirm east wins the tachiai at least once.
-    const east = mockRikishi("r-east", { stats: { power: 50, speed: 50, aggression: 50 },});
-    const west = mockRikishi("r-west", { stats: { power: 50, speed: 50, aggression: 50 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 50, speed: 50, aggression: 50 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 50, speed: 50, aggression: 50 },});
     west.combatProfile = {
       archetype: "yotsu",
       familyPreferences: { push: 10, belt: 70, trick: 10, speed: 10 },

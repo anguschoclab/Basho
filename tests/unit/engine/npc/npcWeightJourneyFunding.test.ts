@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
@@ -21,14 +21,14 @@ function makeMarketStock(id: string, askingPrice: number): MyosekiStock {
 describe("NPC Weight Journey Funding Awareness", () => {
   const heyaId = "heya-wj" as Id;
   const oyakataId = "oyakata-wj" as Id;
-  let world: ReturnType<typeof makeMockWorld>;
-  let heya: ReturnType<typeof mockHeya>;
-  let oyakata: ReturnType<typeof mockOyakata>;
+  let world: ReturnType<typeof createWorldFixture>;
+  let heya: ReturnType<typeof createHeyaFixture>;
+  let oyakata: ReturnType<typeof createOyakataFixture>;
 
   beforeEach(() => {
-    world = makeMockWorld({ week: 1, year: 1990 });
-    heya = mockHeya(heyaId, { oyakataId });
-    oyakata = mockOyakata(oyakataId, {
+    world = createWorldFixture({ week: 1, year: 1990 });
+    heya = createHeyaFixture(heyaId, { oyakataId });
+    oyakata = createOyakataFixture(oyakataId, {
       heyaId,
       archetype: "traditionalist",
       traits: { ambition: 90, patience: 50, risk: 50, tradition: 50, compassion: 50 },
@@ -39,7 +39,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("skips myoseki purchase when heya has stalled weight journey and low funds", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -68,7 +68,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("proceeds normally when weight journeys are not stalled", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -96,7 +96,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("proceeds normally when heya funds are above 2x stall threshold", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -125,7 +125,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
   });
 
   it("tickMonthlyNPC logs awareness event when stalled journey detected", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",

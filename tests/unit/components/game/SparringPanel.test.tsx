@@ -6,14 +6,14 @@ import { SparringPanel } from "@/components/training/SparringPanel";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringPair } from "@/engine/types/training";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     heyaId: "h1",
     injured: false,

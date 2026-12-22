@@ -9,7 +9,7 @@ import {
 import { getRestFatigueFloor, processRikishiWeekly } from "@/engine/training/weeklyTraining";
 import { REST_FATIGUE_FLOOR_BASE } from "@/constants/engine/training";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { HeyaTrainingState } from "@/engine/types/training";
 import type { Id } from "@/engine/types/common";
 
@@ -29,10 +29,10 @@ describe("dormitory facility (P3)", () => {
 });
 
 function makeRecoveryWorld(dormLevel: number | null) {
-  const heya = mockHeya("heya_1", {
+  const heya = createHeyaFixture("heya_1", {
     infrastructure: dormLevel === null ? {} : { dormitory: { level: dormLevel, status: "active" } },
   });
-  const rikishi = mockRikishi("r1", {
+  const rikishi = createRikishiFixture("r1", {
     heyaId: "heya_1" as Id,
     fatigue: 10,
     injured: true,
@@ -48,7 +48,7 @@ function makeRecoveryWorld(dormLevel: number | null) {
     focusSlots: [{ rikishiId: "r1", focusType: "protect" }],
     weeklyPlan: { r1: { 1: "none", 2: "none", 3: "none", 4: "none", 5: "none", 6: "none" } },
   } as HeyaTrainingState;
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map([["r1", rikishi]]),
     heyas: new Map([["heya_1", heya]]),
     trainingState: new Map([["heya_1", trainingState]]),
@@ -86,7 +86,7 @@ describe("resting fatigue floor (dormitory/kitchen)", () => {
   });
 
   it("aggregates dormitory moraleBonus per level", () => {
-    const heya = mockHeya("heya_m", {
+    const heya = createHeyaFixture("heya_m", {
       infrastructure: { dormitory: { level: 2, status: "active" } },
     });
     expect(InfrastructureService.getHeyaBonuses(heya).moraleBonus).toBe(6);
@@ -95,7 +95,7 @@ describe("resting fatigue floor (dormitory/kitchen)", () => {
 
 describe("facility condition (deferred wear item)", () => {
   const mkInfraWorld = (condition?: number) => {
-    const heya = mockHeya("heya_c", {
+    const heya = createHeyaFixture("heya_c", {
       funds: 10_000_000,
       infrastructure: {
         dormitory: {
@@ -105,7 +105,7 @@ describe("facility condition (deferred wear item)", () => {
         },
       },
     });
-    return makeMockWorld({ heyas: new Map([["heya_c", heya]]) });
+    return createWorldFixture({ heyas: new Map([["heya_c", heya]]) });
   };
   const heyaUpdate = (impact: ReturnType<typeof tickFacilityCondition>) =>
     impact.entities?.heyaUpdates?.get("heya_c") as
@@ -119,7 +119,7 @@ describe("facility condition (deferred wear item)", () => {
   });
 
   it("wear scales facility bonuses", () => {
-    const worn = mockHeya("h", {
+    const worn = createHeyaFixture("h", {
       infrastructure: { dormitory: { level: 2, status: "active", condition: 50 } },
     });
     expect(InfrastructureService.getHeyaBonuses(worn).moraleBonus).toBeCloseTo(3);

@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
 import { generateKeshoForPromotions } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, makeMockWorldWithBrands } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeMockWorldWithBrands } from "@tests/helpers/utils/factoryCore";
 import type { MovementEvent } from "@/engine/types/banzuke";
 import type { KeshoMawashi } from "@/engine/types/keshoMawashi";
 import type { WorldState } from "@/engine/types/world";
@@ -17,7 +17,7 @@ describe("Kesho-Mawashi Integration", () => {
     it("full flow: makushita to juryo promotion generates kesho", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",
@@ -80,7 +80,7 @@ describe("Kesho-Mawashi Integration", () => {
         description: "Initial juryo kesho",
       };
 
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",
@@ -117,7 +117,7 @@ describe("Kesho-Mawashi Integration", () => {
     it("full flow: yokozuna promotion generates both kesho and tsuna", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",
@@ -157,7 +157,7 @@ describe("Kesho-Mawashi Integration", () => {
       const heyas = Array.from(world.heyas.values());
 
       const rikishiList = heyas.map((heya, index) => {
-        const r = mockRikishi(`rikishi-${index + 1}`, {
+        const r = createRikishiFixture(`rikishi-${index + 1}`, {
           id: `rikishi-${index + 1}`,
           heyaId: heya.id,
           nationality: "Japan",
@@ -221,7 +221,7 @@ describe("Kesho-Mawashi Integration", () => {
         description: "Juryo kesho",
       };
 
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",
@@ -254,7 +254,7 @@ describe("Kesho-Mawashi Integration", () => {
       const heya = Array.from(world.heyas.values())[0];
 
       let currentKesho: KeshoMawashi | undefined;
-      const rikishi = mockRikishi("rikishi-1", {
+      const rikishi = createRikishiFixture("rikishi-1", {
         id: "rikishi-1",
         heyaId: heya.id,
         nationality: "Japan",

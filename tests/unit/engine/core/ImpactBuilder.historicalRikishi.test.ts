@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -23,7 +23,7 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
 
   it("ImpactResolver applies historicalRikishiUpdates to world.historicalRikishi", () => {
     const summary = makeSummary("r-2", { careerWins: 250 });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
 
     const impact = createImpactBuilder("test").updateHistoricalRikishi("r-2", summary).build();
@@ -37,7 +37,7 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
 
   it("does not create ghost entries in world.rikishi", () => {
     const summary = makeSummary("r-ghost-test");
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
 
     const impact = createImpactBuilder("test")
@@ -53,7 +53,7 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
 
   it("merges with existing historicalRikishi entries", () => {
     const existingSummary = makeSummary("r-existing", { careerWins: 100 });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([["r-existing", existingSummary]]);
 
     const newSummary = makeSummary("r-new", { careerWins: 200 });

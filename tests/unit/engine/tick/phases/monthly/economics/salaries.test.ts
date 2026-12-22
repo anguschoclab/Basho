@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -14,12 +14,12 @@ import {
 
 describe("processHeyaEconomics", () => {
   it("credits sekitori JSA salaries and deducts heya overhead for sekitori and non-sekitori", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
 
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
-    const heya = mockHeya("heya1", {
+    const heya = createHeyaFixture("heya1", {
       funds: 1000000,
       rikishiIds: ["sekitori1", "nonsekitori1", "unknownRank"],
     });
@@ -31,18 +31,18 @@ describe("processHeyaEconomics", () => {
     const yokoOverhead = SEKITORI_OVERHEAD_MONTHLY["yokozuna"] ?? 0;
     rikishiMap.set(
       "sekitori1",
-      mockRikishi("sekitori1", {
+      createRikishiFixture("sekitori1", {
         rank: "yokozuna",
         economics: { cash: 100, totalEarnings: 100 },
       })
     );
 
     // Non-sekitori: Makushita
-    rikishiMap.set("nonsekitori1", mockRikishi("nonsekitori1", { rank: "makushita" }));
+    rikishiMap.set("nonsekitori1", createRikishiFixture("nonsekitori1", { rank: "makushita" }));
 
     // Deliberate malformed input: a codec-rejected rank string must not
     // become a free rider — exercises the fallback-overhead path.
-    const unknownRankRikishi = mockRikishi("unknownRank", { rank: "makushita" });
+    const unknownRankRikishi = createRikishiFixture("unknownRank", { rank: "makushita" });
     unknownRankRikishi.rank = malformedInput<Rank>(
       "invalidRank",
       "codec-rejected rank string charges fallback overhead"
@@ -76,17 +76,17 @@ describe("processHeyaEconomics", () => {
   });
 
   it("falls back to world query when rikishi is missing in map", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
-    const heya = mockHeya("heya2", { funds: 1000000, rikishiIds: ["worldRikishi1"] });
+    const heya = createHeyaFixture("heya2", { funds: 1000000, rikishiIds: ["worldRikishi1"] });
 
     const makuuchiSalary = RANK_HIERARCHY["maegashira"]?.salary ?? 0;
     const makuuchiOverhead = SEKITORI_OVERHEAD_MONTHLY["maegashira"] ?? 0;
 
     world.rikishi.set(
       "worldRikishi1",
-      mockRikishi("worldRikishi1", {
+      createRikishiFixture("worldRikishi1", {
         rank: "maegashira",
         economics: { cash: 0, totalEarnings: 0 },
       })
@@ -109,11 +109,11 @@ describe("processHeyaEconomics", () => {
   });
 
   it("skips non-existent rikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
     // "ghostRikishi" is neither in map nor world
-    const heya = mockHeya("heya2", { funds: 1000000, rikishiIds: ["ghostRikishi"] });
+    const heya = createHeyaFixture("heya2", { funds: 1000000, rikishiIds: ["ghostRikishi"] });
 
     const rikishiMap = new Map<string, Rikishi>();
     const breakdown = { jsaSalaries: 0, heyaOverhead: 0 };
@@ -132,13 +132,13 @@ describe("processHeyaEconomics", () => {
   });
 
   it("uses default values when heyaUpdates.funds is undefined", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {}; // No funds set yet
-    const heya = mockHeya("heya2", { funds: 1000000, rikishiIds: ["nonsekitori"] });
+    const heya = createHeyaFixture("heya2", { funds: 1000000, rikishiIds: ["nonsekitori"] });
 
     const rikishiMap = new Map<string, Rikishi>();
-    rikishiMap.set("nonsekitori", mockRikishi("nonsekitori", { rank: "makushita" }));
+    rikishiMap.set("nonsekitori", createRikishiFixture("nonsekitori", { rank: "makushita" }));
 
     processHeyaEconomics(world, heya, rikishiMap, heyaUpdates, builder);
 
@@ -146,16 +146,16 @@ describe("processHeyaEconomics", () => {
   });
 
   it("adds default economics object if undefined", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
-    const heya = mockHeya("heya3", { funds: 1000000, rikishiIds: ["sekitoriNoEcon"] });
+    const heya = createHeyaFixture("heya3", { funds: 1000000, rikishiIds: ["sekitoriNoEcon"] });
 
     const rikishiMap = new Map<string, Rikishi>();
     const yokoSalary = RANK_HIERARCHY["yokozuna"]?.salary ?? 0;
 
-    const noEcon = mockRikishi("sekitoriNoEcon", { rank: "yokozuna" });
+    const noEcon = createRikishiFixture("sekitoriNoEcon", { rank: "yokozuna" });
     // economics is optional on Rikishi — delete it honestly to exercise the
     // defensive default-creation path.
     delete noEcon.economics;

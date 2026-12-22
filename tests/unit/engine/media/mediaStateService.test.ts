@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   processWeeklyMediaBoundary,
@@ -23,7 +23,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 80, r2: 5, r3: 50 },
       heyaPressure: { h1: 10 },
     });
-    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
@@ -41,7 +41,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: {},
       heyaPressure: { h1: 10, h2: 2, h3: 50 },
     });
-    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
@@ -54,7 +54,7 @@ describe("processWeeklyMediaBoundary", () => {
   });
 
   it("returns empty impact when mediaState is missing", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.economy.mediaState = malformedInput<MediaState>(undefined, "world missing mediaState — defensive empty-impact path");
 
     const impact = processWeeklyMediaBoundary(world);
@@ -66,7 +66,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 100, r2: 70, r3: 40, r4: 39 },
       heyaPressure: {},
     });
-    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);

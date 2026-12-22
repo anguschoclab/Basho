@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { Division } from "@/engine/types/banzuke";
@@ -20,16 +20,16 @@ import type { Division } from "@/engine/types/banzuke";
  * the designed exception, not a violation.
  */
 function buildMixedRosterWorld(): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "lower-cadence-seed",
     cyclePhase: "pre_basho",
     currentBashoName: "hatsu",
   });
   for (let h = 1; h <= 6; h++) {
-    world.heyas.set(`heya-${h}`, makeMockHeya(`heya-${h}`));
+    world.heyas.set(`heya-${h}`, createHeyaFixture(`heya-${h}`));
   }
   const add = (id: string, division: Division, rank: string, i: number) => {
-    const r: Rikishi = mockRikishi(id, {
+    const r: Rikishi = createRikishiFixture(id, {
       heyaId: `heya-${(i % 6) + 1}`,
       division,
       rank: rank as Rikishi["rank"],
@@ -56,9 +56,9 @@ const LOWER = new Set(["makushita", "sandanme", "jonidan", "jonokuchi"]);
  * carried 11+ official bouts — a physical impossibility for a 7-bout division.
  */
 function buildPersistentOddJuryoWorld(): WorldState {
-  const world = makeMockWorld({ seed: "lower-callup-cap-seed" });
+  const world = createWorldFixture({ seed: "lower-callup-cap-seed" });
   const add = (id: string, division: Division, i: number) => {
-    const r: Rikishi = mockRikishi(id, {
+    const r: Rikishi = createRikishiFixture(id, {
       heyaId: `heya-${id}`,
       division,
       rank: division as Rikishi["rank"],
@@ -81,7 +81,7 @@ function boutInvolvesLower(world: WorldState, m: { eastRikishiId: string; westRi
 describe("lower-division 7-bout cadence", () => {
   it("schedules no same-division lower bouts on even days (callups only)", () => {
     const world = buildMixedRosterWorld();
-    const basho = makeMockBasho({ day: 2 });
+    const basho = createBashoFixture({ day: 2 });
     const { scheduled } = scheduleAllDivisionsDay({ world, basho, day: 2, seed: "s" });
 
     for (const m of scheduled.filter((m) => boutInvolvesLower(world, m))) {
@@ -98,7 +98,7 @@ describe("lower-division 7-bout cadence", () => {
 
   it("lower-division rikishi accumulate at most 7 home-division bouts over 15 days", () => {
     const world = buildMixedRosterWorld();
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     const boutsPer = new Map<string, number>();
     for (let day = 1; day <= 15; day++) {
       const { scheduled, impact } = scheduleAllDivisionsDay({
@@ -130,7 +130,7 @@ describe("lower-division 7-bout cadence", () => {
 
   it("cross-division callups cannot snowball a lower-division rikishi past 8 total bouts", () => {
     const world = buildPersistentOddJuryoWorld();
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     const totals = new Map<string, number>();
     let crossDivisionBouts = 0;
 

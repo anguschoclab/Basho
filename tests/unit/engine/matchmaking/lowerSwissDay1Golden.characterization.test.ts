@@ -11,7 +11,7 @@
 import { describe, it, expect } from "vitest";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Division, Rank } from "@/engine/types/banzuke";
 
@@ -21,7 +21,7 @@ function shape(pairings: MatchPairing[]) {
 
 function divisionPool(division: Division & Rank, count: number, heyaModulo = 5): Rikishi[] {
   return Array.from({ length: count }, (_, i) =>
-    mockRikishi(`${division}-r${i}`, {
+    createRikishiFixture(`${division}-r${i}`, {
       id: `${division}-r${i}`,
       division,
       rank: division,
@@ -36,7 +36,7 @@ describe("lower-division day-1 golden — byte-identical gate", () => {
   for (const division of ["makushita", "sandanme", "jonidan", "jonokuchi"] as const) {
     it(`${division} day 1 pairing shape is unchanged`, () => {
       const pool = divisionPool(division, 12);
-      const basho = makeMockBasho({ day: 1 });
+      const basho = createBashoFixture({ day: 1 });
       const pairings = buildLowerDivisionSwiss(basho, pool, {
         seed: `ld-gold-${division}`,
         division,
@@ -48,7 +48,7 @@ describe("lower-division day-1 golden — byte-identical gate", () => {
 
   it("makushita day 1 with heya collisions is unchanged", () => {
     const pool = divisionPool("makushita", 10, 2);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, pool, {
       seed: "ld-gold-collide",
       division: "makushita",

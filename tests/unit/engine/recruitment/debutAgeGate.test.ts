@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 
 /**
@@ -11,7 +11,7 @@ import type { Id } from "@/engine/types/common";
  */
 
 function makeWorldWithCandidate(candidateId: string, birthYear: number) {
-  const world = makeMockWorld({ year: 2026 });
+  const world = createWorldFixture({ year: 2026 });
   const tp = createTalentPoolFixture({});
   const cand = createCandidate(candidateId as Id, {
     nationality: "Japan",
@@ -22,7 +22,7 @@ function makeWorldWithCandidate(candidateId: string, birthYear: number) {
   tp.candidates[candidateId] = cand;
   tp.pools.high_school.candidatesVisible.push(candidateId);
   world.recruitment.talentPool = tp;
-  world.heyas.set("h1" as Id, mockHeya("h1" as Id));
+  world.heyas.set("h1" as Id, createHeyaFixture("h1" as Id));
   return world;
 }
 

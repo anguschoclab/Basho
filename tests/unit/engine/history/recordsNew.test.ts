@@ -10,7 +10,7 @@
  *   leaves allTime intact.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createDefaultRecords } from "@/engine/history/records";
 import { onBashoEnded, onRikishiRetired } from "@/engine/history/records";
@@ -35,7 +35,7 @@ describe("createDefaultRecords", () => {
 
 describe("onBashoEnded — new leaderboards", () => {
   it("populates careerBouts as wins+losses+absences across the career", () => {
-    const ironman = mockRikishi("r_iron", {
+    const ironman = createRikishiFixture("r_iron", {
       heyaId: "h1",
       division: "makuuchi",
       careerWins: 300,
@@ -43,7 +43,7 @@ describe("onBashoEnded — new leaderboards", () => {
       careerAbsences: 14,
       consecutiveBashoFought: 40,
       stats: {
-        ...mockRikishi("tmp").stats,
+        ...createRikishiFixture("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
@@ -54,7 +54,7 @@ describe("onBashoEnded — new leaderboards", () => {
         },
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2030,
       rikishi: new Map([["r_iron", ironman]]),
     });
@@ -68,11 +68,11 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates consecutiveAppearances from consecutiveBashoFought", () => {
-    const vet = mockRikishi("r_vet", {
+    const vet = createRikishiFixture("r_vet", {
       heyaId: "h1",
       consecutiveBashoFought: 55,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2030,
       rikishi: new Map([["r_vet", vet]]),
     });
@@ -82,7 +82,7 @@ describe("onBashoEnded — new leaderboards", () => {
   });
 
   it("populates makuuchiBouts from the makuuchi division record only", () => {
-    const r = mockRikishi("r_m", {
+    const r = createRikishiFixture("r_m", {
       heyaId: "h1",
       division: "makuuchi",
       divisionRecords: {
@@ -94,19 +94,19 @@ describe("onBashoEnded — new leaderboards", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_m", r]]) });
+    const world = createWorldFixture({ year: 2030, rikishi: new Map([["r_m", r]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
     expect(next.history.records.allTime.makuuchiBouts[0]?.value).toBe(200);
   });
 
   it("populates kinboshiConceded from the yokozuna achievements ledger", () => {
-    const yoko = mockRikishi("r_y", {
+    const yoko = createRikishiFixture("r_y", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
       stats: {
-        ...mockRikishi("tmp").stats,
+        ...createRikishiFixture("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
@@ -117,35 +117,35 @@ describe("onBashoEnded — new leaderboards", () => {
         },
       },
     });
-    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_y", yoko]]) });
+    const world = createWorldFixture({ year: 2030, rikishi: new Map([["r_y", yoko]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
     expect(next.history.records.allTime.kinboshiConceded[0]?.value).toBe(9);
   });
 
   it("populates oldestMakuuchiKachiKoshi with age for makuuchi KK winners only", () => {
-    const vetMakuuchi = mockRikishi("r_old_mk", {
+    const vetMakuuchi = createRikishiFixture("r_old_mk", {
       heyaId: "h1",
       division: "makuuchi",
       age: 42,
       currentBashoWins: 8,
       currentBashoLosses: 7,
     });
-    const vetJuryo = mockRikishi("r_old_ju", {
+    const vetJuryo = createRikishiFixture("r_old_ju", {
       heyaId: "h1",
       division: "juryo",
       age: 44,
       currentBashoWins: 9,
       currentBashoLosses: 6,
     });
-    const vetMakeKoshi = mockRikishi("r_old_lose", {
+    const vetMakeKoshi = createRikishiFixture("r_old_lose", {
       heyaId: "h1",
       division: "makuuchi",
       age: 45,
       currentBashoWins: 7,
       currentBashoLosses: 8,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2030,
       rikishi: new Map([
         ["r_old_mk", vetMakuuchi],
@@ -163,7 +163,7 @@ describe("onBashoEnded — new leaderboards", () => {
 
 describe("onRikishiRetired — active-board cleanup", () => {
   it("removes the retiree from every new active board, keeps allTime", () => {
-    const r = mockRikishi("r_ret", {
+    const r = createRikishiFixture("r_ret", {
       heyaId: "h1",
       division: "makuuchi",
       age: 40,
@@ -182,7 +182,7 @@ describe("onRikishiRetired — active-board cleanup", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
       stats: {
-        ...mockRikishi("tmp").stats,
+        ...createRikishiFixture("tmp").stats,
         achievements: {
           kinboshiEarned: 0,
           ginboshiEarned: 0,
@@ -193,7 +193,7 @@ describe("onRikishiRetired — active-board cleanup", () => {
         },
       },
     });
-    const world = makeMockWorld({ year: 2030, rikishi: new Map([["r_ret", r]]) });
+    const world = createWorldFixture({ year: 2030, rikishi: new Map([["r_ret", r]]) });
 
     const afterBasho = resolveImpacts(world, [onBashoEnded(world)]);
     const afterRetire = resolveImpacts(afterBasho, [onRikishiRetired(afterBasho, "r_ret")]);

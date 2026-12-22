@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { rankScore, projectRosterEntry } from "@/presenters/rikishi/index";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -57,7 +57,7 @@ describe("rikishiUI - rankScore", () => {
 });
 
 describe("projectRosterEntry", () => {
-  const baseRikishi = mockRikishi("r1", {
+  const baseRikishi = createRikishiFixture("r1", {
     shikona: "Testyama",
     heyaId: "h1",
     rank: "maegashira",
@@ -102,8 +102,8 @@ describe("projectRosterEntry", () => {
   });
 
   it("should resolve heya ownership correctly when world state is provided", () => {
-    const world = makeMockWorld({
-      heyas: new Map([["h1", makeMockHeya("h1")]]),
+    const world = createWorldFixture({
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       playerHeyaId: "h1",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -117,8 +117,8 @@ describe("projectRosterEntry", () => {
     const entryWithoutWorld = projectRosterEntry(baseRikishi);
     expect(entryWithoutWorld.isPlayerOwned).toBe(false);
 
-    const worldWithDifferentHeya = makeMockWorld({
-      heyas: new Map([["h2", makeMockHeya("h2")]]),
+    const worldWithDifferentHeya = createWorldFixture({
+      heyas: new Map([["h2", createHeyaFixture("h2")]]),
       playerHeyaId: "h2",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -144,7 +144,7 @@ describe("projectRosterEntry", () => {
   });
 
   it('should set rankDelta to "new" if no prevScore but world history exists', () => {
-    const worldWithHistory = makeMockWorld({
+    const worldWithHistory = createWorldFixture({
       heyas: new Map(),
       history: { ledger: [mockBashoResult()] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -155,7 +155,7 @@ describe("projectRosterEntry", () => {
   });
 
   it("should not set rankDelta if no prevScore and no world history", () => {
-    const worldNoHistory = makeMockWorld({
+    const worldNoHistory = createWorldFixture({
       heyas: new Map(),
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -170,15 +170,15 @@ describe("projectRosterEntry", () => {
 });
 
 describe("projectRikishi - new band calculations", () => {
-  const baseWorld = makeMockWorld({
+  const baseWorld = createWorldFixture({
     year: 2020,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   });
 
   it("should expose debutYear and calculate yearsActive", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       debutYear: 2010,
@@ -190,7 +190,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should leave debutYear and yearsActive undefined when debutYear is unset", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
     });
@@ -201,7 +201,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should calculate age band correctly based on birth year", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 2000, // 20 years old
@@ -216,7 +216,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should calculate weight band correctly", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 2000,
@@ -231,7 +231,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should calculate height band correctly", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 2000,
@@ -246,7 +246,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should include all new descriptor fields in UIRikishi", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -264,7 +264,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should project combatArchetype from combatProfile", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -277,7 +277,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should default combatArchetype to 'hybrid' when combatProfile is missing", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -295,7 +295,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should include mochikyukinPoints in achievements", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -309,7 +309,7 @@ describe("projectRikishi - new band calculations", () => {
   });
 
   it("should default mochikyukinPoints to 0 when not set", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -323,15 +323,15 @@ describe("projectRikishi - new band calculations", () => {
 });
 
 describe("projectRikishi - economics DTO projection", () => {
-  const baseWorld = makeMockWorld({
+  const baseWorld = createWorldFixture({
     year: 2020,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   });
 
   it("exposes totalEarnings and cash from economics", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -354,7 +354,7 @@ describe("projectRikishi - economics DTO projection", () => {
   });
 
   it("defaults economics fields to 0 when economics is undefined", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       birthYear: 1995,
@@ -370,15 +370,15 @@ describe("projectRikishi - economics DTO projection", () => {
 });
 
 describe("projectRikishi - agency disposition (loyaltyBand)", () => {
-  const baseWorld = makeMockWorld({
+  const baseWorld = createWorldFixture({
     year: 2020,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   });
 
   it("surfaces the weekly loyalty band written by the agency phase", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       agency: {
@@ -396,7 +396,7 @@ describe("projectRikishi - agency disposition (loyaltyBand)", () => {
   });
 
   it("leaves loyaltyBand undefined before the first weekly evaluation", () => {
-    const rikishi = mockRikishi("r1", { shikona: "Testyama", heyaId: "h1" });
+    const rikishi = createRikishiFixture("r1", { shikona: "Testyama", heyaId: "h1" });
 
     const projected = projectRikishi(rikishi, baseWorld);
     expect(projected.loyaltyBand).toBeUndefined();
@@ -404,15 +404,15 @@ describe("projectRikishi - agency disposition (loyaltyBand)", () => {
 });
 
 describe("projectRikishi - division records", () => {
-  const baseWorld = makeMockWorld({
+  const baseWorld = createWorldFixture({
     year: 2020,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   });
 
   it("surfaces the per-division W-L ledger tracked by boutResultApplier", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       heyaId: "h1",
       divisionRecords: {

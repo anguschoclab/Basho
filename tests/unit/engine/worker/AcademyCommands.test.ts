@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { buildYouthAcademy, getYouthAcademy } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(funds = 10_000_000): WorldState {
   // economics.cash was an invented field — heya.funds is the real cash channel.
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     week: 1,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", funds, rikishiIds: [] })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya", funds, rikishiIds: [] })]]),
     playerHeyaId: "h1",
   });
 }

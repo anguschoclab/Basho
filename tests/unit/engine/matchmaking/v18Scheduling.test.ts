@@ -27,11 +27,11 @@
 import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function sekitoriJuryo(i: number): Rikishi {
-  return mockRikishi(`j-${i}`, {
+  return createRikishiFixture(`j-${i}`, {
     division: "juryo",
     rank: "juryo",
     rankNumber: i,
@@ -47,14 +47,14 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
    * no callup can be `busyToday`.
    */
   function crossoverWorld() {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const juryoIds: string[] = [];
     for (let i = 1; i <= 27; i++) {
       const r = sekitoriJuryo(i);
       world.rikishi.set(r.id, r);
       juryoIds.push(r.id);
     }
-    const callup = mockRikishi("ms-ace", {
+    const callup = createRikishiFixture("ms-ace", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 1,
@@ -64,7 +64,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
     for (let i = 2; i <= 6; i++) {
       world.rikishi.set(
         `ms-${i}`,
-        mockRikishi(`ms-${i}`, {
+        createRikishiFixture(`ms-${i}`, {
           division: "makushita",
           rank: "makushita",
           rankNumber: i,
@@ -76,7 +76,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
 
   it("schedules the top makushita callup into an actual juryo bout", () => {
     const { world, callupId } = crossoverWorld();
-    const basho = makeMockBasho({ day: 2 });
+    const basho = createBashoFixture({ day: 2 });
 
     const { scheduled } = scheduleDivisionDay({
       world,
@@ -94,7 +94,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
 
   it("leaves no healthy juryo rikishi unpaired on a crossover day", () => {
     const { world, juryoIds } = crossoverWorld();
-    const basho = makeMockBasho({ day: 2 });
+    const basho = createBashoFixture({ day: 2 });
 
     const { scheduled } = scheduleDivisionDay({
       world,
@@ -118,17 +118,17 @@ describe("V18-S2 — lower-division Swiss must not silently pair same-heya", () 
     // Two rikishi, same heya, same record — the only possible pairing is
     // same-heya, so phase2's tryPair rejects it and the last-resort loop
     // force-pairs them with avoidSameHeya disabled.
-    const basho = makeMockBasho({ day: 4 });
+    const basho = createBashoFixture({ day: 4 });
     basho.standings.set("mk-x1", { wins: 2, losses: 0 });
     basho.standings.set("mk-x2", { wins: 2, losses: 0 });
-    const a = mockRikishi("mk-x1", {
+    const a = createRikishiFixture("mk-x1", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 1,
       heyaId: "heya-x",
       side: "east",
     });
-    const b = mockRikishi("mk-x2", {
+    const b = createRikishiFixture("mk-x2", {
       division: "makushita",
       rank: "makushita",
       rankNumber: 2,

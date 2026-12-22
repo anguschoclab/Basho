@@ -7,7 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -20,11 +20,11 @@ vi.mock("@/state/game/useGame");
 function makeWorld(rikishiList: Rikishi[] = []): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
-      ["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
+      ["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
     ]),
     playerHeyaId: "h1",
   });
@@ -47,13 +47,13 @@ describe("KenshoManagementWidget", () => {
   });
 
   it("renders null when no heyaId", () => {
-    mockUseGame(makeMockWorld());
+    mockUseGame(createWorldFixture());
     const { container } = render(<KenshoManagementWidget />);
     expect(container.firstChild).toBeNull();
   });
 
   it("renders summary stats with rikishi", () => {
-    const r = mockRikishi("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 3 } });
+    const r = createRikishiFixture("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 3 } });
     mockUseGame(makeWorld([r]));
     render(<KenshoManagementWidget />);
     expect(screen.getByText("Total Earnings")).toBeTruthy();
@@ -61,14 +61,14 @@ describe("KenshoManagementWidget", () => {
   });
 
   it("shows no kensho awards in empty state", () => {
-    const r = mockRikishi("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 0 } });
+    const r = createRikishiFixture("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 0 } });
     mockUseGame(makeWorld([r]));
     render(<KenshoManagementWidget />);
     expect(screen.getByText(/No kensho awards/)).toBeTruthy();
   });
 
   it("renders rikishi breakdown", () => {
-    const r = mockRikishi("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 1 } });
+    const r = createRikishiFixture("r1", { shikona: "Wrestler-r1", economics: { careerKenshoWon: 1 } });
     mockUseGame(makeWorld([r]));
     render(<KenshoManagementWidget />);
     expect(screen.getByText("Rikishi Breakdown")).toBeTruthy();

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { NAKABI_DAY } from "@/engine/basho/NakabiService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -19,9 +19,9 @@ function makeBasho(day: number): Partial<BashoState> {
 
 function makeWorld(day: number): WorldState {
   const basho = makeBasho(day) as BashoState;
-  const r1 = mockRikishi("r1", { shikona: "Rikishi 1" });
-  const r2 = mockRikishi("r2", { shikona: "Rikishi 2" });
-  return makeMockWorld({
+  const r1 = createRikishiFixture("r1", { shikona: "Rikishi 1" });
+  const r2 = createRikishiFixture("r2", { shikona: "Rikishi 2" });
+  return createWorldFixture({
     currentBasho: basho,
     rikishi: new Map([
       [r1.id, r1],

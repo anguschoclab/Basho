@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -26,14 +26,14 @@ function buildWorldWithPool(opts: {
     const ids: string[] = [];
     for (let j = 0; j < rosterSize; j++) {
       const rId = `${heyaId}-r${j}`;
-      const r = mockRikishi(rId, { heyaId });
+      const r = createRikishiFixture(rId, { heyaId });
       rikishi.set(rId, r);
       ids.push(rId);
       activeIds.add(rId);
     }
     heyas.set(
       heyaId,
-      mockHeya(heyaId, {
+      createHeyaFixture(heyaId, {
         oyakataId: `oyakata-${heyaId}` as Id,
         rikishiIds: ids,
         rosterTarget: 30,
@@ -45,7 +45,7 @@ function buildWorldWithPool(opts: {
   const npcHeya = heyas.get("heya-1")!;
   while (activeIds.size < opts.activeCount) {
     const rId = `extra-r-${activeIds.size}`;
-    const r = mockRikishi(rId, { heyaId: "heya-1" as Id });
+    const r = createRikishiFixture(rId, { heyaId: "heya-1" as Id });
     rikishi.set(rId, r);
     activeIds.add(rId);
     (npcHeya.rikishiIds as string[]).push(rId);
@@ -54,7 +54,7 @@ function buildWorldWithPool(opts: {
   // Oyakata for each heya
   const oyakata = new Map();
   for (const heya of heyas.values()) {
-    oyakata.set(heya.oyakataId, mockOyakata(heya.oyakataId, { heyaId: heya.id }));
+    oyakata.set(heya.oyakataId, createOyakataFixture(heya.oyakataId, { heyaId: heya.id }));
   }
 
   // Build talent pool with visible available candidates
@@ -74,7 +74,7 @@ function buildWorldWithPool(opts: {
   });
   pool.pools.high_school.candidatesVisible = visibleIds;
 
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "phase01-recruit-test",
     cyclePhase: "pre_basho",
     week: 10,

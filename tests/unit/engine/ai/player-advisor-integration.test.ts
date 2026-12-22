@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 
 describe("Player advisor integration", () => {
   it("derives recommendations from world state only", () => {
-    const world = makeMockWorld({ playerHeyaId: "player-heya" });
+    const world = createWorldFixture({ playerHeyaId: "player-heya" });
     world.heyas.set(
       "player-heya",
-      makeMockHeya("player-heya", { runwayBand: "critical" as const })
+      createHeyaFixture("player-heya", { runwayBand: "critical" as const })
     );
     const recs = generateRecommendations(world);
     expect(recs.length).toBeGreaterThan(0);
@@ -15,7 +15,7 @@ describe("Player advisor integration", () => {
   });
 
   it("returns empty recommendations when no player heya is present", () => {
-    const world = makeMockWorld({ playerHeyaId: undefined });
+    const world = createWorldFixture({ playerHeyaId: undefined });
     expect(generateRecommendations(world)).toEqual([]);
   });
 });

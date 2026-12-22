@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   computeStats,
@@ -39,14 +39,14 @@ describe("computeStats", () => {
 
 describe("worldChecksum", () => {
   it("returns identical hashes for identical partial WorldState objects", () => {
-    const w1 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
-    const w2 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
+    const w1 = createWorldFixture({ year: 1, dayIndexGlobal: 10 });
+    const w2 = createWorldFixture({ year: 1, dayIndexGlobal: 10 });
     expect(worldChecksum(w1)).toBe(worldChecksum(w2));
   });
 
   it("returns different hashes for different WorldState objects", () => {
-    const w1 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
-    const w2 = makeMockWorld({ year: 2, dayIndexGlobal: 10 });
+    const w1 = createWorldFixture({ year: 1, dayIndexGlobal: 10 });
+    const w2 = createWorldFixture({ year: 2, dayIndexGlobal: 10 });
     expect(worldChecksum(w1)).not.toBe(worldChecksum(w2));
   });
 

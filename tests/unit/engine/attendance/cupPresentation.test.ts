@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { generateChampionLines } from "@/engine/narrative/postBashoPress/champion";
 import { rngFromSeed } from "@/engine/core/rng";
 
 function champion() {
-  return mockRikishi("champ1", {
+  return createRikishiFixture("champ1", {
     rank: "ozeki",
     division: "makuuchi",
     shikona: "Testyama",

@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { applyWeightJourneyTick, shouldEnterWeightJourney } from "@/engine/training/WeightJourney";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Weight Journey System (B3)", () => {
   it("shouldEnterWeightJourney returns true when current weight is significantly below target", () => {
-    const r = mockRikishi("wj-1", {
+    const r = createRikishiFixture("wj-1", {
       stats: { weight: 100 },
       potential: { weightKg: 130 },
     });
@@ -13,7 +13,7 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("shouldEnterWeightJourney returns false when weight is close to target", () => {
-    const r = mockRikishi("wj-2", {
+    const r = createRikishiFixture("wj-2", {
       stats: { weight: 125 },
       potential: { weightKg: 130 },
     });
@@ -21,21 +21,21 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("shouldEnterWeightJourney returns false when no potential set", () => {
-    const r = mockRikishi("wj-3", {
+    const r = createRikishiFixture("wj-3", {
       stats: { weight: 100 },
     });
     expect(shouldEnterWeightJourney(r)).toBe(false);
   });
 
   it("applyWeightJourneyTick increases progressKg when nutrition adequate", () => {
-    const r = mockRikishi("wj-4", {
+    const r = createRikishiFixture("wj-4", {
       stats: { weight: 100, power: 50, balance: 50 },
       potential: { weightKg: 130 },
       weightJourney: { targetKg: 130, progressKg: 0, stalled: false, phases: ["bulking"] },
       injured: false,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = assertDefined(
@@ -47,14 +47,14 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick stalls when heya funds below threshold", () => {
-    const r = mockRikishi("wj-5", {
+    const r = createRikishiFixture("wj-5", {
       stats: { weight: 100, power: 50, balance: 50 },
       potential: { weightKg: 130 },
       weightJourney: { targetKg: 130, progressKg: 5, stalled: false, phases: ["bulking"] },
       injured: false,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100 }); // Very low funds
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100 }); // Very low funds
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = assertDefined(
@@ -67,14 +67,14 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick stalls when injured", () => {
-    const r = mockRikishi("wj-6", {
+    const r = createRikishiFixture("wj-6", {
       stats: { weight: 100, power: 50, balance: 50 },
       potential: { weightKg: 130 },
       weightJourney: { targetKg: 130, progressKg: 5, stalled: false, phases: ["bulking"] },
       injured: true,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = assertDefined(
@@ -86,14 +86,14 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick triggers breakthrough at targetKg — +3 power, +2 balance, weight_milestone event", () => {
-    const r = mockRikishi("wj-7", {
+    const r = createRikishiFixture("wj-7", {
       stats: { weight: 100, power: 50, balance: 50 },
       potential: { weightKg: 130 },
       weightJourney: { targetKg: 9.5, progressKg: 9, stalled: false, phases: ["bulking"] },
       injured: false,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = assertDefined(
@@ -114,7 +114,7 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick does not re-fire the breakthrough once the journey is complete", () => {
-    const r = mockRikishi("wj-10", {
+    const r = createRikishiFixture("wj-10", {
       stats: { weight: 100, power: 90, balance: 80 },
       potential: { weightKg: 130 },
       weightJourney: {
@@ -125,8 +125,8 @@ describe("Weight Journey System (B3)", () => {
       },
       injured: false,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = impact.entities?.rikishiUpdates?.get("wj-10");
@@ -137,12 +137,12 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick does nothing for rikishi without weightJourney and not eligible", () => {
-    const r = mockRikishi("wj-8", {
+    const r = createRikishiFixture("wj-8", {
       stats: { weight: 125 },
       potential: { weightKg: 130 },
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = impact.entities?.rikishiUpdates?.get("wj-8");
@@ -150,13 +150,13 @@ describe("Weight Journey System (B3)", () => {
   });
 
   it("applyWeightJourneyTick auto-enters bulking when eligible but no journey started", () => {
-    const r = mockRikishi("wj-9", {
+    const r = createRikishiFixture("wj-9", {
       stats: { weight: 100, power: 50, balance: 50 },
       potential: { weightKg: 130 },
       injured: false,
     });
-    const heya = makeMockHeya("heya-1", { funds: 100000 });
-    const world = makeMockWorld({ seed: "test-weight-journey" });
+    const heya = createHeyaFixture("heya-1", { funds: 100000 });
+    const world = createWorldFixture({ seed: "test-weight-journey" });
 
     const impact = applyWeightJourneyTick(r, heya, world);
     const updates = assertDefined(

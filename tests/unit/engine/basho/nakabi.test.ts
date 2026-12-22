@@ -5,11 +5,11 @@ import {
   isNakabiDay,
   NAKABI_DAY,
 } from "@/engine/basho/NakabiService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeRikishi(id: string, wins: number, losses: number, rankNum: number): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     rankNumber: rankNum,
     currentBashoWins: wins,
@@ -38,7 +38,7 @@ describe("generateNakabiSummary", () => {
   it("identifies the leader by most wins", () => {
     const r1 = makeRikishi("r-1", 8, 0, 1);
     const r2 = makeRikishi("r-2", 7, 1, 2);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1, r2]);
 
@@ -50,7 +50,7 @@ describe("generateNakabiSummary", () => {
   it("tiebreaks leader by rank (higher rank wins)", () => {
     const r1 = makeRikishi("r-1", 7, 1, 5);
     const r2 = makeRikishi("r-2", 7, 1, 1);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1, r2]);
 
@@ -61,7 +61,7 @@ describe("generateNakabiSummary", () => {
     const r1 = makeRikishi("r-1", 8, 0, 1);
     const r2 = makeRikishi("r-2", 7, 0, 2);
     const r3 = makeRikishi("r-3", 5, 3, 3);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1, r2, r3]);
 
@@ -70,7 +70,7 @@ describe("generateNakabiSummary", () => {
 
   it("identifies undefeated performers as notable", () => {
     const r1 = makeRikishi("r-1", 8, 0, 1);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1]);
 
@@ -80,7 +80,7 @@ describe("generateNakabiSummary", () => {
 
   it("identifies maegashira surprise contenders", () => {
     const r1 = makeRikishi("r-1", 6, 2, 15);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1]);
 
@@ -90,7 +90,7 @@ describe("generateNakabiSummary", () => {
 
   it("does not include sanyaku with 6-2 as surprise contenders", () => {
     const r1 = makeRikishi("r-1", 6, 2, 3);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1]);
 
@@ -100,7 +100,7 @@ describe("generateNakabiSummary", () => {
   it("excludes retired rikishi", () => {
     const r1 = makeRikishi("r-1", 8, 0, 1);
     r1.isRetired = true;
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
 
     const summary = generateNakabiSummary(world, "hatsu", [r1]);
 
@@ -108,7 +108,7 @@ describe("generateNakabiSummary", () => {
   });
 
   it("day is always NAKABI_DAY", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const summary = generateNakabiSummary(world, "hatsu", []);
     expect(summary.day).toBe(NAKABI_DAY);
   });
@@ -116,7 +116,7 @@ describe("generateNakabiSummary", () => {
 
 describe("logNakabiCheckpoint", () => {
   it("logs a BASHO_STATUS event with nakabi_checkpoint status", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const summary = generateNakabiSummary(world, "hatsu", []);
 
     const impact = logNakabiCheckpoint(world, summary);
@@ -131,7 +131,7 @@ describe("logNakabiCheckpoint", () => {
 
   it("includes leader info in event data", () => {
     const r1 = makeRikishi("r-1", 8, 0, 1);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const summary = generateNakabiSummary(world, "hatsu", [r1]);
 
     const impact = logNakabiCheckpoint(world, summary);

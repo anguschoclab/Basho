@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout, absentRikishi } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -18,24 +18,24 @@ import type { MatchSchedule } from "@/engine/types/basho";
  */
 describe("absentRikishi — canonical absence gate", () => {
   it("healthy rikishi is not absent", () => {
-    expect(absentRikishi(mockRikishi("r1"))).toBe(false);
+    expect(absentRikishi(createRikishiFixture("r1"))).toBe(false);
   });
 
   it("injured-but-not-kyujo rikishi is NOT absent (fights hurt)", () => {
-    const r = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
+    const r = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 3 });
     expect(absentRikishi(r)).toBe(false);
   });
 
   it("isKyujo rikishi is absent", () => {
-    expect(absentRikishi(mockRikishi("r1", { isKyujo: true }))).toBe(true);
+    expect(absentRikishi(createRikishiFixture("r1", { isKyujo: true }))).toBe(true);
   });
 
   it("isRetired rikishi is absent", () => {
-    expect(absentRikishi(mockRikishi("r1", { isRetired: true }))).toBe(true);
+    expect(absentRikishi(createRikishiFixture("r1", { isRetired: true }))).toBe(true);
   });
 
   it("injured AND kyujo is absent (kyujo is what makes him absent)", () => {
-    expect(absentRikishi(mockRikishi("r1", { injured: true, isKyujo: true }))).toBe(
+    expect(absentRikishi(createRikishiFixture("r1", { injured: true, isKyujo: true }))).toBe(
       true
     );
   });
@@ -51,19 +51,19 @@ function boutCtx(east: Rikishi, west: Rikishi): BoutContext {
 }
 
 describe("resolveBout — fusensho gate uses canonical absence", () => {
-  const basho = makeMockBasho();
+  const basho = createBashoFixture();
 
   it("injured rikishi still fights — real kimarite, not fusensho", () => {
-    const east = mockRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east", { injured: true, injuryWeeksRemaining: 2 });
+    const west = createRikishiFixture("west");
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).not.toBe("fusensho");
     expect(result.winnerRikishiId).not.toBe("");
   });
 
   it("isKyujo rikishi yields fusensho; healthy opponent wins", () => {
-    const east = mockRikishi("east", { isKyujo: true });
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east", { isKyujo: true });
+    const west = createRikishiFixture("west");
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(west.id);
@@ -71,16 +71,16 @@ describe("resolveBout — fusensho gate uses canonical absence", () => {
   });
 
   it("isRetired rikishi yields fusensho", () => {
-    const east = mockRikishi("east");
-    const west = mockRikishi("west", { isRetired: true });
+    const east = createRikishiFixture("east");
+    const west = createRikishiFixture("west", { isRetired: true });
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(east.id);
   });
 
   it("both absent → double fusenpai (no winner)", () => {
-    const east = mockRikishi("east", { isKyujo: true });
-    const west = mockRikishi("west", { isRetired: true });
+    const east = createRikishiFixture("east", { isKyujo: true });
+    const west = createRikishiFixture("west", { isRetired: true });
     const { result } = resolveBout(boutCtx(east, west), east, west, basho);
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe("");
@@ -90,10 +90,10 @@ describe("resolveBout — fusensho gate uses canonical absence", () => {
 
 describe("resolveAndApplyBout — shared bout pipeline", () => {
   function worldWithBasho(rikishi: Rikishi[], day = 3) {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day }),
+        basho: createBashoFixture({ day }),
       },
     });
     for (const r of rikishi) world.rikishi.set(r.id, r);
@@ -110,8 +110,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   }
 
   it("fusensho loser records a fusenpai LOSS (JSA same-day convention)", () => {
-    const east = mockRikishi("east", { isKyujo: true });
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east", { isKyujo: true });
+    const west = createRikishiFixture("west");
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
@@ -129,8 +129,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   });
 
   it("injured rikishi resolves a real bout with normal W/L standings", () => {
-    const east = mockRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east", { injured: true, injuryWeeksRemaining: 2 });
+    const west = createRikishiFixture("west");
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
@@ -148,8 +148,8 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   });
 
   it("career records apply per-bout through the shared path", () => {
-    const east = mockRikishi("east");
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east");
+    const west = createRikishiFixture("west");
     const world = worldWithBasho([east, west]);
     const { world: next, result } = resolveAndApplyBout(
       world,

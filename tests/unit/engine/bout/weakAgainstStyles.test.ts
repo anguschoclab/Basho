@@ -4,15 +4,15 @@
  */
 import { describe, it, expect } from "vitest";
 import { computeTachiaiPower, tachiaiPowerWithMatchupPenalty } from "@/engine/bout/boutPhysics";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("tachiaiPowerWithMatchupPenalty — weakAgainstStyles", () => {
   it("reduces tachiai power by 8% when facing a style in weakAgainstStyles", () => {
-    const east = mockRikishi("east", {
+    const east = createRikishiFixture("east", {
       stats: { power: 80, speed: 60, aggression: 50 },
       weakAgainstStyles: ["oshi"],
     });
-    const westOshi = mockRikishi("west", { style: "oshi" });
+    const westOshi = createRikishiFixture("west", { style: "oshi" });
 
     const base = computeTachiaiPower(east);
     const penalized = tachiaiPowerWithMatchupPenalty(east, westOshi);
@@ -21,11 +21,11 @@ describe("tachiaiPowerWithMatchupPenalty — weakAgainstStyles", () => {
   });
 
   it("applies no penalty when opponent style is NOT in weakAgainstStyles", () => {
-    const east = mockRikishi("east", {
+    const east = createRikishiFixture("east", {
       stats: { power: 80, speed: 60, aggression: 50 },
       weakAgainstStyles: ["yotsu"],
     });
-    const westOshi = mockRikishi("west", { style: "oshi" });
+    const westOshi = createRikishiFixture("west", { style: "oshi" });
 
     const base = computeTachiaiPower(east);
     const withOpponent = tachiaiPowerWithMatchupPenalty(east, westOshi);
@@ -34,8 +34,8 @@ describe("tachiaiPowerWithMatchupPenalty — weakAgainstStyles", () => {
   });
 
   it("applies no penalty when weakAgainstStyles is empty", () => {
-    const east = mockRikishi("east", { stats: { power: 80, speed: 60, aggression: 50 } });
-    const westOshi = mockRikishi("west", { style: "oshi" });
+    const east = createRikishiFixture("east", { stats: { power: 80, speed: 60, aggression: 50 } });
+    const westOshi = createRikishiFixture("west", { style: "oshi" });
 
     const base = computeTachiaiPower(east);
     const withOpponent = tachiaiPowerWithMatchupPenalty(east, westOshi);

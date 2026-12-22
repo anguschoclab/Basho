@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaTrainingState, IndividualFocus, RecoveryEmphasis, TrainingIntensity } from "@/engine/types/training";
 import { createDefaultTrainingState } from "@/engine/training/TrainingService";
@@ -17,7 +17,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function makeMinimalWorld(overrides: MockWorldOverrides = {}): WorldState {
-  const world = makeMockWorld({ year: 2025, seed: "test", ...overrides });
+  const world = createWorldFixture({ year: 2025, seed: "test", ...overrides });
   // legacy harness semantics: active ids track the rikishi map keys
   const rikishiMap = world.rikishi;
   if (rikishiMap instanceof Map) world.activeRikishiIds = new Set(Array.from(rikishiMap.keys()));
@@ -47,7 +47,7 @@ function makeTrainingState(
 }
 
 function makeTrainee(id: string, heyaId: string, overrides: Record<string, unknown> = {}) {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     heyaId,
     injured: false,
     fatigue: 20,
@@ -67,7 +67,7 @@ function worldWith(
     heyas: new Map(
       heyas.map((h) => [
         h,
-        makeMockHeya(h, {
+        createHeyaFixture(h, {
           rikishiIds: rikishiEntries.filter(([, r]) => r.heyaId === h).map(([id]) => id),
         }),
       ])

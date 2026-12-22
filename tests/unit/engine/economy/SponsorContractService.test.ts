@@ -3,7 +3,7 @@ import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
   const rel: SponsorRelationship = createSponsorRelationship("rel1", {
@@ -41,7 +41,7 @@ function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
     sponsors: new Map([["s1", sponsor]]),
     koenkais: new Map(),
   };
-  return makeMockWorld({
+  return createWorldFixture({
     economy: { sponsorPool: pool },
     week: 10,
   });
@@ -78,12 +78,12 @@ describe("renewSponsorContract — kōenkai mirror consistency (V22-20)", () => 
       heyaId: "h1",
       members: [rel],
     });
-    const heya = mockHeya("h1", { koenkaiId: "KN-H1" });
+    const heya = createHeyaFixture("h1", { koenkaiId: "KN-H1" });
     const pool: SponsorPool = {
       sponsors: new Map([["s1", sponsor]]),
       koenkais: new Map([["KN-H1", koenkai]]),
     };
-    return makeMockWorld({
+    return createWorldFixture({
       heyas: new Map([["h1", heya]]),
       economy: { sponsorPool: pool },
       week: 10,

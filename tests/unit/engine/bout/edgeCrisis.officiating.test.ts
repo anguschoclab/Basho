@@ -24,7 +24,7 @@ import { describe, it, expect } from "vitest";
 import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 
@@ -52,7 +52,7 @@ function resultFor(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function officialsWorld() {
-  return makeMockWorld({
+  return createWorldFixture({
     gyojiPool: [generateGyoji("oc-gy", "sanyaku", 0)],
     shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("oc-sh", i)),
   });
@@ -160,8 +160,8 @@ describe("missed-call review — terminal edge finishes remain reviewable (guard
 
 describe("result monoii derivation — controversy is terminal-only", () => {
   function buildWithLog(log: BoutLogEntry[]): BoutResult {
-    const east = mockRikishi("r-east", { shikona: "Alpha" });
-    const west = mockRikishi("r-west", { shikona: "Beta" });
+    const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+    const west = createRikishiFixture("r-west", { shikona: "Beta" });
     const bout = { id: "oc-build", day: 5, rikishiEastId: east.id, rikishiWestId: west.id };
     const st = initEngineStateV2(bout, east, west);
     st.tick = 10;

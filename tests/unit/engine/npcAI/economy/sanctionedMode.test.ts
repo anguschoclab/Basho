@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { executeAgentDecisions } from "@/engine/npc/execution";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { GovernanceStatus } from "@/engine/types/economy";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -39,12 +39,12 @@ function baseDecisions(): AgentDecisions {
 }
 
 function sanctionedWorld(status: GovernanceStatus): { world: WorldState; oya: Oyakata } {
-  const world = makeMockWorld({ week: 10, year: 5 });
-  const h = mockHeya("h1", { oyakataId: "o1" });
+  const world = createWorldFixture({ week: 10, year: 5 });
+  const h = createHeyaFixture("h1", { oyakataId: "o1" });
   h.governanceStatus = status;
   world.heyas.set("h1", h);
-  world.rikishi.set("r1", mockRikishi("r1", { id: "r1", heyaId: "h1" }));
-  const oya = mockOyakata("o1", {
+  world.rikishi.set("r1", createRikishiFixture("r1", { id: "r1", heyaId: "h1" }));
+  const oya = createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "strategist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },

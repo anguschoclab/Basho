@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
@@ -32,23 +32,23 @@ function makeDecisions(overrides: Partial<AgentDecisions> = {}): AgentDecisions 
 }
 
 interface WorldOpts {
-  heyaOverrides?: Parameters<typeof mockHeya>[1];
-  oyakataOverrides?: Parameters<typeof mockOyakata>[1];
+  heyaOverrides?: Parameters<typeof createHeyaFixture>[1];
+  oyakataOverrides?: Parameters<typeof createOyakataFixture>[1];
   myosekiMarket?: import("@/engine/types/world").EconomyState["myosekiMarket"];
   rivalriesState?: WorldState["narrative"]["rivalriesState"];
 }
 
 function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string } {
-  const oyakata = mockOyakata("oya-a", {
+  const oyakata = createOyakataFixture("oya-a", {
     heyaId: "heya-a",
     ...opts.oyakataOverrides,
   });
-  const heya = mockHeya("heya-a", {
+  const heya = createHeyaFixture("heya-a", {
     oyakataId: "oya-a",
     funds: 999_999_999,
     ...opts.heyaOverrides,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([["heya-a", heya]]),
     oyakata: new Map([["oya-a", oyakata]]),
     economy: { myosekiMarket: opts.myosekiMarket },
@@ -475,10 +475,10 @@ describe("executeAgentDecisions — rivalry", () => {
     });
 
   function worldWithRikishi(heat: number): WorldState {
-    const rEast = mockRikishi("r-east", { heyaId: "heya-a" });
-    const rWest = mockRikishi("r-west", { heyaId: "heya-b" });
+    const rEast = createRikishiFixture("r-east", { heyaId: "heya-a" });
+    const rWest = createRikishiFixture("r-west", { heyaId: "heya-b" });
     const { world } = makeWorld({ rivalriesState: rivalries(heat) });
-    return makeMockWorld({
+    return createWorldFixture({
       ...world,
       rikishi: new Map([
         ["r-east", rEast],
@@ -486,7 +486,7 @@ describe("executeAgentDecisions — rivalry", () => {
       ]),
       heyas: new Map([
         ["heya-a", world.heyas.get("heya-a")!],
-        ["heya-b", mockHeya("heya-b", { rikishiIds: ["r-west"] })],
+        ["heya-b", createHeyaFixture("heya-b", { rikishiIds: ["r-west"] })],
       ]),
       oyakata: world.oyakata,
       rivalriesState: rivalries(heat),
@@ -555,7 +555,7 @@ describe("executeAgentDecisions — recruitment policy handoff", () => {
 describe("executeAgentDecisions — narrative", () => {
   it("shouldTriggerEvent produces a BardEngine-rendered event for the heya", () => {
     const { world } = makeWorld();
-    const subject = mockRikishi("rikishi-1", { heyaId: "heya-a" });
+    const subject = createRikishiFixture("rikishi-1", { heyaId: "heya-a" });
     world.rikishi.set(subject.id, subject);
     const impact = executeAgentDecisions(
       world,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emitSekitoriPresser } from "@/engine/banzuke/publish/sekitoriPresser";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
 const PROMO: MovementEvent = {
@@ -13,7 +13,7 @@ const PROMO: MovementEvent = {
   description: "promotion to juryo 14",
 };
 
-function run(world: ReturnType<typeof makeMockWorld>, events = [PROMO]) {
+function run(world: ReturnType<typeof createWorldFixture>, events = [PROMO]) {
   const builder = createImpactBuilder("test");
   emitSekitoriPresser(world, events, builder);
   const impact = builder.build();
@@ -23,10 +23,10 @@ function run(world: ReturnType<typeof makeMockWorld>, events = [PROMO]) {
 
 describe("emitSekitoriPresser — W AA11", () => {
   it("emits a presser event for a sekitori promotion with quote + master", () => {
-    const heya = makeMockHeya("h1", { oyakataId: "o1" });
-    const oyakata = mockOyakata("o1", { heyaId: "h1", name: "Master Fuji" });
-    const r = mockRikishi("r1", { heyaId: "h1", division: "juryo", shikona: "Newsekitori" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { oyakataId: "o1" });
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1", name: "Master Fuji" });
+    const r = createRikishiFixture("r1", { heyaId: "h1", division: "juryo", shikona: "Newsekitori" });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
       oyakata: new Map([["o1", oyakata]]),
@@ -39,19 +39,19 @@ describe("emitSekitoriPresser — W AA11", () => {
   });
 
   it("skips non-sekitori promotions", () => {
-    const r = mockRikishi("r1", { division: "makuuchi" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { division: "makuuchi" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const notSekitori = { ...PROMO, isSekitoriPromotion: false } as MovementEvent;
     expect(run(world, [notSekitori])).toHaveLength(0);
   });
 
   it("emits father_coach when the promotee inherited a name", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       division: "juryo",
       isSonOfStablemaster: true,
       shikonaInheritedFrom: "Kaminari",
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const text = (run(world)[0].data?.narrative as { text: string }[])
       .map((l) => l.text)
       .join("\n");
@@ -59,11 +59,11 @@ describe("emitSekitoriPresser — W AA11", () => {
   });
 
   it("emits pledge_honored when a pledge was made (AA13)", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       division: "juryo",
       pledge: { goal: "sekitori", madeYear: 2026, madeBasho: "natsu" },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const text = (run(world)[0].data?.narrative as { text: string }[])
       .map((l) => l.text)
       .join("\n");
@@ -71,7 +71,7 @@ describe("emitSekitoriPresser — W AA11", () => {
   });
 
   it("emits sibling_pair + brother_pace when a sibling is already sekitori", () => {
-    const bro = mockRikishi("sib1", {
+    const bro = createRikishiFixture("sib1", {
       division: "juryo",
       shikona: "Brofuji",
       careerHistory: [
@@ -96,8 +96,8 @@ describe("emitSekitoriPresser — W AA11", () => {
         },
       ],
     });
-    const r = mockRikishi("r1", { division: "juryo", siblingIds: ["sib1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { division: "juryo", siblingIds: ["sib1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r],
         ["sib1", bro],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
   prepareCultureForDate,
@@ -11,8 +11,8 @@ import type { CulturalScheduledAction } from "@/engine/types/uranai";
 const date = { year: 2026, month: 1, day: 2 };
 
 function worldWithSchedule(scheduledActions: Record<string, CulturalScheduledAction>) {
-  const world = makeMockWorld({ seed: "culture-daily" });
-  world.heyas.set("h", mockHeya("h", { funds: 1_000_000 }));
+  const world = createWorldFixture({ seed: "culture-daily" });
+  world.heyas.set("h", createHeyaFixture("h", { funds: 1_000_000 }));
   world.personIdentities = new Map([
     ["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })],
   ]);

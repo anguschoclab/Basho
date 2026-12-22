@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
@@ -17,7 +17,7 @@ function worldWithInsolventHeyas(npcIds: string[], playerInsolvent = false): Wor
   for (const id of npcIds) {
     heyas.set(
       id,
-      mockHeya(id, {
+      createHeyaFixture(id, {
         funds: -1000,
         riskIndicators: { financial: false, governance: false, rivalry: false },
       })
@@ -25,12 +25,12 @@ function worldWithInsolventHeyas(npcIds: string[], playerInsolvent = false): Wor
   }
   heyas.set(
     "player-heya",
-    mockHeya("player-heya", {
+    createHeyaFixture("player-heya", {
       funds: playerInsolvent ? -500 : 1_000_000,
       riskIndicators: { financial: false, governance: false, rivalry: false },
     })
   );
-  return makeMockWorld({ heyas, playerHeyaId: "player-heya" });
+  return createWorldFixture({ heyas, playerHeyaId: "player-heya" });
 }
 
 function npcCrisesSet(impact: ReturnType<typeof checkTriggeredDrama>): string[] {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { onBashoEnded } from "@/engine/history/records";
 import { createDefaultRecords } from "@/engine/history/records";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 const snap = (basho: string, wins: number) => ({
   id: `s-${basho}`,
@@ -25,12 +25,12 @@ const snap = (basho: string, wins: number) => ({
 
 describe("onBashoEnded — W AA14 annual-wins board", () => {
   it("records the running annual total on mostWinsInYear", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       division: "makuuchi",
       currentBashoWins: 13,
       careerHistory: [snap("hatsu", 12), snap("haru", 11)],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       year: 2026,
       currentBashoName: "natsu",
@@ -46,8 +46,8 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
   });
 
   it("fires RECORD_BROKEN when a new annual leader is crowned at kyushu", () => {
-    const prior = mockRikishi("r0", { division: "makuuchi", shikona: "Old Record" });
-    const champ = mockRikishi("r1", {
+    const prior = createRikishiFixture("r0", { division: "makuuchi", shikona: "Old Record" });
+    const champ = createRikishiFixture("r1", {
       division: "makuuchi",
       shikona: "Year King",
       currentBashoWins: 14,
@@ -66,7 +66,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       value: 60,
       achievedDate: { year: 2025, month: 11 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r0", prior],
         ["r1", champ],
@@ -88,12 +88,12 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
   });
 
   it("does NOT fire the record event at non-kyushu basho", () => {
-    const champ = mockRikishi("r1", {
+    const champ = createRikishiFixture("r1", {
       division: "makuuchi",
       currentBashoWins: 14,
       careerHistory: [snap("hatsu", 13)],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", champ]]),
       year: 2026,
       currentBashoName: "haru",

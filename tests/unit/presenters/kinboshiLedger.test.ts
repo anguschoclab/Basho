@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   selectKinboshiLedger,
@@ -7,7 +7,7 @@ import {
 
 describe("kinboshiLedger projections", () => {
   it("extracts kinboshi entries from awardLog with month resolution", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       awardLog: [
         { bashoName: "hatsu", year: 2026, type: "yusho", winnerId: "y1" },
         {
@@ -33,7 +33,7 @@ describe("kinboshiLedger projections", () => {
   });
 
   it("returns the latest date per winner", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       awardLog: [
         { bashoName: "hatsu", year: 2025, type: "kinboshi", winnerId: "m1", opponentId: "y1" },
         { bashoName: "aki", year: 2026, type: "kinboshi", winnerId: "m1", opponentId: "y2" },
@@ -44,7 +44,7 @@ describe("kinboshiLedger projections", () => {
   });
 
   it("returns empty when no kinboshi have been logged", () => {
-    const world = makeMockWorld({ awardLog: [] });
+    const world = createWorldFixture({ awardLog: [] });
     expect(selectKinboshiLedger(world)).toHaveLength(0);
     expect(selectLatestKinboshiDates(world).size).toBe(0);
   });

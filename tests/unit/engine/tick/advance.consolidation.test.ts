@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   advanceOneDay,
@@ -15,12 +15,12 @@ import {
 
 describe("P3.2: Advance consolidation", () => {
   it("advanceDaysFast(world, 7) produces same dayIndexGlobal as 7 × advanceOneDay with skipDailyMicroPhases", () => {
-    const world1 = makeMockWorld({
+    const world1 = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
-    const world2 = makeMockWorld({
+    const world2 = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -39,7 +39,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceOneDay with skipDailyMicroPhases skips daily micro-phases", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -52,7 +52,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceOneDay without skipDailyMicroPhases sets lastReport", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -65,7 +65,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceOneDay with autonomous flag sets _autonomousSim", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -77,7 +77,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceDays with autonomous flag sets _autonomousSim", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -89,7 +89,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceDaysFast with autonomous flag sets _autonomousSim", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -101,7 +101,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceDays calls onProgress after each day", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -116,7 +116,7 @@ describe("P3.2: Advance consolidation", () => {
   });
 
   it("advanceDaysFast calls onProgress after each day", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },

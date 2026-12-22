@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { applyNPCDecisionPure } from "@/engine/tick/phases/npc_ai/index";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -7,7 +7,7 @@ import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
 
 describe("applyNPCDecisionPure", () => {
   it("updates training state with the decision's profile and focus slots", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.training.heyaStates = new Map();
     TrainingService.ensureHeyaTrainingState(world, "h1");
 
@@ -39,7 +39,7 @@ describe("applyNPCDecisionPure", () => {
   });
 
   it("removes managed ids from existing focus slots but keeps others", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.training.heyaStates = new Map();
     // ensureHeyaTrainingState is pure — write the seeded state into the Map.
     world.training.heyaStates.set("h1", {

@@ -10,11 +10,11 @@ import {
 } from "@/presenters/selectors";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("selectKadobanRikishi", () => {
   it("should return an empty array if world.competition.ozekiKadoban is undefined", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     world.competition.ozekiKadoban = undefined;
 
     const result = selectKadobanRikishi(world);
@@ -22,7 +22,7 @@ describe("selectKadobanRikishi", () => {
   });
 
   it("should return an empty array if world.competition.ozekiKadoban is empty", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     world.competition.ozekiKadoban = {};
 
     const result = selectKadobanRikishi(world);
@@ -30,16 +30,16 @@ describe("selectKadobanRikishi", () => {
   });
 
   it("should return Rikishi objects for each ID in ozekiKadoban", () => {
-    const r1 = mockRikishi("r1", { rank: "ozeki" });
-    const r2 = mockRikishi("r2", { rank: "ozeki" });
-    const r3 = mockRikishi("r3", { rank: "ozeki" });
+    const r1 = createRikishiFixture("r1", { rank: "ozeki" });
+    const r2 = createRikishiFixture("r2", { rank: "ozeki" });
+    const r3 = createRikishiFixture("r3", { rank: "ozeki" });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
     rikishiMap.set("r2", r2);
     rikishiMap.set("r3", r3);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
     world.competition.ozekiKadoban = {
           r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
           r3: { isKadoban: true, consecutiveMakeKoshi: 1 },
@@ -53,12 +53,12 @@ describe("selectKadobanRikishi", () => {
   });
 
   it("should skip IDs in ozekiKadoban that do not exist in world.rikishi", () => {
-    const r1 = mockRikishi("r1", { rank: "ozeki" });
+    const r1 = createRikishiFixture("r1", { rank: "ozeki" });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
     world.competition.ozekiKadoban = {
           r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
           missing_id: { isKadoban: true, consecutiveMakeKoshi: 1 },
@@ -70,12 +70,12 @@ describe("selectKadobanRikishi", () => {
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const r1 = mockRikishi("r1", { rank: "ozeki" });
+    const r1 = createRikishiFixture("r1", { rank: "ozeki" });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
     world.competition.ozekiKadoban = {
           r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
         };
@@ -90,25 +90,25 @@ describe("selectKadobanRikishi", () => {
 
 describe("selectPromotionCandidates", () => {
   it("should return an empty array if there are no rikishi", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if world.rikishi is missing", () => {
-    const world = makeMockWorld({ rikishi: undefined });
+    const world = createWorldFixture({ rikishi: undefined });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return only non-retired sekiwake and komusubi", () => {
-    const r1 = mockRikishi("r1", { rank: "sekiwake", isRetired: false });
-    const r2 = mockRikishi("r2", { rank: "komusubi", isRetired: false });
-    const r3 = mockRikishi("r3", { rank: "ozeki", isRetired: false });
-    const r4 = mockRikishi("r4", { rank: "sekiwake", isRetired: true });
-    const r5 = mockRikishi("r5", { rank: "maegashira", isRetired: false });
+    const r1 = createRikishiFixture("r1", { rank: "sekiwake", isRetired: false });
+    const r2 = createRikishiFixture("r2", { rank: "komusubi", isRetired: false });
+    const r3 = createRikishiFixture("r3", { rank: "ozeki", isRetired: false });
+    const r4 = createRikishiFixture("r4", { rank: "sekiwake", isRetired: true });
+    const r5 = createRikishiFixture("r5", { rank: "maegashira", isRetired: false });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
@@ -117,19 +117,19 @@ describe("selectPromotionCandidates", () => {
     rikishiMap.set("r4", r4);
     rikishiMap.set("r5", r5);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([r1, r2]);
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const r1 = mockRikishi("r1", { rank: "sekiwake", isRetired: false });
+    const r1 = createRikishiFixture("r1", { rank: "sekiwake", isRetired: false });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
 
     const result1 = selectPromotionCandidates(world);
     const result2 = selectPromotionCandidates(world);
@@ -141,24 +141,24 @@ describe("selectPromotionCandidates", () => {
 
 describe("selectYokozunaCandidates", () => {
   it("should return an empty array if there are no rikishi", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if world.rikishi is missing", () => {
-    const world = makeMockWorld({ rikishi: undefined });
+    const world = createWorldFixture({ rikishi: undefined });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return only non-retired ozeki", () => {
-    const r1 = mockRikishi("r1", { rank: "ozeki", isRetired: false });
-    const r2 = mockRikishi("r2", { rank: "yokozuna", isRetired: false });
-    const r3 = mockRikishi("r3", { rank: "ozeki", isRetired: true });
-    const r4 = mockRikishi("r4", { rank: "sekiwake", isRetired: false });
+    const r1 = createRikishiFixture("r1", { rank: "ozeki", isRetired: false });
+    const r2 = createRikishiFixture("r2", { rank: "yokozuna", isRetired: false });
+    const r3 = createRikishiFixture("r3", { rank: "ozeki", isRetired: true });
+    const r4 = createRikishiFixture("r4", { rank: "sekiwake", isRetired: false });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
@@ -166,19 +166,19 @@ describe("selectYokozunaCandidates", () => {
     rikishiMap.set("r3", r3);
     rikishiMap.set("r4", r4);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([r1]);
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const r1 = mockRikishi("r1", { rank: "ozeki", isRetired: false });
+    const r1 = createRikishiFixture("r1", { rank: "ozeki", isRetired: false });
 
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = makeMockWorld({ rikishi: rikishiMap });
+    const world = createWorldFixture({ rikishi: rikishiMap });
 
     const result1 = selectYokozunaCandidates(world);
     const result2 = selectYokozunaCandidates(world);
@@ -190,7 +190,7 @@ describe("selectYokozunaCandidates", () => {
 
 describe("selectRecentEvents", () => {
   it("should return empty buckets if there are no events", () => {
-    const world = makeMockWorld({ week: 10 });
+    const world = createWorldFixture({ week: 10 });
     world.narrative.events = { version: "1.0.0" as const, log: [], dedupe: {} };
 
     const result = selectRecentEvents(world);
@@ -212,7 +212,7 @@ describe("selectRecentEvents", () => {
   });
 
   it("should filter out events older than thisWeek - 1", () => {
-    const world = makeMockWorld({ week: 10 });
+    const world = createWorldFixture({ week: 10 });
     world.narrative.events = {
           log: [
             {
@@ -278,7 +278,7 @@ describe("selectRecentEvents", () => {
   });
 
   it("should correctly categorize events based on category and type", () => {
-    const world = makeMockWorld({ week: 10 });
+    const world = createWorldFixture({ week: 10 });
     world.narrative.events = {
           log: [
             {
@@ -454,7 +454,7 @@ describe("selectRecentEvents", () => {
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const world = makeMockWorld({ week: 10 });
+    const world = createWorldFixture({ week: 10 });
     world.narrative.events = { version: "1.0.0" as const, log: [], dedupe: {} };
 
     const result1 = selectRecentEvents(world);
@@ -466,23 +466,23 @@ describe("selectRecentEvents", () => {
 
 describe("selectRetiredRikishi", () => {
   it("should return an empty array if world.historicalRikishi is undefined", () => {
-    const world = makeMockWorld({ historicalRikishi: undefined });
+    const world = createWorldFixture({ historicalRikishi: undefined });
 
     const result = selectRetiredRikishi(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if historicalRikishi is an empty Map", () => {
-    const world = makeMockWorld({ historicalRikishi: new Map() });
+    const world = createWorldFixture({ historicalRikishi: new Map() });
 
     const result = selectRetiredRikishi(world);
     expect(result).toEqual([]);
   });
 
   it("should return all entries from a populated historicalRikishi Map", () => {
-    const r1 = mockRikishi("r1");
-    const r2 = mockRikishi("r2");
-    const r3 = mockRikishi("r3");
+    const r1 = createRikishiFixture("r1");
+    const r2 = createRikishiFixture("r2");
+    const r3 = createRikishiFixture("r3");
 
     const historical = new Map<string, Rikishi>([
       ["r1", r1],
@@ -490,7 +490,7 @@ describe("selectRetiredRikishi", () => {
       ["r3", r3],
     ]);
 
-    const world = makeMockWorld({ historicalRikishi: historical });
+    const world = createWorldFixture({ historicalRikishi: historical });
 
     const result = selectRetiredRikishi(world);
     expect(result).toHaveLength(3);
@@ -500,9 +500,9 @@ describe("selectRetiredRikishi", () => {
   });
 
   it("should preserve Map insertion order", () => {
-    const r1 = mockRikishi("r1");
-    const r2 = mockRikishi("r2");
-    const r3 = mockRikishi("r3");
+    const r1 = createRikishiFixture("r1");
+    const r2 = createRikishiFixture("r2");
+    const r3 = createRikishiFixture("r3");
 
     const historical = new Map<string, Rikishi>([
       ["r3", r3],
@@ -510,16 +510,16 @@ describe("selectRetiredRikishi", () => {
       ["r2", r2],
     ]);
 
-    const world = makeMockWorld({ historicalRikishi: historical });
+    const world = createWorldFixture({ historicalRikishi: historical });
 
     const result = selectRetiredRikishi(world);
     expect(result.map((r) => r.id)).toEqual(["r3", "r1", "r2"]);
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const r1 = mockRikishi("r1");
+    const r1 = createRikishiFixture("r1");
 
-    const world = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
+    const world = createWorldFixture({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
 
     const result1 = selectRetiredRikishi(world);
     const result2 = selectRetiredRikishi(world);
@@ -529,11 +529,11 @@ describe("selectRetiredRikishi", () => {
   });
 
   it("should return distinct results for different world objects", () => {
-    const r1 = mockRikishi("r1");
-    const r2 = mockRikishi("r2");
+    const r1 = createRikishiFixture("r1");
+    const r2 = createRikishiFixture("r2");
 
-    const worldA = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
-    const worldB = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r2", r2]]) });
+    const worldA = createWorldFixture({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
+    const worldB = createWorldFixture({ historicalRikishi: new Map<string, Rikishi>([["r2", r2]]) });
 
     const resultA = selectRetiredRikishi(worldA);
     const resultB = selectRetiredRikishi(worldB);
@@ -546,19 +546,19 @@ describe("selectRetiredRikishi", () => {
 
 describe("selectKimariteStats", () => {
   it("returns an empty array if globalKimariteStats is undefined", () => {
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: undefined } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: undefined } });
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns an empty array if globalKimariteStats is empty", () => {
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: {} } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: {} } });
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns { kimarite, count } objects for populated stats", () => {
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10, uwatenage: 3 } } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: { yorikiri: 10, uwatenage: 3 } } });
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(2);
     expect(result).toContainEqual({ kimarite: "yorikiri", count: 10 });
@@ -566,7 +566,7 @@ describe("selectKimariteStats", () => {
   });
 
   it("sorts descending by count", () => {
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 } } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 } } });
     const result = selectKimariteStats(world);
     expect(result.map((r) => r.kimarite)).toEqual(["yorikiri", "oshidashi", "uwatenage"]);
     expect(result.map((r) => r.count)).toEqual([20, 5, 3]);
@@ -580,22 +580,22 @@ describe("selectKimariteStats", () => {
       hatakikomi: 1,
       tsukiotoshi: 1,
     };
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: input } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: input } });
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(5);
     expect(new Set(result.map((r) => r.kimarite))).toEqual(new Set(Object.keys(input)));
   });
 
   it("memoizes: same world reference returns same array reference", () => {
-    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
+    const world = createWorldFixture({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
     const result1 = selectKimariteStats(world);
     const result2 = selectKimariteStats(world);
     expect(result1).toBe(result2);
   });
 
   it("returns distinct results for different world objects", () => {
-    const worldA = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
-    const worldB = makeMockWorld({ history: { ledger: [], globalKimariteStats: { oshidashi: 5 } } });
+    const worldA = createWorldFixture({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
+    const worldB = createWorldFixture({ history: { ledger: [], globalKimariteStats: { oshidashi: 5 } } });
     const resultA = selectKimariteStats(worldA);
     const resultB = selectKimariteStats(worldB);
     expect(resultA).not.toBe(resultB);
@@ -616,13 +616,13 @@ describe("selectBloodlineRegistry", () => {
   });
 
   it("returns an empty array when bloodlineRegistry is absent", () => {
-    // bloodlineRegistry is optional — a bare makeMockWorld already probes its absence.
-    const world = makeMockWorld({});
+    // bloodlineRegistry is optional — a bare createWorldFixture already probes its absence.
+    const world = createWorldFixture({});
     expect(selectBloodlineRegistry(world)).toEqual([]);
   });
 
   it("returns each trait with its traitId present", () => {
-    const world = makeMockWorld({ bloodlineRegistry: {
+    const world = createWorldFixture({ bloodlineRegistry: {
         traits: { a: trait("a"), b: trait("b") },
       } });
     const result = selectBloodlineRegistry(world);

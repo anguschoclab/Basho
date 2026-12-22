@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { perceivedTalentSeed, scoutingNoiseSpread } from "@/engine/recruitment/perceivedTalent";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,
@@ -15,9 +15,9 @@ function worldWith(heyaIds: string[]) {
   const heyas = toKeyedMap(
     heyaIds,
     (id) => id,
-    (id) => makeMockHeya(id, { rikishiIds: [] })
+    (id) => createHeyaFixture(id, { rikishiIds: [] })
   );
-  return makeMockWorld({ heyas, rikishi: new Map() });
+  return createWorldFixture({ heyas, rikishi: new Map() });
 }
 
 describe("perceivedTalentSeed", () => {

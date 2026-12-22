@@ -13,7 +13,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { tickEdgeCrisis, buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
-import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -40,11 +40,11 @@ function neutralProfile() {
 }
 
 function injuryFixture(attackerMomentum: number, defenderForce: number) {
-  const west = mockRikishi("west", {
+  const west = createRikishiFixture("west", {
     stats: { power: 50, speed: 40, balance: 45, mental: 45, technique: 45, stamina: 90 },
     combatProfile: neutralProfile(),
   });
-  const east = mockRikishi("east", {
+  const east = createRikishiFixture("east", {
     stats: { power: 70, speed: 55, balance: 55, mental: 55, technique: 55, stamina: 90 },
     combatProfile: neutralProfile(),
   });

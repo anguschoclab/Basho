@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -15,8 +15,8 @@ const mockTraitWithInvalidKey: BloodlineTrait = {
   registeredYear: 2020,
 };
 
-function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrait): WorldState {
-  return makeMockWorld({
+function makeWorld(rikishi: ReturnType<typeof createRikishiFixture>, trait: BloodlineTrait): WorldState {
+  return createWorldFixture({
     id: "w1",
     seed: "s",
     year: 2025,
@@ -33,7 +33,7 @@ function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrai
 
 describe("BloodlineService.applyHeritageBonus — statKey guard", () => {
   it("skips invalid stat keys in trait.statFloorBonus without crashing", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 50,
         power: 50,
@@ -56,7 +56,7 @@ describe("BloodlineService.applyHeritageBonus — statKey guard", () => {
   });
 
   it("only applies bonuses to valid RikishiStats keys", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 50,
         power: 50,
@@ -87,7 +87,7 @@ describe("BloodlineService.applyHeritageBonus — statKey guard", () => {
   });
 
   it("does not mutate stats for keys not in RikishiStats", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 50,
         power: 50,

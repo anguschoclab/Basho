@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { stringifySave, parseSave } from "@/engine/persistence/collectionCodec";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
@@ -7,7 +7,7 @@ import type { SerializedWorldState } from "@/engine/types/save";
 
 describe("person/culture serialization", () => {
   it("round-trips person registry and culture state through the save boundary", () => {
-    const world = makeMockWorld({ seed: "serialize-culture" });
+    const world = createWorldFixture({ seed: "serialize-culture" });
     world.personIdentities = new Map([
       ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })],
     ]);
@@ -29,7 +29,7 @@ describe("person/culture serialization", () => {
   });
 
   it("serializes and deserializes the current schema without synthesizing missing identities", () => {
-    const world = makeMockWorld({ seed: "serialize-schema" });
+    const world = createWorldFixture({ seed: "serialize-schema" });
     world.personIdentities = new Map();
     const serialized = SerializationService.serializeWorld(world);
     const revived = SerializationService.deserializeWorld(serialized);

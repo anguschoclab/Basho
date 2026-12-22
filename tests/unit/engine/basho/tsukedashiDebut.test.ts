@@ -24,14 +24,14 @@ import {
 import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithRikishi(list: Rikishi[]): WorldState {
-  const world = makeMockWorld({ seed: "td-debut" });
+  const world = createWorldFixture({ seed: "td-debut" });
   for (const r of list) {
     world.rikishi.set(r.id, r);
     world.activeRikishiIds.add(r.id);
@@ -49,7 +49,7 @@ function tdCandidate(id: string, tier: "makushita" | "sandanme"): TalentCandidat
 
 function pendingTdRikishi(id: string): Rikishi {
   // The post-fix materialized shape: credential holder awaiting debut.
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makushita",
     rank: "makushita",
     rankNumber: 60,
@@ -61,8 +61,8 @@ function pendingTdRikishi(id: string): Rikishi {
 
 describe("tsukedashi debut gate", () => {
   it("a TD signee materializes as a credential holder awaiting debut (isMaezumo + maezumoCompleted)", () => {
-    const world = makeMockWorld({ seed: "td-debut" });
-    const heya = mockHeya("h1" as Id, { rikishiIds: [] });
+    const world = createWorldFixture({ seed: "td-debut" });
+    const heya = createHeyaFixture("h1" as Id, { rikishiIds: [] });
     world.heyas.set("h1" as Id, heya);
     const candidate = tdCandidate("cand-td", "makushita");
     const pools = createTalentPoolFixture({ candidates: { "cand-td": candidate } }).pools;
@@ -87,7 +87,7 @@ describe("tsukedashi debut gate", () => {
   it("a pending TD debutant is held off the running card — not in activeDivisionRoster", () => {
     const world = worldWithRikishi([
       pendingTdRikishi("td-1"),
-      mockRikishi("ms-1", { division: "makushita", rank: "makushita" }),
+      createRikishiFixture("ms-1", { division: "makushita", rank: "makushita" }),
     ]);
     const roster = activeDivisionRoster(world, "makushita").map((r) => r.id);
     expect(roster).not.toContain("td-1");
@@ -101,7 +101,7 @@ describe("tsukedashi debut gate", () => {
   it("publishes the awaiting TD debutant at his credential slot — Ms60 makushita, flag cleared", () => {
     const td = pendingTdRikishi("td-1");
     const world = worldWithRikishi([td]);
-    const basho = makeMockBasho({}); // no maezumo state — TD alone must still graduate
+    const basho = createBashoFixture({}); // no maezumo state — TD alone must still graduate
     const builder = createImpactBuilder("publish");
     const entries = graduateMaezumoRikishi(world, basho, [], builder);
     const entry = entries.find((e) => e.rikishiId === "td-1");

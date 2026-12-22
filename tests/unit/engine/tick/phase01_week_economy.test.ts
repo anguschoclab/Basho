@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { phase01_week_economy } from "@/engine/tick/phases/phase01_week_economy";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import * as finance from "@/engine/economy/FinanceCalculator";
 import { RUNWAY_BANDS } from "@/constants/engine/economy";
 
@@ -14,10 +14,10 @@ vi.mock("@/engine/economy/FinanceCalculator", async (importOriginal) => {
 
 describe("phase01_week_economy", () => {
   it("updates funds and runway band for heyas", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["h1", mockHeya("h1")],
-        ["h2", mockHeya("h2")],
+        ["h1", createHeyaFixture("h1")],
+        ["h2", createHeyaFixture("h2")],
       ]),
     });
 

@@ -6,7 +6,7 @@
  * scoring toward rivalry_suppression — bounded, never overriding need.
  */
 
-import { createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnRivalryAgent } from "@/engine/npc/agents/RivalryAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -15,7 +15,7 @@ import type { RivalryPairState } from "@/constants/engine/rivalry";
 const TRAITS = { ambition: 30, patience: 50, risk: 30, tradition: 50, compassion: 50 };
 
 function oya(grudges: string[] = []): Oyakata {
-  return mockOyakata("o1", {
+  return createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },

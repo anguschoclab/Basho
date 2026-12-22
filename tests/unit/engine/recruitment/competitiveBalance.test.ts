@@ -4,7 +4,7 @@ import {
   recruitmentBalanceMultipliers,
 } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithStables(spec: Record<string, number>): WorldState {
@@ -14,7 +14,7 @@ function worldWithStables(spec: Record<string, number>): WorldState {
   for (const [heyaId, sekitoriCount] of Object.entries(spec)) {
     const ids: string[] = [];
     for (let i = 0; i < sekitoriCount; i++) {
-      const r = mockRikishi(`${heyaId}-s${i}`, {
+      const r = createRikishiFixture(`${heyaId}-s${i}`, {
         heyaId,
         division: "makuuchi",
         rank: "maegashira",
@@ -22,9 +22,9 @@ function worldWithStables(spec: Record<string, number>): WorldState {
       rikishi.set(r.id, r);
       ids.push(r.id);
     }
-    heyas.set(heyaId, makeMockHeya(heyaId, { rikishiIds: ids }));
+    heyas.set(heyaId, createHeyaFixture(heyaId, { rikishiIds: ids }));
   }
-  return makeMockWorld({ heyas, rikishi });
+  return createWorldFixture({ heyas, rikishi });
 }
 
 beforeEach(() => clearQueryCaches());
@@ -102,23 +102,23 @@ describe("recruitmentBalanceMultiplier — duplicate rikishiIds (target behavior
     // Both should get the same multiplier relative to the same league.
     const heyas = new Map();
     const rikishi = new Map();
-    const dupR = mockRikishi("dup-s1", {
+    const dupR = createRikishiFixture("dup-s1", {
       heyaId: "dup",
       division: "makuuchi",
       rank: "maegashira",
     });
     rikishi.set(dupR.id, dupR);
-    heyas.set("dup", makeMockHeya("dup", { rikishiIds: ["dup-s1", "dup-s1"] }));
+    heyas.set("dup", createHeyaFixture("dup", { rikishiIds: ["dup-s1", "dup-s1"] }));
 
-    const singleR = mockRikishi("single-s1", {
+    const singleR = createRikishiFixture("single-s1", {
       heyaId: "single",
       division: "makuuchi",
       rank: "maegashira",
     });
     rikishi.set(singleR.id, singleR);
-    heyas.set("single", makeMockHeya("single", { rikishiIds: ["single-s1"] }));
+    heyas.set("single", createHeyaFixture("single", { rikishiIds: ["single-s1"] }));
 
-    const world = makeMockWorld({ heyas, rikishi });
+    const world = createWorldFixture({ heyas, rikishi });
 
     const dupMult = recruitmentBalanceMultiplier(world, "dup");
     const singleMult = recruitmentBalanceMultiplier(world, "single");
@@ -134,16 +134,16 @@ describe("recruitmentBalanceMultiplier — duplicate rikishiIds (target behavior
     // The key assertion: dup's sekitori count must be 1, not 2.
     const heyas = new Map();
     const rikishi = new Map();
-    const dupR = mockRikishi("dup-s1", {
+    const dupR = createRikishiFixture("dup-s1", {
       heyaId: "dup",
       division: "makuuchi",
       rank: "maegashira",
     });
     rikishi.set(dupR.id, dupR);
-    heyas.set("dup", makeMockHeya("dup", { rikishiIds: ["dup-s1", "dup-s1"] }));
-    heyas.set("weak", makeMockHeya("weak", { rikishiIds: [] }));
+    heyas.set("dup", createHeyaFixture("dup", { rikishiIds: ["dup-s1", "dup-s1"] }));
+    heyas.set("weak", createHeyaFixture("weak", { rikishiIds: [] }));
 
-    const world = makeMockWorld({ heyas, rikishi });
+    const world = createWorldFixture({ heyas, rikishi });
     const dupMult = recruitmentBalanceMultiplier(world, "dup");
     const weakMult = recruitmentBalanceMultiplier(world, "weak");
     // dup has 1 sekitori (deduped), weak has 0. dup > mean → handicapped (< 1).

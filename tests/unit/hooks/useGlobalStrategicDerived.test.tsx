@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useGlobalStrategicDerived } from "@/hooks/useGlobalStrategicDerived";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const PLAYER_HEYA = "h1";
@@ -19,7 +19,7 @@ function worldWithCandidates(
   candidates: Array<{ id: string; originRegion: string; nationality: string }>,
   regionalPresence: Record<string, number>
 ): WorldState {
-  const heya = mockHeya(PLAYER_HEYA, { regionalPresence });
+  const heya = createHeyaFixture(PLAYER_HEYA, { regionalPresence });
   const pool = createTalentPoolFixture({
     candidates: Object.fromEntries(
       candidates.map((c) => [
@@ -33,7 +33,7 @@ function worldWithCandidates(
     ),
   });
   pool.pools.foreign.candidatesVisible = candidates.map((c) => c.id);
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: PLAYER_HEYA,
     heyas: new Map([[PLAYER_HEYA, heya]]),
     recruitment: { talentPool: pool },

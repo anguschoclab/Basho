@@ -14,7 +14,7 @@ import { generateOyakataName } from "@/engine/shikona/oyakataNames";
 import { compareBanzuke } from "@/engine/banzuke/banzukeOps";
 import { computeVariableSanyakuCounts } from "@/engine/banzuke/banzukeQuota";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BanzukeEntry, BashoPerformance, BanzukeSnapshot, Division, Rank, RankPosition, Side } from "@/engine/types/banzuke";
 import { isNumberedRank } from "@/engine/types/banzuke";
@@ -36,7 +36,7 @@ describe("checkRetirement — golden master", () => {
   ];
   for (const [label, birthYear, ov] of cases) {
     it(`${label}`, () => {
-      const r = mockRikishi(`r-${label}`, { birthYear, ...ov });
+      const r = createRikishiFixture(`r-${label}`, { birthYear, ...ov });
       expect(checkRetirement(r, 2026, "seed-A", 1)).toMatchSnapshot();
       expect(checkRetirement(r, 2026, "seed-B", 1)).toMatchSnapshot();
     });
@@ -127,9 +127,9 @@ describe("banzuke.ts flat exports — golden master", () => {
       ]
     );
     const rikishiMap = new Map([
-      ["r1", mockRikishi("r1")],
-      ["r2", mockRikishi("r2")],
-      ["r4", mockRikishi("r4")],
+      ["r1", createRikishiFixture("r1")],
+      ["r2", createRikishiFixture("r2")],
+      ["r4", createRikishiFixture("r4")],
     ]);
     expect(compareBanzuke(curr, prev, rikishiMap)).toMatchSnapshot();
     expect(compareBanzuke(curr, null, rikishiMap)).toMatchSnapshot();

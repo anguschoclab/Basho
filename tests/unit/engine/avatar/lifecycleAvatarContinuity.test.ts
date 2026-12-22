@@ -19,7 +19,7 @@ import {
   getYouthAcademy,
 } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -81,12 +81,12 @@ describe("convertCandidateToRikishi — identity continuity", () => {
 
 describe("promoteIntake — identity continuity", () => {
   function academyWorld(): WorldState {
-    return makeMockWorld({
+    return createWorldFixture({
       seed: "academy-continuity",
       year: 2026,
       week: 1,
       heyas: new Map([
-        ["h1", mockHeya("h1", { name: "Test Heya", funds: 10_000_000 })],
+        ["h1", createHeyaFixture("h1", { name: "Test Heya", funds: 10_000_000 })],
       ]),
       playerHeyaId: "h1",
     });

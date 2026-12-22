@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { simulateBoutsForDay } from "@/engine/core/world";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 // Use standard MockFactory rather than locally redefining makeRikishi/makeWorldWithMatches
 // to pass the factoryDiscipline.test.ts check.
@@ -11,10 +11,10 @@ function _makeTestWorld(
   matches: MatchSchedule[],
   bashoOverrides?: Partial<BashoState>
 ): WorldState {
-  const east1 = mockRikishi("east1", { heyaId: "test-heya" });
-  const west1 = mockRikishi("west1", { side: "west", heyaId: "test-heya" });
-  const east2 = mockRikishi("east2", { heyaId: "test-heya" });
-  const west2 = mockRikishi("west2", { side: "west", heyaId: "test-heya" });
+  const east1 = createRikishiFixture("east1", { heyaId: "test-heya" });
+  const west1 = createRikishiFixture("west1", { side: "west", heyaId: "test-heya" });
+  const east2 = createRikishiFixture("east2", { heyaId: "test-heya" });
+  const west2 = createRikishiFixture("west2", { side: "west", heyaId: "test-heya" });
 
   const basho: BashoState = {
     id: "test-basho",
@@ -33,7 +33,7 @@ function _makeTestWorld(
     ...bashoOverrides,
   };
 
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["east1", east1],
       ["west1", west1],
@@ -43,7 +43,7 @@ function _makeTestWorld(
     heyas: new Map([
       [
         "test-heya",
-        mockHeya("test-heya", { rikishiIds: ["east1", "west1", "east2", "west2"] }),
+        createHeyaFixture("test-heya", { rikishiIds: ["east1", "west1", "east2", "west2"] }),
       ],
     ]),
     currentBasho: basho,
@@ -126,7 +126,7 @@ describe("simulateBoutsForDay", () => {
   });
 
   it("Test 4: returns empty array if no current basho", () => {
-    const world = makeMockWorld({ currentBasho: undefined });
+    const world = createWorldFixture({ currentBasho: undefined });
     const result = simulateBoutsForDay(world);
     expect(result.results).toHaveLength(0);
     expect(result.world).toBe(world);

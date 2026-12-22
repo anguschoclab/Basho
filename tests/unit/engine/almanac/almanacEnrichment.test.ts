@@ -4,7 +4,7 @@ import {
   enrichAlmanacRecord,
   createEmptyAlmanacRecord,
 } from "@/engine/almanac/narrativeEnrichment";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoResult, KeyBoutEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiCareerRecord } from "@/engine/almanac/types";
@@ -54,9 +54,9 @@ function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
 }
 
 describe("buildNotableBoutEntry", () => {
-  const world = makeMockWorld();
-  const r1 = mockRikishi("r1");
-  const r2 = mockRikishi("r2", { shikona: "Opponent" });
+  const world = createWorldFixture();
+  const r1 = createRikishiFixture("r1");
+  const r2 = createRikishiFixture("r2", { shikona: "Opponent" });
   world.rikishi.set("r1", r1);
   world.rikishi.set("r2", r2);
 
@@ -134,22 +134,22 @@ describe("buildNotableBoutEntry", () => {
 
 describe("createEmptyAlmanacRecord", () => {
   it("prefers the rikishi's tracked debutYear over the birthYear+16 estimate", () => {
-    const rikishi = mockRikishi("r1", { birthYear: 1990, debutYear: 2008 });
+    const rikishi = createRikishiFixture("r1", { birthYear: 1990, debutYear: 2008 });
     expect(createEmptyAlmanacRecord(rikishi).debutYear).toBe(2008);
 
-    const untracked = mockRikishi("r2", { birthYear: 1990 });
+    const untracked = createRikishiFixture("r2", { birthYear: 1990 });
     expect(createEmptyAlmanacRecord(untracked).debutYear).toBe(2006);
   });
 });
 
 describe("enrichAlmanacRecord", () => {
-  let world: ReturnType<typeof makeMockWorld>;
+  let world: ReturnType<typeof createWorldFixture>;
   let rikishi: Rikishi;
   let record: RikishiCareerRecord;
 
   beforeEach(() => {
-    world = makeMockWorld();
-    rikishi = mockRikishi("r1", { shikona: "TestRikishi" });
+    world = createWorldFixture();
+    rikishi = createRikishiFixture("r1", { shikona: "TestRikishi" });
     world.rikishi.set("r1", rikishi);
     record = createEmptyAlmanacRecord(rikishi);
   });

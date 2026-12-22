@@ -4,7 +4,7 @@
  * hatakikomi finish — "the tricky move backfired, down on his hands").
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -15,8 +15,8 @@ import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 const SEEDS = Array.from({ length: 40 }, (_, i) => `hb-${i}`);
 
 function runTachiai(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>,
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>,
   seed: string
 ) {
   const bout = {
@@ -35,8 +35,8 @@ function runTachiai(
 describe("resolveTachiaiV2 — henka backfire", () => {
   it("resolves the bout against the trickster on a badly-read henka", () => {
     // Low-technique trickster sidestepping a balanced, low-overcommit defender.
-    const east = mockRikishi("e1", { stats: { technique: 15, speed: 70, power: 50, aggression: 50 },});
-    const west = mockRikishi("w1", { stats: { balance: 165, speed: 30, aggression: 10, power: 25 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 15, speed: 70, power: 50, aggression: 50 },});
+    const west = createRikishiFixture("w1", { stats: { balance: 165, speed: 30, aggression: 10, power: 25 },});
 
     let backfires = 0;
     for (const seed of SEEDS) {
@@ -58,8 +58,8 @@ describe("resolveTachiaiV2 — henka backfire", () => {
 
   it("logs henka_failed on an unsuccessful henka that is not a backfire", () => {
     // Closer scores — the trick fails but the trickster survives.
-    const east = mockRikishi("e2", { stats: { technique: 45, speed: 70, power: 50, aggression: 50 },});
-    const west = mockRikishi("w2", { stats: { balance: 95, speed: 30, aggression: 20, power: 45 },});
+    const east = createRikishiFixture("e2", { stats: { technique: 45, speed: 70, power: 50, aggression: 50 },});
+    const west = createRikishiFixture("w2", { stats: { balance: 95, speed: 30, aggression: 20, power: 45 },});
 
     let failed = 0;
     for (const seed of SEEDS) {
@@ -78,8 +78,8 @@ describe("resolveTachiaiV2 — henka backfire", () => {
   });
 
   it("never logs a backfire on a successful henka", () => {
-    const east = mockRikishi("e3", { stats: { technique: 160, speed: 90, power: 60, aggression: 60 },});
-    const west = mockRikishi("w3", { stats: { balance: 20, speed: 25, aggression: 80, power: 120 },});
+    const east = createRikishiFixture("e3", { stats: { technique: 160, speed: 90, power: 60, aggression: 60 },});
+    const west = createRikishiFixture("w3", { stats: { balance: 20, speed: 25, aggression: 80, power: 120 },});
     for (const seed of SEEDS) {
       const { log } = runTachiai(east, west, seed);
       if (log.some((e) => e.data?.event === "henka_success")) {
@@ -92,10 +92,10 @@ describe("resolveTachiaiV2 — henka backfire", () => {
 
 describe("applyBoutResult — henka day metrics on failed attempts", () => {
   it("stamps lastHenkaDay for a failed henka (the trick was still shown)", () => {
-    const east = mockRikishi("e4");
-    const west = mockRikishi("w4");
-    const basho = makeMockBasho({ day: 11, boutMetrics: {} }) as BashoState;
-    const world = makeMockWorld({
+    const east = createRikishiFixture("e4");
+    const west = createRikishiFixture("w4");
+    const basho = createBashoFixture({ day: 11, boutMetrics: {} }) as BashoState;
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],
@@ -119,10 +119,10 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
   });
 
   it("stamps lastHenkaDay for a backfired henka", () => {
-    const east = mockRikishi("e5");
-    const west = mockRikishi("w5");
-    const basho = makeMockBasho({ day: 11, boutMetrics: {} }) as BashoState;
-    const world = makeMockWorld({
+    const east = createRikishiFixture("e5");
+    const west = createRikishiFixture("w5");
+    const basho = createBashoFixture({ day: 11, boutMetrics: {} }) as BashoState;
+    const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
         [west.id, west],

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processLoanRepayments } from "@/engine/tick/phases/monthly/economics/loans";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 
@@ -9,12 +9,12 @@ describe("processLoanRepayments", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
     builder = createImpactBuilder("test");
   });
 
   it("should process loan repayments and deduct from funds", () => {
-    const heya = mockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       activeLoans: [
         {
           id: "loan-1",
@@ -41,7 +41,7 @@ describe("processLoanRepayments", () => {
   });
 
   it("should log FINANCIAL_ALERT when loan is fully paid off and remove from active loans", () => {
-    const heya = mockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       name: "Test Heya",
       activeLoans: [
         {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 
@@ -46,12 +46,12 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
   });
 
   it("T12.1: dramatic bout with excitement > 50 → replay line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -65,12 +65,12 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
   });
 
   it("T12.2: low excitement → no replay line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -83,8 +83,8 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
   });
 
   it("T12.3: undefined excitement → no replay line", () => {
-    const east = mockRikishi("r-east", { shikona: "Alpha" });
-    const west = mockRikishi("r-west", { shikona: "Beta" });
+    const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+    const west = createRikishiFixture("r-west", { shikona: "Beta" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
     delete result.excitementScore;
@@ -94,12 +94,12 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
   });
 
   it("T12.5: replay line has phase 'replay'", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -113,12 +113,12 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
   });
 
   it("T12.6: no [MISSING:] tokens in replay lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,

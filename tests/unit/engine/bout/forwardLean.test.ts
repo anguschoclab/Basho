@@ -25,7 +25,7 @@
  * downstream stream and shifts every technique count observably.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";
@@ -67,8 +67,8 @@ function pushPhase(
 }
 
 function makePushState(eastForce: number, westForce: number) {
-  const east = mockRikishi("e1");
-  const west = mockRikishi("w1");
+  const east = createRikishiFixture("e1");
+  const west = createRikishiFixture("w1");
   const st = initEngineStateV2(BOUT, east, west);
   st.phase = pushPhase(eastForce, westForce);
   // mid-ring start so nothing resolves to rope exits during the probe ticks
@@ -78,8 +78,8 @@ function makePushState(eastForce: number, westForce: number) {
 }
 
 function runPushTicks(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>,
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>,
   st: EngineStateV2,
   ticks: number,
   seed = "lean-test"
@@ -125,8 +125,8 @@ describe("forwardLean substrate — push battle integration", () => {
 
 describe("forwardLean substrate — belt battle integration", () => {
   it("T-C1e: torque advantage leans the victim backward", () => {
-    const east = mockRikishi("e1");
-    const west = mockRikishi("w1");
+    const east = createRikishiFixture("e1");
+    const west = createRikishiFixture("w1");
     const st = initEngineStateV2(BOUT, east, west);
     const rng = new SeededRNG("lean-belt");
     const belt = initBeltBattle(rng, east, west, "east");
@@ -152,8 +152,8 @@ describe("forwardLean substrate — belt battle integration", () => {
 
 describe("forwardLean substrate — edge crisis integration", () => {
   it("T-C1f: pressured defender leans backward under crisis pressure", () => {
-    const east = mockRikishi("e1");
-    const west = mockRikishi("w1");
+    const east = createRikishiFixture("e1");
+    const west = createRikishiFixture("w1");
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase(60, 50);
     const push = st.phase.state;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -25,7 +25,7 @@ function worldWithStars(
   const rikishi = new Map(
     stars.map((s) => [
       s.id,
-      mockRikishi(s.id, {
+      createRikishiFixture(s.id, {
         rank: s.rank,
         division: "makuuchi",
         marketability: s.marketability,
@@ -33,7 +33,7 @@ function worldWithStars(
       }),
     ])
   );
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     competition: { attendanceState: leagueState({ publicInterest: interest }) },
   });
@@ -87,7 +87,7 @@ describe("attendance demand inputs", () => {
     const stars = [{ id: "y1", rank: "yokozuna" as const, marketability: 70 }];
     const clean = worldWithStars(stars);
     const dirty = worldWithStars(stars);
-    const heya = mockHeya("h1", { scandalScore: 90, rikishiIds: ["y1"] });
+    const heya = createHeyaFixture("h1", { scandalScore: 90, rikishiIds: ["y1"] });
     dirty.heyas.set("h1", heya);
     const cleanDemand = demandFor(clean);
     const dirtyDemand = demandFor(dirty);
@@ -96,7 +96,7 @@ describe("attendance demand inputs", () => {
 
   it("weekday days produce lower demand than weekend days at equal baselines", () => {
     const world = worldWithStars([{ id: "y1", rank: "yokozuna", marketability: 70 }], 40);
-    const base = makeMockBasho({ bashoName: "hatsu" });
+    const base = createBashoFixture({ bashoName: "hatsu" });
     const attendance = initializeBashoAttendance(world, "hatsu");
     // Day 3 (Tuesday) vs day 7 (Saturday) in a moderate/weak market where the
     // weekday penalty is not damped by boom demand.

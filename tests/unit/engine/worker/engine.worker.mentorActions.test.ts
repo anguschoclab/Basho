@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { assignMentor } from "@/engine/legacy/lineage";
@@ -47,7 +47,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => createWorldFixture({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -62,11 +62,11 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 await import("@/engine/worker/engine.worker");
 
 function makeWorldWithPair(
-  mentorOverrides: Partial<ReturnType<typeof mockRikishi>> = {},
-  apprenticeOverrides: Partial<ReturnType<typeof mockRikishi>> = {}
+  mentorOverrides: Partial<ReturnType<typeof createRikishiFixture>> = {},
+  apprenticeOverrides: Partial<ReturnType<typeof createRikishiFixture>> = {}
 ): WorldState {
-  const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", ...mentorOverrides });
-  const apprentice = mockRikishi("apprentice", {
+  const mentor = createRikishiFixture("mentor", { rank: "maegashira", heyaId: "h1", ...mentorOverrides });
+  const apprentice = createRikishiFixture("apprentice", {
     rank: "makushita",
     heyaId: "h1",
     ...apprenticeOverrides,
@@ -75,8 +75,8 @@ function makeWorldWithPair(
     [mentor.id, mentor],
     [apprentice.id, apprentice],
   ]);
-  const heya = makeMockHeya("h1", { rikishiIds: Array.from(rikishi.keys()) });
-  return makeMockWorld({
+  const heya = createHeyaFixture("h1", { rikishiIds: Array.from(rikishi.keys()) });
+  return createWorldFixture({
     rikishi,
     heyas: new Map([["h1", heya]]),
     lineage: [],

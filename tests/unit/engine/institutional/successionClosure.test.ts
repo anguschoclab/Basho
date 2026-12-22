@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -21,7 +21,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function agingOyakata(id: string, heyaId: string): Oyakata {
-  return mockOyakata(id, {
+  return createOyakataFixture(id, {
     heyaId,
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -46,7 +46,7 @@ function rosterFiller(world: WorldState, heyaId: string, count: number): string[
   const ids: string[] = [];
   for (let i = 0; i < count; i++) {
     const id = `${heyaId}-r${i}`;
-    const r = mockRikishi(id, { heyaId, division: "jonidan" });
+    const r = createRikishiFixture(id, { heyaId, division: "jonidan" });
     world.rikishi.set(id, r);
     world.activeRikishiIds.add(id);
     ids.push(id);
@@ -64,14 +64,14 @@ function buildWorld(opts: {
   isPlayer?: boolean;
   withStock?: boolean;
 }): { world: WorldState; oya: Oyakata } {
-  const world = makeMockWorld({ week: 10, year: 10 });
+  const world = createWorldFixture({ week: 10, year: 10 });
   const { dyingId } = opts;
 
   const oya = agingOyakata(`o-${dyingId}`, dyingId);
   world.oyakata.set(oya.id, oya);
 
   const rosterIds = rosterFiller(world, dyingId, opts.rosterSize ?? 0);
-  const heya = mockHeya(dyingId, {
+  const heya = createHeyaFixture(dyingId, {
     oyakataId: oya.id,
     rikishiIds: rosterIds,
     welfareState: opts.welfareState,
@@ -86,7 +86,7 @@ function buildWorld(opts: {
   for (let i = 0; i < fillers; i++) {
     const fid = `filler-${i}`;
     if (fid === dyingId) continue;
-    world.heyas.set(fid, mockHeya(fid, { oyakataId: `f-oy-${i}` }));
+    world.heyas.set(fid, createHeyaFixture(fid, { oyakataId: `f-oy-${i}` }));
   }
 
   if (opts.withStock) {
@@ -295,7 +295,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
   it("folds a branch back into its parent stable when the parent has room", () => {
     const { world } = buildWorld({ dyingId: "h-branch", rosterSize: 2 });
     // Parent exists among fillers — retag one as the recorded mother stable.
-    const parent = mockHeya("h-mother", { oyakataId: "m-oy" });
+    const parent = createHeyaFixture("h-mother", { oyakataId: "m-oy" });
     world.heyas.set("h-mother", parent);
     const branch = world.heyas.get("h-branch")!;
     world.heyas.set("h-branch", { ...branch, branchedFromHeyaId: "h-mother" });

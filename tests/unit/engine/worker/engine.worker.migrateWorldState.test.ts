@@ -9,7 +9,7 @@
  * empty but syncAndDigest still posts WORLD_UPDATED).
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentCandidate } from "@/engine/types/talent";
@@ -91,10 +91,10 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
       birthYear: 2008,
       // poolType deliberately absent — the pre-restore save shape.
     } as TalentCandidate;
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
-      heyas: new Map([["h-player", makeMockHeya("h-player")]]),
-      rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h-player" })]]),
+      heyas: new Map([["h-player", createHeyaFixture("h-player")]]),
+      rikishi: new Map([["r1", createRikishiFixture("r1", { heyaId: "h-player" })]]),
       recruitment: {
         candidatePool: {
           version: "1.0.0",

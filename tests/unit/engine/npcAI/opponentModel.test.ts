@@ -6,7 +6,7 @@ import {
   suggestCounterTactic,
 } from "@/engine/npc/OpponentModel";
 import type { OpponentTacticModel } from "@/engine/npc/types";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Style } from "@/engine/types/combat";
 
@@ -20,7 +20,7 @@ function makeHistory(kimarite: string) {
 
 describe("OpponentModel", () => {
   it("buildOpponentModel constructs model from history", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       style: "yotsu",
       history: [makeHistory("oshidashi"), makeHistory("yorikiri"), makeHistory("yorikiri")],
     });
@@ -35,7 +35,7 @@ describe("OpponentModel", () => {
   });
 
   it("buildOpponentModel falls back to style if no history", () => {
-    const rikishi = mockRikishi("r2", { style: "oshi", history: [] });
+    const rikishi = createRikishiFixture("r2", { style: "oshi", history: [] });
 
     const model = buildOpponentModel(rikishi, 5);
     expect(model.sampleSize).toBe(3);
@@ -79,7 +79,7 @@ describe("OpponentModel", () => {
 
   it("familyFromStyle returns default push if style is unrecognized", () => {
     // Deliberate malformed input: foreign/legacy style strings must fall back to push.
-    const rikishi = mockRikishi("r3", {
+    const rikishi = createRikishiFixture("r3", {
       style: malformedInput<Style>("unknown_style", "unknown style strings fall back to push family"),
       history: [],
     });
@@ -107,7 +107,7 @@ describe("OpponentModel", () => {
     const entry = makeHistory("oshidashi");
     const partialEntry: Partial<typeof entry> = { ...entry };
     delete partialEntry.kimarite;
-    const rikishi = mockRikishi("r4", {
+    const rikishi = createRikishiFixture("r4", {
       style: "oshi",
       history: [
         malformedInput<typeof entry>(
@@ -123,7 +123,7 @@ describe("OpponentModel", () => {
   });
 
   it("familyFromKimarite returns push if kimarite is unrecognized", () => {
-    const rikishi = mockRikishi("r5", {
+    const rikishi = createRikishiFixture("r5", {
       style: "oshi",
       history: [makeHistory("unknown_kimarite")],
     });

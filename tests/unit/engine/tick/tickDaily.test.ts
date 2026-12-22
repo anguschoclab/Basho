@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickDaily";
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
 import { phase01_monthly_market, phase05_monthly_boundary, phase06_yearly_boundary } from "@/engine/tick/phases";
 import { logger } from "@/engine/utils/Logger";
@@ -9,7 +9,7 @@ import { logger } from "@/engine/utils/Logger";
 describe("tickDaily", () => {
   describe("advanceOneDay", () => {
     it("increments dayIndexGlobal and advances calendar", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: 10,
         calendar: { month: 1, currentWeek: 1, currentDay: 1 },
       });
@@ -23,7 +23,7 @@ describe("tickDaily", () => {
     });
 
     it("leap year: Feb 28 rolls to Feb 29, staying in February", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         year: 2028, // divisible by 4 — a leap year
         calendar: { month: 2, currentWeek: 1, currentDay: 28 },
       });
@@ -35,7 +35,7 @@ describe("tickDaily", () => {
     });
 
     it("leap year: Feb 29 rolls to March 1", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         year: 2028,
         calendar: { month: 2, currentWeek: 1, currentDay: 29 },
       });
@@ -47,7 +47,7 @@ describe("tickDaily", () => {
     });
 
     it("non-leap year: Feb 28 rolls straight to March 1", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         year: 2027, // not divisible by 4
         calendar: { month: 2, currentWeek: 1, currentDay: 28 },
       });
@@ -59,13 +59,13 @@ describe("tickDaily", () => {
     });
 
     it("century rule: 2100 is not a leap year, 2000 is", () => {
-      const common = makeMockWorld({
+      const common = createWorldFixture({
         year: 2100, // divisible by 100 but not 400 — common year
         calendar: { month: 2, currentWeek: 1, currentDay: 28 },
       });
       expect(advanceOneDay(common).calendar!.month).toBe(3);
 
-      const quadricentennial = makeMockWorld({
+      const quadricentennial = createWorldFixture({
         year: 2000, // divisible by 400 — leap year
         calendar: { month: 2, currentWeek: 1, currentDay: 28 },
       });
@@ -75,7 +75,7 @@ describe("tickDaily", () => {
     });
 
     it("resets _daysSinceLastWeeklyTick on weekly tick (7 days)", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         runtime: { daysSinceLastWeeklyTick: 6 },
         calendar: { month: 1, currentWeek: 1, currentDay: 7 },
       });
@@ -86,7 +86,7 @@ describe("tickDaily", () => {
     });
 
     it("increments _daysSinceLastWeeklyTick when not a weekly tick", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         runtime: { daysSinceLastWeeklyTick: 3 },
         calendar: { month: 1, currentWeek: 1, currentDay: 4 },
       });
@@ -97,7 +97,7 @@ describe("tickDaily", () => {
     });
 
     it("runs month boundary logic when calendar crosses month", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         calendar: { month: 1, currentWeek: 4, currentDay: 31 },
         // weekly tick — monthly boundary phases only enter the pipeline on
         // month-boundary weekly ticks; without this the original bare spy
@@ -124,7 +124,7 @@ describe("tickDaily", () => {
     });
 
     it("runs year boundary logic when calendar crosses year", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         calendar: { month: 12, currentWeek: 52, currentDay: 31 },
         runtime: { daysSinceLastWeeklyTick: 6 }, // make it a weekly tick
       });
@@ -148,11 +148,11 @@ describe("tickDaily", () => {
     });
 
     it("fires yearly boundary during active_basho phase", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         calendar: { month: 12, currentWeek: 52, currentDay: 31 },
         cyclePhase: "active_basho",
         runtime: { daysSinceLastWeeklyTick: 6 }, // weekly tick
-        currentBasho: makeMockBasho({
+        currentBasho: createBashoFixture({
           id: "test-basho",
           year: 2025,
           bashoNumber: 6,
@@ -171,7 +171,7 @@ describe("tickDaily", () => {
     });
 
     it("populates daily tick report correctly", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: 5,
         cyclePhase: "post_basho",
         runtime: { daysSinceLastWeeklyTick: 2, postBashoDays: 5 }, // keep it in post_basho
@@ -187,19 +187,19 @@ describe("tickDaily", () => {
 
   describe("advanceDays", () => {
     it("advances the world state by the specified number of days", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const nextWorld = advanceDays(world, 5);
       expect(nextWorld.dayIndexGlobal).toBe(5);
     });
 
     it("clamps days to at least 1", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const nextWorld = advanceDays(world, 0);
       expect(nextWorld.dayIndexGlobal).toBe(1);
     });
 
     it("clamps days to at most 365", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: 0,
         // Keep the world out of the next basho — a 365-day advance would
         // otherwise legitimately halt at senshuraku (V7-B14).
@@ -212,19 +212,19 @@ describe("tickDaily", () => {
 
   describe("advanceDaysFast", () => {
     it("advances the world state by the specified number of days", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const nextWorld = advanceDaysFast(world, 5);
       expect(nextWorld.dayIndexGlobal).toBe(5);
     });
 
     it("clamps days to at least 1", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const nextWorld = advanceDaysFast(world, 0);
       expect(nextWorld.dayIndexGlobal).toBe(1);
     });
 
     it("clamps days to at most 365", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         dayIndexGlobal: 0,
         // Keep the world out of the next basho — a 365-day advance would
         // otherwise legitimately halt at senshuraku (V7-B14).
@@ -235,7 +235,7 @@ describe("tickDaily", () => {
     });
 
     it("is deterministic: produces same end-state as individual advanceOneDay calls", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         cyclePhase: "interim",
         dayIndexGlobal: 0,
         calendar: { month: 1, currentWeek: 1, currentDay: 1 },
@@ -260,7 +260,7 @@ describe("tickDaily", () => {
 
   describe("phase initializers", () => {
     it("enterPostBasho sets correct phase and days", () => {
-      const world = makeMockWorld({ cyclePhase: "active_basho" });
+      const world = createWorldFixture({ cyclePhase: "active_basho" });
       const nextWorld = enterPostBasho(world);
 
       expect(nextWorld.cyclePhase).toBe("post_basho");
@@ -268,7 +268,7 @@ describe("tickDaily", () => {
     });
 
     it("enterInterim sets correct phase and days", () => {
-      const world = makeMockWorld({ cyclePhase: "post_basho" });
+      const world = createWorldFixture({ cyclePhase: "post_basho" });
       const nextWorld = enterInterim(world);
 
       expect(nextWorld.cyclePhase).toBe("interim");
@@ -288,7 +288,7 @@ describe("tickDaily", () => {
     });
 
     it("warns via Logger when input exceeds MAX_DAYS_ADVANCE", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       advanceDays(world, 400);
 
       expect(warnSpy).toHaveBeenCalledWith(
@@ -299,7 +299,7 @@ describe("tickDaily", () => {
     });
 
     it("does not warn when input is within bounds", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const advanced = advanceDays(world, 5);
 
       // State evidence: the advance really consumed the five days — the
@@ -321,7 +321,7 @@ describe("tickDaily", () => {
     });
 
     it("warns via Logger when input exceeds MAX_DAYS_ADVANCE", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       advanceDaysFast(world, 400);
 
       expect(warnSpy).toHaveBeenCalledWith(
@@ -332,7 +332,7 @@ describe("tickDaily", () => {
     });
 
     it("does not warn when input is within bounds", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       const advanced = advanceDaysFast(world, 5);
 
       // State evidence: the fast advance really consumed the five days.

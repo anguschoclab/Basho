@@ -24,7 +24,7 @@ import { KOENKAI_INCOME_POWERFUL, KOENKAI_INCOME_NONE } from "@/constants/engine
 // none-band supporter floor — heya portion, weekly. Mocks default to the
 // none band, so this income is present in every calculation below.
 const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorPool } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createKoenkai, createSponsor, createSponsorPool } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -35,14 +35,14 @@ describe("FinanceCalculator — fixed operating overhead", () => {
   let heya: Heya;
 
   beforeEach(() => {
-    heya = makeMockHeya("heya-1", {
+    heya = createHeyaFixture("heya-1", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
+    world = createWorldFixture({ heyas: new Map([["heya-1", heya]]) });
   });
 
   it("includes FIXED_OPERATING_OVERHEAD_BASE_WEEKLY in totalBurn exactly", () => {
@@ -58,16 +58,16 @@ describe("FinanceCalculator — fixed operating overhead", () => {
 
   it("scales fixed overhead with roster size (base + per-rikishi)", () => {
     const roster = Array.from({ length: 10 }, (_, i) =>
-      mockRikishi(`r${i}`, { rank: "jonidan", division: "jonidan", heyaId: "h-big" })
+      createRikishiFixture(`r${i}`, { rank: "jonidan", division: "jonidan", heyaId: "h-big" })
     );
-    const bigHeya = makeMockHeya("h-big", {
+    const bigHeya = createHeyaFixture("h-big", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: roster.map((r) => r.id),
       koenkaiBand: "none",
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       heyas: new Map([["h-big", bigHeya]]),
       rikishi: toIdMap(roster),
     });
@@ -80,14 +80,14 @@ describe("FinanceCalculator — fixed operating overhead", () => {
   });
 
   it("does NOT clamp away fixed overhead — net goes negative when income < baseBurn+fixed", () => {
-    const expensiveHeya = makeMockHeya("heya-exp", {
+    const expensiveHeya = createHeyaFixture("heya-exp", {
       funds: 5_000_000,
       facilities: { training: 60, recovery: 60, nutrition: 60 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const w = makeMockWorld({ heyas: new Map([["heya-exp", expensiveHeya]]) });
+    const w = createWorldFixture({ heyas: new Map([["heya-exp", expensiveHeya]]) });
     const result = calculateHeyaWeeklyFinances(expensiveHeya, w);
 
     const expectedBaseBurn = 240_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
@@ -99,7 +99,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
   });
 
   it("still clamps discretionary recruitment when income < baseBurn", () => {
-    const poorHeya = makeMockHeya("heya-poor", {
+    const poorHeya = createHeyaFixture("heya-poor", {
       funds: 1_000_000,
       // Facility burn high enough that totalBurn exceeds income even after
       // the Commit-7b koenkai floor lift — the clamp condition (income <
@@ -109,7 +109,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const w = makeMockWorld({ heyas: new Map([["heya-poor", poorHeya]]) });
+    const w = createWorldFixture({ heyas: new Map([["heya-poor", poorHeya]]) });
     const result = calculateHeyaWeeklyFinances(poorHeya, w);
     const expectedBaseBurn = 200_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(result.expenses).toBe(expectedBaseBurn);
@@ -120,14 +120,14 @@ describe("FinanceCalculator — fixed operating overhead", () => {
 
 describe("FinanceCalculator — income components", () => {
   it("includes koenkai income (heya portion = 70% / 4)", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "powerful",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
 
     const expectedKoenkai = (KOENKAI_INCOME_POWERFUL * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
@@ -136,16 +136,16 @@ describe("FinanceCalculator — income components", () => {
   });
 
   it("includes JSA per-wrestler subsidy based on roster ranks", () => {
-    const r1 = mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" });
-    const r2 = mockRikishi("r2", { rank: "makushita", division: "makushita" });
-    const heya = makeMockHeya("h1", {
+    const r1 = createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { rank: "makushita", division: "makushita" });
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: ["r1", "r2"],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -176,7 +176,7 @@ describe("FinanceCalculator — income components", () => {
       koenkais: new Map([["k1", koenkai]]),
     } as Partial<SponsorPool>);
 
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       koenkaiId: "k1",
@@ -184,7 +184,7 @@ describe("FinanceCalculator — income components", () => {
       staffIds: [],
       rikishiIds: [],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
     });
     world.economy.sponsorPool = sponsorPool;
@@ -203,7 +203,7 @@ describe("FinanceCalculator — income components", () => {
       heyaId: "h1",
       members: [{ sponsorId: "s-active" }, { sponsorId: "s-inactive" }],
     } as Partial<Koenkai>);
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       koenkaiId: "k1",
@@ -211,7 +211,7 @@ describe("FinanceCalculator — income components", () => {
       staffIds: [],
       rikishiIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     world.economy.sponsorPool = createSponsorPool({
       sponsors: new Map([
         ["s-active", activeSponsor],
@@ -229,7 +229,7 @@ describe("FinanceCalculator — income components", () => {
     );
 
     // A dangling koenkaiId (no koenkai record) pays no sponsor income at all.
-    const orphanWorld = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const orphanWorld = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     orphanWorld.economy.sponsorPool = createSponsorPool({
       sponsors: new Map([["s-active", activeSponsor]]),
       koenkais: new Map(),
@@ -242,14 +242,14 @@ describe("FinanceCalculator — income components", () => {
   });
 
   it("includes JSA base weekly grant", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // With no roster/sponsors: income = JSA grant + oyakata salary + supporter floor
     expect(result.revenue).toBe(
@@ -258,14 +258,14 @@ describe("FinanceCalculator — income components", () => {
   });
 
   it("includes oyakata salary as heya income (JSA model)", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     expect(result.revenue).toBeGreaterThanOrEqual(OYAKATA_SALARY_MONTHLY / 4);
   });
@@ -275,14 +275,14 @@ describe("FinanceCalculator — income components", () => {
 
 describe("FinanceCalculator — expense components", () => {
   it("calculates facility upkeep from training + recovery + nutrition", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 100_000_000,
       facilities: { training: 40, recovery: 60, nutrition: 20 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedFacility =
       40 * FACILITY_UPKEEP.training +
@@ -294,14 +294,14 @@ describe("FinanceCalculator — expense components", () => {
   });
 
   it("calculates staff upkeep per member", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 100_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: ["staff1", "staff2", "staff3"],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedStaff = 3 * STAFF_UPKEEP_PER_MEMBER;
     const expectedBaseBurn = expectedStaff + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
@@ -309,14 +309,14 @@ describe("FinanceCalculator — expense components", () => {
   });
 
   it("skips recruitment cost when funds <= DEBT_LIMIT", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: DEBT_LIMIT,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // recruitmentCost = 0 when funds <= DEBT_LIMIT
     expect(result.totalBurn).toBe(FIXED_OPERATING_OVERHEAD_BASE_WEEKLY);
@@ -327,14 +327,14 @@ describe("FinanceCalculator — expense components", () => {
 
 describe("FinanceCalculator — runway and debt floor", () => {
   it("calculates runway as funds / monthlyBurn", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     const monthlyBurn = result.totalBurn * 4;
     expect(result.runwayMonths).toBeCloseTo(10_000_000 / monthlyBurn, 0);
@@ -343,14 +343,14 @@ describe("FinanceCalculator — runway and debt floor", () => {
   it("returns RUNWAY_INFINITE_SENTINEL when monthlyBurn is 0", () => {
     // This is hard to achieve since FIXED_OPERATING_OVERHEAD is always > 0
     // but test the sentinel path by mocking
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 10_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // monthlyBurn > 0 due to fixed overhead, so runway should be finite
     expect(result.runwayMonths).not.toBe(RUNWAY_INFINITE_SENTINEL);
@@ -358,14 +358,14 @@ describe("FinanceCalculator — runway and debt floor", () => {
   });
 
   it("clamps nextFunds to DEBT_LIMIT (debt floor)", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: DEBT_LIMIT + 100_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     expect(result.nextFunds).toBeGreaterThanOrEqual(DEBT_LIMIT);
   });
@@ -375,14 +375,14 @@ describe("FinanceCalculator — runway and debt floor", () => {
 
 describe("FinanceCalculator — solvency clamping", () => {
   it("clamps to baseBurn when income < totalBurn", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 1_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedFacility =
       50 * FACILITY_UPKEEP.training +
@@ -394,14 +394,14 @@ describe("FinanceCalculator — solvency clamping", () => {
   });
 
   it("does not clamp when income >= totalBurn", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 100_000_000,
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "powerful",
     });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // High income from powerful koenkai → effectiveBurn = totalBurn
     expect(result.expenses).toBe(result.totalBurn);
@@ -412,15 +412,15 @@ describe("FinanceCalculator — solvency clamping", () => {
 
 describe("FinanceCalculator — duplicate rikishiIds", () => {
   it("counts JSA subsidy once per rikishi when ID is duplicated", () => {
-    const r1 = mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" });
-    const heya = makeMockHeya("h1", {
+    const r1 = createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
       rikishiIds: ["r1", "r1"], // same ID listed twice
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -436,7 +436,7 @@ describe("FinanceCalculator — duplicate rikishiIds", () => {
 
 describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
   it("exposes real income components that sum to revenue", () => {
-    const heya = makeMockHeya("heya-bd", {
+    const heya = createHeyaFixture("heya-bd", {
       funds: 50_000_000,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
       staffIds: [],
@@ -444,11 +444,11 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
       koenkaiBand: "powerful",
       koenkaiId: "koen-1",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["heya-bd", heya]]),
       rikishi: new Map([
-        ["r1", mockRikishi("r1", { heyaId: "heya-bd", rank: "maegashira" })],
-        ["r2", mockRikishi("r2", { heyaId: "heya-bd", rank: "komusubi" })],
+        ["r1", createRikishiFixture("r1", { heyaId: "heya-bd", rank: "maegashira" })],
+        ["r2", createRikishiFixture("r2", { heyaId: "heya-bd", rank: "komusubi" })],
       ]),
       economy: {
         sponsorPool: {
@@ -502,14 +502,14 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
   });
 
   it("exposes real expense components that sum to totalBurn", () => {
-    const heya = makeMockHeya("heya-bd2", {
+    const heya = createHeyaFixture("heya-bd2", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: ["st1", "st2"],
       rikishiIds: [],
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({ heyas: new Map([["heya-bd2", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["heya-bd2", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
 
     const expectedFacility =
@@ -559,16 +559,16 @@ describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () =
       const lowerRank = LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
       const rank: Rank = isSekitori ? "maegashira" : lowerRank;
       const division: Division = isSekitori ? "makuuchi" : lowerRank;
-      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-pin" }));
+      roster.push(createRikishiFixture(`r${i}`, { rank, division, heyaId: "h-pin" }));
     }
-    const heya = makeMockHeya("h-pin", {
+    const heya = createHeyaFixture("h-pin", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: roster.map((r) => r.id),
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h-pin", heya]]),
       rikishi: toIdMap(roster),
     });
@@ -637,16 +637,16 @@ describe("FinanceCalculator — sekitori-inversion repair targets (Commit 7b)", 
           ? "juryo"
           : "makuuchi"
         : lowerRank;
-      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-rep" }));
+      roster.push(createRikishiFixture(`r${i}`, { rank, division, heyaId: "h-rep" }));
     }
-    const heya = makeMockHeya("h-rep", {
+    const heya = createHeyaFixture("h-rep", {
       funds: 10_000_000,
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: roster.map((r) => r.id),
       koenkaiBand: "none",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h-rep", heya]]),
       rikishi: toIdMap(roster),
     });

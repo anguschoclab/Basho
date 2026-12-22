@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -52,11 +52,11 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(rikishiList: Rikishi[]): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
-      ["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
+      ["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
     ]),
     playerHeyaId: "h1",
   });

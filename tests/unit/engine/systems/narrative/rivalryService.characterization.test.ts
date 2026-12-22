@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
 import type { RivalriesState } from "@/constants/engine/rivalry";
@@ -21,9 +21,9 @@ function impactDigest(impact: unknown): string {
 }
 
 function baseWorld(rivalriesState?: RivalriesState): WorldState {
-  const east = mockRikishi("r-east", { shikona: "Eastho", heyaId: "heya-1" });
-  const west = mockRikishi("r-west", { shikona: "Westzan", heyaId: "heya-2" });
-  return makeMockWorld({
+  const east = createRikishiFixture("r-east", { shikona: "Eastho", heyaId: "heya-1" });
+  const west = createRikishiFixture("r-west", { shikona: "Westzan", heyaId: "heya-2" });
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -141,7 +141,7 @@ describe("RivalryService — golden master", () => {
     const populated = baseWorld();
     // seedInitialRivalries walks active roster — give it two ranked rikishi
     expect({
-      empty: impactDigest(RivalryService.seedInitialRivalries(makeMockWorld())),
+      empty: impactDigest(RivalryService.seedInitialRivalries(createWorldFixture())),
       populated: impactDigest(RivalryService.seedInitialRivalries(populated)),
     }).toMatchSnapshot();
   });

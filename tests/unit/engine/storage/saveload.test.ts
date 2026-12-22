@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { saveGame, loadGame, importSave, exportSave } from "@/engine/persistence/saveload";
 import { MAX_SAVE_BYTES, parseSave } from "@/engine/persistence/collectionCodec";
@@ -78,13 +78,13 @@ describe("saveload - saveGame error paths", () => {
   });
 
   it("returns false when storage provider is null", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = saveGame(world, "slot_1");
     expect(result).toBe(false);
   });
 
   it("returns false and logs error when storage.setItem throws", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const mockStorage = createMockStorage(true, false);
     setStorageProvider(mockStorage);
 
@@ -103,7 +103,7 @@ describe("saveload - saveGame error paths", () => {
   });
 
   it("returns false and logs error when JSON.stringify throws (circular reference)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // Create circular reference
     (world as { circular?: unknown }).circular = world;
 
@@ -125,7 +125,7 @@ describe("saveload - saveGame error paths", () => {
   });
 
   it("returns false and logs error when SerializationService.serializeWorld throws", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
@@ -148,7 +148,7 @@ describe("saveload - saveGame error paths", () => {
   });
 
   it("returns true on successful save", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
@@ -287,7 +287,7 @@ describe("saveload - loadGame error paths", () => {
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
-    const mockWorld = makeMockWorld();
+    const mockWorld = createWorldFixture();
     const validSave = {
       version: CURRENT_SAVE_VERSION,
       world: mockWorld,
@@ -318,7 +318,7 @@ describe("saveload - migration persistence", () => {
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
-    const mockWorld = makeMockWorld();
+    const mockWorld = createWorldFixture();
     const legacySave = {
       version: "1.0.0",
       createdAtISO: "2025-01-01T00:00:00Z",
@@ -340,7 +340,7 @@ describe("saveload - migration persistence", () => {
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
-    const mockWorld = makeMockWorld();
+    const mockWorld = createWorldFixture();
     const currentSave = {
       version: CURRENT_SAVE_VERSION,
       createdAtISO: "2025-01-01T00:00:00Z",
@@ -396,13 +396,13 @@ describe("saveload - exportSave filename", () => {
   });
 
   it("appends .json to a caller-provided base name", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const { filename } = exportSave(world, "Manual Save");
     expect(filename).toMatch(/\.json$/i);
   });
 
   it("keeps the default filename's .json suffix", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const { filename } = exportSave(world);
     expect(filename).toMatch(/\.json$/i);
   });
@@ -420,7 +420,7 @@ describe("saveload - importSave migration", () => {
   });
 
   it("runs migration on an imported 1.0.0 save and returns a valid WorldState", async () => {
-    const mockWorld = makeMockWorld();
+    const mockWorld = createWorldFixture();
     const legacySave = {
       version: "1.0.0",
       createdAtISO: "2025-01-01T00:00:00Z",

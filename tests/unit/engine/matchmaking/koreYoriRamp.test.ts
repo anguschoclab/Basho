@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------
@@ -34,22 +34,22 @@ function isElitePairing(p: { eastId: string; westId: string }, eliteIds: Set<str
 
 describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   it("steps a runaway sole leader up into the elite block on day 13", () => {
-    const leader = mockRikishi("m8-leader", {
+    const leader = createRikishiFixture("m8-leader", {
       id: "m8-leader",
       rank: "maegashira",
       rankNumber: 8,
       heyaId: "heya-l",
     });
-    const yoko = mockRikishi("yoko", { id: "yoko", rank: "yokozuna", heyaId: "heya-y" });
-    const ozeki = mockRikishi("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-o" });
-    const m6 = mockRikishi("m6", {
+    const yoko = createRikishiFixture("yoko", { id: "yoko", rank: "yokozuna", heyaId: "heya-y" });
+    const ozeki = createRikishiFixture("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-o" });
+    const m6 = createRikishiFixture("m6", {
       id: "m6",
       rank: "maegashira",
       rankNumber: 6,
       heyaId: "heya-p",
     });
 
-    const basho = makeMockBasho({ day: 13 });
+    const basho = createBashoFixture({ day: 13 });
     setStandings(basho, {
       // Runaway: nobody within one win — the committee feeds the leader to
       // the strongest available opposition rather than a win-bucket peer.
@@ -73,17 +73,17 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   });
 
   it("begins elite-vs-elite clashes on day 14 without the finale tag", () => {
-    const yoko1 = mockRikishi("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
-    const yoko2 = mockRikishi("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
-    const ozeki = mockRikishi("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-c" });
-    const m5 = mockRikishi("m5", {
+    const yoko1 = createRikishiFixture("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
+    const yoko2 = createRikishiFixture("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
+    const ozeki = createRikishiFixture("ozeki", { id: "ozeki", rank: "ozeki", heyaId: "heya-c" });
+    const m5 = createRikishiFixture("m5", {
       id: "m5",
       rank: "maegashira",
       rankNumber: 5,
       heyaId: "heya-d",
     });
 
-    const basho = makeMockBasho({ day: 14 });
+    const basho = createBashoFixture({ day: 14 });
     setStandings(basho, {
       // Divergent records — win-bucket Swiss alone would never pair yoko1
       // (10-3) with yoko2 (7-6); only the kore-yori elite block does.
@@ -109,22 +109,22 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
   });
 
   it("keeps plain win-bucket Swiss through day 12 — no early elite block", () => {
-    const yoko1 = mockRikishi("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
-    const yoko2 = mockRikishi("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
-    const m5a = mockRikishi("m5a", {
+    const yoko1 = createRikishiFixture("yoko1", { id: "yoko1", rank: "yokozuna", heyaId: "heya-a" });
+    const yoko2 = createRikishiFixture("yoko2", { id: "yoko2", rank: "yokozuna", heyaId: "heya-b" });
+    const m5a = createRikishiFixture("m5a", {
       id: "m5a",
       rank: "maegashira",
       rankNumber: 5,
       heyaId: "heya-c",
     });
-    const m5b = mockRikishi("m5b", {
+    const m5b = createRikishiFixture("m5b", {
       id: "m5b",
       rank: "maegashira",
       rankNumber: 6,
       heyaId: "heya-d",
     });
 
-    const basho = makeMockBasho({ day: 12 });
+    const basho = createBashoFixture({ day: 12 });
     setStandings(basho, {
       yoko1: { wins: 10, losses: 1 },
       yoko2: { wins: 5, losses: 6 },

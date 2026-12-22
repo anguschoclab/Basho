@@ -4,18 +4,18 @@ import {
   getCohortMembers,
   getCohortSummary,
 } from "@/engine/generation/CohortTracking";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Cohort Tracking System (B10)", () => {
   it("assignRecruitmentCohort sets recruitmentCohortId on rikishi", () => {
-    const r = mockRikishi("coh-1");
+    const r = createRikishiFixture("coh-1");
     const result = assignRecruitmentCohort(r, "2025-hatsu");
     expect(result.recruitmentCohortId).toBe("2025-hatsu");
   });
 
   it("assignRecruitmentCohort does not override existing cohort", () => {
-    const r = mockRikishi("coh-2", {
+    const r = createRikishiFixture("coh-2", {
       recruitmentCohortId: "2024-haru",
     });
     const result = assignRecruitmentCohort(r, "2025-hatsu");
@@ -23,9 +23,9 @@ describe("Cohort Tracking System (B10)", () => {
   });
 
   it("getCohortMembers returns all rikishi with same cohort id", () => {
-    const r1 = mockRikishi("coh-3", { recruitmentCohortId: "2025-hatsu" });
-    const r2 = mockRikishi("coh-4", { recruitmentCohortId: "2025-hatsu" });
-    const r3 = mockRikishi("coh-5", { recruitmentCohortId: "2024-haru" });
+    const r1 = createRikishiFixture("coh-3", { recruitmentCohortId: "2025-hatsu" });
+    const r2 = createRikishiFixture("coh-4", { recruitmentCohortId: "2025-hatsu" });
+    const r3 = createRikishiFixture("coh-5", { recruitmentCohortId: "2024-haru" });
 
     const members = getCohortMembers([r1, r2, r3], "2025-hatsu");
     expect(members).toHaveLength(2);
@@ -34,25 +34,25 @@ describe("Cohort Tracking System (B10)", () => {
   });
 
   it("getCohortMembers returns empty array when no matches", () => {
-    const r1 = mockRikishi("coh-6", { recruitmentCohortId: "2024-haru" });
+    const r1 = createRikishiFixture("coh-6", { recruitmentCohortId: "2024-haru" });
     const members = getCohortMembers([r1], "2025-hatsu");
     expect(members).toHaveLength(0);
   });
 
   it("getCohortSummary returns correct summary for a cohort", () => {
-    const r1 = mockRikishi("coh-7", {
+    const r1 = createRikishiFixture("coh-7", {
       recruitmentCohortId: "2025-hatsu",
       division: "makushita",
       isRetired: false,
       careerRecord: { wins: 10, losses: 5, yusho: 0 },
     });
-    const r2 = mockRikishi("coh-8", {
+    const r2 = createRikishiFixture("coh-8", {
       recruitmentCohortId: "2025-hatsu",
       division: "juryo",
       isRetired: false,
       careerRecord: { wins: 8, losses: 7, yusho: 1 },
     });
-    const r3 = mockRikishi("coh-9", {
+    const r3 = createRikishiFixture("coh-9", {
       recruitmentCohortId: "2025-hatsu",
       division: "makuuchi",
       isRetired: true,
@@ -69,18 +69,18 @@ describe("Cohort Tracking System (B10)", () => {
   });
 
   it("getCohortSummary returns undefined when cohort not found", () => {
-    const r1 = mockRikishi("coh-10", { recruitmentCohortId: "2024-haru" });
+    const r1 = createRikishiFixture("coh-10", { recruitmentCohortId: "2024-haru" });
     const summary = getCohortSummary([r1], "2025-hatsu");
     expect(summary).toBeUndefined();
   });
 
   it("getCohortSummary counts sekitori correctly", () => {
-    const r1 = mockRikishi("coh-11", {
+    const r1 = createRikishiFixture("coh-11", {
       recruitmentCohortId: "2025-hatsu",
       division: "makushita",
       isRetired: false,
     });
-    const r2 = mockRikishi("coh-12", {
+    const r2 = createRikishiFixture("coh-12", {
       recruitmentCohortId: "2025-hatsu",
       division: "sandanme",
       isRetired: false,

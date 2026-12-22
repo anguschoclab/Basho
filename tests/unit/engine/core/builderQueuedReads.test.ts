@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("ImpactBuilder queued-read introspection", () => {
   it("queuedHeya returns the queued patch for one entity", () => {
@@ -77,8 +77,8 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effectiveHeya deep-merges the base entity with its queued patch — the sequencing-correct read", () => {
-    const heya = mockHeya("h1", { funds: 1000, reputation: 30 });
-    const world = makeMockWorld();
+    const heya = createHeyaFixture("h1", { funds: 1000, reputation: 30 });
+    const world = createWorldFixture();
     world.heyas.set(heya.id, heya);
 
     const builder = createImpactBuilder("t");
@@ -92,8 +92,8 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effectiveHeya falls back to the base entity when nothing is queued", () => {
-    const heya = mockHeya("h1", { funds: 1000 });
-    const world = makeMockWorld();
+    const heya = createHeyaFixture("h1", { funds: 1000 });
+    const world = createWorldFixture();
     world.heyas.set(heya.id, heya);
 
     const builder = createImpactBuilder("t");
@@ -104,7 +104,7 @@ describe("ImpactBuilder queued-read introspection", () => {
     // The canonical hand-rolled shape being replaced:
     //   builder.build().entities?.heyaUpdates?.get(id)?.funds ?? heya.funds
     // Effective reads compose nested objects too, not just scalars.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -115,7 +115,7 @@ describe("ImpactBuilder queued-read introspection", () => {
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const builder = createImpactBuilder("t");
@@ -127,7 +127,7 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effective reads return undefined for entities absent from the world", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const builder = createImpactBuilder("t");
     expect(builder.effectiveHeya(world, "ghost")).toBeUndefined();
   });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -17,12 +17,12 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   const oyakata = new Map();
   const hid = "pursuer" as Id;
   const oid = `oyakata_${hid}` as Id;
-  heyas.set(hid, mockHeya(hid, { oyakataId: oid, rikishiIds: [] }));
+  heyas.set(hid, createHeyaFixture(hid, { oyakataId: oid, rikishiIds: [] }));
   // Believer quirk: aggression >1 = deliberate foreign pursuit, on a fresh
   // stable that has never fielded a foreigner.
   oyakata.set(
     oid,
-    mockOyakata(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
+    createOyakataFixture(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
   );
 
   const tp = createTalentPoolFixture({});
@@ -47,7 +47,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   tp.candidates["gaijin"] = gaijin;
   tp.pools.foreign.candidatesVisible.push("gaijin");
 
-  return makeMockWorld({
+  return createWorldFixture({
     heyas,
     oyakata,
     rikishi: new Map(),

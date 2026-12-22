@@ -8,7 +8,7 @@
  * rejections instead of assuming success.
  */
 import { describe, expect, it, vi } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -37,11 +37,11 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: PLAYER,
     heyas: new Map([
-      [PLAYER, mockHeya(PLAYER)],
-      [RIVAL, mockHeya(RIVAL)],
+      [PLAYER, createHeyaFixture(PLAYER)],
+      [RIVAL, createHeyaFixture(RIVAL)],
     ]),
     ...overrides,
   });
@@ -52,7 +52,7 @@ function invitation(heyaId: string): PendingExhibition {
 }
 
 function rikishiFor(heyaId: string) {
-  const r = mockRikishi("default_id", { heyaId });
+  const r = createRikishiFixture("default_id", { heyaId });
   return r;
 }
 
@@ -108,7 +108,7 @@ describe("command result contract — lifecycle domain", () => {
   });
 
   it("TICK_DAY returns rejected when no world is loaded", () => {
-    const rt = makeRt(makeMockWorld());
+    const rt = makeRt(createWorldFixture());
     rt.world = null;
     const result = lifecycleCommands(rt).TICK_DAY!({ type: "TICK_DAY" });
     expect(result).toMatchObject({ status: "rejected" });

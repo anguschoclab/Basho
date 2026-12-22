@@ -20,7 +20,7 @@ import type { CareerSnapshot } from "@/engine/types/history";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, createStaff, mockBoutResult, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture, createCandidate, createStaff, mockBoutResult, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -45,7 +45,7 @@ describe("getKimariteCount (PR #939)", () => {
 
 describe("projectCohortStats (PR #944)", () => {
   function mkRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-    return mockRikishi(id, {
+    return createRikishiFixture(id, {
       rank: "maegashira",
       currentBashoWins: 0,
       currentBashoLosses: 0,
@@ -77,7 +77,7 @@ describe("projectCohortStats (PR #944)", () => {
 
 describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
   function makeBashoWorld(): WorldState {
-    const east = mockRikishi("east", {
+    const east = createRikishiFixture("east", {
       division: "makuuchi",
       rank: "maegashira",
       heyaId: "h1",
@@ -95,7 +95,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
         experience: 10,
       },
     });
-    const west = mockRikishi("west", {
+    const west = createRikishiFixture("west", {
       division: "makuuchi",
       rank: "maegashira",
       heyaId: "h2",
@@ -121,14 +121,14 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
       ]),
       isActive: true,
     };
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi: new Map([
         ["east", east],
         ["west", west],
       ]),
       heyas: new Map([
-        ["h1", mockHeya("h1")],
-        ["h2", mockHeya("h2")],
+        ["h1", createHeyaFixture("h1")],
+        ["h2", createHeyaFixture("h2")],
       ]),
       currentBasho: basho,
       cyclePhase: "active_basho",
@@ -195,7 +195,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
   }
 
   function makeWorldWithScouts(scoutCount: number): WorldState {
-    const heya = mockHeya("h1", { staffIds: [] });
+    const heya = createHeyaFixture("h1", { staffIds: [] });
     const staff = new Map<string, Staff>();
     const staffIds: string[] = [];
     for (let i = 0; i < scoutCount; i++) {
@@ -204,7 +204,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
       staffIds.push(id);
     }
     heya.staffIds = staffIds;
-    return makeMockWorld({
+    return createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff,
     });
@@ -233,8 +233,8 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
 
 describe("createPlan planHistory failure penalty (PR #939)", () => {
   function makeCtx(failures: number): AIContext {
-    const world = makeMockWorld({
-      heyas: new Map([["h1", mockHeya("h1", { rikishiIds: [] })]]),
+    const world = createWorldFixture({
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: [] })]]),
       week: 10,
     });
     const planHistory = Array.from({ length: failures }, () => ({
@@ -295,7 +295,7 @@ describe("createPlan planHistory failure penalty (PR #939)", () => {
 
 describe("buildSwissTorikumi hot-streak pullup (perf-audit A2)", () => {
   function mkMakuuchi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-    return mockRikishi(id, { id, division: "makuuchi", ...overrides });
+    return createRikishiFixture(id, { id, division: "makuuchi", ...overrides });
   }
 
   it("an undefeated non-sanyaku is pulled up to the top available sanyaku", () => {
@@ -313,7 +313,7 @@ describe("buildSwissTorikumi hot-streak pullup (perf-audit A2)", () => {
         })
       );
     }
-    const basho = makeMockBasho({ day: 10 });
+    const basho = createBashoFixture({ day: 10 });
     basho.standings.set("hot-1", { wins: 10, losses: 0 });
     const pool = [hot, sanyakuTop, sanyakuLow, ...fillers];
     const pairings = buildSwissTorikumi(basho, pool, {
@@ -347,35 +347,35 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
   }
 
   it("returns roster members and alumni meeting the inherit bar only", () => {
-    const inside = mockRikishi("in-1", {
+    const inside = createRikishiFixture("in-1", {
       id: "in-1",
       heyaId: "h1",
       division: "makuuchi",
       careerHistory: Array.from({ length: 12 }, () => snap("makuuchi")),
     });
-    const alum = mockRikishi("al-1", {
+    const alum = createRikishiFixture("al-1", {
       id: "al-1",
       heyaId: "h2",
       division: "juryo",
       careerHistory: Array.from({ length: 20 }, () => snap("juryo")),
       heyaHistory: [{ heyaId: "h1", joinWeek: 1 }],
     });
-    const under = mockRikishi("no-1", {
+    const under = createRikishiFixture("no-1", {
       id: "no-1",
       heyaId: "h2",
       division: "makuuchi",
       careerHistory: Array.from({ length: 5 }, () => snap("makuuchi")),
       heyaHistory: [{ heyaId: "h1", joinWeek: 1 }],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["in-1", inside],
         ["al-1", alum],
         ["no-1", under],
       ]),
       heyas: new Map([
-        ["h1", mockHeya("h1", { rikishiIds: ["in-1"] })],
-        ["h2", mockHeya("h2", { rikishiIds: ["al-1", "no-1"] })],
+        ["h1", createHeyaFixture("h1", { rikishiIds: ["in-1"] })],
+        ["h2", createHeyaFixture("h2", { rikishiIds: ["al-1", "no-1"] })],
       ]),
     });
     const eligible = findEligibleSuccessors(world, "h1");
@@ -387,23 +387,23 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
     // oyakata re-pooled via the legends branch and minted the same
     // oyakata_promoted_${id} for several stables in one batch — three heyas
     // ended up sharing ONE oyakata entity.
-    const chaired = mockRikishi("legend-chaired", {
+    const chaired = createRikishiFixture("legend-chaired", {
       id: "legend-chaired",
       rank: "yokozuna",
       isRetired: true,
     });
-    const free = mockRikishi("legend-free", {
+    const free = createRikishiFixture("legend-free", {
       id: "legend-free",
       rank: "ozeki",
       isRetired: true,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["h1", mockHeya("h1")],
-        ["h2", mockHeya("h2")],
+        ["h1", createHeyaFixture("h1")],
+        ["h2", createHeyaFixture("h2")],
       ]),
       oyakata: new Map([
-        ["o-seated", mockOyakata("o-seated", { formerRikishiId: "legend-chaired" })],
+        ["o-seated", createOyakataFixture("o-seated", { formerRikishiId: "legend-chaired" })],
       ]),
       historicalRikishi: new Map([
         ["legend-chaired", chaired],
@@ -424,13 +424,13 @@ describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
   });
 
   it("records the lowest unrecorded threshold and never re-records it", () => {
-    const fresh = mockRikishi("r-new", { id: "r-new", careerWins: 500, milestones: [] });
-    const done = mockRikishi("r-done", {
+    const fresh = createRikishiFixture("r-new", { id: "r-new", careerWins: 500, milestones: [] });
+    const done = createRikishiFixture("r-done", {
       id: "r-done",
       careerWins: 500,
       milestones: [mkMilestone("100 Career Wins")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2030,
       rikishi: new Map([
         ["r-new", fresh],
@@ -451,8 +451,8 @@ describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
 
 describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => {
   function worldWithPolicies(policies: string[]): WorldState {
-    return makeMockWorld({
-      heyas: new Map([["h1", mockHeya("h1", { rikishiIds: [] })]]),
+    return createWorldFixture({
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: [] })]]),
       economy: {
         rikishiCouncil: {
           activePolicies: policies,
@@ -472,9 +472,9 @@ describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => 
 
 describe("BloodlineService.applyHeritageBonus (perf-audit B2)", () => {
   function worldWithBloodline(power: number): WorldState {
-    const r = mockRikishi("r1", { id: "r1", stats: { power } as Rikishi["stats"] });
+    const r = createRikishiFixture("r1", { id: "r1", stats: { power } as Rikishi["stats"] });
     r.lineage = { bloodlineTraitId: "strong" };
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi: new Map([["r1", r]]),
       bloodlineRegistry: {
         traits: {
@@ -502,17 +502,17 @@ describe("BloodlineService.applyHeritageBonus (perf-audit B2)", () => {
 
 describe("applyWeeklyDegeiko host selection (perf-audit B3)", () => {
   it("a retired rikishi still on the host roster is never chosen as host", () => {
-    const guest = mockRikishi("guest-a", { id: "guest-a", heyaId: "heya-g" });
-    const hostA = mockRikishi("host-a", { id: "host-a", heyaId: "heya-h" });
-    const hostRet = mockRikishi("host-ret", {
+    const guest = createRikishiFixture("guest-a", { id: "guest-a", heyaId: "heya-g" });
+    const hostA = createRikishiFixture("host-a", { id: "host-a", heyaId: "heya-h" });
+    const hostRet = createRikishiFixture("host-ret", {
       id: "host-ret",
       heyaId: "heya-h",
       isRetired: true,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["heya-g", mockHeya("heya-g", { rikishiIds: ["guest-a"] })],
-        ["heya-h", mockHeya("heya-h", { rikishiIds: ["host-a", "host-ret"] })],
+        ["heya-g", createHeyaFixture("heya-g", { rikishiIds: ["guest-a"] })],
+        ["heya-h", createHeyaFixture("heya-h", { rikishiIds: ["host-a", "host-ret"] })],
       ]),
       rikishi: new Map([
         ["guest-a", guest],
@@ -540,23 +540,23 @@ describe("applyWeeklyDegeiko host selection (perf-audit B3)", () => {
 
 describe("projectCornerAdvice match selection (perf-audit B4)", () => {
   it("finds today's unplayed player bout and rejects non-participants", () => {
-    const p1 = mockRikishi("p1", { id: "p1", heyaId: "h1" });
-    const o1 = mockRikishi("o1", { id: "o1", heyaId: "h2" });
-    const other = mockRikishi("other", { id: "other", heyaId: "h2" });
-    const basho = makeMockBasho({ day: 5 });
+    const p1 = createRikishiFixture("p1", { id: "p1", heyaId: "h1" });
+    const o1 = createRikishiFixture("o1", { id: "o1", heyaId: "h2" });
+    const other = createRikishiFixture("other", { id: "other", heyaId: "h2" });
+    const basho = createBashoFixture({ day: 5 });
     basho.matches = [
       { boutId: "m1", day: 5, eastRikishiId: "p1", westRikishiId: "o1" } as MatchSchedule,
       { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" } as MatchSchedule,
     ];
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["p1", p1],
         ["o1", o1],
         ["other", other],
       ]),
       heyas: new Map([
-        ["h1", mockHeya("h1", { rikishiIds: ["p1"] })],
-        ["h2", mockHeya("h2", { rikishiIds: ["o1", "other"] })],
+        ["h1", createHeyaFixture("h1", { rikishiIds: ["p1"] })],
+        ["h2", createHeyaFixture("h2", { rikishiIds: ["o1", "other"] })],
       ]),
       currentBasho: basho,
       cyclePhase: "active_basho",

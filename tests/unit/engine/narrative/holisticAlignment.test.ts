@@ -5,7 +5,7 @@ import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { rngFromSeed } from "@/engine/core/rng";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { MOMENTUM_NARRATIVE_THRESHOLD } from "@/constants/engine/generation";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
@@ -64,7 +64,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi, overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -87,7 +87,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 1: Archetype counter pre-bout narrative ──
   describe("Gap 1: Archetype counter pre-bout narrative", () => {
     it("generates archetype_counter line when archetypeMatchup.counterActivated is true", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         combatProfile: {
           archetype: "oshi" as CombatArchetype,
@@ -105,7 +105,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
           },
         },
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         combatProfile: {
           archetype: "yotsu" as CombatArchetype,
@@ -140,8 +140,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("does not generate archetype_counter line when counterActivated is false", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         archetypeMatchup: {
@@ -161,8 +161,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 2: Counter tactic in-bout narrative ──
   describe("Gap 2: Counter tactic in-bout narrative", () => {
     it("generates counter_tactic line when log contains counter_tactic phase entry", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         log: [
@@ -188,8 +188,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("limits counter_tactic narration to 2 lines per bout", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         log: [
@@ -208,8 +208,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("does not generate counter_tactic line when no counter_tactic log entry exists", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         log: [
@@ -228,7 +228,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 3: Retirement narrative wired into lifecycle ──
   describe("Gap 3: Retirement narrative generation", () => {
     it("generateRetirementNarrative produces lines without missing tokens", () => {
-      const rikishi = mockRikishi("r-retire", {
+      const rikishi = createRikishiFixture("r-retire", {
         shikona: "OldTimer",
         careerWins: 300,
         careerLosses: 150,
@@ -240,7 +240,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
         ],
         pressPersona: "stoic",
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([[rikishi.id, rikishi]]),
         year: 2025,
       }) as WorldState;
@@ -250,7 +250,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("generateRetirementNarrative includes ceremony and career_summary sections", () => {
-      const rikishi = mockRikishi("r-retire2", {
+      const rikishi = createRikishiFixture("r-retire2", {
         shikona: "Legend",
         careerWins: 500,
         careerLosses: 200,
@@ -260,7 +260,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
           makeSnapshot({ rank: "yokozuna", division: "makuuchi", isYusho: true, wins: 14, losses: 1 }),
         ],
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([[rikishi.id, rikishi]]),
         year: 2025,
       }) as WorldState;
@@ -274,7 +274,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 4+9: Kyujo return narrative and recentlyReturnedFromInjury ──
   describe("Gap 4+9: Kyujo return narrative", () => {
     it("generateKyujoNarrative with return_from_kyujo type produces lines", () => {
-      const rikishi = mockRikishi("r-kyujo", {
+      const rikishi = createRikishiFixture("r-kyujo", {
         shikona: "Returner",
         injured: false,
         recentlyReturnedFromInjury: true,
@@ -290,7 +290,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("tickRikishiRecovery sets recentlyReturnedFromInjury on recovery", () => {
-      const rikishi = mockRikishi("r-injured", {
+      const rikishi = createRikishiFixture("r-injured", {
         shikona: "InjuredOne",
         injured: true,
         injuryWeeksRemaining: 1,
@@ -307,12 +307,12 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("bout narrative generates return_from_kyujo line when recentlyReturnedFromInjury is set", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Returner",
         recentlyReturnedFromInjury: true,
         injured: false,
       });
-      const west = mockRikishi("r-west", { shikona: "Opponent" });
+      const west = createRikishiFixture("r-west", { shikona: "Opponent" });
       const world = makeWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-kyujo-return", world);
@@ -326,7 +326,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 5: Sanyaku promotion flag connected to rank debut ──
   describe("Gap 5: Sanyaku promotion flag in rank debut", () => {
     it("rank debut narrative triggers when sanyakuPromotionThisBasho is true", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "NewSekiwake",
         rank: "sekiwake",
         rankNumber: 3,
@@ -335,7 +335,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
           makeSnapshot({ rank: "maegashira", division: "makuuchi", isYusho: false, wins: 11, losses: 4, rankNumber: 5 }),
         ],
       });
-      const west = mockRikishi("r-west", { shikona: "Opponent" });
+      const west = createRikishiFixture("r-west", { shikona: "Opponent" });
       const world = makeWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-sanyaku-debut", world);
@@ -400,8 +400,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 7: Momentum score narrative ──
   describe("Gap 7: Momentum score narrative", () => {
     it("generates momentum_shift line when momentumScore exceeds threshold", () => {
-      const east = mockRikishi("r-east", { shikona: "Dominant" });
-      const west = mockRikishi("r-west", { shikona: "Overwhelmed" });
+      const east = createRikishiFixture("r-east", { shikona: "Dominant" });
+      const west = createRikishiFixture("r-west", { shikona: "Overwhelmed" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         momentumScore: MOMENTUM_NARRATIVE_THRESHOLD + 2,
@@ -415,8 +415,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("does not generate momentum_shift line when momentumScore is below threshold", () => {
-      const east = mockRikishi("r-east", { shikona: "Even" });
-      const west = mockRikishi("r-west", { shikona: "Match" });
+      const east = createRikishiFixture("r-east", { shikona: "Even" });
+      const west = createRikishiFixture("r-west", { shikona: "Match" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         momentumScore: 1,
@@ -432,8 +432,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
   // ── Gap 8: Injury-to-kyujo warning narrative ──
   describe("Gap 8: Injury-to-kyujo warning narrative", () => {
     it("generates injury_kyujo_warning line for moderate in-bout injury", () => {
-      const east = mockRikishi("r-east", { shikona: "ToughGuy" });
-      const west = mockRikishi("r-west", { shikona: "Rival" });
+      const east = createRikishiFixture("r-east", { shikona: "ToughGuy" });
+      const west = createRikishiFixture("r-west", { shikona: "Rival" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         inBoutInjury: {
@@ -468,8 +468,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("generates injury_kyujo_warning line for serious in-bout injury", () => {
-      const east = mockRikishi("r-east", { shikona: "ToughGuy" });
-      const west = mockRikishi("r-west", { shikona: "Rival" });
+      const east = createRikishiFixture("r-east", { shikona: "ToughGuy" });
+      const west = createRikishiFixture("r-west", { shikona: "Rival" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         inBoutInjury: {
@@ -498,8 +498,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
     });
 
     it("does not generate injury_kyujo_warning line for minor in-bout injury", () => {
-      const east = mockRikishi("r-east", { shikona: "ToughGuy" });
-      const west = mockRikishi("r-west", { shikona: "Rival" });
+      const east = createRikishiFixture("r-east", { shikona: "ToughGuy" });
+      const west = createRikishiFixture("r-west", { shikona: "Rival" });
       const world = makeWorld(east, west);
       const result = makeBoutResult({
         inBoutInjury: {

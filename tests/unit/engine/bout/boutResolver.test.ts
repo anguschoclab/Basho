@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout, simulateBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, createSponsor } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
 
@@ -24,9 +24,9 @@ function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
 
 describe("resolveBout — fusensho (walkover)", () => {
   it("returns fusensho immediately when west rikishi is kyujo", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { isKyujo: true });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { isKyujo: true });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const { result } = resolveBout(ctx, east, west, basho);
@@ -40,9 +40,9 @@ describe("resolveBout — fusensho (walkover)", () => {
   });
 
   it("returns fusensho immediately when east rikishi is kyujo", () => {
-    const east = mockRikishi("r-east", { isKyujo: true });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { isKyujo: true });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const { result } = resolveBout(ctx, east, west, basho);
@@ -54,9 +54,9 @@ describe("resolveBout — fusensho (walkover)", () => {
   });
 
   it("returns fusensho when east is retired", () => {
-    const east = mockRikishi("r-east", { isRetired: true, injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { isRetired: true, injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const { result } = resolveBout(ctx, east, west, basho);
@@ -66,9 +66,9 @@ describe("resolveBout — fusensho (walkover)", () => {
   });
 
   it("does NOT return fusensho when both are healthy", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const { result } = resolveBout(ctx, east, west, basho);
@@ -78,9 +78,9 @@ describe("resolveBout — fusensho (walkover)", () => {
   });
 
   it("fusensho winner does not receive kinboshi even if ranked maegashira vs yokozuna", () => {
-    const east = mockRikishi("r-east", { isKyujo: true, rank: "yokozuna" });
-    const west = mockRikishi("r-west", { injured: false, rank: "maegashira" });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { isKyujo: true, rank: "yokozuna" });
+    const west = createRikishiFixture("r-west", { injured: false, rank: "maegashira" });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const { result } = resolveBout(ctx, east, west, basho);
@@ -97,7 +97,7 @@ describe("resolveBout — fusensho (walkover)", () => {
 
 describe("resolveBout — henka momentum penalty", () => {
   it("winner's momentum decreases after successful henka", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       momentum: 70,
       stats: {
         power: 50,
@@ -106,8 +106,8 @@ describe("resolveBout — henka momentum penalty", () => {
         balance: 70,
       },
     });
-    const west = mockRikishi("r-west", { momentum: 70, stats: { power: 80, speed: 40, balance: 50 },});
-    const basho = makeMockBasho({ year: 2025 }); // fixed seed for deterministic momentum outcome
+    const west = createRikishiFixture("r-west", { momentum: 70, stats: { power: 80, speed: 40, balance: 50 },});
+    const basho = createBashoFixture({ year: 2025 }); // fixed seed for deterministic momentum outcome
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
     // Run enough times to capture a case where east wins with henka
@@ -135,7 +135,7 @@ describe("resolveBout — henka momentum penalty", () => {
   });
 
   it("momentum penalty does not drop below 0", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       momentum: 5,
       stats: {
         power: 50,
@@ -144,8 +144,8 @@ describe("resolveBout — henka momentum penalty", () => {
         balance: 80,
       },
     });
-    const west = mockRikishi("r-west", { momentum: 50, stats: { power: 60, speed: 30, balance: 40 },});
-    const basho = makeMockBasho();
+    const west = createRikishiFixture("r-west", { momentum: 50, stats: { power: 60, speed: 30, balance: 40 },});
+    const basho = createBashoFixture();
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
     resolveBout(ctx, east, west, basho);
@@ -154,9 +154,9 @@ describe("resolveBout — henka momentum penalty", () => {
   });
 
   it("no momentum change when STANDARD tactic is used", () => {
-    const east = mockRikishi("r-east", { momentum: 70 });
-    const west = mockRikishi("r-west", { momentum: 70 });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { momentum: 70 });
+    const west = createRikishiFixture("r-west", { momentum: 70 });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "STANDARD" });
 
     resolveBout(ctx, east, west, basho);
@@ -174,8 +174,8 @@ describe("resolveBout — henka momentum penalty", () => {
 
 describe("simulateBout", () => {
   it("returns a valid result for two healthy rikishi", () => {
-    const east = mockRikishi("r-east", { stats: { power: 70 },});
-    const west = mockRikishi("r-west", { stats: { power: 65 },});
+    const east = createRikishiFixture("r-east", { stats: { power: 70 },});
+    const west = createRikishiFixture("r-west", { stats: { power: 65 },});
 
     const { result } = simulateBout(east, west, "test-seed");
 
@@ -193,9 +193,9 @@ describe("simulateBout", () => {
 
 describe("resolveBout — kensho banners", () => {
   it("world with sponsorPool → assigns kenshoBanners to result", () => {
-    const east = mockRikishi("r-east", { injured: false, rank: "yokozuna" });
-    const west = mockRikishi("r-west", { injured: false, rank: "maegashira" });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { injured: false, rank: "yokozuna" });
+    const west = createRikishiFixture("r-west", { injured: false, rank: "maegashira" });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
     const sponsors = new Map<string, Sponsor>();
@@ -217,7 +217,7 @@ describe("resolveBout — kensho banners", () => {
       koenkais: new Map(),
     };
 
-    const world = makeMockWorld({ economy: { sponsorPool } });
+    const world = createWorldFixture({ economy: { sponsorPool } });
 
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
 
@@ -226,13 +226,13 @@ describe("resolveBout — kensho banners", () => {
   });
 
   it("world with undefined sponsorPool → no kenshoBanners, no crash", () => {
-    const east = mockRikishi("r-east", { injured: false, rank: "yokozuna" });
-    const west = mockRikishi("r-west", { injured: false, rank: "maegashira" });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r-east", { injured: false, rank: "yokozuna" });
+    const west = createRikishiFixture("r-west", { injured: false, rank: "maegashira" });
+    const basho = createBashoFixture();
     const ctx = makeBoutContext();
 
-    const world = makeMockWorld({});
-    // sponsorPool is undefined by default in makeMockWorld
+    const world = createWorldFixture({});
+    // sponsorPool is undefined by default in createWorldFixture
 
     expect(() => {
       resolveBout(ctx, east, west, basho, undefined, world);
@@ -250,10 +250,10 @@ describe("resolveBout — kensho banners", () => {
 
 describe("resolveBout — kimarite stats accumulation", () => {
   it("increments both globalKimariteStats and allTimeKimariteStats", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho({ year: 2025 });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture({ year: 2025 });
+    const world = createWorldFixture({
       globalKimariteStats: { yorikiri: 10 },
       allTimeKimariteStats: { yorikiri: 100 },
     });
@@ -276,10 +276,10 @@ describe("resolveBout — kimarite stats accumulation", () => {
   });
 
   it("initializes allTimeKimariteStats when absent (pre-1.4.0 world)", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho({ year: 2025 });
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture({ year: 2025 });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     delete world.history.allTimeKimariteStats;
     const ctx = makeBoutContext();
 
@@ -290,10 +290,10 @@ describe("resolveBout — kimarite stats accumulation", () => {
   });
 
   it("does not count fusensho in either map", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { isKyujo: true });
-    const basho = makeMockBasho({ year: 2025 });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { isKyujo: true });
+    const basho = createBashoFixture({ year: 2025 });
+    const world = createWorldFixture({
       globalKimariteStats: {},
       allTimeKimariteStats: { yorikiri: 5 },
     });

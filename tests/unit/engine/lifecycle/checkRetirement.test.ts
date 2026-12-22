@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { checkRetirement, weeklyProb } from "@/engine/lifecycle/retirementCheck";
 import { RETIREMENT_STALL_PROB, RETIREMENT_CEILING_PROB, RETIREMENT_FALLEN_PROB, RETIREMENT_PROB_STAGNANT } from "@/constants/engine/career";
 import { DROPOUT_PROB } from "@/constants/engine/illness";
-import { createRikishiFixture as mockRikishi, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import * as rngModule from "@/engine/core/rng";
 
 vi.mock("@/engine/core/rng", async (importOriginal) => {
@@ -27,7 +27,7 @@ describe("checkRetirement", () => {
   });
 
   it("should return 'Mandatory Age Retirement' if age >= 45", () => {
-    const rikishi = mockRikishi("r1", { birthYear: 1970 }); // 2025 - 1970 = 55
+    const rikishi = createRikishiFixture("r1", { birthYear: 1970 }); // 2025 - 1970 = 55
     const mockRng = controlledRng(0, false);
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
@@ -36,7 +36,7 @@ describe("checkRetirement", () => {
   });
 
   it("should return 'Career-Ending Injury' if injured and severity > 90", () => {
-    const rikishi = mockRikishi("r2", {
+    const rikishi = createRikishiFixture("r2", {
       birthYear: 2000, // Age 25
       injured: true,
       injuryWeeksRemaining: 21,
@@ -55,7 +55,7 @@ describe("checkRetirement", () => {
   });
 
   it("should return 'Age & Fatigue' based on natural aging curve probability", () => {
-    const rikishi = mockRikishi("r3", { birthYear: 1985 }); // Age 40. Annual hazard: (40 - 34) * 0.1 = 0.6
+    const rikishi = createRikishiFixture("r3", { birthYear: 1985 }); // Age 40. Annual hazard: (40 - 34) * 0.1 = 0.6
     // rng.next() returns a value below the per-evaluation conversion weeklyProb(0.6) ≈ 0.0175
     const mockRng = controlledRng(0.001, false);
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
@@ -65,7 +65,7 @@ describe("checkRetirement", () => {
   });
 
   it("should return 'Lack of Performance' if rank is jonokuchi, age > 25, and rng bool is true", () => {
-    const rikishi = mockRikishi("r4", {
+    const rikishi = createRikishiFixture("r4", {
       birthYear: 1995, // Age 30
       rank: "jonokuchi",
     });
@@ -85,7 +85,7 @@ describe("checkRetirement", () => {
   });
 
   it("should return null for young, healthy, high rank rikishi", () => {
-    const rikishi = mockRikishi("r5", {
+    const rikishi = createRikishiFixture("r5", {
       birthYear: 2005, // Age 20
       rank: "maegashira",
     });
@@ -99,7 +99,7 @@ describe("checkRetirement", () => {
   it("should retire a never-rose stalled prospect under 28 when the pressure roll fires", () => {
     // Age 22, lifetime peak jonidan, a full season of losing jonidan records —
     // the under-28 gate must not shield a washout career.
-    const rikishi = mockRikishi("r-stall", {
+    const rikishi = createRikishiFixture("r-stall", {
       birthYear: 2003,
       division: "jonidan",
       careerPeakDivision: "jonidan",
@@ -118,7 +118,7 @@ describe("checkRetirement", () => {
     // Age 23 stuck in jonidan but careerPeakDivision is makushita — a demoted
     // veteran in a slump, not a washout: the stall check must pass him over
     // and the under-28 gate then returns null.
-    const rikishi = mockRikishi("r-slump", {
+    const rikishi = createRikishiFixture("r-slump", {
       birthYear: 2002,
       division: "jonidan",
       careerPeakDivision: "makushita",
@@ -133,7 +133,7 @@ describe("checkRetirement", () => {
   });
 
   it("should not stall-retire a stalled prospect under 21", () => {
-    const rikishi = mockRikishi("r-too-young", {
+    const rikishi = createRikishiFixture("r-too-young", {
       birthYear: 2005, // Age 20
       division: "jonidan",
       careerPeakDivision: "jonidan",
@@ -152,7 +152,7 @@ describe("checkRetirement", () => {
   it("should not stall-retire a prospect with a winning recent basho", () => {
     // One kachi-koshi in the window breaks the stall streak — he is
     // progressing, not washing out.
-    const rikishi = mockRikishi("r-progressing", {
+    const rikishi = createRikishiFixture("r-progressing", {
       birthYear: 2003,
       division: "jonidan",
       careerPeakDivision: "jonidan",
@@ -172,7 +172,7 @@ describe("checkRetirement", () => {
   it("should ceiling-retire a never-salaried makushita veteran past 30 on a losing season", () => {
     // Age 31, lifetime peak makushita (never earned a juryo salary), a full
     // losing season in the unsalaried tiers — the proven-ceiling channel.
-    const rikishi = mockRikishi("r-ceiling", {
+    const rikishi = createRikishiFixture("r-ceiling", {
       birthYear: 1994,
       division: "makushita",
       careerPeakDivision: "makushita",
@@ -188,7 +188,7 @@ describe("checkRetirement", () => {
   });
 
   it("should not ceiling-retire a makushita-peak veteran under 30", () => {
-    const rikishi = mockRikishi("r-ceiling-young", {
+    const rikishi = createRikishiFixture("r-ceiling-young", {
       birthYear: 1997, // Age 28 — under the ceiling gate
       division: "makushita",
       careerPeakDivision: "makushita",
@@ -203,7 +203,7 @@ describe("checkRetirement", () => {
   });
 
   it("should not ceiling-retire a former juryo man (earned salary → natural curve)", () => {
-    const rikishi = mockRikishi("r-ex-sekitori", {
+    const rikishi = createRikishiFixture("r-ex-sekitori", {
       birthYear: 1993, // Age 32
       division: "makushita",
       careerPeakDivision: "juryo",
@@ -222,7 +222,7 @@ describe("checkRetirement", () => {
   });
 
   it("should retire a fallen sekitori on an unsalaried losing season at 27+", () => {
-    const rikishi = mockRikishi("r-fallen", {
+    const rikishi = createRikishiFixture("r-fallen", {
       birthYear: 1995, // Age 30
       division: "sandanme",
       careerPeakDivision: "juryo",
@@ -238,7 +238,7 @@ describe("checkRetirement", () => {
   });
 
   it("should not fallen-retire a sekitori still climbing (winning season)", () => {
-    const rikishi = mockRikishi("r-climbing", {
+    const rikishi = createRikishiFixture("r-climbing", {
       birthYear: 1995, // Age 30
       division: "makushita",
       careerPeakDivision: "juryo",
@@ -253,7 +253,7 @@ describe("checkRetirement", () => {
   });
 
   it("should not fallen-retire a young faller under 27 (recovery runway)", () => {
-    const rikishi = mockRikishi("r-young-faller", {
+    const rikishi = createRikishiFixture("r-young-faller", {
       birthYear: 2000, // Age 25
       division: "makushita",
       careerPeakDivision: "juryo",
@@ -270,7 +270,7 @@ describe("checkRetirement", () => {
   it("deep-band stall fires on a .500 aggregate season (not just every-basho losing)", () => {
     // Age 25, peak jonidan — alternating 3-4/4-3 dodged the strict test
     // forever under the old rule; aggregate (18-21) is still a stall.
-    const rikishi = mockRikishi("r-hover", {
+    const rikishi = createRikishiFixture("r-hover", {
       birthYear: 2000,
       division: "jonidan",
       careerPeakDivision: "jonidan",
@@ -293,7 +293,7 @@ describe("checkRetirement", () => {
 
 describe("checkYouthDropout (W AA16)", () => {
   const youth = (overrides: Record<string, unknown>) =>
-    mockRikishi("y1", {
+    createRikishiFixture("y1", {
       birthYear: 2007, // age 18 in 2025
       division: "jonidan",
       careerHistory: [

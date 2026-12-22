@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("RecoveryService", () => {
   describe("tickRikishiRecovery", () => {
     it("returns recovered=false and cleans up if rikishi is not injured", () => {
-      const rikishi = mockRikishi("r1", { injured: false, injuryWeeksRemaining: 5 });
+      const rikishi = createRikishiFixture("r1", { injured: false, injuryWeeksRemaining: 5 });
       const { recovered, rikishi: out } = tickRikishiRecovery(rikishi);
 
       expect(recovered).toBe(false);
@@ -14,7 +14,7 @@ describe("RecoveryService", () => {
     });
 
     it("returns recovered=false and cleans up if injuryWeeksRemaining is 0", () => {
-      const rikishi = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 0 });
+      const rikishi = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 0 });
       const { recovered, rikishi: out } = tickRikishiRecovery(rikishi);
 
       expect(recovered).toBe(false);
@@ -23,7 +23,7 @@ describe("RecoveryService", () => {
     });
 
     it("reduces injuryWeeksRemaining by 1 with default multiplier", () => {
-      const rikishi = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
+      const rikishi = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 3 });
 
       const { recovered, rikishi: out } = tickRikishiRecovery(rikishi);
 
@@ -33,7 +33,7 @@ describe("RecoveryService", () => {
     });
 
     it("reduces injuryWeeksRemaining by 2 with multiplier >= 1.2", () => {
-      const rikishi = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
+      const rikishi = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 3 });
 
       const { recovered, rikishi: out } = tickRikishiRecovery(rikishi, 1.2);
 
@@ -43,7 +43,7 @@ describe("RecoveryService", () => {
     });
 
     it("returns recovered=true and resets status when recovery completes", () => {
-      const rikishi = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 1 });
+      const rikishi = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 1 });
       // Add status object to test update
       rikishi.injuryStatus = { type: "inflammation", severity: "minor", weeksRemaining: 1 };
 
@@ -58,7 +58,7 @@ describe("RecoveryService", () => {
     });
 
     it("updates injuryStatus.weeksRemaining when not fully recovered", () => {
-      const rikishi = mockRikishi("r1", { injured: true, injuryWeeksRemaining: 3 });
+      const rikishi = createRikishiFixture("r1", { injured: true, injuryWeeksRemaining: 3 });
       rikishi.injuryStatus = { type: "inflammation", severity: "minor", weeksRemaining: 3 };
 
       const { recovered, rikishi: out } = tickRikishiRecovery(rikishi);

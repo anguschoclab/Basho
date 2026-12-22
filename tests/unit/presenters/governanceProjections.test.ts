@@ -6,11 +6,11 @@ import {
 import type { EngineEvent } from "@/engine/types/events";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceRuling } from "@/engine/types/economy";
 
-function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
-  return makeMockHeya("h1", {
+function makeHeya(overrides: Parameters<typeof createHeyaFixture>[1] = {}): Heya {
+  return createHeyaFixture("h1", {
     name: "Test Stable",
     governanceStatus: "good_standing",
     scandalScore: 0,
@@ -24,7 +24,7 @@ function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
 function makeWorld(heya: Heya = makeHeya()): WorldState {
   const heyas = new Map<string, Heya>();
   heyas.set(heya.id, heya);
-  return makeMockWorld({ heyas, playerHeyaId: heya.id });
+  return createWorldFixture({ heyas, playerHeyaId: heya.id });
 }
 
 function makeRuling(overrides: Partial<GovernanceRuling> = {}): GovernanceRuling {
@@ -187,8 +187,8 @@ describe("projectGovernanceDerived", () => {
 
 describe("projectGomenfuda", () => {
   function makeWorldWithEvents(events: EngineEvent[], year = 2024): WorldState {
-    return makeMockWorld({
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test" })]]),
+    return createWorldFixture({
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test" })]]),
       playerHeyaId: "h1",
       year,
       events: { version: "1.0.0", log: events, dedupe: {} },

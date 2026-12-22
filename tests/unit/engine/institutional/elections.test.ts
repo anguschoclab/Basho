@@ -2,18 +2,18 @@ import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { ELECTION_INCUMBENCY_BONUS } from "@/constants/engine/succession";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
-  const world = makeMockWorld({ year: 2030 });
-  const playerHeya = makeMockHeya("h-player", {
+  const world = createWorldFixture({ year: 2030 });
+  const playerHeya = createHeyaFixture("h-player", {
     politicalCapital: 95,
     reputation: 90,
     oyakataId: "oya-p",
   });
-  const npcHeya = makeMockHeya("h-npc", {
+  const npcHeya = createHeyaFixture("h-npc", {
     politicalCapital: 10,
     reputation: 10,
     oyakataId: "oya-n",
@@ -24,9 +24,9 @@ function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
   // only when the field outnumbers the seats — 13 filler heyas guarantee it.
   for (let i = 1; i <= 13; i++) {
     const id = `n${i}`;
-    world.heyas.set(id, makeMockHeya(id, { politicalCapital: 80, reputation: 80 }));
+    world.heyas.set(id, createHeyaFixture(id, { politicalCapital: 80, reputation: 80 }));
   }
-  const playerOya = mockOyakata("oya-p", {
+  const playerOya = createOyakataFixture("oya-p", {
     name: "P",
     heyaId: "h-player",
     tenure: {
@@ -43,7 +43,7 @@ function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
       boardSeatsWon: 0,
     },
   });
-  const npcOya = mockOyakata("oya-n", { name: "N", heyaId: "h-npc" });
+  const npcOya = createOyakataFixture("oya-n", { name: "N", heyaId: "h-npc" });
   world.oyakata.set(playerOya.id, playerOya);
   world.oyakata.set(npcOya.id, npcOya);
   return { world, playerOya };

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
@@ -6,7 +6,7 @@ import { SeededRNG, rngFromSeed, rngForWorld, setSeed, random } from "@/engine/c
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 
-const mockWorld: WorldState = makeMockWorld({
+const mockWorld: WorldState = createWorldFixture({
   seed: "determinism-test-seed",
   calendar: { currentWeek: 7 },
 });

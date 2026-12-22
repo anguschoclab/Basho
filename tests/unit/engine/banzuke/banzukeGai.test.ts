@@ -7,7 +7,7 @@ import { payBashoTeate } from "@/engine/lifecycle/PrizeDistribution";
 import { projectBanzukeUIDigest } from "@/presenters/projections/dashboardProjections";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
@@ -17,7 +17,7 @@ function buildJonokuchiField(list: Rikishi[]): {
   world: WorldState;
   entries: BanzukeEntry[];
 } {
-  const world = makeMockWorld({ seed: "banzuke-gai-seed", cyclePhase: "post_basho" });
+  const world = createWorldFixture({ seed: "banzuke-gai-seed", cyclePhase: "post_basho" });
   const entries: BanzukeEntry[] = [];
   for (const r of list) {
     world.rikishi.set(r.id, r);
@@ -43,7 +43,7 @@ function seedJonokuchi(
   side: "east" | "west" = "east",
   overrides: Partial<Rikishi> = {}
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "jonokuchi",
     rank: "jonokuchi",
     rankNumber,
@@ -100,7 +100,7 @@ describe("§3 Banzuke-gai (off-banzuke)", () => {
     const r1 = seedJonokuchi("jk-1", 1, "east");
     const rKyujo = seedJonokuchi("jk-kyujo", 10, "east", { isKyujo: true });
     const { world } = buildJonokuchiField([r1, rKyujo]);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       standings: new Map([["jk-1", { wins: 4, losses: 3, absences: 0 }]]),
     });
 
@@ -137,7 +137,7 @@ describe("§3 Banzuke-gai (off-banzuke)", () => {
     const mzState = initMaezumoState(world);
     expect(mzState?.entrantIds).toEqual(["jk-bg"]);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       maezumo: mzState,
       matches: [
         {

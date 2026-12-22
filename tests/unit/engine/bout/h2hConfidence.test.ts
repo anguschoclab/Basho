@@ -5,11 +5,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { h2hConfidence } from "@/engine/bout/boutPhysics";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { H2HRecord } from "@/engine/types/records";
 
 function makeRikishiWithH2H(id: string, opponentId: string, record: H2HRecord) {
-  return mockRikishi(id, { h2h: { [opponentId]: record } });
+  return createRikishiFixture(id, { h2h: { [opponentId]: record } });
 }
 
 describe("h2hConfidence", () => {
@@ -59,7 +59,7 @@ describe("h2hConfidence", () => {
   });
 
   it("returns 0 when no h2h record exists for opponent", () => {
-    const r = mockRikishi("east", { h2h: {} });
+    const r = createRikishiFixture("east", { h2h: {} });
     expect(h2hConfidence(r, "unknown-opponent")).toBe(0);
   });
 

@@ -18,16 +18,16 @@ import { describe, it, expect } from "vitest";
 import { evaluateFoundingEligibility } from "@/engine/lifecycle/retireeOyakataConversion";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
 function foundingWorld(retiree: Rikishi): WorldState {
-  const world = makeMockWorld({ year: 2026 });
+  const world = createWorldFixture({ year: 2026 });
   world.heyas.set(
     "heya-p",
-    mockHeya("heya-p", { funds: 500_000_000, rikishiIds: [retiree.id] })
+    createHeyaFixture("heya-p", { funds: 500_000_000, rikishiIds: [retiree.id] })
   );
   world.rikishi.set(retiree.id, retiree);
   return world;
@@ -35,7 +35,7 @@ function foundingWorld(retiree: Rikishi): WorldState {
 
 describe("branch-out gate (highest tier)", () => {
   it("a career-sekiwake without elite credentials cannot found a stable", () => {
-    const retiree = mockRikishi("ret1", {
+    const retiree = createRikishiFixture("ret1", {
       id: "ret1",
       heyaId: "heya-p",
       rank: "sekiwake",
@@ -68,7 +68,7 @@ describe("jun-toshiyori grace — post-2006 Ōzeki-only", () => {
   }
 
   it("a sekiwake retiree with exhausted stock gets NO jun-toshiyori — he simply retires", () => {
-    const retiree = mockRikishi("seki", {
+    const retiree = createRikishiFixture("seki", {
       id: "seki",
       heyaId: "heya-p",
       rank: "sekiwake",

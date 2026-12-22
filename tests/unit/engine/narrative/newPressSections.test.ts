@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("PostBashoPressService — New Champion Sections", () => {
   it("generates weight_journey lines when champion has progressKg >= 15", () => {
-    const champion = mockRikishi("wj-champ", {
+    const champion = createRikishiFixture("wj-champ", {
       shikona: "Bulk Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -16,7 +16,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
       weightJourney: { targetKg: 160, progressKg: 18, stalled: false, phases: ["bulking"] },
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["wj-champ", champion]]),
       year: 2025,
     });
@@ -35,7 +35,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
   });
 
   it("does NOT generate weight_journey lines when progressKg < 15", () => {
-    const champion = mockRikishi("wj-champ2", {
+    const champion = createRikishiFixture("wj-champ2", {
       shikona: "Slim Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -46,7 +46,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
       weightJourney: { targetKg: 160, progressKg: 5, stalled: false, phases: ["bulking"] },
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["wj-champ2", champion]]),
       year: 2025,
     });
@@ -62,7 +62,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
   });
 
   it("generates master_intervention lines when interventionUsedThisBasho is true", () => {
-    const champion = mockRikishi("int-champ", {
+    const champion = createRikishiFixture("int-champ", {
       shikona: "Saved Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -73,7 +73,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
       interventionUsedThisBasho: true,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["int-champ", champion]]),
       year: 2025,
     });
@@ -95,7 +95,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
     const careerHistory = Array.from({ length: 6 }, () =>
       mockCareerSnapshot({ division: "makuuchi", isYusho: false })
     );
-    const champion = mockRikishi("strug-champ", {
+    const champion = createRikishiFixture("strug-champ", {
       shikona: "Long Road",
       rank: "maegashira",
       division: "makuuchi",
@@ -105,7 +105,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
       careerHistory,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["strug-champ", champion]]),
       year: 2025,
     });
@@ -124,7 +124,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
   });
 
   it("generates career_highlight_reflection lines when careerHighlights is non-empty", () => {
-    const champion = mockRikishi("hl-champ", {
+    const champion = createRikishiFixture("hl-champ", {
       shikona: "Memory Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -142,7 +142,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
       ],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["hl-champ", champion]]),
       year: 2025,
     });
@@ -163,7 +163,7 @@ describe("PostBashoPressService — New Champion Sections", () => {
 
 describe("PostBashoPressService — New Prize Winner Sections", () => {
   it("generates fighting_name_vindication when shikonaConferredEarly is true", () => {
-    const champion = mockRikishi("fn-champ", {
+    const champion = createRikishiFixture("fn-champ", {
       shikona: "Named Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -172,7 +172,7 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       heyaId: "heya-1",
       careerHistory: [],
     });
-    const prizeWinner = mockRikishi("fn-winner", {
+    const prizeWinner = createRikishiFixture("fn-winner", {
       shikona: "Early Name",
       rank: "maegashira",
       division: "makuuchi",
@@ -182,7 +182,7 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       shikonaConferredEarly: true,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["fn-champ", champion],
         ["fn-winner", prizeWinner],
@@ -205,7 +205,7 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
   });
 
   it("generates cohort_pride when recruitmentCohortId is set", () => {
-    const champion = mockRikishi("co-champ", {
+    const champion = createRikishiFixture("co-champ", {
       shikona: "Cohort Champ",
       rank: "ozeki",
       division: "makuuchi",
@@ -214,7 +214,7 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       heyaId: "heya-1",
       careerHistory: [],
     });
-    const prizeWinner = mockRikishi("co-winner", {
+    const prizeWinner = createRikishiFixture("co-winner", {
       shikona: "Cohort Lad",
       rank: "maegashira",
       division: "makuuchi",
@@ -224,7 +224,7 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       recruitmentCohortId: "2018-heya-2",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["co-champ", champion],
         ["co-winner", prizeWinner],

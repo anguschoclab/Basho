@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import type { LeaguePerception } from "@/engine/npc/types";
 
@@ -8,8 +8,8 @@ const OYAKATA_ID = "o1";
 
 describe("buildAIContext", () => {
   it("assembles a context with perception and league perception", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya(HEYA_ID);
+    const world = createWorldFixture();
+    const heya = createHeyaFixture(HEYA_ID);
     world.heyas.set(HEYA_ID, heya);
     const ctx = buildAIContext(world, HEYA_ID);
     expect(ctx.world).toBe(world);
@@ -20,10 +20,10 @@ describe("buildAIContext", () => {
   });
 
   it("includes oyakata data when an oyakataId is provided", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya(HEYA_ID, { oyakataId: OYAKATA_ID });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture(HEYA_ID, { oyakataId: OYAKATA_ID });
     world.heyas.set(HEYA_ID, heya);
-    world.oyakata.set(OYAKATA_ID, mockOyakata(OYAKATA_ID, {
+    world.oyakata.set(OYAKATA_ID, createOyakataFixture(OYAKATA_ID, {
     name: "Oya",
     archetype: "traditionalist",
     traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
@@ -35,10 +35,10 @@ describe("buildAIContext", () => {
   });
 
   it("mirrors oyakata.memory — consolidation happens upstream", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya(HEYA_ID, { oyakataId: OYAKATA_ID });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture(HEYA_ID, { oyakataId: OYAKATA_ID });
     world.heyas.set(HEYA_ID, heya);
-    world.oyakata.set(OYAKATA_ID, mockOyakata(OYAKATA_ID, {
+    world.oyakata.set(OYAKATA_ID, createOyakataFixture(OYAKATA_ID, {
     name: "Oya",
     archetype: "traditionalist",
     traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
@@ -49,8 +49,8 @@ describe("buildAIContext", () => {
   });
 
   it("reuses a precomputed league perception when supplied", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya(HEYA_ID);
+    const world = createWorldFixture();
+    const heya = createHeyaFixture(HEYA_ID);
     world.heyas.set(HEYA_ID, heya);
     const league: LeaguePerception = {
       generatedAtWeek: 1,

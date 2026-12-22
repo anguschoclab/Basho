@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { buyPhysioSession, PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
 
 function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
-  const heya = mockHeya("h1", { funds: opts.funds ?? 1_000_000 });
-  const r = mockRikishi("r1", { heyaId: "h1" });
+  const heya = createHeyaFixture("h1", { funds: opts.funds ?? 1_000_000 });
+  const r = createRikishiFixture("r1", { heyaId: "h1" });
   r.injured = opts.injured ?? true;
   r.injuryWeeksRemaining = opts.weeks ?? 3;
   r.injuryStatus = {
@@ -16,7 +16,7 @@ function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
     weeksRemaining: r.injuryWeeksRemaining,
     weeksToHeal: r.injuryWeeksRemaining,
   };
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r]]),
     activeRikishiIds: new Set(["r1"]),

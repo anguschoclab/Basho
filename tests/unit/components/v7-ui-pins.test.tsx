@@ -42,7 +42,7 @@ import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);
@@ -143,9 +143,9 @@ describe("v7 pin — #978 RosterList shared EmptyState", () => {
 describe("v7 pin — #966 StaffPage empty state", () => {
   it("shows 'No Staff Members' empty state when the heya has no staff", async () => {
     const { default: StaffPage } = await import("@/pages/StaffPage");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       staff: new Map(),
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", staffIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya", staffIds: [] })]]),
       oyakata: new Map(),
       playerHeyaId: "h1",
     });
@@ -163,7 +163,7 @@ describe("v7 pin — #966 StaffPage empty state", () => {
 describe("v7 pin — #987 oyakata directory keyboard a11y", () => {
   it("Enter key on an oyakata card navigates to its profile", async () => {
     const { OyakataDirectoryPage } = await import("@/pages/OyakataProfilePage");
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       name: "Master One",
       heyaId: "h1",
       archetype: "traditionalist",
@@ -171,9 +171,9 @@ describe("v7 pin — #987 oyakata directory keyboard a11y", () => {
       yearsInCharge: 10,
       traits: { ambition: 50, risk: 50, tradition: 80, patience: 60, compassion: 40 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       oyakata: new Map([["o1", oyakata]]),
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", oyakataId: "o1" })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya", oyakataId: "o1" })]]),
       rikishi: new Map(),
       playerHeyaId: "h1",
       year: 2026,

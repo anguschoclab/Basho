@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { AvatarConfig } from "@/engine/types/avatar";
 import {
@@ -226,8 +226,8 @@ describe("role-aware default stage", () => {
 
 describe("weight memory for elders", () => {
   it("keeps fullness on oyakata when weight is known", () => {
-    const heavy = deriveAvatarStage(oyakataStageInput(mockOyakata("o-h", { age: 60, weight: 170 })));
-    const unknown = deriveAvatarStage(oyakataStageInput(mockOyakata("o-u", { age: 60 })));
+    const heavy = deriveAvatarStage(oyakataStageInput(createOyakataFixture("o-h", { age: 60, weight: 170 })));
+    const unknown = deriveAvatarStage(oyakataStageInput(createOyakataFixture("o-u", { age: 60 })));
     expect(heavy.fullness).toBe(2);
     expect(unknown.fullness).toBe(0);
   });
@@ -297,7 +297,7 @@ describe("resolveAvatar", () => {
 
 describe("entity stage-input helpers", () => {
   it("rikishiStageInput maps a rikishi entity", () => {
-    const r = mockRikishi("r-stage", {
+    const r = createRikishiFixture("r-stage", {
       birthYear: 2001,
       division: "makuuchi",
       rank: "maegashira",

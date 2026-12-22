@@ -6,7 +6,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { TrainingProfile } from "@/engine/types/training";
 import type { WelfareState } from "@/engine/types/economy";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({
@@ -27,12 +27,12 @@ function makeWorld(
   profile?: TrainingProfile | null,
   sanctions?: NonNullable<WelfareState["sanctions"]>
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "h1",
     heyas: new Map([
       [
         "h1",
-        makeMockHeya("h1", {
+        createHeyaFixture("h1", {
           name: "TestHeya",
           welfareState: sanctions
             ? {

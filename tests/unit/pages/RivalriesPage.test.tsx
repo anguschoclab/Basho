@@ -5,7 +5,7 @@ import * as GameContext from "@/state/game/useGame";
 import RivalriesPage from "@/pages/RivalriesPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { WorldState } from "@/engine/types/world";
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides, createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides, createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -89,7 +89,7 @@ function makePair(key: string, overrides: FixtureOverrides<RivalryPairState> = {
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? makeMockWorld(overrides) : null;
+  const world = overrides ? createWorldFixture(overrides) : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world, playerHeyaId: "h1" } }));
 }
 
@@ -100,7 +100,7 @@ function rivalryRikishi(): Map<string, Rikishi> {
     a_p2: "Alpha", b_p2: "Beta",
     a_p3: "Echo", b_p3: "Foxtrot",
   };
-  return new Map(Object.entries(names).map(([id, shikona]) => [id, mockRikishi(id, { shikona })]));
+  return new Map(Object.entries(names).map(([id, shikona]) => [id, createRikishiFixture(id, { shikona })]));
 }
 
 function getCardTexts(): string[] {
@@ -129,8 +129,8 @@ describe("RivalriesPage sorting", () => {
         rivalriesState: { version: "1.0.0", pairs },
       },
       rikishi: new Map([
-        ["a_p1", mockRikishi("a_p1", { shikona: "Alpha" })],
-        ["b_p1", mockRikishi("b_p1", { shikona: "Beta" })],
+        ["a_p1", createRikishiFixture("a_p1", { shikona: "Alpha" })],
+        ["b_p1", createRikishiFixture("b_p1", { shikona: "Beta" })],
       ]),
     });
     render(<RivalriesPage />);

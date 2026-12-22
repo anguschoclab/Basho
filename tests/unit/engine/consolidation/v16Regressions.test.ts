@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 /**
@@ -14,8 +14,8 @@ describe("V16-B02 election cadence", () => {
     const { phase01_week_governance } =
       await import("@/engine/tick/phases/phase01_week_governance");
     const mkWorld = (week: number, year: number) => {
-      const world = makeMockWorld({ week, year });
-      world.heyas.set("h-elect", mockHeya("h-elect", { ichimon: "Dewanoumi" }));
+      const world = createWorldFixture({ week, year });
+      world.heyas.set("h-elect", createHeyaFixture("h-elect", { ichimon: "Dewanoumi" }));
       world.playerHeyaId = "player-x";
       return world;
     };
@@ -43,8 +43,8 @@ describe("V16-B04 yearly-boundary age", () => {
   it("phase06_yearly_boundary writes age = (year+1) - birthYear to the impact", async () => {
     const { phase06_yearly_boundary } =
       await import("@/engine/tick/phases/phase06_yearly_boundary");
-    const r = mockRikishi("r-age", { birthYear: 2000, careerWins: 0 });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r-age", { birthYear: 2000, careerWins: 0 });
+    const world = createWorldFixture({
       year: 2026,
       seed: "v16-b04",
       rikishi: new Map([["r-age", r]]),
@@ -66,16 +66,16 @@ describe("V16-B04 yearly-boundary age", () => {
 describe("V16-B16 merger excludes player heya", () => {
   it("findMergerTarget never returns the player's heya — fallback picks the NPC even at 30 roster", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" });
-    const src = makeMockHeya("h-src");
+    const player = createHeyaFixture("h-player", { prestigeBand: "struggling" });
+    const npc = createHeyaFixture("h-npc", { prestigeBand: "struggling" });
+    const src = createHeyaFixture("h-src");
     // No roster cap anymore — a packed NPC stable remains a valid merger
     // target; the invariant under test is simply "never the player's heya".
     const npcRikishi = Array.from({ length: 30 }, (_, i) =>
-      mockRikishi(`npc-r${i}`, { heyaId: "h-npc" })
+      createRikishiFixture(`npc-r${i}`, { heyaId: "h-npc" })
     );
     npc.rikishiIds = npcRikishi.map((r) => r.id);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       seed: "v16-b16",
       year: 2024,
@@ -98,13 +98,13 @@ describe("V16-B17 GlobalCup wasPlayerChampion", () => {
   it("finalizeTournament emits wasPlayerChampion:true when the winner is player-owned", async () => {
     const { GlobalCupService } = await import("@/engine/economy/GlobalCupService");
     const { createImpactBuilder } = await import("@/engine/core/ImpactBuilder");
-    const winner = mockRikishi("champ", { heyaId: "player-heya", shikona: "Champ" });
-    const world = makeMockWorld({
+    const winner = createRikishiFixture("champ", { heyaId: "player-heya", shikona: "Champ" });
+    const world = createWorldFixture({
       playerHeyaId: "player-heya",
       seed: "v16-b17",
       year: 2024,
       week: 1,
-      heyas: new Map([["player-heya", makeMockHeya("player-heya")]]),
+      heyas: new Map([["player-heya", createHeyaFixture("player-heya")]]),
       rikishi: new Map([["champ", winner]]),
       chronicle: { eraLabels: [], topChampions: [], greatestRivalries: [], globalCups: [] },
     });
@@ -126,10 +126,10 @@ describe("V16-B12b talent-pool materialization roster", () => {
     const { fillVacanciesForNPC } = await import("@/engine/generation/TalentPoolNPCRecruitment");
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
 
-    const heya = makeMockHeya("npc-heya", { rikishiIds: ["incumbent-1"] });
+    const heya = createHeyaFixture("npc-heya", { rikishiIds: ["incumbent-1"] });
     const c1 = createCandidate("cand-1");
     const c2 = createCandidate("cand-2");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["npc-heya", heya]]),
       economy: {},
     });
@@ -165,17 +165,17 @@ describe("V16-B12c governanceReview funds composition", () => {
     const { FACTION_BAILOUT_AMOUNT, LOAN_ISSUANCE_THRESHOLD } =
       await import("@/constants/engine/economic");
 
-    const loanRescued = makeMockHeya("loan-rescued", {
+    const loanRescued = createHeyaFixture("loan-rescued", {
       funds: LOAN_ISSUANCE_THRESHOLD - 1_000_000, // loan fires → lifts to solvency → no gift
       runwayBand: "desperate",
       ichimon: "Tokitsukaze",
     });
-    const giftOnly = makeMockHeya("gift-only", {
+    const giftOnly = createHeyaFixture("gift-only", {
       funds: -1_000_000, // above loan threshold — gift only
       runwayBand: "desperate",
       ichimon: "Tokitsukaze",
     });
-    const giftAfterLadder = makeMockHeya("gift-after-ladder", {
+    const giftAfterLadder = createHeyaFixture("gift-after-ladder", {
       funds: -8_000_000, // loan ladder exhausted — the gift restores solvency
       runwayBand: "desperate",
       ichimon: "Tokitsukaze",
@@ -193,11 +193,11 @@ describe("V16-B12c governanceReview funds composition", () => {
         },
       ],
     });
-    const benefactor = makeMockHeya("benefactor", {
+    const benefactor = createHeyaFixture("benefactor", {
       funds: 100_000_000,
       ichimon: "Tokitsukaze",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
         ["loan-rescued", loanRescued],
         ["gift-only", giftOnly],
@@ -245,12 +245,12 @@ describe("V16-B49 TournamentSimulator isolation", () => {
     const { simulateEntireBasho } = await import("@/engine/simulation/TournamentSimulator");
 
     const mk = (id: string) =>
-      mockRikishi(id, {
+      createRikishiFixture(id, {
         division: "makuuchi",
         divisionRecords: { makuuchi: { wins: 0, losses: 0 } },
       });
     const ids = Array.from({ length: 10 }, (_, i) => `r${i}`);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(ids.map((id) => [id, mk(id)])),
       activeRikishiIds: new Set(ids),
     });

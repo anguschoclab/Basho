@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   spawnGovernanceAgent,
@@ -21,7 +21,7 @@ function makeCtx(overrides: Partial<GovernanceAgentContext> = {}): GovernanceAge
   return {
     heya: { id: "h1", name: "Heya", funds: 10_000_000 } as Heya,
     oyakata: makeOyakata(),
-    world: makeMockWorld({}),
+    world: createWorldFixture({}),
     scandalScore: 0,
     politicalCapital: 0,
     governanceStatus: "good",

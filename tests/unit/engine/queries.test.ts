@@ -1,32 +1,32 @@
 import { describe, it, expect } from "vitest";
 import { getSekitoriInHeya, clearQueryCaches, getHeyaStyleBias } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("Queries", () => {
   describe("getSekitoriInHeya", () => {
     it("should return the correct count of sekitori (makuuchi + juryo) in a heya", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
 
-      const heya = mockHeya("heya1");
+      const heya = createHeyaFixture("heya1");
       heya.rikishiIds = ["rikishi1", "rikishi2", "rikishi3", "rikishi4"];
       world.heyas.set("heya1", heya);
 
       // Setup rikishi with different divisions
       world.rikishi.set(
         "rikishi1",
-        mockRikishi("rikishi1", { heyaId: "heya1", division: "makuuchi" })
+        createRikishiFixture("rikishi1", { heyaId: "heya1", division: "makuuchi" })
       );
       world.rikishi.set(
         "rikishi2",
-        mockRikishi("rikishi2", { heyaId: "heya1", division: "juryo" })
+        createRikishiFixture("rikishi2", { heyaId: "heya1", division: "juryo" })
       );
       world.rikishi.set(
         "rikishi3",
-        mockRikishi("rikishi3", { heyaId: "heya1", division: "makushita" })
+        createRikishiFixture("rikishi3", { heyaId: "heya1", division: "makushita" })
       );
       world.rikishi.set(
         "rikishi4",
-        mockRikishi("rikishi4", { heyaId: "heya1", division: "sandanme" })
+        createRikishiFixture("rikishi4", { heyaId: "heya1", division: "sandanme" })
       );
 
       clearQueryCaches();
@@ -37,14 +37,14 @@ describe("Queries", () => {
 
   describe("getHeyaStyleBias", () => {
     it("should correctly identify oshi style bias", () => {
-      const world = makeMockWorld();
-      const heya = mockHeya("heya1");
+      const world = createWorldFixture();
+      const heya = createHeyaFixture("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
 
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya1", style: "oshi" }));
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya1", style: "oshi" }));
-      world.rikishi.set("r3", mockRikishi("r3", { heyaId: "heya1", style: "yotsu" }));
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "heya1", style: "oshi" }));
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "heya1", style: "oshi" }));
+      world.rikishi.set("r3", createRikishiFixture("r3", { heyaId: "heya1", style: "yotsu" }));
 
       clearQueryCaches();
       const bias = getHeyaStyleBias(world, "heya1");
@@ -52,14 +52,14 @@ describe("Queries", () => {
     });
 
     it("should correctly identify yotsu style bias", () => {
-      const world = makeMockWorld();
-      const heya = mockHeya("heya1");
+      const world = createWorldFixture();
+      const heya = createHeyaFixture("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
 
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya1", style: "oshi" }));
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya1", style: "yotsu" }));
-      world.rikishi.set("r3", mockRikishi("r3", { heyaId: "heya1", style: "yotsu" }));
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "heya1", style: "oshi" }));
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "heya1", style: "yotsu" }));
+      world.rikishi.set("r3", createRikishiFixture("r3", { heyaId: "heya1", style: "yotsu" }));
 
       clearQueryCaches();
       const bias = getHeyaStyleBias(world, "heya1");
@@ -67,16 +67,16 @@ describe("Queries", () => {
     });
 
     it("should correctly identify neutral style bias when counts are equal", () => {
-      const world = makeMockWorld();
-      const heya = mockHeya("heya1");
+      const world = createWorldFixture();
+      const heya = createHeyaFixture("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
 
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya1", style: "oshi" }));
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya1", style: "yotsu" }));
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "heya1", style: "oshi" }));
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "heya1", style: "yotsu" }));
       world.rikishi.set(
         "r3",
-        mockRikishi("r3", { heyaId: "heya1", style: "hybrid" })
+        createRikishiFixture("r3", { heyaId: "heya1", style: "hybrid" })
       );
 
       clearQueryCaches();
@@ -85,13 +85,13 @@ describe("Queries", () => {
     });
 
     it("return type is StyleBias (never hybrid)", () => {
-      const world = makeMockWorld();
-      const heya = mockHeya("heya1");
+      const world = createWorldFixture();
+      const heya = createHeyaFixture("heya1");
       heya.rikishiIds = ["r1", "r2"];
       world.heyas.set("heya1", heya);
 
-      world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya1", style: "oshi" }));
-      world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya1", style: "yotsu" }));
+      world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "heya1", style: "oshi" }));
+      world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "heya1", style: "yotsu" }));
 
       clearQueryCaches();
       const bias = getHeyaStyleBias(world, "heya1");

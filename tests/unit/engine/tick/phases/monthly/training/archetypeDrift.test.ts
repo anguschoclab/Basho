@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processArchetypeDrift } from "@/engine/tick/phases/monthly/training/archetypeDrift";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -10,12 +10,12 @@ describe("processArchetypeDrift", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
     builder = createImpactBuilder("test");
   });
 
   it("does nothing if there is no archetypeEvidence", () => {
-    const rikishi = mockRikishi("r-1");
+    const rikishi = createRikishiFixture("r-1");
     // Deliberate malformed input: legacy rikishi may lack archetype evidence.
     const partial: Partial<typeof rikishi> = { ...rikishi };
     delete partial.archetypeEvidence;
@@ -27,7 +27,7 @@ describe("processArchetypeDrift", () => {
   });
 
   it("changes archetype to oshi when push evidence >= 5 and push > grapple", () => {
-    const rikishi = mockRikishi("r-1");
+    const rikishi = createRikishiFixture("r-1");
     rikishi.combatProfile = { ...rikishi.combatProfile, archetype: "hybrid" };
     rikishi.archetypeEvidence = {
       push: { success: 6, fail: 1 },
@@ -52,7 +52,7 @@ describe("processArchetypeDrift", () => {
   });
 
   it("changes archetype to yotsu when grapple evidence >= 5 and grapple > push", () => {
-    const rikishi = mockRikishi("r-1");
+    const rikishi = createRikishiFixture("r-1");
     rikishi.combatProfile = { ...rikishi.combatProfile, archetype: "oshi" };
     rikishi.archetypeEvidence = {
       push: { success: 3, fail: 1 },
@@ -77,7 +77,7 @@ describe("processArchetypeDrift", () => {
   });
 
   it("does not change archetype and resets evidence when no clear majority >= 5", () => {
-    const rikishi = mockRikishi("r-1");
+    const rikishi = createRikishiFixture("r-1");
     rikishi.combatProfile = { ...rikishi.combatProfile, archetype: "hybrid" };
     rikishi.archetypeEvidence = {
       push: { success: 4, fail: 4 },

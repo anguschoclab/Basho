@@ -8,7 +8,7 @@
  * after the intentional change lands.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, type MockWorldOverrides, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
@@ -26,9 +26,9 @@ import { SeededRNG } from "@/engine/core/rng";
 import type { NarrativeContext } from "@/engine/types/events";
 import { assertDefined } from "@tests/helpers/assertions";
 
-const mkWorld = (o: MockWorldOverrides) => makeMockWorld(o);
-const mkR = (id: string, o: Partial<Rikishi> = {}) => mockRikishi(id, { id, ...o });
-const mkH = (id: string, o: Record<string, unknown> = {}) => mockHeya(id, o);
+const mkWorld = (o: MockWorldOverrides) => createWorldFixture(o);
+const mkR = (id: string, o: Partial<Rikishi> = {}) => createRikishiFixture(id, { id, ...o });
+const mkH = (id: string, o: Record<string, unknown> = {}) => createHeyaFixture(id, o);
 
 // ---------------------------------------------------------------------------
 // Cluster B winner (#988): phase05 sekitori participant selection
@@ -369,12 +369,12 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
   it("east winning streak resolves pre_bout.h2h_winning_streak", async () => {
     const { generateBoutNarrative } = await import("@/engine/bout/boutNarrative");
     const paths = spyResolve();
-    const east = mockRikishi("e", {
+    const east = createRikishiFixture("e", {
       shikona: "East",
       h2h: { w: { wins: 4, losses: 2, streak: 3, lastMatch: null } },
     });
-    const west = mockRikishi("w", { shikona: "West" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("w", { shikona: "West" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["e", east],
         ["w", west],
@@ -389,12 +389,12 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
   it("east losing streak resolves pre_bout.h2h_losing_streak", async () => {
     const { generateBoutNarrative } = await import("@/engine/bout/boutNarrative");
     const paths = spyResolve();
-    const east = mockRikishi("e", {
+    const east = createRikishiFixture("e", {
       shikona: "East",
       h2h: { w: { wins: 2, losses: 4, streak: -3, lastMatch: null } },
     });
-    const west = mockRikishi("w", { shikona: "West" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("w", { shikona: "West" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["e", east],
         ["w", west],

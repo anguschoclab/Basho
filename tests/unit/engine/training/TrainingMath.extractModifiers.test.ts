@@ -4,7 +4,7 @@ import {
   calculateGrowthWithModifiers,
   calculateGrowthVector,
 } from "@/engine/training/TrainingMath";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { TrainingProfile } from "@/engine/types/training";
 import { DEFAULT_FACILITY_LEVEL } from "@/constants/engine/rikishi";
 import { TRAINING_MULTIPLIERS, NUTRITION_MULTIPLIERS } from "@/constants/engine/multipliers";
@@ -37,7 +37,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with training facility 100 → facilityGrowthMult=1.2", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 100, recovery: 50, nutrition: 50 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -45,7 +45,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with training facility 0 → facilityGrowthMult=0.85", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 0, recovery: 50, nutrition: 50 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -53,7 +53,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with nutrition facility 100 → nutritionMult=1.08", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 100 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -61,7 +61,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with nutrition facility 0 → nutritionMult=0.92", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 0 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -69,7 +69,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with ichimon Dewanoumi → degeikoMult=1.05, styleDriftMults.power=1.05", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
@@ -79,7 +79,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with ichimon Isegahama → styleDriftMults.technique=1.05, balance=1.05", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Isegahama",
     });
@@ -89,7 +89,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with ichimon Tokitsukaze → styleDriftMults.stamina=1.1", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Tokitsukaze",
     });
@@ -98,7 +98,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with ichimon Takasago → styleDriftMults.mental=1.1", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Takasago",
     });
@@ -107,11 +107,11 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with faction influence >= 80 → degeikoMult *= 1.1", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         factions: {
           Dewanoumi: { id: "Dewanoumi", name: "Dewanoumi Ichimon", influence: 85, oyakataLeaderId: null },
@@ -128,11 +128,11 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with rivalry heat >= 80 → degeikoMult *= DEGEIKO_PENALTY_MULTIPLIER", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rivalriesState: {
         version: "1.0.0",
         pairs: {},
@@ -147,7 +147,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with philosophy powerBias=0.1 → styleDriftMults.power=1.1", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       trainingPhilosophy: { powerBias: 0.1 },
     });
@@ -156,7 +156,7 @@ describe("extractTrainingModifiers", () => {
   });
 
   it("with philosophy speedBias=0.05 → styleDriftMults.speed=1.05", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       trainingPhilosophy: { speedBias: 0.05 },
     });
@@ -167,12 +167,12 @@ describe("extractTrainingModifiers", () => {
 
 describe("calculateGrowthWithModifiers", () => {
   it("produces same result as calculateGrowthVector when given equivalent modifiers", () => {
-    const r = mockRikishi("r1", { stats: { experience: 50 } });
-    const heya = mockHeya("h1", {
+    const r = createRikishiFixture("r1", { stats: { experience: 50 } });
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 75, recovery: 50, nutrition: 60 },
       ichimon: "Dewanoumi",
     });
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
 
     const wrapperResult = calculateGrowthVector(baseProfile, undefined, r, heya, world);
     const mods = extractTrainingModifiers(heya, world);
@@ -184,16 +184,16 @@ describe("calculateGrowthWithModifiers", () => {
   });
 
   it("with high facility → higher growth than low facility", () => {
-    const r = mockRikishi("r1", { stats: { experience: 50 } });
+    const r = createRikishiFixture("r1", { stats: { experience: 50 } });
 
     const lowMods = extractTrainingModifiers(
-      mockHeya("h1", {
+      createHeyaFixture("h1", {
         facilities: { training: 0, recovery: 50, nutrition: 50 },
       }),
       undefined
     );
     const highMods = extractTrainingModifiers(
-      mockHeya("h1", {
+      createHeyaFixture("h1", {
         facilities: { training: 100, recovery: 50, nutrition: 50 },
       }),
       undefined
@@ -208,16 +208,16 @@ describe("calculateGrowthWithModifiers", () => {
   });
 
   it("with rivalry penalty → lower growth than no rivalry", () => {
-    const r = mockRikishi("r1", { stats: { experience: 50 } });
-    const heya = mockHeya("h1", {
+    const r = createRikishiFixture("r1", { stats: { experience: 50 } });
+    const heya = createHeyaFixture("h1", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
 
-    const noRivalryMods = extractTrainingModifiers(heya, makeMockWorld());
+    const noRivalryMods = extractTrainingModifiers(heya, createWorldFixture());
     const rivalryMods = extractTrainingModifiers(
       heya,
-      makeMockWorld({
+      createWorldFixture({
         rivalriesState: {
           version: "1.0.0",
           pairs: {},

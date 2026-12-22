@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -32,7 +32,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -52,13 +52,13 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
   });
 
   it("T15.1: consecutiveKachiKoshi >= 3 → consecutive_kachi line in pre_bout", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       consecutiveKachiKoshi: 3,
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 8,
@@ -72,13 +72,13 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
   });
 
   it("T15.2: consecutiveKachiKoshi = 0 → no consecutive_kachi line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       consecutiveKachiKoshi: 0,
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 8,
@@ -91,13 +91,13 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
   });
 
   it("T15.3: consecutiveKachiKoshi = 5 → consecutive line with streak number", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       consecutiveKachiKoshi: 5,
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 8,
@@ -111,13 +111,13 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
   });
 
   it("T15.4: consecutiveKachiKoshi undefined → no error", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
     delete east.consecutiveKachiKoshi;
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 8,
@@ -132,13 +132,13 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
   });
 
   it("T15.5: no [MISSING:] tokens", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       consecutiveKachiKoshi: 4,
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 8,

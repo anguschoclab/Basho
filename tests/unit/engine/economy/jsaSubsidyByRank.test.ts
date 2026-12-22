@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { JSA_PER_WRESTLER_SUBSIDY_MONTHLY } from "@/constants/engine/economic";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("JSA per-wrestler subsidy — rank-based", () => {
   it("yokozuna subsidy > ozeki subsidy > sekiwake > komusubi > maegashira > juryo", () => {
@@ -31,24 +31,24 @@ describe("JSA per-wrestler subsidy — rank-based", () => {
   });
 
   it("heya with yokozuna + maegashira gets correct total monthly subsidy", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       rank: "yokozuna",
       division: "makuuchi",
       heyaId: "heya-1",
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
     });
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 10_000_000,
       rikishiIds: ["r1", "r2"],
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([
         ["r1", r1],

@@ -3,18 +3,18 @@ import { phase02_context } from "@/engine/tick/phases/phase02_context";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { computeDisplayTrainingMultiplier } from "@/engine/training/TrainingMath";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("Phase 2: Context", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({
+    world = createWorldFixture({
       playerHeyaId: "heya-1",
       heyas: new Map([
         [
           "heya-1",
-          makeMockHeya("heya-1", {
+          createHeyaFixture("heya-1", {
             name: "Test Heya",
             funds: 1000,
             rikishiIds: ["r1", "r2"],

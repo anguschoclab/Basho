@@ -3,7 +3,7 @@ import { consolidateOyakataMemory } from "@/engine/npc/handlers";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
@@ -25,18 +25,18 @@ describe("NPC AI Agentic Refactor", () => {
   const heyaId = "heya-1" as Id;
   const oyakataId = "oyakata-1" as Id;
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     week: 1,
     year: 1990,
     recruitment: { npcScoutingPriorities: {} },
     economy: {},
   });
 
-  const heya = mockHeya(heyaId, {
+  const heya = createHeyaFixture(heyaId, {
     oyakataId: oyakataId,
   });
 
-  const oyakata = mockOyakata(oyakataId, {
+  const oyakata = createOyakataFixture(oyakataId, {
     heyaId,
     archetype: "traditionalist",
     mood: "content",

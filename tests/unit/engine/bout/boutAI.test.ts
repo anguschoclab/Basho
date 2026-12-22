@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, chooseTacticForCPU } from "@/engine/bout/BoutAI";
 import { SeededRNG } from "@/engine/core/rng";
 import type { BoutAIContext } from "@/engine/bout/BoutAI";
@@ -13,8 +13,8 @@ describe("chooseTactic", () => {
   }
 
   it("returns an override tactic for a make-koshi final-day precipice", () => {
-    const cpu = mockRikishi("cpu", { style: "oshi" });
-    const opp = mockRikishi("opp", { style: "yotsu" });
+    const cpu = createRikishiFixture("cpu", { style: "oshi" });
+    const opp = createRikishiFixture("opp", { style: "yotsu" });
     const ctx = makeCtx("seed", {
       bashoDay: 15,
       cpuRecord: { wins: 6, losses: 7 },
@@ -25,23 +25,23 @@ describe("chooseTactic", () => {
   });
 
   it("falls back to style-based tactic when no override fires", () => {
-    const cpu = mockRikishi("cpu", { style: "oshi" });
-    const opp = mockRikishi("opp", { style: "yotsu" });
+    const cpu = createRikishiFixture("cpu", { style: "oshi" });
+    const opp = createRikishiFixture("opp", { style: "yotsu" });
     const ctx = makeCtx("consistent", { bashoDay: 5 });
     const tactic = chooseTactic(cpu, opp, ctx);
     expect(["OSHI_THRUST", "STANDARD", "YOTSU_BELT", "HENKA", "NEKODAMASHI"]).toContain(tactic);
   });
 
   it("is deterministic for the same seed and context", () => {
-    const cpu = mockRikishi("cpu", { style: "hybrid" });
-    const opp = mockRikishi("opp", { style: "oshi" });
+    const cpu = createRikishiFixture("cpu", { style: "hybrid" });
+    const opp = createRikishiFixture("opp", { style: "oshi" });
     const ctx1 = makeCtx("det", { bashoDay: 7 });
     const ctx2 = makeCtx("det", { bashoDay: 7 });
     expect(chooseTactic(cpu, opp, ctx1)).toBe(chooseTactic(cpu, opp, ctx2));
   });
 
   it("reduces intensity when CPU is fatigued", () => {
-    const cpu = mockRikishi("cpu", {
+    const cpu = createRikishiFixture("cpu", {
       style: "oshi",
       fatigue: 90,
       stats: {
@@ -57,7 +57,7 @@ describe("chooseTactic", () => {
         aggression: 50,
       },
     });
-    const opp = mockRikishi("opp", { style: "yotsu" });
+    const opp = createRikishiFixture("opp", { style: "yotsu" });
     // Use a context where the base roll would produce an intensity tactic.
     const ctx = makeCtx("fatigue", { bashoDay: 5, fatigue: 90 });
     const tactic = chooseTactic(cpu, opp, ctx);
@@ -65,7 +65,7 @@ describe("chooseTactic", () => {
   });
 
   it("counters a belt-dominant opponent model", () => {
-    const cpu = mockRikishi("cpu", {
+    const cpu = createRikishiFixture("cpu", {
       style: "hybrid",
       stats: {
         power: 60,
@@ -80,7 +80,7 @@ describe("chooseTactic", () => {
         aggression: 50,
       },
     });
-    const opp = mockRikishi("opp", {
+    const opp = createRikishiFixture("opp", {
       style: "yotsu",
       history: Array.from({ length: 10 }, () => ({
         opponentId: "x",
@@ -107,7 +107,7 @@ describe("chooseTactic", () => {
   });
 
   it("preserves original CPU-only behavior via wrapper", () => {
-    const cpu = mockRikishi("cpu", { style: "yotsu" });
+    const cpu = createRikishiFixture("cpu", { style: "yotsu" });
     const rng = new SeededRNG("compat");
     const tactic = chooseTacticForCPU(cpu, rng);
     expect(["YOTSU_BELT", "STANDARD", "OSHI_THRUST", "HENKA", "NEKODAMASHI"]).toContain(tactic);

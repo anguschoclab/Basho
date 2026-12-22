@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { projectHeya } from "@/presenters/projections/heyaUI";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Staff } from "@/engine/types/staff";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -48,11 +48,11 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Basic Property Mapping", () => {
     it("should map id, name, isPlayerOwned correctly", () => {
-      const heya = makeMockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         id: "h1",
         name: "Test Heya",
       });
-      const world = makeMockWorld({ playerHeyaId: "h1" });
+      const world = createWorldFixture({ playerHeyaId: "h1" });
 
       setupMocks();
 
@@ -64,13 +64,13 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should map prestige, funds, location, ichimon with defaults", () => {
-      const heya = makeMockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         prestige: 65,
         funds: 1_000_000,
         location: "Osaka",
         ichimon: "Nishonoseki",
       });
-      const world = makeMockWorld();
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -83,11 +83,11 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle undefined optional fields with defaults", () => {
-      const heya = makeMockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         location: undefined,
         ichimon: undefined,
       });
-      const world = makeMockWorld();
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -98,8 +98,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should default isPlayerOwned to false when not set", () => {
-      const heya = makeMockHeya("h1", {});
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", {});
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -111,8 +111,8 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Oyakata Resolution", () => {
     it("should resolve oyakataName when oyakata exists", () => {
-      const heya = makeMockHeya("h1", { oyakataId: "oyakata-1" });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { oyakataId: "oyakata-1" });
+      const world = createWorldFixture();
 
       const mockOyakata: Oyakata = {
         id: "oyakata-1",
@@ -134,8 +134,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should default to Vacant when oyakata not found", () => {
-      const heya = makeMockHeya("h1", { oyakataId: "oyakata-1" });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { oyakataId: "oyakata-1" });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -148,8 +148,8 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Staff Mapping", () => {
     it("should map staff to UIStaffEntry with id, name, role", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       const mockStaff: Staff[] = [
         {
@@ -182,8 +182,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should use specialty field when present", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       // `specialty` no longer exists on Staff, but the presenter still
       // defends legacy saves that carry it — probe that path honestly.
@@ -218,8 +218,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should default to General when specialty absent", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       const mockStaff: Staff[] = [
         {
@@ -249,8 +249,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return empty array when no staff", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -262,11 +262,11 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Roster Mapping", () => {
     it("should map rikishiIds to UIRosterEntry", () => {
-      const rikishi1 = mockRikishi("r1", { shikona: "Rikishi A", heyaId: "h1" });
-      const rikishi2 = mockRikishi("r2", { shikona: "Rikishi B", heyaId: "h1" });
+      const rikishi1 = createRikishiFixture("r1", { shikona: "Rikishi A", heyaId: "h1" });
+      const rikishi2 = createRikishiFixture("r2", { shikona: "Rikishi B", heyaId: "h1" });
 
-      const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"] });
-      const world = makeMockWorld({
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] });
+      const world = createWorldFixture({
         rikishi: new Map([
           ["r1", rikishi1],
           ["r2", rikishi2],
@@ -284,10 +284,10 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle dangling references (rikishi not in world)", () => {
-      const rikishi1 = mockRikishi("r1", { shikona: "Rikishi A", heyaId: "h1" });
+      const rikishi1 = createRikishiFixture("r1", { shikona: "Rikishi A", heyaId: "h1" });
 
-      const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"] }); // r2 doesn't exist
-      const world = makeMockWorld({
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] }); // r2 doesn't exist
+      const world = createWorldFixture({
         rikishi: new Map([["r1", rikishi1]]),
       });
 
@@ -300,8 +300,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return empty array when no rikishiIds", () => {
-      const heya = makeMockHeya("h1", { rikishiIds: [] });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { rikishiIds: [] });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -312,8 +312,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle undefined rikishiIds", () => {
-      const heya = makeMockHeya("h1", { rikishiIds: undefined });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { rikishiIds: undefined });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -326,8 +326,8 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Prestige Band Calculation", () => {
     it("should return Emerging for prestige < 20", () => {
-      const heya = makeMockHeya("h1", { prestige: 15 });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { prestige: 15 });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -337,8 +337,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return Respected for prestige < 50", () => {
-      const heya = makeMockHeya("h1", { prestige: 35 });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { prestige: 35 });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -348,8 +348,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return Elite for prestige < 80", () => {
-      const heya = makeMockHeya("h1", { prestige: 65 });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { prestige: 65 });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -359,8 +359,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return Legendary for prestige >= 80", () => {
-      const heya = makeMockHeya("h1", { prestige: 85 });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { prestige: 85 });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -370,8 +370,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return Legendary for prestige exactly 80", () => {
-      const heya = makeMockHeya("h1", { prestige: 80 });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { prestige: 80 });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -383,8 +383,8 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Style Bias Integration", () => {
     it("should call getHeyaStyleBias and return result", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks({ styleBias: "oshi" as Style });
 
@@ -395,8 +395,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should return neutral when style bias is neutral", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -410,8 +410,8 @@ describe("heyaUI - projectHeya", () => {
     it("should project monthlyExpense from the heya's real computed burn", () => {
       // monthlyExpense was a fabricated 0 — it now projects the stable's
       // actual weekly burn x4 (V18-S8-1; see v18Projections pins).
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -422,8 +422,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should expose the honest roster size with no legal limit", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -434,8 +434,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should set achievements.yushoCount to 0", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -445,8 +445,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should set achievements.specialPrizeCount to 0", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -456,8 +456,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should set rivalStableIds to empty array", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1");
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -469,8 +469,8 @@ describe("heyaUI - projectHeya", () => {
 
   describe("Edge Cases", () => {
     it("should handle empty rikishiIds array", () => {
-      const heya = makeMockHeya("h1", { rikishiIds: [] });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { rikishiIds: [] });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -481,8 +481,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle empty staffIds array", () => {
-      const heya = makeMockHeya("h1", { staffIds: [] });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { staffIds: [] });
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -492,13 +492,13 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle missing optional heya fields", () => {
-      const heya = makeMockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         location: undefined,
         ichimon: undefined,
         prestige: undefined,
         funds: undefined,
       });
-      const world = makeMockWorld();
+      const world = createWorldFixture();
 
       setupMocks();
 
@@ -511,8 +511,8 @@ describe("heyaUI - projectHeya", () => {
     });
 
     it("should handle funds defaulting to 0 when not set", () => {
-      const heya = makeMockHeya("h1", { funds: undefined });
-      const world = makeMockWorld();
+      const heya = createHeyaFixture("h1", { funds: undefined });
+      const world = createWorldFixture();
 
       setupMocks();
 

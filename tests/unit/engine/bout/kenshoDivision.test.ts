@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { applyStakesAndKensho } from "@/engine/bout/resolution/stakes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
@@ -40,7 +40,7 @@ function sponsorFixture(id: string): Sponsor {
 }
 
 function worldWithSponsor(rikishi: Map<string, Rikishi>, basho: BashoState): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     currentBasho: basho,
     economy: {
@@ -87,9 +87,9 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
 
   for (const division of lowerDivisions) {
     it(`writes no banners/envelopes on a ${division} bout`, () => {
-      const east = mockRikishi("e", { division, rank: division });
-      const west = mockRikishi("w", { division, rank: division });
-      const basho = makeMockBasho();
+      const east = createRikishiFixture("e", { division, rank: division });
+      const west = createRikishiFixture("w", { division, rank: division });
+      const basho = createBashoFixture();
       const world = worldWithSponsor(
         new Map([
           ["e", east],
@@ -106,12 +106,12 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
   }
 
   it("assigns banners/envelopes when the makuuchi entrant is west in a cross-division bout", () => {
-    const east = mockRikishi("e", { division: "juryo", rank: "juryo" });
-    const west = mockRikishi("w", {
+    const east = createRikishiFixture("e", { division: "juryo", rank: "juryo" });
+    const west = createRikishiFixture("w", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
     const world = worldWithSponsor(
       new Map([
         ["e", east],
@@ -127,15 +127,15 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
   });
 
   it("still assigns banners/envelopes on a makuuchi bout", () => {
-    const east = mockRikishi("e", {
+    const east = createRikishiFixture("e", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const west = mockRikishi("w", {
+    const west = createRikishiFixture("w", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
     const world = worldWithSponsor(
       new Map([
         ["e", east],
@@ -151,9 +151,9 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
   });
 
   it("a juryo kettei-sen (tied leaders on senshuraku) still gets no kensho", () => {
-    const east = mockRikishi("e", { division: "juryo", rank: "juryo" });
-    const west = mockRikishi("w", { division: "juryo", rank: "juryo" });
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("e", { division: "juryo", rank: "juryo" });
+    const west = createRikishiFixture("w", { division: "juryo", rank: "juryo" });
+    const basho = createBashoFixture({
       day: 15,
       standings: new Map([
         ["e", { wins: 11, losses: 4 }],
@@ -183,7 +183,7 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
  */
 describe("per-division kimarite capture (interactive path)", () => {
   function captureImpact(east: Rikishi, west: Rikishi) {
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
     const world = worldWithSponsor(
       new Map([
         ["e", east],
@@ -214,8 +214,8 @@ describe("per-division kimarite capture (interactive path)", () => {
   }
 
   it("attributes a same-division makuuchi bout to the makuuchi bucket", () => {
-    const east = mockRikishi("e", { division: "makuuchi", rank: "maegashira" });
-    const west = mockRikishi("w", { division: "makuuchi", rank: "maegashira" });
+    const east = createRikishiFixture("e", { division: "makuuchi", rank: "maegashira" });
+    const west = createRikishiFixture("w", { division: "makuuchi", rank: "maegashira" });
     const impact = captureImpact(east, west);
     const byDiv = assertDefined(
       impact.historyUpdates?.allTimeKimariteByDivision,
@@ -226,8 +226,8 @@ describe("per-division kimarite capture (interactive path)", () => {
   });
 
   it("attributes a juryo-makuuchi cross-division bout to makuuchi (the higher division)", () => {
-    const east = mockRikishi("e", { division: "juryo", rank: "juryo" });
-    const west = mockRikishi("w", { division: "makuuchi", rank: "maegashira" });
+    const east = createRikishiFixture("e", { division: "juryo", rank: "juryo" });
+    const west = createRikishiFixture("w", { division: "makuuchi", rank: "maegashira" });
     const impact = captureImpact(east, west);
     const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
     expect(byDiv?.makuuchi?.yorikiri).toBe(1);
@@ -235,8 +235,8 @@ describe("per-division kimarite capture (interactive path)", () => {
   });
 
   it("attributes a juryo bout to juryo, not makuuchi", () => {
-    const east = mockRikishi("e", { division: "juryo", rank: "juryo" });
-    const west = mockRikishi("w", { division: "juryo", rank: "juryo" });
+    const east = createRikishiFixture("e", { division: "juryo", rank: "juryo" });
+    const west = createRikishiFixture("w", { division: "juryo", rank: "juryo" });
     const impact = captureImpact(east, west);
     const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
     expect(byDiv?.juryo?.yorikiri).toBe(1);
@@ -244,9 +244,9 @@ describe("per-division kimarite capture (interactive path)", () => {
   });
 
   it("preserves existing bucket counts when incrementing", () => {
-    const east = mockRikishi("e", { division: "makuuchi", rank: "maegashira" });
-    const west = mockRikishi("w", { division: "makuuchi", rank: "maegashira" });
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("e", { division: "makuuchi", rank: "maegashira" });
+    const west = createRikishiFixture("w", { division: "makuuchi", rank: "maegashira" });
+    const basho = createBashoFixture();
     const world = worldWithSponsor(
       new Map([
         ["e", east],

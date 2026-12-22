@@ -8,12 +8,12 @@ import {
 import { createEmptyImpact } from "@/engine/core/StateImpact";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makePipelineWorld(dayIndexGlobal = 0): WorldState {
-  return makeMockWorld({ dayIndexGlobal });
+  return createWorldFixture({ dayIndexGlobal });
 }
 
 describe("emptyDeltas", () => {
@@ -197,8 +197,8 @@ describe("pipelineRunner", () => {
   });
 
   it("does not snapshot state for pure phases, allowing in-place mutations to persist on error", () => {
-    const heya = mockHeya("h1", { prestige: 10 });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const heya = createHeyaFixture("h1", { prestige: 10 });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
 
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 

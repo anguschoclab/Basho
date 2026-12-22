@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeMinimalBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -12,8 +12,8 @@ describe("boutNarrative generates entity link markup", () => {
   });
 
   it("pbpLines contain [[rikishi:...]] markup for east/west names", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama", injured: false });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji", injured: false });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama", injured: false });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji", injured: false });
     const world = makeBoutWorld(east, west);
     const result = makeMinimalBoutResult();
 
@@ -28,8 +28,8 @@ describe("boutNarrative generates entity link markup", () => {
   });
 
   it("finish line contains [[rikishi:...]] markup for winner and loser", () => {
-    const east = mockRikishi("r-east", { shikona: "Asanoyama", injured: false });
-    const west = mockRikishi("r-west", { shikona: "Terunofuji", injured: false });
+    const east = createRikishiFixture("r-east", { shikona: "Asanoyama", injured: false });
+    const west = createRikishiFixture("r-west", { shikona: "Terunofuji", injured: false });
     const world = makeBoutWorld(east, west);
     const result = makeMinimalBoutResult({ winner: "east" });
 

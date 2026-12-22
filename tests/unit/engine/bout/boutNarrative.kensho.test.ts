@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -26,10 +26,10 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["r1", east],
       ["r2", west],
@@ -47,8 +47,8 @@ function findKenshoLines(lines: PbpLine[]): PbpLine[] {
 
 describe("kensho narrative (7.3)", () => {
   it("pre-bout narrative mentions kensho when kenshoEnvelopes > 3", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "sekiwake", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "sekiwake", division: "makuuchi" });
     const world = makeWorld(east, west);
     const result = makeBoutResult({
       kenshoEnvelopes: 5,
@@ -100,8 +100,8 @@ describe("kensho narrative (7.3)", () => {
   });
 
   it("post-bout narrative references kensho for upset winners", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const world = makeWorld(east, west);
     const result = makeBoutResult({
       kenshoEnvelopes: 3,
@@ -130,8 +130,8 @@ describe("kensho narrative (7.3)", () => {
   });
 
   it("no kensho narrative when kenshoEnvelopes = 0", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const world = makeWorld(east, west);
     const result = makeBoutResult({ kenshoEnvelopes: 0 });
 
@@ -143,8 +143,8 @@ describe("kensho narrative (7.3)", () => {
   });
 
   it("no pre-bout kensho when kenshoEnvelopes <= 3", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const world = makeWorld(east, west);
     const result = makeBoutResult({ kenshoEnvelopes: 3 });
 

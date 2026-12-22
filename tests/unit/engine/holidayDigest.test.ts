@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { buildHolidayDigest, type HolidayGateTriggered } from "@/engine/calendar/holiday";
-import { createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { EngineEvent, EngineEventType } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
@@ -20,7 +20,7 @@ function legacyType(type: string): EngineEventType {
 }
 
 function makeWorld(events: EngineEvent[]): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     events: { version: "1.0.0", log: events, dedupe: {} },
   });
 }

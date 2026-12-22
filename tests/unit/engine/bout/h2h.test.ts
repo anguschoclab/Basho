@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, beforeAll } from "vitest";
 import { updateH2H, generateH2HCommentary, getH2HReport } from "@/engine/bout/h2h";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { MatchResultLog } from "@/engine/types/records";
 import type { BoutResult } from "@/engine/types/basho";
 import type { H2HRecord } from "@/engine/types/records";
@@ -30,8 +30,8 @@ function makeLog(
   };
 }
 
-function makeH2HWorld(...rikishiList: ReturnType<typeof mockRikishi>[]) {
-  return makeMockWorld({ rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
+function makeH2HWorld(...rikishiList: ReturnType<typeof createRikishiFixture>[]) {
+  return createWorldFixture({ rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
 }
 
 function requireWorldRikishi(world: ReturnType<typeof makeH2HWorld>, id: string) {
@@ -44,8 +44,8 @@ function requireWorldRikishi(world: ReturnType<typeof makeH2HWorld>, id: string)
 
 describe("h2h.test.ts - win counting", () => {
   it("returns zeroed report when neither has faced the other", () => {
-    const a = mockRikishi("a", { id: "a", history: [] });
-    const b = mockRikishi("b", { id: "b", history: [] });
+    const a = createRikishiFixture("a", { id: "a", history: [] });
+    const b = createRikishiFixture("b", { id: "b", history: [] });
 
     const report = getH2HReport(a, b);
 
@@ -58,7 +58,7 @@ describe("h2h.test.ts - win counting", () => {
   });
 
   it("counts wins for A correctly", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [
         makeLog("b", true, { day: 1 }),
@@ -66,7 +66,7 @@ describe("h2h.test.ts - win counting", () => {
         makeLog("b", false, { day: 9 }),
       ],
     });
-    const b = mockRikishi("b", {
+    const b = createRikishiFixture("b", {
       id: "b",
       history: [
         makeLog("a", false, { day: 1 }),
@@ -83,11 +83,11 @@ describe("h2h.test.ts - win counting", () => {
   });
 
   it("counts wins for B when B dominates", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [makeLog("b", false), makeLog("b", false)],
     });
-    const b = mockRikishi("b", {
+    const b = createRikishiFixture("b", {
       id: "b",
       history: [makeLog("a", true), makeLog("a", true)],
     });
@@ -99,7 +99,7 @@ describe("h2h.test.ts - win counting", () => {
   });
 
   it("ignores history entries against unrelated opponents", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [
         makeLog("b", true),
@@ -107,7 +107,7 @@ describe("h2h.test.ts - win counting", () => {
         makeLog("d", true), // against someone else
       ],
     });
-    const b = mockRikishi("b", {
+    const b = createRikishiFixture("b", {
       id: "b",
       history: [makeLog("a", false)],
     });
@@ -126,7 +126,7 @@ describe("h2h.test.ts - win counting", () => {
 
 describe("h2h.test.ts - recent meetings ordering", () => {
   it("returns recent meetings sorted newest-first by year then day", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [
         makeLog("b", true, { year: 2024, day: 1, bashoId: "2024-01" }),
@@ -134,7 +134,7 @@ describe("h2h.test.ts - recent meetings ordering", () => {
         makeLog("b", true, { year: 2024, day: 9, bashoId: "2024-03" }),
       ],
     });
-    const b = mockRikishi("b", { id: "b", history: [] });
+    const b = createRikishiFixture("b", { id: "b", history: [] });
 
     const { recentMeetings } = getH2HReport(a, b);
 
@@ -150,8 +150,8 @@ describe("h2h.test.ts - recent meetings ordering", () => {
     const history: MatchResultLog[] = Array.from({ length: 10 }, (_, i) =>
       makeLog("b", i % 2 === 0, { year: 2020 + i, day: 1, bashoId: `${2020 + i}-01` })
     );
-    const a = mockRikishi("a", { id: "a", history });
-    const b = mockRikishi("b", { id: "b", history: [] });
+    const a = createRikishiFixture("a", { id: "a", history });
+    const b = createRikishiFixture("b", { id: "b", history: [] });
 
     const { recentMeetings } = getH2HReport(a, b);
 
@@ -159,14 +159,14 @@ describe("h2h.test.ts - recent meetings ordering", () => {
   });
 
   it("sets winnerId correctly for each meeting", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [
         makeLog("b", true, { year: 2025, day: 3 }),
         makeLog("b", false, { year: 2025, day: 1 }),
       ],
     });
-    const b = mockRikishi("b", { id: "b", history: [] });
+    const b = createRikishiFixture("b", { id: "b", history: [] });
 
     const { recentMeetings } = getH2HReport(a, b);
 
@@ -175,11 +175,11 @@ describe("h2h.test.ts - recent meetings ordering", () => {
   });
 
   it("records kimarite from MatchResultLog", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       history: [makeLog("b", true, { kimarite: "uwatenage" })],
     });
-    const b = mockRikishi("b", { id: "b", history: [] });
+    const b = createRikishiFixture("b", { id: "b", history: [] });
 
     const { recentMeetings } = getH2HReport(a, b);
 
@@ -193,8 +193,8 @@ describe("h2h.test.ts - recent meetings ordering", () => {
 
 describe("updateH2H", () => {
   it("increments winner.h2h[loser.id].wins and sets lastMatch", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", { id: "l" });
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", { id: "l" });
     const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
@@ -209,8 +209,8 @@ describe("updateH2H", () => {
   });
 
   it("increments loser.h2h[winner.id].losses", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", { id: "l" });
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", { id: "l" });
     const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 8);
@@ -223,8 +223,8 @@ describe("updateH2H", () => {
   });
 
   it("accumulates on repeated calls", () => {
-    const a = mockRikishi("a", { id: "a" });
-    const b = mockRikishi("b", { id: "b" });
+    const a = createRikishiFixture("a", { id: "a" });
+    const b = createRikishiFixture("b", { id: "b" });
     const r = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     let world = makeH2HWorld(a, b);
@@ -255,13 +255,13 @@ describe("updateH2H", () => {
 
   // Streak logic
   it("continues a positive winning streak for the winner", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: {
         l: { wins: 2, losses: 0, streak: 2, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l", {
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: {
         w: { wins: 0, losses: 2, streak: -2, lastMatch: null },
@@ -280,13 +280,13 @@ describe("updateH2H", () => {
   });
 
   it("resets a negative streak to 1 when the winner wins", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: {
         l: { wins: 0, losses: 3, streak: -3, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l", { id: "l" });
+    const loser = createRikishiFixture("l", { id: "l" });
     const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
@@ -297,8 +297,8 @@ describe("updateH2H", () => {
   });
 
   it("resets a positive streak to -1 when the loser loses", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", {
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: {
         w: { wins: 4, losses: 0, streak: 4, lastMatch: null },
@@ -314,13 +314,13 @@ describe("updateH2H", () => {
   });
 
   it("starts streak at 1 / -1 from a zero baseline", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: {
         l: { wins: 0, losses: 0, streak: 0, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l", {
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: {
         w: { wins: 0, losses: 0, streak: 0, lastMatch: null },
@@ -338,13 +338,13 @@ describe("updateH2H", () => {
 
   // Record preservation & metadata
   it("preserves unrelated h2h entries for both rikishi", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: {
         other: { wins: 5, losses: 2, streak: 1, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l", {
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: {
         another: { wins: 3, losses: 1, streak: 2, lastMatch: null },
@@ -361,8 +361,8 @@ describe("updateH2H", () => {
   });
 
   it("populates lastMatch with bashoId, year, and day", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", { id: "l" });
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", { id: "l" });
     const result = mockBoutResult({ boutId: "b-1", kimarite: "oshidashi" });
 
     const impact = updateH2H(winner, loser, result, "natsu-2025", 2025, 12);
@@ -379,8 +379,8 @@ describe("updateH2H", () => {
 
   // Impact contract & resolver
   it("returns a StateImpact with exactly two rikishiUpdates entries and no side-effects", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", { id: "l" });
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", { id: "l" });
     const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
@@ -394,9 +394,9 @@ describe("updateH2H", () => {
   });
 
   it("correctly resolves via applyImpact", () => {
-    const winner = mockRikishi("w", { id: "w" });
-    const loser = mockRikishi("l", { id: "l" });
-    const world = makeMockWorld({
+    const winner = createRikishiFixture("w", { id: "w" });
+    const loser = createRikishiFixture("l", { id: "l" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w", winner],
         ["l", loser],
@@ -420,11 +420,11 @@ describe("updateH2H", () => {
   // Edge cases
   it("handles rikishi with undefined h2h maps", () => {
     // h2h is a required field — undefined probes the legacy-save defensive path.
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: malformedInput<Record<string, H2HRecord>>(undefined, "legacy rikishi missing h2h map"),
     });
-    const loser = mockRikishi("l", {
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: malformedInput<Record<string, H2HRecord>>(undefined, "legacy rikishi missing h2h map"),
     });
@@ -439,13 +439,13 @@ describe("updateH2H", () => {
   });
 
   it("handles an existing empty opponent record (all zeros)", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       id: "w",
       h2h: {
         l: { wins: 0, losses: 0, streak: 0, lastMatch: null },
       },
     });
-    const loser = mockRikishi("l", {
+    const loser = createRikishiFixture("l", {
       id: "l",
       h2h: {
         w: { wins: 0, losses: 0, streak: 0, lastMatch: null },
@@ -474,8 +474,8 @@ describe("generateH2HCommentary", () => {
   });
 
   it("returns a non-empty string for first meeting", () => {
-    const a = mockRikishi("a", { id: "a", h2h: {} });
-    const b = mockRikishi("b", { id: "b", h2h: {} });
+    const a = createRikishiFixture("a", { id: "a", h2h: {} });
+    const b = createRikishiFixture("b", { id: "b", h2h: {} });
 
     const text = generateH2HCommentary(a, b);
 
@@ -485,7 +485,7 @@ describe("generateH2HCommentary", () => {
   });
 
   it("returns a non-empty string for established rivalry", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       h2h: {
         b: {
@@ -502,7 +502,7 @@ describe("generateH2HCommentary", () => {
         },
       },
     });
-    const b = mockRikishi("b", { id: "b" });
+    const b = createRikishiFixture("b", { id: "b" });
 
     const text = generateH2HCommentary(a, b);
 
@@ -511,26 +511,26 @@ describe("generateH2HCommentary", () => {
   });
 
   it("is deterministic for identical inputs", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       h2h: {
         b: { wins: 5, losses: 5, streak: 0, lastMatch: null },
       },
     });
-    const b = mockRikishi("b", { id: "b" });
+    const b = createRikishiFixture("b", { id: "b" });
 
     expect(generateH2HCommentary(a, b)).toBe(generateH2HCommentary(a, b));
   });
 
   it("handles lopsided domination (P1 > P2)", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       shikona: "Alpha",
       h2h: {
         b: { wins: 4, losses: 0, streak: 4, lastMatch: null },
       },
     });
-    const b = mockRikishi("b", { id: "b", shikona: "Beta" });
+    const b = createRikishiFixture("b", { id: "b", shikona: "Beta" });
 
     const text = generateH2HCommentary(a, b);
     expect([
@@ -544,14 +544,14 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles lopsided domination (P2 > P1)", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       shikona: "Alpha",
       h2h: {
         b: { wins: 0, losses: 4, streak: -4, lastMatch: null },
       },
     });
-    const b = mockRikishi("b", { id: "b", shikona: "Beta" });
+    const b = createRikishiFixture("b", { id: "b", shikona: "Beta" });
 
     const text = generateH2HCommentary(a, b);
     expect([
@@ -565,14 +565,14 @@ describe("generateH2HCommentary", () => {
   });
 
   it("handles deadlock", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       shikona: "Alpha",
       h2h: {
         b: { wins: 3, losses: 2, streak: 1, lastMatch: null },
       },
     });
-    const b = mockRikishi("b", { id: "b", shikona: "Beta" });
+    const b = createRikishiFixture("b", { id: "b", shikona: "Beta" });
 
     const text = generateH2HCommentary(a, b);
     expect([
@@ -586,21 +586,21 @@ describe("generateH2HCommentary", () => {
   });
 
   it("falls back to generic text", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       shikona: "Alpha",
       h2h: {
         b: { wins: 3, losses: 1, streak: 1, lastMatch: null }, // 75% WR is NOT > 75%, diff 2 is NOT <= 1, streak is < 3
       },
     });
-    const b = mockRikishi("b", { id: "b", shikona: "Beta" });
+    const b = createRikishiFixture("b", { id: "b", shikona: "Beta" });
 
     const text = generateH2HCommentary(a, b);
     expect(text).toBe("Alpha leads the series 3 to 1.");
   });
 
   it("handles recent match fallback if lastMatch is present", () => {
-    const a = mockRikishi("a", {
+    const a = createRikishiFixture("a", {
       id: "a",
       shikona: "Alpha",
       h2h: {
@@ -618,7 +618,7 @@ describe("generateH2HCommentary", () => {
         },
       },
     });
-    const b = mockRikishi("b", { id: "b", shikona: "Beta" });
+    const b = createRikishiFixture("b", { id: "b", shikona: "Beta" });
 
     const text = generateH2HCommentary(a, b);
     expect([

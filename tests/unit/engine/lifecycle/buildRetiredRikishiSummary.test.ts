@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildRetiredRikishiSummary } from "@/engine/lifecycle/buildRetiredRikishiSummary";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
@@ -54,7 +54,7 @@ describe("buildRetiredRikishiSummary", () => {
       makeSnapshot(2005, "sekiwake", "makuuchi", 10, 5),
     ];
 
-    const rikishi = mockRikishi("r-1", {
+    const rikishi = createRikishiFixture("r-1", {
       shikona: "Wrestler-r-1",
       careerWins: 118,
       careerLosses: 67,
@@ -82,7 +82,7 @@ describe("buildRetiredRikishiSummary", () => {
   });
 
   it("handles rikishi with empty careerHistory", () => {
-    const rikishi = mockRikishi("r-empty", {
+    const rikishi = createRikishiFixture("r-empty", {
       careerHistory: [],
       careerWins: 0,
       careerLosses: 0,
@@ -112,7 +112,7 @@ describe("buildRetiredRikishiSummary", () => {
       makeSnapshot(2007, "maegashira", "makuuchi", 8, 7), // demoted
     ];
 
-    const rikishi = mockRikishi("r-peak", {
+    const rikishi = createRikishiFixture("r-peak", {
       careerHistory: snapshots,
       rank: "maegashira", // rank at retirement
       division: "makuuchi",
@@ -144,7 +144,7 @@ describe("buildRetiredRikishiSummary", () => {
       }),
     ];
 
-    const rikishi = mockRikishi("r-agg", {
+    const rikishi = createRikishiFixture("r-agg", {
       careerHistory: snapshots,
       retirementYear: 2006,
       retirementReason: "Age",
@@ -182,7 +182,7 @@ describe("buildRetiredRikishiSummary", () => {
       }),
     ];
 
-    const rikishi = mockRikishi("r-sansho", {
+    const rikishi = createRikishiFixture("r-sansho", {
       careerHistory: snapshots,
       retirementYear: 2008,
       retirementReason: "Age",
@@ -196,7 +196,7 @@ describe("buildRetiredRikishiSummary", () => {
   });
 
   it("totalEarnings from rikishi.economics?.totalEarnings ?? 0", () => {
-    const withEconomics = mockRikishi("r-eco", {
+    const withEconomics = createRikishiFixture("r-eco", {
       careerHistory: [],
       retirementYear: 2010,
       retirementReason: "Age",
@@ -205,7 +205,7 @@ describe("buildRetiredRikishiSummary", () => {
     });
     expect(buildRetiredRikishiSummary(withEconomics).totalEarnings).toBe(750_000);
 
-    const withoutEconomics = mockRikishi("r-noeco", {
+    const withoutEconomics = createRikishiFixture("r-noeco", {
       careerHistory: [],
       retirementYear: 2010,
       retirementReason: "Age",
@@ -215,7 +215,7 @@ describe("buildRetiredRikishiSummary", () => {
   });
 
   it("kinboshiCount from rikishi.economics?.kinboshiCount ?? 0", () => {
-    const withKinboshi = mockRikishi("r-kin", {
+    const withKinboshi = createRikishiFixture("r-kin", {
       careerHistory: [],
       retirementYear: 2010,
       retirementReason: "Age",
@@ -224,7 +224,7 @@ describe("buildRetiredRikishiSummary", () => {
     });
     expect(buildRetiredRikishiSummary(withKinboshi).kinboshiCount).toBe(7);
 
-    const withoutKinboshi = mockRikishi("r-nokin", {
+    const withoutKinboshi = createRikishiFixture("r-nokin", {
       careerHistory: [],
       retirementYear: 2010,
       retirementReason: "Age",
@@ -234,7 +234,7 @@ describe("buildRetiredRikishiSummary", () => {
   });
 
   it("carries debutYear onto the summary, falling back to earliest aggregate", () => {
-    const tracked = mockRikishi("r-debut", {
+    const tracked = createRikishiFixture("r-debut", {
       careerHistory: [],
       retirementYear: 2020,
       retirementReason: "Age",
@@ -243,7 +243,7 @@ describe("buildRetiredRikishiSummary", () => {
     });
     expect(buildRetiredRikishiSummary(tracked).debutYear).toBe(1998);
 
-    const untracked = mockRikishi("r-debut-fallback", {
+    const untracked = createRikishiFixture("r-debut-fallback", {
       careerHistory: [
         makeSnapshot(2004, "maegashira", "makuuchi", 10, 5),
         makeSnapshot(2003, "juryo", "juryo", 9, 6),
@@ -256,7 +256,7 @@ describe("buildRetiredRikishiSummary", () => {
   });
 
   it("preserves lineage and bloodlineTraitId for DynastyService compatibility", () => {
-    const rikishi = mockRikishi("r-lineage", {
+    const rikishi = createRikishiFixture("r-lineage", {
       careerHistory: [],
       retirementYear: 2010,
       retirementReason: "Age",

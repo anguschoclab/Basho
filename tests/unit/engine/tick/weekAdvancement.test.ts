@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 
@@ -11,7 +11,7 @@ import { advanceOneDay } from "@/engine/tick/tickDaily";
  */
 describe("calendar week advancement", () => {
   it("keeps week constant on non-weekly days", () => {
-    let world = makeMockWorld({ runtime: { daysSinceLastWeeklyTick: 0 } });
+    let world = createWorldFixture({ runtime: { daysSinceLastWeeklyTick: 0 } });
     for (let i = 0; i < 6; i++) {
       world = advanceOneDay(world);
       expect(world.week).toBe(1);
@@ -20,21 +20,21 @@ describe("calendar week advancement", () => {
   });
 
   it("increments week + currentWeek when the weekly gate fires (day 7)", () => {
-    let world = makeMockWorld({ runtime: { daysSinceLastWeeklyTick: 0 } });
+    let world = createWorldFixture({ runtime: { daysSinceLastWeeklyTick: 0 } });
     for (let i = 0; i < 7; i++) world = advanceOneDay(world);
     expect(world.week).toBe(2);
     expect(world.calendar?.currentWeek).toBe(2);
   });
 
   it("keeps incrementing on subsequent weekly gates", () => {
-    let world = makeMockWorld({ runtime: { daysSinceLastWeeklyTick: 0 } });
+    let world = createWorldFixture({ runtime: { daysSinceLastWeeklyTick: 0 } });
     for (let i = 0; i < 14; i++) world = advanceOneDay(world);
     expect(world.week).toBe(3);
     expect(world.calendar?.currentWeek).toBe(3);
   });
 
   it("does not increment week when the weekly counter is mid-cycle", () => {
-    let world = makeMockWorld({ runtime: { daysSinceLastWeeklyTick: 2 } });
+    let world = createWorldFixture({ runtime: { daysSinceLastWeeklyTick: 2 } });
     world = advanceOneDay(world);
     expect(world.week).toBe(1);
     world = advanceOneDay(world);

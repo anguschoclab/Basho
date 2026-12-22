@@ -5,7 +5,7 @@ import {
   checkYaocho,
   type YaochoIndicators,
 } from "@/engine/bout/yaocho";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -38,45 +38,45 @@ function makeBoutResult(
 
 describe("Yaocho — evaluateYaochoIndicators", () => {
   it("detects same-heya bout", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
 
     const indicators = evaluateYaochoIndicators(world, makeBoutResult(), basho, 15);
     expect(indicators.sameHeya).toBe(true);
   });
 
   it("detects different heya bout", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
 
     const indicators = evaluateYaochoIndicators(world, makeBoutResult(), basho, 15);
     expect(indicators.sameHeya).toBe(false);
   });
 
   it("detects 7-7 loser on senshuraku", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 10, losses: 5 }],
       ["r-west", { wins: 7, losses: 7 }],
@@ -87,15 +87,15 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
   });
 
   it("does not flag 7-7 on non-senshuraku days", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 10 });
+    const basho = createBashoFixture({ day: 10 });
     basho.standings = new Map([
       ["r-east", { wins: 10, losses: 5 }],
       ["r-west", { wins: 7, losses: 7 }],
@@ -106,15 +106,15 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
   });
 
   it("detects suspiciously short bout", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
 
     const result = makeBoutResult("r-east", "r-west", { duration: 2 });
     const indicators = evaluateYaochoIndicators(world, result, basho, 15);
@@ -122,15 +122,15 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
   });
 
   it("does not flag fusensho as suspiciously short", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
 
     const result = makeBoutResult("r-east", "r-west", {
       duration: 0,
@@ -203,15 +203,15 @@ describe("Yaocho — calculateYaochoChance", () => {
 
 describe("Yaocho — checkYaocho", () => {
   it("skips fusensho results", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 7, losses: 7 }],
       ["r-west", { wins: 7, losses: 7 }],
@@ -227,15 +227,15 @@ describe("Yaocho — checkYaocho", () => {
   });
 
   it("does not trigger for clean bouts with no indicators", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
     basho.standings = new Map([
       ["r-east", { wins: 3, losses: 2 }],
       ["r-west", { wins: 2, losses: 3 }],
@@ -253,15 +253,15 @@ describe("Yaocho — checkYaocho", () => {
   });
 
   it("can trigger for same-heya 7-7 senshuraku bout", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 8, losses: 6 }],
       ["r-west", { wins: 7, losses: 7 }],
@@ -284,15 +284,15 @@ describe("Yaocho — checkYaocho", () => {
   });
 
   it("is deterministic given the same seed", () => {
-    const east = mockRikishi("r-east", { heyaId: "heya-1" });
-    const west = mockRikishi("r-west", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r-east", east],
         ["r-west", west],
       ]),
     }) as WorldState;
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 8, losses: 6 }],
       ["r-west", { wins: 7, losses: 7 }],

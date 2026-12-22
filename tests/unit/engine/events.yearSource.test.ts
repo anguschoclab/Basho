@@ -1,10 +1,10 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { logEngineEvent } from "@/engine/events/events";
 
 describe("events year source of truth", () => {
   it("logEngineEvent uses world.year even when calendar.year differs", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     });
@@ -21,7 +21,7 @@ describe("events year source of truth", () => {
   });
 
   it("logEngineEvent falls back to world.year when calendar.year is absent", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     });

@@ -27,7 +27,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -46,8 +46,8 @@ vi.mock("@/components/bookmark/BookmarkButton", () => ({
 // polished path and is why this gate read 0 on ~99% of generated rosters.
 const avatarSvgs = (c: HTMLElement | Document) => c.querySelectorAll("[data-avatar]");
 
-function rikishi(id: string, over: Parameters<typeof mockRikishi>[1] = {}): Rikishi {
-  return mockRikishi(id, {
+function rikishi(id: string, over: Parameters<typeof createRikishiFixture>[1] = {}): Rikishi {
+  return createRikishiFixture(id, {
     shikona: `Rikishi-${id}`,
     heyaId: "h1",
     nationality: "Japan",
@@ -104,7 +104,7 @@ describe("avatar coverage — roster & stable surfaces", () => {
         role: "oyakata",
       }),
     } as Oyakata;
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       name: "Test Heya",
       statureBand: "established",
       rikishiIds: [],
@@ -151,7 +151,7 @@ describe("avatar coverage — ceremonies & rivalries", () => {
   });
 
   it("RivalryCard renders avatars for both rikishi", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["rA", rikishi("rA")],
         ["rB", rikishi("rB", { side: "west" })],

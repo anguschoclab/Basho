@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import React from "react";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/state/game/useGame");
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     competition: {},
     year: 2026,
     week: 5,

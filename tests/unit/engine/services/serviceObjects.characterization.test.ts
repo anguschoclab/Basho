@@ -15,15 +15,15 @@ import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { GlobalCupMatch } from "@/engine/types/globalCup";
 
 // Migration-explicit input restoration: these golden masters pin exact output
-// for the pre-migration utils.mockRikishi defaults — restored explicitly here
+// for the pre-migration utils.createRikishiFixture defaults — restored explicitly here
 // rather than retraining the snapshots onto new arbitrary input data.
-function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
-  return mockRikishi(id, {
+function legacyRikishi(id: string, overrides: Parameters<typeof createRikishiFixture>[1] = {}) {
+  return createRikishiFixture(id, {
     shikona: `Wrestler-${id}`,
     heyaId: `heya-${id}`,
     nationality: "JP",
@@ -64,36 +64,36 @@ function impactDigest(impact: unknown): string {
 describe("CrisisService — golden master", () => {
   it("empty world across weeks (no-crisis vs triggered depends on seeded roll)", () => {
     for (const week of [1, 2, 3, 4, 5]) {
-      const world = makeMockWorld({ week });
+      const world = createWorldFixture({ week });
       const impact = CrisisService.checkForWeeklyCrisis(world);
       expect(impactDigest(impact)).toMatchSnapshot();
     }
   });
 
   it("_autonomousSim world always yields empty impact", () => {
-    const world = makeMockWorld({ week: 3 });
+    const world = createWorldFixture({ week: 3 });
     (world as { _autonomousSim?: boolean })._autonomousSim = true;
     expect(impactDigest(CrisisService.checkForWeeklyCrisis(world))).toMatchSnapshot();
   });
 
   it("rollEvent registry selection across seeds", () => {
     for (const week of [7, 11, 13]) {
-      const world = makeMockWorld({ week });
+      const world = createWorldFixture({ week });
       expect(CrisisService.rollEvent(world)).toMatchSnapshot();
     }
   });
 });
 
 describe("DynastyService — golden master", () => {
-  function worldWithOyakata(age: number, successors: Array<ReturnType<typeof mockRikishi>> = []) {
-    const heya = makeMockHeya("heya-1", {
+  function worldWithOyakata(age: number, successors: Array<ReturnType<typeof createRikishiFixture>> = []) {
+    const heya = createHeyaFixture("heya-1", {
       // Migration-explicit input restoration: golden master pins output for
       // the legacy utils default heya name (hyphenated).
       name: "Heya-heya-1",
       oyakataId: "oya-1",
       rikishiIds: successors.map((r) => r.id),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([[heya.id, heya]]),
       rikishi: toIdMap(successors),
       activeRikishiIds: new Set(successors.map((r) => r.id)),
@@ -176,7 +176,7 @@ describe("GlobalCupService — golden master", () => {
       legacyRikishi("r-m10", { rank: "maegashira", rankNumber: 10, injured: true }),
       legacyRikishi("r-jry", { rank: "maegashira", division: "juryo", rankNumber: 2 }),
     ];
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi: toIdMap(roster),
       activeRikishiIds: new Set(roster.map((r) => r.id)),
     });
@@ -209,14 +209,14 @@ describe("GlobalCupService — golden master", () => {
 
 describe("YokozunaService — golden master", () => {
   function ydcWorld(historyLength = 2) {
-    return makeMockWorld({
+    return createWorldFixture({
       history: Array.from({ length: historyLength }, (_, i) => mockBashoResult({ id: `b${i}` })),
     });
   }
 
   it("evaluateCandidate across rikishi profiles", () => {
     const world = ydcWorld();
-    const cases: Array<[label: string, Partial<Parameters<typeof mockRikishi>[1]>]> = [
+    const cases: Array<[label: string, Partial<Parameters<typeof createRikishiFixture>[1]>]> = [
       ["maegashira-not-candidate", { rank: "maegashira" }],
       ["ozeki-14wins", { rank: "ozeki", currentBashoWins: 14 }],
       ["ozeki-10wins", { rank: "ozeki", currentBashoWins: 10 }],
@@ -225,7 +225,7 @@ describe("YokozunaService — golden master", () => {
       ["yokozuna-already", { rank: "yokozuna", currentBashoWins: 14 }],
     ];
     for (const [label, ov] of cases) {
-      const r = legacyRikishi(`r-${label}`, ov as Parameters<typeof mockRikishi>[1]);
+      const r = legacyRikishi(`r-${label}`, ov as Parameters<typeof createRikishiFixture>[1]);
       expect([label, YokozunaService.evaluateCandidate(world, r)]).toMatchSnapshot();
     }
   });

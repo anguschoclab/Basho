@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -18,10 +18,10 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
     const heyas = toKeyedMap(
       HEYA_IDS,
       (id) => id,
-      (id) => makeMockHeya(id, { funds: 50_000_000, rikishiIds: [] })
+      (id) => createHeyaFixture(id, { funds: 50_000_000, rikishiIds: [] })
     );
     const candidate = createCandidate("c1", { talentSeed: 80 });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas,
       rikishi: new Map(),
       recruitment: {

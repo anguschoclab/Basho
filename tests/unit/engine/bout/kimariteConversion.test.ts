@@ -25,7 +25,7 @@
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { rollKimariteAttempt } from "@/engine/bout/physics/battleShared";
-import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePushBattleState, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeEngineStateV2, makePushBattleState, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type { PhysicalBody } from "@/engine/types/combat-spatial";
 import type { KimariteAttempt } from "@/engine/types/combat-spatial";
 
@@ -48,10 +48,10 @@ function makeOvercommitFixture(
   victimMomentum: number,
   opts: { pullerTech?: number; victimBalance?: number } = {}
 ) {
-  const east = mockRikishi("east-puller", {
+  const east = createRikishiFixture("east-puller", {
     stats: { power: 60, speed: 65, technique: opts.pullerTech ?? 70, balance: 65 },
   });
-  const west = mockRikishi("west-charger", {
+  const west = createRikishiFixture("west-charger", {
     stats: { power: 65, speed: 60, technique: 55, balance: opts.victimBalance ?? 60 },
   });
   const base = makeEngineStateV2({
@@ -214,8 +214,8 @@ describe("failed-pull cost (WS1)", () => {
     let displaced = 0;
     for (let g = 0; g < 40; g++) {
       const x = g / 40;
-      const east = mockRikishi("east-charger", { stats: { power: 65, speed: 60, technique: 55, balance: 60 } });
-      const west = mockRikishi("west-puller", { stats: { power: 60, speed: 65, technique: 70, balance: 65 } });
+      const east = createRikishiFixture("east-charger", { stats: { power: 65, speed: 60, technique: 55, balance: 60 } });
+      const west = createRikishiFixture("west-puller", { stats: { power: 60, speed: 65, technique: 70, balance: 65 } });
       const base = makeEngineStateV2({
         phase: { tag: "push_battle", state: makePushBattleState() },
       });

@@ -10,7 +10,7 @@ import { render, screen, cleanup, within, fireEvent } from "@testing-library/rea
 import React from "react";
 import OyakataProfilePage, { PlayerOyakataRedirect } from "@/pages/OyakataProfilePage";
 import { useGame } from "@/state/game/useGame";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -83,7 +83,7 @@ function profileWorld(options: {
   playerHeyaId?: string;
   scoutingHeyaIds?: string[];
 }): WorldState {
-  const world = makeMockWorld({ year: 2030, playerHeyaId: options.playerHeyaId });
+  const world = createWorldFixture({ year: 2030, playerHeyaId: options.playerHeyaId });
   for (const o of options.oyakata) world.oyakata.set(o.id, o);
   for (const h of options.heyas ?? []) world.heyas.set(h.id, h);
   if (options.scoutingHeyaIds?.length) {
@@ -115,7 +115,7 @@ describe("OyakataProfilePage", () => {
   afterEach(() => cleanup());
 
   it("renders the oyakata header with the public record", () => {
-    const o = mockOyakata("o1", {
+    const o = createOyakataFixture("o1", {
       name: "Chiganoura",
       age: 58,
       heyaId: "h1",
@@ -124,7 +124,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [mockHeya("h1", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [createHeyaFixture("h1", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -135,7 +135,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("renders the manager record grid including produced-rank counters", () => {
-    const o = mockOyakata("o1", { name: "Chiganoura", tenure: FULL_TENURE });
+    const o = createOyakataFixture("o1", { name: "Chiganoura", tenure: FULL_TENURE });
     const world = profileWorld({ oyakata: [o], playerHeyaId: "h1" });
     mockContext(world);
     render(<OyakataProfilePage />);
@@ -148,7 +148,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("shows full intel for the player's own oyakata", () => {
-    const o = mockOyakata("o1", {
+    const o = createOyakataFixture("o1", {
       name: "Chiganoura",
       heyaId: "h1",
       archetype: "traditionalist",
@@ -163,7 +163,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("hides private intel for an unscouted rival oyakata", () => {
-    const o = mockOyakata("o1", {
+    const o = createOyakataFixture("o1", {
       name: "Chiganoura",
       heyaId: "h9",
       archetype: "traditionalist",
@@ -171,7 +171,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [mockHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [createHeyaFixture("h9", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -184,7 +184,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("reveals intel for a rival oyakata whose stable is scouted", () => {
-    const o = mockOyakata("o1", {
+    const o = createOyakataFixture("o1", {
       name: "Chiganoura",
       heyaId: "h9",
       archetype: "scientist",
@@ -192,7 +192,7 @@ describe("OyakataProfilePage", () => {
     });
     const world = profileWorld({
       oyakata: [o],
-      heyas: [mockHeya("h9", { name: "Miyagino", oyakataId: "o1" })],
+      heyas: [createHeyaFixture("h9", { name: "Miyagino", oyakataId: "o1" })],
       playerHeyaId: "h1",
       scoutingHeyaIds: ["h9"],
     });
@@ -204,7 +204,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("shows the succession card only for the player's own stable", () => {
-    const own = mockOyakata("o1", {
+    const own = createOyakataFixture("o1", {
       name: "Own Elder",
       heyaId: "h1",
       successionReadiness: "transitioning",
@@ -215,7 +215,7 @@ describe("OyakataProfilePage", () => {
     expect(screen.getByText(/succession/i)).toBeTruthy();
     unmount();
 
-    const rival = mockOyakata("o1", {
+    const rival = createOyakataFixture("o1", {
       name: "Rival Elder",
       heyaId: "h9",
       successionReadiness: "transitioning",
@@ -226,7 +226,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("renders emeritus and elder-status badges", () => {
-    const o = mockOyakata("o1", {
+    const o = createOyakataFixture("o1", {
       name: "Elder One",
       isEmeritus: true,
       elderStatus: "ichidai_toshiyori",
@@ -246,8 +246,8 @@ describe("OyakataProfilePage", () => {
   });
 
   it("directory lists all oyakata and navigates to their profiles", () => {
-    const o1 = mockOyakata("o1", { name: "Alpha Elder" });
-    const o2 = mockOyakata("o2", { name: "Beta Elder", heyaId: "h2" });
+    const o1 = createOyakataFixture("o1", { name: "Alpha Elder" });
+    const o2 = createOyakataFixture("o2", { name: "Beta Elder", heyaId: "h2" });
     const world = profileWorld({ oyakata: [o1, o2], playerHeyaId: "h1" });
     mockContext(world);
     render(<OyakataProfilePage />);
@@ -271,8 +271,8 @@ describe("PlayerOyakataRedirect (/stable/oyakata)", () => {
 
   it("redirects to the player's oyakata profile", () => {
     const world = profileWorld({
-      oyakata: [mockOyakata("o1", { heyaId: "h1" })],
-      heyas: [mockHeya("h1", { oyakataId: "o1" })],
+      oyakata: [createOyakataFixture("o1", { heyaId: "h1" })],
+      heyas: [createHeyaFixture("h1", { oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
     mockContext(world);
@@ -287,7 +287,7 @@ describe("PlayerOyakataRedirect (/stable/oyakata)", () => {
   it("renders a not-found state when the player heya has no oyakata", () => {
     const world = profileWorld({
       oyakata: [],
-      heyas: [mockHeya("h1", { oyakataId: "missing" })],
+      heyas: [createHeyaFixture("h1", { oyakataId: "missing" })],
       playerHeyaId: "h1",
     });
     mockContext(world);

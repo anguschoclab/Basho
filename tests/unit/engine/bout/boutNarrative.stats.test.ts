@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: id === "east" ? "East Rikishi" : "West Rikishi",
     careerWins: 10,
     careerLosses: 5,
@@ -53,9 +53,9 @@ function makeWorld(opts?: {
     inBoutInjury: null,
     isTimeout: false,
   };
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     competition: {
-      basho: makeMockBasho({
+      basho: createBashoFixture({
         bashoName: "hatsu" as BashoName,
         day,
         standings,

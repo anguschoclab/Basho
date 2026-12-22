@@ -5,7 +5,7 @@ import { PastBashosTab } from "@/components/almanac/AlmanacTabs";
 import type { BashoResult } from "@/engine/types/basho";
 import type { BashoAttendanceSummary } from "@/engine/types/attendance";
 import type { WorldState } from "@/engine/types/world";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { retiredSummary } from "@tests/helpers/retiredSummary";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -48,7 +48,7 @@ function makeAttendanceSummary(
 }
 
 function worldWith(history: BashoResult[]): WorldState {
-  return makeMockWorld({ history });
+  return createWorldFixture({ history });
 }
 
 describe("PastBashosTab — conditional attendance honesty", () => {

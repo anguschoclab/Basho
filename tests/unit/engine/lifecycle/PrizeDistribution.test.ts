@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { distributePrizes } from "@/engine/lifecycle/PrizeDistribution";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makuuchi",
     rank: "maegashira",
     heyaId: "test-heya",
@@ -132,7 +132,7 @@ describe("PrizeDistribution — W AA sanshō ordinals", () => {
       standings: new Map([["m1", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { impact } = distributePrizes(world, basho, "y1");
 
     const awardEvents = (impact.events ?? []).filter((e) => e.type === "AWARD_CONFERRED");
@@ -156,7 +156,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map([["w1", { wins: 15, losses: 0 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["w1", winner]]),
       currentBasho: basho,
     });
@@ -186,7 +186,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map([["m1", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "y1");
     expect(prizes.shukunsho).toEqual(["m1"]);
   });
@@ -223,7 +223,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map([["m1", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { impact } = distributePrizes(world, basho, "y1");
     const m1Update = impact.entities?.rikishiUpdates?.get("m1");
     // After Bug 11 fix, popularity should be boosted from 50
@@ -241,7 +241,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() => distributePrizes(world, basho, "nobody")).not.toThrow();
   });
 
@@ -256,7 +256,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() => distributePrizes(world, basho, "ghost")).not.toThrow();
   });
 
@@ -281,7 +281,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map([["m1", { wins: 8, losses: 7 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { impact } = distributePrizes(world, basho, "y1");
     const m1Update = impact.entities?.rikishiUpdates?.get("m1");
     expect(m1Update?.economics?.cash ?? 0).toBeGreaterThan(0);
@@ -300,7 +300,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map([["y1", { wins: 14, losses: 1 }]]),
       isActive: true,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y1", yokozuna]]),
       currentBasho: basho,
     });
@@ -369,7 +369,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "y1");
     const count = [prizes.shukunsho, prizes.kantosho, prizes.ginoSho].filter(
       (ids) => ids.length > 0
@@ -411,7 +411,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "nobody");
     expect(prizes.kantosho).toEqual(["m1", "m2"]);
     for (const rid of ["m1", "m2"]) {
@@ -471,7 +471,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const world = createWorldFixture({ rikishi: rikishiMap, currentBasho: basho });
     const { prizes, impact } = distributePrizes(world, basho, "y1");
     expect(prizes.shukunsho).toContain("m1");
     expect(prizes.kantosho).toContain("m1");
@@ -500,7 +500,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ rikishi: new Map(), currentBasho: basho });
+    const world = createWorldFixture({ rikishi: new Map(), currentBasho: basho });
     expect(() => distributePrizes(world, basho, "nobody")).not.toThrow();
   });
 
@@ -515,7 +515,7 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
       standings: new Map(),
       isActive: true,
     };
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     const result = distributePrizes(world, basho, "nobody");
     expect(Array.isArray(result.prizes.shukunsho)).toBe(true);
     expect(Array.isArray(result.prizes.kantosho)).toBe(true);

@@ -7,16 +7,16 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { EventBus } from "@/engine/events/EventBus";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 
 function seededWorld(): WorldState {
-  const east = mockRikishi("r-east", { shikona: "Eastho", heyaId: "heya-1" });
-  const west = mockRikishi("r-west", { shikona: "Westzan", heyaId: "heya-2" });
-  const heya1 = makeMockHeya("heya-1", { name: "East Stable" });
-  const heya2 = makeMockHeya("heya-2", { name: "West Stable" });
-  return makeMockWorld({
+  const east = createRikishiFixture("r-east", { shikona: "Eastho", heyaId: "heya-1" });
+  const west = createRikishiFixture("r-west", { shikona: "Westzan", heyaId: "heya-2" });
+  const heya1 = createHeyaFixture("heya-1", { name: "East Stable" });
+  const heya2 = createHeyaFixture("heya-2", { name: "West Stable" });
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],

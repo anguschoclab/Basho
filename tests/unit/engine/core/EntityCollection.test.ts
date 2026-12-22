@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { EntityCollection } from "@/engine/core/EntityCollection";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("EntityCollection", () => {
-  const activeRikishi = mockRikishi("r1", { heyaId: "h1", isRetired: false });
-  const activeRikishi2 = mockRikishi("r2", { heyaId: "h2", isRetired: false });
-  const retiredRikishi = mockRikishi("r3", { heyaId: "h1", isRetired: true });
+  const activeRikishi = createRikishiFixture("r1", { heyaId: "h1", isRetired: false });
+  const activeRikishi2 = createRikishiFixture("r2", { heyaId: "h2", isRetired: false });
+  const retiredRikishi = createRikishiFixture("r3", { heyaId: "h1", isRetired: true });
 
-  const mockHeya1 = makeMockHeya("h1", { name: "Heya 1", rikishiIds: ["r1", "r3"] });
-  const mockHeya2 = makeMockHeya("h2", { name: "Heya 2", rikishiIds: ["r2"] });
+  const mockHeya1 = createHeyaFixture("h1", { name: "Heya 1", rikishiIds: ["r1", "r3"] });
+  const mockHeya2 = createHeyaFixture("h2", { name: "Heya 2", rikishiIds: ["r2"] });
 
-  const mockWorld = makeMockWorld({
+  const mockWorld = createWorldFixture({
     rikishi: new Map([
       ["r2", activeRikishi2],
       ["r1", activeRikishi],

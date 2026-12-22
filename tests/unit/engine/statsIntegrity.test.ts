@@ -4,7 +4,7 @@ import { applyWeeklyTraining } from "@/engine/training/TrainingService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { applyWeeklySparring } from "@/engine/training/SparringService";
 import { SimTuningService } from "@/engine/simulation/SimTuningService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -28,8 +28,8 @@ const bashoHistoryEntry = (yushoId: string): BashoResult =>
 
 describe("stats integrity (no NaN, no wipe)", () => {
   it("publishBanzukeUpdate preserves the full stats object for a normal rikishi", () => {
-    const world = makeMockWorld({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
-    const r = mockRikishi("r1", {
+    const world = createWorldFixture({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
+    const r = createRikishiFixture("r1", {
       rank: "maegashira",
       stats: {
         power: 71,
@@ -41,7 +41,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]),
     });
@@ -59,8 +59,8 @@ describe("stats integrity (no NaN, no wipe)", () => {
   });
 
   it("publishBanzukeUpdate debuffs warned yokozuna without dropping other stats", () => {
-    const world = makeMockWorld({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
-    const r = mockRikishi("r1", {
+    const world = createWorldFixture({ cyclePhase: "post_basho", history: [bashoHistoryEntry("r2")] });
+    const r = createRikishiFixture("r1", {
       rank: "yokozuna",
       pressureScore: 1, // subpar basho makes pressureScore 2 → warning fires
       stats: {
@@ -73,7 +73,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]),
     });
@@ -89,7 +89,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
   });
 
   it("applyWeeklyTraining keeps every STAT_GROUP key finite when stats lack aggression", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const partial = {
       power: 60,
       speed: 55,
@@ -101,7 +101,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
       // aggression intentionally missing — the STAT_GROUP enforcement loop
       // previously ran Math.min(ceiling, undefined) → NaN
     } as RikishiStats;
-    const r = mockRikishi("r1", { injured: false });
+    const r = createRikishiFixture("r1", { injured: false });
     r.stats = partial;
     r.heyaId = "h1";
     world.rikishi.set("r1", r);
@@ -123,10 +123,10 @@ describe("stats integrity (no NaN, no wipe)", () => {
   });
 
   it("applyMentorshipBonuses never writes NaN when stats fields are absent", () => {
-    const world = makeMockWorld({});
-    const mentor = mockRikishi("m1", { rank: "ozeki", stats: { technique: 90 } });
+    const world = createWorldFixture({});
+    const mentor = createRikishiFixture("m1", { rank: "ozeki", stats: { technique: 90 } });
     mentor.heyaId = "h1";
-    const apprentice = mockRikishi("a1", { rank: "jonokuchi", stats: { technique: 30 } });
+    const apprentice = createRikishiFixture("a1", { rank: "jonokuchi", stats: { technique: 30 } });
     apprentice.heyaId = "h1";
     apprentice.mentorId = "m1";
     // Strip a field the bleed math reads — must not poison the write.
@@ -140,9 +140,9 @@ describe("stats integrity (no NaN, no wipe)", () => {
   });
 
   it("applyWeeklySparring never propagates a NaN stat into the four bleed stats", () => {
-    const world = makeMockWorld({});
-    const a = mockRikishi("a1", { stats: { power: 80, speed: 75, technique: 70 } });
-    const b = mockRikishi("b1", { stats: { power: 40, speed: 35, technique: 30 } });
+    const world = createWorldFixture({});
+    const a = createRikishiFixture("a1", { stats: { power: 80, speed: 75, technique: 70 } });
+    const b = createRikishiFixture("b1", { stats: { power: 40, speed: 35, technique: 30 } });
     a.heyaId = "h1";
     b.heyaId = "h1";
     // NaN on the weaker partner — sparring must not write it back into stats.
@@ -175,8 +175,8 @@ describe("stats integrity (no NaN, no wipe)", () => {
   });
 
   it("SimTuningService.statAverages stay finite when a rikishi carries a NaN stat", () => {
-    const world = makeMockWorld({});
-    const r = mockRikishi("r1", { stats: { power: 70 } });
+    const world = createWorldFixture({});
+    const r = createRikishiFixture("r1", { stats: { power: 70 } });
     r.stats.power = malformedInput<number>(NaN, "stat averages must stay finite when a rikishi carries a NaN stat");
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);

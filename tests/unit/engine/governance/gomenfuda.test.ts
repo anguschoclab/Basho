@@ -9,14 +9,14 @@ import {
 } from "@/engine/governance/services/GomenfudaService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Gomenfuda reputation penalty", () => {
   it("first gomenfuda applies base reputation penalty", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -29,13 +29,13 @@ describe("Gomenfuda reputation penalty", () => {
   });
 
   it("consecutive gomenfuda applies multiplied penalty", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 100000,
       reputation: 50,
       gomenfudaByYear: { 2025: 1 },
     });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
@@ -53,9 +53,9 @@ describe("Gomenfuda reputation penalty", () => {
   });
 
   it("marks rikishi as absentFinalDay", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -69,13 +69,13 @@ describe("Gomenfuda reputation penalty", () => {
 
 describe("Gomenfuda sanction threshold", () => {
   it("triggers JSA sanction warning at threshold", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 100000,
       reputation: 50,
       gomenfudaByYear: { 2025: SANCTION_THRESHOLD - 1 },
     });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
@@ -90,9 +90,9 @@ describe("Gomenfuda sanction threshold", () => {
   });
 
   it("no sanction warning below threshold", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -107,12 +107,12 @@ describe("Gomenfuda sanction threshold", () => {
 
 describe("countGomenfudaForHeya", () => {
   it("returns 0 for heya with no gomenfuda", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(countGomenfudaForHeya(world, "heya-1", 2024)).toBe(0);
   });
 
   it("counts gomenfuda events for the specified heya and year", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       events: {
         version: "1.0.0",
         log: [
@@ -139,7 +139,7 @@ describe("countGomenfudaForHeya", () => {
   });
 
   it("does not count events from other years", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       events: {
         version: "1.0.0",
         log: [
@@ -170,7 +170,7 @@ describe("hasSanctionWarning", () => {
         data: { status: "gomenfuda_posted", heyaId: "heya-1", year: 2025 },
       })
     );
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       events: { version: "1.0.0", log: events, dedupe: {} },
     });
@@ -178,7 +178,7 @@ describe("hasSanctionWarning", () => {
   });
 
   it("returns false below threshold", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       events: {
         version: "1.0.0",
@@ -205,9 +205,9 @@ describe("hasSanctionWarning", () => {
 
 describe("recordGomenfuda year-field bug fix", () => {
   it("countGomenfudaForHeya returns 1 after a single recordGomenfuda call", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
     });
@@ -220,11 +220,11 @@ describe("recordGomenfuda year-field bug fix", () => {
   });
 
   it("countGomenfudaForHeya returns 3 after three recordGomenfuda calls in same year", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1" });
-    const r2 = mockRikishi("r-2", { shikona: "Rikishi 2" });
-    const r3 = mockRikishi("r-3", { shikona: "Rikishi 3" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1" });
+    const r2 = createRikishiFixture("r-2", { shikona: "Rikishi 2" });
+    const r3 = createRikishiFixture("r-3", { shikona: "Rikishi 3" });
+    const world = createWorldFixture({
       rikishi: new Map([
         [r1.id, r1],
         [r2.id, r2],
@@ -243,11 +243,11 @@ describe("recordGomenfuda year-field bug fix", () => {
   });
 
   it("hasSanctionWarning returns true after 3 recordGomenfuda calls", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1" });
-    const r2 = mockRikishi("r-2", { shikona: "Rikishi 2" });
-    const r3 = mockRikishi("r-3", { shikona: "Rikishi 3" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1" });
+    const r2 = createRikishiFixture("r-2", { shikona: "Rikishi 2" });
+    const r3 = createRikishiFixture("r-3", { shikona: "Rikishi 3" });
+    const world = createWorldFixture({
       rikishi: new Map([
         [r1.id, r1],
         [r2.id, r2],
@@ -266,10 +266,10 @@ describe("recordGomenfuda year-field bug fix", () => {
   });
 
   it("consecutive multiplier applies when second recordGomenfuda sees first", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1" });
-    const r2 = mockRikishi("r-2", { shikona: "Rikishi 2" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1" });
+    const r2 = createRikishiFixture("r-2", { shikona: "Rikishi 2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         [r1.id, r1],
         [r2.id, r2],
@@ -310,9 +310,9 @@ describe("recordGomenfuda year-field bug fix", () => {
 
 describe("WITHDRAW_RIKISHI + recordGomenfuda integration", () => {
   it("player withdrawal mid-basho posts a gomenfuda when combined with recordGomenfuda", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi", heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi", heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
       cyclePhase: "active_basho",
@@ -330,9 +330,9 @@ describe("WITHDRAW_RIKISHI + recordGomenfuda integration", () => {
   });
 
   it("player withdrawal outside basho does NOT post a gomenfuda", () => {
-    const heya = makeMockHeya("heya-1", { funds: 100000, reputation: 50 });
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi", heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 100000, reputation: 50 });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi", heyaId: "heya-1" });
+    const world = createWorldFixture({
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya]]),
       cyclePhase: "interim",

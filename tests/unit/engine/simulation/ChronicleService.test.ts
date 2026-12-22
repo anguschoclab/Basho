@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { ChronicleService } from "@/engine/simulation/ChronicleService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 
 describe("ChronicleService.finalizeReport", () => {
   it("populates biggestScandals from discipline scandal events", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     world.narrative.events.log = [
       mockEngineEvent({
         year: 2025,
@@ -38,14 +38,14 @@ describe("ChronicleService.finalizeReport", () => {
   });
 
   it("populates greatestRivalries from h2h records, deduping pairs", () => {
-    const a = mockRikishi("r-a", { shikona: "Alpha" });
-    const b = mockRikishi("r-b", { shikona: "Beta" });
-    const c = mockRikishi("r-c", { shikona: "Gamma" });
+    const a = createRikishiFixture("r-a", { shikona: "Alpha" });
+    const b = createRikishiFixture("r-b", { shikona: "Beta" });
+    const c = createRikishiFixture("r-c", { shikona: "Gamma" });
     a.h2h = { "r-b": { wins: 10, losses: 8, lastMatch: null, streak: 0 } };
     b.h2h = { "r-a": { wins: 8, losses: 10, lastMatch: null, streak: 0 } };
     c.h2h = { "r-a": { wins: 2, losses: 1, lastMatch: null, streak: 0 } };
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([
         ["r-a", a],
@@ -71,12 +71,12 @@ describe("ChronicleService.finalizeReport", () => {
   });
 
   it("includes full retired rikishi h2h records from historicalRikishi", () => {
-    const a = mockRikishi("r-a", { shikona: "Alpha" });
-    const b = mockRikishi("r-b", { shikona: "Beta" });
+    const a = createRikishiFixture("r-a", { shikona: "Alpha" });
+    const b = createRikishiFixture("r-b", { shikona: "Beta" });
     a.h2h = { "r-b": { wins: 5, losses: 5, lastMatch: null, streak: 0 } };
     b.h2h = { "r-a": { wins: 5, losses: 5, lastMatch: null, streak: 0 } };
 
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     world.historicalRikishi.set("r-a", a);
     world.historicalRikishi.set("r-b", b);
 
@@ -92,10 +92,10 @@ describe("ChronicleService.finalizeReport", () => {
   });
 
   it("resolves topChampions names for active and summarized retired champions", () => {
-    const active = mockRikishi("r-active", { shikona: "Alpha" });
+    const active = createRikishiFixture("r-active", { shikona: "Alpha" });
     active.rank = "ozeki";
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["r-active", active]]),
     });
@@ -150,7 +150,7 @@ describe("ChronicleService.finalizeReport", () => {
   it("falls back to the captured identity when a champion's record is gone", () => {
     // Regression: a champion whose record leaves both maps must not print
     // as "Unknown" — the identity captured at crown time carries through.
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
 
     const report = ChronicleService.finalizeReport(
       world,
@@ -168,7 +168,7 @@ describe("ChronicleService.finalizeReport", () => {
   });
 
   it("leaves greatestRivalries empty when no h2h records exist", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
 
     const report = ChronicleService.finalizeReport(
       world,

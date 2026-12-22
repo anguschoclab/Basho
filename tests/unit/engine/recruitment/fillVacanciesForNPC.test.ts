@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -10,9 +10,9 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
   const HEYA_ID = "low-rep-heya" as Id;
 
   function buildHeyaWorld() {
-    const heya = makeMockHeya(HEYA_ID, { reputation: 30, rikishiIds: [] });
+    const heya = createHeyaFixture(HEYA_ID, { reputation: 30, rikishiIds: [] });
     const heyas = new Map([[HEYA_ID, heya]]);
-    return makeMockWorld({ heyas, rikishi: new Map(), week: 1 });
+    return createWorldFixture({ heyas, rikishi: new Map(), week: 1 });
   }
 
   it("uses perceivedTalentSeed for scoring (under-scouted gem escapes affinity penalty)", () => {

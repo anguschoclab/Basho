@@ -9,7 +9,7 @@ vi.mock("@/engine/legacy/successionEligibility", () => ({
 }));
 
 import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
-import { createRikishiFixture as canonicalMockRikishi, createHeyaFixture as baseMakeMockHeya, createOyakataFixture as canonicalMockOyakata, createWorldFixture as baseMakeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createOyakataFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@tanstack/react-router", async () =>
@@ -23,7 +23,7 @@ function renderWithProvider(ui: React.ReactElement) {
 // ── Helpers ────────────────────────────────────────────────
 
 function makeRikishi(id: string, shikona: string, heyaId: string) {
-  return canonicalMockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona,
     name: shikona,
     heyaId,
@@ -36,7 +36,7 @@ function makeRikishi(id: string, shikona: string, heyaId: string) {
 }
 
 function makeOyakata(id: string, heyaId: string) {
-  return canonicalMockOyakata(id, {
+  return createOyakataFixture(id, {
     heyaId,
     name: `Oyakata ${id}`,
     shikona: `Ex-${id}`,
@@ -49,7 +49,7 @@ function makeOyakata(id: string, heyaId: string) {
 }
 
 function makeHeya(id: string, oyakataId: string) {
-  return baseMakeMockHeya(id, { oyakataId, name: `Stable ${id}`, rikishiIds: [] });
+  return createHeyaFixture(id, { oyakataId, name: `Stable ${id}`, rikishiIds: [] });
 }
 
 function makeWorld(
@@ -65,7 +65,7 @@ function makeWorld(
   const oyakata = new Map([[oyakataId, makeOyakata(oyakataId, heyaId)]]);
   const rikishi = new Map<string, Rikishi>();
   for (const r of opts.rikishi ?? []) rikishi.set(r.id, r);
-  return baseMakeMockWorld({
+  return createWorldFixture({
     heyas,
     oyakata,
     rikishi,

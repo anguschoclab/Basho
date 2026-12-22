@@ -8,22 +8,22 @@ import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 import { advanceBashoDay } from "@/engine/core/world";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
 function buildMakuuchiRosterWorld(): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "torikumi-cadence-seed",
     cyclePhase: "pre_basho",
     currentBashoName: "hatsu",
   });
   for (let h = 1; h <= 4; h++) {
-    world.heyas.set(`heya-${h}`, makeMockHeya(`heya-${h}`));
+    world.heyas.set(`heya-${h}`, createHeyaFixture(`heya-${h}`));
   }
   for (let i = 1; i <= 8; i++) {
     const id = `m-${i}`;
-    const r: Rikishi = mockRikishi(id, {
+    const r: Rikishi = createRikishiFixture(id, {
       heyaId: `heya-${((i - 1) % 4) + 1}`,
       division: "makuuchi",
       rank: "maegashira",

@@ -19,7 +19,7 @@ import { DynastyService } from "@/engine/legacy/DynastyService";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");
@@ -33,16 +33,16 @@ function withEvents(world: WorldState): WorldState {
 
 describe("WS7 surfacing contract — emitted events reach the feed", () => {
   it("faction posture election surfaces a faction row", () => {
-    const world = withEvents(makeMockWorld({ week: 10, year: 2030 }));
+    const world = withEvents(createWorldFixture({ week: 10, year: 2030 }));
     // Dominant ichimon leader → coordinated_pressure, targeting the strongest
     // outsider (the player stable).
-    const leaderOya = mockOyakata("o-lead", { heyaId: "h-lead" });
-    const leaderHeya = makeMockHeya("h-lead", {
+    const leaderOya = createOyakataFixture("o-lead", { heyaId: "h-lead" });
+    const leaderHeya = createHeyaFixture("h-lead", {
       oyakataId: "o-lead",
       ichimon: "Dewanoumi",
       politicalCapital: 90,
     });
-    const playerHeya = makeMockHeya("h-player", { prestige: 80 });
+    const playerHeya = createHeyaFixture("h-player", { prestige: 80 });
     world.oyakata.set("o-lead", leaderOya);
     world.heyas.set("h-lead", leaderHeya);
     world.heyas.set("h-player", playerHeya);
@@ -57,17 +57,17 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
   });
 
   it("a foreign recruitment bid surfaces a foreign_signing row", () => {
-    const world = withEvents(makeMockWorld({ week: 1, year: 2030 }));
+    const world = withEvents(createWorldFixture({ week: 1, year: 2030 }));
     world.heyas.set(
       "heya-a",
-      makeMockHeya("heya-a", {
+      createHeyaFixture("heya-a", {
         rikishiIds: [],
         reputation: 60,
         oyakataId: "o-a",
         funds: 50_000_000,
       })
     );
-    world.oyakata.set("o-a", mockOyakata("o-a", { heyaId: "heya-a" }));
+    world.oyakata.set("o-a", createOyakataFixture("o-a", { heyaId: "heya-a" }));
     world.playerHeyaId = "h-player";
     world.recruitment.talentPool = createTalentPoolFixture();
     const foreignCand = createCandidate("fc1", {
@@ -92,8 +92,8 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
   });
 
   it("forced succession surfaces a succession row", () => {
-    const world = withEvents(makeMockWorld({ week: 10, year: 5 }));
-    const oya = mockOyakata("o-old", {
+    const world = withEvents(createWorldFixture({ week: 10, year: 5 }));
+    const oya = createOyakataFixture("o-old", {
       heyaId: "h-npc",
       age: 45,
       tenure: {
@@ -111,7 +111,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     });
     // funds below LOAN_ISSUANCE_THRESHOLD — historical bailouts only force
     // succession while the stable is still drowning.
-    const heya = makeMockHeya("h-npc", {
+    const heya = createHeyaFixture("h-npc", {
       oyakataId: "o-old",
       rikishiIds: ["r-succ"],
       funds: -6_000_000,
@@ -120,7 +120,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     world.heyas.set("h-npc", heya);
     world.rikishi.set(
       "r-succ",
-      mockRikishi("r-succ", { heyaId: "h-npc", division: "makuuchi" })
+      createRikishiFixture("r-succ", { heyaId: "h-npc", division: "makuuchi" })
     );
     world.playerHeyaId = "h-player";
 
@@ -132,11 +132,11 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
   });
 
   it("a grudge-driven escalation surfaces a vendetta row", () => {
-    const world = withEvents(makeMockWorld({ week: 10, year: 2030 }));
-    const oya = mockOyakata("o-a", { heyaId: "h-a", grudges: ["h-b"] });
+    const world = withEvents(createWorldFixture({ week: 10, year: 2030 }));
+    const oya = createOyakataFixture("o-a", { heyaId: "h-a", grudges: ["h-b"] });
     world.oyakata.set("o-a", oya);
-    world.heyas.set("h-a", makeMockHeya("h-a", { oyakataId: "o-a", funds: 50_000_000 }));
-    world.heyas.set("h-b", makeMockHeya("h-b", {}));
+    world.heyas.set("h-a", createHeyaFixture("h-a", { oyakataId: "o-a", funds: 50_000_000 }));
+    world.heyas.set("h-b", createHeyaFixture("h-b", {}));
     world.playerHeyaId = "h-player";
     world.narrative.rivalriesState = {
       version: "1.0.0",

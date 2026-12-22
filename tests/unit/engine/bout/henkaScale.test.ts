@@ -22,7 +22,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, makeEngineStateV2 } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture, makeEngineStateV2 } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutLogEntry } from "@/engine/types/basho";
 
@@ -39,12 +39,12 @@ function runHenkaAttempt(
   seed: string,
   defenderStats: { power?: number; balance?: number; speed?: number; weight?: number }
 ): HenkaOutcome {
-  const east = mockRikishi("east-trickster", {
+  const east = createRikishiFixture("east-trickster", {
     stats: { power: 55, speed: 75, technique: 75, balance: 60 },
     weight: 110,
   });
   const { weight: defenderWeight, ...defenderStatKeys } = defenderStats;
-  const west = mockRikishi("west-defender", {
+  const west = createRikishiFixture("west-defender", {
     stats: { power: 75, speed: 55, technique: 55, balance: 65, ...defenderStatKeys },
     weight: defenderWeight ?? 150,
   });
@@ -58,7 +58,7 @@ function runHenkaAttempt(
     eastTactic: "HENKA",
   };
   const rng = new SeededRNG(`henka-scale:${seed}`);
-  resolveTachiaiV2(rng, bout, east, west, st, boutLog, makeMockBasho());
+  resolveTachiaiV2(rng, bout, east, west, st, boutLog, createBashoFixture());
 
   const events = boutLog.map((l) => (l.data as { event?: string }).event);
   if (events.includes("henka_backfire")) {

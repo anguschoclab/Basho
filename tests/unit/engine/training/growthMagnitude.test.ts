@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { diminishingReturnsMult, calculateGrowthVector } from "@/engine/training/TrainingMath";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { TrainingProfile, IndividualFocus } from "@/engine/types/training";
 
 const balancedPowerProfile: TrainingProfile = {
@@ -27,7 +27,7 @@ describe("growth magnitude", () => {
   });
 
   it("young far-from-ceiling prospect gains > 1.0/wk on focused stat (floor-safe)", () => {
-    const prospect = mockRikishi("prospect-1", {
+    const prospect = createRikishiFixture("prospect-1", {
       talentSeed: 90,
       stats: { power: 40, experience: 10, adaptability: 50 },
       birthYear: 2005,

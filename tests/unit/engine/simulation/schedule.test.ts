@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { getTotalBashodays, needsScheduleForDay } from "@/engine/calendar/scheduleHelpers";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------
@@ -23,9 +23,9 @@ function setStandings(
 
 describe("scheduleDivisionDay", () => {
   it("returns empty array if pool has fewer than 2 rikishi", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
 
     const { scheduled } = scheduleDivisionDay({
@@ -40,10 +40,10 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("generates MatchSchedule entries with correct structure for makuuchi day 1", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
 
@@ -75,12 +75,12 @@ describe("scheduleDivisionDay", () => {
     // MatchSchedule is a deliberate projection of the internal MatchPairing —
     // the `reasons` array is stripped at the schedule.ts projection site.
     // Assert the runtime shape instead of the type-level absence.
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
-    const r3 = mockRikishi("r3", { division: "makuuchi" });
-    const r4 = mockRikishi("r4", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
+    const r3 = createRikishiFixture("r3", { division: "makuuchi" });
+    const r4 = createRikishiFixture("r4", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);
@@ -106,11 +106,11 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("appends matches to basho.matches", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
-    const r3 = mockRikishi("r3", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
+    const r3 = createRikishiFixture("r3", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);
@@ -130,18 +130,18 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("respects heya block — no stablemate pairings for makuuchi", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", {
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", {
       division: "makuuchi",
       heyaId: "same-heya",
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       division: "makuuchi",
       heyaId: "same-heya",
     });
-    const r3 = mockRikishi("r3", { division: "makuuchi", heyaId: "other" });
-    const r4 = mockRikishi("r4", { division: "makuuchi", heyaId: "other" });
+    const r3 = createRikishiFixture("r3", { division: "makuuchi", heyaId: "other" });
+    const r4 = createRikishiFixture("r4", { division: "makuuchi", heyaId: "other" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);
@@ -164,14 +164,14 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("dispatches to buildSwissTorikumi for makuuchi on day 8", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 8 });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 8 });
     setStandings(basho, {
       r1: { wins: 7, losses: 0 },
       r2: { wins: 6, losses: 1 },
     });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
 
@@ -188,18 +188,18 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("dispatches to buildSwissTorikumi for makuuchi on day 15 with yusho exception", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 15 });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 15 });
     setStandings(basho, {
       m10: { wins: 14, losses: 0 }, // Maegashira leader
       yoko: { wins: 13, losses: 1 },
     });
-    const m10 = mockRikishi("m10", {
+    const m10 = createRikishiFixture("m10", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 10,
     });
-    const yoko = mockRikishi("yoko", {
+    const yoko = createRikishiFixture("yoko", {
       division: "makuuchi",
       rank: "yokozuna",
     });
@@ -219,12 +219,12 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("uses buildCandidatePairs for juryo (not Swiss)", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 8 });
-    const r1 = mockRikishi("r1", { division: "juryo" });
-    const r2 = mockRikishi("r2", { division: "juryo" });
-    const r3 = mockRikishi("r3", { division: "juryo" });
-    const r4 = mockRikishi("r4", { division: "juryo" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 8 });
+    const r1 = createRikishiFixture("r1", { division: "juryo" });
+    const r2 = createRikishiFixture("r2", { division: "juryo" });
+    const r3 = createRikishiFixture("r3", { division: "juryo" });
+    const r4 = createRikishiFixture("r4", { division: "juryo" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);
@@ -246,11 +246,11 @@ describe("scheduleDivisionDay", () => {
   });
 
   it("uses buildCandidatePairs for makushita (not Swiss)", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const r1 = mockRikishi("r1", { division: "makushita" });
-    const r2 = mockRikishi("r2", { division: "makushita" });
-    const r3 = mockRikishi("r3", { division: "makushita" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const r1 = createRikishiFixture("r1", { division: "makushita" });
+    const r2 = createRikishiFixture("r2", { division: "makushita" });
+    const r3 = createRikishiFixture("r3", { division: "makushita" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);
@@ -358,23 +358,23 @@ describe("getTotalBashodays", () => {
 
 describe("scheduleDivisionDay — chronological order for makuuchi", () => {
   it("places lower-ranked bouts earlier in the schedule on day 1", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 1 });
-    const yoko = mockRikishi("yoko", {
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 1 });
+    const yoko = createRikishiFixture("yoko", {
       division: "makuuchi",
       rank: "yokozuna",
     });
-    const m15 = mockRikishi("m15", {
+    const m15 = createRikishiFixture("m15", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 15,
     });
-    const m14 = mockRikishi("m14", {
+    const m14 = createRikishiFixture("m14", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 14,
     });
-    const m1 = mockRikishi("m1", {
+    const m1 = createRikishiFixture("m1", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 1,
@@ -405,12 +405,12 @@ describe("scheduleDivisionDay — chronological order for makuuchi", () => {
 
 describe("scheduleDivisionDay — basho state mutation", () => {
   it("does not create rematches when matches already exist", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({ day: 2 });
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
-    const r3 = mockRikishi("r3", { division: "makuuchi" });
-    const r4 = mockRikishi("r4", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const basho = createBashoFixture({ day: 2 });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
+    const r3 = createRikishiFixture("r3", { division: "makuuchi" });
+    const r4 = createRikishiFixture("r4", { division: "makuuchi" });
     world.rikishi.set(r1.id, r1);
     world.rikishi.set(r2.id, r2);
     world.rikishi.set(r3.id, r3);

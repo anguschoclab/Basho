@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
@@ -11,8 +11,8 @@ import {
 const day = { year: 2026, month: 1, day: 2 };
 
 function worldWithPerson(funds = 5_000_000) {
-  const world = makeMockWorld({ seed: "culture-action-test" });
-  world.heyas.set("h", mockHeya("h", { funds }));
+  const world = createWorldFixture({ seed: "culture-action-test" });
+  world.heyas.set("h", createHeyaFixture("h", { funds }));
   world.playerHeyaId = "h";
   world.personIdentities = new Map([
     ["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })],

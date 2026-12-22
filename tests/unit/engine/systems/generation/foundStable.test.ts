@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { foundStable } from "@/engine/generation/WorldFactory";
 import { rngForWorld } from "@/engine/core/rng";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 
 describe("foundStable", () => {
   it("creates a heya with deterministic HY-prefixed id, seed funds, new stature, empty roster", () => {
-    const world = makeMockWorld({
-      heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
+    const world = createWorldFixture({
+      heyas: new Map([["heya-1", createHeyaFixture("heya-1")]]),
+      oyakata: new Map([["oy-1", createOyakataFixture("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
     });
 
     const rng = rngForWorld(world, "found", "t");
@@ -26,9 +26,9 @@ describe("foundStable", () => {
   });
 
   it("is deterministic across two calls with the same seed", () => {
-    const world = makeMockWorld({
-      heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
+    const world = createWorldFixture({
+      heyas: new Map([["heya-1", createHeyaFixture("heya-1")]]),
+      oyakata: new Map([["oy-1", createOyakataFixture("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
     });
 
     const rng1 = rngForWorld(world, "found", "t");
@@ -43,11 +43,11 @@ describe("foundStable", () => {
   });
 
   it("inherits the parent stable's ichimon and records the branch link", () => {
-    const parent = makeMockHeya("heya-parent", { ichimon: "Takasago" as const });
-    const world = makeMockWorld({
+    const parent = createHeyaFixture("heya-parent", { ichimon: "Takasago" as const });
+    const world = createWorldFixture({
       heyas: new Map([["heya-parent", parent]]),
       oyakata: new Map([
-        ["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
+        ["oy-1", createOyakataFixture("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
       ]),
     });
 
@@ -62,12 +62,12 @@ describe("foundStable", () => {
   });
 
   it("keeps a random ichimon when the parent has none", () => {
-    const parent = makeMockHeya("heya-parent");
+    const parent = createHeyaFixture("heya-parent");
     delete (parent as { ichimon?: string }).ichimon;
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["heya-parent", parent]]),
       oyakata: new Map([
-        ["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
+        ["oy-1", createOyakataFixture("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
       ]),
     });
 
@@ -84,11 +84,11 @@ describe("foundStable", () => {
   it("returns null when world.heyas.size >= HEYA_COUNT_CAP", () => {
     const heyas = new Map();
     for (let i = 0; i < HEYA_COUNT_CAP; i++) {
-      heyas.set(`filler-${i}`, makeMockHeya(`filler-${i}`));
+      heyas.set(`filler-${i}`, createHeyaFixture(`filler-${i}`));
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas,
-      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "filler-0" })]]),
+      oyakata: new Map([["oy-1", createOyakataFixture("oy-1", { name: "TestOyakata", heyaId: "filler-0" })]]),
     });
 
     const rng = rngForWorld(world, "found", "t");

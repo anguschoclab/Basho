@@ -3,7 +3,7 @@ import { selectKeyBouts } from "@/presenters/projections/recapProjections";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult, BoutResult, KeyBoutEntry, MatchSchedule } from "@/engine/types/basho";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -50,31 +50,31 @@ function makeWorldWithBasho(
   matches: MatchSchedule[],
   rikishiIds: { id: string; rank?: Rank; rankNumber?: number }[] = []
 ): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   for (const r of rikishiIds) {
     world.rikishi.set(
       r.id,
-      mockRikishi(r.id, {
+      createRikishiFixture(r.id, {
         rank: r.rank ?? "maegashira",
         rankNumber: r.rankNumber ?? 5,
       })
     );
   }
-  const basho = makeMockBasho({ matches, bashoName: "hatsu" });
+  const basho = createBashoFixture({ matches, bashoName: "hatsu" });
   world.competition.basho = basho;
   return world;
 }
 
 describe("selectKeyBouts", () => {
   it("returns empty array when currentBasho is null and no history keyBouts", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition.basho = undefined;
     world.history.ledger = [];
     expect(selectKeyBouts(world)).toEqual([]);
   });
 
   it("falls back to persisted keyBouts in world.history when currentBasho is null", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition.basho = undefined;
     const keyBoutEntry: KeyBoutEntry = {
       label: "yusho_decider",
@@ -159,14 +159,14 @@ describe("selectKeyBouts", () => {
   });
 
   it("selects biggest upset by rank tier differential", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(
       "r-maegashira",
-      mockRikishi("r-maegashira", { rank: "maegashira", rankNumber: 5 })
+      createRikishiFixture("r-maegashira", { rank: "maegashira", rankNumber: 5 })
     );
-    world.rikishi.set("r-ozeki", mockRikishi("r-ozeki", { rank: "ozeki", rankNumber: 1 }));
-    world.rikishi.set("r-juryo", mockRikishi("r-juryo", { rank: "juryo", rankNumber: 1 }));
-    world.rikishi.set("r-yokozuna", mockRikishi("r-yokozuna", { rank: "yokozuna", rankNumber: 1 }));
+    world.rikishi.set("r-ozeki", createRikishiFixture("r-ozeki", { rank: "ozeki", rankNumber: 1 }));
+    world.rikishi.set("r-juryo", createRikishiFixture("r-juryo", { rank: "juryo", rankNumber: 1 }));
+    world.rikishi.set("r-yokozuna", createRikishiFixture("r-yokozuna", { rank: "yokozuna", rankNumber: 1 }));
 
     const matches = [
       makeMatch(
@@ -196,7 +196,7 @@ describe("selectKeyBouts", () => {
         })
       ),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -205,14 +205,14 @@ describe("selectKeyBouts", () => {
   });
 
   it("biggest upset skipped if same bout already selected as yusho decider", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(
       "r-maegashira",
-      mockRikishi("r-maegashira", { rank: "maegashira", rankNumber: 5 })
+      createRikishiFixture("r-maegashira", { rank: "maegashira", rankNumber: 5 })
     );
-    world.rikishi.set("r-ozeki", mockRikishi("r-ozeki", { rank: "ozeki", rankNumber: 1 }));
-    world.rikishi.set("r-juryo", mockRikishi("r-juryo", { rank: "juryo", rankNumber: 1 }));
-    world.rikishi.set("r-yokozuna", mockRikishi("r-yokozuna", { rank: "yokozuna", rankNumber: 1 }));
+    world.rikishi.set("r-ozeki", createRikishiFixture("r-ozeki", { rank: "ozeki", rankNumber: 1 }));
+    world.rikishi.set("r-juryo", createRikishiFixture("r-juryo", { rank: "juryo", rankNumber: 1 }));
+    world.rikishi.set("r-yokozuna", createRikishiFixture("r-yokozuna", { rank: "yokozuna", rankNumber: 1 }));
 
     const ydResult = makeResult({
       boutId: "b-yd-upset",
@@ -237,7 +237,7 @@ describe("selectKeyBouts", () => {
       }),
       makeMatch("b-other-upset", 8, "r-juryo", "r-yokozuna", otherUpsetResult),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -248,11 +248,11 @@ describe("selectKeyBouts", () => {
   });
 
   it("selects first kinboshi bout", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "yokozuna", rankNumber: 1 }));
-    world.rikishi.set("r3", mockRikishi("r3", { rank: "maegashira", rankNumber: 10 }));
-    world.rikishi.set("r4", mockRikishi("r4", { rank: "ozeki", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "yokozuna", rankNumber: 1 }));
+    world.rikishi.set("r3", createRikishiFixture("r3", { rank: "maegashira", rankNumber: 10 }));
+    world.rikishi.set("r4", createRikishiFixture("r4", { rank: "ozeki", rankNumber: 1 }));
 
     const matches = [
       makeMatch(
@@ -282,7 +282,7 @@ describe("selectKeyBouts", () => {
         })
       ),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -291,11 +291,11 @@ describe("selectKeyBouts", () => {
   });
 
   it("kinboshi skipped if already used as biggest upset", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "yokozuna", rankNumber: 1 }));
-    world.rikishi.set("r3", mockRikishi("r3", { rank: "maegashira", rankNumber: 10 }));
-    world.rikishi.set("r4", mockRikishi("r4", { rank: "ozeki", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "yokozuna", rankNumber: 1 }));
+    world.rikishi.set("r3", createRikishiFixture("r3", { rank: "maegashira", rankNumber: 10 }));
+    world.rikishi.set("r4", createRikishiFixture("r4", { rank: "ozeki", rankNumber: 1 }));
 
     const kinBoshiUpsetResult = makeResult({
       boutId: "b-kin-upset",
@@ -325,7 +325,7 @@ describe("selectKeyBouts", () => {
       // Another kinboshi (should be selected as kinboshi)
       makeMatch("b-kin2", 10, "r3", "r4", otherKinboshiResult),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -336,13 +336,13 @@ describe("selectKeyBouts", () => {
   });
 
   it("caps at 3 moments", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "yokozuna", rankNumber: 1 }));
-    world.rikishi.set("r3", mockRikishi("r3", { rank: "maegashira", rankNumber: 10 }));
-    world.rikishi.set("r4", mockRikishi("r4", { rank: "ozeki", rankNumber: 1 }));
-    world.rikishi.set("r5", mockRikishi("r5", { rank: "maegashira", rankNumber: 15 }));
-    world.rikishi.set("r6", mockRikishi("r6", { rank: "sekiwake", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "yokozuna", rankNumber: 1 }));
+    world.rikishi.set("r3", createRikishiFixture("r3", { rank: "maegashira", rankNumber: 10 }));
+    world.rikishi.set("r4", createRikishiFixture("r4", { rank: "ozeki", rankNumber: 1 }));
+    world.rikishi.set("r5", createRikishiFixture("r5", { rank: "maegashira", rankNumber: 15 }));
+    world.rikishi.set("r6", createRikishiFixture("r6", { rank: "sekiwake", rankNumber: 1 }));
 
     const matches = [
       makeMatch("b-yd", 15, "r1", "r2", makeResult({ boutId: "b-yd" }), {
@@ -403,7 +403,7 @@ describe("selectKeyBouts", () => {
         })
       ),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -411,10 +411,10 @@ describe("selectKeyBouts", () => {
   });
 
   it("upset bout skipped when rikishi not in world.rikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // Only r1 and r2 exist; r3 and r4 do not
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "ozeki", rankNumber: 1 }));
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "ozeki", rankNumber: 1 }));
 
     const matches = [
       makeMatch("b-yd", 15, "r1", "r2", makeResult({ boutId: "b-yd" }), {
@@ -437,7 +437,7 @@ describe("selectKeyBouts", () => {
         })
       ),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -446,9 +446,9 @@ describe("selectKeyBouts", () => {
   });
 
   it("deduplication: same boutId cannot appear twice", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "yokozuna", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "yokozuna", rankNumber: 1 }));
 
     // One bout that is yusho decider, upset, AND kinboshi
     const superBout = makeResult({
@@ -467,7 +467,7 @@ describe("selectKeyBouts", () => {
         reason: "",
       }),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -477,9 +477,9 @@ describe("selectKeyBouts", () => {
   });
 
   it("returns correct metadata: day, bashoName, eastRikishiId, westRikishiId", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "yokozuna", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "yokozuna", rankNumber: 1 }));
 
     const matches = [
       makeMatch("b-yd", 15, "r1", "r2", makeResult({ boutId: "b-yd" }), {
@@ -488,7 +488,7 @@ describe("selectKeyBouts", () => {
         reason: "",
       }),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "nagoya", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "nagoya", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
@@ -499,15 +499,15 @@ describe("selectKeyBouts", () => {
   });
 
   it("handles bout with no dramaticContext gracefully", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("r1", mockRikishi("r1", { rank: "maegashira", rankNumber: 5 }));
-    world.rikishi.set("r2", mockRikishi("r2", { rank: "ozeki", rankNumber: 1 }));
+    const world = createWorldFixture();
+    world.rikishi.set("r1", createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5 }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { rank: "ozeki", rankNumber: 1 }));
 
     const matches = [
       makeMatch("b-no-drama", 10, "r1", "r2", makeResult({ boutId: "b-no-drama" })),
       makeMatch("b-d15", 15, "r1", "r2", makeResult({ boutId: "b-d15" })),
     ];
-    const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
+    const basho = createBashoFixture({ matches, bashoName: "hatsu", day: 15 });
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);

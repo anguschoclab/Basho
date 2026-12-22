@@ -9,7 +9,7 @@ import { rngForWorld } from "@/engine/core/rng";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { assertDefined } from "@tests/helpers/assertions";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   FOUNDING_CHANCE,
   FOUNDING_SEED_FUNDS,
@@ -23,15 +23,15 @@ import {
 
 describe("processRetireeOyakataConversion — guard conditions", () => {
   it("does nothing for retiree under age 28", () => {
-    const retiree = mockRikishi("young", {
+    const retiree = createRikishiFixture("young", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
       birthYear: 2000,
       careerWins: 400,
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["young"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["young"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["young", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -47,15 +47,15 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
   });
 
   it("does nothing for non-accomplished retiree (low rank, < 200 wins)", () => {
-    const retiree = mockRikishi("journeyman", {
+    const retiree = createRikishiFixture("journeyman", {
       heyaId: "h1",
       rank: "makushita",
       division: "makushita",
       birthYear: 1980,
       careerWins: 50,
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["journeyman"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["journeyman"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["journeyman", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -71,7 +71,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
   });
 
   it("converts sekiwake as accomplished (rank-based eligibility)", () => {
-    const retiree = mockRikishi("seki", {
+    const retiree = createRikishiFixture("seki", {
       heyaId: "h1",
       rank: "sekiwake",
       division: "makuuchi",
@@ -79,8 +79,8 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       careerWins: 10,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["seki"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["seki"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["seki", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -96,7 +96,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
   });
 
   it("converts maegashira with 200+ career wins as accomplished", () => {
-    const retiree = mockRikishi("veteran", {
+    const retiree = createRikishiFixture("veteran", {
       heyaId: "h1",
       rank: "maegashira",
       division: "makuuchi",
@@ -104,8 +104,8 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       careerWins: 250,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["veteran"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["veteran"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["veteran", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -122,16 +122,16 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
 });
 
 describe("processRetireeOyakataConversion — citizenship gate (JSA rule: Japanese citizenship is mandatory for foreign-born toshiyori)", () => {
-  const makeWorldFor = (retiree: ReturnType<typeof mockRikishi>) =>
-    makeMockWorld({
+  const makeWorldFor = (retiree: ReturnType<typeof createRikishiFixture>) =>
+    createWorldFixture({
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
-      heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: [retiree.id] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: [retiree.id] })]]),
       economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
   it("blocks an accomplished retiree who is still a foreign national", () => {
-    const retiree = mockRikishi("foreign-seki", {
+    const retiree = createRikishiFixture("foreign-seki", {
       heyaId: "h1",
       rank: "sekiwake",
       division: "makuuchi",
@@ -152,7 +152,7 @@ describe("processRetireeOyakataConversion — citizenship gate (JSA rule: Japane
   });
 
   it("converts an accomplished naturalized foreigner (citizenship obtained)", () => {
-    const retiree = mockRikishi("nat-seki", {
+    const retiree = createRikishiFixture("nat-seki", {
       heyaId: "h1",
       rank: "sekiwake",
       division: "makuuchi",
@@ -174,7 +174,7 @@ describe("processRetireeOyakataConversion — citizenship gate (JSA rule: Japane
 
 describe("processRetireeOyakataConversion — myoseki market", () => {
   it("handles missing myoseki market gracefully (treats as empty)", () => {
-    const retiree = mockRikishi("legend", {
+    const retiree = createRikishiFixture("legend", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -182,8 +182,8 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       careerWins: 400,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -200,7 +200,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
   });
 
   it("reuses available stock and marks it as held", () => {
-    const retiree = mockRikishi("legend2", {
+    const retiree = createRikishiFixture("legend2", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
@@ -208,9 +208,9 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       careerWins: 300,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend2"] });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend2"] });
     const stockId = "MY-existing";
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend2", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -246,7 +246,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
   });
 
   it("records a transaction in market history", () => {
-    const retiree = mockRikishi("legend3", {
+    const retiree = createRikishiFixture("legend3", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -254,8 +254,8 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       careerWins: 500,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend3"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend3"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend3", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -276,7 +276,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
   });
 
   it("re-seats a sekitori reserve share onto the new oyakata (not the JSA pool)", () => {
-    const retiree = mockRikishi("reserved", {
+    const retiree = createRikishiFixture("reserved", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
@@ -284,8 +284,8 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       careerWins: 300,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["reserved"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["reserved"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["reserved", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -334,7 +334,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
   });
 
   it("uses retirementFund for transaction amount when available", () => {
-    const retiree = mockRikishi("legend4", {
+    const retiree = createRikishiFixture("legend4", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -343,8 +343,8 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       nationality: "Japan",
       economics: { retirementFund: 250_000_000 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend4"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend4"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend4", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -365,7 +365,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
 
 describe("processRetireeOyakataConversion — oyakata generation", () => {
   it("transfers avatar identity and switches its role to oyakata", () => {
-    const retiree = mockRikishi("legend5", {
+    const retiree = createRikishiFixture("legend5", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -378,8 +378,8 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
         role: "rikishi",
       }),
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend5"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend5"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend5", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -402,7 +402,7 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
   });
 
   it("logs elder_stock_acquired lifecycle event", () => {
-    const retiree = mockRikishi("legend6", {
+    const retiree = createRikishiFixture("legend6", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -410,8 +410,8 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
       careerWins: 400,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend6"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend6"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend6", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -431,22 +431,22 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
 
 describe("processRetireeOyakataConversion — stable founding", () => {
   it("does not found a new heya when at HEYA_COUNT_CAP", () => {
-    const retiree = mockRikishi("legend7", {
+    const retiree = createRikishiFixture("legend7", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
       birthYear: 1980,
       careerWins: 400,
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["legend7"] });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["legend7"] });
 
     // Fill heyas up to the cap
     const heyas = new Map([["h1", heya]]);
     for (let i = 0; i < HEYA_COUNT_CAP; i++) {
-      heyas.set(`filler-${i}`, makeMockHeya(`filler-${i}`, { rikishiIds: [] }));
+      heyas.set(`filler-${i}`, createHeyaFixture(`filler-${i}`, { rikishiIds: [] }));
     }
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["legend7", retiree]]),
       heyas,
@@ -465,7 +465,7 @@ describe("processRetireeOyakataConversion — stable founding", () => {
 
 describe("evaluateFoundingEligibility — JSA branching gates", () => {
   const accomplished = (overrides: Record<string, unknown> = {}) =>
-    mockRikishi("candidate", {
+    createRikishiFixture("candidate", {
       heyaId: "parent",
       rank: "ozeki",
       division: "makuuchi",
@@ -475,17 +475,17 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
     });
 
   function worldWithParent(parentOverrides: Record<string, unknown>, extraHeyaCount = 0) {
-    const heyas = new Map([["parent", makeMockHeya("parent", parentOverrides)]]);
+    const heyas = new Map([["parent", createHeyaFixture("parent", parentOverrides)]]);
     for (let i = 0; i < extraHeyaCount; i++) {
-      heyas.set(`other-${i}`, makeMockHeya(`other-${i}`));
+      heyas.set(`other-${i}`, createHeyaFixture(`other-${i}`));
     }
-    return makeMockWorld({ year: 2025, heyas });
+    return createWorldFixture({ year: 2025, heyas });
   }
 
   it("rejects a missing parent when the league is at/above HEYA_COUNT_FLOOR", () => {
-    const heyas = new Map<string, ReturnType<typeof makeMockHeya>>();
-    for (let i = 0; i < HEYA_COUNT_FLOOR; i++) heyas.set(`h-${i}`, makeMockHeya(`h-${i}`));
-    const world = makeMockWorld({ year: 2025, heyas });
+    const heyas = new Map<string, ReturnType<typeof createHeyaFixture>>();
+    for (let i = 0; i < HEYA_COUNT_FLOOR; i++) heyas.set(`h-${i}`, createHeyaFixture(`h-${i}`));
+    const world = createWorldFixture({ year: 2025, heyas });
     expect(evaluateFoundingEligibility(world, accomplished()).canFound).toBe(false);
   });
 
@@ -682,7 +682,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
 
 describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", () => {
   const accomplished = (overrides: Record<string, unknown> = {}) =>
-    mockRikishi("candidate", {
+    createRikishiFixture("candidate", {
       heyaId: "parent",
       rank: "ozeki",
       division: "makuuchi",
@@ -701,9 +701,9 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
 
   it("waives a sanctioned parent below HEYA_COUNT_FLOOR — JSA affiliates the founder directly", () => {
     const heyas = new Map([
-      ["parent", makeMockHeya("parent", { funds: 100_000_000, welfareState: sanctionedWelfare })],
+      ["parent", createHeyaFixture("parent", { funds: 100_000_000, welfareState: sanctionedWelfare })],
     ]);
-    const world = makeMockWorld({ year: 2025, heyas });
+    const world = createWorldFixture({ year: 2025, heyas });
     const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -716,10 +716,10 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
     const heyas = new Map([
       [
         "parent",
-        makeMockHeya("parent", { funds: FOUNDING_SEED_FUNDS * 2, welfareState: sanctionedWelfare }),
+        createHeyaFixture("parent", { funds: FOUNDING_SEED_FUNDS * 2, welfareState: sanctionedWelfare }),
       ],
     ]);
-    const world = makeMockWorld({ year: 2025, heyas });
+    const world = createWorldFixture({ year: 2025, heyas });
     const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -728,8 +728,8 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   });
 
   it("waives an insolvent parent below HEYA_COUNT_FLOOR", () => {
-    const heyas = new Map([["parent", makeMockHeya("parent", { funds: MERGER_THRESHOLD - 1 })]]);
-    const world = makeMockWorld({ year: 2025, heyas });
+    const heyas = new Map([["parent", createHeyaFixture("parent", { funds: MERGER_THRESHOLD - 1 })]]);
+    const world = createWorldFixture({ year: 2025, heyas });
     const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -737,7 +737,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   });
 
   it("waives a missing parent below HEYA_COUNT_FLOOR — orphan founds under JSA affiliation", () => {
-    const world = makeMockWorld({ year: 2025, heyas: new Map() });
+    const world = createWorldFixture({ year: 2025, heyas: new Map() });
     const retiree = accomplished({
       heyaId: "ghost-parent",
       economics: { retirementFund: 1_000_000 },
@@ -750,7 +750,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   });
 
   it("an orphan founder self-funds without JSA backing when personally solvent", () => {
-    const world = makeMockWorld({ year: 2025, heyas: new Map() });
+    const world = createWorldFixture({ year: 2025, heyas: new Map() });
     const retiree = accomplished({
       heyaId: "ghost-parent",
       economics: { retirementFund: FOUNDING_SEED_FUNDS },
@@ -764,7 +764,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
 describe("maybeFoundStable — orphan and sanctioned foundings", () => {
   const FOUNDING_IMPORTS = "@/engine/lifecycle/retireeOyakataConversion";
 
-  function forcedRollRng(world: ReturnType<typeof makeMockWorld>) {
+  function forcedRollRng(world: ReturnType<typeof createWorldFixture>) {
     // Delegate to the real world rng but force every probability check — the
     // founding roll is the only stochastic gate under test.
     const base = rngForWorld(world, "governance", "retirement_candidate");
@@ -775,16 +775,16 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
 
   it("founds a heya for an orphan retiree — dead-parent lineage, closed-ichimon, JSA-seeded deshi", async () => {
     const { maybeFoundStable } = await import(FOUNDING_IMPORTS);
-    const ghost = makeMockHeya("ghost", { ichimon: "Dewanoumi" });
-    const heyas = new Map([["absorber", makeMockHeya("absorber")]]);
-    const world = makeMockWorld({
+    const ghost = createHeyaFixture("ghost", { ichimon: "Dewanoumi" });
+    const heyas = new Map([["absorber", createHeyaFixture("absorber")]]);
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       closedHeyas: new Map([["ghost", { ...ghost, closedAtYear: 2024 }]]),
       oyakata: new Map(),
       rikishi: new Map(),
     });
-    const retiree = mockRikishi("candidate", {
+    const retiree = createRikishiFixture("candidate", {
       heyaId: "ghost",
       rank: "ozeki",
       division: "makuuchi",
@@ -813,7 +813,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
 
   it("founds under a sanctioned parent below the floor without deducting parent funds", async () => {
     const { maybeFoundStable } = await import(FOUNDING_IMPORTS);
-    const parent = makeMockHeya("parent", {
+    const parent = createHeyaFixture("parent", {
       funds: FOUNDING_SEED_FUNDS * 2,
       rikishiIds: ["jr1", "jr2"],
       welfareState: {
@@ -824,9 +824,9 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
         lastReviewedWeek: 0,
       },
     });
-    const jr1 = mockRikishi("jr1", { heyaId: "parent", division: "jonokuchi", rank: "jonokuchi" });
-    const jr2 = mockRikishi("jr2", { heyaId: "parent", division: "jonidan", rank: "jonidan" });
-    const world = makeMockWorld({
+    const jr1 = createRikishiFixture("jr1", { heyaId: "parent", division: "jonokuchi", rank: "jonokuchi" });
+    const jr2 = createRikishiFixture("jr2", { heyaId: "parent", division: "jonidan", rank: "jonidan" });
+    const world = createWorldFixture({
       year: 2025,
       heyas: new Map([["parent", parent]]),
       rikishi: new Map([
@@ -834,7 +834,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
         ["jr2", jr2],
       ]),
     });
-    const retiree = mockRikishi("candidate", {
+    const retiree = createRikishiFixture("candidate", {
       heyaId: "parent",
       rank: "ozeki",
       division: "makuuchi",
@@ -895,7 +895,7 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
   };
 
   it("jun_toshiyori: ex-ozeki demoted to sekiwake still converts when stock is saturated (peak-rank credential)", () => {
-    const retiree = mockRikishi("fallen", {
+    const retiree = createRikishiFixture("fallen", {
       heyaId: "h1",
       rank: "sekiwake",
       division: "makuuchi",
@@ -904,8 +904,8 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
       nationality: "Japan",
       careerHistory: [ozekiBasho],
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["fallen"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["fallen"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["fallen", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -921,7 +921,7 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
   });
 
   it("jun_toshiyori does NOT leak to non-elite careers: 200-win sekiwake-only retiree still bails on saturated market", () => {
-    const retiree = mockRikishi("lifer", {
+    const retiree = createRikishiFixture("lifer", {
       heyaId: "h1",
       rank: "sekiwake",
       division: "makuuchi",
@@ -930,8 +930,8 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
       nationality: "Japan",
       careerHistory: [],
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["lifer"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["lifer"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["lifer", retiree]]),
       heyas: new Map([["h1", heya]]),

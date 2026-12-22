@@ -4,7 +4,7 @@ import {
   getRetirementNarrative,
   type PostRetirementPath,
 } from "@/engine/lifecycle/PostRetirementPath";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {
@@ -13,7 +13,7 @@ function mockRng(seed: string): SeededRNG {
 
 describe("Post-Retirement Path System (B8)", () => {
   it("determinePostRetirementPath returns oyakata for high-achievement sekitori", () => {
-    const r = mockRikishi("ret-1", {
+    const r = createRikishiFixture("ret-1", {
       division: "makuuchi",
       rank: "yokozuna",
       careerRecord: { wins: 600, losses: 200, yusho: 8 },
@@ -26,7 +26,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("determinePostRetirementPath returns oyakata for ozeki with yusho", () => {
-    const r = mockRikishi("ret-2", {
+    const r = createRikishiFixture("ret-2", {
       division: "makuuchi",
       rank: "ozeki",
       careerRecord: { wins: 400, losses: 150, yusho: 3 },
@@ -39,7 +39,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("determinePostRetirementPath returns media_pundit for charismatic non-champions", () => {
-    const r = mockRikishi("ret-3", {
+    const r = createRikishiFixture("ret-3", {
       division: "makuuchi",
       rank: "maegashira",
       careerRecord: { wins: 300, losses: 200, yusho: 0 },
@@ -56,7 +56,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("determinePostRetirementPath returns sumo_school_coach for lower division rikishi", () => {
-    const r = mockRikishi("ret-4", {
+    const r = createRikishiFixture("ret-4", {
       division: "makushita",
       rank: "makushita",
       careerRecord: { wins: 100, losses: 80, yusho: 0 },
@@ -71,7 +71,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("determinePostRetirementPath can return leave_sumo_world for short careers", () => {
-    const r = mockRikishi("ret-5", {
+    const r = createRikishiFixture("ret-5", {
       division: "sandanme",
       rank: "sandanme",
       careerRecord: { wins: 20, losses: 30, yusho: 0 },
@@ -86,7 +86,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("getRetirementNarrative returns a non-empty string for each path", () => {
-    const r = mockRikishi("ret-6", {
+    const r = createRikishiFixture("ret-6", {
       shikona: "TestRikishi",
       careerRecord: { wins: 100, losses: 50, yusho: 1 },
     });
@@ -105,7 +105,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("getRetirementNarrative includes shikona in the text", () => {
-    const r = mockRikishi("ret-7", {
+    const r = createRikishiFixture("ret-7", {
       shikona: "TestRikishi",
       careerRecord: { wins: 100, losses: 50, yusho: 1 },
     });
@@ -115,7 +115,7 @@ describe("Post-Retirement Path System (B8)", () => {
   });
 
   it("getRetirementNarrative includes favorite highlight when available", () => {
-    const r = mockRikishi("ret-8", {
+    const r = createRikishiFixture("ret-8", {
       shikona: "TestRikishi",
       careerRecord: { wins: 100, losses: 50, yusho: 1 },
       careerHighlights: [

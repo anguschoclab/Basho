@@ -9,7 +9,7 @@ import {
   type PersonnelWorkerContext,
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
 import type { OyakataStyleProfile } from "@/engine/npc/personas/oyakataStylePreferences";
 
@@ -308,9 +308,9 @@ describe("spawnScoutingWorker", () => {
 
 describe("spawnPersonnelWorker", () => {
   it("protects fragile rikishi", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -324,9 +324,9 @@ describe("spawnPersonnelWorker", () => {
   });
 
   it("protects worn high-rank rikishi", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "ozeki" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "ozeki" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -342,15 +342,15 @@ describe("spawnPersonnelWorker", () => {
   });
 
   it("withdraws seriously injured rikishi", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       isKyujo: false,
       injuryWeeksRemaining: 4,
       injuryStatus: { type: "tear", severity: "serious", weeksRemaining: 4 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -364,15 +364,15 @@ describe("spawnPersonnelWorker", () => {
   });
 
   it("does not withdraw already kyujo rikishi", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       isKyujo: true,
       injuryWeeksRemaining: 4,
       injuryStatus: { type: "tear", severity: "serious", weeksRemaining: 4 },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -386,7 +386,7 @@ describe("spawnPersonnelWorker", () => {
   });
 
   it("assigns individualPushes for style-matched healthy rikishi with style_purist philosophy", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       style: "oshi",
       combatProfile: {
@@ -405,8 +405,8 @@ describe("spawnPersonnelWorker", () => {
         },
       },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -428,7 +428,7 @@ describe("spawnPersonnelWorker", () => {
   });
 
   it("assigns individualDevelops for partial style match", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       style: "oshi",
       combatProfile: {
@@ -447,8 +447,8 @@ describe("spawnPersonnelWorker", () => {
         },
       },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -474,12 +474,12 @@ describe("spawnPersonnelWorker", () => {
     const rikishiMap = new Map();
     for (let i = 0; i < 5; i++) {
       const id = `r${i}`;
-      const r = mockRikishi(id, { heyaId: "h1", style: "oshi" });
+      const r = createRikishiFixture(id, { heyaId: "h1", style: "oshi" });
       rikishiMap.set(id, r);
       perceptions.push(makeRikishiPerception({ rikishiId: id, healthBand: "peak" }));
     }
-    const heya = makeMockHeya("h1", { rikishiIds: perceptions.map((p) => p.rikishiId) });
-    const world = makeMockWorld({ rikishi: rikishiMap, heyas: new Map([["h1", heya]]) });
+    const heya = createHeyaFixture("h1", { rikishiIds: perceptions.map((p) => p.rikishiId) });
+    const world = createWorldFixture({ rikishi: rikishiMap, heyas: new Map([["h1", heya]]) });
     const styleProfile: OyakataStyleProfile = {
       philosophy: "style_purist",
       preferredArchetypes: ["oshi"],
@@ -502,7 +502,7 @@ describe("spawnPersonnelWorker", () => {
 
 describe("spawnGlobalWorker", () => {
   it("returns empty reasoning when no invitations for heya", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
       ambition: 60,
@@ -517,9 +517,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("declines when no healthy rikishi available", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: true });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: true });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -548,9 +548,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("accepts exhibition when ambition > 40 and rank met", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -580,9 +580,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("accepts when prestige > 50 even with low ambition", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -610,11 +610,11 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("picks the highest-power healthy rikishi among several candidates", () => {
-    const rWeak = mockRikishi("weak", { heyaId: "h1", stats: { power: 40 },});
-    const rStrong = mockRikishi("strong", { heyaId: "h1", stats: { power: 90 },});
-    const rMid = mockRikishi("mid", { heyaId: "h1", stats: { power: 70 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["weak", "strong", "mid"] });
-    const world = makeMockWorld({
+    const rWeak = createRikishiFixture("weak", { heyaId: "h1", stats: { power: 40 },});
+    const rStrong = createRikishiFixture("strong", { heyaId: "h1", stats: { power: 90 },});
+    const rMid = createRikishiFixture("mid", { heyaId: "h1", stats: { power: 70 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["weak", "strong", "mid"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["weak", rWeak],
         ["strong", rStrong],
@@ -651,10 +651,10 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("breaks power ties by first rikishiPerceptions order (first-max wins)", () => {
-    const rA = mockRikishi("a", { heyaId: "h1", stats: { power: 90 },});
-    const rB = mockRikishi("b", { heyaId: "h1", stats: { power: 90 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["a", "b"] });
-    const world = makeMockWorld({
+    const rA = createRikishiFixture("a", { heyaId: "h1", stats: { power: 90 },});
+    const rB = createRikishiFixture("b", { heyaId: "h1", stats: { power: 90 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["a", "b"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["a", rA],
         ["b", rB],
@@ -688,12 +688,12 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("skips retired, injured, kyujo, and missing-from-world candidates", () => {
-    const rRet = mockRikishi("ret", { heyaId: "h1", isRetired: true, stats: { power: 99 },});
-    const rInj = mockRikishi("inj", { heyaId: "h1", injured: true, stats: { power: 95 },});
-    const rKyu = mockRikishi("kyu", { heyaId: "h1", isKyujo: true, stats: { power: 93 },});
-    const rOk = mockRikishi("ok", { heyaId: "h1", stats: { power: 10 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["ret", "inj", "kyu", "ok"] });
-    const world = makeMockWorld({
+    const rRet = createRikishiFixture("ret", { heyaId: "h1", isRetired: true, stats: { power: 99 },});
+    const rInj = createRikishiFixture("inj", { heyaId: "h1", injured: true, stats: { power: 95 },});
+    const rKyu = createRikishiFixture("kyu", { heyaId: "h1", isKyujo: true, stats: { power: 93 },});
+    const rOk = createRikishiFixture("ok", { heyaId: "h1", stats: { power: 10 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["ret", "inj", "kyu", "ok"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["ret", rRet],
         ["inj", rInj],
@@ -733,9 +733,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("declines when rank requirement not met", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "makushita", stats: { power: 80 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "makushita", stats: { power: 80 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -764,9 +764,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("handles exhibitions with only required fields (no optional fields)", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -787,9 +787,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("does not match exhibitions with different heyaId", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
     });

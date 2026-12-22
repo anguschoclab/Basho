@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -34,7 +34,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -76,8 +76,8 @@ describe("generateBoutNarrative — career-high rank (T8)", () => {
   });
 
   it("T8.3: empty careerHistory → no career_high line, no error", () => {
-    const east = mockRikishi("r-east", { shikona: "Alpha", careerHistory: [] });
-    const west = mockRikishi("r-west", { shikona: "Beta", careerHistory: [] });
+    const east = createRikishiFixture("r-east", { shikona: "Alpha", careerHistory: [] });
+    const west = createRikishiFixture("r-west", { shikona: "Beta", careerHistory: [] });
     const world = makeWorld(east, west);
     const result = makeBoutResult();
     expect(() => {
@@ -88,13 +88,13 @@ describe("generateBoutNarrative — career-high rank (T8)", () => {
   });
 
   it("T8.5: no [MISSING:] tokens when careerHistory present", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "sekiwake",
       rankNumber: 3,
       careerHistory: [makeCareerSnap("maegashira", 5), makeCareerSnap("komusubi", 4)],
     });
-    const west = mockRikishi("r-west", { shikona: "Beta" });
+    const west = createRikishiFixture("r-west", { shikona: "Beta" });
     const world = makeWorld(east, west);
     const result = makeBoutResult();
     generateBoutNarrative(result, east, west, BASHO, 5, "seed-ch-missing", world);

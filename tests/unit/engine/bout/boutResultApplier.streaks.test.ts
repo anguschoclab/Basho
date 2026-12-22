@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: id === "east" ? "East Rikishi" : "West Rikishi",
     careerWins: 10,
     careerLosses: 5,
@@ -37,7 +37,7 @@ function makeWorld(opts?: { east?: Partial<Rikishi>; west?: Partial<Rikishi> }):
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
+      ["test-heya", createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {

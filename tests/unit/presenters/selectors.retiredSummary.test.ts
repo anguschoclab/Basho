@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { selectRetiredRikishi } from "@/presenters/selectors";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummary } from "../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeFullRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     isRetired: true,
     retirementYear: 2010,
     retirementReason: "Age",
@@ -17,7 +17,7 @@ function makeFullRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi 
 
 describe("selectRetiredRikishi with RetiredRikishiSummary", () => {
   it("returns RetiredRikishiSummary[] from historicalRikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([
       ["r1", makeSummary("r1")],
       ["r2", makeSummary("r2", { careerWins: 200 })],
@@ -32,7 +32,7 @@ describe("selectRetiredRikishi with RetiredRikishiSummary", () => {
   });
 
   it("returns full Rikishi[] for unconverted entries (pre-year-end)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([
       ["r1", makeFullRikishi("r1")],
       ["r2", makeFullRikishi("r2", { careerWins: 200 })],
@@ -47,7 +47,7 @@ describe("selectRetiredRikishi with RetiredRikishiSummary", () => {
   });
 
   it("handles mixed summaries and full Rikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r-sum", makeSummary("r-sum")],
       ["r-full", makeFullRikishi("r-full")],
@@ -64,7 +64,7 @@ describe("selectRetiredRikishi with RetiredRikishiSummary", () => {
   });
 
   it("returns empty array for empty historicalRikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
     expect(selectRetiredRikishi(world)).toEqual([]);
   });

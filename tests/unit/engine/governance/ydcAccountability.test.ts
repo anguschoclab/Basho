@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined, assertString, assertStringArray } from "@tests/helpers/assertions";
 import { makeMinimalBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -138,7 +138,7 @@ describe("KihakuService — Fighting Spirit Score", () => {
   });
 
   it("extracts from basho state with no bout metrics gracefully", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5, absences: 0 }]]),
       matches: [],
@@ -155,7 +155,7 @@ describe("KihakuService — Fighting Spirit Score", () => {
 
 describe("YokozunaService — YDC Accountability", () => {
   it("fires praise event for kachi-koshi Yokozuna with high kihaku score", () => {
-    const yokozuna = mockRikishi("y1", {
+    const yokozuna = createRikishiFixture("y1", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Yokozuna Taro",
@@ -166,7 +166,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y1", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -182,7 +182,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("fires warning event for make-koshi Yokozuna", () => {
-    const yokozuna = mockRikishi("y2", {
+    const yokozuna = createRikishiFixture("y2", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Struggling Yoko",
@@ -192,7 +192,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y2", yokozuna]]),
       year: 2025,
       currentBashoName: "nagoya",
@@ -207,7 +207,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("fires demand_reflection for 2+ consecutive make-koshi", () => {
-    const yokozuna = mockRikishi("y3", {
+    const yokozuna = createRikishiFixture("y3", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Falling Star",
@@ -217,7 +217,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y3", yokozuna]]),
       year: 2025,
       currentBashoName: "aki",
@@ -231,7 +231,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("fires private_cynicism for 3+ consecutive make-koshi", () => {
-    const yokozuna = mockRikishi("y4", {
+    const yokozuna = createRikishiFixture("y4", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Lost Soul",
@@ -241,7 +241,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y4", yokozuna]]),
       year: 2025,
       currentBashoName: "kyushu",
@@ -256,7 +256,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("fires absence_criticism when absentFinalDay is true", () => {
-    const yokozuna = mockRikishi("y5", {
+    const yokozuna = createRikishiFixture("y5", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Absent Yoko",
@@ -268,7 +268,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y5", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -283,7 +283,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("fires encouragement for kachi-koshi with moderate kihaku score (50-74)", () => {
-    const yokozuna = mockRikishi("y6", {
+    const yokozuna = createRikishiFixture("y6", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Steady Yoko",
@@ -294,7 +294,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y6", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -311,7 +311,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("does NOT fire any accountability events for non-Yokozuna rikishi", () => {
-    const ozeki = mockRikishi("o1", {
+    const ozeki = createRikishiFixture("o1", {
       rank: "ozeki",
       division: "makuuchi",
       shikona: "Ozeki Jiro",
@@ -321,7 +321,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["o1", ozeki]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -343,7 +343,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("uses GOVERNANCE_RULING event type (not YOKOZUNA_DELIBERATION)", () => {
-    const yokozuna = mockRikishi("y7", {
+    const yokozuna = createRikishiFixture("y7", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Test Yoko",
@@ -353,7 +353,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y7", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -367,7 +367,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("includes chairmanName in accountability events", () => {
-    const yokozuna = mockRikishi("y8", {
+    const yokozuna = createRikishiFixture("y8", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Chairman Test",
@@ -377,7 +377,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y8", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -392,7 +392,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("includes references array in accountability events", () => {
-    const yokozuna = mockRikishi("y9", {
+    const yokozuna = createRikishiFixture("y9", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Ref Test",
@@ -402,7 +402,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y9", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -419,7 +419,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("includes publicStatement and privateSentiment in accountability events", () => {
-    const yokozuna = mockRikishi("y10", {
+    const yokozuna = createRikishiFixture("y10", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Sentiment Test",
@@ -429,7 +429,7 @@ describe("YokozunaService — YDC Accountability", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y10", yokozuna]]),
       year: 2025,
       currentBashoName: "hatsu",
@@ -447,7 +447,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("escalates to kinboshi_criticism when a kachi-koshi Yokozuna concedes 2+ kinboshi", () => {
-    const yokozuna = mockRikishi("ykin", {
+    const yokozuna = createRikishiFixture("ykin", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Paper Tiger",
@@ -469,11 +469,11 @@ describe("YokozunaService — YDC Accountability", () => {
         day,
       });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["ykin", yokozuna]]),
       year: 2026,
       currentBashoName: "nagoya",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         bashoName: "nagoya",
         matches: [
           {
@@ -505,7 +505,7 @@ describe("YokozunaService — YDC Accountability", () => {
   });
 
   it("does NOT fire kinboshi_criticism for a clean kachi-koshi (no conceded stars)", () => {
-    const yokozuna = mockRikishi("yclean", {
+    const yokozuna = createRikishiFixture("yclean", {
       rank: "yokozuna",
       division: "makuuchi",
       shikona: "Dominant Yoko",
@@ -515,11 +515,11 @@ describe("YokozunaService — YDC Accountability", () => {
       kihakuIsenScore: 60,
       heyaId: "heya-1",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["yclean", yokozuna]]),
       year: 2026,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ bashoName: "hatsu", matches: [] }),
+      currentBasho: createBashoFixture({ bashoName: "hatsu", matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     const event = impact.events?.find((e) => e.data.status === "kinboshi_criticism");
@@ -529,7 +529,7 @@ describe("YokozunaService — YDC Accountability", () => {
 
 describe("W AA15 — YDC variants", () => {
   const mkYoko = (id: string, wins: number, losses: number, kihaku = 50) =>
-    mockRikishi(id, {
+    createRikishiFixture(id, {
       rank: "yokozuna",
       division: "makuuchi",
       currentBashoWins: wins,
@@ -554,11 +554,11 @@ describe("W AA15 — YDC variants", () => {
 
   it("comeback_resolve fires for ≥2 early losses + kachi-koshi", () => {
     const y = mkYoko("y1", 9, 6);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y1", y]]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ matches: [earlyLoss("y1", 2), earlyLoss("y1", 4)] }),
+      currentBasho: createBashoFixture({ matches: [earlyLoss("y1", 2), earlyLoss("y1", 4)] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     const evt = assertDefined(
@@ -570,11 +570,11 @@ describe("W AA15 — YDC variants", () => {
 
   it("comeback_resolve does NOT fire without the early-collapse pattern", () => {
     const y = mkYoko("y1", 9, 6);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["y1", y]]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] }),
+      currentBasho: createBashoFixture({ matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     expect(
@@ -583,14 +583,14 @@ describe("W AA15 — YDC variants", () => {
   });
 
   it("aspiration fires once when ≥2 yokozuna finish kachi-koshi", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["y1", mkYoko("y1", 11, 4)],
         ["y2", mkYoko("y2", 10, 5)],
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ matches: [] }),
+      currentBasho: createBashoFixture({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     const events = impact.events?.filter((e) => e.data.status === "aspiration") ?? [];
@@ -600,28 +600,28 @@ describe("W AA15 — YDC variants", () => {
   });
 
   it("aspiration stays silent with a lone kachi-koshi yokozuna", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["y1", mkYoko("y1", 11, 4)],
         ["y2", mkYoko("y2", 6, 9)],
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ matches: [] }),
+      currentBasho: createBashoFixture({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     expect(impact.events?.filter((e) => e.data.status === "aspiration")).toHaveLength(0);
   });
 
   it("the chairman favorite draws biased_praise; a rival may draw dissent", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["y1", mkYoko("y1", 10, 5, 60)],
         ["y2", mkYoko("y2", 9, 6, 55)],
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: makeMockBasho({ matches: [] }),
+      currentBasho: createBashoFixture({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     const statuses = new Set((impact.events ?? []).map((e) => e.data.status));

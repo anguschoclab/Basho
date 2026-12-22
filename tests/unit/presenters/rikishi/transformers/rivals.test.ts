@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { calculateTopRivals } from "@/presenters/rikishi/transformers/rivals";
 import type { WorldState, Rikishi } from "@/engine/types/index";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("calculateTopRivals", () => {
   it("should return the correct top rivals with streak mapped", () => {
     const opp1 = { id: "opp1", shikona: "Opp 1" } as Rikishi;
     const opp2 = { id: "opp2", shikona: "Opp 2" } as Rikishi;
 
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       shikona: "R1",
       h2h: {
         opp1: { wins: 5, losses: 1, streak: 3 },
@@ -16,7 +16,7 @@ describe("calculateTopRivals", () => {
       },
     });
 
-    const typedWorld = makeMockWorld({
+    const typedWorld = createWorldFixture({
       rikishi: new Map([
         ["opp1", opp1],
         ["opp2", opp2],

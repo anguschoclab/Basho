@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { RUNTIME_SEGMENT_LEGACY_NAMES } from "@tests/helpers/worldStateSegments";
 
 /**
@@ -15,12 +15,12 @@ import { RUNTIME_SEGMENT_LEGACY_NAMES } from "@tests/helpers/worldStateSegments"
  */
 describe("WorldState runtime segment — structural contract", () => {
   it("world.runtime exists as a substructure", () => {
-    const world = makeMockWorld({ seed: "runtime-segment-test" });
+    const world = createWorldFixture({ seed: "runtime-segment-test" });
     expect(typeof world.runtime, "world.runtime substructure missing").toBe("object");
   });
 
   it("runtime-control fields are readable through world.runtime with legacy values preserved", () => {
-    const world = makeMockWorld({ seed: "runtime-segment-test" });
+    const world = createWorldFixture({ seed: "runtime-segment-test" });
     world.runtime.interimDaysRemaining = 4;
     world.runtime.autonomousSim = true;
     expect(world.runtime.interimDaysRemaining).toBe(4);
@@ -28,7 +28,7 @@ describe("WorldState runtime segment — structural contract", () => {
   });
 
   it("flat legacy underscore fields no longer exist on the world object", () => {
-    const world = makeMockWorld({ seed: "runtime-segment-test" });
+    const world = createWorldFixture({ seed: "runtime-segment-test" });
     const legacyKeys = Object.keys(RUNTIME_SEGMENT_LEGACY_NAMES);
     for (const key of legacyKeys) {
       expect(

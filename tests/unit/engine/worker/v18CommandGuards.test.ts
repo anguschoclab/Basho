@@ -27,7 +27,7 @@ import { heyaCommands } from "@/engine/worker/commands/heya";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { economyCommands } from "@/engine/worker/commands/economy";
 import { governanceCommands } from "@/engine/worker/commands/governance";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -51,11 +51,11 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 function twoHeyaWorld(rikishi: Rikishi[] = [], overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: PLAYER,
     heyas: new Map([
-      [PLAYER, mockHeya(PLAYER, { funds: HEYA_FUNDS })],
-      [NPC, mockHeya(NPC, { funds: HEYA_FUNDS })],
+      [PLAYER, createHeyaFixture(PLAYER, { funds: HEYA_FUNDS })],
+      [NPC, createHeyaFixture(NPC, { funds: HEYA_FUNDS })],
     ]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     ...overrides,
@@ -66,13 +66,13 @@ function twoHeyaWorld(rikishi: Rikishi[] = [], overrides: Partial<WorldState> = 
 
 describe("V18 worker ownership guards — rikishi health commands", () => {
   it("WITHDRAW_RIKISHI on an NPC rikishi must not set kyujo", () => {
-    const rt = makeRt(twoHeyaWorld([mockRikishi("npc-r", { heyaId: NPC })]));
+    const rt = makeRt(twoHeyaWorld([createRikishiFixture("npc-r", { heyaId: NPC })]));
     heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "npc-r" });
     expect(rt.world!.rikishi.get("npc-r")!.isKyujo).toBe(false);
   });
 
   it("WITHDRAW_RIKISHI on a player rikishi still applies (control)", () => {
-    const rt = makeRt(twoHeyaWorld([mockRikishi("p-r", { heyaId: PLAYER })]));
+    const rt = makeRt(twoHeyaWorld([createRikishiFixture("p-r", { heyaId: PLAYER })]));
     heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "p-r" });
     expect(rt.world!.rikishi.get("p-r")!.isKyujo).toBe(true);
   });
@@ -80,7 +80,7 @@ describe("V18 worker ownership guards — rikishi health commands", () => {
   it("TREAT_INJURY on an NPC rikishi must not debit the NPC heya or heal it", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-r", {
+        createRikishiFixture("npc-r", {
           heyaId: NPC,
           injured: true,
           injuryWeeksRemaining: 4,
@@ -95,7 +95,7 @@ describe("V18 worker ownership guards — rikishi health commands", () => {
   it("BUY_PHYSIO on an NPC rikishi must not debit the NPC heya or heal it", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-r", {
+        createRikishiFixture("npc-r", {
           heyaId: NPC,
           injured: true,
           injuryWeeksRemaining: 4,
@@ -114,12 +114,12 @@ describe("V18 worker ownership guards — mentorship commands", () => {
   it("ASSIGN_MENTOR across an NPC pair must not link mentor/mentee", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-mentor", {
+        createRikishiFixture("npc-mentor", {
           heyaId: NPC,
           rank: "maegashira",
           rankNumber: 1,
         }),
-        mockRikishi("npc-apprentice", {
+        createRikishiFixture("npc-apprentice", {
           heyaId: NPC,
           rank: "makushita",
           rankNumber: 12,
@@ -139,13 +139,13 @@ describe("V18 worker ownership guards — mentorship commands", () => {
   it("REMOVE_MENTOR on an NPC apprentice must keep the mentor link", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-mentor", {
+        createRikishiFixture("npc-mentor", {
           heyaId: NPC,
           rank: "maegashira",
           rankNumber: 1,
           menteeIds: ["npc-apprentice"],
         }),
-        mockRikishi("npc-apprentice", {
+        createRikishiFixture("npc-apprentice", {
           heyaId: NPC,
           rank: "makushita",
           rankNumber: 12,
@@ -166,12 +166,12 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
   it("SET_TSUKEBITO on an NPC senior must not assign the attendant", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-senior", {
+        createRikishiFixture("npc-senior", {
           heyaId: NPC,
           rank: "sekiwake",
           rankNumber: 1,
         }),
-        mockRikishi("npc-junior", {
+        createRikishiFixture("npc-junior", {
           heyaId: NPC,
           rank: "jonokuchi",
           rankNumber: 15,
@@ -189,14 +189,14 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
   it("REMOVE_TSUKEBITO on an NPC senior must keep the attendant", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("npc-senior", {
+        createRikishiFixture("npc-senior", {
           heyaId: NPC,
           rank: "sekiwake",
           rankNumber: 1,
           tsukebitoIds: ["npc-junior"],
           tsukebitoPlayerSet: true,
         }),
-        mockRikishi("npc-junior", {
+        createRikishiFixture("npc-junior", {
           heyaId: NPC,
           rank: "jonokuchi",
           rankNumber: 15,
@@ -214,12 +214,12 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
   it("SET_TSUKEBITO on a player senior still applies (control)", () => {
     const rt = makeRt(
       twoHeyaWorld([
-        mockRikishi("p-senior", {
+        createRikishiFixture("p-senior", {
           heyaId: PLAYER,
           rank: "sekiwake",
           rankNumber: 1,
         }),
-        mockRikishi("p-junior", {
+        createRikishiFixture("p-junior", {
           heyaId: PLAYER,
           rank: "jonokuchi",
           rankNumber: 15,
@@ -239,7 +239,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
 
 describe("V18 worker ownership guards — kesho config", () => {
   it("SET_KESHO_CONFIG on an NPC rikishi must not write a config", () => {
-    const rt = makeRt(twoHeyaWorld([mockRikishi("npc-r", { heyaId: NPC })]));
+    const rt = makeRt(twoHeyaWorld([createRikishiFixture("npc-r", { heyaId: NPC })]));
     heyaCommands(rt).SET_KESHO_CONFIG!({
       type: "SET_KESHO_CONFIG",
       rikishiId: "npc-r",
@@ -372,10 +372,10 @@ describe("V21-04 worker ownership guards — governance commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         heyas: new Map([
-          [PLAYER, mockHeya(PLAYER, { funds: HEYA_FUNDS, ichimon: "Dewanoumi" })],
+          [PLAYER, createHeyaFixture(PLAYER, { funds: HEYA_FUNDS, ichimon: "Dewanoumi" })],
           [
             NPC,
-            mockHeya(NPC, {
+            createHeyaFixture(NPC, {
               funds: HEYA_FUNDS,
               ichimon: "Dewanoumi",
               politicalCapital: 60,

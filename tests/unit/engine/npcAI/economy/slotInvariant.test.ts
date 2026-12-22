@@ -17,7 +17,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { executeMerger } from "@/engine/economy/mergers";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
@@ -31,17 +31,17 @@ function seedHeyaAndOyakata(world: WorldState, rikishiIds: string[] = []): void 
     // Deep pockets: with a surplus the talent multiplier actually differentiates
     // bids, so a high-perceived foreigner outbids natives — the slot check must
     // still fire (pool ordering alone must not be the thing protecting it).
-    makeMockHeya(HEYA, { rikishiIds, reputation: 60, oyakataId: "o-a", funds: 50_000_000 })
+    createHeyaFixture(HEYA, { rikishiIds, reputation: 60, oyakataId: "o-a", funds: 50_000_000 })
   );
-  world.oyakata.set("o-a", mockOyakata("o-a", { heyaId: HEYA }));
+  world.oyakata.set("o-a", createOyakataFixture("o-a", { heyaId: HEYA }));
 }
 
 function worldWithOccupiedForeignSlot(): WorldState {
-  const world = makeMockWorld({ week: 1, year: 2030 });
+  const world = createWorldFixture({ week: 1, year: 2030 });
   seedHeyaAndOyakata(world, ["r-foreign"]);
   world.rikishi.set(
     "r-foreign",
-    mockRikishi("r-foreign", {
+    createRikishiFixture("r-foreign", {
       id: "r-foreign",
       heyaId: HEYA,
       nationality: "Mongolia",
@@ -127,7 +127,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
   });
 
   it("with a free slot, a foreign candidate can be signed", () => {
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = createTalentPoolFixture();
     const foreignCand = createCandidate("fc2", {
@@ -148,7 +148,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
     // 25-yr diagnostic: HY-…:5 — bid-time occupancy is computed once, so a
     // stable with an open slot could legally win every foreign candidate it
     // bid on. The resolution loop must track slot consumption per heya.
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 3; i++) {
@@ -194,24 +194,24 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
   });
 
   it("a merger disperses excess foreign rikishi instead of stacking the target", () => {
-    const world = makeMockWorld({ week: 1, year: 2030 });
-    const targetOya = mockOyakata("o-t", { heyaId: "h-target" });
-    const sourceOya = mockOyakata("o-s", { heyaId: "h-source" });
+    const world = createWorldFixture({ week: 1, year: 2030 });
+    const targetOya = createOyakataFixture("o-t", { heyaId: "h-target" });
+    const sourceOya = createOyakataFixture("o-s", { heyaId: "h-source" });
     world.oyakata.set("o-t", targetOya);
     world.oyakata.set("o-s", sourceOya);
     world.heyas.set(
       "h-target",
-      makeMockHeya("h-target", { rikishiIds: ["r-foreign-t"], oyakataId: "o-t" })
+      createHeyaFixture("h-target", { rikishiIds: ["r-foreign-t"], oyakataId: "o-t" })
     );
     world.heyas.set(
       "h-source",
-      makeMockHeya("h-source", { rikishiIds: ["r-foreign-s", "r-native-s"], oyakataId: "o-s" })
+      createHeyaFixture("h-source", { rikishiIds: ["r-foreign-s", "r-native-s"], oyakataId: "o-s" })
     );
     // A third stable with a free slot should absorb the excess foreigner.
-    world.heyas.set("h-free", makeMockHeya("h-free", { rikishiIds: [], oyakataId: "o-f" }));
+    world.heyas.set("h-free", createHeyaFixture("h-free", { rikishiIds: [], oyakataId: "o-f" }));
     world.rikishi.set(
       "r-foreign-t",
-      mockRikishi("r-foreign-t", {
+      createRikishiFixture("r-foreign-t", {
         id: "r-foreign-t",
         heyaId: "h-target",
         nationality: "Mongolia",
@@ -220,7 +220,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
     );
     world.rikishi.set(
       "r-foreign-s",
-      mockRikishi("r-foreign-s", {
+      createRikishiFixture("r-foreign-s", {
         id: "r-foreign-s",
         heyaId: "h-source",
         nationality: "Georgia",
@@ -229,7 +229,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
     );
     world.rikishi.set(
       "r-native-s",
-      mockRikishi("r-native-s", {
+      createRikishiFixture("r-native-s", {
         id: "r-native-s",
         heyaId: "h-source",
         nationality: "Japan",
@@ -293,7 +293,7 @@ describe("offer path — slot semantics", () => {
       { heyaId: HEYA, offerType: "aggressive", interestBand: "all_in", deadlineWeek: 1 },
     ];
     // A second, free-slot heya with lower interest.
-    world.heyas.set("h-free2", makeMockHeya("h-free2", { rikishiIds: [], oyakataId: "o-f2" }));
+    world.heyas.set("h-free2", createHeyaFixture("h-free2", { rikishiIds: [], oyakataId: "o-f2" }));
     foreignCand.competingSuitors.push({
       heyaId: "h-free2",
       offerType: "standard",
@@ -319,7 +319,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
   it("never materializes a second slot-consuming foreigner onto one heya", async () => {
     const { finalizeSignedCandidates } =
       await import("@/engine/generation/TalentPoolMaterialization");
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 2; i++) {
@@ -347,11 +347,11 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
 
 describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
   it("a naturalized incumbent still occupies the slot — post-2010 binding", () => {
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, ["r-nat"]);
     world.rikishi.set(
       "r-nat",
-      mockRikishi("r-nat", {
+      createRikishiFixture("r-nat", {
         id: "r-nat",
         heyaId: HEYA,
         nationality: "Mongolia",
@@ -383,7 +383,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
   it("same-batch leak: a slot-free heya cannot fill two vacancies with two foreigners in one pass", () => {
     // hasForeigner is computed once per heya — a second vacancy in the same
     // call must see the slot consumed by the first signing.
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = createTalentPoolFixture();
     for (let i = 0; i < 2; i++) {
@@ -412,11 +412,11 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     // updateRikishi(heyaId) does not resync heya.rikishiIds — guards must read
     // rikishi-side truth (r.heyaId), not the roster index, or a transferred
     // foreigner becomes invisible and a second foreigner signs on top.
-    const world = makeMockWorld({ week: 1, year: 2030 });
+    const world = createWorldFixture({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []); // rikishiIds intentionally EMPTY
     world.rikishi.set(
       "r-foreign",
-      mockRikishi("r-foreign", {
+      createRikishiFixture("r-foreign", {
         id: "r-foreign",
         heyaId: HEYA, // truth: rostered here
         nationality: "Mongolia",

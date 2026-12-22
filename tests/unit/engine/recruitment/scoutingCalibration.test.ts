@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,
@@ -55,15 +55,15 @@ describe("scouting noise calibration", () => {
   it("a stable with a real funds advantage does not win every candidate (imperfect information creates upsets)", () => {
     const strategy = getRecruitmentStrategy("traditionalist");
     const heyas = new Map([
-      ["rich", makeMockHeya("rich", { funds: 120_000_000, rikishiIds: [] })],
-      ["poor", makeMockHeya("poor", { funds: 100_000_000, rikishiIds: [] })],
+      ["rich", createHeyaFixture("rich", { funds: 120_000_000, rikishiIds: [] })],
+      ["poor", createHeyaFixture("poor", { funds: 100_000_000, rikishiIds: [] })],
     ]);
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
       candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas,
       rikishi: new Map(),
       recruitment: {
@@ -107,15 +107,15 @@ describe("scouting noise calibration", () => {
   it("is deterministic: the upset count is stable across repeated runs", () => {
     const strategy = getRecruitmentStrategy("traditionalist");
     const heyas = new Map([
-      ["rich", makeMockHeya("rich", { funds: 120_000_000, rikishiIds: [] })],
-      ["poor", makeMockHeya("poor", { funds: 100_000_000, rikishiIds: [] })],
+      ["rich", createHeyaFixture("rich", { funds: 120_000_000, rikishiIds: [] })],
+      ["poor", createHeyaFixture("poor", { funds: 100_000_000, rikishiIds: [] })],
     ]);
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
       candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas,
       rikishi: new Map(),
       recruitment: {
@@ -172,18 +172,18 @@ describe("competitive-balance handicap does not create absolute talent lockout",
     const rikishi = toKeyedMap(
       strongIds,
       (id) => id,
-      (id) => mockRikishi(id, { heyaId: "strong", division: "makuuchi", rank: "maegashira" })
+      (id) => createRikishiFixture(id, { heyaId: "strong", division: "makuuchi", rank: "maegashira" })
     );
     const heyas = new Map([
-      ["strong", makeMockHeya("strong", { funds: 300_000_000, rikishiIds: strongIds })],
-      ["weak", makeMockHeya("weak", { funds: 100_000_000, rikishiIds: [] })],
+      ["strong", createHeyaFixture("strong", { funds: 300_000_000, rikishiIds: strongIds })],
+      ["weak", createHeyaFixture("weak", { funds: 100_000_000, rikishiIds: [] })],
     ]);
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
       candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas,
       rikishi,
       recruitment: {

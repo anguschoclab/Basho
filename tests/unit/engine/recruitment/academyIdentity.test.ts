@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { generateYearlyIntake, promoteIntake } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("youth academy person identity", () => {
   it("mints identity at intake and carries it unchanged into promotion", () => {
-    const heya = mockHeya("h-academy", {
+    const heya = createHeyaFixture("h-academy", {
       rikishiIds: [],
       youthAcademy: {
         level: 1,
@@ -16,7 +16,7 @@ describe("youth academy person identity", () => {
         lastIntakeYear: 0,
       },
     });
-    let world = makeMockWorld({
+    let world = createWorldFixture({
       seed: "academy-id",
       year: 2026,
       heyas: new Map([["h-academy", heya]]),

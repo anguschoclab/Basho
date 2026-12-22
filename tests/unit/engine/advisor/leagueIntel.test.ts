@@ -7,13 +7,13 @@
  */
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, mockEngineEvent, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function baseWorld(): WorldState {
-  const player = mockHeya("h-player", { rikishiIds: [] });
-  const world = makeMockWorld({
+  const player = createHeyaFixture("h-player", { rikishiIds: [] });
+  const world = createWorldFixture({
     heyas: new Map([["h-player", player]]),
     playerHeyaId: "h-player",
     week: 10,
@@ -25,7 +25,7 @@ function baseWorld(): WorldState {
 describe("AdvisorService — WS7 league intel", () => {
   it("detects a rival stable's recent plan shift", () => {
     const world = baseWorld();
-    world.heyas.set("h-rival", mockHeya("h-rival"));
+    world.heyas.set("h-rival", createHeyaFixture("h-rival"));
     world.narrative.events = {
       version: "1.0.0",
       log: [
@@ -42,7 +42,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
   it("ignores stale plan shifts beyond the intel window", () => {
     const world = baseWorld();
-    world.heyas.set("h-rival", mockHeya("h-rival"));
+    world.heyas.set("h-rival", createHeyaFixture("h-rival"));
     world.narrative.events = {
       version: "1.0.0",
       log: [
@@ -99,12 +99,12 @@ describe("AdvisorService — WS7 league intel", () => {
 
   it("watches a rival oyakata approaching mandatory retirement", () => {
     const world = baseWorld();
-    const oya = mockOyakata("o-rival", {
+    const oya = createOyakataFixture("o-rival", {
       heyaId: "h-rival",
       successionReadiness: "mandatory",
     });
     world.oyakata.set("o-rival", oya);
-    world.heyas.set("h-rival", mockHeya("h-rival", { oyakataId: "o-rival" }));
+    world.heyas.set("h-rival", createHeyaFixture("h-rival", { oyakataId: "o-rival" }));
 
     const recs = generateRecommendations(world, "h-player");
     const watch = recs.find((r) => r.id === "succession-watch");
@@ -113,7 +113,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
   it("warns when an ichimon coordinates pressure against the player", () => {
     const world = baseWorld();
-    world.heyas.set("h-rival", mockHeya("h-rival", { ichimon: "Dewanoumi" }));
+    world.heyas.set("h-rival", createHeyaFixture("h-rival", { ichimon: "Dewanoumi" }));
     world.economy.factionPostures = {
       Dewanoumi: { posture: "coordinated_pressure", targetHeyaId: "h-player", setWeek: 9 },
     };
@@ -142,7 +142,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
   it("does not flag a foreign recruit when the player's slot is occupied", () => {
     const world = baseWorld();
-    const incumbent = mockRikishi("r-foreign", {
+    const incumbent = createRikishiFixture("r-foreign", {
       heyaId: "h-player",
       nationality: "Mongolia",
       citizenshipStatus: "foreign",

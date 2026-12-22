@@ -3,14 +3,14 @@ Object.assign(globalThis, { calculatePerceivedStats: vi.fn(() => ({ power: "Domi
 import { describe, it, expect } from "vitest";
 import { projectHeya } from "@/presenters/projections/heyaUI";
 import { projectRikishi } from "@/presenters/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function makeMockWorld(seed: string): WorldState {
   const heyaId = "h1";
   const rikishiId = "r1";
-  const rikishi = mockRikishi(rikishiId, { heyaId });
-  const heya = mockHeya(heyaId, { rikishiIds: [rikishiId] });
+  const rikishi = createRikishiFixture(rikishiId, { heyaId });
+  const heya = createHeyaFixture(heyaId, { rikishiIds: [rikishiId] });
   return createWorldFixture({
     seed,
     playerHeyaId: heyaId,

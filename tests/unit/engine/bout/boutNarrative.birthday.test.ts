@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -35,7 +35,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -66,14 +66,14 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.1: birthMonth matches basho month → birthday line with tag", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
       birthDay: dayOfMonthFor(10),
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -86,14 +86,14 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.3: birthMonth doesn't match → no birthday line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 6,
       birthDay: 10,
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -106,7 +106,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.4: birthMonth/birthDay undefined → no birthday line, no error", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
@@ -114,7 +114,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
     // Simulate a pre-migration rikishi missing birth fields.
     delete malformedInput<Rikishi>(east, "pre-migration rikishi missing birthMonth").birthMonth;
     delete malformedInput<Rikishi>(east, "pre-migration rikishi missing birthDay").birthDay;
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -129,14 +129,14 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.7: no [MISSING:] tokens in birthday lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
       birthDay: 10,
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -150,7 +150,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.8: birthday tomorrow → 'last bout as a N-year-old' eve line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
       birthDay: dayOfMonthFor(9) + 1,
@@ -159,7 +159,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 4,
@@ -175,7 +175,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.9: birthday today → exact-birthday line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
       birthDay: dayOfMonthFor(10),
@@ -184,7 +184,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 4,
@@ -200,7 +200,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
   });
 
   it("T19.10: winner whose birthday just passed → belated-birthday post-bout line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
       birthDay: dayOfMonthFor(10) - 1,
@@ -209,7 +209,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 4,

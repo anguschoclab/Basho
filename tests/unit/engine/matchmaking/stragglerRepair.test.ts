@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pairWinBuckets } from "@/engine/matchmaking/swissCore";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**
@@ -15,7 +15,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
  */
 
 function mk(id: string, wins: number, heyaId = "h-" + id): Rikishi {
-  const r = mockRikishi(id, { division: "makushita", rank: "makushita", rankNumber: 1, heyaId });
+  const r = createRikishiFixture(id, { division: "makushita", rank: "makushita", rankNumber: 1, heyaId });
   return r;
 }
 
@@ -37,7 +37,7 @@ describe("pairWinBuckets straggler repair", () => {
     const x2 = mk("x2", 3);
     const a = mk("a", 3);
     const b = mk("b", 3);
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
     for (const r of [x1, x2, a, b]) basho.standings.set(r.id, { wins: 3, losses: 1 });
 
     // x1 and x2 already fought; also x1 already fought b. Legal graph:
@@ -92,7 +92,7 @@ describe("pairWinBuckets straggler repair", () => {
     const b = mk("b", 3);
     const c = mk("c", 3);
     const d = mk("d", 3);
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
     for (const r of [x1, x2, a, b, c, d]) basho.standings.set(r.id, { wins: 3, losses: 1 });
     const faced = new Set([pairKey(x1.id, x2.id)]);
     const paired = new Set<string>();
@@ -115,7 +115,7 @@ describe("pairWinBuckets straggler repair", () => {
     // pool/2 pairings, all slots distinct.
     const ids = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12"];
     const pool = ids.map((id) => mk(id, 4));
-    const basho = makeMockBasho({ day: 9 });
+    const basho = createBashoFixture({ day: 9 });
     for (const r of pool) basho.standings.set(r.id, { wins: 4, losses: 4 });
     // Bar enough pairs that greedy in-bucket matching cannot complete a
     // perfect matching directly: a chain of faced constraints.

@@ -23,7 +23,7 @@
 import { describe, it, expect } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -63,7 +63,7 @@ function buildWorld(
   // activeRikishiIds empty → the emergency demographic floor dumps hidden to
   // visible. That only moves ids between indices; it never creates candidate
   // records, so candidate-count assertions are unaffected.
-  return makeMockWorld({
+  return createWorldFixture({
     week,
     dayIndexGlobal,
     cyclePhase: "interim",

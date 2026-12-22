@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { phase01_week_rivalries } from "@/engine/tick/phases/phase01_week_rivalries";
-import { createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
   RIVALRY_DECAY_RATES,
@@ -46,7 +46,7 @@ describe("phase01_week_rivalries", () => {
 
   describe("Rivalry Decay", () => {
     it("decays heat, closeness, and spite for a recently met pair (SHORT_TERM)", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 10, currentDay: 1 };
       world.narrative.rivalriesState = {
         version: "1.0.0",
@@ -74,7 +74,7 @@ describe("phase01_week_rivalries", () => {
     });
 
     it("applies MEDIUM_TERM and LONG_TERM decay rates and clamps to zero", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
       world.narrative.rivalriesState = {
         version: "1.0.0",
@@ -113,7 +113,7 @@ describe("phase01_week_rivalries", () => {
     });
 
     it("skips decay for cold pairs", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
 
       const heatThreshold = RIVALRY_PRUNING.MIN_HEAT;
@@ -145,7 +145,7 @@ describe("phase01_week_rivalries", () => {
 
   describe("Event Log Trimming", () => {
     it("trims old standard events but keeps important ones", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       // Event aging uses the monotonic calendar.currentWeek — ev.week stores
       // the monotonic week an event was logged at, not week-of-year.
       const currentWeek = 200;

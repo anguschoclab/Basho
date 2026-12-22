@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 // This is a focused unit check on the multiplier ordering that the bid loop relies on.
 describe("balanced bidding ordering", () => {
@@ -8,15 +8,15 @@ describe("balanced bidding ordering", () => {
     const heyas = new Map();
     const rikishi = new Map();
     for (let i = 0; i < 8; i++) {
-      const r = mockRikishi(`strong-s${i}`, { heyaId: "strong", division: "makuuchi" });
+      const r = createRikishiFixture(`strong-s${i}`, { heyaId: "strong", division: "makuuchi" });
       rikishi.set(r.id, r);
     }
     heyas.set(
       "strong",
-      makeMockHeya("strong", { rikishiIds: Array.from({ length: 8 }, (_, i) => `strong-s${i}`) })
+      createHeyaFixture("strong", { rikishiIds: Array.from({ length: 8 }, (_, i) => `strong-s${i}`) })
     );
-    heyas.set("weak", makeMockHeya("weak", { rikishiIds: [] }));
-    const world = makeMockWorld({ heyas, rikishi });
+    heyas.set("weak", createHeyaFixture("weak", { rikishiIds: [] }));
+    const world = createWorldFixture({ heyas, rikishi });
 
     const rawStrongBid = 10_000_000; // strong stable can afford more
     const rawWeakBid = 7_000_000;

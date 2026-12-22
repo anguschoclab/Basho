@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { generateGyoji } from "@/engine/officials/GyojiService";
@@ -22,19 +22,19 @@ import { calculateKachiNokori } from "@/engine/economy/KachiNokoriService";
 
 describe("GyojiService — functional integration", () => {
   it("resolveBout assigns a gyoji when world has a gyojiPool", () => {
-    const east = mockRikishi("gyoji-east", { rank: "yokozuna", division: "makuuchi" });
-    const west = mockRikishi("gyoji-west", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("gyoji-east", { rank: "yokozuna", division: "makuuchi" });
+    const west = createRikishiFixture("gyoji-west", { rank: "ozeki", division: "makuuchi" });
 
     const gyojiPool = [
       generateGyoji("test-seed", "tate", 0),
       generateGyoji("test-seed", "fuku-tate", 1),
     ];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       gyojiPool,
     });
 
-    const basho = makeMockBasho({ day: 7 });
+    const basho = createBashoFixture({ day: 7 });
     const bout = {
       id: "test-bout-1",
       day: 7,
@@ -47,11 +47,11 @@ describe("GyojiService — functional integration", () => {
   });
 
   it("resolveBout does not assign gyoji when world has no gyojiPool", () => {
-    const east = mockRikishi("gyoji-east2", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("gyoji-west2", { rank: "maegashira", division: "makuuchi" });
+    const east = createRikishiFixture("gyoji-east2", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("gyoji-west2", { rank: "maegashira", division: "makuuchi" });
 
-    const world = makeMockWorld({});
-    const basho = makeMockBasho({ day: 7 });
+    const world = createWorldFixture({});
+    const basho = createBashoFixture({ day: 7 });
     const bout = {
       id: "test-bout-2",
       day: 7,
@@ -68,15 +68,15 @@ describe("GyojiService — functional integration", () => {
 
 describe("GomenfudaService — functional integration", () => {
   it("phase01_week_health posts gomenfuda when rikishi is injured during pre_basho", () => {
-    const heya = makeMockHeya("heya-gomen", { reputation: 50 });
-    const rikishi = mockRikishi("gomen-r1", {
+    const heya = createHeyaFixture("heya-gomen", { reputation: 50 });
+    const rikishi = createRikishiFixture("gomen-r1", {
       heyaId: "heya-gomen",
       injured: false,
       fatigue: 100,
       division: "makuuchi",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[rikishi.id, rikishi]]),
       heyas: new Map([[heya.id, heya]]),
       cyclePhase: "pre_basho",
@@ -107,15 +107,15 @@ describe("KachiNokoriService — functional integration", () => {
   });
 
   it("phase05_monthly_boundary logs kachi-nokori for sekitori after mochikyukin payout", () => {
-    const heya = makeMockHeya("heya-kachi");
-    const sekitori = mockRikishi("kachi-r1", {
+    const heya = createHeyaFixture("heya-kachi");
+    const sekitori = createRikishiFixture("kachi-r1", {
       heyaId: "heya-kachi",
       division: "makuuchi",
       currentBashoWins: 11,
       currentBashoLosses: 4,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[sekitori.id, sekitori]]),
       heyas: new Map([[heya.id, heya]]),
       cyclePhase: "interim",
@@ -140,21 +140,21 @@ describe("KachiNokoriService — functional integration", () => {
 
 describe("InjuredEncouragement — functional integration", () => {
   it("phase01_week_welfare produces encouragement when injured rikishi and active stablemate exist", () => {
-    const heya = makeMockHeya("heya-enc", { rikishiIds: ["enc-injured", "enc-active"] });
-    const injured = mockRikishi("enc-injured", {
+    const heya = createHeyaFixture("heya-enc", { rikishiIds: ["enc-injured", "enc-active"] });
+    const injured = createRikishiFixture("enc-injured", {
       heyaId: "heya-enc",
       injured: true,
       isRetired: false,
       motivation: 50,
     });
-    const active = mockRikishi("enc-active", {
+    const active = createRikishiFixture("enc-active", {
       heyaId: "heya-enc",
       injured: false,
       isRetired: false,
       motivation: 50,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [injured.id, injured],
         [active.id, active],
@@ -186,8 +186,8 @@ describe("InjuredEncouragement — functional integration", () => {
 
 describe("OyakataIntervention — functional integration", () => {
   it("phase01_basho_bouts applies intervention for NPC rikishi with 3+ losses on day 7", () => {
-    const heya = makeMockHeya("heya-npc-int");
-    const slumping = mockRikishi("intervene-slump", {
+    const heya = createHeyaFixture("heya-npc-int");
+    const slumping = createRikishiFixture("intervene-slump", {
       heyaId: "heya-npc-int",
       motivation: 40,
       isKyujo: false,
@@ -201,14 +201,14 @@ describe("OyakataIntervention — functional integration", () => {
       division: "makuuchi",
     });
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 7,
       isActive: true,
       matches: [],
       standings: new Map(),
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[slumping.id, slumping]]),
       heyas: new Map([[heya.id, heya]]),
       cyclePhase: "active_basho",

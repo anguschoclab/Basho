@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest";
 import { resolveNPCRequest } from "@/engine/npc/agency/requests";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -25,15 +25,15 @@ function npcWorld(opts: {
   requests?: RikishiRequest[];
   rikishi?: Partial<Rikishi>;
 }): WorldState {
-  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
-  const r = mockRikishi("r1", {
+  const world = createWorldFixture({ cyclePhase: "interim", week: 10 });
+  const r = createRikishiFixture("r1", {
     id: "r1",
     heyaId: "h-npc",
     fatigue: 85,
     ...opts.rikishi,
   } as Partial<Rikishi>);
   world.rikishi = new Map([[r.id, r]]);
-  const oya: Oyakata = mockOyakata("o-npc", {
+  const oya: Oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",
     archetype: opts.archetype,
     traits: { ...TRAITS, ...opts.traits },
@@ -44,10 +44,10 @@ function npcWorld(opts: {
   world.oyakata.set("o-npc", oya);
   world.heyas.set(
     "h-npc",
-    mockHeya("h-npc", { oyakataId: "o-npc", rikishiIds: ["r1"] })
+    createHeyaFixture("h-npc", { oyakataId: "o-npc", rikishiIds: ["r1"] })
   );
   world.playerHeyaId = "h-player";
-  world.heyas.set("h-player", mockHeya("h-player", {}));
+  world.heyas.set("h-player", createHeyaFixture("h-player", {}));
   world.decisions.pendingRikishiRequests = opts.requests ?? [];
   return world;
 }

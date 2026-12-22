@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("sortChronologically — partition ordering", () => {
   it("regular pairings come before elite pairings", () => {
-    const yokozuna = mockRikishi("yoko-1", { id: "yoko-1", rank: "yokozuna" });
-    const ozeki = mockRikishi("ozeki-1", { id: "ozeki-1", rank: "ozeki" });
-    const m1 = mockRikishi("m1-1", { id: "m1-1", rank: "maegashira", rankNumber: 1 });
-    const m2 = mockRikishi("m2-1", { id: "m2-1", rank: "maegashira", rankNumber: 2 });
-    const m5 = mockRikishi("m5-1", { id: "m5-1", rank: "maegashira", rankNumber: 5 });
-    const m6 = mockRikishi("m6-1", { id: "m6-1", rank: "maegashira", rankNumber: 6 });
+    const yokozuna = createRikishiFixture("yoko-1", { id: "yoko-1", rank: "yokozuna" });
+    const ozeki = createRikishiFixture("ozeki-1", { id: "ozeki-1", rank: "ozeki" });
+    const m1 = createRikishiFixture("m1-1", { id: "m1-1", rank: "maegashira", rankNumber: 1 });
+    const m2 = createRikishiFixture("m2-1", { id: "m2-1", rank: "maegashira", rankNumber: 2 });
+    const m5 = createRikishiFixture("m5-1", { id: "m5-1", rank: "maegashira", rankNumber: 5 });
+    const m6 = createRikishiFixture("m6-1", { id: "m6-1", rank: "maegashira", rankNumber: 6 });
 
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, ozeki, m1, m2, m5, m6], {
       seed: "test-chron-sort",
       division: "makuuchi",
@@ -38,7 +38,7 @@ describe("sortChronologically — partition ordering", () => {
   });
 
   it("empty pool produces empty pairings", () => {
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     const pairings = buildSwissTorikumi(basho, [], {
       seed: "test-empty",
       division: "makuuchi",
@@ -47,12 +47,12 @@ describe("sortChronologically — partition ordering", () => {
   });
 
   it("all-elite pool produces only elite pairings", () => {
-    const yokozuna = mockRikishi("yoko-1", { id: "yoko-1", rank: "yokozuna" });
-    const ozeki = mockRikishi("ozeki-1", { id: "ozeki-1", rank: "ozeki" });
-    const sekiwake = mockRikishi("sek-1", { id: "sek-1", rank: "sekiwake" });
-    const komusubi = mockRikishi("kom-1", { id: "kom-1", rank: "komusubi" });
+    const yokozuna = createRikishiFixture("yoko-1", { id: "yoko-1", rank: "yokozuna" });
+    const ozeki = createRikishiFixture("ozeki-1", { id: "ozeki-1", rank: "ozeki" });
+    const sekiwake = createRikishiFixture("sek-1", { id: "sek-1", rank: "sekiwake" });
+    const komusubi = createRikishiFixture("kom-1", { id: "kom-1", rank: "komusubi" });
 
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, ozeki, sekiwake, komusubi], {
       seed: "test-all-elite",
       division: "makuuchi",
@@ -75,14 +75,14 @@ describe("sortChronologically — partition ordering", () => {
   });
 
   it("mixed pool partitions correctly with no regular after elite", () => {
-    const yokozuna = mockRikishi("yoko-1", { id: "yoko-1", rank: "yokozuna" });
-    const m10 = mockRikishi("m10-1", { id: "m10-1", rank: "maegashira", rankNumber: 10 });
-    const m11 = mockRikishi("m11-1", { id: "m11-1", rank: "maegashira", rankNumber: 11 });
-    const m12 = mockRikishi("m12-1", { id: "m12-1", rank: "maegashira", rankNumber: 12 });
-    const m13 = mockRikishi("m13-1", { id: "m13-1", rank: "maegashira", rankNumber: 13 });
-    const m14 = mockRikishi("m14-1", { id: "m14-1", rank: "maegashira", rankNumber: 14 });
+    const yokozuna = createRikishiFixture("yoko-1", { id: "yoko-1", rank: "yokozuna" });
+    const m10 = createRikishiFixture("m10-1", { id: "m10-1", rank: "maegashira", rankNumber: 10 });
+    const m11 = createRikishiFixture("m11-1", { id: "m11-1", rank: "maegashira", rankNumber: 11 });
+    const m12 = createRikishiFixture("m12-1", { id: "m12-1", rank: "maegashira", rankNumber: 12 });
+    const m13 = createRikishiFixture("m13-1", { id: "m13-1", rank: "maegashira", rankNumber: 13 });
+    const m14 = createRikishiFixture("m14-1", { id: "m14-1", rank: "maegashira", rankNumber: 14 });
 
-    const basho = makeMockBasho({ day: 15 });
+    const basho = createBashoFixture({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, m10, m11, m12, m13, m14], {
       seed: "test-mixed-partition",
       division: "makuuchi",

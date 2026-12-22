@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative, generateKyujoNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { distributePrizes } from "@/engine/lifecycle/PrizeDistribution";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
@@ -39,7 +39,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi, overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -88,14 +88,14 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 1: Career bout milestones ──
   describe("Gap 1: Career bout milestones", () => {
     it("pre-bout: careerBouts at 499 → milestone line mentioning 500", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 250,
         careerLosses: 249, // total = 499, +1 = 500
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
       const world = makeWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 8, "seed-bout-milestone-pre", world);
@@ -107,14 +107,14 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("post-bout: winner careerBouts at 499 → milestone line mentioning 500", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 250,
         careerLosses: 249,
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
       const world = makeWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 8, "seed-bout-milestone-post", world);
@@ -126,14 +126,14 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("no milestone when careerBouts not at threshold", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 100,
         careerLosses: 50, // total = 150, not near any milestone
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerWins: 50, careerLosses: 20 });
       const world = makeWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 8, "seed-bout-milestone-none", world);
@@ -147,7 +147,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 2: Kyujo narratives ──
   describe("Gap 2: Kyujo narratives", () => {
     it("generateKyujoNarrative — injury_withdrawal produces narrative line", () => {
-      const r = mockRikishi("r-kyujo", { shikona: "Gamma", injured: true });
+      const r = createRikishiFixture("r-kyujo", { shikona: "Gamma", injured: true });
       const lines = generateKyujoNarrative(
         r,
         "injury_withdrawal",
@@ -162,7 +162,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("generateKyujoNarrative — pre_basho_withdrawal produces narrative line", () => {
-      const r = mockRikishi("r-kyujo", { shikona: "Delta" });
+      const r = createRikishiFixture("r-kyujo", { shikona: "Delta" });
       const lines = generateKyujoNarrative(
         r,
         "pre_basho_withdrawal",
@@ -175,7 +175,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("generateKyujoNarrative — return_from_kyujo produces narrative line", () => {
-      const r = mockRikishi("r-kyujo", { shikona: "Epsilon" });
+      const r = createRikishiFixture("r-kyujo", { shikona: "Epsilon" });
       const lines = generateKyujoNarrative(
         r,
         "return_from_kyujo",
@@ -188,7 +188,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("generateKyujoNarrative — deterministic with same seed", () => {
-      const r = mockRikishi("r-kyujo", { shikona: "Zeta" });
+      const r = createRikishiFixture("r-kyujo", { shikona: "Zeta" });
       const l1 = generateKyujoNarrative(
         r,
         "injury_withdrawal",
@@ -205,7 +205,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("withdrawRikishi attaches narrative to event", () => {
-      const r = mockRikishi("r-withdraw", {
+      const r = createRikishiFixture("r-withdraw", {
         shikona: "Eta",
         injured: true,
         injuryStatus: {
@@ -215,9 +215,9 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
           location: "ankle",
         },
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([[r.id, r]]),
-        currentBasho: makeMockBasho({ day: 7 }),
+        currentBasho: createBashoFixture({ day: 7 }),
       }) as WorldState;
       const impact = withdrawRikishi(world, r.id);
       const withdrawEvent = impact.events?.find((e) => e.data?.status === "withdrawn_kyujo");
@@ -232,21 +232,21 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 3: Playoff narratives ──
   describe("Gap 3: Playoff narratives", () => {
     it("resolvePlayoffs adds playoff-specific pbpLines", () => {
-      const r1 = mockRikishi("r-p1", {
+      const r1 = createRikishiFixture("r-p1", {
         shikona: "Playoff1",
         careerWins: 100,
         careerLosses: 50,
         currentBashoWins: 14,
         currentBashoLosses: 1,
       });
-      const r2 = mockRikishi("r-p2", {
+      const r2 = createRikishiFixture("r-p2", {
         shikona: "Playoff2",
         careerWins: 80,
         careerLosses: 40,
         currentBashoWins: 14,
         currentBashoLosses: 1,
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           [r1.id, r1],
           [r2.id, r2],
@@ -256,7 +256,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         seed: "playoff-test",
         economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
       }) as WorldState;
-      const basho = makeMockBasho({ bashoName: "hatsu", year: 2025 }) as BashoState;
+      const basho = createBashoFixture({ bashoName: "hatsu", year: 2025 }) as BashoState;
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
       expect(result.matches?.length ?? 0).toBeGreaterThan(0);
       const allLines = result.matches.flatMap((m) => m.result?.pbpLines ?? []);
@@ -271,17 +271,17 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("playoff narrative has no [MISSING:] tokens", () => {
-      const r1 = mockRikishi("r-p1", {
+      const r1 = createRikishiFixture("r-p1", {
         shikona: "P1",
         currentBashoWins: 14,
         currentBashoLosses: 1,
       });
-      const r2 = mockRikishi("r-p2", {
+      const r2 = createRikishiFixture("r-p2", {
         shikona: "P2",
         currentBashoWins: 14,
         currentBashoLosses: 1,
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           [r1.id, r1],
           [r2.id, r2],
@@ -290,7 +290,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         seed: "playoff-missing",
         economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
       }) as WorldState;
-      const basho = makeMockBasho({ bashoName: "hatsu" }) as BashoState;
+      const basho = createBashoFixture({ bashoName: "hatsu" }) as BashoState;
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
       const allLines = result.matches.flatMap((m) => m.result?.pbpLines ?? []);
       for (const line of allLines) {
@@ -303,27 +303,27 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   describe("Gap 4: Sansho ceremony narratives", () => {
     it("distributePrizes logs sansho ceremony narrative event", () => {
       // Create a basho with matches that will yield special prizes
-      const r1 = mockRikishi("r-sansho1", {
+      const r1 = createRikishiFixture("r-sansho1", {
         shikona: "Sansho1",
         currentBashoWins: 11,
         currentBashoLosses: 4,
         rank: "maegashira",
         rankNumber: 5,
       });
-      const r2 = mockRikishi("r-sansho2", {
+      const r2 = createRikishiFixture("r-sansho2", {
         shikona: "Sansho2",
         currentBashoWins: 10,
         currentBashoLosses: 5,
         rank: "maegashira",
         rankNumber: 7,
       });
-      const r3 = mockRikishi("r-yusho", {
+      const r3 = createRikishiFixture("r-yusho", {
         shikona: "Yusho",
         currentBashoWins: 13,
         currentBashoLosses: 2,
         rank: "ozeki",
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
           [r1.id, r1],
           [r2.id, r2],
@@ -335,7 +335,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       }) as WorldState;
 
       // Build a minimal basho with standings and matches
-      const basho = makeMockBasho({
+      const basho = createBashoFixture({
         bashoName: "hatsu",
         year: 2025,
         standings: new Map([
@@ -369,12 +369,12 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 5: Comeback win narrative ──
   describe("Gap 5: Comeback win narrative", () => {
     it("winner with edge_crisis escape in log → comeback line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Comeback",
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Fallback",
         currentBashoWins: 3,
         currentBashoLosses: 5,
@@ -394,12 +394,12 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("no comeback line when no edge_crisis escape", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "NoComeback",
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "NoFallback",
         currentBashoWins: 3,
         currentBashoLosses: 5,
@@ -415,12 +415,12 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 6: Bout of the day ──
   describe("Gap 6: Bout of the day", () => {
     it("high drama score (>=85) → bout_of_the_day pre-bout line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "StarEast",
         currentBashoWins: 12,
         currentBashoLosses: 2,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "StarWest",
         currentBashoWins: 12,
         currentBashoLosses: 2,
@@ -443,12 +443,12 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("low drama score → no bout_of_the_day line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "LowEast",
         currentBashoWins: 5,
         currentBashoLosses: 5,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "LowWest",
         currentBashoWins: 5,
         currentBashoLosses: 5,
@@ -472,7 +472,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 7: Spoiler narrative ──
   describe("Gap 7: Spoiler narrative", () => {
     it("former sanyaku (now maegashira) vs contender → spoiler line", () => {
-      const spoiler = mockRikishi("r-spoiler", {
+      const spoiler = createRikishiFixture("r-spoiler", {
         shikona: "FallenStar",
         rank: "maegashira",
         rankNumber: 10,
@@ -489,7 +489,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         currentBashoWins: 3,
         currentBashoLosses: 8,
       });
-      const contender = mockRikishi("r-contender", {
+      const contender = createRikishiFixture("r-contender", {
         shikona: "RisingStar",
         rank: "maegashira",
         rankNumber: 1,
@@ -510,7 +510,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("no spoiler line when both are same rank tier", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "EastMan",
         rank: "maegashira",
         rankNumber: 5,
@@ -527,7 +527,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         currentBashoWins: 5,
         currentBashoLosses: 5,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "WestMan",
         rank: "maegashira",
         rankNumber: 6,
@@ -550,7 +550,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Gap 8: Rank debut narrative ──
   describe("Gap 8: Rank debut narrative", () => {
     it("shin-sekiwake debut → rank debut line", () => {
-      const east = mockRikishi("r-debut", {
+      const east = createRikishiFixture("r-debut", {
         shikona: "NewSekiwake",
         rank: "sekiwake",
         rankNumber: 3,
@@ -568,7 +568,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Opponent",
         currentBashoWins: 3,
         currentBashoLosses: 5,
@@ -587,7 +587,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("shin-komusubi debut → rank debut line", () => {
-      const east = mockRikishi("r-debut", {
+      const east = createRikishiFixture("r-debut", {
         shikona: "NewKomusubi",
         rank: "komusubi",
         rankNumber: 4,
@@ -605,7 +605,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Opponent",
         currentBashoWins: 3,
         currentBashoLosses: 5,
@@ -624,7 +624,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
     });
 
     it("no debut line when rank unchanged", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "SameRank",
         rank: "maegashira",
         rankNumber: 5,
@@ -642,7 +642,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Opponent",
         currentBashoWins: 3,
         currentBashoLosses: 5,
@@ -663,7 +663,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
   // ── Determinism: no [MISSING:] tokens across all gaps ──
   describe("No [MISSING:] tokens in any narrative", () => {
     it("bout narrative with all gap triggers → no missing tokens", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "TestEast",
         careerWins: 250,
         careerLosses: 249, // bout milestone
@@ -683,7 +683,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
           }),
         ],
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "TestWest",
         currentBashoWins: 12,
         currentBashoLosses: 2,

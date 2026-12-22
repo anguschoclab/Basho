@@ -8,7 +8,7 @@
  * map entry in place (`state.activeProfile = {...}`). On a worker-owned world
  * that is a silent divergence from the authoritative copy.
  */
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -16,7 +16,7 @@ import type { HeyaTrainingState } from "@/engine/types/training";
 
 describe("ensureHeyaTrainingState purity", () => {
   it("does not mutate an existing partial entry in world.training.heyaStates", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     // Hydration of partial legacy state is exactly what this function exists for.
     const partial = malformedInput<HeyaTrainingState>(
       {
@@ -39,7 +39,7 @@ describe("ensureHeyaTrainingState purity", () => {
   });
 
   it("does not add a map entry for an unknown heya", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     world.training.heyaStates = new Map();
 
     const resolved = ensureHeyaTrainingState(world, "h9");

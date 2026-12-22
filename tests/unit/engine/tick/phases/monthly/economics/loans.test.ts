@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { processLoanRepayments } from "@/engine/tick/phases/monthly/economics/loans";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 
@@ -9,12 +9,12 @@ describe("processLoanRepayments", () => {
   let builder: ImpactBuilder;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
     builder = createImpactBuilder("test");
   });
 
   it("does nothing if there are no active loans", () => {
-    const heya = mockHeya("h-1");
+    const heya = createHeyaFixture("h-1");
     heya.activeLoans = [];
     const heyaUpdates = {};
 
@@ -25,7 +25,7 @@ describe("processLoanRepayments", () => {
   });
 
   it("deducts monthly payments and retains loans with remaining balance", () => {
-    const heya = mockHeya("h-1", { funds: 10000 });
+    const heya = createHeyaFixture("h-1", { funds: 10000 });
     heya.activeLoans = [
       {
         id: "L1",
@@ -63,7 +63,7 @@ describe("processLoanRepayments", () => {
   });
 
   it("pays off loan and triggers event when remaining balance is less than or equal to monthly payment", () => {
-    const heya = mockHeya("h-1", { funds: 10000, name: "Test Heya" });
+    const heya = createHeyaFixture("h-1", { funds: 10000, name: "Test Heya" });
     heya.activeLoans = [
       {
         id: "L1",
@@ -91,7 +91,7 @@ describe("processLoanRepayments", () => {
   });
 
   it("uses heya.funds if heyaUpdates.funds is undefined", () => {
-    const heya = mockHeya("h-1", { funds: 10000 });
+    const heya = createHeyaFixture("h-1", { funds: 10000 });
     heya.activeLoans = [
       {
         id: "L1",

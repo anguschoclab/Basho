@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -9,11 +9,11 @@ import type { RivalriesState } from "@/constants/engine/rivalry";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(aId: string, bId: string, overrides: Partial<WorldState> = {}): WorldState {
-  const a = mockRikishi(aId, { heyaId: "h1" });
-  const b = mockRikishi(bId, { heyaId: "h2" });
-  const heyaA = makeMockHeya("h1", { rikishiIds: [aId] });
-  const heyaB = makeMockHeya("h2", { rikishiIds: [bId] });
-  const world = makeMockWorld({
+  const a = createRikishiFixture(aId, { heyaId: "h1" });
+  const b = createRikishiFixture(bId, { heyaId: "h2" });
+  const heyaA = createHeyaFixture("h1", { rikishiIds: [aId] });
+  const heyaB = createHeyaFixture("h2", { rikishiIds: [bId] });
+  const world = createWorldFixture({
     rikishi: new Map([
       [a.id, a],
       [b.id, b],
@@ -97,9 +97,9 @@ describe("RivalryService.createFreshPair", () => {
   });
 
   it("detects same-heya rikishi", () => {
-    const a = mockRikishi("r1", { heyaId: "h1" });
-    const b = mockRikishi("r2", { heyaId: "h1" });
-    const world = makeMockWorld({
+    const a = createRikishiFixture("r1", { heyaId: "h1" });
+    const b = createRikishiFixture("r2", { heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", a],
         ["r2", b],
@@ -246,16 +246,16 @@ describe("RivalryService.applyWeeklyDecay", () => {
 
 describe("RivalryService.seedInitialRivalries", () => {
   it("seeds rivalries for sekitori rikishi", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", division: "makuuchi", style: "oshi" });
-    const b = mockRikishi("r2", { heyaId: "h2", division: "makuuchi", style: "yotsu" });
-    const world = makeMockWorld({
+    const a = createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi", style: "oshi" });
+    const b = createRikishiFixture("r2", { heyaId: "h2", division: "makuuchi", style: "yotsu" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", a],
         ["r2", b],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1"] }));
-    world.heyas.set("h2", makeMockHeya("h2", { rikishiIds: ["r2"] }));
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["r1"] }));
+    world.heyas.set("h2", createHeyaFixture("h2", { rikishiIds: ["r2"] }));
 
     const impact = RivalryService.seedInitialRivalries(world);
     const updated = resolveImpacts(world, [impact]);
@@ -264,15 +264,15 @@ describe("RivalryService.seedInitialRivalries", () => {
   });
 
   it("does not seed rivalries for same-heya rikishi", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", division: "makuuchi" });
-    const b = mockRikishi("r2", { heyaId: "h1", division: "makuuchi" });
-    const world = makeMockWorld({
+    const a = createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi" });
+    const b = createRikishiFixture("r2", { heyaId: "h1", division: "makuuchi" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", a],
         ["r2", b],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"] }));
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] }));
 
     const impact = RivalryService.seedInitialRivalries(world);
     const updated = resolveImpacts(world, [impact]);

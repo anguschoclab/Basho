@@ -1,61 +1,61 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi, scorePairing } from "@/engine/matchmaking/index";
 import { applyDramaBudget } from "@/engine/matchmaking/DramaMatchmaker";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 function buildFullUpperDeck() {
-  const y1 = mockRikishi("y1", {
+  const y1 = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     heyaId: "h-y1",
     side: "east",
   });
-  const y2 = mockRikishi("y2", {
+  const y2 = createRikishiFixture("y2", {
     rank: "yokozuna",
     division: "makuuchi",
     heyaId: "h-y2",
     side: "west",
   });
-  const o1 = mockRikishi("o1", {
+  const o1 = createRikishiFixture("o1", {
     rank: "ozeki",
     division: "makuuchi",
     heyaId: "h-o1",
     side: "east",
   });
-  const s1 = mockRikishi("s1", {
+  const s1 = createRikishiFixture("s1", {
     rank: "sekiwake",
     division: "makuuchi",
     heyaId: "h-s1",
     side: "east",
   });
-  const k1 = mockRikishi("k1", {
+  const k1 = createRikishiFixture("k1", {
     rank: "komusubi",
     division: "makuuchi",
     heyaId: "h-k1",
     side: "east",
   });
-  const m1 = mockRikishi("m1", {
+  const m1 = createRikishiFixture("m1", {
     rank: "maegashira",
     rankNumber: 1,
     division: "makuuchi",
     heyaId: "h-m1",
     side: "east",
   });
-  const m2 = mockRikishi("m2", {
+  const m2 = createRikishiFixture("m2", {
     rank: "maegashira",
     rankNumber: 2,
     division: "makuuchi",
     heyaId: "h-m2",
     side: "west",
   });
-  const m3 = mockRikishi("m3", {
+  const m3 = createRikishiFixture("m3", {
     rank: "maegashira",
     rankNumber: 3,
     division: "makuuchi",
     heyaId: "h-m3",
     side: "east",
   });
-  const m4 = mockRikishi("m4", {
+  const m4 = createRikishiFixture("m4", {
     rank: "maegashira",
     rankNumber: 4,
     division: "makuuchi",
@@ -77,7 +77,7 @@ function findOpponentId(
 describe("Yokozuna joi back-loading", () => {
   it("pairs yokozuna with M3-M4 before M1-M2 on Days 1-3", () => {
     const { y1, m1, m2, m3, m4 } = buildFullUpperDeck();
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
     const pairings = buildSwissTorikumi(basho, [y1, m1, m2, m3, m4], {
       seed: "backload-d1",
       division: "makuuchi",
@@ -91,7 +91,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("ramps yokozuna up to M1-M2 on Days 4-7 and falls back to Komusubi/Sekiwake", () => {
     const { y1, s1, k1, m1, m2, m3, m4 } = buildFullUpperDeck();
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
     const pairingsDay5 = buildSwissTorikumi(basho, [y1, s1, k1, m1, m2, m3, m4], {
       seed: "backload-d5",
       division: "makuuchi",
@@ -99,7 +99,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(findOpponentId(pairingsDay5, "y1")).toBe("m1");
 
     // Once M1-M4 are already faced, Days 4-7 fall back to Komusubi/Sekiwake
-    const bashoWithFaced = makeMockBasho({
+    const bashoWithFaced = createBashoFixture({
       day: 6,
       matches: [
         { boutId: "b1", day: 1, eastRikishiId: "y1", westRikishiId: "m4" },
@@ -118,7 +118,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("defers Yokozuna-vs-Yokozuna and Yokozuna-vs-Ozeki on Days 8-10 while pairing Yokozuna vs S/K", () => {
     const { all } = buildFullUpperDeck();
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 8,
       standings: new Map([
         ["y1", { wins: 7, losses: 0 }],
@@ -147,7 +147,7 @@ describe("Yokozuna joi back-loading", () => {
   });
 
   it("pairs Yokozuna vs Ozeki on Days 11-13 while reserving Yokozuna-vs-Yokozuna for Day 15 finale", () => {
-    const o2 = mockRikishi("o2", {
+    const o2 = createRikishiFixture("o2", {
       rank: "ozeki",
       division: "makuuchi",
       heyaId: "h-o2",
@@ -156,7 +156,7 @@ describe("Yokozuna joi back-loading", () => {
     const { y1, y2, o1, s1, k1, m1 } = buildFullUpperDeck();
     const pool = [y1, y2, o1, o2, s1, k1, m1];
 
-    const bashoD12 = makeMockBasho({
+    const bashoD12 = createBashoFixture({
       day: 12,
       standings: new Map([
         ["y1", { wins: 11, losses: 0 }],
@@ -177,7 +177,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(["o1", "o2"]).toContain(findOpponentId(pairingsD12, "y2"));
 
     // Day 14 still reserves the top 2 unfaced yokozuna for Day 15 kore_yori_sanyaku
-    const bashoD14 = makeMockBasho({
+    const bashoD14 = createBashoFixture({
       day: 14,
       matches: [
         { boutId: "b-y1-o1", day: 11, eastRikishiId: "y1", westRikishiId: "o1" },
@@ -192,7 +192,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(findOpponentId(pairingsD14, "y1")).not.toBe("y2");
 
     // Day 15 pairs y1 vs y2 in kore_yori_sanyaku
-    const bashoD15 = makeMockBasho({
+    const bashoD15 = createBashoFixture({
       day: 15,
       matches: bashoD14.matches,
       standings: new Map(bashoD12.standings),
@@ -210,7 +210,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("scorePairing emits joi_jin_scheduling and yokozuna_joi_backload without reading stale basho.day", () => {
     const { y1, m1, m4, o1 } = buildFullUpperDeck();
-    const bashoDay1 = makeMockBasho({ day: 1 });
+    const bashoDay1 = createBashoFixture({ day: 1 });
 
     const d2M4 = scorePairing({ basho: bashoDay1, a: y1, b: m4, day: 2 });
     const d2M1 = scorePairing({ basho: bashoDay1, a: y1, b: m1, day: 2 });
@@ -223,19 +223,19 @@ describe("Yokozuna joi back-loading", () => {
   });
 
   it("applyDramaBudget refuses swaps that violate same-heya, sibling, or locked back-load pairings", () => {
-    const y1 = mockRikishi("y1", { rank: "yokozuna", heyaId: "hA" });
-    const m1 = mockRikishi("m1", {
+    const y1 = createRikishiFixture("y1", { rank: "yokozuna", heyaId: "hA" });
+    const m1 = createRikishiFixture("m1", {
       rank: "maegashira",
       rankNumber: 1,
       heyaId: "hB",
     });
-    const m2 = mockRikishi("m2", {
+    const m2 = createRikishiFixture("m2", {
       rank: "maegashira",
       rankNumber: 2,
       heyaId: "hA",
       siblingIds: ["m3"],
     });
-    const m3 = mockRikishi("m3", {
+    const m3 = createRikishiFixture("m3", {
       rank: "maegashira",
       rankNumber: 3,
       heyaId: "hC",

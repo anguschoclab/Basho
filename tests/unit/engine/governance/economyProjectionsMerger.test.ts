@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectMergerWarnings } from "@/presenters/projections/economyProjections";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   CHRONIC_UNDERPERFORMANCE_BASHO,
   PRESTIGE_COLLAPSE_BAND,
@@ -10,9 +10,9 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("projectMergerWarnings — non-financial warnings", () => {
   it("includes stables with chronic underperformance + prestige collapse", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
-    const struggling = makeMockHeya("heya-struggle", {
+    const struggling = createHeyaFixture("heya-struggle", {
       prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -20,7 +20,7 @@ describe("projectMergerWarnings — non-financial warnings", () => {
     });
     world.heyas.set("heya-struggle", struggling);
 
-    const healthy = makeMockHeya("heya-healthy", {
+    const healthy = createHeyaFixture("heya-healthy", {
       prestigeBand: "respected",
       funds: 10_000_000,
       rikishiIds: ["r3", "r4", "r5"],
@@ -34,15 +34,15 @@ describe("projectMergerWarnings — non-financial warnings", () => {
   });
 
   it("includes financial warnings alongside non-financial", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
-    const inDebt = makeMockHeya("heya-debt", {
+    const inDebt = createHeyaFixture("heya-debt", {
       funds: -20_000_000,
       rikishiIds: ["r1"],
     });
     world.heyas.set("heya-debt", inDebt);
 
-    const struggling = makeMockHeya("heya-struggle", {
+    const struggling = createHeyaFixture("heya-struggle", {
       prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -57,9 +57,9 @@ describe("projectMergerWarnings — non-financial warnings", () => {
   });
 
   it("does NOT include healthy stables", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
-    const healthy = makeMockHeya("heya-healthy", {
+    const healthy = createHeyaFixture("heya-healthy", {
       prestigeBand: "respected",
       funds: 10_000_000,
       rikishiIds: ["r1", "r2", "r3"],

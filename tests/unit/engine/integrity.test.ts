@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BanzukeEntry, RankPosition } from "@/engine/types/banzuke";
 
 describe("determinism at calibrated touch-points", () => {
@@ -42,10 +42,10 @@ describe("determinism at calibrated touch-points", () => {
 
   it("torikumi is identical across fresh identical RNGs", () => {
     const mk = (id: string, heyaId: string) =>
-      mockRikishi(id, { id, heyaId, division: "makuuchi" });
+      createRikishiFixture(id, { id, heyaId, division: "makuuchi" });
     const pool = ["a", "b", "c", "d", "e", "f"].map((id, i) => mk(id, `heya-${i}`));
     const run = () => {
-      const basho = makeMockBasho({ day: 8 });
+      const basho = createBashoFixture({ day: 8 });
       for (const r of pool) basho.standings.set(r.id, { wins: 4, losses: 4 });
       return buildSwissTorikumi(basho, pool, { seed: "det-seed", day: 8 }).map(
         (p) => `${p.eastId}v${p.westId}`

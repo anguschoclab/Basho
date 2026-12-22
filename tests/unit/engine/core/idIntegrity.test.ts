@@ -15,7 +15,7 @@ import {
   validateWorldIdIntegrity,
   type IdIntegrityViolation,
 } from "@/engine/core/idIntegrity";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockRetiredSummary } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockRetiredSummary } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -47,10 +47,10 @@ function hasViolation(
 
 /** A fully-consistent minimal world — must produce zero violations. */
 function makeCleanWorld(): WorldState {
-  const r1 = mockRikishi("r1", { heyaId: "h1" });
-  const r2 = mockRikishi("r2", { heyaId: "h1" });
-  const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" });
-  return makeMockWorld({
+  const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+  const r2 = createRikishiFixture("r2", { heyaId: "h1" });
+  const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" });
+  return createWorldFixture({
     rikishi: new Map([
       ["r1", r1],
       ["r2", r2],
@@ -110,7 +110,7 @@ describe("validateWorldIdIntegrity — entity map key consistency", () => {
 
   it("flags a mis-keyed heya", () => {
     const world = makeCleanWorld();
-    const stray = makeMockHeya("h-stray", { oyakataId: "o1" });
+    const stray = createHeyaFixture("h-stray", { oyakataId: "o1" });
     world.heyas.set("not-h-stray", stray);
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "heyas", "not-h-stray")
@@ -156,7 +156,7 @@ describe("validateWorldIdIntegrity — in-entity ID list duplicates", () => {
 describe("validateWorldIdIntegrity — cross-collection membership", () => {
   it("flags the same rikishiId on two active rosters", () => {
     const world = makeCleanWorld();
-    const h2 = makeMockHeya("h2", { rikishiIds: ["r1"], oyakataId: "o1" });
+    const h2 = createHeyaFixture("h2", { rikishiIds: ["r1"], oyakataId: "o1" });
     world.heyas.set("h2", h2);
     expect(
       hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "heya.rikishiIds", "r1")
@@ -185,7 +185,7 @@ describe("validateWorldIdIntegrity — cross-collection membership", () => {
   });
 
   it("flags a retired (historical-only) rikishi still on an active roster", () => {
-    const r3 = mockRikishi("r3", { heyaId: "h1" });
+    const r3 = createRikishiFixture("r3", { heyaId: "h1" });
     const world = makeCleanWorld();
     // r3 exists only as a historical record yet is rostered
     world.historicalRikishi.set("r3", makeRetired("r3"));
@@ -196,7 +196,7 @@ describe("validateWorldIdIntegrity — cross-collection membership", () => {
   });
 
   it("flags a retired rikishi still in activeRikishiIds", () => {
-    const retired = mockRikishi("r3", { heyaId: "h1", isRetired: true });
+    const retired = createRikishiFixture("r3", { heyaId: "h1", isRetired: true });
     const world = makeCleanWorld();
     world.rikishi.set("r3", retired);
     world.activeRikishiIds.add("r3"); // stale index entry
@@ -205,7 +205,7 @@ describe("validateWorldIdIntegrity — cross-collection membership", () => {
   });
 
   it("flags a retired rikishi still present in world.rikishi (ghost entry)", () => {
-    const retired = mockRikishi("r3", { heyaId: "h1", isRetired: true });
+    const retired = createRikishiFixture("r3", { heyaId: "h1", isRetired: true });
     const world = makeCleanWorld();
     world.rikishi.set("r3", retired);
     const violations = validateWorldIdIntegrity(world);
@@ -617,7 +617,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
   it("flags a closed-heya mergedInto that resolves to nothing, but ignores closed rosters for exclusivity", () => {
     const world = makeCleanWorld();
     const closed: Heya & { closedAtYear: number; mergedInto?: string } = {
-      ...makeMockHeya("closed1", { rikishiIds: ["r1"], oyakataId: "o1" }),
+      ...createHeyaFixture("closed1", { rikishiIds: ["r1"], oyakataId: "o1" }),
       closedAtYear: 2024,
       mergedInto: "ghost-target",
     };

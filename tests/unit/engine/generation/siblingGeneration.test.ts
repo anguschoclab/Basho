@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { TalentCandidate, TalentPoolState } from "@/engine/types/talent";
 import { SIBLING_MAX_AGE_GAP } from "@/constants/engine/generation";
@@ -19,9 +19,9 @@ function fixture(seed: string) {
     competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
     originRegion: "Aomori",
   });
-  const heya1 = mockHeya("heya-1", { rikishiIds: [] });
-  const heya2 = mockHeya("heya-2", { rikishiIds: [] });
-  const world = makeMockWorld({
+  const heya1 = createHeyaFixture("heya-1", { rikishiIds: [] });
+  const heya2 = createHeyaFixture("heya-2", { rikishiIds: [] });
+  const world = createWorldFixture({
     seed,
     heyas: new Map([
       ["heya-1", heya1],

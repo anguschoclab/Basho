@@ -13,7 +13,7 @@
 
 import { describe, it, expect } from "vitest";
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Sponsor, SponsorRelationship, SponsorTier } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -54,8 +54,8 @@ function worldWithSponsors(
   sponsors: Sponsor[],
   week = KNOWN_WEEK
 ): WorldState {
-  const heya = mockHeya(PLAYER_HEYA, { koenkaiBand: "none" });
-  return makeMockWorld({
+  const heya = createHeyaFixture(PLAYER_HEYA, { koenkaiBand: "none" });
+  return createWorldFixture({
     playerHeyaId: PLAYER_HEYA,
     week,
     heyas: new Map([[PLAYER_HEYA, heya]]),

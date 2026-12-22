@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { phase01_week_world_circuit } from "@/engine/tick/phases/phase01_week_world_circuit";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WorldCircuitService } from "@/engine/worldCircuit/WorldCircuitService";
 import { createEmptyImpact } from "@/engine/core/StateImpact";
 
@@ -10,11 +10,11 @@ describe("phase01_week_world_circuit", () => {
   });
 
   it("applies style drift when enableStyleDrift is true", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       settings: { archiveMode: "standard", enableStyleDrift: true },
       heyas: new Map([
-        ["h1", mockHeya("h1")],
-        ["h2", mockHeya("h2")],
+        ["h1", createHeyaFixture("h1")],
+        ["h2", createHeyaFixture("h2")],
       ]),
     });
 
@@ -36,9 +36,9 @@ describe("phase01_week_world_circuit", () => {
   });
 
   it("does not apply style drift if enableStyleDrift is false", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       settings: { archiveMode: "standard", enableStyleDrift: false },
-      heyas: new Map([["h1", mockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
     });
 
     const impact = phase01_week_world_circuit(world);

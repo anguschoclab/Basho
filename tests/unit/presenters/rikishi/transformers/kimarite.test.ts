@@ -10,7 +10,7 @@ import {
   calculateMostFrequentKimarite,
   toKimariteDTO,
 } from "@/presenters/rikishi/transformers/kimarite";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchResultLog } from "@/engine/types/records";
@@ -66,7 +66,7 @@ describe("calculateMostFrequentKimarite", () => {
 
 describe("toKimariteDTO", () => {
   it("carries wins through to the detailed DTO", () => {
-    const r = mockRikishi("k1", {
+    const r = createRikishiFixture("k1", {
       history: [bout(true, "yorikiri"), bout(true, "yorikiri")],
     }) as Rikishi;
     const dto = toKimariteDTO(r, new SeededRNG("t"));

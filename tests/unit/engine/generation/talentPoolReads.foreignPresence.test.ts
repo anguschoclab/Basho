@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import {
   listVisibleCandidates,
   resolveForeignRegionalPresence,
@@ -8,10 +8,10 @@ import { getScoutedCandidateView } from "@/engine/generation/talentPoolScoutingO
 import { ensureTalentPoolState } from "@/engine/generation/TalentPoolStateService";
 
 function buildForeignPresenceScenario(regionalPresence?: Record<string, number>) {
-  const heya = mockHeya("heya-player", {
+  const heya = createHeyaFixture("heya-player", {
     regionalPresence,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     playerHeyaId: "heya-player",
     heyas: new Map([["heya-player", heya]]),
   });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import {
@@ -12,10 +12,10 @@ import {
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(aId: string, bId: string, overrides: MockWorldOverrides = {}): WorldState {
-  const a = mockRikishi(aId, { heyaId: "h1" });
-  const b = mockRikishi(bId, { heyaId: "h1" });
-  const heya = makeMockHeya("h1", { rikishiIds: [aId, bId] });
-  const world = makeMockWorld({
+  const a = createRikishiFixture(aId, { heyaId: "h1" });
+  const b = createRikishiFixture(bId, { heyaId: "h1" });
+  const heya = createHeyaFixture("h1", { rikishiIds: [aId, bId] });
+  const world = createWorldFixture({
     rikishi: new Map([
       [a.id, a],
       [b.id, b],

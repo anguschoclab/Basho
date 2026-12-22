@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rank } from "@/engine/types/banzuke";
 
@@ -15,26 +15,26 @@ import type { Rank } from "@/engine/types/banzuke";
  */
 
 function buildDupRosterWorld(): WorldState {
-  const world = makeMockWorld({ week: 10, year: 2030 });
+  const world = createWorldFixture({ week: 10, year: 2030 });
   if (!world.narrative.events) {
     world.narrative.events = { version: "1.0.0", log: [], dedupe: {} };
   }
 
-  const npcHeya = makeMockHeya("h-npc", {
+  const npcHeya = createHeyaFixture("h-npc", {
     oyakataId: "o-npc",
     // Deliberately duplicated ids — the phase must dedupe before processing.
     rikishiIds: ["r-app1", "r-men", "r-app2", "r-app1", "r-men", "r-app2"],
   });
-  const playerHeya = makeMockHeya("h-player", { prestige: 50 });
+  const playerHeya = createHeyaFixture("h-player", { prestige: 50 });
   world.heyas.set("h-npc", npcHeya);
   world.heyas.set("h-player", playerHeya);
   world.playerHeyaId = "h-player";
-  world.oyakata.set("o-npc", mockOyakata("o-npc", { heyaId: "h-npc" }));
+  world.oyakata.set("o-npc", createOyakataFixture("o-npc", { heyaId: "h-npc" }));
 
   const mk = (id: string, rank: Rank, technique: number) =>
     world.rikishi.set(
       id,
-      mockRikishi(id, {
+      createRikishiFixture(id, {
         heyaId: "h-npc",
         rank,
         stats: { technique },

@@ -12,7 +12,7 @@
 import { describe, it, expect } from "vitest";
 import { projectRivalStables } from "@/presenters/projections/rivalStablesProjections";
 import type { NPCDecisionDTO } from "@/presenters/projections/npcAgentProjections";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithRival(opts: {
@@ -23,7 +23,7 @@ function worldWithRival(opts: {
   ichimon?: import("@/engine/types/economy").IchimonName;
   factionPosture?: import("@/engine/types/economy").FactionPosture["posture"];
 }): { world: WorldState; rival: ReturnType<typeof projectRivalStables>["rivals"][number] } {
-  const oya = mockOyakata("o-rival", {
+  const oya = createOyakataFixture("o-rival", {
     heyaId: "h-rival",
     archetype: "gambler",
     mood: opts.mood ?? "determined",
@@ -43,12 +43,12 @@ function worldWithRival(opts: {
         }
       : undefined,
   });
-  const rivalHeya = mockHeya("h-rival", {
+  const rivalHeya = createHeyaFixture("h-rival", {
     oyakataId: "o-rival",
     ichimon: opts.ichimon,
   });
-  const playerHeya = mockHeya("h-player");
-  const world = makeMockWorld({
+  const playerHeya = createHeyaFixture("h-player");
+  const world = createWorldFixture({
     heyas: new Map([
       ["h-rival", rivalHeya],
       ["h-player", playerHeya],
@@ -112,12 +112,12 @@ describe("projectRivalStables — WS7 rival intel", () => {
   });
 
   it("exposes the last surfaced plan id from the public feed", () => {
-    const oya = mockOyakata("o-rival", { heyaId: "h-rival" });
-    const rivalHeya = mockHeya("h-rival", { oyakataId: "o-rival" });
-    const world = makeMockWorld({
+    const oya = createOyakataFixture("o-rival", { heyaId: "h-rival" });
+    const rivalHeya = createHeyaFixture("h-rival", { oyakataId: "o-rival" });
+    const world = createWorldFixture({
       heyas: new Map([
         ["h-rival", rivalHeya],
-        ["h-player", mockHeya("h-player")],
+        ["h-player", createHeyaFixture("h-player")],
       ]),
       oyakata: new Map([["o-rival", oya]]),
       playerHeyaId: "h-player",

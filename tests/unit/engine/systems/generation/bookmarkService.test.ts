@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   addBookmark,
@@ -15,7 +15,7 @@ describe("BookmarkService", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
   });
 
   describe("addBookmark", () => {

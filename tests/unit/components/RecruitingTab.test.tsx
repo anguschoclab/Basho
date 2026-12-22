@@ -5,7 +5,7 @@ import * as GameContext from "@/state/game/useGame";
 import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, type MockWorldOverrides, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -78,7 +78,7 @@ function makeCandidate(id: string, overrides: Partial<CandidateDigestEntry> = {}
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? makeMockWorld(overrides) : null;
+  const world = overrides ? createWorldFixture(overrides) : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
@@ -128,7 +128,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -142,7 +142,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -162,7 +162,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -182,7 +182,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -202,7 +202,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -222,7 +222,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>
@@ -243,7 +243,7 @@ describe("RecruitingTab sorting", () => {
     mockUseGame({
       playerHeyaId: "h1",
       year: 2024,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "TestHeya", rikishiIds: [] })]]),
     });
     render(
       <TooltipProvider>

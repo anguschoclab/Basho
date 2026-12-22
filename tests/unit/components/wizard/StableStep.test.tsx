@@ -3,7 +3,7 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { StableStep } from "@/components/wizard/StableStep";
 
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 // Mock Button to avoid router/tooltip dependencies
 vi.mock("@/components/ui/button", () => ({
@@ -31,8 +31,8 @@ vi.mock("@/components/ui/scroll-area", () => ({
 
 describe("StableStep", () => {
   const stables = [
-    mockHeya("h1", { name: "Miyagino" }),
-    mockHeya("h2", { name: "Isegahama" }),
+    createHeyaFixture("h1", { name: "Miyagino" }),
+    createHeyaFixture("h2", { name: "Isegahama" }),
   ];
 
   const defaultProps = {

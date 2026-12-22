@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildBanzukeRevealEntries } from "@/presenters/projections/recapBanzukeRevealProjections";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createEmptyHistoryIndex } from "@/engine/history/historyIndex";
 import { toIdMap, toKeyedMap } from "@/engine/utils/index";
 import type { BashoResult } from "@/engine/types/basho";
@@ -53,11 +53,11 @@ function lastBasho(year = 2026, bashoNumber: 1 | 2 | 3 | 4 | 5 | 6 = 2): BashoRe
 describe("buildBanzukeRevealEntries", () => {
   it("returns [] when world or lastBasho is missing", () => {
     expect(buildBanzukeRevealEntries(null, lastBasho())).toEqual([]);
-    expect(buildBanzukeRevealEntries(makeMockWorld(), null)).toEqual([]);
+    expect(buildBanzukeRevealEntries(createWorldFixture(), null)).toEqual([]);
   });
 
   it("returns [] when currentBanzuke/historyIndex are absent", () => {
-    const world = makeMockWorld({ rikishi: new Map([["r1", mockRikishi("r1")]]) });
+    const world = createWorldFixture({ rikishi: new Map([["r1", createRikishiFixture("r1")]]) });
     expect(buildBanzukeRevealEntries(world, lastBasho())).toEqual([]);
   });
 
@@ -90,11 +90,11 @@ describe("buildBanzukeRevealEntries", () => {
     const idx = createEmptyHistoryIndex();
     idx.banzukeByBasho["2026-1"] = prev;
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: toKeyedMap(
         ["r1", "r2", "r3", "r4", "r5"],
         (id) => id,
-        (id) => mockRikishi(id, { shikona: `Shiko-${id}` })
+        (id) => createRikishiFixture(id, { shikona: `Shiko-${id}` })
       ),
       currentBanzuke: current,
       historyIndex: idx,
@@ -123,8 +123,8 @@ describe("buildBanzukeRevealEntries", () => {
     const idx = createEmptyHistoryIndex();
     idx.banzukeByBasho["2025-6"] = prev;
 
-    const world = makeMockWorld({
-      rikishi: new Map([["r1", mockRikishi("r1")]]),
+    const world = createWorldFixture({
+      rikishi: new Map([["r1", createRikishiFixture("r1")]]),
       currentBanzuke: current,
       historyIndex: idx,
     });
@@ -141,11 +141,11 @@ describe("buildBanzukeRevealEntries", () => {
     const current = snap(2026, 2, { jonokuchi: mk(30) });
     const idx = createEmptyHistoryIndex();
     // no prev snapshot → all "new"
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: toKeyedMap(
         mk(30),
         (a) => a.id,
-        (a) => mockRikishi(a.id)
+        (a) => createRikishiFixture(a.id)
       ),
       currentBanzuke: current,
       historyIndex: idx,

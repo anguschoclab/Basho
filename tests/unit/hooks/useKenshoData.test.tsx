@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useKenshoData } from "@/hooks/useKenshoData";
 import * as GameContext from "@/state/game/useGame";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -13,10 +13,10 @@ vi.mock("@/state/game/useGame");
 function makeWorld(rikishiList: Rikishi[], heya?: Heya): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
-    heyas: new Map([["h1", heya ?? makeMockHeya("h1", { rikishiIds: ["r1", "r2"] })]]),
+    heyas: new Map([["h1", heya ?? createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] })]]),
     playerHeyaId: "h1",
   });
 }
@@ -45,8 +45,8 @@ describe("useKenshoData", () => {
   });
 
   it("populates playerRikishi from heya.rikishiIds", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
-    const r2 = mockRikishi("r2", { heyaId: "h1" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1" });
     mockUseGame(makeWorld([r1, r2]));
     const { result } = renderHook(() => useKenshoData());
     expect(result.current.playerRikishi).toHaveLength(2);
@@ -54,11 +54,11 @@ describe("useKenshoData", () => {
   });
 
   it("computes totalKenshoEarnings as sum of careerKenshoWon * 70000", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       economics: { careerKenshoWon: 3 },
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h1",
       economics: { careerKenshoWon: 2 },
     });
@@ -68,10 +68,10 @@ describe("useKenshoData", () => {
   });
 
   it("computes projectedKensho by rank tier", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" });
-    const r2 = mockRikishi("r2", { heyaId: "h1", rank: "sekiwake" });
-    const r3 = mockRikishi("r3", { heyaId: "h1", rank: "maegashira" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2", "r3"] });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "yokozuna" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", rank: "sekiwake" });
+    const r3 = createRikishiFixture("r3", { heyaId: "h1", rank: "maegashira" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2", "r3"] });
     mockUseGame(makeWorld([r1, r2, r3], heya));
     const { result } = renderHook(() => useKenshoData());
     // yokozuna=15, sekiwake=10, maegashira=5 → 30 * 70000
@@ -79,18 +79,18 @@ describe("useKenshoData", () => {
   });
 
   it("returns empty recentBoutsWithKensho when no current basho matches", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
     mockUseGame(makeWorld([r1]));
     const { result } = renderHook(() => useKenshoData());
     expect(result.current.recentBoutsWithKensho).toEqual([]);
   });
 
   it("recentBoutsWithKensho includes only roster rikishi with kensho envelopes", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
-    const r2 = mockRikishi("r2", { heyaId: "h1" });
-    const r3 = mockRikishi("r3", { heyaId: "h-other" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1" });
+    const r3 = createRikishiFixture("r3", { heyaId: "h-other" });
     const world = makeWorld([r1, r2, r3]);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       matches: [
         {
           boutId: "b1",

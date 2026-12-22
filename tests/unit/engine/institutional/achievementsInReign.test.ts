@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 describe("triggerSuccession — achievementsInReign population", () => {
   it("writes tenure boardSeatsWon + reign-window globalCup wins + hof inductees", () => {
-    const world = makeMockWorld({ year: 2030 });
-    const heya = makeMockHeya("h1", { oyakataId: "oya-old", historicalYusho: 3 });
+    const world = createWorldFixture({ year: 2030 });
+    const heya = createHeyaFixture("h1", { oyakataId: "oya-old", historicalYusho: 3 });
     heya.dynasty = [];
     world.heyas.set("h1", heya);
-    const oya = mockOyakata("oya-old", {
+    const oya = createOyakataFixture("oya-old", {
       name: "Old",
       heyaId: "h1",
       yearsInCharge: 5,
@@ -26,7 +26,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
       },
     });
     world.oyakata.set("oya-old", oya);
-    const successor = mockRikishi("r-succ", { heyaId: "h1", division: "makuuchi" });
+    const successor = createRikishiFixture("r-succ", { heyaId: "h1", division: "makuuchi" });
     world.rikishi.set("r-succ", successor);
     // Reign window: 2025–2030. One cup win inside, one outside; one HoF inductee inside.
     world.narrative.chronicle = {

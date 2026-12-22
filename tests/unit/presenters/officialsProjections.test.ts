@@ -1,11 +1,11 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { projectOfficials } from "@/presenters/projections/officialsProjections";
 import type { WorldState } from "@/engine/types/world";
 import type { Gyoji, Shimpan } from "@/engine/types/gyoji";
 
 function makeWorld(gyojiPool?: Gyoji[], shimpanPool?: Shimpan[]): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test",
     year: 2024,
     heyas: new Map(),

@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { emptyOyakataMemory } from "@/engine/npc/MemoryStore";
 
 describe("StrategicPlanner learning", () => {
   it("avoids reselecting a plan that was recently abandoned", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { oyakataId: "o1", runwayBand: "critical" });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { oyakataId: "o1", runwayBand: "critical" });
     world.heyas.set("h1", heya);
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       name: "Oya",
       archetype: "traditionalist",
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
@@ -36,10 +36,10 @@ describe("StrategicPlanner learning", () => {
   });
 
   it("still picks a viable alternative when the top-scoring plan has failed before", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { oyakataId: "o1", runwayBand: "critical" });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { oyakataId: "o1", runwayBand: "critical" });
     world.heyas.set("h1", heya);
-    const oyakata = mockOyakata("o1", {
+    const oyakata = createOyakataFixture("o1", {
       name: "Oya",
       archetype: "traditionalist",
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },

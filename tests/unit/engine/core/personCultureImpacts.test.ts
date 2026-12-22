@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("person and culture impact operations", () => {
   it("upserts two people and patches two heya culture states without losing either", () => {
-    const world = makeMockWorld({ seed: "impact-culture" });
+    const world = createWorldFixture({ seed: "impact-culture" });
     const p1 = createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 });
     const p2 = createPersonIdentity({ id: "p2", seed: "s", birthYear: 1991 });
     const impact = createImpactBuilder("test")

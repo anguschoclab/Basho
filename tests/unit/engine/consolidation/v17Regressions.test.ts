@@ -6,7 +6,7 @@
  */
 import type { MyosekiMarket } from "@/engine/types/myoseki";
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SUCCESSION_UNDERPERFORMANCE_BASHO } from "@/constants/engine/succession";
@@ -18,35 +18,35 @@ import type { WorldState } from "@/engine/types/world";
 describe("V17-F01 player-ownership derivation", () => {
   it("projectRosterEntry marks the player's stable rikishi as player-owned", async () => {
     const { projectRosterEntry } = await import("@/presenters/rikishi");
-    const heya = makeMockHeya("h-player"); // NOTE: no isPlayerOwned field set
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h-player"); // NOTE: no isPlayerOwned field set
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       heyas: new Map([["h-player", heya]]),
     });
-    const r = mockRikishi("r1", { heyaId: "h-player" });
+    const r = createRikishiFixture("r1", { heyaId: "h-player" });
     expect(projectRosterEntry(r, world).isPlayerOwned).toBe(true);
   });
 
   it("projectRosterEntry does not mark NPC-stable rikishi as player-owned", async () => {
     const { projectRosterEntry } = await import("@/presenters/rikishi");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       heyas: new Map([
-        ["h-player", makeMockHeya("h-player")],
-        ["h-npc", makeMockHeya("h-npc")],
+        ["h-player", createHeyaFixture("h-player")],
+        ["h-npc", createHeyaFixture("h-npc")],
       ]),
     });
-    const r = mockRikishi("r2", { heyaId: "h-npc" });
+    const r = createRikishiFixture("r2", { heyaId: "h-npc" });
     expect(projectRosterEntry(r, world).isPlayerOwned).toBe(false);
   });
 
   it("projectRikishi DTO carries isPlayerOwned from playerHeyaId", async () => {
     const { projectRikishi } = await import("@/presenters/rikishi/index");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
-      heyas: new Map([["h-player", makeMockHeya("h-player")]]),
+      heyas: new Map([["h-player", createHeyaFixture("h-player")]]),
     });
-    const r = mockRikishi("r3", { heyaId: "h-player" });
+    const r = createRikishiFixture("r3", { heyaId: "h-player" });
     const dto = projectRikishi(r, world);
     expect((dto as { isPlayerOwned?: boolean }).isPlayerOwned).toBe(true);
   });
@@ -56,10 +56,10 @@ describe("V17-F01 player-ownership derivation", () => {
 describe("V17-F02 merger target selection", () => {
   it("primary path prefers an eligible NPC over the player", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "elite" });
-    const src = makeMockHeya("h-src");
-    const world = makeMockWorld({
+    const player = createHeyaFixture("h-player", { prestigeBand: "struggling" });
+    const npc = createHeyaFixture("h-npc", { prestigeBand: "elite" });
+    const src = createHeyaFixture("h-src");
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       seed: "merger-test",
       year: 2024,
@@ -75,16 +75,16 @@ describe("V17-F02 merger target selection", () => {
 
   it("fallback pool excludes the player — picks the NPC even at 30 roster", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" });
-    const src = makeMockHeya("h-src");
+    const player = createHeyaFixture("h-player", { prestigeBand: "struggling" });
+    const npc = createHeyaFixture("h-npc", { prestigeBand: "struggling" });
+    const src = createHeyaFixture("h-src");
     // No roster cap anymore — a packed NPC stable remains a valid merger
     // target; the invariant under test is simply "never the player's heya".
     const npcRikishi = Array.from({ length: 30 }, (_, i) =>
-      mockRikishi(`npc-r${i}`, { heyaId: "h-npc" })
+      createRikishiFixture(`npc-r${i}`, { heyaId: "h-npc" })
     );
     npc.rikishiIds = npcRikishi.map((r) => r.id);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       seed: "merger-test",
       year: 2024,
@@ -116,8 +116,8 @@ describe("V17-F04 election cadence", () => {
   it("phase01_week_governance logs election participation at week 52 of an even year", async () => {
     const { phase01_week_governance } =
       await import("@/engine/tick/phases/phase01_week_governance");
-    const world = makeMockWorld({ week: 52, year: 2024 });
-    const heya = mockHeya("h-elect", { ichimon: "Dewanoumi" });
+    const world = createWorldFixture({ week: 52, year: 2024 });
+    const heya = createHeyaFixture("h-elect", { ichimon: "Dewanoumi" });
     world.heyas.set("h-elect", heya);
     world.playerHeyaId = "player-x";
     const impact = phase01_week_governance(world);
@@ -128,8 +128,8 @@ describe("V17-F04 election cadence", () => {
   it("does not log elections in an odd year", async () => {
     const { phase01_week_governance } =
       await import("@/engine/tick/phases/phase01_week_governance");
-    const world = makeMockWorld({ week: 52, year: 2025 });
-    const heya = mockHeya("h-elect", { ichimon: "Dewanoumi" });
+    const world = createWorldFixture({ week: 52, year: 2025 });
+    const heya = createHeyaFixture("h-elect", { ichimon: "Dewanoumi" });
     world.heyas.set("h-elect", heya);
     world.playerHeyaId = "player-x";
     const impact = phase01_week_governance(world);
@@ -142,8 +142,8 @@ describe("V17-F05 yearly-boundary age", () => {
   it("phase06_yearly_boundary writes age = (year+1) - birthYear", async () => {
     const { phase06_yearly_boundary } =
       await import("@/engine/tick/phases/phase06_yearly_boundary");
-    const r = mockRikishi("r-age", { birthYear: 2000, careerWins: 0 });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r-age", { birthYear: 2000, careerWins: 0 });
+    const world = createWorldFixture({
       year: 2026,
       seed: "age-test",
       rikishi: new Map([["r-age", r]]),
@@ -166,14 +166,14 @@ describe("V17-F05 yearly-boundary age", () => {
 describe("V17-F06 Global Cup player champion flag", () => {
   it("finalizeTournament marks wasPlayerChampion when the winner is player-owned", async () => {
     const { GlobalCupService } = await import("@/engine/economy/GlobalCupService");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h-player",
       seed: "cup-test",
       year: 2024,
       week: 1,
-      heyas: new Map([["h-player", makeMockHeya("h-player")]]),
+      heyas: new Map([["h-player", createHeyaFixture("h-player")]]),
       rikishi: new Map([
-        ["winner-1", mockRikishi("winner-1", { heyaId: "h-player", shikona: "Winner" })],
+        ["winner-1", createRikishiFixture("winner-1", { heyaId: "h-player", shikona: "Winner" })],
       ]),
       chronicle: { eraLabels: [], topChampions: [], greatestRivalries: [], globalCups: [] },
     });
@@ -189,18 +189,18 @@ describe("V17-F06 Global Cup player champion flag", () => {
 // ── V17-F07 — myoseki lease fees debit lessee AND credit owner ───────────────
 describe("V17-F07 myoseki lease fees", () => {
   function leaseWorld() {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "myo-lease",
       year: 2024,
       week: 10,
       playerHeyaId: "h-lessee",
       heyas: new Map([
-        ["h-owner", makeMockHeya("h-owner", { funds: 10_000, oyakataId: "oya-owner" })],
-        ["h-lessee", makeMockHeya("h-lessee", { funds: 10_000, oyakataId: "oya-lessee" })],
+        ["h-owner", createHeyaFixture("h-owner", { funds: 10_000, oyakataId: "oya-owner" })],
+        ["h-lessee", createHeyaFixture("h-lessee", { funds: 10_000, oyakataId: "oya-lessee" })],
       ]),
       oyakata: new Map([
-        ["oya-owner", mockOyakata("oya-owner", { heyaId: "h-owner" })],
-        ["oya-lessee", mockOyakata("oya-lessee", { heyaId: "h-lessee" })],
+        ["oya-owner", createOyakataFixture("oya-owner", { heyaId: "h-owner" })],
+        ["oya-lessee", createOyakataFixture("oya-lessee", { heyaId: "h-lessee" })],
       ]),
       economy: {
         myosekiMarket: {
@@ -259,18 +259,18 @@ describe("V17-F08 myoseki purchase proceeds", () => {
       },
       history: [],
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "myo-purchase",
       year: 2024,
       week: 10,
       playerHeyaId: "h-player",
       heyas: new Map([
-        ["h-seller", makeMockHeya("h-seller", { funds: 5_000, oyakataId: "oya-seller" })],
-        ["h-buyer", makeMockHeya("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
+        ["h-seller", createHeyaFixture("h-seller", { funds: 5_000, oyakataId: "oya-seller" })],
+        ["h-buyer", createHeyaFixture("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
       ]),
       oyakata: new Map([
-        ["oya-seller", mockOyakata("oya-seller", { heyaId: "h-seller" })],
-        ["oya-buyer", mockOyakata("oya-buyer", { heyaId: "h-buyer" })],
+        ["oya-seller", createOyakataFixture("oya-seller", { heyaId: "h-seller" })],
+        ["oya-buyer", createOyakataFixture("oya-buyer", { heyaId: "h-buyer" })],
       ]),
       economy: { myosekiMarket: market },
     });
@@ -292,18 +292,18 @@ describe("V17-F08 myoseki purchase proceeds", () => {
 // ── V17-F09 — buyMyoseki pays the listing owner and blocks self-purchase ─────
 describe("V17-F09 buyMyoseki seller proceeds", () => {
   function buyWorld() {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "myo-buy",
       year: 2024,
       week: 10,
       playerHeyaId: "h-player",
       heyas: new Map([
-        ["h-seller", makeMockHeya("h-seller", { funds: 5_000, oyakataId: "oya-seller" })],
-        ["h-buyer", makeMockHeya("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
+        ["h-seller", createHeyaFixture("h-seller", { funds: 5_000, oyakataId: "oya-seller" })],
+        ["h-buyer", createHeyaFixture("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
       ]),
       oyakata: new Map([
-        ["oya-seller", mockOyakata("oya-seller", { heyaId: "h-seller" })],
-        ["oya-buyer", mockOyakata("oya-buyer", { heyaId: "h-buyer" })],
+        ["oya-seller", createOyakataFixture("oya-seller", { heyaId: "h-seller" })],
+        ["oya-buyer", createOyakataFixture("oya-buyer", { heyaId: "h-buyer" })],
       ]),
       economy: {
         myosekiMarket: {
@@ -351,7 +351,7 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
   it("does not confiscate a player/NPC-listed stock; mints JSA stock instead", async () => {
     const { processRetireeOyakataConversion } =
       await import("@/engine/lifecycle/retireeOyakataConversion");
-    const retiree = mockRikishi("ret-1", {
+    const retiree = createRikishiFixture("ret-1", {
       heyaId: "h-old",
       rank: "ozeki",
       birthYear: 1990,
@@ -359,16 +359,16 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
       shikona: "Retiree",
       nationality: "Japan",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "conv-test",
       year: 2024,
       week: 10,
       playerHeyaId: "h-player",
       heyas: new Map([
-        ["h-old", makeMockHeya("h-old", { oyakataId: "oya-old" })],
-        ["h-player", makeMockHeya("h-player")],
+        ["h-old", createHeyaFixture("h-old", { oyakataId: "oya-old" })],
+        ["h-player", createHeyaFixture("h-player")],
       ]),
-      oyakata: new Map([["oya-old", mockOyakata("oya-old", { heyaId: "h-old" })]]),
+      oyakata: new Map([["oya-old", createOyakataFixture("oya-old", { heyaId: "h-old" })]]),
       economy: {
         myosekiMarket: {
           stocks: {
@@ -410,11 +410,11 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
 describe("V17-F11 succession successor viability", () => {
   it("falls back to trustee generation when the only eligible successor is a summary", async () => {
     const { DynastyService } = await import("@/engine/legacy/DynastyService");
-    const heya = makeMockHeya("h-succ", {
+    const heya = createHeyaFixture("h-succ", {
       oyakataId: "oya-old",
       consecutiveUnderperformanceBasho: SUCCESSION_UNDERPERFORMANCE_BASHO,
     });
-    const oyakata = mockOyakata("oya-old", {
+    const oyakata = createOyakataFixture("oya-old", {
       heyaId: "h-succ",
       name: "Old Oya",
       yearsInCharge: 10,
@@ -443,14 +443,14 @@ describe("V17-F11 succession successor viability", () => {
       retirementReason: "age",
       yearlyAggregates: [],
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "succ-test",
       year: 2024,
       week: 1,
       playerHeyaId: "h-player",
       heyas: new Map([
         ["h-succ", heya],
-        ["h-player", makeMockHeya("h-player")],
+        ["h-player", createHeyaFixture("h-player")],
       ]),
       oyakata: new Map([["oya-old", oyakata]]),
       historicalRikishi: new Map([["hist-star", summary]]),
@@ -469,29 +469,29 @@ describe("V17-F11 succession successor viability", () => {
 
   it("reseats a removed oyakata's myoseki stock on the trustee — no dangling ownerId/holderId", async () => {
     const { DynastyService } = await import("@/engine/legacy/DynastyService");
-    const heya = makeMockHeya("h-succ", {
+    const heya = createHeyaFixture("h-succ", {
       oyakataId: "oya-old",
       consecutiveUnderperformanceBasho: SUCCESSION_UNDERPERFORMANCE_BASHO,
     });
-    const oyakata = mockOyakata("oya-old", {
+    const oyakata = createOyakataFixture("oya-old", {
       heyaId: "h-succ",
       name: "Old Oya",
       yearsInCharge: 10,
       tenure: { insolvencyEvents: 0, majorScandals: 0 },
       retirementYear: undefined,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "succ-stock",
       year: 2024,
       week: 1,
       playerHeyaId: "h-player",
       heyas: new Map([
         ["h-succ", heya],
-        ["h-player", makeMockHeya("h-player")],
+        ["h-player", createHeyaFixture("h-player")],
       ]),
       oyakata: new Map([
         ["oya-old", oyakata],
-        ["oya-other", mockOyakata("oya-other", { heyaId: "h-player" })],
+        ["oya-other", createOyakataFixture("oya-other", { heyaId: "h-player" })],
       ]),
       historicalRikishi: new Map(),
       rikishi: new Map(),
@@ -542,13 +542,13 @@ describe("V17-F11 succession successor viability", () => {
 describe("V17-F12 career win milestones", () => {
   it("records the 100-win milestone when careerWins crosses the threshold", async () => {
     const { runHistoryUpdates } = await import("@/engine/history/history");
-    const r = mockRikishi("r-milestone", {
+    const r = createRikishiFixture("r-milestone", {
       careerWins: 105,
       milestones: [],
       currentBashoWins: 10,
       currentBashoLosses: 5,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "milestone-test",
       year: 2024,
       week: 1,
@@ -565,7 +565,7 @@ describe("V17-F12 career win milestones", () => {
 
   it("does not duplicate a milestone already recorded", async () => {
     const { runHistoryUpdates } = await import("@/engine/history/history");
-    const r = mockRikishi("r-milestone2", {
+    const r = createRikishiFixture("r-milestone2", {
       careerWins: 105,
       milestones: [
         {
@@ -579,7 +579,7 @@ describe("V17-F12 career win milestones", () => {
       currentBashoWins: 10,
       currentBashoLosses: 5,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "milestone-test2",
       year: 2024,
       week: 1,
@@ -601,8 +601,8 @@ describe("V17-F12 career win milestones", () => {
 describe("V17-F13 shikona change promotion detection", () => {
   it("returns a new shikona for a juryo → maegashira promotion", async () => {
     const { checkShikonaChange } = await import("@/engine/history/history");
-    const heya = makeMockHeya("h-shi", { oyakataId: "oya-shi" });
-    const oyakata = mockOyakata("oya-shi", {
+    const heya = createHeyaFixture("h-shi", { oyakataId: "oya-shi" });
+    const oyakata = createOyakataFixture("oya-shi", {
       heyaId: "h-shi",
       name: "Oya",
       archetype: "traditionalist",
@@ -610,19 +610,19 @@ describe("V17-F13 shikona change promotion detection", () => {
     });
     // maegashira is the standard makuuchi debut rank — the old code only
     // checked currentRank.includes("makuuchi") which never matches a rank name.
-    const r = mockRikishi("r-shi", {
+    const r = createRikishiFixture("r-shi", {
       heyaId: "h-shi",
       rank: "maegashira",
       division: "makuuchi",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "shikona-test",
       year: 2024,
       week: 1,
       playerHeyaId: "h-player",
       heyas: new Map([
         ["h-shi", heya],
-        ["h-player", makeMockHeya("h-player")],
+        ["h-player", createHeyaFixture("h-player")],
       ]),
       oyakata: new Map([["oya-shi", oyakata]]),
       rikishi: new Map([["r-shi", r]]),
@@ -640,14 +640,14 @@ describe("V17-F13 shikona change promotion detection", () => {
 // ── W AA12 — sekitori-debut rename + verbatim father-name inheritance ──
 describe("AA12 sekitori shikona change + inheritance", () => {
   function buildSonWorld(seed: string, extra: Record<string, never> | object = {}) {
-    const heya = makeMockHeya("h-shi", { oyakataId: "oya-shi" });
-    const oyakata = mockOyakata("oya-shi", {
+    const heya = createHeyaFixture("h-shi", { oyakataId: "oya-shi" });
+    const oyakata = createOyakataFixture("oya-shi", {
       heyaId: "h-shi",
       name: "Oya",
       archetype: "traditionalist",
       formerShikona: "Kaminari",
     });
-    const r = mockRikishi("r-son", {
+    const r = createRikishiFixture("r-son", {
       heyaId: "h-shi",
       rank: "juryo",
       division: "juryo",
@@ -656,14 +656,14 @@ describe("AA12 sekitori shikona change + inheritance", () => {
     });
     return {
       r,
-      world: makeMockWorld({
+      world: createWorldFixture({
         seed,
         year: 2024,
         week: 1,
         playerHeyaId: "h-player",
         heyas: new Map([
           ["h-shi", heya],
-          ["h-player", makeMockHeya("h-player")],
+          ["h-player", createHeyaFixture("h-player")],
         ]),
         oyakata: new Map([["oya-shi", oyakata]]),
         rikishi: new Map([["r-son", r]]),

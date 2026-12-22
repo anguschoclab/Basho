@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -14,19 +14,19 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function mkMakuuchi(id: string, rankNumber: number, side: "east" | "west" = "east"): Rikishi {
-  return mockRikishi(id, { division: "makuuchi", rank: "maegashira", rankNumber, side });
+  return createRikishiFixture(id, { division: "makuuchi", rank: "maegashira", rankNumber, side });
 }
 
 function mkJuryo(id: string, rankNumber: number, side: "east" | "west" = "east"): Rikishi {
-  return mockRikishi(id, { division: "juryo", rank: "juryo", rankNumber, side });
+  return createRikishiFixture(id, { division: "juryo", rank: "juryo", rankNumber, side });
 }
 
 function mkMakushita(id: string, rankNumber: number): Rikishi {
-  return mockRikishi(id, { division: "makushita", rank: "makushita", rankNumber });
+  return createRikishiFixture(id, { division: "makushita", rank: "makushita", rankNumber });
 }
 
 function buildWorld(rikishiList: Rikishi[]) {
-  const world = makeMockWorld({ seed: "juryo-callup-test" });
+  const world = createWorldFixture({ seed: "juryo-callup-test" });
   for (const r of rikishiList) world.rikishi.set(r.id, r);
   return world;
 }
@@ -51,7 +51,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       mkMakushita("ms-4", 4),
       mkMakushita("ms-5", 5),
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,
@@ -99,7 +99,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       mkJuryo("j-1", 1),
       mkJuryo("j-2", 2),
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,
@@ -121,7 +121,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       mkJuryo("j-1w", 1, "west"),
       mkJuryo("j-5", 5),
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,
@@ -146,7 +146,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       mkJuryo("j-2", 2),
       mkJuryo("j-3", 3),
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,
@@ -166,9 +166,9 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       mkMakuuchi("m-1", 5),
       mkMakuuchi("m-2", 10),
       mkMakuuchi("m-3", 16),
-      mockRikishi("j-out", { division: "juryo", rank: "juryo", rankNumber: 1, isKyujo: true }),
+      createRikishiFixture("j-out", { division: "juryo", rank: "juryo", rankNumber: 1, isKyujo: true }),
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,
@@ -196,7 +196,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       { ...mkMakuuchi("m-odd", 16), divisionRecords: blankRecords() },
       { ...mkJuryo("j-call", 1), divisionRecords: blankRecords() },
     ]);
-    const basho = makeMockBasho({ day: 1 });
+    const basho = createBashoFixture({ day: 1 });
 
     const match = {
       boutId: "b-cross",

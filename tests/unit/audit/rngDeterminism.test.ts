@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { rngFromSeed, SeededRNG, setSeed, random } from "@/engine/core/rng";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
@@ -38,7 +38,7 @@ describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   });
 
   it("RNGRegistry.getSystemRNG is deterministic", () => {
-    const world = makeMockWorld({ seed: "registry-test" });
+    const world = createWorldFixture({ seed: "registry-test" });
     const rng1 = RNGRegistry.getSystemRNG(world, "training", "week::5");
     const rng2 = RNGRegistry.getSystemRNG(world, "training", "week::5");
     expect(Array.from({ length: 50 }, () => rng1.next())).toEqual(
@@ -47,7 +47,7 @@ describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   });
 
   it("RNGRegistry.getTrainingRNG changes with week", () => {
-    const world = makeMockWorld({ seed: "registry-test" });
+    const world = createWorldFixture({ seed: "registry-test" });
     world.calendar = { ...world.calendar, currentWeek: 1 };
     const rng1 = RNGRegistry.getTrainingRNG(world);
     world.calendar = { ...world.calendar, currentWeek: 2 };

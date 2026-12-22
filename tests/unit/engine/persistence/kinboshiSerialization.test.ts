@@ -4,11 +4,11 @@ import type { SerializedBashoState } from "@/engine/types/save";
 import type { BashoState, AwardLogEntry, MatchSchedule } from "@/engine/types/basho";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 const baseBasho = (): BashoState =>
-  makeMockBasho({
+  createBashoFixture({
     id: "b-1",
     year: 2026,
     bashoNumber: 1,
@@ -103,7 +103,7 @@ describe("V18-B05 — BashoState.id round-trip", () => {
     // 8 makuuchi rikishi → 4 day-3 bouts through the real tick path.
     const ids = ["r-e1", "r-w1", "r-e2", "r-w2", "r-e3", "r-w3", "r-e4", "r-w4"];
     const rikishi = ids.map((id) =>
-      mockRikishi(id, {
+      createRikishiFixture(id, {
         heyaId: "h-npc",
         division: "makuuchi",
         side: id.includes("e") ? "east" : "west",
@@ -115,10 +115,10 @@ describe("V18-B05 — BashoState.id round-trip", () => {
       { boutId: "b3", day: 3, eastRikishiId: "r-e3", westRikishiId: "r-w3" },
       { boutId: "b4", day: 3, eastRikishiId: "r-e4", westRikishiId: "r-w4" },
     ];
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(rikishi.map((r) => [r.id, r])),
-      heyas: new Map([["h-npc", mockHeya("h-npc", { rikishiIds: ids })]]),
-      currentBasho: makeMockBasho({
+      heyas: new Map([["h-npc", createHeyaFixture("h-npc", { rikishiIds: ids })]]),
+      currentBasho: createBashoFixture({
         id: "bs-live",
         day: 3,
         matches,

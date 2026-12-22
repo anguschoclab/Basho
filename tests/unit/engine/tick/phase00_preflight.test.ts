@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { INTERIM_WEEKS, DAYS_PER_WEEK } from "@/constants/engine/calendar";
 
 describe("phase00_preflight", () => {
   it("transitions from post_basho to interim with calculated _interimDaysRemaining", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "post_basho",
       currentBashoName: "natsu",
     });
@@ -19,7 +19,7 @@ describe("phase00_preflight", () => {
   });
 
   it("transitions from interim to banzuke_reveal when threshold is reached", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
     });
     world.runtime.interimDaysRemaining = 14;
@@ -29,7 +29,7 @@ describe("phase00_preflight", () => {
   });
 
   it("transitions from banzuke_reveal to pre_basho when <= 7 days remain", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "banzuke_reveal",
     });
     world.runtime.interimDaysRemaining = 7;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { consolidateOyakataMemoryPure } from "@/engine/tick/phases/npc_ai/memory";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockEngineEvent, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createOyakataFixture, mockEngineEvent, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -8,7 +8,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 function makeOyakata(): Oyakata {
   // "nurturer" carries the mentoring semantics the invented "mentor"
   // archetype intended — the double assertion hid the lie.
-  return mockOyakata("o1", {
+  return createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "nurturer",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
@@ -26,7 +26,7 @@ function makePerception(overrides: Partial<PerceptionSnapshot> = {}): Perception
 
 describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", () => {
   it("returns memory object without mutating the original oyakata", () => {
-    const world = makeMockWorld({ week: 5 });
+    const world = createWorldFixture({ week: 5 });
     const oyakata = makeOyakata();
     const originalMemory = oyakata.memory;
 
@@ -41,7 +41,7 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
   });
 
   it("adds observation for mutinous morale", () => {
-    const world = makeMockWorld({ week: 5 });
+    const world = createWorldFixture({ week: 5 });
     const oyakata = makeOyakata();
 
     const result = consolidateOyakataMemoryPure(
@@ -55,7 +55,7 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
   });
 
   it("caps observations at 10", () => {
-    const world = makeMockWorld({ week: 5 });
+    const world = createWorldFixture({ week: 5 });
     const oyakata = makeOyakata();
     // Pre-fill with 12 observations
     const existingObs = Array.from({ length: 12 }, (_, i) => ({
@@ -83,7 +83,7 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
   });
 
   it("records heya-scoped incidents once per unique summary", () => {
-    const world = makeMockWorld({ week: 5 });
+    const world = createWorldFixture({ week: 5 });
     const oyakata = makeOyakata();
     const mkEvent = (summary: string) =>
       mockEngineEvent({

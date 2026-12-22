@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 import type { WorldState } from "@/engine/types/world";
 
@@ -67,13 +67,13 @@ function competitionSegment(world: WorldState): CompetitionSegmentShape | undefi
 
 describe("WorldState competition segment — structural contract", () => {
   it("world.competition exists as a substructure", () => {
-    const world = makeMockWorld({ seed: "competition-segment-test" });
+    const world = createWorldFixture({ seed: "competition-segment-test" });
     const segment = competitionSegment(world);
     expect(typeof segment, "world.competition substructure missing").toBe("object");
   });
 
   it("competition fields are readable through world.competition, with current-prefixed keys renamed", () => {
-    const world = makeMockWorld({ seed: "competition-segment-test" });
+    const world = createWorldFixture({ seed: "competition-segment-test" });
     const segment = competitionSegment(world);
     expect(typeof segment, "world.competition substructure missing").toBe("object");
     if (!segment) return;
@@ -108,7 +108,7 @@ describe("WorldState competition segment — structural contract", () => {
     // factory world would make this test vacuously green pre-migration; after
     // migration the factory must fold these legacy convenience overrides into
     // the nested segment instead of emitting flat keys.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "competition-segment-test",
       currentBashoName: "hatsu",
       competition: { yokozunaVacancyStreak: 0 },

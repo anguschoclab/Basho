@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -26,7 +26,7 @@ vi.mock("@/components/layout/page-shell/index", () => ({
   PageHeader: ({ title }: { title: string }) => React.createElement("div", null, title),
 }));
 
-const world = makeMockWorld({ playerHeyaId: "h-player" });
+const world = createWorldFixture({ playerHeyaId: "h-player" });
 
 describe("StablePage", () => {
   it("renders 'Stable not found' for a stale heya id instead of a blank page", () => {

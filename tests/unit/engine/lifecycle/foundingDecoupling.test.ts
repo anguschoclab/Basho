@@ -6,7 +6,7 @@ import {
 } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   MYOSEKI_TOTAL_COUNT,
   HEYA_COUNT_FLOOR,
@@ -64,7 +64,7 @@ function makuuchiCareer(n: number) {
 }
 
 function eligibleVeteran(id: string) {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     heyaId: "h1",
     rank: "maegashira",
     division: "makuuchi",
@@ -76,9 +76,9 @@ function eligibleVeteran(id: string) {
   });
 }
 
-function worldFor(retiree: ReturnType<typeof mockRikishi>) {
-  const heya = makeMockHeya("h1", { rikishiIds: [retiree.id], funds: 50_000_000 });
-  return makeMockWorld({
+function worldFor(retiree: ReturnType<typeof createRikishiFixture>) {
+  const heya = createHeyaFixture("h1", { rikishiIds: [retiree.id], funds: 50_000_000 });
+  return createWorldFixture({
     year: 2025,
     rikishi: new Map([[retiree.id, retiree]]),
     heyas: new Map([["h1", heya]]),
@@ -118,7 +118,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
   });
 
   it("below-bar veteran (10 makuuchi basho, no peak) still produces nothing at saturation", () => {
-    const retiree = mockRikishi("short-timer", {
+    const retiree = createRikishiFixture("short-timer", {
       heyaId: "h1",
       rank: "maegashira",
       division: "makuuchi",
@@ -141,13 +141,13 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
 
   it("insolvent parent still blocks founding at/above HEYA_COUNT_FLOOR", () => {
     const retiree = eligibleVeteran("vet-poor");
-    const heya = makeMockHeya("h1", { rikishiIds: [retiree.id], funds: -20_000_000 });
+    const heya = createHeyaFixture("h1", { rikishiIds: [retiree.id], funds: -20_000_000 });
     const heyas = new Map([["h1", heya]]);
     // At/above the league floor the JSA waiver is off — insolvency gates.
     for (let i = 0; i < HEYA_COUNT_FLOOR - 1; i++) {
-      heyas.set(`filler-${i}`, makeMockHeya(`filler-${i}`));
+      heyas.set(`filler-${i}`, createHeyaFixture(`filler-${i}`));
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas,
@@ -211,13 +211,13 @@ describe("founding equilibrium — league-count floor saturation (Commit 8)", ()
    * equilibrates at N≈38 (foundings 0.45×(46−N)/8×flow balance closures)
    * instead of the intended 42-46 — the 10-yr diagnostic slides 45→38.
    */
-  function leagueOf(size: number, retiree: ReturnType<typeof mockRikishi>) {
-    const heya = makeMockHeya("h1", { rikishiIds: [retiree.id], funds: 50_000_000 });
+  function leagueOf(size: number, retiree: ReturnType<typeof createRikishiFixture>) {
+    const heya = createHeyaFixture("h1", { rikishiIds: [retiree.id], funds: 50_000_000 });
     const heyas = new Map([["h1", heya]]);
     for (let i = 0; heyas.size < size; i++) {
-      heyas.set(`filler-${i}`, makeMockHeya(`filler-${i}`));
+      heyas.set(`filler-${i}`, createHeyaFixture(`filler-${i}`));
     }
-    return makeMockWorld({
+    return createWorldFixture({
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas,
@@ -254,7 +254,7 @@ describe("founding equilibrium — league-count floor saturation (Commit 8)", ()
   });
 
   it("the elite career bar is never relaxed by the floor", () => {
-    const shortTimer = mockRikishi("short-floor", {
+    const shortTimer = createRikishiFixture("short-floor", {
       heyaId: "h1",
       rank: "maegashira",
       division: "makuuchi",

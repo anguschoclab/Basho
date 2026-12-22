@@ -14,12 +14,12 @@ import { gameReducer } from "@/state/game/gameReducer";
 import * as actions from "@/state/game/gameActions";
 import type { GameAction, GameState } from "@/state/game/gameTypes";
 import { initialGameState } from "@/state/game/gameTypes";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function bashoWorld(): WorldState {
-  const world = makeMockWorld({ cyclePhase: "active_basho" });
-  const basho = makeMockBasho();
+  const world = createWorldFixture({ cyclePhase: "active_basho" });
+  const basho = createBashoFixture();
   return { ...world, competition: { ...world.competition, basho } };
 }
 
@@ -37,7 +37,7 @@ describe("lease write contract — new world reference requires a revision bump"
     { label: "SET_BOUT_TACTIC", action: actions.setBoutTactic("b1", "OSHI_THRUST") },
     { label: "SIMULATE_ALL_BOUTS", action: actions.simulateAllBouts() },
     { label: "END_BASHO", action: actions.endBashoAction() },
-    { label: "IMPORT_WORLD", action: actions.loadWorld(makeMockWorld()) },
+    { label: "IMPORT_WORLD", action: actions.loadWorld(createWorldFixture()) },
     { label: "SYNC_WORLD", action: actions.syncWorld() },
   ];
 
@@ -67,7 +67,7 @@ describe("lease write contract — new world reference requires a revision bump"
     // would echo the worker's own world back to it in a feedback loop. The
     // pin documents the ONE legitimate exception.
     const prev = stateWith(world);
-    const mirror = makeMockWorld();
+    const mirror = createWorldFixture();
     const next = gameReducer(prev, actions.updateWorld(mirror));
     expect(next.world).toBe(mirror);
     expect(next.uiWorldRevision ?? 0).toBe(prev.uiWorldRevision ?? 0);

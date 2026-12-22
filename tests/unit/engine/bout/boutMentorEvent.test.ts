@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -28,10 +28,10 @@ function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult 
 }
 
 function makeTestWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>
 ): WorldState {
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     matches: [],
     standings: new Map([
       [east.id, { wins: 0, losses: 0 }],
@@ -39,7 +39,7 @@ function makeTestWorld(
     ]),
   });
 
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -49,11 +49,11 @@ function makeTestWorld(
     heyas: new Map([
       [
         east.heyaId,
-        makeMockHeya(east.heyaId, { id: east.heyaId, name: "East Heya", rikishiIds: [east.id] }),
+        createHeyaFixture(east.heyaId, { id: east.heyaId, name: "East Heya", rikishiIds: [east.id] }),
       ],
       [
         west.heyaId,
-        makeMockHeya(west.heyaId, { id: west.heyaId, name: "West Heya", rikishiIds: [west.id] }),
+        createHeyaFixture(west.heyaId, { id: west.heyaId, name: "West Heya", rikishiIds: [west.id] }),
       ],
     ]),
   }) as WorldState;
@@ -61,9 +61,9 @@ function makeTestWorld(
 
 describe("applyBoutResult mentor-mentee narrative", () => {
   it("logs MENTOR_MENTEE_BOUT when mentor faces apprentice", () => {
-    const mentor = mockRikishi("mentor", { injured: false, rank: "maegashira" });
+    const mentor = createRikishiFixture("mentor", { injured: false, rank: "maegashira" });
     mentor.menteeIds = ["apprentice"];
-    const apprentice = mockRikishi("apprentice", { injured: false, rank: "maegashira" });
+    const apprentice = createRikishiFixture("apprentice", { injured: false, rank: "maegashira" });
     apprentice.mentorId = "mentor";
     const world = makeTestWorld(mentor, apprentice);
 
@@ -85,9 +85,9 @@ describe("applyBoutResult mentor-mentee narrative", () => {
   });
 
   it("sets mentor and apprentice names in the narrative context", () => {
-    const mentor = mockRikishi("mentor", { injured: false, rank: "maegashira" });
+    const mentor = createRikishiFixture("mentor", { injured: false, rank: "maegashira" });
     mentor.menteeIds = ["apprentice"];
-    const apprentice = mockRikishi("apprentice", { injured: false, rank: "maegashira" });
+    const apprentice = createRikishiFixture("apprentice", { injured: false, rank: "maegashira" });
     apprentice.mentorId = "mentor";
     const world = makeTestWorld(mentor, apprentice);
 
@@ -110,8 +110,8 @@ describe("applyBoutResult mentor-mentee narrative", () => {
   });
 
   it("does not log the event for unrelated bouts", () => {
-    const east = mockRikishi("east", { injured: false, rank: "maegashira" });
-    const west = mockRikishi("west", { injured: false, rank: "maegashira" });
+    const east = createRikishiFixture("east", { injured: false, rank: "maegashira" });
+    const west = createRikishiFixture("west", { injured: false, rank: "maegashira" });
     const world = makeTestWorld(east, west);
 
     const match: MatchSchedule = {

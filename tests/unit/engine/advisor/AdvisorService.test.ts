@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { AIRecommendation } from "@/engine/npc/types";
 
 describe("AdvisorService.generateRecommendations — return shape (Step 2 regression)", () => {
   it("returns an array of AIRecommendation objects with valid shape", () => {
-    const heya = mockHeya("heya-1", { runwayBand: "desperate" });
-    const rikishi = mockRikishi("r-1", { heyaId: "heya-1" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { runwayBand: "desperate" });
+    const rikishi = createRikishiFixture("r-1", { heyaId: "heya-1" });
+    const world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-1", rikishi]]),
       playerHeyaId: "heya-1",
@@ -31,8 +31,8 @@ describe("AdvisorService.generateRecommendations — return shape (Step 2 regres
   });
 
   it("sorts recommendations by priority (critical first)", () => {
-    const heya = mockHeya("heya-1", { runwayBand: "desperate" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { runwayBand: "desperate" });
+    const world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       playerHeyaId: "heya-1",
     });
@@ -49,13 +49,13 @@ describe("AdvisorService.generateRecommendations — return shape (Step 2 regres
   it("returns empty array when no playerHeyaId is set", () => {
     // Neither factory seeds playerHeyaId — a bare createWorld already probes
     // the no-player-heyas state this test targets.
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const recs = generateRecommendations(world);
     expect(recs).toEqual([]);
   });
 
   it("satisfies the AIRecommendation interface at compile time", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const recs: AIRecommendation[] = generateRecommendations(world);
     expect(Array.isArray(recs)).toBe(true);
   });
@@ -72,15 +72,15 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
     const ids: string[] = [];
     for (let i = 0; i < 9; i++) {
       const id = `r-${i}`;
-      const r = mockRikishi(id, { heyaId: "h1", isRetired: false });
+      const r = createRikishiFixture(id, { heyaId: "h1", isRetired: false });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     // Duplicate r-0 so raw length = 10 but unique = 9 (< threshold 10).
     ids.push("r-0");
 
-    const heya = mockHeya("h1", { rikishiIds: ids });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ids });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       rikishi: rikishiMap,
       playerHeyaId: "h1",
@@ -101,20 +101,20 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) {
       const id = `active-${i}`;
-      const r = mockRikishi(id, { heyaId: "h1", isRetired: false, injured: false });
+      const r = createRikishiFixture(id, { heyaId: "h1", isRetired: false, injured: false });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     for (let i = 0; i < 2; i++) {
       const id = `injured-${i}`;
-      const r = mockRikishi(id, { heyaId: "h1", isRetired: false, injured: true });
+      const r = createRikishiFixture(id, { heyaId: "h1", isRetired: false, injured: true });
       rikishiMap.set(id, r);
       ids.push(id);
     }
     ids.push("injured-0"); // duplicate an injured ID
 
-    const heya = mockHeya("h1", { rikishiIds: ids });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ids });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       rikishi: rikishiMap,
       playerHeyaId: "h1",
@@ -129,8 +129,8 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
 
 describe("AdvisorService.generateRecommendations — recommendation id uniqueness", () => {
   it("emits unique ids when multiple ichimon factions target the player (React key regression)", () => {
-    const heya = mockHeya("h1", {});
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", {});
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",
       economy: {

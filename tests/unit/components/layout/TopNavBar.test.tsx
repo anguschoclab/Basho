@@ -6,7 +6,7 @@ import { useAutosaveIndicator } from "@/hooks/useAutosaveIndicator";
 import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { GlobalCupState } from "@/engine/types/globalCup";
 import type { HolidayConfig } from "@/engine/calendar/holiday";
@@ -102,7 +102,7 @@ vi.mock("@/components/layout/GlobalEntitySearch", () => ({
 // --- Helpers ---
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     week: 5,
     cyclePhase: "interim",
@@ -253,7 +253,7 @@ describe("TopNavBar", () => {
         ...(basho
           ? {
               competition: {
-                basho: basho ? makeMockBasho({ day: basho.day }) : undefined,
+                basho: basho ? createBashoFixture({ day: basho.day }) : undefined,
               },
             }
           : {}),
@@ -275,7 +275,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: makeMockBasho({ day: 7 }),
+          basho: createBashoFixture({ day: 7 }),
         },
       }),
     });
@@ -292,7 +292,7 @@ describe("TopNavBar", () => {
   it("renders formatted funds and runway in tooltip when heya present", () => {
     mockContext({
       world: makeWorld(),
-      heya: mockHeya("player-heya", { funds: 500000, runwayBand: "comfortable" }),
+      heya: createHeyaFixture("player-heya", { funds: 500000, runwayBand: "comfortable" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("Funds")).toBeTruthy();
@@ -304,7 +304,7 @@ describe("TopNavBar", () => {
   it("renders negative funds with destructive color and minus prefix", () => {
     mockContext({
       world: makeWorld(),
-      heya: mockHeya("player-heya", { funds: -1000, runwayBand: "desperate" }),
+      heya: createHeyaFixture("player-heya", { funds: -1000, runwayBand: "desperate" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("-¥1,000")).toBeTruthy();
@@ -321,7 +321,7 @@ describe("TopNavBar", () => {
   it("falls back to foreground color when runwayBand is undefined", () => {
     mockContext({
       world: makeWorld(),
-      heya: mockHeya("player-heya", { funds: 100, runwayBand: undefined }),
+      heya: createHeyaFixture("player-heya", { funds: 100, runwayBand: undefined }),
     });
     render(<TopNavBar />);
     // "¥100" appears in both the funds display and the tooltip content
@@ -406,7 +406,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: makeMockBasho({ day: 7 }),
+          basho: createBashoFixture({ day: 7 }),
         },
       }),
     });
@@ -488,7 +488,7 @@ describe("TopNavBar", () => {
         ...(phase === "active_basho"
           ? {
               competition: {
-                basho: makeMockBasho({ day: 1 }),
+                basho: createBashoFixture({ day: 1 }),
               },
             }
           : {}),
@@ -516,7 +516,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: makeMockBasho({ day: 1 }),
+          basho: createBashoFixture({ day: 1 }),
         },
       }),
     });

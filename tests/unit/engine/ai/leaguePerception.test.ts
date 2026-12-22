@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createCandidate, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { RivalriesState, RivalryTone } from "@/constants/engine/rivalry";
 
 describe("buildLeaguePerception", () => {
   it("returns empty pressure data outside active basho", () => {
-    const world = makeMockWorld({ cyclePhase: "interim" });
+    const world = createWorldFixture({ cyclePhase: "interim" });
     const result = buildLeaguePerception(world);
     expect(result.generatedAtWeek).toBe(world.week);
     expect(Object.keys(result.divisionPressures)).toHaveLength(6);
@@ -14,12 +14,12 @@ describe("buildLeaguePerception", () => {
   });
 
   it("computes division leaders from basho standings", () => {
-    const world = makeMockWorld({ cyclePhase: "active_basho" });
-    const basho = makeMockBasho({ day: 5, standings: new Map() });
+    const world = createWorldFixture({ cyclePhase: "active_basho" });
+    const basho = createBashoFixture({ day: 5, standings: new Map() });
 
-    const leader = mockRikishi("r1", { division: "makuuchi", shikona: "Leader" });
-    const chaser = mockRikishi("r2", { division: "makuuchi", shikona: "Chaser" });
-    const injured = mockRikishi("r3", { division: "makuuchi", shikona: "Injured" });
+    const leader = createRikishiFixture("r1", { division: "makuuchi", shikona: "Leader" });
+    const chaser = createRikishiFixture("r2", { division: "makuuchi", shikona: "Chaser" });
+    const injured = createRikishiFixture("r3", { division: "makuuchi", shikona: "Injured" });
 
     world.rikishi.set("r1", leader);
     world.rikishi.set("r2", chaser);
@@ -39,11 +39,11 @@ describe("buildLeaguePerception", () => {
   });
 
   it("detects an active yusho race when leaders are within one win", () => {
-    const world = makeMockWorld({ cyclePhase: "active_basho" });
-    const basho = makeMockBasho({ day: 10, standings: new Map() });
+    const world = createWorldFixture({ cyclePhase: "active_basho" });
+    const basho = createBashoFixture({ day: 10, standings: new Map() });
 
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
     basho.standings.set("r1", { wins: 8, losses: 2 });
@@ -57,11 +57,11 @@ describe("buildLeaguePerception", () => {
   });
 
   it("reports yusho clinched on day 15 with a clear leader", () => {
-    const world = makeMockWorld({ cyclePhase: "active_basho" });
-    const basho = makeMockBasho({ day: 15, standings: new Map() });
+    const world = createWorldFixture({ cyclePhase: "active_basho" });
+    const basho = createBashoFixture({ day: 15, standings: new Map() });
 
-    const r1 = mockRikishi("r1", { division: "makuuchi" });
-    const r2 = mockRikishi("r2", { division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { division: "makuuchi" });
     world.rikishi.set("r1", r1);
     world.rikishi.set("r2", r2);
     basho.standings.set("r1", { wins: 14, losses: 1 });
@@ -73,8 +73,8 @@ describe("buildLeaguePerception", () => {
   });
 
   it("detects financially fragile heyas via perception cache", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { funds: 1_000_000 });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 1_000_000 });
     world.heyas.set("h1", heya);
     world.recruitment.perceptionCache = {
       h1: mockPerceptionSnapshot({ heyaId: "h1", runwayBand: "critical" }),
@@ -85,9 +85,9 @@ describe("buildLeaguePerception", () => {
   });
 
   it("falls back to funds heuristic when perception cache is missing", () => {
-    const world = makeMockWorld();
-    const rich = makeMockHeya("h1", { funds: 500_000_000 });
-    const poor = makeMockHeya("h2", { funds: 1_000_000 });
+    const world = createWorldFixture();
+    const rich = createHeyaFixture("h1", { funds: 500_000_000 });
+    const poor = createHeyaFixture("h2", { funds: 1_000_000 });
     world.heyas.set("h1", rich);
     world.heyas.set("h2", poor);
 
@@ -97,7 +97,7 @@ describe("buildLeaguePerception", () => {
   });
 
   it("detects rivalry clusters above heat 40", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const pair = (key: string, aId: string, bId: string, heat: number, tone: RivalryTone): RivalriesState["pairs"][string] => ({
       key,
       aId,
@@ -130,7 +130,7 @@ describe("buildLeaguePerception", () => {
   });
 
   it("reports top recruit available when a prodigy exists", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.recruitment.talentPool = mockTalentPoolState({
       c1: createCandidate("c1", {
           isEmergentProdigy: true,
@@ -142,7 +142,7 @@ describe("buildLeaguePerception", () => {
   });
 
   it("reports no top recruit when candidates lack prodigy or amateur star tags", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.recruitment.talentPool = mockTalentPoolState({
       c1: createCandidate("c1", {
           tags: [],

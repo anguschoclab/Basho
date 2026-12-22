@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     careerWins: 10,
     careerLosses: 5,
@@ -36,10 +36,10 @@ function makeWorld(rikishiList: Rikishi[]): WorldState {
     map.set(r.id, r);
     ids.push(r.id);
   }
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: map,
     activeRikishiIds: new Set(ids),
-    heyas: new Map([["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ids })]]),
+    heyas: new Map([["test-heya", createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ids })]]),
   });
 }
 

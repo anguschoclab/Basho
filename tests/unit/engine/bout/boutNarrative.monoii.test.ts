@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -32,7 +32,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(east: Rikishi, west: Rikishi): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -52,12 +52,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.1: result.monoii = true → mono_ii phase line with drama tag", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -71,12 +71,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.2: result.monoii undefined → no mono_ii line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -89,8 +89,8 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.3: no error when result.monoii is undefined", () => {
-    const east = mockRikishi("r-east", { shikona: "Alpha" });
-    const west = mockRikishi("r-west", { shikona: "Beta" });
+    const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+    const west = createRikishiFixture("r-west", { shikona: "Beta" });
     const world = makeWorld(east, west);
     const result = makeBoutResult();
     expect(() => {
@@ -99,12 +99,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.4: no [MISSING:] tokens in mono_ii lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -118,12 +118,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.5: monoii → multiple mono_ii lines (gunbai, review, replay, outcome)", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -137,12 +137,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.6: monoii → gunbai_contested line present", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -156,12 +156,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.7: monoii → review and replay_analysis lines present", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -177,12 +177,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.8: monoii → outcome line (reversed, upheld, or rematch) present", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,
@@ -197,12 +197,12 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
   });
 
   it("T14.9: monoii with multiple seeds → deterministic output", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 4,

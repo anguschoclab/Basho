@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,7 +35,7 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("archetype evolution narrative (2.3)", () => {
   it("evolution line when archetypeHistory has entries and archetype changed", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       archetypeHistory: [{ archetype: "oshi", year: 2020 }],
@@ -44,8 +44,8 @@ describe("archetype evolution narrative (2.3)", () => {
         familyPreferences: { push: 0.3, belt: 0.6, trick: 0.1 },
       },
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -64,9 +64,9 @@ describe("archetype evolution narrative (2.3)", () => {
   });
 
   it("no evolution line when archetypeHistory empty or undefined", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -83,7 +83,7 @@ describe("archetype evolution narrative (2.3)", () => {
   });
 
   it("no evolution line when archetype unchanged", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       archetypeHistory: [{ archetype: "oshi", year: 2020 }],
@@ -92,8 +92,8 @@ describe("archetype evolution narrative (2.3)", () => {
         familyPreferences: { push: 0.6, belt: 0.3, trick: 0.1 },
       },
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -110,7 +110,7 @@ describe("archetype evolution narrative (2.3)", () => {
   });
 
   it("template interpolates old and new style names", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       shikona: "EvoRiki",
@@ -120,8 +120,8 @@ describe("archetype evolution narrative (2.3)", () => {
         familyPreferences: { push: 0.3, belt: 0.6, trick: 0.1 },
       },
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

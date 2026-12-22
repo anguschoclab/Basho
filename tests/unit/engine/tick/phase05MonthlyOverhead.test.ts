@@ -3,7 +3,7 @@ import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_b
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { DEBT_LIMIT } from "@/constants/engine/economic";
 import { RUNWAY_BANDS } from "@/constants/engine/economy";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { runwayMonthsToBand, calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 
@@ -12,16 +12,16 @@ describe("phase05_monthly_boundary — debt limit clamping", () => {
 
   beforeEach(() => {
     // Near-insolvent heya with a yokozuna — overhead would push below DEBT_LIMIT
-    const r1 = mockRikishi("r-yoko", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-1" });
+    const r1 = createRikishiFixture("r-yoko", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-1" });
     const rikishiMap = new Map([["r-yoko", r1]]);
 
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: -19_000_000, // near DEBT_LIMIT (-20M)
       rikishiIds: ["r-yoko"],
       koenkaiBand: "none",
     });
 
-    world = makeMockWorld({
+    world = createWorldFixture({
       heyas: new Map([["heya-1", heya]]),
       rikishi: rikishiMap,
       transientContext: {
@@ -45,16 +45,16 @@ describe("phase05_monthly_boundary — debt limit clamping", () => {
   });
 
   it("runway band reflects burn including overhead for a wealthy heya", () => {
-    const r1 = mockRikishi("r-yoko2", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-2" });
+    const r1 = createRikishiFixture("r-yoko2", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-2" });
     const rikishiMap = new Map([["r-yoko2", r1]]);
 
-    const wealthyHeya = makeMockHeya("heya-2", {
+    const wealthyHeya = createHeyaFixture("heya-2", {
       funds: 10_000_000,
       rikishiIds: ["r-yoko2"],
       koenkaiBand: "none",
     });
 
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       heyas: new Map([["heya-2", wealthyHeya]]),
       rikishi: rikishiMap,
       transientContext: {
@@ -84,20 +84,20 @@ describe("phase05_monthly_boundary — runway band excludes JSA salaries from bu
     // Funds after deductions = 20,000,000 - 1,500,000 - 450,000 = 18,050,000
     // Pre-fix runway = 18,050,000 / 5,250,000 ≈ 3.44 → TIGHT
     // Post-fix runway = 18,050,000 / 1,950,000 ≈ 9.26 → COMFORTABLE
-    const r1 = mockRikishi("r-yoko", {
+    const r1 = createRikishiFixture("r-yoko", {
       rank: "yokozuna",
       division: "makuuchi",
       heyaId: "heya-fix1",
     });
     const rikishiMap = new Map([["r-yoko", r1]]);
 
-    const heya = makeMockHeya("heya-fix1", {
+    const heya = createHeyaFixture("heya-fix1", {
       funds: 20_000_000,
       rikishiIds: ["r-yoko"],
       koenkaiBand: "none",
     });
 
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       heyas: new Map([["heya-fix1", heya]]),
       rikishi: rikishiMap,
       transientContext: {
@@ -122,17 +122,17 @@ describe("phase05_monthly_boundary — runway band excludes JSA salaries from bu
 
 describe("phase05_monthly_boundary — NPC investment uses all-in burn", () => {
   function buildNpcWorld(funds: number): WorldState {
-    const r1 = mockRikishi("r-yoko-npc", {
+    const r1 = createRikishiFixture("r-yoko-npc", {
       rank: "yokozuna",
       division: "makuuchi",
       heyaId: "heya-npc",
     });
-    const heya = makeMockHeya("heya-npc", {
+    const heya = createHeyaFixture("heya-npc", {
       funds,
       rikishiIds: ["r-yoko-npc"],
       koenkaiBand: "none",
     });
-    return makeMockWorld({
+    return createWorldFixture({
       heyas: new Map([["heya-npc", heya]]),
       rikishi: new Map([["r-yoko-npc", r1]]),
       playerHeyaId: "heya-player", // different from heya-npc so NPC path runs

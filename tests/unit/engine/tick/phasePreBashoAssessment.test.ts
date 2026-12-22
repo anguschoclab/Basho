@@ -5,19 +5,19 @@ vi.mock("@/engine/media/MediaService", () => ({
 }));
 
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
-function makeAssessmentWorld(rikishiOverrides: Parameters<typeof mockRikishi>[1] = {}): WorldState {
-  const rikishi = mockRikishi("r-test", {
+function makeAssessmentWorld(rikishiOverrides: Parameters<typeof createRikishiFixture>[1] = {}): WorldState {
+  const rikishi = createRikishiFixture("r-test", {
     heyaId: "heya-test",
     ...rikishiOverrides,
   });
-  const heya = makeMockHeya("heya-test", { id: "heya-test" });
+  const heya = createHeyaFixture("heya-test", { id: "heya-test" });
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     cyclePhase: "pre_basho",
     runtime: { interimDaysRemaining: 10 },
     calendar: { currentWeek: 5, month: 1 },
@@ -54,7 +54,7 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
   });
 
   it("injuryWeeksRemaining 0 does not default to 4 in medical certificate", () => {
-    const rikishi = mockRikishi("r-injured", {
+    const rikishi = createRikishiFixture("r-injured", {
       heyaId: "heya-test",
       injured: true,
       injuryWeeksRemaining: 0,
@@ -67,9 +67,9 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
       condition: 100,
       fatigue: 0,
     });
-    const heya = makeMockHeya("heya-test", { id: "heya-test" });
+    const heya = createHeyaFixture("heya-test", { id: "heya-test" });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "pre_basho",
       runtime: { interimDaysRemaining: 10 },
       calendar: { currentWeek: 5, month: 1 },

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { executeMerger } from "@/engine/economy/mergers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import type { Id } from "@/engine/types/common";
 
@@ -17,7 +17,7 @@ import type { Id } from "@/engine/types/common";
  */
 
 function foreign(id: string, heyaId: string) {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     heyaId,
     nationality: "Mongolia",
     citizenshipStatus: "foreign",
@@ -26,17 +26,17 @@ function foreign(id: string, heyaId: string) {
 }
 
 function native(id: string, heyaId: string) {
-  return mockRikishi(id, { heyaId, nationality: "Japan" });
+  return createRikishiFixture(id, { heyaId, nationality: "Japan" });
 }
 
 describe("merger — foreign-slot exception (post-2010 JSA)", () => {
   it("a foreign rikishi from the closing stable stacks onto the receiving stable's occupied slot", () => {
-    const world = makeMockWorld({ year: 2026 });
+    const world = createWorldFixture({ year: 2026 });
     world.playerHeyaId = "heya-player" as Id;
 
-    const target = makeMockHeya("heya-target", { rikishiIds: ["f1", "t1"] });
-    const source = makeMockHeya("heya-source", { rikishiIds: ["f2", "s1"] });
-    const player = makeMockHeya("heya-player", { rikishiIds: ["p1"] });
+    const target = createHeyaFixture("heya-target", { rikishiIds: ["f1", "t1"] });
+    const source = createHeyaFixture("heya-source", { rikishiIds: ["f2", "s1"] });
+    const player = createHeyaFixture("heya-player", { rikishiIds: ["p1"] });
     world.heyas.set("heya-target", target);
     world.heyas.set("heya-source", source);
     world.heyas.set("heya-player", player);
@@ -58,12 +58,12 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
   });
 
   it("an over-cap stable from merger still cannot recruit new foreigners", () => {
-    const world = makeMockWorld({ year: 2026 });
+    const world = createWorldFixture({ year: 2026 });
     world.playerHeyaId = "heya-player" as Id;
 
-    const target = makeMockHeya("heya-target", { rikishiIds: ["f1", "t1"] });
-    const source = makeMockHeya("heya-source", { rikishiIds: ["f2", "s1"] });
-    const player = makeMockHeya("heya-player", { rikishiIds: ["p1"] });
+    const target = createHeyaFixture("heya-target", { rikishiIds: ["f1", "t1"] });
+    const source = createHeyaFixture("heya-source", { rikishiIds: ["f2", "s1"] });
+    const player = createHeyaFixture("heya-player", { rikishiIds: ["p1"] });
     world.heyas.set("heya-target", target);
     world.heyas.set("heya-source", source);
     world.heyas.set("heya-player", player);
@@ -97,14 +97,14 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
 
 describe("merger — whole-roster transfer (no roster cap)", () => {
   it("transfers the entire source roster to the receiving stable, even beyond 30", () => {
-    const world = makeMockWorld({ year: 2026 });
+    const world = createWorldFixture({ year: 2026 });
     world.playerHeyaId = "heya-player" as Id;
 
     const sourceIds: string[] = [];
     for (let i = 0; i < 30; i++) sourceIds.push(`s${i}`);
-    const source = makeMockHeya("heya-source", { rikishiIds: sourceIds });
-    const target = makeMockHeya("heya-target", { rikishiIds: ["t1", "t2", "t3", "t4", "t5"] });
-    const player = makeMockHeya("heya-player", { rikishiIds: ["p1"] });
+    const source = createHeyaFixture("heya-source", { rikishiIds: sourceIds });
+    const target = createHeyaFixture("heya-target", { rikishiIds: ["t1", "t2", "t3", "t4", "t5"] });
+    const player = createHeyaFixture("heya-player", { rikishiIds: ["p1"] });
     world.heyas.set("heya-source", source);
     world.heyas.set("heya-target", target);
     world.heyas.set("heya-player", player);

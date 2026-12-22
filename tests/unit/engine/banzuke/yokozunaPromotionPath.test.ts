@@ -24,22 +24,22 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("Yokozuna promotion path", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({ cyclePhase: "post_basho", history: [] });
+    world = createWorldFixture({ cyclePhase: "post_basho", history: [] });
   });
 
   it("crowns only a makuuchi rikishi as basho yusho — a 15-0 juryo wrestler must not outrank a 14-1 makuuchi winner", () => {
-    const j1 = mockRikishi("j1", { division: "juryo" });
-    const m1 = mockRikishi("m1", { division: "makuuchi", rank: "maegashira" });
+    const j1 = createRikishiFixture("j1", { division: "juryo" });
+    const m1 = createRikishiFixture("m1", { division: "makuuchi", rank: "maegashira" });
     world.rikishi.set("j1", j1);
     world.rikishi.set("m1", m1);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       standings: new Map([
         ["j1", { wins: 15, losses: 0, absences: 0 }],
         ["m1", { wins: 14, losses: 1, absences: 0 }],
@@ -52,7 +52,7 @@ describe("Yokozuna promotion path", () => {
   });
 
   it("promotes an ozeki with two consecutive yusho to rank 'yokozuna'", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
     });
@@ -70,7 +70,7 @@ describe("Yokozuna promotion path", () => {
       prizes: { yushoAmount: 0, specialPrizes: 0 },
   });
 
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       rank: "ozeki",
       careerHistory: [
         mockCareerSnapshot({

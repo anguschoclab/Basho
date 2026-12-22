@@ -7,13 +7,13 @@
  */
 import { describe, it, expect } from "vitest";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { calculateInjurySummary } from "@/presenters/rikishi/transformers/injury";
 import type { InjurySeverity, InjuryType, InjuryBodyArea } from "@/engine/health/BodyDefinitions";
 
 function rikishiWith(severity: InjurySeverity, type: InjuryType, location: InjuryBodyArea) {
-  return mockRikishi("r1", {
+  return createRikishiFixture("r1", {
     injured: true,
     injuryWeeksRemaining: 4,
     injuryStatus: { type, severity, location, weeksRemaining: 4 },
@@ -24,7 +24,7 @@ const rng = () => new SeededRNG("injury-summary-test");
 
 describe("calculateInjurySummary — severity string union", () => {
   it("renders 'Healthy' when not injured", () => {
-    const r = mockRikishi("r1", { injured: false });
+    const r = createRikishiFixture("r1", { injured: false });
     expect(calculateInjurySummary(rng(), r)).toContain("Healthy");
   });
 

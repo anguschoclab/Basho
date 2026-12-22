@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { AIPlan } from "@/engine/npc/types";
@@ -11,9 +11,9 @@ import { assertDefined } from "@tests/helpers/assertions";
  * (governanceStatus, roster-derived burn, own-roster rikishi, strongest
  * candidate) and plan constraints must survive the post-pass adjustments.
  */
-function setupWorld(heyaOverrides: Parameters<typeof makeMockHeya>[1] = {}) {
-  const world = makeMockWorld();
-  const heya = makeMockHeya("h1", {
+function setupWorld(heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {}) {
+  const world = createWorldFixture();
+  const heya = createHeyaFixture("h1", {
     oyakataId: "o1",
     runwayBand: "comfortable",
     rikishiIds: [],
@@ -22,7 +22,7 @@ function setupWorld(heyaOverrides: Parameters<typeof makeMockHeya>[1] = {}) {
   world.heyas.set("h1", heya);
   // "hardliner" was never a valid archetype — the high-risk/low-patience trait
   // block carries the intent; "tyrant" is the matching real archetype.
-  world.oyakata.set("o1", mockOyakata("o1", {
+  world.oyakata.set("o1", createOyakataFixture("o1", {
     heyaId: "h1",
     name: "Oya",
     archetype: "tyrant",
@@ -48,7 +48,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
   it("computes runway from a roster-derived monthly burn instead of a hardcoded 0", () => {
     const { world, heya } = setupWorld({ funds: 15_000_000 });
     for (let i = 0; i < 10; i++) {
-      world.rikishi.set(`r${i}`, mockRikishi(`r${i}`, { heyaId: "h1" }));
+      world.rikishi.set(`r${i}`, createRikishiFixture(`r${i}`, { heyaId: "h1" }));
     }
     heya.rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
 
@@ -83,7 +83,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
 
   it("re-applies the plan max_intensity cap after promotion/injury post-passes", () => {
     const { world, heya } = setupWorld();
-    world.rikishi.set("oz", mockRikishi("oz", { heyaId: "h1", rank: "ozeki" }));
+    world.rikishi.set("oz", createRikishiFixture("oz", { heyaId: "h1", rank: "ozeki" }));
     heya.rikishiIds = ["oz"];
     const plan: AIPlan = {
       heyaId: "h1",

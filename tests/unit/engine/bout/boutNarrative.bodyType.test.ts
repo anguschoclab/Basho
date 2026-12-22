@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,13 +35,13 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("body type pre-bout narrative (5.1)", () => {
   it("body type line present when bodyType set on both rikishi", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", bodyType: "tower" });
-    const west = mockRikishi("r2", {
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", bodyType: "tower" });
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       bodyType: "barrel",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -58,9 +58,9 @@ describe("body type pre-bout narrative (5.1)", () => {
   });
 
   it("body type line absent when bodyType not set", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -77,13 +77,13 @@ describe("body type pre-bout narrative (5.1)", () => {
   });
 
   it("only one body type line when only one rikishi has bodyType", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       bodyType: "compact",
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -100,14 +100,14 @@ describe("body type pre-bout narrative (5.1)", () => {
   });
 
   it("template interpolates shikona", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       bodyType: "lanky",
       shikona: "TestShikona",
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

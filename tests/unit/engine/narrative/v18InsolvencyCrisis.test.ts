@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { processDramaTick, checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { resolveCrisis } from "@/engine/governance/services/GovernanceService";
@@ -37,11 +37,11 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function worldWithInsolventPlayer(): WorldState {
-  const player = mockHeya("player-heya", {
+  const player = createHeyaFixture("player-heya", {
     funds: -1_000_000,
     riskIndicators: { financial: false, governance: false, rivalry: false },
   });
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "player-heya",
     heyas: new Map([["player-heya", player]]),
     week: 5,
@@ -100,19 +100,19 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     // "emergency_loan" — whose copy reads "Borrow ¥10,000,000 from loan sharks
     // at exorbitant interest rates". A loan implies repayment: it must create
     // a Loan entry (principal + interest), not just inject free funds.
-    const oyakata = mockOyakata("oya-npc", {
+    const oyakata = createOyakataFixture("oya-npc", {
       heyaId: "npc-heya",
       traits: { ambition: 50, patience: 50, risk: 80, tradition: 50, compassion: 50 },
     });
-    const npc = mockHeya("npc-heya", {
+    const npc = createHeyaFixture("npc-heya", {
       oyakataId: "oya-npc",
       funds: -1_000_000,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "player-heya",
       heyas: new Map([
         ["npc-heya", npc],
-        ["player-heya", mockHeya("player-heya")],
+        ["player-heya", createHeyaFixture("player-heya")],
       ]),
       oyakata: new Map([["oya-npc", oyakata]]),
       week: 5,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -16,7 +16,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function mk(id: string, rank: Rank, rankNumber: number, side: "east" | "west", wins: number): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makuuchi",
     rank,
     rankNumber,
@@ -36,7 +36,7 @@ describe("kore-yori sanyaku density", () => {
       mk("m1", "maegashira", 1, "east", 8),
       mk("m2", "maegashira", 2, "east", 7),
     ];
-    const basho = makeMockBasho({ day: 13 });
+    const basho = createBashoFixture({ day: 13 });
     for (const r of roster) {
       const wins = Number(r.id === "o1e" ? 9 : r.id === "o1w" ? 10 : r.id === "s1e" ? 8 : r.id === "s1w" ? 6 : r.id === "k1e" ? 7 : r.id === "k1w" ? 5 : r.id === "m1" ? 8 : 7);
       basho.standings.set(r.id, { wins, losses: 12 - wins });

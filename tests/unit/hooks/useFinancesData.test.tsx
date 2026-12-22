@@ -6,7 +6,7 @@ import * as PlayerHeya from "@/hooks/usePlayerHeya";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DEBT_LIMIT } from "@/constants/engine/economic";
 
@@ -16,12 +16,12 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
-function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
-  return makeMockHeya("h1", { name: "TestHeya", funds: 1000000, ...overrides });
+function makeHeya(overrides: Parameters<typeof createHeyaFixture>[1] = {}): Heya {
+  return createHeyaFixture("h1", { name: "TestHeya", funds: 1000000, ...overrides });
 }
 
 function makeWorld(): WorldState {
-  return makeMockWorld({ playerHeyaId: "h1" });
+  return createWorldFixture({ playerHeyaId: "h1" });
 }
 
 // React hook seams: both hooks return broad context types, but the hook under
@@ -98,7 +98,7 @@ describe("useFinancesData", () => {
  */
 describe("useFinancesData — V22-17 projection honesty", () => {
   function negativeBurnFixture(funds = 100000): { heya: Heya; world: WorldState } {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       name: "TestHeya",
       funds,
       rikishiIds: [],
@@ -106,7 +106,7 @@ describe("useFinancesData — V22-17 projection honesty", () => {
       koenkaiBand: "none",
       facilities: { training: 100, recovery: 100, nutrition: 100 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
     });
@@ -160,7 +160,7 @@ describe("useFinancesData — V22-17 projection honesty", () => {
   });
 
   it("positive control — positive projections still use the canonical weekly result", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       name: "TestHeya",
       funds: 100000,
       rikishiIds: [],
@@ -168,7 +168,7 @@ describe("useFinancesData — V22-17 projection honesty", () => {
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
     });

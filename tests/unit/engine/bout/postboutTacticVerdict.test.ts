@@ -3,7 +3,7 @@ import { narratePostBout } from "@/engine/bout/narrative/postbout";
 import { buildPipeline } from "@/engine/bout/narrative/pipeline";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { BoutTactic } from "@/engine/types/combat";
@@ -18,10 +18,10 @@ function pipeline(opts: {
   playerTactic?: BoutTactic;
   winner: "east" | "west";
 }): { p: PbpPipeline } {
-  const east = mockRikishi("r-east", {
+  const east = createRikishiFixture("r-east", {
     heyaId: opts.playerSide === "east" ? "h-player" : "h-npc",
   });
-  const west = mockRikishi("r-west", {
+  const west = createRikishiFixture("r-west", {
     heyaId: opts.playerSide === "west" ? "h-player" : "h-npc",
   });
   const result = mockBoutResult({
@@ -36,7 +36,7 @@ function pipeline(opts: {
         : undefined,
   });
 
-  const world = makeMockWorld({ playerHeyaId: "h-player" });
+  const world = createWorldFixture({ playerHeyaId: "h-player" });
   const p = buildPipeline(result, east, west, undefined, 5, "t2-verdict", world);
   return { p };
 }

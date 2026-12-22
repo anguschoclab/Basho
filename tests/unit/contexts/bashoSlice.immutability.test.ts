@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { bashoSlice } from "@/state/game/bashoSlice";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/gameHelpers", () => ({
   autosaveWithSignal: vi.fn(),
@@ -62,8 +62,8 @@ function makeState(day = 5): GameState {
     ...initialGameState,
     phase: "day_preview",
     boutTactics: {},
-    world: makeMockWorld({
-      currentBasho: makeMockBasho({
+    world: createWorldFixture({
+      currentBasho: createBashoFixture({
         day,
         matches: [
           { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },

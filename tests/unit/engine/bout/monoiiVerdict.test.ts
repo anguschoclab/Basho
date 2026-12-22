@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyMonoiiVerdict, flipResultWinner } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -40,9 +40,9 @@ function baseResult(overrides: Partial<BoutResult> = {}): BoutResult {
 
 function verdictParams(
   result: BoutResult,
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>,
-  world?: ReturnType<typeof makeMockWorld>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>,
+  world?: ReturnType<typeof createWorldFixture>
 ) {
   const bout: BoutContext = {
     id: result.boutId,
@@ -58,7 +58,7 @@ function verdictParams(
     west,
     eastBout: east,
     westBout: west,
-    basho: makeMockBasho({ day: result.day }),
+    basho: createBashoFixture({ day: result.day }),
     world,
     builder: createImpactBuilder("test-verdict"),
   };
@@ -66,8 +66,8 @@ function verdictParams(
 
 describe("flipResultWinner", () => {
   it("flips winner/loser sides and ids, records apparent sides", () => {
-    const east = mockRikishi("r-east", { rankNumber: 5 });
-    const west = mockRikishi("r-west", { rankNumber: 10 });
+    const east = createRikishiFixture("r-east", { rankNumber: 5 });
+    const west = createRikishiFixture("r-west", { rankNumber: 10 });
     const result = baseResult();
 
     const flipped = flipResultWinner(result, east, west);
@@ -82,8 +82,8 @@ describe("flipResultWinner", () => {
   });
 
   it("recomputes upset — favored apparent loser means no upset", () => {
-    const east = mockRikishi("r-east", { rankNumber: 10 });
-    const west = mockRikishi("r-west", { rankNumber: 3 });
+    const east = createRikishiFixture("r-east", { rankNumber: 10 });
+    const west = createRikishiFixture("r-west", { rankNumber: 3 });
     const result = baseResult({ upset: true });
 
     const flipped = flipResultWinner(result, east, west);
@@ -96,8 +96,8 @@ describe("flipResultWinner", () => {
 
 describe("applyMonoiiVerdict", () => {
   it("reversed generic mono-ii flips the winner", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     const result = baseResult({ monoiiOutcome: "reversed" });
     const params = verdictParams(result, east, west);
 
@@ -109,8 +109,8 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("does NOT double-flip a confirmed foul review (already applied)", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     const result = baseResult({
       monoiiOutcome: "reversed",
       foulReview: {
@@ -133,8 +133,8 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("upheld / absent outcomes leave the result unchanged", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     for (const outcome of ["upheld", undefined] as const) {
       const result = baseResult({ monoiiOutcome: outcome });
       const params = verdictParams(result, east, west);
@@ -145,11 +145,11 @@ describe("applyMonoiiVerdict", () => {
   });
 
   it("applyBoutResult attributes the flipped winner — standings see truth", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 5 }),
+      currentBasho: createBashoFixture({ day: 5 }),
     });
     world.rikishi.set(east.id, east);
     world.rikishi.set(west.id, west);

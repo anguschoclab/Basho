@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { buildAlmanacSnapshot } from "@/engine/almanac/snapshot";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
@@ -8,8 +8,8 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
-    const basho = makeMockBasho({ bashoName: "hatsu", year: 2025 });
+    world = createWorldFixture();
+    const basho = createBashoFixture({ bashoName: "hatsu", year: 2025 });
     world.competition.basho = basho;
   });
 
@@ -19,7 +19,7 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   });
 
   it("populates promotions from banzuke update events", () => {
-    const r1 = mockRikishi("r1", { shikona: "PromotedRikishi" });
+    const r1 = createRikishiFixture("r1", { shikona: "PromotedRikishi" });
     world.rikishi.set("r1", r1);
     const movements: MovementEvent[] = [
       {
@@ -37,7 +37,7 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   });
 
   it("populates demotions from banzuke update events", () => {
-    const r2 = mockRikishi("r2", { shikona: "DemotedRikishi" });
+    const r2 = createRikishiFixture("r2", { shikona: "DemotedRikishi" });
     world.rikishi.set("r2", r2);
     const movements: MovementEvent[] = [
       {
@@ -55,7 +55,7 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   });
 
   it("populates retirements from retirement events", () => {
-    const r3 = mockRikishi("r3", { shikona: "RetiringRikishi", isRetired: true });
+    const r3 = createRikishiFixture("r3", { shikona: "RetiringRikishi", isRetired: true });
     world.rikishi.set("r3", r3);
     const movements: MovementEvent[] = [
       {
@@ -81,7 +81,7 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   });
 
   it("includes rikishiId and shikona in promotion entries", () => {
-    const r1 = mockRikishi("r1", { shikona: "PromotedStar" });
+    const r1 = createRikishiFixture("r1", { shikona: "PromotedStar" });
     world.rikishi.set("r1", r1);
     const movements: MovementEvent[] = [
       {
@@ -97,7 +97,7 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   });
 
   it("includes newRank in promotion entries", () => {
-    const r1 = mockRikishi("r1", { shikona: "PromotedStar" });
+    const r1 = createRikishiFixture("r1", { shikona: "PromotedStar" });
     world.rikishi.set("r1", r1);
     const movements: MovementEvent[] = [
       {

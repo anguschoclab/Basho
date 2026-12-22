@@ -17,7 +17,7 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { createStables } from "@/engine/generation/HeyaFactory";
 import { rngFromSeed } from "@/engine/core/rng";
 
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 /** Top-10 counts are the user's verified 2026 tallies — exact, not bands. */
 const TOP10: Record<string, number> = {
@@ -73,12 +73,12 @@ describe("HEYA_ROSTER_TARGETS", () => {
 
 describe("getHeyaRosterTarget", () => {
   it("returns the stamped per-heya target", () => {
-    const heya = mockHeya("h1", { rosterTarget: 25 });
+    const heya = createHeyaFixture("h1", { rosterTarget: 25 });
     expect(getHeyaRosterTarget(heya)).toBe(25);
   });
 
   it("falls back to DEFAULT_ROSTER_TARGET for unstamped heyas", () => {
-    const heya = mockHeya("h2", { rosterTarget: undefined });
+    const heya = createHeyaFixture("h2", { rosterTarget: undefined });
     expect(getHeyaRosterTarget(heya)).toBe(DEFAULT_ROSTER_TARGET);
   });
 });

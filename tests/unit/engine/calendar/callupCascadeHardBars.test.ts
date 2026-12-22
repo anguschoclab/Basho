@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
@@ -29,7 +29,7 @@ function mkDivision(
   side: "east" | "west" = "east",
   overrides: Partial<Rikishi> = {}
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division,
     rank: division === "makuuchi" ? "maegashira" : division,
     rankNumber,
@@ -39,7 +39,7 @@ function mkDivision(
 }
 
 function buildWorld(rikishiList: Rikishi[]): WorldState {
-  const world = makeMockWorld({ seed: "cascade-hardbars" });
+  const world = createWorldFixture({ seed: "cascade-hardbars" });
   for (const r of rikishiList) world.rikishi.set(r.id, r);
   return world;
 }
@@ -54,7 +54,7 @@ function scheduleSequence(
   divisions: Rikishi["division"][],
   days: number[]
 ): MatchSchedule[] {
-  let basho: BashoState = makeMockBasho({ day: 1 });
+  let basho: BashoState = createBashoFixture({ day: 1 });
   const all: MatchSchedule[] = [];
   for (const day of days) {
     basho = { ...basho, day };
@@ -152,7 +152,7 @@ describe("callup cascade — parity-only fills (volume)", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "parity",
       divisions: ["juryo", "makushita"],
@@ -177,7 +177,7 @@ describe("callup cascade — parity-only fills (volume)", () => {
     ]);
     const { scheduled } = scheduleAllDivisionsDay({
       world,
-      basho: makeMockBasho({ day: 1 }),
+      basho: createBashoFixture({ day: 1 }),
       day: 1,
       seed: "parity2",
       divisions: ["juryo", "makushita"],

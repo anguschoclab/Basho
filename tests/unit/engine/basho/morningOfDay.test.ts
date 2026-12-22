@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveMorningOfDay } from "@/engine/basho/morningOfDay";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 
@@ -14,7 +14,7 @@ import type { MatchSchedule } from "@/engine/types/basho";
  * hurt" (and the decision that enables it) actually exists.
  */
 function worldWithTodayCard(
-  entrants: ReturnType<typeof mockRikishi>[],
+  entrants: ReturnType<typeof createRikishiFixture>[],
   day = 4,
   playerHeyaId?: string
 ): WorldState {
@@ -28,17 +28,17 @@ function worldWithTodayCard(
       division: "makuuchi",
     } as MatchSchedule);
   }
-  return makeMockWorld({
+  return createWorldFixture({
     cyclePhase: "active_basho",
     playerHeyaId,
-    currentBasho: makeMockBasho({ day, matches }),
+    currentBasho: createBashoFixture({ day, matches }),
     rikishi: new Map(entrants.map((r) => [r.id, r])),
   });
 }
 
 describe("resolveMorningOfDay", () => {
   it("withdraws a seriously injured NPC scheduled to fight", () => {
-    const hurt = mockRikishi("r-serious", {
+    const hurt = createRikishiFixture("r-serious", {
       heyaId: "npc-heya",
       injured: true,
       injuryStatus: {
@@ -49,7 +49,7 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 8,
       },
     });
-    const opp = mockRikishi("r-opp", { heyaId: "other-heya" });
+    const opp = createRikishiFixture("r-opp", { heyaId: "other-heya" });
     const world = worldWithTodayCard([hurt, opp]);
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -59,7 +59,7 @@ describe("resolveMorningOfDay", () => {
   });
 
   it("surfaces a blocking kyujo_decision for an injured player rikishi", () => {
-    const hurt = mockRikishi("r-player", {
+    const hurt = createRikishiFixture("r-player", {
       heyaId: "player-heya",
       injured: true,
       injuryStatus: {
@@ -70,12 +70,12 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 2,
       },
     });
-    const opp = mockRikishi("r-opp", { heyaId: "npc-heya" });
+    const opp = createRikishiFixture("r-opp", { heyaId: "npc-heya" });
     const world = worldWithTodayCard([hurt, opp], 4, "player-heya");
     // Player heya must exist for the decision detector.
     world.heyas.set(
       "player-heya",
-      mockHeya("player-heya", { rikishiIds: ["r-player"] })
+      createHeyaFixture("player-heya", { rikishiIds: ["r-player"] })
     );
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -88,7 +88,7 @@ describe("resolveMorningOfDay", () => {
   });
 
   it("does not surface a decision for a minor injury", () => {
-    const hurt = mockRikishi("r-minor", {
+    const hurt = createRikishiFixture("r-minor", {
       heyaId: "player-heya",
       injured: true,
       injuryStatus: {
@@ -99,11 +99,11 @@ describe("resolveMorningOfDay", () => {
         weeksRemaining: 1,
       },
     });
-    const opp = mockRikishi("r-opp", { heyaId: "npc-heya" });
+    const opp = createRikishiFixture("r-opp", { heyaId: "npc-heya" });
     const world = worldWithTodayCard([hurt, opp], 4, "player-heya");
     world.heyas.set(
       "player-heya",
-      mockHeya("player-heya", { rikishiIds: ["r-minor"] })
+      createHeyaFixture("player-heya", { rikishiIds: ["r-minor"] })
     );
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
@@ -115,7 +115,7 @@ describe("resolveMorningOfDay", () => {
 
 describe("advanceBashoDay — morning evaluation on the new day", () => {
   it("schedules the next day then withdraws NPC serious injuries on it", () => {
-    const hurt = mockRikishi("r-serious", {
+    const hurt = createRikishiFixture("r-serious", {
       heyaId: "npc-heya",
       division: "makuuchi",
       injured: true,
@@ -129,11 +129,11 @@ describe("advanceBashoDay — morning evaluation on the new day", () => {
     });
     // Enough healthy rikishi to form the day's card.
     const fillers = Array.from({ length: 9 }, (_, i) =>
-      mockRikishi(`r-f${i}`, { heyaId: `heya-${i}`, division: "makuuchi" })
+      createRikishiFixture(`r-f${i}`, { heyaId: `heya-${i}`, division: "makuuchi" })
     );
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 3, matches: [] }),
+      currentBasho: createBashoFixture({ day: 3, matches: [] }),
       rikishi: new Map([[hurt.id, hurt], ...fillers.map((r) => [r.id, r] as const)]),
     });
 
@@ -151,11 +151,11 @@ describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", (
     // bashoSlice ADVANCE_DAY calls advanceBashoDay directly, bypassing the
     // tick phases entirely — the expiry must live in this shared function.
     const entrants = Array.from({ length: 10 }, (_, i) =>
-      mockRikishi(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
+      createRikishiFixture(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
     );
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 1, matches: [] }),
+      currentBasho: createBashoFixture({ day: 1, matches: [] }),
       rikishi: new Map(entrants.map((r) => [r.id, r])),
     });
     world.competition.matchmakingOverride = { type: "avoid_rival", requesterId: "heya-0" };

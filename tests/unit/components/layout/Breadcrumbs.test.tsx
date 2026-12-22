@@ -5,7 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 // Mock TanStack Router: Link as real <a>, useLocation returns controllable pathname
 const mockLocation = { pathname: "/dashboard" };
@@ -27,7 +27,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld(overrides);
+  return createWorldFixture(overrides);
 }
 
 describe("Breadcrumbs", () => {
@@ -111,7 +111,7 @@ describe("Breadcrumbs", () => {
 
   it("resolves /rikishi/$id crumb to the rikishi's shikona from world", () => {
     const world = worldFixture({
-      rikishi: new Map([["r42", mockRikishi("r42", { shikona: "Hakuho" })]]),
+      rikishi: new Map([["r42", createRikishiFixture("r42", { shikona: "Hakuho" })]]),
     });
     mockLocation.pathname = "/rikishi/r42";
     render(<Breadcrumbs world={world} />);
@@ -155,7 +155,7 @@ describe("Breadcrumbs", () => {
 
   it("resolves /stable/$id crumb to the heya's name from world", () => {
     const world = worldFixture({
-      heyas: new Map([["h7", makeMockHeya("h7", { name: "Miyagino" })]]),
+      heyas: new Map([["h7", createHeyaFixture("h7", { name: "Miyagino" })]]),
     });
     mockLocation.pathname = "/stable/h7";
     render(<Breadcrumbs world={world} />);
@@ -172,7 +172,7 @@ describe("Breadcrumbs", () => {
 
   it("resolves /oyakata/$id crumb to the oyakata's name from world", () => {
     const world = worldFixture();
-    world.oyakata.set("o7", mockOyakata("o7", { name: "Chiganoura" }));
+    world.oyakata.set("o7", createOyakataFixture("o7", { name: "Chiganoura" }));
     mockLocation.pathname = "/oyakata/o7";
     render(<Breadcrumbs world={world} />);
     expect(screen.getByText("Elders")).toBeTruthy();

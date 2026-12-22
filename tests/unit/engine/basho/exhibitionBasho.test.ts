@@ -11,7 +11,7 @@ import {
 } from "@/engine/basho/ExhibitionBashoService";
 import { EXHIBITION_INJURY_FATIGUE_PENALTY } from "@/constants/engine/exhibitionBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("isExhibitionBasho", () => {
   it("returns true for names ending in -jungyo", () => {
@@ -66,8 +66,8 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("does not update banzuke standings (no banzuke fields in impact)", () => {
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1" });
+    const world = createWorldFixture({
       rikishi: new Map([[r1.id, r1]]),
     });
 
@@ -78,7 +78,7 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("awards partial stipend to participants", () => {
-    const r1 = mockRikishi("r-1", {
+    const r1 = createRikishiFixture("r-1", {
       shikona: "Rikishi 1",
       economics: {
         cash: 1000,
@@ -90,7 +90,7 @@ describe("simulateExhibitionBasho", () => {
         currentBashoEarnings: 0,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[r1.id, r1]]),
     });
 
@@ -102,7 +102,7 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("skips retired rikishi", () => {
-    const r1 = mockRikishi("r-1", {
+    const r1 = createRikishiFixture("r-1", {
       shikona: "Rikishi 1",
       isRetired: true,
       economics: {
@@ -115,7 +115,7 @@ describe("simulateExhibitionBasho", () => {
         currentBashoEarnings: 0,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[r1.id, r1]]),
     });
 
@@ -139,7 +139,7 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("applies fatigue penalty on injury when RNG is under threshold", () => {
-    const r1 = mockRikishi("r-1", {
+    const r1 = createRikishiFixture("r-1", {
       shikona: "Rikishi 1",
       fatigue: 0,
       economics: {
@@ -152,7 +152,7 @@ describe("simulateExhibitionBasho", () => {
         currentBashoEarnings: 0,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[r1.id, r1]]),
     });
     // Force RNG to always return 0 to trigger injury branch
@@ -165,7 +165,7 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("seeds rivalry when RNG is under threshold and there are valid rivals", () => {
-    const r1 = mockRikishi("r-1", {
+    const r1 = createRikishiFixture("r-1", {
       shikona: "Rikishi 1",
       heyaId: "heya-1",
       economics: {
@@ -178,7 +178,7 @@ describe("simulateExhibitionBasho", () => {
         currentBashoEarnings: 0,
       },
     });
-    const r2 = mockRikishi("r-2", {
+    const r2 = createRikishiFixture("r-2", {
       shikona: "Rikishi 2",
       heyaId: "heya-2",
       economics: {
@@ -191,7 +191,7 @@ describe("simulateExhibitionBasho", () => {
         currentBashoEarnings: 0,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         [r1.id, r1],
         [r2.id, r2],
@@ -215,9 +215,9 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("rivalry seeding writes a real pair into rivalriesState (not just an event)", () => {
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1", heyaId: "heya-1" });
-    const r2 = mockRikishi("r-2", { shikona: "Rikishi 2", heyaId: "heya-2" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1", heyaId: "heya-1" });
+    const r2 = createRikishiFixture("r-2", { shikona: "Rikishi 2", heyaId: "heya-2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         [r1.id, r1],
         [r2.id, r2],
@@ -239,8 +239,8 @@ describe("simulateExhibitionBasho", () => {
   // gauntlet is the dangerous one; a short winter hop is light.
   it("accrues tour fatigue scaled by tourDays and season (August >> February)", () => {
     const mkWorld = (id: string) => {
-      const r = mockRikishi(id, { shikona: id, fatigue: 0 });
-      return { r, world: makeMockWorld({ rikishi: new Map([[r.id, r]]) }) };
+      const r = createRikishiFixture(id, { shikona: id, fatigue: 0 });
+      return { r, world: createWorldFixture({ rikishi: new Map([[r.id, r]]) }) };
     };
     const august = mkWorld("r-aug");
     const february = mkWorld("r-feb");
@@ -267,8 +267,8 @@ describe("simulateExhibitionBasho", () => {
   });
 
   it("legacy name-only callers accrue no tour fatigue", () => {
-    const r1 = mockRikishi("r-1", { shikona: "Rikishi 1", fatigue: 0 });
-    const world = makeMockWorld({ rikishi: new Map([[r1.id, r1]]) });
+    const r1 = createRikishiFixture("r-1", { shikona: "Rikishi 1", fatigue: 0 });
+    const world = createWorldFixture({ rikishi: new Map([[r1.id, r1]]) });
     // No injury roll mocking — a name-only call carries no tour metadata.
     const impact = simulateExhibitionBasho(world, "february-jungyo", [r1]);
     const updated = resolveImpacts(world, [impact]);

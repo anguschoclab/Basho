@@ -3,7 +3,7 @@ import { bashoSlice } from "@/state/game/bashoSlice";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import * as gameHelpers from "@/state/game/gameHelpers";
 import * as worldEngine from "@/engine/core/world";
 
@@ -59,7 +59,7 @@ function stateWithBasho(day: number, matches: MatchSchedule[] = []): GameState {
   return {
     ...initialGameState,
     phase: "day_preview",
-    world: makeMockWorld({ currentBasho: makeMockBasho({ day, matches }) }),
+    world: createWorldFixture({ currentBasho: createBashoFixture({ day, matches }) }),
     lastBoutResult: null,
     boutTactics: {},
   };

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { phase01_monthly_market } from "@/engine/tick/phases/phase01_monthly_market";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
@@ -9,7 +9,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("phase01_monthly_market", () => {
   it("does nothing if it's not a month boundary", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: false },
       },
@@ -20,7 +20,7 @@ describe("phase01_monthly_market", () => {
   });
 
   it("early returns when there are no stocks", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       },
@@ -39,7 +39,7 @@ describe("phase01_monthly_market", () => {
   });
 
   it("drifts stock prices on month boundary using RNG", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2024,
       calendar: { currentWeek: 4, month: 1 },
       transientContext: {

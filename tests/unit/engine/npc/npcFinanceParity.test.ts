@@ -3,7 +3,7 @@ import { WorldState } from "@/engine/types/world";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata } from "@/engine/types/oyakata";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as makeOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
 function makeStock(id: string, bonusType: string): MyosekiStock {
@@ -25,7 +25,7 @@ describe("NPC Finance Style Parity", () => {
   let mockOyakata: Oyakata;
 
   beforeEach(() => {
-    mockWorld = makeMockWorld({
+    mockWorld = createWorldFixture({
       economy: {
         myosekiMarket: {
           stocks: {
@@ -37,14 +37,14 @@ describe("NPC Finance Style Parity", () => {
       },
     });
 
-    mockHeya = makeMockHeya("heya_1", {
+    mockHeya = createHeyaFixture("heya_1", {
       funds: 1_000_000_000,
       rikishiIds: ["r1", "r2"], // 300k monthly burn
     });
 
     mockWorld.heyas.set(mockHeya.id, mockHeya);
 
-    mockOyakata = makeOyakata("oyakata_1", {
+    mockOyakata = createOyakataFixture("oyakata_1", {
       traits: { ambition: 90, risk: 50 },
     });
   });

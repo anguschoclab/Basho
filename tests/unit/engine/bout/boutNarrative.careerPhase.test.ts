@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,14 +35,14 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("career phase template selection (6.1)", () => {
   it("pre-bout career phase narrative is generated for debut wrestlers", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 0,
       careerLosses: 0,
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -58,15 +58,15 @@ describe("career phase template selection (6.1)", () => {
   });
 
   it("pre-bout career phase narrative is generated for veteran wrestlers", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 500,
       careerLosses: 300,
       birthYear: 1988,
     });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -85,9 +85,9 @@ describe("career phase template selection (6.1)", () => {
   it("NarrativeContext includes careerPhase field", () => {
     // This is tested implicitly — if careerPhase is in NarrativeContext,
     // the interview question selection will use it
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -103,13 +103,13 @@ describe("career phase template selection (6.1)", () => {
   });
 
   it("interview includes career_phase tagged question when declinePhase is set", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       declinePhase: "early-decline",
     });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { recordBashoHistory } from "@/engine/lifecycle/BashoHistory";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeResult(
   boutId: string,
@@ -49,7 +49,7 @@ describe("BashoHistory - recordBashoHistory (Bug 1)", () => {
       { boutId: "b1", day: 1, eastRikishiId: "east", westRikishiId: "west", result },
     ];
     const basho = makeBasho(matches);
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     const impact = recordBashoHistory(
       world,
       basho,
@@ -67,7 +67,7 @@ describe("BashoHistory - recordBashoHistory (Bug 1)", () => {
       { boutId: "b1", day: 1, eastRikishiId: "east", westRikishiId: "west" },
     ];
     const basho = makeBasho(matches);
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() =>
       recordBashoHistory(
         world,
@@ -83,7 +83,7 @@ describe("BashoHistory - recordBashoHistory (Bug 1)", () => {
 
   it("Test 11.3: handles empty matches array", () => {
     const basho = makeBasho([]);
-    const world = makeMockWorld({ currentBasho: basho });
+    const world = createWorldFixture({ currentBasho: basho });
     expect(() =>
       recordBashoHistory(
         world,
@@ -98,7 +98,7 @@ describe("BashoHistory - recordBashoHistory (Bug 1)", () => {
   });
 
   it("Test 11.4: handles missing currentBasho gracefully", () => {
-    const world = makeMockWorld({ currentBasho: undefined });
+    const world = createWorldFixture({ currentBasho: undefined });
     const basho = makeBasho([]);
     expect(() =>
       recordBashoHistory(

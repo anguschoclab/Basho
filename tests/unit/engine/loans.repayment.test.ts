@@ -1,19 +1,19 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { prepayLoan } from "@/engine/economy/loans";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("loan prepayment", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
     world.heyas = new Map();
   });
 
   describe("prepayLoan", () => {
     it("should pay off loan early if funds are sufficient", () => {
-      const heya = mockHeya("heya-1", {
+      const heya = createHeyaFixture("heya-1", {
         funds: 1000,
         activeLoans: [
           {
@@ -40,7 +40,7 @@ describe("loan prepayment", () => {
     });
 
     it("should not pay off loan if funds are insufficient", () => {
-      const heya = mockHeya("heya-1", {
+      const heya = createHeyaFixture("heya-1", {
         funds: 400,
         activeLoans: [
           {

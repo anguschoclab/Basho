@@ -13,7 +13,7 @@ import { SponsorContractsPanel } from "@/components/economy/SponsorContractsPane
 import { projectMedicalUIDigest } from "@/presenters/projections/medicalProjection";
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
 import { assertDefined } from "@tests/helpers/assertions";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorRelationship } from "@/engine/types/sponsors";
 
 /**
@@ -43,9 +43,9 @@ describe("InjuryRecoveryPanel — empty state", () => {
   });
 
   it("renders 'All Clear' when injuredRikishi is empty", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h1",
-      heyas: new Map([["h1", mockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
     });
     const digest = assertDefined(projectMedicalUIDigest(world));
     render(<InjuryRecoveryPanel digest={digest} />);
@@ -60,9 +60,9 @@ describe("SponsorContractsPanel — empty state", () => {
   });
 
   it("renders 'No Active Sponsors' when activeSponsors is empty", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "h1",
-      heyas: new Map([["h1", mockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
     const digest = assertDefined(projectSponsorUIDigest(world));
@@ -124,8 +124,8 @@ describe("SponsorContractsPanel — real projection vertical slice (V22-20)", ()
       sponsorOf("s_t5", "T5", [rel("s_t5")]),
       sponsorOf("s_t2_finite", "T2", [rel("s_t2_finite", { endsAtTick: WEEK + 4 })]),
     ];
-    const heya = mockHeya("h1", { koenkaiBand: "none" });
-    return makeMockWorld({
+    const heya = createHeyaFixture("h1", { koenkaiBand: "none" });
+    return createWorldFixture({
       playerHeyaId: "h1",
       week: WEEK,
       heyas: new Map([["h1", heya]]),

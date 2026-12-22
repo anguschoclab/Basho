@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { tickStaffWeek, generateStaff } from "@/engine/economy/staff";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Staff } from "@/engine/types/staff";
 import {
@@ -23,10 +23,10 @@ function makeStaffWithOverrides(
 }
 
 function buildWorld(
-  heyas: Map<string, ReturnType<typeof makeMockHeya>>,
+  heyas: Map<string, ReturnType<typeof createHeyaFixture>>,
   staffMap: Map<string, Staff>
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     heyas,
     staff: staffMap,
   });
@@ -34,19 +34,19 @@ function buildWorld(
 
 describe("tickStaffWeek — guard clauses", () => {
   it("returns empty impact when world.staff is undefined", () => {
-    const world = makeMockWorld({ staff: malformedInput<Map<string, never>>(undefined, "legacy save: staff map absent pre-migration") });
+    const world = createWorldFixture({ staff: malformedInput<Map<string, never>>(undefined, "legacy save: staff map absent pre-migration") });
     const impact = tickStaffWeek(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });
 
   it("returns empty impact when world.heyas is undefined", () => {
-    const world = makeMockWorld({ heyas: malformedInput<Map<string, never>>(undefined, "legacy save: heyas map absent pre-migration") });
+    const world = createWorldFixture({ heyas: malformedInput<Map<string, never>>(undefined, "legacy save: heyas map absent pre-migration") });
     const impact = tickStaffWeek(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });
 
   it("returns empty impact when heya has no staff", () => {
-    const heya = makeMockHeya("h1", { staffIds: [], rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { staffIds: [], rikishiIds: ["r1"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map());
     const impact = tickStaffWeek(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
@@ -56,7 +56,7 @@ describe("tickStaffWeek — guard clauses", () => {
 describe("tickStaffWeek — under-load (no overload)", () => {
   it("decreases fatigue by STAFF_FATIGUE_RECOVERY and keeps morale when fatigue >= STAFF_LOW_FATIGUE_THRESHOLD", () => {
     const staff = makeStaffWithOverrides("s1", "h1", { fatigue: 30, morale: 50 });
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds: ["r1", "r2"] });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds: ["r1", "r2"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -68,7 +68,7 @@ describe("tickStaffWeek — under-load (no overload)", () => {
 
   it("increases morale by STAFF_MORALE_RECOVERY when fatigue < STAFF_LOW_FATIGUE_THRESHOLD", () => {
     const staff = makeStaffWithOverrides("s2", "h1", { fatigue: 10, morale: 50 });
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -84,7 +84,7 @@ describe("tickStaffWeek — overload", () => {
     // 1 staff, capacity = 4, 10 rikishi → loadFactor = 2.5 > 1.5
     const staff = makeStaffWithOverrides("s3", "h1", { fatigue: 20, morale: 60 });
     const rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -99,7 +99,7 @@ describe("tickStaffWeek — overload", () => {
     // 1 staff, capacity = 4, 5 rikishi → loadFactor = 1.25 <= 1.5
     const staff = makeStaffWithOverrides("s4", "h1", { fatigue: 20, morale: 60 });
     const rikishiIds = Array.from({ length: 5 }, (_, i) => `r${i}`);
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -112,7 +112,7 @@ describe("tickStaffWeek — overload", () => {
 describe("tickStaffWeek — high morale decay", () => {
   it("decays morale by STAFF_MORALE_DECAY when morale > STAFF_HIGH_MORALE_THRESHOLD and not overloaded", () => {
     const staff = makeStaffWithOverrides("s5", "h1", { fatigue: 30, morale: 80 });
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -130,7 +130,7 @@ describe("tickStaffWeek — retired staff skipped", () => {
       morale: 50,
       careerPhase: "retired",
     });
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -142,7 +142,7 @@ describe("tickStaffWeek — clamping", () => {
   it("clamps fatigue at 100 under extreme overload", () => {
     const staff = makeStaffWithOverrides("s7", "h1", { fatigue: 98, morale: 50 });
     const rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -154,7 +154,7 @@ describe("tickStaffWeek — clamping", () => {
   it("clamps morale at 0 under extreme overload", () => {
     const staff = makeStaffWithOverrides("s8", "h1", { fatigue: 20, morale: 1 });
     const rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);
@@ -165,7 +165,7 @@ describe("tickStaffWeek — clamping", () => {
 
   it("clamps morale at 100 during recovery (low fatigue)", () => {
     const staff = makeStaffWithOverrides("s9", "h1", { fatigue: 10, morale: 100 });
-    const heya = makeMockHeya("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
+    const heya = createHeyaFixture("h1", { staffIds: [staff.id], rikishiIds: ["r1"] });
     const world = buildWorld(new Map([["h1", heya]]), new Map([[staff.id, staff]]));
 
     const impact = tickStaffWeek(world);

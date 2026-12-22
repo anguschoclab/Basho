@@ -2,7 +2,7 @@
  * W O — Post-henka scrutiny in NPC tactic selection & repeat-henka defense physics.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
@@ -23,35 +23,35 @@ const base = { style: "hybrid" as const, stats: { speed: 60, power: 60 } };
 
 describe("chooseTactic — O2 post-henka scrutiny", () => {
   it("avoids back-to-back HENKA when usedHenkaYesterday is true and not desperate", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 1, currentBashoLosses: 3 });
-    expect(chooseTactic(cpu, mockRikishi("opp"), ctx({ usedHenkaYesterday: true }))).toBe(
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 1, currentBashoLosses: 3 });
+    expect(chooseTactic(cpu, createRikishiFixture("opp"), ctx({ usedHenkaYesterday: true }))).toBe(
       "STANDARD"
     );
   });
 
   it("still allows HENKA on consecutive days when desperate", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 5 });
-    expect(chooseTactic(cpu, mockRikishi("opp"), ctx({ usedHenkaYesterday: true }))).toBe("HENKA");
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 5 });
+    expect(chooseTactic(cpu, createRikishiFixture("opp"), ctx({ usedHenkaYesterday: true }))).toBe("HENKA");
   });
 
   it("counters yesterday's trickster with OSHI_THRUST instead of YOTSU_BELT or HENKA", () => {
-    const cpu = mockRikishi("cpu", { style: "yotsu", stats: { power: 65, speed: 60 } });
+    const cpu = createRikishiFixture("cpu", { style: "yotsu", stats: { power: 65, speed: 60 } });
     expect(
       chooseTactic(
         cpu,
-        mockRikishi("opp"),
+        createRikishiFixture("opp"),
         ctx({ rng: beltRng(), opponentUsedHenkaYesterday: true })
       )
     ).toBe("OSHI_THRUST");
 
-    const weakCpu = mockRikishi("weak", {
+    const weakCpu = createRikishiFixture("weak", {
       style: "yotsu",
       stats: { power: 30, speed: 60 },
     });
     expect(
       chooseTactic(
         weakCpu,
-        mockRikishi("opp"),
+        createRikishiFixture("opp"),
         ctx({ rng: beltRng(), opponentUsedHenkaYesterday: true })
       )
     ).toBe("STANDARD");
@@ -65,8 +65,8 @@ describe("resolveTachiaiV2 — repeat-henka defense bonus", () => {
     // is what tips it. (The legacy fixture paired a technique-45 trickster
     // with a balance-95 wall: under the realistic scale that matchup correctly
     // converts ~never, leaving no room for the repeat effect to be visible.)
-    const east = mockRikishi("e1", { stats: { technique: 75, speed: 70, power: 50, aggression: 50 } });
-    const west = mockRikishi("w1", { stats: { balance: 65, speed: 30, aggression: 20, power: 50 } });
+    const east = createRikishiFixture("e1", { stats: { technique: 75, speed: 70, power: 50, aggression: 50 } });
+    const west = createRikishiFixture("w1", { stats: { balance: 65, speed: 30, aggression: 20, power: 50 } });
 
     const countHenkaWins = (basho?: BashoState) => {
       let wins = 0;
@@ -87,7 +87,7 @@ describe("resolveTachiaiV2 — repeat-henka defense bonus", () => {
     };
 
     const freshWins = countHenkaWins(undefined);
-    const repeatBasho = makeMockBasho({
+    const repeatBasho = createBashoFixture({
       day: 11,
       boutMetrics: {
         e1: {

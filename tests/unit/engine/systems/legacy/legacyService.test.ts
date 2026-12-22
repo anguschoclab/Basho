@@ -2,14 +2,14 @@ import { describe, it, expect, vi } from "vitest";
 import { LegacyService } from "@/engine/legacy/LegacyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("LegacyService", () => {
   it("registers a legacy trait on retirement for high-ranking rikishi", () => {
-    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
+    const world = createWorldFixture({ year: 2025, bloodlineRegistry: { traits: {} } });
     // Peak stat must be mental so the bloodline grants the mental floor bonus.
-    const rikishi = mockRikishi("rikishi1", {
+    const rikishi = createRikishiFixture("rikishi1", {
       shikona: "Taiho II",
       rank: "yokozuna",
       stats: { mental: 95, stamina: 40 },
@@ -22,8 +22,8 @@ describe("LegacyService", () => {
   });
 
   it("does not register a trait for low-ranking rikishi", () => {
-    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
-    const lowRankRikishi = mockRikishi("rikishi1", {
+    const world = createWorldFixture({ year: 2025, bloodlineRegistry: { traits: {} } });
+    const lowRankRikishi = createRikishiFixture("rikishi1", {
       shikona: "Taiho II",
       rank: "maegashira",
       stats: { mental: 95 },
@@ -33,7 +33,7 @@ describe("LegacyService", () => {
   });
 
   it("rolls for an emergent bloodline", () => {
-    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
+    const world = createWorldFixture({ year: 2025, bloodlineRegistry: { traits: {} } });
     world.bloodlineRegistry = {
       traits: {
         bl_rikishi1: {
@@ -58,7 +58,7 @@ describe("LegacyService", () => {
   });
 
   it("rolls for an ancestral legend", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       bloodlineRegistry: { traits: {} },
     });

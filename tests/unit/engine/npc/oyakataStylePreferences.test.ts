@@ -4,23 +4,23 @@ import {
   scoreRecruitForOyakata,
 } from "@/engine/npc/personas/oyakataStylePreferences";
 import type { CombatArchetype, Style } from "@/engine/types/combat";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // Complete CombatProfile sourced from the canonical rikishi fixture, with the
 // familyPreferences the test exercises overridden. The hand-rolled partials hid
 // missing grip/behavior fields behind casts.
 function makeCombatProfile(familyPreferences: { push: number; belt: number; trick: number; speed: number }) {
-  const base = assertDefined(mockRikishi("donor").combatProfile, "canonical combat profile");
+  const base = assertDefined(createRikishiFixture("donor").combatProfile, "canonical combat profile");
   return { ...base, familyPreferences };
 }
 
 describe("getOyakataStyleProfile — innovator includes defensive", () => {
   it("innovator philosophy lists defensive as a preferred archetype", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { postBashoMeta: { metaBias: "oshi", bashoNumber: 1, yushoStyle: "oshi", recognitionEligibleWeek: 1 } },
     });
-    const oyakata = mockOyakata("oyakata-test", {
+    const oyakata = createOyakataFixture("oyakata-test", {
       archetype: "scientist",
     });
 
@@ -38,7 +38,7 @@ describe("getOyakataStyleProfile — innovator includes defensive", () => {
 
     if (!foundInnovator) {
       // Directly check strategist which also has innovator
-      const strategist = mockOyakata("strat", { archetype: "strategist" });
+      const strategist = createOyakataFixture("strat", { archetype: "strategist" });
       const profile = getOyakataStyleProfile(world, strategist);
       if (profile.philosophy === "innovator") {
         expect(profile.preferredArchetypes).toContain("defensive");
@@ -49,9 +49,9 @@ describe("getOyakataStyleProfile — innovator includes defensive", () => {
 
 describe("getOyakataStyleProfile — style_purist oshi includes tsuppari", () => {
   it("style_purist with oshi bias lists tsuppari as preferred archetype", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // tradition < 60 → oshi bias
-    const oyakata = mockOyakata("strict-test", {
+    const oyakata = createOyakataFixture("strict-test", {
       archetype: "strict",
       traits: { tradition: 40, ambition: 50, patience: 50, risk: 50, compassion: 50 },
     });
@@ -74,7 +74,7 @@ describe("getOyakataStyleProfile — style_purist oshi includes tsuppari", () =>
 
 describe("scoreRecruitForOyakata — defensive scores well for innovator", () => {
   it("defensive archetype candidate gets archetype match bonus from innovator oyakata", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const candidate = {
       archetype: "defensive" as CombatArchetype,
       style: "hybrid" as Style,
@@ -91,7 +91,7 @@ describe("scoreRecruitForOyakata — defensive scores well for innovator", () =>
       combatProfile: makeCombatProfile({ push: 1, belt: 1, trick: 1, speed: 1 }),
     };
 
-    const oyakata = mockOyakata("strat-test", { archetype: "strategist" });
+    const oyakata = createOyakataFixture("strat-test", { archetype: "strategist" });
 
     // Score both — defensive should get same archetype-match bonus as speedster for innovator
     let defensiveScore = 0;

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -10,15 +10,15 @@ describe("Phase 6: Narrative", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    world = makeMockWorld({
+    world = createWorldFixture({
       playerHeyaId: "heya-1",
-      heyas: new Map([["heya-1", makeMockHeya("heya-1", { name: "Test Heya", funds: 1000 })]]),
+      heyas: new Map([["heya-1", createHeyaFixture("heya-1", { name: "Test Heya", funds: 1000 })]]),
       rikishi: new Map([
         [
           "r1",
-          mockRikishi("r1", { shikona: "Wrestler 1", injuryWeeksRemaining: 2, heyaId: "heya-1" }),
+          createRikishiFixture("r1", { shikona: "Wrestler 1", injuryWeeksRemaining: 2, heyaId: "heya-1" }),
         ],
-        ["r2", mockRikishi("r2", { shikona: "Wrestler 2", heyaId: "heya-1" })],
+        ["r2", createRikishiFixture("r2", { shikona: "Wrestler 2", heyaId: "heya-1" })],
       ]),
       transientContext: {
         deltas: {
@@ -119,7 +119,7 @@ describe("Phase 6: Narrative", () => {
 
   it("logs TRAINING_UPDATE for multiple rikishi with big gains", () => {
     if (!world.transientContext?.deltas) return;
-    world.rikishi.set("r3", mockRikishi("r3", { shikona: "Wrestler 3", heyaId: "heya-1" }));
+    world.rikishi.set("r3", createRikishiFixture("r3", { shikona: "Wrestler 3", heyaId: "heya-1" }));
     world.transientContext.deltas.statChanges = {
       r1: [{ stat: "power", amount: 1.5 }],
       r2: [{ stat: "speed", amount: 2.0 }],

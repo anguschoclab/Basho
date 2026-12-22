@@ -30,7 +30,7 @@ import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -65,7 +65,7 @@ function setStandings(
 }
 
 function mk(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     id,
     division: "makushita",
     rank: "makushita",
@@ -87,7 +87,7 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
     const filler: Rikishi[] = [];
     for (let i = 3; i <= 10; i++) filler.push(mk(`mk-f${i}`, { rankNumber: i }));
 
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
     setStandings(basho, {
       "mk-a": { wins: 4, losses: 0 },
       "mk-b": { wins: 4, losses: 0 },
@@ -113,10 +113,10 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
 
 describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts under contamination", () => {
   it("a heya whose rikishi leads juryo earns the basho-leader bonus even with makuuchi entries dominating the flat max", () => {
-    const world = makeMockWorld();
-    const heya = mockHeya("h-juryo");
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h-juryo");
     world.heyas.set(heya.id, heya);
-    const juryoLeader = mockRikishi("jr-lead", {
+    const juryoLeader = createRikishiFixture("jr-lead", {
       division: "juryo",
       rank: "juryo",
       heyaId: heya.id,
@@ -124,14 +124,14 @@ describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts und
     world.rikishi.set(juryoLeader.id, juryoLeader);
     heya.rikishiIds = [juryoLeader.id];
 
-    const makuuchiLeader = mockRikishi("mk-lead", {
+    const makuuchiLeader = createRikishiFixture("mk-lead", {
       division: "makuuchi",
       rank: "yokozuna",
       heyaId: "h-other",
     });
     world.rikishi.set(makuuchiLeader.id, makuuchiLeader);
 
-    const basho = makeMockBasho({ day: 10 });
+    const basho = createBashoFixture({ day: 10 });
     basho.standings.set("jr-lead", { wins: 7, losses: 0 });
     basho.standings.set("mk-lead", { wins: 10, losses: 0 });
     world.competition = { ...world.competition, basho };
@@ -235,7 +235,7 @@ describe("(b) makuuchi phaseContenders — division-correct step-up (insurance p
     const pool: Rikishi[] = [];
     for (let i = 1; i <= 12; i++) {
       pool.push(
-        mockRikishi(`mk-${i}`, {
+        createRikishiFixture(`mk-${i}`, {
           id: `mk-${i}`,
           division: "makuuchi",
           rank: i <= 2 ? "ozeki" : "maegashira",
@@ -243,7 +243,7 @@ describe("(b) makuuchi phaseContenders — division-correct step-up (insurance p
         })
       );
     }
-    const basho = makeMockBasho({ day: 13 });
+    const basho = createBashoFixture({ day: 13 });
     // Lone leader at 11-1; everyone else at 9-3 or worse — the broken-open
     // race the step-up rule exists for.
     setStandings(basho, {

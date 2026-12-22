@@ -23,7 +23,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { initialGameState } from "@/state/game/gameTypes";
 import type { GameState } from "@/state/game/gameTypes";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
@@ -74,7 +74,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
       { initialProps: { state: makeState(null) } }
     );
 
-    const delivered = makeMockWorld();
+    const delivered = createWorldFixture();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(delivered);
     });
@@ -114,7 +114,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
       { initialProps: { state: makeState(null) } }
     );
 
-    const delivered = makeMockWorld();
+    const delivered = createWorldFixture();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(delivered);
     });
@@ -124,7 +124,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
 
     // The provider re-renders with some OTHER world object (e.g. a newer
     // UI-side mutation won the race) — the delivered world never landed.
-    const impostor = makeMockWorld();
+    const impostor = createWorldFixture();
     rerender({ state: makeState(impostor) });
 
     expect(
@@ -149,10 +149,10 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
     });
     renderHook(
       ({ state }: { state: GameState }) => useWorkerSync(state, dispatch, capturingTransition, false),
-      { initialProps: { state: makeState(makeMockWorld(), 5) } }
+      { initialProps: { state: makeState(createWorldFixture(), 5) } }
     );
 
-    const staleWorld = makeMockWorld();
+    const staleWorld = createWorldFixture();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(staleWorld);
     });

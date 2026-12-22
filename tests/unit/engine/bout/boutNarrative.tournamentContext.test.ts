@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 
@@ -17,12 +17,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.4: senshuraku (day 15) → senshuraku line with tag", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 10,
       currentBashoLosses: 4,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 9,
       currentBashoLosses: 5,
@@ -35,12 +35,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.9: isYushoRace → yusho_race line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 12,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 12,
       currentBashoLosses: 2,
@@ -53,12 +53,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.10: day 2-4 → no senshuraku or yusho_race tag (early days)", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 1,
       currentBashoLosses: 1,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 1,
       currentBashoLosses: 1,
@@ -71,12 +71,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.6: day 5+ with standings leader → leaderboard line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 0,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 2,
@@ -85,7 +85,7 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
       ["r-east", { wins: 5, losses: 0 }],
       ["r-west", { wins: 3, losses: 2 }],
     ]);
-    const basho = makeMockBasho({ day: 5, standings: standings });
+    const basho = createBashoFixture({ day: 5, standings: standings });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const result = makeBoutResult();
     generateBoutNarrative(result, east, west, BASHO, 5, "seed-leaderboard", world);
@@ -94,17 +94,17 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.7: day 5+ with empty standings → no leaderboard line, no error", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 0,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 2,
     });
-    const basho = makeMockBasho({ day: 5, standings: new Map() });
+    const basho = createBashoFixture({ day: 5, standings: new Map() });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const result = makeBoutResult();
     expect(() => {
@@ -113,12 +113,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.14: deterministic — same seed → same tournament context lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 10,
       currentBashoLosses: 4,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 9,
       currentBashoLosses: 5,
@@ -132,12 +132,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.15: no [MISSING:] tokens in tournament context lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 10,
       currentBashoLosses: 4,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 9,
       currentBashoLosses: 5,
@@ -151,12 +151,12 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.16: nakabi (day 8) → midpoint-of-tournament line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 3,
@@ -171,8 +171,8 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.17: day 7 does not produce the nakabi line", () => {
-    const east = mockRikishi("r-east", { shikona: "Alpha" });
-    const west = mockRikishi("r-west", { shikona: "Beta" });
+    const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+    const west = createRikishiFixture("r-west", { shikona: "Beta" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
     generateBoutNarrative(result, east, west, BASHO, 7, "seed-not-nakabi", world);
@@ -183,13 +183,13 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.18: two ozeki → ozeki-showdown line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "ozeki",
       currentBashoWins: 6,
       currentBashoLosses: 1,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "ozeki",
       currentBashoWins: 5,
@@ -206,22 +206,22 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
   });
 
   it("T18.19: bout participant tied for the lead → co-leader callout", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 6,
       currentBashoLosses: 1,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
-    const third = mockRikishi("r-other", {
+    const third = createRikishiFixture("r-other", {
       shikona: "Gamma",
       currentBashoWins: 6,
       currentBashoLosses: 1,
     });
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 8,
       standings: new Map([
         ["r-east", { wins: 6, losses: 1 }],

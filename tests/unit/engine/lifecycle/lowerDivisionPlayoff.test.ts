@@ -5,7 +5,7 @@ import {
 } from "@/engine/lifecycle/PlayoffResolver";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { PbpLine } from "@/engine/bout/narrative/pbpTypes";
 
@@ -30,11 +30,11 @@ function expectPbpLines(value: unknown): PbpLine[] {
 
 describe("calculateDivisionStandings", () => {
   it("filters standings by division", () => {
-    const r1 = mockRikishi("r1", { division: "juryo", rank: "juryo" });
-    const r2 = mockRikishi("r2", { division: "juryo", rank: "juryo" });
-    const r3 = mockRikishi("r3", { division: "makushita", rank: "makushita" });
+    const r1 = createRikishiFixture("r1", { division: "juryo", rank: "juryo" });
+    const r2 = createRikishiFixture("r2", { division: "juryo", rank: "juryo" });
+    const r3 = createRikishiFixture("r3", { division: "makushita", rank: "makushita" });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -42,7 +42,7 @@ describe("calculateDivisionStandings", () => {
       ]),
     });
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       standings: new Map([
         ["r1", { wins: 13, losses: 2, absences: 0 }],
         ["r2", { wins: 13, losses: 2, absences: 0 }],
@@ -58,8 +58,8 @@ describe("calculateDivisionStandings", () => {
   });
 
   it("returns empty candidates when no rikishi in division", () => {
-    const world = makeMockWorld();
-    const basho = makeMockBasho({
+    const world = createWorldFixture();
+    const basho = createBashoFixture({
       standings: new Map([["r1", { wins: 13, losses: 2, absences: 0 }]]),
     });
 
@@ -70,21 +70,21 @@ describe("calculateDivisionStandings", () => {
 
 describe("resolveDivisionPlayoffs", () => {
   it("generates intro, multi_man, and victory narrative lines", () => {
-    const r1 = mockRikishi("dr1", {
+    const r1 = createRikishiFixture("dr1", {
       division: "makushita",
       rank: "makushita",
       shikona: "Maku Champ 1",
       currentBashoWins: 14,
       currentBashoLosses: 1,
     });
-    const r2 = mockRikishi("dr2", {
+    const r2 = createRikishiFixture("dr2", {
       division: "makushita",
       rank: "makushita",
       shikona: "Maku Champ 2",
       currentBashoWins: 14,
       currentBashoLosses: 1,
     });
-    const r3 = mockRikishi("dr3", {
+    const r3 = createRikishiFixture("dr3", {
       division: "makushita",
       rank: "makushita",
       shikona: "Maku Champ 3",
@@ -92,7 +92,7 @@ describe("resolveDivisionPlayoffs", () => {
       currentBashoLosses: 1,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["dr1", r1],
         ["dr2", r2],
@@ -102,7 +102,7 @@ describe("resolveDivisionPlayoffs", () => {
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([
         ["dr1", { wins: 14, losses: 1, absences: 0 }],
@@ -134,14 +134,14 @@ describe("resolveDivisionPlayoffs", () => {
   });
 
   it("does NOT generate multi_man line for 2-man playoff", () => {
-    const r1 = mockRikishi("dr4", {
+    const r1 = createRikishiFixture("dr4", {
       division: "juryo",
       rank: "juryo",
       shikona: "Juryo Champ 1",
       currentBashoWins: 13,
       currentBashoLosses: 2,
     });
-    const r2 = mockRikishi("dr5", {
+    const r2 = createRikishiFixture("dr5", {
       division: "juryo",
       rank: "juryo",
       shikona: "Juryo Champ 2",
@@ -149,7 +149,7 @@ describe("resolveDivisionPlayoffs", () => {
       currentBashoLosses: 2,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["dr4", r1],
         ["dr5", r2],
@@ -158,7 +158,7 @@ describe("resolveDivisionPlayoffs", () => {
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "nagoya",
       standings: new Map([
         ["dr4", { wins: 13, losses: 2, absences: 0 }],
@@ -174,14 +174,14 @@ describe("resolveDivisionPlayoffs", () => {
   });
 
   it("returns a valid winner", () => {
-    const r1 = mockRikishi("dr6", {
+    const r1 = createRikishiFixture("dr6", {
       division: "sandanme",
       rank: "sandanme",
       shikona: "Sand Champ 1",
       currentBashoWins: 14,
       currentBashoLosses: 1,
     });
-    const r2 = mockRikishi("dr7", {
+    const r2 = createRikishiFixture("dr7", {
       division: "sandanme",
       rank: "sandanme",
       shikona: "Sand Champ 2",
@@ -189,7 +189,7 @@ describe("resolveDivisionPlayoffs", () => {
       currentBashoLosses: 1,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["dr6", r1],
         ["dr7", r2],
@@ -198,7 +198,7 @@ describe("resolveDivisionPlayoffs", () => {
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "aki",
       standings: new Map([
         ["dr6", { wins: 14, losses: 1, absences: 0 }],
@@ -214,7 +214,7 @@ describe("resolveDivisionPlayoffs", () => {
 
 describe("Lower Division Playoff Integration in concludeBashoCompetition", () => {
   it("fires division_playoffs event when lower division has tied candidates", () => {
-    const makuuchi = mockRikishi("m1", {
+    const makuuchi = createRikishiFixture("m1", {
       division: "makuuchi",
       rank: "yokozuna",
       shikona: "Top Champ",
@@ -222,7 +222,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       currentBashoLosses: 1,
       heyaId: "heya-1",
     });
-    const j1 = mockRikishi("j1", {
+    const j1 = createRikishiFixture("j1", {
       division: "juryo",
       rank: "juryo",
       shikona: "Juryo Tied A",
@@ -230,7 +230,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       currentBashoLosses: 2,
       heyaId: "heya-2",
     });
-    const j2 = mockRikishi("j2", {
+    const j2 = createRikishiFixture("j2", {
       division: "juryo",
       rank: "juryo",
       shikona: "Juryo Tied B",
@@ -239,7 +239,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       heyaId: "heya-3",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", makuuchi],
         ["j1", j1],
@@ -248,7 +248,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       year: 2025,
       cyclePhase: "post_basho",
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         id: "test-basho",
         year: 2025,
         bashoNumber: 1,
@@ -274,14 +274,14 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         },
       ],
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { name: "Stable 1", oyakataId: "oy-1" })],
-        ["heya-2", makeMockHeya("heya-2", { name: "Stable 2", oyakataId: "oy-2" })],
-        ["heya-3", makeMockHeya("heya-3", { name: "Stable 3", oyakataId: "oy-3" })],
+        ["heya-1", createHeyaFixture("heya-1", { name: "Stable 1", oyakataId: "oy-1" })],
+        ["heya-2", createHeyaFixture("heya-2", { name: "Stable 2", oyakataId: "oy-2" })],
+        ["heya-3", createHeyaFixture("heya-3", { name: "Stable 3", oyakataId: "oy-3" })],
       ]),
       oyakata: new Map([
-        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
-        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
-        ["oy-3", mockOyakata("oy-3", { age: 50, name: "O3" })],
+        ["oy-1", createOyakataFixture("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", createOyakataFixture("oy-2", { age: 50, name: "O2" })],
+        ["oy-3", createOyakataFixture("oy-3", { age: 50, name: "O3" })],
       ]),
     });
 
@@ -296,7 +296,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
   });
 
   it("fires schedule_delay when 2+ divisions have playoffs", () => {
-    const makuuchi = mockRikishi("m2", {
+    const makuuchi = createRikishiFixture("m2", {
       division: "makuuchi",
       rank: "yokozuna",
       shikona: "Top Champ",
@@ -305,7 +305,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       heyaId: "heya-1",
     });
     // Two juryo tied
-    const j1 = mockRikishi("j3", {
+    const j1 = createRikishiFixture("j3", {
       division: "juryo",
       rank: "juryo",
       shikona: "J1",
@@ -313,7 +313,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       currentBashoLosses: 2,
       heyaId: "heya-2",
     });
-    const j2 = mockRikishi("j4", {
+    const j2 = createRikishiFixture("j4", {
       division: "juryo",
       rank: "juryo",
       shikona: "J2",
@@ -322,7 +322,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       heyaId: "heya-3",
     });
     // Two makushita tied
-    const mk1 = mockRikishi("mk1", {
+    const mk1 = createRikishiFixture("mk1", {
       division: "makushita",
       rank: "makushita",
       shikona: "MK1",
@@ -330,7 +330,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       currentBashoLosses: 1,
       heyaId: "heya-4",
     });
-    const mk2 = mockRikishi("mk2", {
+    const mk2 = createRikishiFixture("mk2", {
       division: "makushita",
       rank: "makushita",
       shikona: "MK2",
@@ -339,7 +339,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       heyaId: "heya-5",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m2", makuuchi],
         ["j3", j1],
@@ -350,7 +350,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       year: 2025,
       cyclePhase: "post_basho",
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         id: "test-basho2",
         year: 2025,
         bashoNumber: 1,
@@ -378,18 +378,18 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         },
       ],
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { name: "S1", oyakataId: "oy-1" })],
-        ["heya-2", makeMockHeya("heya-2", { name: "S2", oyakataId: "oy-2" })],
-        ["heya-3", makeMockHeya("heya-3", { name: "S3", oyakataId: "oy-3" })],
-        ["heya-4", makeMockHeya("heya-4", { name: "S4", oyakataId: "oy-4" })],
-        ["heya-5", makeMockHeya("heya-5", { name: "S5", oyakataId: "oy-5" })],
+        ["heya-1", createHeyaFixture("heya-1", { name: "S1", oyakataId: "oy-1" })],
+        ["heya-2", createHeyaFixture("heya-2", { name: "S2", oyakataId: "oy-2" })],
+        ["heya-3", createHeyaFixture("heya-3", { name: "S3", oyakataId: "oy-3" })],
+        ["heya-4", createHeyaFixture("heya-4", { name: "S4", oyakataId: "oy-4" })],
+        ["heya-5", createHeyaFixture("heya-5", { name: "S5", oyakataId: "oy-5" })],
       ]),
       oyakata: new Map([
-        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
-        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
-        ["oy-3", mockOyakata("oy-3", { age: 50, name: "O3" })],
-        ["oy-4", mockOyakata("oy-4", { age: 50, name: "O4" })],
-        ["oy-5", mockOyakata("oy-5", { age: 50, name: "O5" })],
+        ["oy-1", createOyakataFixture("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", createOyakataFixture("oy-2", { age: 50, name: "O2" })],
+        ["oy-3", createOyakataFixture("oy-3", { age: 50, name: "O3" })],
+        ["oy-4", createOyakataFixture("oy-4", { age: 50, name: "O4" })],
+        ["oy-5", createOyakataFixture("oy-5", { age: 50, name: "O5" })],
       ]),
     });
 
@@ -405,7 +405,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
   });
 
   it("does NOT fire division_playoffs when no lower division ties", () => {
-    const makuuchi = mockRikishi("m3", {
+    const makuuchi = createRikishiFixture("m3", {
       division: "makuuchi",
       rank: "yokozuna",
       shikona: "Sole Champ",
@@ -413,7 +413,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       currentBashoLosses: 1,
       heyaId: "heya-1",
     });
-    const j1 = mockRikishi("j5", {
+    const j1 = createRikishiFixture("j5", {
       division: "juryo",
       rank: "juryo",
       shikona: "Sole Juryo",
@@ -422,7 +422,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       heyaId: "heya-2",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m3", makuuchi],
         ["j5", j1],
@@ -430,7 +430,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
       year: 2025,
       cyclePhase: "post_basho",
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         id: "test-basho3",
         year: 2025,
         bashoNumber: 1,
@@ -455,12 +455,12 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         },
       ],
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { name: "S1", oyakataId: "oy-1" })],
-        ["heya-2", makeMockHeya("heya-2", { name: "S2", oyakataId: "oy-2" })],
+        ["heya-1", createHeyaFixture("heya-1", { name: "S1", oyakataId: "oy-1" })],
+        ["heya-2", createHeyaFixture("heya-2", { name: "S2", oyakataId: "oy-2" })],
       ]),
       oyakata: new Map([
-        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
-        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
+        ["oy-1", createOyakataFixture("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", createOyakataFixture("oy-2", { age: 50, name: "O2" })],
       ]),
     });
 
@@ -475,7 +475,7 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
 
 describe("Lower Division Champion Press Conference", () => {
   it("generates first_honor line for lower division champion", () => {
-    const champion = mockRikishi("ld1", {
+    const champion = createRikishiFixture("ld1", {
       division: "makushita",
       rank: "makushita",
       shikona: "Maku Hero",
@@ -484,7 +484,7 @@ describe("Lower Division Champion Press Conference", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["ld1", champion]]),
       year: 2025,
     });
@@ -501,7 +501,7 @@ describe("Lower Division Champion Press Conference", () => {
   });
 
   it("does NOT generate lower division champion lines for makuuchi champion", () => {
-    const champion = mockRikishi("ld2", {
+    const champion = createRikishiFixture("ld2", {
       division: "makuuchi",
       rank: "yokozuna",
       shikona: "Makuuchi Champ",
@@ -510,7 +510,7 @@ describe("Lower Division Champion Press Conference", () => {
       heyaId: "heya-1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["ld2", champion]]),
       year: 2025,
     });

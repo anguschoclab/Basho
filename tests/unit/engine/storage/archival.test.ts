@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -40,7 +40,7 @@ function makeSnapshot(
 }
 
 function makeHistoricalRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     isRetired: true,
     retirementYear: 2010,
     retirementReason: "Age",
@@ -54,7 +54,7 @@ function makeHistoricalRikishi(id: string, overrides: Partial<Rikishi> = {}): Ri
 }
 
 function makeWorldWithHistorical(rikishi: Rikishi[]): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.historicalRikishi = toIdMap(rikishi);
   return world;
 }
@@ -127,7 +127,7 @@ describe("runRetiredRikishiSummarization — all entries converted to summaries"
 
 describe("runRetiredRikishiSummarization — empty/missing historicalRikishi", () => {
   it("empty Map → no crash, no-op", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
     const impact = runRetiredRikishiSummarization(world);
     const resolved = resolveImpacts(world, [impact]);
@@ -135,7 +135,7 @@ describe("runRetiredRikishiSummarization — empty/missing historicalRikishi", (
   });
 
   it("undefined historicalRikishi → returns early with empty impact", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world with missing historicalRikishi map — early-return defensive path");
     const impact = runRetiredRikishiSummarization(world);
     expect(typeof impact).toBe("object");

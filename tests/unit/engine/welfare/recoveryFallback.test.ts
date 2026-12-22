@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { handleInvestigationTransition } from "@/engine/tick/phases/welfare/transitions";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WelfareState } from "@/engine/types/economy";
 import type { Heya } from "@/engine/types/heya";
@@ -24,10 +24,10 @@ function makeWelfareState(overrides: Partial<WelfareState> = {}): WelfareState {
 
 describe("welfare recovery fallback — falsy zero handling", () => {
   it("facilities.recovery 0 does not default to 50 in progress gain", () => {
-    const heya = makeMockHeya("heya-zero-recovery", {
+    const heya = createHeyaFixture("heya-zero-recovery", {
       facilities: { training: 50, recovery: 0, nutrition: 50 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       calendar: { currentWeek: 10, month: 3 },
     });
     world.heyas.set(heya.id, heya);
@@ -52,10 +52,10 @@ describe("welfare recovery fallback — falsy zero handling", () => {
   });
 
   it("facilities.recovery 50 produces progress gain of 6", () => {
-    const heya = makeMockHeya("heya-mid-recovery", {
+    const heya = createHeyaFixture("heya-mid-recovery", {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       calendar: { currentWeek: 10, month: 3 },
     });
     world.heyas.set(heya.id, heya);
@@ -81,9 +81,9 @@ describe("welfare recovery fallback — falsy zero handling", () => {
 
   it("undefined facilities defaults recovery to 50, producing progress gain of 6", () => {
     // Simulate a legacy save whose heya predates the facilities block.
-    const { facilities: _dropped, ...legacyShape } = makeMockHeya("heya-no-facilities", {});
+    const { facilities: _dropped, ...legacyShape } = createHeyaFixture("heya-no-facilities", {});
     const heya = malformedInput<Heya>(legacyShape, "legacy heya missing facilities");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       calendar: { currentWeek: 10, month: 3 },
     });
     world.heyas.set(heya.id, heya);
@@ -108,10 +108,10 @@ describe("welfare recovery fallback — falsy zero handling", () => {
   });
 
   it("recovery at extreme high value clamps progress gain to max (12)", () => {
-    const heya = makeMockHeya("heya-max-recovery", {
+    const heya = createHeyaFixture("heya-max-recovery", {
       facilities: { training: 50, recovery: 300, nutrition: 50 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       calendar: { currentWeek: 10, month: 3 },
     });
     world.heyas.set(heya.id, heya);

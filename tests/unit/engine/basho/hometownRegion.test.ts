@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { hometownTier, applyHometownBonus } from "@/engine/basho/geography";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName, BoutResult } from "@/engine/types/basho";
 
@@ -66,7 +66,7 @@ describe("hometownTier — prefecture and region matching", () => {
 
 describe("applyHometownBonus — bout-clone mental boost", () => {
   it("home tier applies a larger mental bonus than region tier", () => {
-    const base = mockRikishi("r-1", { stats: { mental: 60 } });
+    const base = createRikishiFixture("r-1", { stats: { mental: 60 } });
     const home = applyHometownBonus(base, "home");
     const region = applyHometownBonus(base, "region");
 
@@ -78,7 +78,7 @@ describe("applyHometownBonus — bout-clone mental boost", () => {
   });
 
   it("null tier is a no-op", () => {
-    const base = mockRikishi("r-2", { stats: { mental: 60 } });
+    const base = createRikishiFixture("r-2", { stats: { mental: 60 } });
     const out = applyHometownBonus(base, null);
     expect(out.stats!.mental).toBe(60);
   });
@@ -87,8 +87,8 @@ describe("applyHometownBonus — bout-clone mental boost", () => {
 describe("hometown narrative — region tier", () => {
   it("regional rikishi at the Kyushu basho gets a hometown pre-bout line", () => {
     BardEngine.resetCache();
-    const east = mockRikishi("r-east", { shikona: "KumamotoStar", origin: "Kumamoto" });
-    const west = mockRikishi("r-west", { shikona: "TokyoMan", origin: "Tokyo" });
+    const east = createRikishiFixture("r-east", { shikona: "KumamotoStar", origin: "Kumamoto" });
+    const west = createRikishiFixture("r-west", { shikona: "TokyoMan", origin: "Tokyo" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
@@ -101,8 +101,8 @@ describe("hometown narrative — region tier", () => {
 
   it("exact-prefecture rikishi still gets the home line at Kyushu", () => {
     BardEngine.resetCache();
-    const east = mockRikishi("r-east", { shikona: "FukuokaSon", origin: "Fukuoka" });
-    const west = mockRikishi("r-west", { shikona: "Outsider", origin: "Aomori" });
+    const east = createRikishiFixture("r-east", { shikona: "FukuokaSon", origin: "Fukuoka" });
+    const west = createRikishiFixture("r-west", { shikona: "Outsider", origin: "Aomori" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
@@ -114,8 +114,8 @@ describe("hometown narrative — region tier", () => {
 
   it("an Aichi native at the Nagoya basho is treated as home", () => {
     BardEngine.resetCache();
-    const east = mockRikishi("r-east", { shikona: "AichiAce", origin: "Aichi" });
-    const west = mockRikishi("r-west", { shikona: "Visitor", origin: "Fukuoka" });
+    const east = createRikishiFixture("r-east", { shikona: "AichiAce", origin: "Aichi" });
+    const west = createRikishiFixture("r-west", { shikona: "Visitor", origin: "Fukuoka" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
@@ -127,8 +127,8 @@ describe("hometown narrative — region tier", () => {
 
   it("a region-tier winner gets a hometown post-bout line", () => {
     BardEngine.resetCache();
-    const winner = mockRikishi("r-east", { shikona: "NagasakiHero", origin: "Nagasaki" });
-    const loser = mockRikishi("r-west", { shikona: "AwayMan", origin: "Hokkaido" });
+    const winner = createRikishiFixture("r-east", { shikona: "NagasakiHero", origin: "Nagasaki" });
+    const loser = createRikishiFixture("r-west", { shikona: "AwayMan", origin: "Hokkaido" });
     const world = makeBoutWorld(winner, loser);
     const result = makeBoutResult({
       winner: "east",
@@ -144,8 +144,8 @@ describe("hometown narrative — region tier", () => {
 
   it("no hometown line for a non-regional matchup", () => {
     BardEngine.resetCache();
-    const east = mockRikishi("r-east", { shikona: "TokyoA", origin: "Tokyo" });
-    const west = mockRikishi("r-west", { shikona: "OsakaB", origin: "Osaka" });
+    const east = createRikishiFixture("r-east", { shikona: "TokyoA", origin: "Tokyo" });
+    const west = createRikishiFixture("r-west", { shikona: "OsakaB", origin: "Osaka" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult({
       winner: "east",

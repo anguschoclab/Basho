@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { formatMetaTrends, formatRadarData } from "@/presenters/format";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 
 describe("formatRadarData", () => {
   it("maps zero stats to tier 1, not tier 3", () => {
-    const r = mockRikishi("zero-stats", {
+    const r = createRikishiFixture("zero-stats", {
       stats: { power: 0, speed: 0, technique: 0 },
       momentum: 0,
       condition: 0,
@@ -18,7 +18,7 @@ describe("formatRadarData", () => {
   });
 
   it("maps mid-range stats (~50) to tier 3", () => {
-    const r = mockRikishi("mid-stats", {
+    const r = createRikishiFixture("mid-stats", {
       stats: { power: 50, speed: 50, technique: 50 },
       momentum: 50,
       condition: 50,
@@ -32,7 +32,7 @@ describe("formatRadarData", () => {
   });
 
   it("maps high stats (90+) to tier 5 with C5 labels", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       stats: {
         power: 90,
         speed: 70,
@@ -55,11 +55,11 @@ describe("formatRadarData", () => {
 
 describe("formatMetaTrends", () => {
   it("returns empty array if no history", () => {
-    expect(formatMetaTrends(makeMockWorld())).toEqual([]);
+    expect(formatMetaTrends(createWorldFixture())).toEqual([]);
   });
 
   it("includes the real era tone from world.meta on each data point", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "explosive", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 }), mockBashoResult({ bashoName: "haru", year: 2024 })],
       globalKimariteStats: {},
@@ -72,7 +72,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("reflects push-family dominance when tone is explosive", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "explosive", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
       globalKimariteStats: { oshidashi: 60, yorikiri: 40 },
@@ -86,7 +86,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("reflects belt-family dominance when tone is classic", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "classic", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
       globalKimariteStats: { yorikiri: 50, uwatenage: 30, oshidashi: 20 },
@@ -99,7 +99,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("computes family percentages from globalKimariteStats, not fabricated constants", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "explosive", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
       globalKimariteStats: { yorikiri: 100, oshidashi: 100, uwatenage: 0 },
@@ -115,7 +115,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("exposes top drifted kimarite from world.meta.drift", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: {
         tone: "explosive",
         drift: { yorikiri: 1.5, oshidashi: 1.3, uwatenage: 0.8, tsukidashi: 1.1 },
@@ -133,7 +133,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("formats basho label as first-letter + 2-digit year", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "classic", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
       globalKimariteStats: {},
@@ -144,7 +144,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("caps topDrift at 5 entries sorted descending by value", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: {
         tone: "classic",
         drift: {
@@ -176,7 +176,7 @@ describe("formatMetaTrends", () => {
   });
 
   it("counts kimarite ids missing from the registry toward the hybrid band", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "classic", drift: {} },
       history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
       globalKimariteStats: { unregistered_technique: 100 },
@@ -192,7 +192,7 @@ describe("formatMetaTrends", () => {
     const ledger = Array.from({ length: 10 }, (_, i) =>
       mockBashoResult({ bashoName: "hatsu", year: 2020 + i })
     );
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       meta: { tone: "classic", drift: {} },
       history: ledger,
       globalKimariteStats: {},

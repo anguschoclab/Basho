@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_governance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { StateImpact } from "@/engine/core/StateImpact";
@@ -19,9 +19,9 @@ function extractEvents(impact: StateImpact): NonNullable<StateImpact["events"]> 
 
 describe("phase01_week_governance", () => {
   it("decays scandal score by 1 each week for all heyas", () => {
-    const heya1 = mockHeya("h1", { scandalScore: 5 });
-    const heya2 = mockHeya("h2", { scandalScore: 0 });
-    const world = makeMockWorld({
+    const heya1 = createHeyaFixture("h1", { scandalScore: 5 });
+    const heya2 = createHeyaFixture("h2", { scandalScore: 0 });
+    const world = createWorldFixture({
       heyas: new Map([
         ["h1", heya1],
         ["h2", heya2],
@@ -36,12 +36,12 @@ describe("phase01_week_governance", () => {
   });
 
   it("changes governance status based on thresholds and logs events", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       scandalScore: SCANDAL_SCORE_HIGH_THRESHOLD + 1,
       governanceStatus: "good_standing",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -61,10 +61,10 @@ describe("phase01_week_governance", () => {
   it("emits an alert event if the player's heya crosses the alert threshold", () => {
     const startingScore = SCANDAL_SCORE_ALERT_THRESHOLD + 5;
 
-    const playerHeya = mockHeya("player", { scandalScore: startingScore });
-    const npcHeya = mockHeya("npc", { scandalScore: startingScore });
+    const playerHeya = createHeyaFixture("player", { scandalScore: startingScore });
+    const npcHeya = createHeyaFixture("npc", { scandalScore: startingScore });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
         ["player", playerHeya],
         ["npc", npcHeya],
@@ -90,16 +90,16 @@ describe("phase01_week_governance", () => {
   });
 
   it("processes bi-annual JSA board elections for heyas in an ichimon", () => {
-    const heyaInIchimon = mockHeya("h1", {
+    const heyaInIchimon = createHeyaFixture("h1", {
       ichimon: "Dewanoumi",
       politicalCapital: 10,
     });
-    const heyaNoIchimon = mockHeya("h2", {
+    const heyaNoIchimon = createHeyaFixture("h2", {
       ichimon: undefined,
       politicalCapital: 10,
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2020,
       week: ELECTION_WEEK,
       heyas: new Map([
@@ -124,11 +124,11 @@ describe("phase01_week_governance", () => {
   });
 
   it("uses post-decay score for status: score 16 decays to 15 → 'warning'", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       scandalScore: SCANDAL_SCORE_LOW_THRESHOLD + 1,
       governanceStatus: "good_standing",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -140,11 +140,11 @@ describe("phase01_week_governance", () => {
   });
 
   it("uses post-decay score for status: score 15 decays to 14 → 'good_standing'", () => {
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       scandalScore: SCANDAL_SCORE_LOW_THRESHOLD,
       governanceStatus: "warning",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
     });
 
@@ -156,10 +156,10 @@ describe("phase01_week_governance", () => {
   });
 
   it("alert uses post-decay score: score 31 decays to 30 → alert fires", () => {
-    const playerHeya = mockHeya("player", {
+    const playerHeya = createHeyaFixture("player", {
       scandalScore: SCANDAL_SCORE_ALERT_THRESHOLD + 1,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["player", playerHeya]]),
       playerHeyaId: "player",
     });
@@ -175,10 +175,10 @@ describe("phase01_week_governance", () => {
   });
 
   it("alert does NOT fire when post-decay score is below threshold", () => {
-    const playerHeya = mockHeya("player", {
+    const playerHeya = createHeyaFixture("player", {
       scandalScore: SCANDAL_SCORE_ALERT_THRESHOLD,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["player", playerHeya]]),
       playerHeyaId: "player",
     });

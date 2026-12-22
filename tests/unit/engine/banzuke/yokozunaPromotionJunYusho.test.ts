@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -16,12 +16,12 @@ function makeBashoWorldForPromotion(opts: {
   isJunYushoThisBasho?: boolean;
   hasActiveYokozuna?: boolean;
 }): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     cyclePhase: "post_basho",
     history: [],
   });
 
-  world.competition.basho = makeMockBasho({
+  world.competition.basho = createBashoFixture({
     bashoName: "hatsu",
     standings: new Map([
       [opts.ozekiId, { wins: opts.currentWins, losses: opts.currentLosses, absences: 0 }],
@@ -41,7 +41,7 @@ function makeBashoWorldForPromotion(opts: {
     prizes: { yushoAmount: 0, specialPrizes: 0 },
   });
 
-  const ozeki = mockRikishi(opts.ozekiId, {
+  const ozeki = createRikishiFixture(opts.ozekiId, {
     rank: "ozeki",
     division: "makuuchi",
     heyaId: "heya-1",
@@ -74,7 +74,7 @@ function makeBashoWorldForPromotion(opts: {
   if (!opts.hasActiveYokozuna) {
     // No yokozuna in the world — vacancy scenario
   } else {
-    const yoko = mockRikishi("yoko-1", {
+    const yoko = createRikishiFixture("yoko-1", {
       rank: "yokozuna",
       division: "makuuchi",
       heyaId: "heya-1",

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import {
   buildOpponentModel,
   observeBoutResult,
@@ -8,7 +8,7 @@ import {
 
 describe("buildOpponentModel", () => {
   it("builds counts from recent match history kimarite", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       history: [
         { opponentId: "a", win: true, kimarite: "oshidashi", bashoId: "b1", day: 1, year: 2025 },
         { opponentId: "b", win: true, kimarite: "yorikiri", bashoId: "b1", day: 2, year: 2025 },
@@ -27,7 +27,7 @@ describe("buildOpponentModel", () => {
   });
 
   it("falls back to style when history is sparse", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       style: "yotsu",
       history: [],
       combatProfile: {
@@ -48,13 +48,13 @@ describe("buildOpponentModel", () => {
       day: i + 1,
       year: 2025,
     }));
-    const rikishi = mockRikishi("r1", { history });
+    const rikishi = createRikishiFixture("r1", { history });
     const model = buildOpponentModel(rikishi, 10);
     expect(model.sampleSize).toBe(20);
   });
 
   it("tracks the most-used kimarite when available", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       history: [
         { opponentId: "a", win: true, kimarite: "oshidashi", bashoId: "b1", day: 1, year: 2025 },
         { opponentId: "b", win: true, kimarite: "oshidashi", bashoId: "b1", day: 2, year: 2025 },
@@ -69,7 +69,7 @@ describe("buildOpponentModel", () => {
 
 describe("observeBoutResult", () => {
   it("increments the correct family and updates timestamp", () => {
-    const model = buildOpponentModel(mockRikishi("r1", { history: [] }), 5);
+    const model = buildOpponentModel(createRikishiFixture("r1", { history: [] }), 5);
     const updated = observeBoutResult(model, "r1", "yorikiri", 6);
     expect(updated.familyCounts.belt).toBeGreaterThan(model.familyCounts.belt);
     expect(updated.lastUpdated).toBe(6);
@@ -80,7 +80,7 @@ describe("observeBoutResult", () => {
 describe("suggestCounterTactic", () => {
   it("suggests belt against a push-dominant opponent", () => {
     const model = buildOpponentModel(
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         style: "oshi",
         history: Array.from({ length: 10 }, () => ({
           opponentId: "a",
@@ -98,7 +98,7 @@ describe("suggestCounterTactic", () => {
 
   it("suggests push against a belt-dominant opponent", () => {
     const model = buildOpponentModel(
-      mockRikishi("r1", {
+      createRikishiFixture("r1", {
         style: "yotsu",
         history: Array.from({ length: 10 }, () => ({
           opponentId: "a",

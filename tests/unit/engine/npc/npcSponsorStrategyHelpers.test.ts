@@ -8,7 +8,7 @@ import {
   emitSponsorRecruitmentEvent,
   evaluateSponsorRecruitmentCommon,
 } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -42,7 +42,7 @@ function worldWithSponsors(
   koenkais: Koenkai[] = [],
   overrides: Partial<WorldState> = {}
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     economy: {
       sponsorPool: {
         sponsors: new Map(sponsors.map((s) => [s.sponsorId, s])),
@@ -62,7 +62,7 @@ function pool(impact: {
 
 describe("countSponsors", () => {
   it("should return 0 if sponsorPool is missing", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // The pool lives at world.economy.sponsorPool (optional) — deleting it
     // there is what actually exercises the missing-pool guard.
     delete world.economy.sponsorPool;
@@ -70,14 +70,14 @@ describe("countSponsors", () => {
   });
 
   it("should return 0 if sponsorPool.sponsors is missing", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: { sponsorPool: {} as SponsorPool },
     });
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
 
   it("should return 0 if there are no sponsors", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors: new Map(),
@@ -125,7 +125,7 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
     sponsors.set("s2", sponsor2 as Sponsor);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors,
@@ -158,7 +158,7 @@ describe("countSponsors", () => {
     const sponsors = new Map<string, Sponsor>();
     sponsors.set("s1", sponsor1 as Sponsor);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors,
@@ -192,7 +192,7 @@ describe("countSponsors", () => {
     const sponsors = new Map<string, Sponsor>();
     sponsors.set("s1", sponsor1 as Sponsor);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors,
@@ -221,7 +221,7 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
     sponsors.set("s2", sponsor2 as Sponsor);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         sponsorPool: {
           sponsors,
@@ -237,7 +237,7 @@ describe("countSponsors", () => {
 describe("calculateRunwayMonths", () => {
   it("computes funds divided by monthly burn (rikishi + facilities)", () => {
     // burn = 2 * 150_000 + avg(60,30,60)=50 * 9_000 = 300_000 + 450_000 = 750_000
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 3_900_000,
       rikishiIds: ["r1", "r2"],
       facilities: { training: 60, recovery: 30, nutrition: 60 },
@@ -246,7 +246,7 @@ describe("calculateRunwayMonths", () => {
   });
 
   it("returns 0 when monthly burn is zero (empty roster, zero facilities)", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 5_000_000,
       rikishiIds: [],
       facilities: { training: 0, recovery: 0, nutrition: 0 },
@@ -255,7 +255,7 @@ describe("calculateRunwayMonths", () => {
   });
 
   it("returns 0 when the heya has no funds", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       funds: 0,
       rikishiIds: ["r1"],
       facilities: { training: 50, recovery: 50, nutrition: 50 },
@@ -266,7 +266,7 @@ describe("calculateRunwayMonths", () => {
 
 describe("filterEligibleSponsors", () => {
   it("returns an empty array when the sponsor pool is missing", () => {
-    expect(filterEligibleSponsors(makeMockWorld(), "h1")).toEqual([]);
+    expect(filterEligibleSponsors(createWorldFixture(), "h1")).toEqual([]);
   });
 
   it("excludes inactive sponsors", () => {
@@ -329,7 +329,7 @@ describe("filterEligibleSponsors", () => {
 
 describe("createSponsorRelationship", () => {
   it("returns a benefactor relationship targeting the heya by default", () => {
-    const world = makeMockWorld({ week: 7 });
+    const world = createWorldFixture({ week: 7 });
     const rel = createSponsorRelationship(world, "s1", "h1", 3);
     expect(rel.sponsorId).toBe("s1");
     expect(rel.targetType).toBe("heya");
@@ -341,21 +341,21 @@ describe("createSponsorRelationship", () => {
   });
 
   it("is deterministic for the same seed and label", () => {
-    const world = makeMockWorld({ seed: "seed-x", week: 7 });
+    const world = createWorldFixture({ seed: "seed-x", week: 7 });
     const a = createSponsorRelationship(world, "s1", "h1", 3);
     const b = createSponsorRelationship(world, "s1", "h1", 3);
     expect(a.relId).toBe(b.relId);
   });
 
   it("produces different relIds for different labels", () => {
-    const world = makeMockWorld({ seed: "seed-x", week: 7 });
+    const world = createWorldFixture({ seed: "seed-x", week: 7 });
     const a = createSponsorRelationship(world, "s1", "h1", 3);
     const b = createSponsorRelationship(world, "s2", "h1", 3);
     expect(a.relId).not.toBe(b.relId);
   });
 
   it("honors a non-default role", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const rel = createSponsorRelationship(world, "s1", "h1", 2, "koenkai_member");
     expect(rel.role).toBe("koenkai_member");
   });
@@ -385,7 +385,7 @@ describe("addSponsorRelationship", () => {
   });
 
   it("mirrors heya-targeted relationships into koenkai.members", () => {
-    const heya = makeMockHeya("h1", { koenkaiId: "kk1" });
+    const heya = createHeyaFixture("h1", { koenkaiId: "kk1" });
     const koenkai: Koenkai = {
       koenkaiId: "kk1",
       heyaId: "h1",
@@ -406,7 +406,7 @@ describe("addSponsorRelationship", () => {
   });
 
   it("does not duplicate a member already in the koenkai", () => {
-    const heya = makeMockHeya("h1", { koenkaiId: "kk1" });
+    const heya = createHeyaFixture("h1", { koenkaiId: "kk1" });
     const koenkai: Koenkai = {
       koenkaiId: "kk1",
       heyaId: "h1",
@@ -424,7 +424,7 @@ describe("addSponsorRelationship", () => {
   });
 
   it("does not mirror non-heya relationships", () => {
-    const heya = makeMockHeya("h1", { koenkaiId: "kk1" });
+    const heya = createHeyaFixture("h1", { koenkaiId: "kk1" });
     const koenkai: Koenkai = {
       koenkaiId: "kk1",
       heyaId: "h1",
@@ -453,7 +453,7 @@ describe("addSponsorRelationship", () => {
   });
 
   it("returns an empty impact when the sponsor pool is missing", () => {
-    const impact = addSponsorRelationship(makeMockWorld(), "s1", rel());
+    const impact = addSponsorRelationship(createWorldFixture(), "s1", rel());
     expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 });
@@ -503,7 +503,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
   };
 
   function heyaWithFunds(funds: number): Heya {
-    return makeMockHeya("h1", {
+    return createHeyaFixture("h1", {
       funds,
       rikishiIds: ["r1"],
       facilities: { training: 50, recovery: 50, nutrition: 50 },
@@ -512,7 +512,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
 
   it("returns an empty impact when the sponsor pool is missing", () => {
     const impact = evaluateSponsorRecruitmentCommon(
-      makeMockWorld(),
+      createWorldFixture(),
       heyaWithFunds(50_000_000),
       oyakata,
       config

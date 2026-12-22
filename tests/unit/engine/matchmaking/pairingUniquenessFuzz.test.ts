@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pairWinBuckets } from "@/engine/matchmaking/swissCore";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function pk(a: string, b: string): string {
@@ -14,9 +14,9 @@ describe("pairWinBuckets uniqueness fuzz — regression for the senshuraku tripl
       const rng = new SeededRNG(`fuzz-${seedI}`);
       const n = 14 + Math.floor(rng.next() * 14); // 14-27 rikishi
       const pool = Array.from({ length: n }, (_, i) =>
-        mockRikishi(`r${i}`, { division: "juryo", rank: "juryo", rankNumber: i + 1, heyaId: `h${i % 5}` })
+        createRikishiFixture(`r${i}`, { division: "juryo", rank: "juryo", rankNumber: i + 1, heyaId: `h${i % 5}` })
       );
-      const basho = makeMockBasho({ day: 13 });
+      const basho = createBashoFixture({ day: 13 });
       // random records 0-12 wins
       for (const r of pool) {
         const wins = Math.floor(rng.next() * 10);

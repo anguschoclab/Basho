@@ -3,21 +3,21 @@ import { getHeyaRoster, getHeyaRosterIds, clearQueryCaches } from "@/engine/core
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 function makeWorld(heyas: Map<string, Heya>, rikishi: Map<string, Rikishi>): WorldState {
-  return makeMockWorld({ heyas, rikishi, year: 2020, week: 1 });
+  return createWorldFixture({ heyas, rikishi, year: 2020, week: 1 });
 }
 
 describe("getHeyaRoster", () => {
   beforeEach(() => clearQueryCaches());
 
   it("returns rikishi for that heya", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] })]]);
     const rikishi = new Map([
-      ["r1", mockRikishi("r1", { heyaId: "h1", isRetired: false })],
-      ["r2", mockRikishi("r2", { heyaId: "h1", isRetired: false })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1", isRetired: false })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1", isRetired: false })],
     ]);
     const world = makeWorld(heyas, rikishi);
     const roster = getHeyaRoster(world, "h1");
@@ -27,10 +27,10 @@ describe("getHeyaRoster", () => {
   });
 
   it("excludes retired rikishi when using EntityCollection", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] })]]);
     const rikishi = new Map([
-      ["r1", mockRikishi("r1", { heyaId: "h1", isRetired: false })],
-      ["r2", mockRikishi("r2", { heyaId: "h1", isRetired: true })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1", isRetired: false })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1", isRetired: true })],
     ]);
     const world = makeWorld(heyas, rikishi);
     const roster = EntityCollection.getHeyaRoster(world, "h1");
@@ -44,16 +44,16 @@ describe("getHeyaRoster", () => {
   });
 
   it("returns empty array for heya with no rikishi", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: [] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: [] })]]);
     const world = makeWorld(heyas, new Map());
     expect(getHeyaRoster(world, "h1")).toEqual([]);
   });
 
   it("EntityCollection.getHeyaRoster delegates to queries.getHeyaRoster (same result)", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] })]]);
     const rikishi = new Map([
-      ["r1", mockRikishi("r1", { heyaId: "h1", isRetired: false })],
-      ["r2", mockRikishi("r2", { heyaId: "h1", isRetired: false })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1", isRetired: false })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1", isRetired: false })],
     ]);
     const world = makeWorld(heyas, rikishi);
     const fromQueries = getHeyaRoster(world, "h1");
@@ -62,10 +62,10 @@ describe("getHeyaRoster", () => {
   });
 
   it("queries.getHeyaRoster includes retired (EntityCollection filters them)", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] })]]);
     const rikishi = new Map([
-      ["r1", mockRikishi("r1", { heyaId: "h1", isRetired: false })],
-      ["r2", mockRikishi("r2", { heyaId: "h1", isRetired: true })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1", isRetired: false })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1", isRetired: true })],
     ]);
     const world = makeWorld(heyas, rikishi);
     const fromQueries = getHeyaRoster(world, "h1");
@@ -79,10 +79,10 @@ describe("getHeyaRoster — duplicate rikishiIds (target behavior: deduped)", ()
   beforeEach(() => clearQueryCaches());
 
   it("returns each rikishi once when heya.rikishiIds contains duplicates", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r1", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r1", "r2"] })]]);
     const rikishi = new Map([
-      ["r1", mockRikishi("r1", { heyaId: "h1", isRetired: false })],
-      ["r2", mockRikishi("r2", { heyaId: "h1", isRetired: false })],
+      ["r1", createRikishiFixture("r1", { heyaId: "h1", isRetired: false })],
+      ["r2", createRikishiFixture("r2", { heyaId: "h1", isRetired: false })],
     ]);
     const world = makeWorld(heyas, rikishi);
     const roster = getHeyaRoster(world, "h1");
@@ -95,7 +95,7 @@ describe("getHeyaRoster — duplicate rikishiIds (target behavior: deduped)", ()
   });
 
   it("getHeyaRosterIds dedupes duplicate IDs", () => {
-    const heyas = new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r1", "r2", "r2", "r2"] })]]);
+    const heyas = new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r1", "r2", "r2", "r2"] })]]);
     const world = makeWorld(heyas, new Map());
     const ids = getHeyaRosterIds(world, "h1");
     expect(ids).toEqual(["r1", "r2"]);

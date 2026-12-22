@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative, isSanyakuPromotionByRank } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -25,12 +25,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T1: Current basho records ──
   describe("T1: current basho records", () => {
     it("T1.7: deterministic — same seed → same pre_bout lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 2,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 7,
         currentBashoLosses: 3,
@@ -46,12 +46,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T1.8: no [MISSING:] tokens in pre_bout lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 2,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 7,
         currentBashoLosses: 3,
@@ -67,13 +67,13 @@ describe("generateBoutNarrative — pre-bout context", () => {
     it("T1.6: currentBashoWins undefined → no error, pre_bout still generates", () => {
       // Deliberate malformed input: legacy rikishi may lack the ephemeral
       // basho record — narrative generation must tolerate it.
-      const stripWins = (r: ReturnType<typeof mockRikishi>) => {
+      const stripWins = (r: ReturnType<typeof createRikishiFixture>) => {
         const partial: Partial<typeof r> = { ...r };
         delete partial.currentBashoWins;
         return malformedInput<typeof r>(partial, "missing currentBashoWins must not crash pre-bout narrative");
       };
-      const east = stripWins(mockRikishi("r-east", { shikona: "Alpha" }));
-      const west = stripWins(mockRikishi("r-west", { shikona: "Beta" }));
+      const east = stripWins(createRikishiFixture("r-east", { shikona: "Alpha" }));
+      const west = stripWins(createRikishiFixture("r-west", { shikona: "Beta" }));
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -85,8 +85,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T3: Storyline context ──
   describe("T3: storyline context", () => {
     it("T3.3: kadoban ozeki → kadoban line with tag", () => {
-      const east = mockRikishi("r-east", { shikona: "OzekiAlpha", rank: "ozeki", rankNumber: 2 });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "OzekiAlpha", rank: "ozeki", rankNumber: 2 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
         competition: {
           ozekiKadoban: { "r-east": { isKadoban: true, consecutiveMakeKoshi: 1 } },
@@ -99,8 +99,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T3.8: consecutiveKachiKoshi >= 3 → consecutive_kachi line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", consecutiveKachiKoshi: 3 });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", consecutiveKachiKoshi: 3 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-consec-kachi", world);
@@ -110,12 +110,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T3.9: 0 wins, day >= 3 → winless line with tag", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 0,
         currentBashoLosses: 4,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 4,
         currentBashoLosses: 0,
@@ -128,12 +128,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T3.10: 1 win, day >= 4 → first win line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 1,
         currentBashoLosses: 4,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 5,
         currentBashoLosses: 0,
@@ -146,13 +146,13 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T3.13: no [MISSING:] tokens in storyline lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         consecutiveKachiKoshi: 3,
         currentBashoWins: 0,
         currentBashoLosses: 5,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 5,
         currentBashoLosses: 0,
@@ -169,8 +169,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T4: Injury mentions ──
   describe("T4: injury mentions", () => {
     it("T4.1: injured rikishi → injury line with tag (RNG permitting)", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", injured: true });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", injured: true });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       // Try multiple seeds to find one where RNG < 0.6 (INJURY_MENTION_CHANCE)
       let found = false;
@@ -187,8 +187,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T4.3: not injured → no injury line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", injured: false });
-      const west = mockRikishi("r-west", { shikona: "Beta", injured: false });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", injured: false });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", injured: false });
       const world = makeBoutWorld(east, west);
       for (let i = 0; i < 5; i++) {
         const result = makeBoutResult();
@@ -199,8 +199,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T4.6: no [MISSING:] tokens in injury lines", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", injured: true });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", injured: true });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       for (let i = 0; i < 20; i++) {
         const result = makeBoutResult();
@@ -215,8 +215,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T5: Weight/Size comparison ──
   describe("T5: weight/size comparison", () => {
     it("T5.1: weight diff > 20kg → physical comparison line", () => {
-      const east = mockRikishi("r-east", { shikona: "Heavy", weight: 180 });
-      const west = mockRikishi("r-west", { shikona: "Light", weight: 120 });
+      const east = createRikishiFixture("r-east", { shikona: "Heavy", weight: 180 });
+      const west = createRikishiFixture("r-west", { shikona: "Light", weight: 120 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-weight", world);
@@ -226,8 +226,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T5.3: weight diff < 20kg and height diff < 10cm → no physical line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", weight: 140, height: 180 });
-      const west = mockRikishi("r-west", { shikona: "Beta", weight: 135, height: 178 });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", weight: 140, height: 180 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", weight: 135, height: 178 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-no-phys", world);
@@ -236,8 +236,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T5.4: no [MISSING:] tokens in physical lines", () => {
-      const east = mockRikishi("r-east", { shikona: "Heavy", weight: 200, height: 195 });
-      const west = mockRikishi("r-west", { shikona: "Light", weight: 100, height: 165 });
+      const east = createRikishiFixture("r-east", { shikona: "Heavy", weight: 200, height: 195 });
+      const west = createRikishiFixture("r-west", { shikona: "Light", weight: 100, height: 165 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-phys-missing", world);
@@ -251,8 +251,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   describe("T6: hometown angle", () => {
     it("T6.1: origin matches basho location → hometown line with tag", () => {
       // hatsu basho is in Tokyo
-      const east = mockRikishi("r-east", { shikona: "Alpha", origin: "Tokyo" });
-      const west = mockRikishi("r-west", { shikona: "Beta", origin: "Osaka" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", origin: "Tokyo" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", origin: "Osaka" });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-hometown", world);
@@ -261,8 +261,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T6.2: origin doesn't match → no hometown line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", origin: "Fukuoka" });
-      const west = mockRikishi("r-west", { shikona: "Beta", origin: "Osaka" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", origin: "Fukuoka" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", origin: "Osaka" });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-no-hometown", world);
@@ -271,8 +271,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T6.3: origin undefined → no hometown line, no error", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -286,8 +286,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T7: Age/Veteran ──
   describe("T7: age/veteran narrative", () => {
     it("T7.1: age diff >= 10 → age line with veteran/rookie tag", () => {
-      const east = mockRikishi("r-east", { shikona: "Veteran", birthYear: 1980, age: 40 });
-      const west = mockRikishi("r-west", { shikona: "Youngster", birthYear: 2003, age: 22 });
+      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1980, age: 40 });
+      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2003, age: 22 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-age", world);
@@ -298,8 +298,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T7.2: age diff < 10 → no age line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", birthYear: 1995, age: 30 });
-      const west = mockRikishi("r-west", { shikona: "Beta", birthYear: 1998, age: 27 });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", birthYear: 1995, age: 30 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", birthYear: 1998, age: 27 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-no-age", world);
@@ -311,8 +311,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T7.4: no [MISSING:] tokens in age lines", () => {
-      const east = mockRikishi("r-east", { shikona: "Veteran", birthYear: 1975, age: 45 });
-      const west = mockRikishi("r-west", { shikona: "Youngster", birthYear: 2005, age: 20 });
+      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1975, age: 45 });
+      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2005, age: 20 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-age-missing", world);
@@ -325,8 +325,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T9: Fighting style ──
   describe("T9: fighting style description", () => {
     it("T9.1+T9.4: style description fires on some seeds (RNG gate ~40%)", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       let found = false;
       for (let i = 0; i < 20; i++) {
@@ -344,8 +344,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T9.5: no [MISSING:] tokens in style lines", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       for (let i = 0; i < 10; i++) {
         const result = makeBoutResult();
@@ -383,8 +383,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     }
 
     it("T2.4: empty careerHistory → no error, no previous basho line", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", careerHistory: [] });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerHistory: [] });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", careerHistory: [] });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerHistory: [] });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -393,11 +393,11 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T2.6: no [MISSING:] tokens with careerHistory", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerHistory: [makeCareerHistory({ wins: 9, losses: 6 })],
       });
-      const west = mockRikishi("r-west", { shikona: "Beta" });
+      const west = createRikishiFixture("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-ch-missing", world);
@@ -408,11 +408,11 @@ describe("generateBoutNarrative — pre-bout context", () => {
 
     // ── T2.7: Only one rikishi has careerHistory (else-if branch) ──
     it("T2.7a: only east has careerHistory → no error, no [MISSING:] tokens", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerHistory: [makeCareerHistory({ wins: 10, losses: 5 })],
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerHistory: [] });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerHistory: [] });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -424,8 +424,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T2.7b: only west has careerHistory → no error, no [MISSING:] tokens", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha", careerHistory: [] });
-      const west = mockRikishi("r-west", {
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", careerHistory: [] });
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         careerHistory: [makeCareerHistory({ wins: 11, losses: 4 })],
       });
@@ -440,11 +440,11 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T2.7c: only east has careerHistory with yusho → uses yusho path", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerHistory: [makeCareerHistory({ wins: 15, losses: 0, isYusho: true })],
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerHistory: [] });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerHistory: [] });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -456,11 +456,11 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T2.7d: only east has careerHistory with 15+ absences → uses kyujo path", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerHistory: [makeCareerHistory({ wins: 0, losses: 0, absences: 15 })],
       });
-      const west = mockRikishi("r-west", { shikona: "Beta", careerHistory: [] });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", careerHistory: [] });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -474,12 +474,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
 
   describe("record-context gate", () => {
     it("day 1 with records present → no record commentary line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 1,
         currentBashoLosses: 0,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 0,
         currentBashoLosses: 1,
@@ -494,12 +494,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("day 5 with both 0-0 → no record commentary line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 0,
         currentBashoLosses: 0,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 0,
         currentBashoLosses: 0,
@@ -514,12 +514,12 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("day 5 with east 1-0 and west 0-1 → record commentary generated", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 1,
         currentBashoLosses: 0,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 0,
         currentBashoLosses: 1,

@@ -9,7 +9,7 @@ import { accumulateBoutFatigue, integrateLateralClampDecaySync } from "@/engine/
 import { boutFatigueIncrement } from "@/engine/bout/boutUtils";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
-import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 
 function makeState(): EngineStateV2 {
   const body = () => makePhysicalBody({ mass: 150 });
@@ -41,8 +41,8 @@ function makePush(overrides: Partial<PushBattleState> = {}): PushBattleState {
 describe("accumulateBoutFatigue", () => {
   it("adds the stamina-governed increment to both fighters", () => {
     const st = makeState();
-    const east = mockRikishi("r-east", { stats: { stamina: 80 } });
-    const west = mockRikishi("r-west", { stats: { stamina: 20 } });
+    const east = createRikishiFixture("r-east", { stats: { stamina: 80 } });
+    const west = createRikishiFixture("r-west", { stats: { stamina: 20 } });
     accumulateBoutFatigue(st, east, west);
     // Increments derive from the canonical formula applied to the mock's
     // effective stamina stat.

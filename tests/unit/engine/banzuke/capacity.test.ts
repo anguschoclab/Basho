@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
@@ -30,7 +30,7 @@ function makeWorld(n: number) {
     });
   }
   return {
-    world: makeMockWorld({ rikishi: new Map(), heyas: new Map(), economy: {} }),
+    world: createWorldFixture({ rikishi: new Map(), heyas: new Map(), economy: {} }),
     banzuke,
     perf,
   };

@@ -8,12 +8,12 @@ import { describe, it, expect } from "vitest";
 import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections";
 import { projectNakabi } from "@/presenters/projections/nakabiProjections";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
 function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     id,
     shikona: `Rikishi-${id}`,
     heyaId: "h1",
@@ -35,7 +35,7 @@ function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
 }
 
 function worldWith(rikishiList: Rikishi[], extra: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "avatar-prop",
     year: 2025,
     week: 8,
@@ -43,7 +43,7 @@ function worldWith(rikishiList: Rikishi[], extra: Partial<WorldState> = {}): Wor
     heyas: new Map([
       [
         "h1",
-        mockHeya("h1", {
+        createHeyaFixture("h1", {
           name: "Test Heya",
           rikishiIds: rikishiList.map((r) => r.id),
         }),

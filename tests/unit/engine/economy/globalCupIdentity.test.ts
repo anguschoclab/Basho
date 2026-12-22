@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   createPersonIdentity,
   collectHumanPersonReferences,
@@ -10,7 +10,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 describe("Global Cup person identity", () => {
   it("preserves elite rikishi identity and mints foreign identities for generated challengers", () => {
     const rikishi = Array.from({ length: 6 }, (_, i) =>
-      mockRikishi(`r-${i}`, {
+      createRikishiFixture(`r-${i}`, {
         rank: i === 0 ? "yokozuna" : "maegashira",
         division: "makuuchi",
         personId: `p-${i}`,
@@ -23,7 +23,7 @@ describe("Global Cup person identity", () => {
         createPersonIdentity({ id: r.personId!, seed: "cup", birthYear: r.birthYear }),
       ])
     );
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "cup-identity",
       year: 2026,
       rikishi: new Map(rikishi.map((r) => [r.id, r])),

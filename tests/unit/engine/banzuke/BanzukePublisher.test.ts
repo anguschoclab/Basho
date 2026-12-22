@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 
@@ -8,7 +8,7 @@ describe("BanzukePublisher", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({
+    world = createWorldFixture({
       cyclePhase: "post_basho",
       history: [],
     });
@@ -23,7 +23,7 @@ describe("BanzukePublisher", () => {
     });
 
     it("should process Ozeki promotion to Yokozuna for 2 consecutive yusho", () => {
-      const basho = makeMockBasho({
+      const basho = createBashoFixture({
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
       });
@@ -33,7 +33,7 @@ describe("BanzukePublisher", () => {
         mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" })
       );
 
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         rank: "ozeki",
         careerHistory: [
           mockCareerSnapshot({ isYusho: true, wins: 14, losses: 1, year: 2024, month: 11, bashoName: "kyushu" }),
@@ -51,7 +51,7 @@ describe("BanzukePublisher", () => {
     });
 
     it("should apply penalty for Yokozuna subpar performance", () => {
-      const basho = makeMockBasho({
+      const basho = createBashoFixture({
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]), // < 10 is subpar
       });
@@ -61,7 +61,7 @@ describe("BanzukePublisher", () => {
         mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "none" })
       );
 
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         rank: "yokozuna",
         pressureScore: 1, // Will become 2, triggering warning
         stats: {
@@ -81,7 +81,7 @@ describe("BanzukePublisher", () => {
     });
 
     it("should reset Kyujo consecutive tracking if absences < 15", () => {
-      const basho = makeMockBasho({
+      const basho = createBashoFixture({
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
       });
@@ -91,7 +91,7 @@ describe("BanzukePublisher", () => {
         mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" })
       );
 
-      const r1 = mockRikishi("r1", {
+      const r1 = createRikishiFixture("r1", {
         rank: "yokozuna",
         consecutiveKyujo: 2,
       });

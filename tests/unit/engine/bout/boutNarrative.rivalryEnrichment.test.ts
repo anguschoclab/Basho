@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
@@ -60,11 +60,11 @@ function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "
     version: "1.0.0",
     pairs: pair ? { [pair.key]: pair } : {},
   };
-  return makeMockWorld({
+  return createWorldFixture({
     competition: {},
     rikishi: new Map([
-      [eastId, mockRikishi(eastId)],
-      [westId, mockRikishi(westId)],
+      [eastId, createRikishiFixture(eastId)],
+      [westId, createRikishiFixture(westId)],
     ]),
     narrative: { rivalriesState, events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   });
@@ -72,8 +72,8 @@ function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "
 
 describe("rivalry bout enrichment (7.2)", () => {
   it("grudge_match tag applied when rivalry heat > 70", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const pair = makeRivalryPair({ heat: 80, meetings: 5 });
     const world = makeWorldWithRivalry(pair);
     const result = makeBoutResult();
@@ -86,8 +86,8 @@ describe("rivalry bout enrichment (7.2)", () => {
   });
 
   it("no grudge_match tag when rivalry heat <= 70", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const pair = makeRivalryPair({ heat: 50, meetings: 3 });
     const world = makeWorldWithRivalry(pair);
     const result = makeBoutResult();
@@ -100,8 +100,8 @@ describe("rivalry bout enrichment (7.2)", () => {
   });
 
   it("rivalry interview question when meetings >= 3", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const pair = makeRivalryPair({ heat: 50, meetings: 4 });
     const world = makeWorldWithRivalry(pair);
     const result = makeBoutResult({ winner: "east" });
@@ -119,8 +119,8 @@ describe("rivalry bout enrichment (7.2)", () => {
   });
 
   it("no rivalry interview question when meetings < 3", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const pair = makeRivalryPair({ heat: 50, meetings: 2 });
     const world = makeWorldWithRivalry(pair);
     const result = makeBoutResult({ winner: "east" });
@@ -137,8 +137,8 @@ describe("rivalry bout enrichment (7.2)", () => {
   });
 
   it("rivalry opening lines present when pair has history", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
     const pair = makeRivalryPair({ heat: 60, meetings: 5, aWins: 4, bWins: 1 });
     const world = makeWorldWithRivalry(pair);
     const result = makeBoutResult();

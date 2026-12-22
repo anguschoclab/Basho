@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -9,17 +9,17 @@ import {
 } from "@/engine/attendance/AttendanceService";
 
 function worldWithLiveBasho(withAttendance: boolean) {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
     cyclePhase: "active_basho",
   });
-  let basho = makeMockBasho({ bashoName: "hatsu", day: 1 });
+  let basho = createBashoFixture({ bashoName: "hatsu", day: 1 });
   if (withAttendance) {
     basho = {
       ...basho,

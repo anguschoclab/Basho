@@ -12,7 +12,7 @@ import {
 } from "@/engine/matchmaking/swissCore";
 import { rankSeniority } from "@/constants/engine/rankDisplay";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 
 describe("swissCore export surface", () => {
@@ -26,7 +26,7 @@ describe("swissCore export surface", () => {
 
 describe("swissBanzukeOrdinal goldens", () => {
   const mk = (rank: Rank, rankNumber: number, side: "east" | "west") =>
-    mockRikishi("x", { id: "x", rank, rankNumber, side });
+    createRikishiFixture("x", { id: "x", rank, rankNumber, side });
 
   it("yokozuna east 1 is the lowest (highest-seniority) ordinal", () => {
     const y1e = swissBanzukeOrdinal(mk("yokozuna", 1, "east"));
@@ -56,7 +56,7 @@ describe("swissBanzukeOrdinal goldens", () => {
 
 describe("swissPairOrdinal — even-day west priority", () => {
   const mk = (side: "east" | "west") =>
-    mockRikishi("x", { id: "x", rank: "maegashira", rankNumber: 5, side });
+    createRikishiFixture("x", { id: "x", rank: "maegashira", rankNumber: 5, side });
 
   it("odd days order east-before-west, even days flip", () => {
     const east = mk("east");

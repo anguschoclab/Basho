@@ -4,10 +4,10 @@ import { clearInjury } from "@/engine/health/InjuryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
-function makeInjuredRikishi(opts?: Parameters<typeof mockRikishi>[1]): Rikishi {
-  return mockRikishi("test-rikishi", {
+function makeInjuredRikishi(opts?: Parameters<typeof createRikishiFixture>[1]): Rikishi {
+  return createRikishiFixture("test-rikishi", {
     heyaId: "test-heya",
     division: "makuuchi",
     rank: "maegashira",
@@ -22,10 +22,10 @@ function makeInjuredRikishi(opts?: Parameters<typeof mockRikishi>[1]): Rikishi {
 }
 
 function makeWorldWithRikishi(rikishi: Rikishi): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([[rikishi.id, rikishi]]),
     heyas: new Map([
-      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: [rikishi.id] })],
+      ["test-heya", createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: [rikishi.id] })],
     ]),
     activeRikishiIds: new Set([rikishi.id]),
   });

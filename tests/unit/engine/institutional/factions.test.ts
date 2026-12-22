@@ -11,20 +11,20 @@ import { describe, it, expect } from "vitest";
 import { electFactionPostures } from "@/engine/npc/factions";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { AIContext } from "@/engine/npc/types";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function factionWorld(): WorldState {
-  const world = makeMockWorld({ week: 10, year: 5 });
+  const world = createWorldFixture({ week: 10, year: 5 });
   // Dewanoumi: leader h-lead (huge capital), member h-member.
-  const lead = mockHeya("h-lead", { ichimon: "Dewanoumi" });
+  const lead = createHeyaFixture("h-lead", { ichimon: "Dewanoumi" });
   lead.politicalCapital = 90;
-  const member = mockHeya("h-member", { ichimon: "Dewanoumi" });
+  const member = createHeyaFixture("h-member", { ichimon: "Dewanoumi" });
   member.politicalCapital = 30;
-  const rival = mockHeya("h-rival", { ichimon: "Nishonoseki" });
+  const rival = createHeyaFixture("h-rival", { ichimon: "Nishonoseki" });
   rival.politicalCapital = 60;
   world.heyas.set("h-lead", lead);
   world.heyas.set("h-member", member);

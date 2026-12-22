@@ -16,13 +16,13 @@
 import { describe, it, expect } from "vitest";
 import { getOrCreateScouted } from "@/engine/recruitment/scoutingStore";
 import { createScoutedView } from "@/engine/recruitment/ScoutingService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("scoutingStore read-path purity", () => {
   it("getOrCreateScouted does not create world.playerKnowledge on a world that lacks it", () => {
-    const world = makeMockWorld({ playerHeyaId: "h1" });
+    const world = createWorldFixture({ playerHeyaId: "h1" });
     delete world.recruitment.playerKnowledge;
-    world.rikishi.set("r1", mockRikishi("r1", { heyaId: "other-heya" }));
+    world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "other-heya" }));
 
     getOrCreateScouted(world, "r1");
 
@@ -30,8 +30,8 @@ describe("scoutingStore read-path purity", () => {
   });
 
   it("getOrCreateScouted does not write into an existing scouting table", () => {
-    const world = makeMockWorld({ playerHeyaId: "h1" });
-    const r1 = mockRikishi("r1", { heyaId: "other-heya" });
+    const world = createWorldFixture({ playerHeyaId: "h1" });
+    const r1 = createRikishiFixture("r1", { heyaId: "other-heya" });
     world.rikishi.set("r1", r1);
 
     const existingEntry = createScoutedView(1, r1, "h1");

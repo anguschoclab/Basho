@@ -7,14 +7,14 @@
 
 import { describe, it, expect } from "vitest";
 import { projectHOFUIDigest } from "@/presenters/projections/hofProjection";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { HoFInductee, HallOfFameState } from "@/engine/history/hallOfFame";
 
 function worldWithInductee(): WorldState {
-  const opponent = mockRikishi("opp1", { id: "opp1", shikona: "Rival-yama" });
-  const inductee = mockRikishi("ind1", {
+  const opponent = createRikishiFixture("opp1", { id: "opp1", shikona: "Rival-yama" });
+  const inductee = createRikishiFixture("ind1", {
     id: "ind1",
     shikona: "Legend-zan",
     heyaId: "h1",
@@ -32,13 +32,13 @@ function worldWithInductee(): WorldState {
       stats: { highestRank: "yokozuna", careerWins: 500, careerLosses: 200 },
     } as HoFInductee,
   ];
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     rikishi: new Map([
       ["ind1", inductee],
       ["opp1", opponent],
     ]),
-    heyas: new Map([["h1", mockHeya("h1", { name: "Test-beya" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test-beya" })]]),
     hallOfFame: {
       version: "1.0.0",
       lastProcessedYear: 2026,

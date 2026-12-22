@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { RikishiEconomics } from "@/engine/types/economy";
@@ -15,14 +15,14 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({
+    world = createWorldFixture({
       cyclePhase: "post_basho",
       history: [],
     });
   });
 
   function setupBashoWithRikishi(economics: RikishiEconomics) {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 8, losses: 7, absences: 0 }]]),
     });
@@ -41,7 +41,7 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       prizes: { yushoAmount: 0, specialPrizes: 0 },
     });
 
-    const r1 = mockRikishi("r1", { rank: "maegashira", economics });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", economics });
     world.rikishi.set("r1", r1);
   }
 
@@ -85,7 +85,7 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
   });
 
   it("handles rikishi with no economics object gracefully", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 8, losses: 7, absences: 0 }]]),
     });
@@ -104,7 +104,7 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       prizes: { yushoAmount: 0, specialPrizes: 0 },
     });
 
-    const r1 = mockRikishi("r1", { rank: "maegashira", economics: undefined });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", economics: undefined });
     world.rikishi.set("r1", r1);
 
     expect(() => {

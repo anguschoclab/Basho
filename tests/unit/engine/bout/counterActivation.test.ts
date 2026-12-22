@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CombatProfile, TacticalFamily } from "@/engine/types/combat";
 
@@ -29,8 +29,8 @@ function makeCombatProfile(counterFamily: TacticalFamily): CombatProfile {
 
 describe("in-bout counter activation (2.2)", () => {
   it("tickPushBattle logs counter_tactic when defender counterFamily is push", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
 
     // East has counterFamily "push" — when west pushes, east counters
     east.combatProfile = makeCombatProfile("push");
@@ -42,8 +42,8 @@ describe("in-bout counter activation (2.2)", () => {
   });
 
   it("tickBeltBattle logs counter_tactic when defender counterFamily is belt", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
 
     // West has counterFamily "belt" — when east uses belt, west counters
     east.combatProfile = makeCombatProfile("push");
@@ -54,8 +54,8 @@ describe("in-bout counter activation (2.2)", () => {
   });
 
   it("no counter when both have same counterFamily", () => {
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" });
 
     east.combatProfile = makeCombatProfile("push");
     west.combatProfile = makeCombatProfile("push");

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { MAX_PROMOTION_HISTORY } from "@/engine/almanac/types";
@@ -14,14 +14,14 @@ describe("promotion history in publishBanzukeUpdate", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({ cyclePhase: "post_basho", history: [] });
+    world = createWorldFixture({ cyclePhase: "post_basho", history: [] });
   });
 
   it("appends PromotionHistoryEntry for promotion events", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
@@ -37,10 +37,10 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("appends PromotionHistoryEntry for demotion events", () => {
-    const r1 = mockRikishi("r1", { rank: "komusubi", rankNumber: 1, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "komusubi", rankNumber: 1, division: "makuuchi" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 4, losses: 11, absences: 0 }]]),
@@ -61,10 +61,10 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("skips lateral/status movements", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 7, losses: 8, absences: 0 }]]),
@@ -83,10 +83,10 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("sets isJump flag from MovementEvent.isJumpPromotion", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 10, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 10, division: "makuuchi" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
@@ -104,10 +104,10 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("sets isSanyaku flag from MovementEvent.isSanyakuPromotion", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 1, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 1, division: "makuuchi" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 13, losses: 2, absences: 0 }]]),
@@ -124,10 +124,10 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("sets isSekitori flag from MovementEvent.isSekitoriPromotion", () => {
-    const r1 = mockRikishi("r1", { rank: "makushita", rankNumber: 1, division: "makushita" });
+    const r1 = createRikishiFixture("r1", { rank: "makushita", rankNumber: 1, division: "makushita" });
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 7, losses: 0, absences: 0 }]]),
@@ -144,11 +144,11 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("creates almanacRecord if it doesn't exist", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
     expect(r1.almanacRecord).toBeUndefined();
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
@@ -162,7 +162,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("prepends new entry (most recent first)", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
     r1.almanacRecord = {
       rikishiId: "r1",
       shikona: "Wrestler-r1",
@@ -197,7 +197,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
     };
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
@@ -214,7 +214,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("respects MAX_PROMOTION_HISTORY cap", () => {
-    const r1 = mockRikishi("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
+    const r1 = createRikishiFixture("r1", { rank: "maegashira", rankNumber: 5, division: "makuuchi" });
     // Pre-fill with many entries
     const existing = [];
     for (let i = 0; i < MAX_PROMOTION_HISTORY + 5; i++) {
@@ -252,7 +252,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
     };
     world.rikishi.set("r1", r1);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
@@ -267,7 +267,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
   });
 
   it("handles rikishi not found in world", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       year: 2025,
       standings: new Map([["r-missing", { wins: 12, losses: 3, absences: 0 }]]),

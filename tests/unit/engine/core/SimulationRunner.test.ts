@@ -8,7 +8,7 @@
  *   - Archival pruning only runs in November (month 11).
  */
 
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ── Module mocks (vi.mock is hoisted before all imports) ──────────────────
@@ -112,7 +112,7 @@ afterEach(() => {
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 function makeWorld(month = 1) {
-  return makeMockWorld({
+  return createWorldFixture({
     calendar: { currentWeek: 1, month },
   });
 }

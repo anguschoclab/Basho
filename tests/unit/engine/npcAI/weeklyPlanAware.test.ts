@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import type { AIPlan } from "@/engine/npc/types";
 import type { OyakataArchetype } from "@/engine/types/oyakata";
 
 describe("makeNPCWeeklyDecision plan-aware", () => {
   function setupWorld(archetype: OyakataArchetype) {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", {
       oyakataId: "o1",
       runwayBand: "comfortable",
       rikishiIds: ["r1"],
@@ -15,10 +15,10 @@ describe("makeNPCWeeklyDecision plan-aware", () => {
     world.heyas.set("h1", heya);
     world.rikishi.set(
       "r1",
-      mockRikishi("r1", { heyaId: "h1", rank: "maegashira", division: "makuuchi" })
+      createRikishiFixture("r1", { heyaId: "h1", rank: "maegashira", division: "makuuchi" })
     );
     world.activeRikishiIds.add("r1");
-    world.oyakata.set("o1", mockOyakata("o1", {
+    world.oyakata.set("o1", createOyakataFixture("o1", {
       name: "Oya",
       archetype,
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },

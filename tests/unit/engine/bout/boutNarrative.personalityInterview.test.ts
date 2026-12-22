@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { PressPersona } from "@/engine/types/media";
@@ -18,13 +18,13 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.1: stoic persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "stoic" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -36,13 +36,13 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.2: villain persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "villain" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -54,13 +54,13 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.3: celebrity persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "celebrity" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -72,13 +72,13 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.4: firebrand persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "firebrand" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -90,14 +90,14 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.5: neutral persona + no traits → falls back to neutral template", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "neutral" as PressPersona,
       personalityTraits: [],
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -109,13 +109,13 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.14: pressPersona undefined → defaults to neutral, no error", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
     delete east.pressPersona;
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -129,14 +129,14 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.15: personalityTraits empty → no modifier lines, base persona answers used", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "neutral" as PressPersona,
       personalityTraits: [],
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -148,14 +148,14 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.16: deterministic — same seed → same interview text", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "stoic" as PressPersona,
       personalityTraits: ["calm", "humble"],
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -171,14 +171,14 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
   });
 
   it("T21.18: no [MISSING:] tokens in interview lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "celebrity" as PressPersona,
       personalityTraits: ["witty", "humble"],
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,

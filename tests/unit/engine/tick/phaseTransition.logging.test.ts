@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import * as Logger from "@/engine/utils/Logger";
@@ -6,7 +6,7 @@ import * as Logger from "@/engine/utils/Logger";
 describe("P1.5: Phase transition logging", () => {
   it("interim → banzuke_reveal produces a log via info()", () => {
     const spy = vi.spyOn(Logger, "info").mockImplementation(() => {});
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
@@ -24,7 +24,7 @@ describe("P1.5: Phase transition logging", () => {
 
   it("pre_basho → active_basho produces a log with basho name", () => {
     const spy = vi.spyOn(Logger, "info").mockImplementation(() => {});
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "pre_basho",
       currentBashoName: "hatsu",
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import {
   fillVacanciesForNPC,
   fillVacanciesForNPCWithBidding,
@@ -49,15 +49,15 @@ function makeTalentPool(
 
 describe("fillVacanciesForNPC", () => {
   it("returns an empty impact when no talent pool exists", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const impact = fillVacanciesForNPC(world, { "npc-heya": 1 });
     expect(impact.collections?.rikishiToAdd?.length ?? 0).toBe(0);
   });
 
   it("returns an empty impact when no candidates are visible", () => {
     const heyaId = "npc-heya" as Id;
-    const world = makeMockWorld({
-      heyas: new Map([[heyaId, mockHeya(heyaId)]]),
+    const world = createWorldFixture({
+      heyas: new Map([[heyaId, createHeyaFixture(heyaId)]]),
       recruitment: { talentPool: makeTalentPool("cand-1") },
       economy: {},
     });
@@ -72,8 +72,8 @@ describe("fillVacanciesForNPC", () => {
 
   it("produces an impact that materializes a candidate into a new rikishi for an NPC heya", () => {
     const heyaId = "npc-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
       seed: "talent-test-seed",
@@ -97,8 +97,8 @@ describe("fillVacanciesForNPC", () => {
 
   it("adds the new rikishi to the NPC heya's roster in the impact", () => {
     const heyaId = "npc-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
       seed: "talent-test-seed",
@@ -136,7 +136,7 @@ const materialize = (world: WorldState, candidateId: Id, heyaId: Id) =>
 
 describe("materializeCandidateToRikishiInternal", () => {
   it("returns empty impact when candidate does not exist", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: { talentPool: makeTalentPool("cand-1") },
       economy: {},
     });
@@ -146,8 +146,8 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("preserves the candidate person identity, birthplace, and birthday through materialization", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-identity-seed",
       recruitment: { talentPool: makeTalentPool("cand-identity") },
@@ -171,8 +171,8 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("produces a rikishi update for the new recruit in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
@@ -186,8 +186,8 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("links the new rikishi to the correct heya in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
@@ -203,8 +203,8 @@ describe("materializeCandidateToRikishiInternal", () => {
 
   it("describes removal of the candidate from talentPool in the impact", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
@@ -228,9 +228,9 @@ describe("materializeCandidateToRikishiInternal", () => {
 describe("materialization duplicate guard", () => {
   it("does not mint a second rikishi when the candidate's personId is already materialized", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: ["person-cand-1"] });
-    const existing = mockRikishi("person-cand-1" as Id, { heyaId });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: ["person-cand-1"] });
+    const existing = createRikishiFixture("person-cand-1" as Id, { heyaId });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map([["person-cand-1" as Id, existing]]),
       seed: "dup-guard-seed",
@@ -256,9 +256,9 @@ describe("materialization duplicate guard", () => {
 
   it("skips already-materialized candidates in finalizeSignedCandidates without duplicating roster ids", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: ["person-cand-signed"] });
-    const existing = mockRikishi("person-cand-signed" as Id, { heyaId });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: ["person-cand-signed"] });
+    const existing = createRikishiFixture("person-cand-signed" as Id, { heyaId });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map([["person-cand-signed" as Id, existing]]),
       seed: "dup-guard-finalize-seed",
@@ -286,8 +286,8 @@ describe("materialization duplicate guard", () => {
 describe("finalizeSignedCandidates", () => {
   it("produces an impact that converts all signed candidates into rikishi", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
       seed: "finalize-seed",
@@ -311,7 +311,7 @@ describe("finalizeSignedCandidates", () => {
   });
 
   it("returns empty impact when no candidates are signed", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: { talentPool: makeTalentPool("cand-1", "available") },
       economy: {},
     });
@@ -322,8 +322,8 @@ describe("finalizeSignedCandidates", () => {
 
   it("handles undefined candidate entries without crashing", () => {
     const heyaId = "test-heya" as Id;
-    const heya = mockHeya(heyaId, { rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture(heyaId, { rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
       rikishi: new Map(),
       seed: "finalize-undef-seed",
@@ -350,8 +350,8 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
   const oyakata = new Map();
   for (const hid of heyaIds) {
     const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, mockHeya(hid as Id, { oyakataId, rikishiIds: [] }));
-    oyakata.set(oyakataId, mockOyakata(oyakataId, { heyaId: hid as Id }));
+    heyas.set(hid, createHeyaFixture(hid as Id, { oyakataId, rikishiIds: [] }));
+    oyakata.set(oyakataId, createOyakataFixture(oyakataId, { heyaId: hid as Id }));
   }
 
   const tp = createTalentPoolFixture({});
@@ -365,7 +365,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
     tp.pools.high_school.candidatesVisible.push(cid);
   }
 
-  return makeMockWorld({
+  return createWorldFixture({
     heyas,
     oyakata,
     rikishi: new Map(),
@@ -377,7 +377,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
 
 describe("fillVacanciesForNPCWithBidding", () => {
   it("returns an empty impact when no talent pool exists", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const impact = fillVacanciesForNPCWithBidding(world, { "npc-heya": 1 });
     expect(impact.collections?.rikishiToAdd?.length ?? 0).toBe(0);
   });
@@ -407,7 +407,7 @@ describe("fillVacanciesForNPCWithBidding", () => {
     const world = makeWorldForBidding([strongId, weakId], ["cand-1"]);
 
     // Give the strong heya sekitori so it has a lower balance multiplier
-    const strongRikishi = mockRikishi("strong-r1", {
+    const strongRikishi = createRikishiFixture("strong-r1", {
       heyaId: strongId as Id,
       division: "makuuchi",
     });

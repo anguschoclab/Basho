@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
 import type { StrategyContext } from "@/engine/npc/strategy/NPCStrategyFramework";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -11,16 +11,16 @@ function makeCtx(
   oyakataOverrides: Partial<Oyakata> = {},
   worldOverrides: Partial<WorldState> = {}
 ): StrategyContext {
-  const heya = mockHeya("h1", {
+  const heya = createHeyaFixture("h1", {
     scandalScore: 0,
     politicalCapital: 50,
     ...heyaOverrides,
   });
-  const oyakata = mockOyakata("o1", {
+  const oyakata = createOyakataFixture("o1", {
     heyaId: "h1",
     ...oyakataOverrides,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([["h1", heya]]),
     oyakata: new Map([["o1", oyakata]]),
     ...worldOverrides,
@@ -55,7 +55,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
   });
 
   it("with vindictive oyakata and politicalCapital >= 40 triggers sabotage", () => {
-    const rivalHeya = mockHeya("h2", { scandalScore: 20 });
+    const rivalHeya = createHeyaFixture("h2", { scandalScore: 20 });
     const ctx = makeCtx(
       { politicalCapital: 50 },
       {
@@ -96,9 +96,9 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     // This is a type-level test — if StrategyContext had rikishi or staff,
     // this would need them. The interface only has world, heya, oyakata.
     const ctx: StrategyContext = {
-      world: makeMockWorld(),
-      heya: mockHeya("h1"),
-      oyakata: mockOyakata("o1"),
+      world: createWorldFixture(),
+      heya: createHeyaFixture("h1"),
+      oyakata: createOyakataFixture("o1"),
     };
     // Should compile without rikishi or staff — the construction typechecks;
     // runtime smoke: the context carries the three core references

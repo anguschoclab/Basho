@@ -5,7 +5,7 @@ import {
   calculateWeeklyWelfareDelta,
 } from "@/engine/welfare/WelfareCalculations";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createStaff } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -66,17 +66,17 @@ function makeTrainingState(
 
 function setupHeya(
   heyaId: string,
-  rikishiList: ReturnType<typeof mockRikishi>[],
+  rikishiList: ReturnType<typeof createRikishiFixture>[],
   heyaOverrides: Partial<Heya> = {},
   worldOverrides: Partial<WorldState> = {}
 ): { world: WorldState; heya: Heya } {
-  const heya = makeMockHeya(heyaId, {
+  const heya = createHeyaFixture(heyaId, {
     rikishiIds: rikishiList.map((r) => r.id),
     staffIds: ["chef-1"],
     ...heyaOverrides,
   });
   const rikishiMap = toIdMap(rikishiList);
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: rikishiMap,
     ...worldOverrides,
   });
@@ -134,8 +134,8 @@ describe("getSeverityWeight", () => {
 
 describe("computeInjuryPressure", () => {
   it("returns zero pressure when no rikishi injured", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
-    const r2 = mockRikishi("r2", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1, r2]);
     const result = computeInjuryPressure(world, heya);
     expect(result.pressure).toBe(0);
@@ -144,17 +144,17 @@ describe("computeInjuryPressure", () => {
   });
 
   it("accumulates pressure for injured rikishi", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "serious", type: "strain", weeksRemaining: 4 },
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "minor", type: "contusion", weeksRemaining: 2 },
     });
-    const r3 = mockRikishi("r3", { heyaId: "h1", injured: false });
+    const r3 = createRikishiFixture("r3", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1, r2, r3]);
     const result = computeInjuryPressure(world, heya);
     expect(result.pressure).toBe(INJURY_PRESSURE_SERIOUS + INJURY_PRESSURE_MINOR);
@@ -162,7 +162,7 @@ describe("computeInjuryPressure", () => {
   });
 
   it("detects negligence for unprotected injured rikishi during harsh training", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "moderate", type: "strain", weeksRemaining: 4 },
@@ -182,7 +182,7 @@ describe("computeInjuryPressure", () => {
   });
 
   it("does not count negligence if rikishi is protected (focusType: protect)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "moderate", type: "strain", weeksRemaining: 4 },
@@ -203,7 +203,7 @@ describe("computeInjuryPressure", () => {
   });
 
   it("does not count negligence if rikishi is rebuilding (focusType: rebuild)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "moderate", type: "strain", weeksRemaining: 4 },
@@ -224,7 +224,7 @@ describe("computeInjuryPressure", () => {
   });
 
   it("does not count negligence for balanced intensity", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "moderate", type: "strain", weeksRemaining: 4 },
@@ -246,7 +246,7 @@ describe("computeInjuryPressure", () => {
 
 describe("calculateWeeklyWelfareDelta", () => {
   it("healthy drift: no injuries, balanced intensity, normal recovery", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
     world.training.heyaStates = new Map([["h1", ts]]);
@@ -257,7 +257,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("serious injury bonus adds to delta", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "serious", type: "strain", weeksRemaining: 4 },
@@ -274,7 +274,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("negligence penalty: injured rikishi, punishing intensity, no protect", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "moderate", type: "strain", weeksRemaining: 4 },
@@ -300,7 +300,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("misfortune: injured rikishi, balanced intensity (non-negligent)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "minor", type: "contusion", weeksRemaining: 2 },
@@ -315,7 +315,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("austerity diet adds bonus", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
     world.training.heyaStates = new Map([["h1", ts]]);
@@ -326,7 +326,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("premium diet reduces delta", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
     world.training.heyaStates = new Map([["h1", ts]]);
@@ -337,7 +337,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("punishing intensity adds bonus", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1", {
       activeProfile: {
@@ -355,7 +355,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("intensive intensity adds bonus", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1", {
       activeProfile: {
@@ -373,7 +373,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("low recovery adds bonus", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1", {
       activeProfile: {
@@ -391,7 +391,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("high recovery reduces delta", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1", {
       activeProfile: {
@@ -410,7 +410,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("scandal synergy adds bonus when scandalScore >= threshold", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1], {
       scandalScore: SCANDAL_WELFARE_THRESHOLD,
     });
@@ -423,7 +423,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("facility delta: low recovery/nutrition facilities add penalty", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1], {
       facilities: { training: 50, recovery: 30, nutrition: 30 },
     });
@@ -439,7 +439,7 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("delta accumulation: multiple modifiers combine correctly", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryStatus: { isInjured: true, severity: "serious", type: "strain", weeksRemaining: 4 },
@@ -473,10 +473,10 @@ describe("calculateWeeklyWelfareDelta", () => {
   });
 
   it("delta clamping: pressure is clamped to WELFARE_DELTA_MAX", () => {
-    const injured: ReturnType<typeof mockRikishi>[] = [];
+    const injured: ReturnType<typeof createRikishiFixture>[] = [];
     for (let i = 0; i < 20; i++) {
       injured.push(
-        mockRikishi(`r${i}`, {
+        createRikishiFixture(`r${i}`, {
           heyaId: "h1",
           injured: true,
           injuryStatus: { isInjured: true, severity: "serious", type: "strain", weeksRemaining: 4 },
@@ -514,7 +514,7 @@ describe("welfare risk mean-reversion (Commit 8b — sanction-trap repair)", () 
     // stopped bleeding. Small roster -> zero injury allowance -> pressure > 0,
     // so the pre-repair healthy drift NEVER fires for this fixture.
     const roster = Array.from({ length: 6 }, (_, i) =>
-      mockRikishi(`r${i}`, {
+      createRikishiFixture(`r${i}`, {
         heyaId: "h1",
         injured: i === 0 && injuredSev !== null,
         injuryStatus:

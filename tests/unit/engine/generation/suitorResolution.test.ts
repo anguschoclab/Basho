@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, SuitorRef } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
 import { buildCombatProfile } from "@/engine/bout/archetype";
@@ -35,11 +35,11 @@ function worldWith(opts: {
   strongDorm?: boolean;
   scoutSkill?: number;
 }): WorldState {
-  const strong = makeMockHeya("strong", {
+  const strong = createHeyaFixture("strong", {
     reputation: opts.strongRep ?? 50,
     infrastructure: opts.strongDorm ? { dormitory: { level: 1, status: "active" } } : {},
   });
-  const weak = makeMockHeya("weak", { reputation: opts.weakRep ?? 50 });
+  const weak = createHeyaFixture("weak", { reputation: opts.weakRep ?? 50 });
   const staff = new Map();
   if (opts.scoutSkill != null) {
     const scout = createStaff("scout-1", {
@@ -49,7 +49,7 @@ function worldWith(opts: {
     });
     staff.set(scout.id, scout);
   }
-  return makeMockWorld({
+  return createWorldFixture({
     heyas: new Map([
       ["strong", strong],
       ["weak", weak],
@@ -111,11 +111,11 @@ describe("resolveCandidateSuitor — P4 sign-chance resolution", () => {
     weak.rikishiIds = ["fw"];
     world.rikishi.set(
       "fs",
-      mockRikishi("fs", { heyaId: "strong", nationality: "Mongolia" })
+      createRikishiFixture("fs", { heyaId: "strong", nationality: "Mongolia" })
     );
     world.rikishi.set(
       "fw",
-      mockRikishi("fw", { heyaId: "weak", nationality: "Mongolia" })
+      createRikishiFixture("fw", { heyaId: "weak", nationality: "Mongolia" })
     );
     const result = resolveCandidateSuitor(world, foreign);
     expect(result.signed).toBe(false);

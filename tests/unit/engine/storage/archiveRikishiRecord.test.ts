@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 import { resetMockFileSystem } from "@tests/setup/index";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
@@ -14,7 +14,7 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
   });
 
   it("archiveFullRikishiRecord writes to OPFS and retrieveFullRikishiRecord reads back", async () => {
-    const rikishi = mockRikishi("r-archive-1", {
+    const rikishi = createRikishiFixture("r-archive-1", {
       shikona: "Legendary Yokozuna",
       careerWins: 500,
       careerLosses: 200,
@@ -69,7 +69,7 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
   });
 
   it("writes to the correct OPFS path: rikishi/{id}/full_record.json", async () => {
-    const rikishi = mockRikishi("r-path-test");
+    const rikishi = createRikishiFixture("r-path-test");
     await opfsArchiveService.archiveFullRikishiRecord("r-path-test", rikishi);
 
     const root =

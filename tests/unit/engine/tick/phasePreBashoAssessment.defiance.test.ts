@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 /** W AA10 — NPC defiance: a seeded minority refuses the withdrawal advice. */
 describe("phase_pre_basho_assessment — NPC defiance", () => {
   function injuredNpc(id: string) {
-    return mockRikishi(id, {
+    return createRikishiFixture(id, {
       heyaId: "npc-heya",
       injured: true,
       injuryStatus: { type: "sprain", severity: "serious", weeksRemaining: 6 },
@@ -18,7 +18,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
     // branches fire (P(zero defiers) ≈ 0.88^40 < 1%).
     const rikishi = new Map();
     for (let i = 0; i < 40; i++) rikishi.set(`r${i}`, injuredNpc(`r${i}`));
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
       cyclePhase: "pre_basho",
       playerHeyaId: "player-heya",
@@ -49,7 +49,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
     const build = () => {
       const rikishi = new Map();
       for (let i = 0; i < 20; i++) rikishi.set(`r${i}`, injuredNpc(`r${i}`));
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi,
         cyclePhase: "pre_basho",
         playerHeyaId: "player-heya",

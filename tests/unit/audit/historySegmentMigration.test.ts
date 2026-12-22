@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 
 /**
@@ -48,7 +48,7 @@ const LEGACY_FLAT_FIELDS = [
 
 describe("WorldState history segment — structural contract", () => {
   it("world.history exists as a non-array substructure", () => {
-    const world = makeMockWorld({ seed: "history-segment-test" });
+    const world = createWorldFixture({ seed: "history-segment-test" });
     expect(typeof world.history, "world.history substructure missing").toBe("object");
     expect(
       Array.isArray(world.history),
@@ -57,7 +57,7 @@ describe("WorldState history segment — structural contract", () => {
   });
 
   it("history fields are readable through world.history, with the ledger renamed", () => {
-    const world = makeMockWorld({ seed: "history-segment-test" });
+    const world = createWorldFixture({ seed: "history-segment-test" });
     const segment: object = world.history;
     expect(Array.isArray(Reflect.get(segment, "ledger"))).toBe(true);
     expect(typeof Reflect.get(segment, "records")).toBe("object");
@@ -70,7 +70,7 @@ describe("WorldState history segment — structural contract", () => {
   });
 
   it("flat legacy history fields no longer exist on the world object", () => {
-    const world = makeMockWorld({ seed: "history-segment-test" });
+    const world = createWorldFixture({ seed: "history-segment-test" });
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,

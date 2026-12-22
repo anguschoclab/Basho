@@ -7,10 +7,10 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { StatureBand } from "@/engine/types/narrative";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, heyaId: string, division: Rikishi["division"]): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     heyaId,
     shikona: `Rikishi ${id}`,
     rank: division === "makuuchi" ? "maegashira" : division === "juryo" ? "juryo" : "makushita",
@@ -21,7 +21,7 @@ function makeRikishi(id: string, heyaId: string, division: Rikishi["division"]):
 }
 
 function makeHeya(id: string, statureBand: StatureBand, rikishiIds: string[] = []): Heya {
-  return makeMockHeya(id, {
+  return createHeyaFixture(id, {
     name: `Stable ${id}`,
     statureBand,
     rikishiIds,
@@ -33,7 +33,7 @@ function makeWorld(heyas: Heya[], rikishi: Rikishi[] = []): WorldState {
   for (const h of heyas) heyaMap.set(h.id, h);
   const rikishiMap = new Map<string, Rikishi>();
   for (const r of rikishi) rikishiMap.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     heyas: heyaMap,
     rikishi: rikishiMap,
   });

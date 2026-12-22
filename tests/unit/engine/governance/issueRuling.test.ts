@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("issueGovernanceRuling", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = makeMockWorld({
+    mockWorld = createWorldFixture({
       heyas: new Map([
-        ["heya1", makeMockHeya("heya1", { name: "Heya 1", scandalScore: 20, politicalCapital: 50 })],
+        ["heya1", createHeyaFixture("heya1", { name: "Heya 1", scandalScore: 20, politicalCapital: 50 })],
       ]),
     });
     mockWorld.economy.governanceLog = [

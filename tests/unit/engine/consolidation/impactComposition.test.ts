@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts, sequenceImpacts } from "@/engine/core/impactMerge";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
@@ -35,7 +35,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
     // batch fold discarded the first writer wholesale AND shallow apply
     // would have replaced the entity's economics object with the partial
     // patch. Deep batch union + deep entity apply compose both end-to-end.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -46,7 +46,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const base = world.rikishi.get(r.id)!;
@@ -76,7 +76,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
     // no worse than shallow here (both reduce to the second writer), and
     // correct progressive sequencing is unaffected because superset-shaped
     // successive snapshots make union identical to latest.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -87,7 +87,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const base = world.rikishi.get(r.id)!;
@@ -108,8 +108,8 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
   });
 
   it("heya welfareState disjoint writes off a frozen base compose (heya channels are equally covered)", () => {
-    const heya = mockHeya("h1");
-    const world = makeMockWorld();
+    const heya = createHeyaFixture("h1");
+    const world = createWorldFixture();
     world.heyas.set(heya.id, heya);
 
     const dietWriter = createImpactBuilder("diet")
@@ -132,7 +132,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
     // Isolates apply semantics from batch semantics: even with no merging
     // involved, resolution must deep-merge entity patches — otherwise the
     // minimal-patch discipline would corrupt entities wholesale.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -143,7 +143,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const impact = createImpactBuilder("sole")
@@ -159,7 +159,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
   it("explicit-undefined still clears a nested leaf at apply time", () => {
     // The deliberate-clearing idiom must survive deep apply: writers that
     // mean "remove this value" write undefined explicitly.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -170,7 +170,7 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const impact = createImpactBuilder("reset")
@@ -183,8 +183,8 @@ describe("entity apply-time deep merge — resolution-level pins", () => {
   });
 
   it("arrays inside entity nested objects still replace wholesale at apply time", () => {
-    const heya = mockHeya("h1");
-    const world = makeMockWorld();
+    const heya = createHeyaFixture("h1");
+    const world = createWorldFixture();
     world.heyas.set(heya.id, heya);
 
     const impact = createImpactBuilder("arr")
@@ -235,7 +235,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     // advanceBashoDay deletes consumed tactics by writing a filtered-down
     // object. Resolution applies segment values wholesale — batch union
     // must not change that, or consumed tactics would resurrect.
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
@@ -257,7 +257,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     // unaffected by batch composition entirely — apply-time replacement
     // governs it. Pin the interaction explicitly so the contract is
     // unambiguous: a single filtered write in the batch deletes at apply.
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
@@ -278,7 +278,7 @@ describe("sequenceImpacts — correct sequencing unchanged by deep batch union",
     // The canonical correct-composition pattern: each producer computes a
     // complete nested snapshot off the progressively-resolved world, so
     // union ≡ latest. Deep merge must be outcome-identical here.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       economics: {
         cash: 1000,
         retirementFund: 0,
@@ -289,7 +289,7 @@ describe("sequenceImpacts — correct sequencing unchanged by deep batch union",
         popularity: 50,
       },
     });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.rikishi.set(r.id, r);
 
     const credit = (amount: number) => (w: WorldState): StateImpact => {

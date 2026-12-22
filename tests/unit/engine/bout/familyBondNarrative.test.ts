@@ -6,13 +6,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
 
 function narrate(eastOverrides = {}, westOverrides = {}, seed = "seed-fam") {
-  const east = mockRikishi("r-e", { heyaId: "heya-1", ...eastOverrides });
-  const west = mockRikishi("r-w", { heyaId: "heya-2", ...westOverrides });
+  const east = createRikishiFixture("r-e", { heyaId: "heya-1", ...eastOverrides });
+  const west = createRikishiFixture("r-w", { heyaId: "heya-2", ...westOverrides });
   const world = makeBoutWorld(east, west);
   const result = makeBoutResult();
   generateBoutNarrative(result, east, west, "hatsu" as BashoName, 5, seed, world);

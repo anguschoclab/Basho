@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -9,17 +9,17 @@ import {
 } from "@/engine/attendance/AttendanceService";
 
 function worldWithAttendance() {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
-  let basho: ReturnType<typeof makeMockBasho> = {
-    ...makeMockBasho({ bashoName: "hatsu", day: 1 }),
+  let basho: ReturnType<typeof createBashoFixture> = {
+    ...createBashoFixture({ bashoName: "hatsu", day: 1 }),
     attendance: initializeBashoAttendance(world, "hatsu"),
   };
   basho = appendAttendanceDay(world, basho) as typeof basho;

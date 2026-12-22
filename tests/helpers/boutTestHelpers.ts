@@ -3,7 +3,7 @@
  * Eliminates duplicated makeBoutResult/makeMinimalBoutResult/makeWorld definitions
  * across 37+ test files in src/tests/unit/engine/bout/.
  */
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -72,7 +72,7 @@ export function makeBoutWorld(
   west: Rikishi,
   overrides: MockWorldOverrides = {}
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],

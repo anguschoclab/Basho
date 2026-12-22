@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { processSponsorChurn } from "@/engine/economy/sponsorshipMutations";
 import { filterEligibleSponsors } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createSponsor } from "@tests/helpers/utils/factoryCore";
 import type { Koenkai } from "@/engine/types/sponsors";
 
 describe("sponsor churn — free agency not death", () => {
@@ -21,8 +21,8 @@ describe("sponsor churn — free agency not death", () => {
       ],
     });
     // local_business churn threshold is 20 — a zero-prestige heya fails it
-    const world = makeMockWorld({
-      heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
+    const world = createWorldFixture({
+      heyas: new Map([["heya-1", createHeyaFixture("heya-1")]]),
       economy: {
         sponsorPool: {
           sponsors: new Map([["sp-1", sponsor]]),
@@ -85,8 +85,8 @@ describe("sponsor re-sign cooldown", () => {
         },
       ],
     });
-    const world = makeMockWorld({
-      heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
+    const world = createWorldFixture({
+      heyas: new Map([["heya-1", createHeyaFixture("heya-1")]]),
       economy: {
         sponsorPool: {
           sponsors: new Map([["sp-1", sponsor]]),

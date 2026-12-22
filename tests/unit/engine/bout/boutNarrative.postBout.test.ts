@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import postBoutJson from "@/engine/bard/domains/post_bout.json";
@@ -24,12 +24,12 @@ describe("generateBoutNarrative — post-bout context", () => {
   // ── T10: Post-bout records ──
   describe("T10: post-bout records", () => {
     it("T10.1: winner improves → post_bout line with winner name", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 2,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
         currentBashoLosses: 7,
@@ -45,13 +45,13 @@ describe("generateBoutNarrative — post-bout context", () => {
 
     it("T10.3: winner reaches 8 wins → kachi-koshi line", () => {
       // For maegashira, kachi-koshi threshold is 8 wins
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 5,
         rank: "maegashira",
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 5,
         currentBashoLosses: 8,
@@ -65,12 +65,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T10.10: deterministic — same seed → same post_bout lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 7,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 4,
         currentBashoLosses: 6,
@@ -86,12 +86,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T10.11: no [MISSING:] tokens in post_bout lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
         currentBashoLosses: 8,
@@ -108,13 +108,13 @@ describe("generateBoutNarrative — post-bout context", () => {
   // ── T11: Career milestones ──
   describe("T11: career milestones", () => {
     it("T11.1: careerWins at 99 (pre-bout) → milestone line with 100 after win", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 99,
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         careerWins: 50,
         currentBashoWins: 3,
@@ -129,13 +129,13 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T11.3: careerWins = 100 (pre-bout, 101 post) → no milestone line", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 100,
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         careerWins: 50,
         currentBashoWins: 3,
@@ -149,13 +149,13 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T11.6: no [MISSING:] tokens in milestone lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         careerWins: 199,
         currentBashoWins: 5,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         careerWins: 50,
         currentBashoWins: 3,
@@ -173,13 +173,13 @@ describe("generateBoutNarrative — post-bout context", () => {
   // ── T15: Consecutive kachi-koshi ──
   describe("T15: consecutive kachi-koshi in post-bout", () => {
     it("T15.1: consecutiveKachiKoshi: 2 + winner reaches kachi-koshi → consecutive line in pre_bout", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         consecutiveKachiKoshi: 2,
         currentBashoWins: 8,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
         currentBashoLosses: 8,
@@ -194,14 +194,14 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T15.4: consecutiveKachiKoshi undefined → no error", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 8,
         currentBashoLosses: 3,
       });
       // legacy-save probe: pre-migration rikishi may lack consecutiveKachiKoshi
       delete (east as { consecutiveKachiKoshi?: number }).consecutiveKachiKoshi;
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
         currentBashoLosses: 8,
@@ -214,13 +214,13 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T15.5: no [MISSING:] tokens", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         consecutiveKachiKoshi: 3,
         currentBashoWins: 8,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
         currentBashoLosses: 8,
@@ -239,12 +239,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     it("T16.1: winner 4-3, loser 4-4 → both_even line emitted (both at 5-3 and 4-4... no, 5-3 vs 4-4 not even)", () => {
       // Winner: 4 wins + 1 = 5, 3 losses. Loser: 4 wins, 3 losses + 1 = 4.
       // 5 !== 4, so both_even should NOT fire
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 4,
         currentBashoLosses: 3,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 4,
         currentBashoLosses: 3,
@@ -259,12 +259,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     it("T16.2: winner 3-4, loser 4-3 → both end 4-4 → both_even line emitted", () => {
       // Winner: 3 wins + 1 = 4, 4 losses. Loser: 4 wins, 3 losses + 1 = 4.
       // Both at 4-4 → both_even should fire
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 3,
         currentBashoLosses: 4,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 4,
         currentBashoLosses: 3,
@@ -278,12 +278,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T16.3: no [MISSING:] tokens in both_even lines", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 3,
         currentBashoLosses: 4,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 4,
         currentBashoLosses: 3,
@@ -300,12 +300,12 @@ describe("generateBoutNarrative — post-bout context", () => {
   // ── T17: 7-7 pressure bout variants (PR #806) ──
   describe("T17: seven_seven variants resolve without missing tokens", () => {
     it("T17.1: 7-7 win produces post_bout line with no [MISSING:] tokens", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 7,
         currentBashoLosses: 7,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 7,
         currentBashoLosses: 7,
@@ -321,12 +321,12 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T17.2: 7-7 loss produces post_bout line with no [MISSING:] tokens", () => {
-      const east = mockRikishi("r-east", {
+      const east = createRikishiFixture("r-east", {
         shikona: "Alpha",
         currentBashoWins: 7,
         currentBashoLosses: 7,
       });
-      const west = mockRikishi("r-west", {
+      const west = createRikishiFixture("r-west", {
         shikona: "Beta",
         currentBashoWins: 7,
         currentBashoLosses: 7,
@@ -378,13 +378,13 @@ describe("generateBoutNarrative — broadcast post-bout beats", () => {
 
   it("hometown winner → hometown-win post-bout line", () => {
     // hatsu basho is held in Tokyo.
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       origin: "Tokyo",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       origin: "Osaka",
       currentBashoWins: 3,
@@ -400,13 +400,13 @@ describe("generateBoutNarrative — broadcast post-bout beats", () => {
   });
 
   it("loser's hometown → no hometown-win line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       origin: "Osaka",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       origin: "Tokyo",
       currentBashoWins: 3,
@@ -422,7 +422,7 @@ describe("generateBoutNarrative — broadcast post-bout beats", () => {
   });
 
   it("kinboshi win → career gold-star count line (earned count + 1)", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "maegashira",
       currentBashoWins: 3,
@@ -440,7 +440,7 @@ describe("generateBoutNarrative — broadcast post-bout beats", () => {
         },
       },
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "yokozuna",
       currentBashoWins: 6,

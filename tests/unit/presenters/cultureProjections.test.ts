@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { projectStableCulture } from "@/presenters/projections/cultureProjections";
 import { calculateRokuyo, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("projectStableCulture", () => {
   it("projects calendar, policy, schedule, and readings without hidden person internals", () => {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "h1",
       shikona: "Cultureman",
       personId: "p1",
     });
-    const yakuRikishi = mockRikishi("r2", {
+    const yakuRikishi = createRikishiFixture("r2", {
       heyaId: "h1",
       shikona: "Yakuman",
       personId: "p2",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "culture-projection",
       rikishi: new Map([
         ["r1", rikishi],

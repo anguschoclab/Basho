@@ -8,7 +8,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import type { HolidayConfig, SafetyGate } from "@/engine/calendar/holiday";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeConfig(playerHeyaId: string, gates: SafetyGate[] = []): HolidayConfig {
   return {
@@ -59,8 +59,8 @@ describe("holiday safety gates", () => {
 // (citizenshipUtils.ts:41-43) against FOREIGN_RIKISHI_LIMIT_PER_HEYA (=1).
 
 function worldWithPlayerRoster(roster: Rikishi[]): WorldState {
-  const heya = makeMockHeya("h-player", { rikishiIds: roster.map((r) => r.id) });
-  return makeMockWorld({
+  const heya = createHeyaFixture("h-player", { rikishiIds: roster.map((r) => r.id) });
+  return createWorldFixture({
     playerHeyaId: "h-player",
     heyas: new Map([["h-player", heya]]),
     rikishi: new Map(roster.map((r) => [r.id, r])),
@@ -82,9 +82,9 @@ function holidayWithForeignGate(world: WorldState) {
 describe("V18-B04 — rosterOverForeignLimit gate nationality semantics", () => {
   it("an all-Japanese roster does not trip the foreign-limit gate", () => {
     const world = worldWithPlayerRoster([
-      mockRikishi("j1", { heyaId: "h-player", nationality: "Japan" }),
-      mockRikishi("j2", { heyaId: "h-player", nationality: "Japan" }),
-      mockRikishi("j3", { heyaId: "h-player", nationality: "Japan" }),
+      createRikishiFixture("j1", { heyaId: "h-player", nationality: "Japan" }),
+      createRikishiFixture("j2", { heyaId: "h-player", nationality: "Japan" }),
+      createRikishiFixture("j3", { heyaId: "h-player", nationality: "Japan" }),
     ]);
     const result = holidayWithForeignGate(world);
     // Canonical count is 0 foreign — the gate must not fire. Today every
@@ -94,12 +94,12 @@ describe("V18-B04 — rosterOverForeignLimit gate nationality semantics", () => 
 
   it("naturalized foreign rikishi still count toward the limit — post-2010 binding", () => {
     const world = worldWithPlayerRoster([
-      mockRikishi("f1", {
+      createRikishiFixture("f1", {
         heyaId: "h-player",
         nationality: "Mongolia",
         citizenshipStatus: "naturalized",
       }),
-      mockRikishi("f2", {
+      createRikishiFixture("f2", {
         heyaId: "h-player",
         nationality: "Georgia",
         citizenshipStatus: "naturalized",
@@ -114,8 +114,8 @@ describe("V18-B04 — rosterOverForeignLimit gate nationality semantics", () => 
     // Control: proves the harness actually exercises the gate — two raw
     // foreign rikishi exceed FOREIGN_RIKISHI_LIMIT_PER_HEYA (1).
     const world = worldWithPlayerRoster([
-      mockRikishi("x1", { heyaId: "h-player", nationality: "Mongolia" }),
-      mockRikishi("x2", { heyaId: "h-player", nationality: "Kazakhstan" }),
+      createRikishiFixture("x1", { heyaId: "h-player", nationality: "Mongolia" }),
+      createRikishiFixture("x2", { heyaId: "h-player", nationality: "Kazakhstan" }),
     ]);
     const result = holidayWithForeignGate(world);
     expect(result.gateTriggered?.gate).toBe("rosterOverForeignLimit");

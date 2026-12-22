@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 
@@ -16,16 +16,16 @@ describe("foreign pipeline — open-slot pursuit", () => {
   const HEYA = "pipeline-heya" as Id;
 
   function buildWorld(opts: {
-    oyakataOverrides?: Parameters<typeof mockOyakata>[1];
-    heyaOverrides?: Parameters<typeof makeMockHeya>[1];
+    oyakataOverrides?: Parameters<typeof createOyakataFixture>[1];
+    heyaOverrides?: Parameters<typeof createHeyaFixture>[1];
     candidates: TalentCandidate[];
   }) {
-    const oyakata = mockOyakata("oy-1" as Id, {
+    const oyakata = createOyakataFixture("oy-1" as Id, {
       heyaId: HEYA,
       age: 50,
       ...opts.oyakataOverrides,
     });
-    const heya = makeMockHeya(HEYA, {
+    const heya = createHeyaFixture(HEYA, {
       oyakataId: "oy-1" as Id,
       rikishiIds: [],
       ...opts.heyaOverrides,
@@ -39,7 +39,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
     pool.pools.high_school.candidatesVisible = opts.candidates
       .filter((c) => c.nationality === "Japan")
       .map((c) => c.candidateId);
-    return makeMockWorld({
+    return createWorldFixture({
       heyas: new Map([[HEYA, heya]]),
       oyakata: new Map([["oy-1" as Id, oyakata]]),
       rikishi: new Map(),
@@ -104,7 +104,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   });
 
   it("pipeline bonus raises an established channel's aggression above the base", () => {
-    const o = mockOyakata("oy-x" as Id, { age: 50 });
+    const o = createOyakataFixture("oy-x" as Id, { age: 50 });
     const base = foreignSlotBidAggression(o);
     const pipelined = foreignSlotBidAggression(o, { heyaHadForeigner: true });
     expect(pipelined).toBeGreaterThan(base);

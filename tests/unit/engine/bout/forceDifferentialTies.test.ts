@@ -4,12 +4,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("force-differential physics — tie scenarios", () => {
   it("push battle with equal forces results in no retreat/destabilization", () => {
     // Create two rikishi with identical stats to ensure force tie
-    const east = mockRikishi("east", {
+    const east = createRikishiFixture("east", {
       weight: 120,
       fatigue: 0,
       stats: {
@@ -18,7 +18,7 @@ describe("force-differential physics — tie scenarios", () => {
         stamina: 60,
       },
     });
-    const west = mockRikishi("west", {
+    const west = createRikishiFixture("west", {
       weight: 120,
       fatigue: 0,
       stats: {
@@ -29,7 +29,7 @@ describe("force-differential physics — tie scenarios", () => {
     });
 
     const bout = { id: "tie-test-001", day: 1, rikishiEastId: "east", rikishiWestId: "west" };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 
@@ -44,13 +44,13 @@ describe("force-differential physics — tie scenarios", () => {
     // Create two rikishi with identical stats for belt battle
     // Note: belt battle selection is probabilistic based on combatProfile
     // This test verifies that when belt battle occurs with equal torque, ties are handled correctly
-    const east = mockRikishi("east", {
+    const east = createRikishiFixture("east", {
       stats: {
         power: 70,
         technique: 60,
       },
     });
-    const west = mockRikishi("west", {
+    const west = createRikishiFixture("west", {
       stats: {
         power: 70,
         technique: 60,
@@ -58,7 +58,7 @@ describe("force-differential physics — tie scenarios", () => {
     });
 
     const bout = { id: "tie-test-002", day: 1, rikishiEastId: "east", rikishiWestId: "west" };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 
@@ -72,11 +72,11 @@ describe("force-differential physics — tie scenarios", () => {
   it("jitter is still applied to contestLine for variation", () => {
     // Verify that jitter still affects contestLine (the line of engagement)
     // even though it no longer breaks ties in force differential
-    const east = mockRikishi("east", { weight: 120, stats: { power: 70, speed: 60, stamina: 60 },});
-    const west = mockRikishi("west", { weight: 120, stats: { power: 70, speed: 60, stamina: 60 },});
+    const east = createRikishiFixture("east", { weight: 120, stats: { power: 70, speed: 60, stamina: 60 },});
+    const west = createRikishiFixture("west", { weight: 120, stats: { power: 70, speed: 60, stamina: 60 },});
 
     const bout = { id: "jitter-test", day: 1, rikishiEastId: "east", rikishiWestId: "west" };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
 
     // Run with different bout IDs to get different seeds
     const results = [];
@@ -100,11 +100,11 @@ describe("force-differential physics — tie scenarios", () => {
   });
 
   it("determinism is maintained with same seed", () => {
-    const east = mockRikishi("east", { weight: 120, stats: { power: 70, speed: 60 },});
-    const west = mockRikishi("west", { weight: 120, stats: { power: 70, speed: 60 },});
+    const east = createRikishiFixture("east", { weight: 120, stats: { power: 70, speed: 60 },});
+    const west = createRikishiFixture("west", { weight: 120, stats: { power: 70, speed: 60 },});
 
     const bout = { id: "det-test", day: 1, rikishiEastId: "east", rikishiWestId: "west" };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
 
     const results = Array.from({ length: 5 }, () => resolveBoutPhysics(bout, east, west, basho));
 
@@ -118,11 +118,11 @@ describe("force-differential physics — tie scenarios", () => {
 
   it("mass advantage correctly creates force differential", () => {
     // Verify that mass difference still creates force differential
-    const east = mockRikishi("east", { weight: 140, stats: { power: 70, speed: 60 },}); // Heavier
-    const west = mockRikishi("west", { weight: 100, stats: { power: 70, speed: 60 },}); // Lighter
+    const east = createRikishiFixture("east", { weight: 140, stats: { power: 70, speed: 60 },}); // Heavier
+    const west = createRikishiFixture("west", { weight: 100, stats: { power: 70, speed: 60 },}); // Lighter
 
     const bout = { id: "mass-test", day: 1, rikishiEastId: "east", rikishiWestId: "west" };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 

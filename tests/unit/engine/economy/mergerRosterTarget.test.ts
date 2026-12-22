@@ -18,14 +18,14 @@ import { executeMerger } from "@/engine/economy/mergers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function worldWithTwoHeyas(opts?: { targetRosterSize?: number; sourceRosterSize?: number }) {
   const targetRosterSize = opts?.targetRosterSize ?? 4;
   const sourceRosterSize = opts?.sourceRosterSize ?? 8;
-  const world = makeMockWorld({ year: 2026 });
-  const target = makeMockHeya("heya-target", { rosterTarget: 20 });
-  const source = makeMockHeya("heya-source", { rosterTarget: 12 });
+  const world = createWorldFixture({ year: 2026 });
+  const target = createHeyaFixture("heya-target", { rosterTarget: 20 });
+  const source = createHeyaFixture("heya-source", { rosterTarget: 12 });
   world.heyas.set(target.id, target);
   world.heyas.set(source.id, source);
 
@@ -34,7 +34,7 @@ function worldWithTwoHeyas(opts?: { targetRosterSize?: number; sourceRosterSize?
     const id = `target-r${i}`;
     world.rikishi.set(
       id,
-      mockRikishi(id, { heyaId: target.id, birthYear: 2005, division: "jonidan" })
+      createRikishiFixture(id, { heyaId: target.id, birthYear: 2005, division: "jonidan" })
     );
     world.activeRikishiIds.add(id);
     target.rikishiIds.push(id);
@@ -44,7 +44,7 @@ function worldWithTwoHeyas(opts?: { targetRosterSize?: number; sourceRosterSize?
     const id = `source-r${i}`;
     world.rikishi.set(
       id,
-      mockRikishi(id, { heyaId: source.id, birthYear: 2005, division: "jonidan" })
+      createRikishiFixture(id, { heyaId: source.id, birthYear: 2005, division: "jonidan" })
     );
     world.activeRikishiIds.add(id);
     source.rikishiIds.push(id);
@@ -154,7 +154,7 @@ describe("executeMerger — absorbed capacity decays with the absorbed generatio
     ]);
     // A third stable later absorbs the merged stable: all 12 men (4 original
     // + 8 absorbed) transfer; the 8 merger slots must travel with them.
-    const third = makeMockHeya("heya-third", { rosterTarget: 10 });
+    const third = createHeyaFixture("heya-third", { rosterTarget: 10 });
     first.heyas.set(third.id, third);
     third.rikishiIds = [];
     const second = resolveImpacts(first, [

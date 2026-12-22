@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -16,12 +16,12 @@ import {
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithYokozuna() {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 90,
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
@@ -76,7 +76,7 @@ describe("streak continuation across days and basho boundaries", () => {
   it("day entries continue from the entering league streak on day 1", () => {
     const world = worldWithYokozuna();
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 1 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 1 }),
       attendance: initializeBashoAttendance(world, "hatsu"),
     };
     const next = appendAttendanceDay(world, basho);
@@ -105,7 +105,7 @@ describe("streak continuation across days and basho boundaries", () => {
       ],
     };
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 2 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 2 }),
       attendance: bashoAttendance,
     };
     const next = appendAttendanceDay(world, basho);
@@ -124,7 +124,7 @@ describe("streak continuation across days and basho boundaries", () => {
       forceSelloutDay(i + 1, OPENING_SELLOUT_STREAK_DAYS + i, OPENING_FULL_HOUSE_STREAK_DAYS + i)
     );
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days: fullSelloutDays },
     };
     const nextState = computeConcludedLeagueAttendance(world, basho);
@@ -145,7 +145,7 @@ describe("streak continuation across days and basho boundaries", () => {
       forceSelloutDay(i + 1, OPENING_SELLOUT_STREAK_DAYS + i, OPENING_FULL_HOUSE_STREAK_DAYS + i)
     );
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const nextState = computeConcludedLeagueAttendance(world, basho);
@@ -160,7 +160,7 @@ describe("streak continuation across days and basho boundaries", () => {
       forceSelloutDay(i + 1, OPENING_SELLOUT_STREAK_DAYS + i, OPENING_FULL_HOUSE_STREAK_DAYS + i)
     );
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const nextState = computeConcludedLeagueAttendance(world, basho);
@@ -176,7 +176,7 @@ describe("streak continuation across days and basho boundaries", () => {
       forceSelloutDay(i + 1, OPENING_SELLOUT_STREAK_DAYS + i, OPENING_FULL_HOUSE_STREAK_DAYS + i)
     );
     const basho = {
-      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+      ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK);

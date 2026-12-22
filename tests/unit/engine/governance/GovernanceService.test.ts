@@ -16,18 +16,18 @@ import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_gover
 import { PoliticalFavorsService } from "@/engine/governance/services/PoliticalFavorsService";
 import { POLITICAL_FAVOR_ADVANCE_PAYOUT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Setup ──────────────────────────────────────────────────────────────────
 
 function makeWorld(heyaId = "h1", initialScore = 0): WorldState {
-  const heya = makeMockHeya(heyaId, {
+  const heya = createHeyaFixture(heyaId, {
     scandalScore: initialScore,
     governanceStatus: "good_standing",
   });
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.playerHeyaId = heyaId;
   world.heyas.set(heyaId, heya);
   return world;
@@ -167,15 +167,15 @@ describe("phase01_week_governance — status threshold transitions", () => {
   });
 
   it("handles multiple heyas independently", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.playerHeyaId = "h1";
     world.heyas.set(
       "h1",
-      makeMockHeya("h1", { scandalScore: 31, governanceStatus: "good_standing" })
+      createHeyaFixture("h1", { scandalScore: 31, governanceStatus: "good_standing" })
     );
     world.heyas.set(
       "h2",
-      makeMockHeya("h2", { scandalScore: 5, governanceStatus: "good_standing" })
+      createHeyaFixture("h2", { scandalScore: 5, governanceStatus: "good_standing" })
     );
 
     const impact = phase01_week_governance(world);

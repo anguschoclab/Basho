@@ -4,7 +4,7 @@ import {
   createRivalryAccumulator,
   makeRivalryKey,
 } from "@/engine/narrative/rivalry/state";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
 
@@ -28,11 +28,11 @@ import type { BoutResult } from "@/engine/types/basho";
  */
 
 function baseWorld(): WorldState {
-  const east = mockRikishi("r-east", { shikona: "Eastho", heyaId: "heya-1" });
-  const west = mockRikishi("r-west", { shikona: "Westzan", heyaId: "heya-2" });
-  const north = mockRikishi("r-north", { shikona: "Northama", heyaId: "heya-1" });
-  const south = mockRikishi("r-south", { shikona: "Southake", heyaId: "heya-3" });
-  return makeMockWorld({
+  const east = createRikishiFixture("r-east", { shikona: "Eastho", heyaId: "heya-1" });
+  const west = createRikishiFixture("r-west", { shikona: "Westzan", heyaId: "heya-2" });
+  const north = createRikishiFixture("r-north", { shikona: "Northama", heyaId: "heya-1" });
+  const south = createRikishiFixture("r-south", { shikona: "Southake", heyaId: "heya-3" });
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],

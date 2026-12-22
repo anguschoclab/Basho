@@ -2,26 +2,26 @@ import { describe, it, expect } from "vitest";
 import { assignMentor } from "@/engine/legacy/lineage";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeWorldWithRikishi(
   menteeId: string,
   mentorId: string,
   overrides: Partial<WorldState> = {}
 ): WorldState {
-  const mentee = mockRikishi(menteeId, {
+  const mentee = createRikishiFixture(menteeId, {
     heyaId: "heya_1",
     rank: "makushita",
     division: "makushita",
   });
-  const mentor = mockRikishi(mentorId, {
+  const mentor = createRikishiFixture(mentorId, {
     heyaId: "heya_1",
     rank: "maegashira",
     division: "makuuchi",
   });
-  const heya = makeMockHeya("heya_1", { rikishiIds: [menteeId, mentorId] });
+  const heya = createHeyaFixture("heya_1", { rikishiIds: [menteeId, mentorId] });
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map([
       [menteeId, mentee],
       [mentorId, mentor],
@@ -136,7 +136,7 @@ describe("assignMentor", () => {
     r2.menteeIds = ["r1"];
 
     // Now reassign r1 -> r3
-    const r3 = mockRikishi("r3", { heyaId: "heya_1", rank: "maegashira", division: "makuuchi" });
+    const r3 = createRikishiFixture("r3", { heyaId: "heya_1", rank: "maegashira", division: "makuuchi" });
     world.rikishi.set("r3", r3);
 
     // Add lineage entry for previous mentor link

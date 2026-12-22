@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -11,7 +11,7 @@ import { DynastyService } from "@/engine/legacy/DynastyService";
 describe("person identity lifecycle continuity", () => {
   it("carries the same canonical person identity from active rikishi into oyakata conversion", () => {
     const person = createPersonIdentity({ id: "p-life", seed: "lifecycle", birthYear: 1980 });
-    const retiree = mockRikishi("r-life", {
+    const retiree = createRikishiFixture("r-life", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
@@ -22,8 +22,8 @@ describe("person identity lifecycle continuity", () => {
       nationality: "Japan",
       personId: "p-life",
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r-life"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r-life"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["r-life", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -38,8 +38,8 @@ describe("person identity lifecycle continuity", () => {
   });
 
   it("mints canonical identity when NPC or player stable hires a named staff member", () => {
-    const heya = mockHeya("h-staff", { funds: 10_000_000 });
-    const world = makeMockWorld({ heyas: new Map([["h-staff", heya]]) });
+    const heya = createHeyaFixture("h-staff", { funds: 10_000_000 });
+    const world = createWorldFixture({ heyas: new Map([["h-staff", heya]]) });
     const impact = hireStaff(world, "h-staff", "scout");
     const next = resolveImpacts(world, [impact]);
     const hired = Array.from(next.staff.values())[0];
@@ -48,7 +48,7 @@ describe("person identity lifecycle continuity", () => {
   });
 
   it("keeps personId on archived retired career summaries", () => {
-    const rikishi = mockRikishi("r-archive", {
+    const rikishi = createRikishiFixture("r-archive", {
       personId: "p-archive",
       birthYear: 1980,
       retirementYear: 2025,
@@ -60,19 +60,19 @@ describe("person identity lifecycle continuity", () => {
   });
   it("preserves rikishi person identity through heir succession and mints trustee identity when heirless", () => {
     const person = createPersonIdentity({ id: "p-heir", seed: "succession", birthYear: 1985 });
-    const successor = mockRikishi("r-heir", {
+    const successor = createRikishiFixture("r-heir", {
       heyaId: "h-succession",
       rank: "ozeki",
       division: "makuuchi",
       birthYear: 1985,
       personId: "p-heir",
     });
-    const oldOyakata = mockOyakata("o-old", { heyaId: "h-succession", age: 66 });
-    const heya = mockHeya("h-succession", {
+    const oldOyakata = createOyakataFixture("o-old", { heyaId: "h-succession", age: 66 });
+    const heya = createHeyaFixture("h-succession", {
       oyakataId: "o-old",
       rikishiIds: ["r-heir"],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "succession-identity",
       year: 2025,
       heyas: new Map([["h-succession", heya]]),

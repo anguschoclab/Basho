@@ -330,6 +330,7 @@ function mintGenesisCohorts(args: {
         rankNumber,
         legacyShikona: oyakata?.formerShikona,
         heyaPrefix: heya.shikonaPrefix,
+        mintContext: "genesis",
       });
 
       applyGenesisCaFloor(r, config.division);

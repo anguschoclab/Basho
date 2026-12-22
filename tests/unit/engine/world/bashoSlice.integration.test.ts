@@ -4,10 +4,10 @@ import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -36,7 +36,7 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(
   day: number = 1,
   matchesPerDay: number = 1
-): ReturnType<typeof makeMockWorld> {
+): ReturnType<typeof createWorldFixture> {
   const east = makeRikishi("east");
   const west = makeRikishi("west", { side: "west" });
   const matches: MatchSchedule[] = [];
@@ -58,13 +58,13 @@ function makeWorld(
     ]),
     isActive: true,
   };
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", mockHeya("test-heya", { rikishiIds: ["east", "west"] })],
+      ["test-heya", createHeyaFixture("test-heya", { rikishiIds: ["east", "west"] })],
     ]),
     currentBasho: basho,
     cyclePhase: "active_basho",

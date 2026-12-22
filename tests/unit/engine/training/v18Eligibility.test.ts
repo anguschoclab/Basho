@@ -21,7 +21,7 @@
  *    `stats.weight` is also never updated during the journey.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   isEligibleForTsukebito,
   isJuniorTsukebitoEligible,
@@ -34,7 +34,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)", () => {
   it("a sekiwake ranked below the third slot is still senior-eligible", () => {
-    const sekiwake = mockRikishi("sen-sk5", {
+    const sekiwake = createRikishiFixture("sen-sk5", {
       rank: "sekiwake",
       division: "makuuchi",
       rankNumber: 5,
@@ -45,7 +45,7 @@ describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)"
   });
 
   it("a komusubi ranked below the third slot is still senior-eligible", () => {
-    const komusubi = mockRikishi("sen-k4", {
+    const komusubi = createRikishiFixture("sen-k4", {
       rank: "komusubi",
       division: "makuuchi",
       rankNumber: 4,
@@ -56,7 +56,7 @@ describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)"
   });
 
   it("a juryo-1 is NOT senior-eligible — sekitori is not san'yaku", () => {
-    const juryo = mockRikishi("sen-j1", {
+    const juryo = createRikishiFixture("sen-j1", {
       rank: "juryo",
       division: "juryo",
       rankNumber: 1,
@@ -67,7 +67,7 @@ describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)"
   });
 
   it("a maegashira-1 is NOT senior-eligible", () => {
-    const mae = mockRikishi("sen-m1", {
+    const mae = createRikishiFixture("sen-m1", {
       rank: "maegashira",
       division: "makuuchi",
       rankNumber: 1,
@@ -77,7 +77,7 @@ describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)"
   });
 
   it("san'yaku in the top three slots remain eligible (control)", () => {
-    const sekiwake = mockRikishi("sen-sk1", {
+    const sekiwake = createRikishiFixture("sen-sk1", {
       rank: "sekiwake",
       division: "makuuchi",
       rankNumber: 1,
@@ -88,7 +88,7 @@ describe("isEligibleForTsukebito — senior eligibility is san'yaku (komusubi+)"
 
 describe("isJuniorTsukebitoEligible — junior eligibility is non-sekitori", () => {
   it("a sandanme rikishi IS junior-eligible", () => {
-    const sandanme = mockRikishi("jr-sd5", {
+    const sandanme = createRikishiFixture("jr-sd5", {
       rank: "sandanme",
       division: "sandanme",
       rankNumber: 5,
@@ -99,7 +99,7 @@ describe("isJuniorTsukebitoEligible — junior eligibility is non-sekitori", () 
   });
 
   it("a makushita rikishi IS junior-eligible", () => {
-    const makushita = mockRikishi("jr-ms5", {
+    const makushita = createRikishiFixture("jr-ms5", {
       rank: "makushita",
       division: "makushita",
       rankNumber: 5,
@@ -110,7 +110,7 @@ describe("isJuniorTsukebitoEligible — junior eligibility is non-sekitori", () 
   });
 
   it("a maegashira-15 sekitori is NOT junior-eligible", () => {
-    const mae = mockRikishi("jr-m15", {
+    const mae = createRikishiFixture("jr-m15", {
       rank: "maegashira",
       division: "makuuchi",
       rankNumber: 15,
@@ -122,7 +122,7 @@ describe("isJuniorTsukebitoEligible — junior eligibility is non-sekitori", () 
   });
 
   it("a juryo-12 sekitori is NOT junior-eligible", () => {
-    const juryo = mockRikishi("jr-j12", {
+    const juryo = createRikishiFixture("jr-j12", {
       rank: "juryo",
       division: "juryo",
       rankNumber: 12,
@@ -133,7 +133,7 @@ describe("isJuniorTsukebitoEligible — junior eligibility is non-sekitori", () 
   });
 
   it("a deep jonidan rikishi remains junior-eligible (control)", () => {
-    const jonidan = mockRikishi("jr-jd40", {
+    const jonidan = createRikishiFixture("jr-jd40", {
       rank: "jonidan",
       division: "jonidan",
       rankNumber: 40,
@@ -148,7 +148,7 @@ describe("applyWeightJourneyTick — breakthrough threshold (S7 WeightJourney)",
   const HEYA = "h-gym";
 
   function journeyWorld(progressKg: number) {
-    const rikishi = mockRikishi("wj-1", {
+    const rikishi = createRikishiFixture("wj-1", {
       stats: {
         power: 50,
         technique: 50,
@@ -188,11 +188,11 @@ describe("applyWeightJourneyTick — breakthrough threshold (S7 WeightJourney)",
         phases: ["bulking"],
       },
     });
-    const heya = mockHeya(HEYA, {
+    const heya = createHeyaFixture(HEYA, {
       funds: 5_000_000,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([[HEYA, heya]]),
       rikishi: new Map([["wj-1", rikishi]]),
     });

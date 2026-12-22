@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Retirement hazard cadence — the behavioral signature of independent
@@ -35,7 +35,7 @@ describe("retirement hazard cadence (unmocked rng)", () => {
    * firing NONE. All-or-nothing blocks are the pre-fix signature.
    */
   function veteran43(id: string) {
-    return mockRikishi(id, {
+    return createRikishiFixture(id, {
       birthYear: 1983, // age 43 in evaluation year 2026
       rank: "maegashira",
       division: "makuuchi",

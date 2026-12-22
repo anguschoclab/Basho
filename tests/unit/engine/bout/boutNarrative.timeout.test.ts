@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -31,9 +31,9 @@ function getLines(result: BoutResult): PbpLine[] {
 
 describe("bout timeout narrative (8.5)", () => {
   it("bout_timeout log entry generates timeout narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -62,9 +62,9 @@ describe("bout timeout narrative (8.5)", () => {
   });
 
   it("east advantage timeout mentions east shikona", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -94,9 +94,9 @@ describe("bout timeout narrative (8.5)", () => {
   });
 
   it("west advantage timeout mentions west shikona", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -126,9 +126,9 @@ describe("bout timeout narrative (8.5)", () => {
   });
 
   it("no timeout narrative when no bout_timeout log entry", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r1" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi", shikona: "Wrestler-r2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

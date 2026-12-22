@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { buildPersonGeographyFacts } from "@/engine/bout/narrative/personGeography";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
 
@@ -25,13 +25,13 @@ function hawaiiPerson(id: string) {
 
 describe("person geography narrative facts", () => {
   it("resolves public city/region/country facts without exposing hidden birth time", () => {
-    const rikishi = mockRikishi("r-hawaii", {
+    const rikishi = createRikishiFixture("r-hawaii", {
       shikona: "AkebonoTest",
       origin: "United States",
       nationality: "USA",
       personId: "p-hawaii",
     });
-    const world = makeBoutWorld(rikishi, mockRikishi("r-japan"), {
+    const world = makeBoutWorld(rikishi, createRikishiFixture("r-japan"), {
       personIdentities: new Map([["p-hawaii", hawaiiPerson("p-hawaii")]]),
     });
     const facts = buildPersonGeographyFacts(world, rikishi, "Tokyo");
@@ -72,13 +72,13 @@ describe("expandable geography narrative templates", () => {
   });
 
   it("uses canonical Hawaiian birthplace facts in pre-bout homeland commentary", () => {
-    const east = mockRikishi("r-hawaii", {
+    const east = createRikishiFixture("r-hawaii", {
       shikona: "AkebonoTest",
       origin: "United States",
       nationality: "USA",
       personId: "p-hawaii",
     });
-    const west = mockRikishi("r-japan", {
+    const west = createRikishiFixture("r-japan", {
       shikona: "TokyoTest",
       origin: "Tokyo",
       nationality: "Japan",
@@ -95,13 +95,13 @@ describe("expandable geography narrative templates", () => {
   });
 
   it("uses geography-aware post-bout commentary for a Hawaiian winner", () => {
-    const east = mockRikishi("r-hawaii", {
+    const east = createRikishiFixture("r-hawaii", {
       shikona: "MusashimaruTest",
       origin: "United States",
       nationality: "USA",
       personId: "p-hawaii",
     });
-    const west = mockRikishi("r-japan", {
+    const west = createRikishiFixture("r-japan", {
       shikona: "OsakaTest",
       origin: "Osaka",
       nationality: "Japan",

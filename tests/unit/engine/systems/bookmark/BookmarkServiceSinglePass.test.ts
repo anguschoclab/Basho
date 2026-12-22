@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   addBookmark,
@@ -14,7 +14,7 @@ describe("BookmarkService — single-pass add behavior", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld();
+    world = createWorldFixture();
   });
 
   it("add with existing entry updates note in-place", () => {

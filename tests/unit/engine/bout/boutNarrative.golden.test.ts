@@ -8,15 +8,15 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
 // Migration-explicit input restoration: these golden masters pin exact output
-// for the pre-migration utils.mockRikishi defaults — restored explicitly here
+// for the pre-migration utils.createRikishiFixture defaults — restored explicitly here
 // rather than retraining the snapshots onto new arbitrary input data.
-function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
-  return mockRikishi(id, {
+function legacyRikishi(id: string, overrides: Parameters<typeof createRikishiFixture>[1] = {}) {
+  return createRikishiFixture(id, {
     shikona: `Wrestler-${id}`,
     heyaId: `heya-${id}`,
     nationality: "JP",
@@ -61,10 +61,10 @@ function makeResult(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function makeWorld(
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],

@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
 
@@ -24,9 +24,9 @@ function metrics(winsByKimarite: Record<string, number>) {
 }
 
 function narrate(kimariteUsed: Record<string, number> | undefined, seed = "seed-ok") {
-  const east = mockRikishi("r-e", { shikona: "Machine" });
-  const west = mockRikishi("r-w", { shikona: "Foe" });
-  const basho = makeMockBasho({
+  const east = createRikishiFixture("r-e", { shikona: "Machine" });
+  const west = createRikishiFixture("r-w", { shikona: "Foe" });
+  const basho = createBashoFixture({
     id: "basho-1",
     day: 8,
     boutMetrics: kimariteUsed ? { [east.id]: metrics(kimariteUsed) } : {},

@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { getHeyaStaffBonuses } from "@/engine/economy/staff";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createStaff } from "@tests/helpers/utils/factoryCore";
 
 describe("Staff System Integration", () => {
   it("should calculate aggregate stacking bonuses for multiple staff", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const heyaId = "test-heya";
 
     // Create 2 Technique Coaches with 'strong' competence (+0.15 each)
@@ -25,7 +25,7 @@ describe("Staff System Integration", () => {
     world.staff.set(staff1.id, staff1);
     world.staff.set(staff2.id, staff2);
 
-    const heya = mockHeya(heyaId, {
+    const heya = createHeyaFixture(heyaId, {
       rikishiIds: [],
       staffIds: ["s1", "s2"],
     });
@@ -39,7 +39,7 @@ describe("Staff System Integration", () => {
   });
 
   it("should penalize bonuses based on staff fatigue", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const heyaId = "test-heya";
 
     const staff1 = createStaff("s1", {
@@ -51,7 +51,7 @@ describe("Staff System Integration", () => {
     });
 
     world.staff.set(staff1.id, staff1);
-    const heya = mockHeya(heyaId, { staffIds: ["s1"] });
+    const heya = createHeyaFixture(heyaId, { staffIds: ["s1"] });
     world.heyas.set(heyaId, heya);
 
     const bonuses = getHeyaStaffBonuses(world, heyaId);

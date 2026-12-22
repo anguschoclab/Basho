@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { computeBashoPosture } from "@/engine/tick/phases/phase01_basho_npc_tactics";
 import { accumulatePromotionTenure } from "@/engine/legacy/tenure";
@@ -10,9 +10,9 @@ function standing(wins: number) {
 
 describe("v22 P3 regression pins", () => {
   it("V22-29 playoff never advances or crowns a missing rikishi", () => {
-    const present = mockRikishi("present", { rank: "maegashira", rankNumber: 1 });
-    const world = makeMockWorld({ rikishi: new Map([["present", present]]) });
-    const basho = makeMockBasho();
+    const present = createRikishiFixture("present", { rank: "maegashira", rankNumber: 1 });
+    const world = createWorldFixture({ rikishi: new Map([["present", present]]) });
+    const basho = createBashoFixture();
 
     for (const candidates of [
       ["missing", "present"],
@@ -24,10 +24,10 @@ describe("v22 P3 regression pins", () => {
   });
 
   it("V22-31 contender posture is scoped to the entrant division", () => {
-    const juryoLeader = mockRikishi("juryo-leader", { division: "juryo" });
-    const makuuchiLeader = mockRikishi("makuuchi-leader", { division: "makuuchi" });
-    const makuuchiEntrant = mockRikishi("makuuchi-entrant", { division: "makuuchi" });
-    const basho = makeMockBasho({
+    const juryoLeader = createRikishiFixture("juryo-leader", { division: "juryo" });
+    const makuuchiLeader = createRikishiFixture("makuuchi-leader", { division: "makuuchi" });
+    const makuuchiEntrant = createRikishiFixture("makuuchi-entrant", { division: "makuuchi" });
+    const basho = createBashoFixture({
       day: 13,
       standings: new Map([
         ["juryo-leader", standing(14)],
@@ -35,21 +35,21 @@ describe("v22 P3 regression pins", () => {
         ["makuuchi-entrant", standing(7)],
       ]),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["juryo-leader", juryoLeader],
         ["makuuchi-leader", makuuchiLeader],
         ["makuuchi-entrant", makuuchiEntrant],
       ]),
       currentBasho: basho,
-      heyas: new Map([["h1", mockHeya("h1")]]),
+      heyas: new Map([["h1", createHeyaFixture("h1")]]),
     });
 
     expect(computeBashoPosture(world, "h1", ["makuuchi-entrant"])).toBe("aggressive");
   });
 
   it("V22-42 durable career peak prevents re-promotion double count", () => {
-    const rikishi = mockRikishi("returning-ozeki", {
+    const rikishi = createRikishiFixture("returning-ozeki", {
       rank: "sekiwake",
       division: "makuuchi",
       careerHistory: [],

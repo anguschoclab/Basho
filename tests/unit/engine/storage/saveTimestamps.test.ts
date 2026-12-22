@@ -13,7 +13,7 @@ import { saveGame, autosave, quickSave } from "@/engine/persistence/saveload";
 import { setStorageProvider, resetStorageProvider } from "@/engine/persistence/storageProvider";
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
 import type { IStorageProvider } from "@/engine/persistence/storageProvider";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 
@@ -48,7 +48,7 @@ describe("save timestamps (WS5-05)", () => {
   });
 
   it("autosave writes the caller-supplied wall-clock timestamp", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const ts = "2026-10-08T12:34:56.789Z";
     expect(autosave(world, ts)).toBe(true);
     const saved = JSON.parse(storage.dump[SaveSlotService.getAutosaveKey()]);
@@ -57,7 +57,7 @@ describe("save timestamps (WS5-05)", () => {
   });
 
   it("a second save preserves createdAtISO and updates lastSavedAtISO", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const first = "2026-10-08T12:00:00.000Z";
     const second = "2026-10-08T13:00:00.000Z";
     autosave(world, first);
@@ -68,7 +68,7 @@ describe("save timestamps (WS5-05)", () => {
   });
 
   it("quickSave stamps the given timestamp (not epoch)", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const ts = "2026-10-08T12:34:56.789Z";
     expect(quickSave(world, ts)).toBe(true);
     const key = Object.keys(storage.dump).find((k) => /slot_\d+/.test(k));

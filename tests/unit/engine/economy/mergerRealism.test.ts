@@ -17,21 +17,21 @@
 import { describe, it, expect } from "vitest";
 import { executeMerger, findMergerTarget } from "@/engine/economy/mergers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 const withIchimon = (heya: Heya, ichimon: string): Heya => ({ ...heya, ichimon }) as Heya;
 
 describe("findMergerTarget — ichimon coordination", () => {
   it("prefers a viable same-ichimon heya over a richer out-of-clan one", () => {
-    const world = makeMockWorld({ year: 2026 });
-    const source = withIchimon(makeMockHeya("heya-src", { funds: 100 }), "Dewanoumi");
+    const world = createWorldFixture({ year: 2026 });
+    const source = withIchimon(createHeyaFixture("heya-src", { funds: 100 }), "Dewanoumi");
     const inClan = withIchimon(
-      makeMockHeya("heya-clan", { prestige: 40, funds: 8_000_000, prestigeBand: "modest" }),
+      createHeyaFixture("heya-clan", { prestige: 40, funds: 8_000_000, prestigeBand: "modest" }),
       "Dewanoumi"
     );
     const outClan = withIchimon(
-      makeMockHeya("heya-out", { prestige: 95, funds: 50_000_000, prestigeBand: "elite" }),
+      createHeyaFixture("heya-out", { prestige: 95, funds: 50_000_000, prestigeBand: "elite" }),
       "Isegahama"
     );
     world.heyas.set("heya-src", source);
@@ -44,18 +44,18 @@ describe("findMergerTarget — ichimon coordination", () => {
 
 describe("transferRosterAcrossMerger — attrition", () => {
   it("older lower-division transferees retire instead of relocating", () => {
-    const world = makeMockWorld({ year: 2026 });
-    const source = makeMockHeya("heya-src", { rikishiIds: ["old", "young"] });
-    const target = makeMockHeya("heya-tgt", { rikishiIds: [] });
+    const world = createWorldFixture({ year: 2026 });
+    const source = createHeyaFixture("heya-src", { rikishiIds: ["old", "young"] });
+    const target = createHeyaFixture("heya-tgt", { rikishiIds: [] });
     world.heyas.set("heya-src", source);
     world.heyas.set("heya-tgt", target);
     world.rikishi.set(
       "old",
-      mockRikishi("old", { heyaId: "heya-src", birthYear: 1990, division: "sandanme" })
+      createRikishiFixture("old", { heyaId: "heya-src", birthYear: 1990, division: "sandanme" })
     );
     world.rikishi.set(
       "young",
-      mockRikishi("young", { heyaId: "heya-src", birthYear: 2004, division: "sandanme" })
+      createRikishiFixture("young", { heyaId: "heya-src", birthYear: 2004, division: "sandanme" })
     );
 
     const next = resolveImpacts(world, [
@@ -71,14 +71,14 @@ describe("transferRosterAcrossMerger — attrition", () => {
 
 describe("mandated absorption — foreign-slot exception tracking", () => {
   it("a mandated transfer stamps grandfatheredForeignCount on the receiving heya", () => {
-    const world = makeMockWorld({ year: 2026 });
-    const source = makeMockHeya("heya-src", { rikishiIds: ["f2"] });
-    const target = makeMockHeya("heya-tgt", { rikishiIds: ["f1"] });
+    const world = createWorldFixture({ year: 2026 });
+    const source = createHeyaFixture("heya-src", { rikishiIds: ["f2"] });
+    const target = createHeyaFixture("heya-tgt", { rikishiIds: ["f1"] });
     world.heyas.set("heya-src", source);
     world.heyas.set("heya-tgt", target);
     world.rikishi.set(
       "f1",
-      mockRikishi("f1", {
+      createRikishiFixture("f1", {
         heyaId: "heya-tgt",
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
@@ -86,7 +86,7 @@ describe("mandated absorption — foreign-slot exception tracking", () => {
     );
     world.rikishi.set(
       "f2",
-      mockRikishi("f2", {
+      createRikishiFixture("f2", {
         heyaId: "heya-src",
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
@@ -104,14 +104,14 @@ describe("mandated absorption — foreign-slot exception tracking", () => {
     // grandfathered: closure-path mergers (succession_no_heir, insolvency)
     // absorbed rosters without stamping. The quota waiver accompanies any
     // closure absorption — the receiver can't cut rostered foreigners.
-    const world = makeMockWorld({ year: 2026 });
-    const source = makeMockHeya("heya-src", { rikishiIds: ["f2"] });
-    const target = makeMockHeya("heya-tgt", { rikishiIds: ["f1"] });
+    const world = createWorldFixture({ year: 2026 });
+    const source = createHeyaFixture("heya-src", { rikishiIds: ["f2"] });
+    const target = createHeyaFixture("heya-tgt", { rikishiIds: ["f1"] });
     world.heyas.set("heya-src", source);
     world.heyas.set("heya-tgt", target);
     world.rikishi.set(
       "f1",
-      mockRikishi("f1", {
+      createRikishiFixture("f1", {
         heyaId: "heya-tgt",
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
@@ -119,7 +119,7 @@ describe("mandated absorption — foreign-slot exception tracking", () => {
     );
     world.rikishi.set(
       "f2",
-      mockRikishi("f2", {
+      createRikishiFixture("f2", {
         heyaId: "heya-src",
         nationality: "Mongolia",
         citizenshipStatus: "foreign",

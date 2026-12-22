@@ -12,7 +12,7 @@ import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyaka
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import { MYOSEKI_TOTAL_COUNT } from "@/constants/engine/economic";
 import { INTAI_KIN_YOKOZUNA, INTAI_KIN_LOWER } from "@/constants/engine/economic";
 import type { MyosekiMarket } from "@/engine/types/myoseki";
@@ -36,7 +36,7 @@ const exhaustedMarket = (): MyosekiMarket => ({
 
 describe("myoseki 105-cap", () => {
   it("no merit mint beyond 105 — a non-credential retiree cannot convert when stock is exhausted", () => {
-    const retiree = mockRikishi("vet", {
+    const retiree = createRikishiFixture("vet", {
       heyaId: "h1",
       rank: "maegashira",
       division: "makuuchi",
@@ -44,8 +44,8 @@ describe("myoseki 105-cap", () => {
       careerWins: 300,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["vet"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["vet"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["vet", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -62,7 +62,7 @@ describe("myoseki 105-cap", () => {
 
 describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
   it("an ozeki retiree gets jun-toshiyori elder status without stock", () => {
-    const retiree = mockRikishi("oz", {
+    const retiree = createRikishiFixture("oz", {
       heyaId: "h1",
       rank: "ozeki",
       division: "makuuchi",
@@ -70,8 +70,8 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       careerWins: 500,
       nationality: "Japan",
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["oz"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["oz"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["oz", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -88,7 +88,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
 
   it("a great yokozuna (20+ yusho) gets ichidai-toshiyori status", () => {
     const careerHistory = Array.from({ length: 22 }, () => mockCareerSnapshot({ isYusho: true }));
-    const retiree = mockRikishi("yz", {
+    const retiree = createRikishiFixture("yz", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -97,8 +97,8 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       nationality: "Japan",
       careerHistory,
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["yz"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["yz"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["yz", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -115,7 +115,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
 
 describe("intai-kin retirement payment", () => {
   it("a retiring yokozuna receives the top intai-kin payment", () => {
-    const retiree = mockRikishi("yz2", {
+    const retiree = createRikishiFixture("yz2", {
       heyaId: "h1",
       rank: "yokozuna",
       division: "makuuchi",
@@ -131,8 +131,8 @@ describe("intai-kin retirement payment", () => {
         popularity: 50,
       },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["yz2"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["yz2"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["yz2", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -147,7 +147,7 @@ describe("intai-kin retirement payment", () => {
   });
 
   it("a lower-division retiree receives the smallest intai-kin payment", () => {
-    const retiree = mockRikishi("ld", {
+    const retiree = createRikishiFixture("ld", {
       heyaId: "h1",
       rank: "jonidan",
       division: "jonidan",
@@ -163,8 +163,8 @@ describe("intai-kin retirement payment", () => {
         popularity: 50,
       },
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["ld"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["ld"] });
+    const world = createWorldFixture({
       year: 2025,
       rikishi: new Map([["ld", retiree]]),
       heyas: new Map([["h1", heya]]),

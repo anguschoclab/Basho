@@ -4,7 +4,7 @@ import { narrateAftermath } from "@/engine/bout/narrative/aftermath";
 import { narrateStakes } from "@/engine/bout/narrative/stakes";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { SeededRNG } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import { buildPipeline } from "@/engine/bout/narrative/pipeline";
@@ -46,13 +46,13 @@ function pipeline(opts: ScenarioOpts): { p: PbpPipeline; pushed: string[] } {
   const eastLosses = opts.winner === "east" ? wl : ll;
   const westWins = opts.winner === "west" ? ww : lw;
   const westLosses = opts.winner === "west" ? wl : ll;
-  const east = mockRikishi("r-east", {
+  const east = createRikishiFixture("r-east", {
     heyaId: opts.playerSide === "east" ? "h-player" : "h-npc",
     currentBashoWins: eastWins,
     currentBashoLosses: eastLosses,
     ...(opts.eastOverrides ?? {}),
   });
-  const west = mockRikishi("r-west", {
+  const west = createRikishiFixture("r-west", {
     heyaId: opts.playerSide === "west" ? "h-player" : "h-npc",
     currentBashoWins: westWins,
     currentBashoLosses: westLosses,
@@ -69,7 +69,7 @@ function pipeline(opts: ScenarioOpts): { p: PbpPipeline; pushed: string[] } {
     ...(opts.resultOverrides ?? {}),
   });
 
-  const world = makeMockWorld({ playerHeyaId: "h-player" });
+  const world = createWorldFixture({ playerHeyaId: "h-player" });
   const p = buildPipeline(result, east, west, undefined, opts.day ?? 12, opts.seed, world);
   // Snapshot channel: serialize the real accumulated lines in the original
   // harness's {text, phase, tags} shape so pins stay comparable across refactors.

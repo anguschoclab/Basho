@@ -11,7 +11,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -49,18 +49,18 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     ...(bashoNpcPosture ? { bashoNpcPosture } : {}),
     ...(customKeshoConfigs ? { customKeshoConfigs } : {}),
   } as WorldState["training"];
-  const world = makeMockWorld(worldOverrides as Parameters<typeof makeMockWorld>[0]);
+  const world = createWorldFixture(worldOverrides as Parameters<typeof createWorldFixture>[0]);
   world.training = { ...world.training, ...training };
   world.decisions = { ...world.decisions, ...decisions };
   return world;
 }
 
 function makeHeya(id: string, rikishiIds: string[] = []): Heya {
-  return makeMockHeya(id, { name: "Test Heya", oyakataId: "oy1", rikishiIds, funds: 100000 });
+  return createHeyaFixture(id, { name: "Test Heya", oyakataId: "oy1", rikishiIds, funds: 100000 });
 }
 
 function makeRikishi(id: string, rank: Rank, shikona: string): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona,
     heyaId: "h1",
     nationality: "Mongolia",

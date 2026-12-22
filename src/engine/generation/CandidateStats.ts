@@ -9,6 +9,7 @@ import { CombatProfile } from "@/engine/types/combat";
 import { clamp, clampInt } from "@/engine/utils/math";
 import {
   AGE_BY_RANK,
+  GENESIS_AGE_BY_RANK,
   PA_BY_RANK,
   PROFILE_PRESETS,
   SIZE_POTENTIAL,
@@ -92,8 +93,8 @@ export const BUST_FRACTION_MAX = 0.65;
  * Rolls age from a Gaussian biased by rank, clamped to rank-specific plausibility bounds.
  * Prodigies and late-career holdouts remain possible via the tails.
  */
-export function rollAgeForRank(rng: SeededRNG, rank: Rank): number {
-  const cfg = AGE_BY_RANK[rank];
+export function rollAgeForRank(rng: SeededRNG, rank: Rank, genesis = false): number {
+  const cfg = (genesis ? GENESIS_AGE_BY_RANK : AGE_BY_RANK)[rank];
   const raw = rng.gaussian(cfg.mean, cfg.stdDev);
   return Math.round(clamp(raw, cfg.min, cfg.max));
 }

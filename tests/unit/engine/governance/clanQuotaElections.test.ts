@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
 import type { WorldState } from "@/engine/types/world";
 import type { IchimonName } from "@/engine/types/economy";
@@ -30,19 +30,19 @@ function clanWorld(
   heyasPerClan = 3,
   opts: { oyakataYears?: Record<string, number>; polCap?: Record<string, number> } = {}
 ): WorldState {
-  const world = makeMockWorld({ year: 2026 });
+  const world = createWorldFixture({ year: 2026 });
   const stocks: Record<string, MyosekiStock> = {};
   for (const clan of CLANS) {
     for (let i = 0; i < heyasPerClan; i++) {
       const id = `${clan}-${i}`;
-      const heya = makeMockHeya(id, {
+      const heya = createHeyaFixture(id, {
         ichimon: clan,
         oyakataId: `oya-${id}`,
         politicalCapital: opts.polCap?.[id] ?? 50 + i,
         reputation: 50 + i,
       });
       world.heyas.set(id, heya);
-      world.oyakata.set(`oya-${id}`, mockOyakata("oyakata", {
+      world.oyakata.set(`oya-${id}`, createOyakataFixture("oyakata", {
         id: `oya-${id}`,
         name: `Oya ${id}`,
         shikona: `Oya${id}`,
@@ -110,7 +110,7 @@ describe("clan-quota apportionment", () => {
   it("stockless elders add +1 vote to their clan's caucus", () => {
     // 2 clans: Dewanoumi has 1 kabu; Nishonoseki none but one extra stockless elder.
     const world = clanWorld({ Dewanoumi: 1 }, 2);
-    world.oyakata.set("oya-extra", mockOyakata("oya-extra", {
+    world.oyakata.set("oya-extra", createOyakataFixture("oya-extra", {
       name: "Extra",
       shikona: "Extra",
       heyaId: "Nishonoseki-0",

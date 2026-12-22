@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CareerService } from "@/engine/lifecycle/CareerService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 import { resetMockFileSystem } from "@tests/setup/index";
 import type { WorldState } from "@/engine/types/world";
@@ -35,14 +35,14 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
   });
 
   it("archives full Rikishi to cold storage at retirement", async () => {
-    const rikishi = mockRikishi("r-retire-archive", {
+    const rikishi = createRikishiFixture("r-retire-archive", {
       birthYear: 1980,
       careerWins: 100,
       careerLosses: 50,
     });
     forcedRetirementIds.add(rikishi.id);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       seed: "test-retire-archive",
     });
@@ -70,12 +70,12 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
       .spyOn(opfsArchiveService, "archiveFullRikishiRecord")
       .mockRejectedValue(new Error("OPFS quota exceeded"));
 
-    const rikishi = mockRikishi("r-retire-fail", {
+    const rikishi = createRikishiFixture("r-retire-fail", {
       birthYear: 1980,
     });
     forcedRetirementIds.add(rikishi.id);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       seed: "test-retire-fail",
     });
@@ -93,12 +93,12 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
   });
 
   it("full Rikishi remains in historicalRikishi after retirement (not immediately summarized)", async () => {
-    const rikishi = mockRikishi("r-not-summarized", {
+    const rikishi = createRikishiFixture("r-not-summarized", {
       birthYear: 1980,
     });
     forcedRetirementIds.add(rikishi.id);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       seed: "test-not-summarized",
     });

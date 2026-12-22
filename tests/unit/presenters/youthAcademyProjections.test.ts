@@ -3,7 +3,7 @@ import { projectYouthAcademy } from "@/presenters/projections/youthAcademyProjec
 import type { WorldState } from "@/engine/types/world";
 import type { YouthAcademyState } from "@/engine/recruitment/YouthAcademyService";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { YouthProspect } from "@/engine/types/academy";
 
 function makeAcademy(overrides: Partial<YouthAcademyState> = {}): YouthAcademyState {
@@ -20,11 +20,11 @@ function makeAcademy(overrides: Partial<YouthAcademyState> = {}): YouthAcademySt
 
 function makeWorld(academy?: YouthAcademyState, cash = 100_000): WorldState {
   // Production reads heya.funds as the cash channel.
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test",
     year: 2024,
     heyas: new Map([
-      ["h1", makeMockHeya("h1", { name: "Test Heya", funds: cash, youthAcademy: academy })],
+      ["h1", createHeyaFixture("h1", { name: "Test Heya", funds: cash, youthAcademy: academy })],
     ]),
     playerHeyaId: "h1",
   });

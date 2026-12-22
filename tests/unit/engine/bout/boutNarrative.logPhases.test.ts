@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -31,9 +31,9 @@ function getLines(result: BoutResult): PbpLine[] {
 
 describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("fatigue log entry generates fatigue narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
@@ -58,9 +58,9 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   });
 
   it("bout_injury log entry generates injury narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -92,9 +92,9 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   });
 
   it("momentum_shift log entry generates momentum shift narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -119,9 +119,9 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   });
 
   it("grip_transition log entry with morozashi gained generates grip narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -159,9 +159,9 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   });
 
   it("grip_transition with morozashi lost generates loss narrative", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -196,9 +196,9 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   });
 
   it("no fatigue narrative when no fatigue log entry present", () => {
-    const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const west = createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" });
+    const world = createWorldFixture({
       competition: {},
       rikishi: new Map([
         ["r1", east],

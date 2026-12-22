@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import * as phases from "@/engine/tick/phases/index";
@@ -27,7 +27,7 @@ describe("P3.7: Monthly market placement", () => {
   });
 
   it("phase01_monthly_market early-returns when no month boundary", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: false },
@@ -44,7 +44,7 @@ describe("P3.7: Monthly market placement", () => {
 
   it("advanceOneDay does not run monthly market on non-boundary days", () => {
     // Advance one day in interim — no month boundary should fire
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       calendar: { month: 1, currentDay: 3, currentWeek: 1 },
       runtime: { daysSinceLastWeeklyTick: 0 },

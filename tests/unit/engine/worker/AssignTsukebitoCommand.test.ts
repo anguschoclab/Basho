@@ -7,7 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { setTsukebito, clearTsukebito } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("Tsukebito worker commands", () => {
   it("SET_TSUKEBITO command type is defined", () => {
@@ -43,17 +43,17 @@ describe("Tsukebito worker commands", () => {
     // with the remaining IDs, but setTsukebito early-returns if the junior is
     // already present, so removal was a no-op. clearTsukebito(seniorId, juniorId)
     // must remove exactly one junior and leave the others intact.
-    const senior = mockRikishi("senior", {
+    const senior = createRikishiFixture("senior", {
       rank: "maegashira",
       rankNumber: 3,
       tsukebitoIds: ["j1", "j2", "j3"],
       tsukebitoPlayerSet: true,
       heyaId: "h1",
     });
-    const j1 = mockRikishi("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const j2 = mockRikishi("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const j3 = mockRikishi("j3", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const world = makeMockWorld({
+    const j1 = createRikishiFixture("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
+    const j2 = createRikishiFixture("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
+    const j3 = createRikishiFixture("j3", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["senior", senior],
         ["j1", j1],
@@ -69,16 +69,16 @@ describe("Tsukebito worker commands", () => {
   });
 
   it("SET_TSUKEBITO cannot remove (it only appends — proves why REMOVE_TSUKEBITO is needed)", () => {
-    const senior = mockRikishi("senior", {
+    const senior = createRikishiFixture("senior", {
       rank: "maegashira",
       rankNumber: 3,
       tsukebitoIds: ["j1", "j2"],
       tsukebitoPlayerSet: true,
       heyaId: "h1",
     });
-    const j1 = mockRikishi("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const j2 = mockRikishi("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const world = makeMockWorld({
+    const j1 = createRikishiFixture("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
+    const j2 = createRikishiFixture("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["senior", senior],
         ["j1", j1],

@@ -14,7 +14,7 @@ import { planDivisionCallups } from "@/engine/calendar/callups";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule, mockBoutResult, createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture, createMatchSchedule, mockBoutResult, createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 const LOWER_DIVISIONS = ["makushita", "sandanme", "jonidan", "jonokuchi"] as const;
 
@@ -24,7 +24,7 @@ function mkDivision(
   rankNumber: number,
   side: "east" | "west" = "east"
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division,
     rank: division as Rikishi["rank"],
     rankNumber,
@@ -33,7 +33,7 @@ function mkDivision(
 }
 
 function buildWorld(rikishiList: Rikishi[]): WorldState {
-  const world = makeMockWorld({ seed: "callups-perf" });
+  const world = createWorldFixture({ seed: "callups-perf" });
   for (const r of rikishiList) world.rikishi.set(r.id, r);
   return world;
 }
@@ -62,7 +62,7 @@ describe("planDivisionCallups — dense-card performance", () => {
     }
     const world = buildWorld(roster);
     // 7 elapsed days × ~214 pairings ≈ 3,500 resolved matches.
-    const basho = makeMockBasho({ day: 8, matches: denseMatchCard(roster, 7) });
+    const basho = createBashoFixture({ day: 8, matches: denseMatchCard(roster, 7) });
     expect(basho.matches.length).toBeGreaterThan(1400);
 
     const t0 = performance.now();

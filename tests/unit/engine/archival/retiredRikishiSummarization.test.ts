@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
@@ -55,7 +55,7 @@ function makeSnapshot(
 }
 
 function makeFullHistoricalRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     isRetired: true,
     retirementYear: 2010,
     retirementReason: "Age",
@@ -70,7 +70,7 @@ function makeFullHistoricalRikishi(id: string, overrides: Partial<Rikishi> = {})
 
 describe("runRetiredRikishiSummarization", () => {
   it("converts full Rikishi in historicalRikishi to RetiredRikishiSummary", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([
       ["r1", makeFullHistoricalRikishi("r1")],
       ["r2", makeFullHistoricalRikishi("r2", { careerWins: 200 })],
@@ -92,7 +92,7 @@ describe("runRetiredRikishiSummarization", () => {
     const existingSummary = makeSummaryEntry("r-sum", { careerWins: 999 });
     const fullRikishi = makeFullHistoricalRikishi("r-full", { careerWins: 100 });
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r-sum", existingSummary],
       ["r-full", fullRikishi],
@@ -113,7 +113,7 @@ describe("runRetiredRikishiSummarization", () => {
   });
 
   it("writes to historicalRikishi, NOT world.rikishi (no ghost entries)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([["r1", makeFullHistoricalRikishi("r1")]]);
 
     const impact = runRetiredRikishiSummarization(world);
@@ -135,7 +135,7 @@ describe("runRetiredRikishiSummarization", () => {
       retirementReason: "Injury",
     });
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([["r-preserve", rikishi]]);
 
     const impact = runRetiredRikishiSummarization(world);
@@ -152,7 +152,7 @@ describe("runRetiredRikishiSummarization", () => {
   });
 
   it("handles empty historicalRikishi gracefully", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
 
     const impact = runRetiredRikishiSummarization(world);
@@ -163,7 +163,7 @@ describe("runRetiredRikishiSummarization", () => {
   });
 
   it("handles undefined historicalRikishi gracefully", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world missing historicalRikishi — graceful early-return path");
 
     const impact = runRetiredRikishiSummarization(world);
@@ -172,7 +172,7 @@ describe("runRetiredRikishiSummarization", () => {
   });
 
   it("metadata.source is 'runRetiredRikishiSummarization'", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([["r1", makeFullHistoricalRikishi("r1")]]);
 
     const impact = runRetiredRikishiSummarization(world);
@@ -193,7 +193,7 @@ describe("runRetiredRikishiSummarization", () => {
       retirementYear: 2008,
     });
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([["r-peak", rikishi]]);
 
     const impact = runRetiredRikishiSummarization(world);
@@ -210,7 +210,7 @@ describe("runRetiredRikishiSummarization", () => {
     const archiveSpy = opfsArchiveService.archiveFullRikishiRecord as ReturnType<typeof vi.fn>;
     archiveSpy.mockClear();
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r1", makeFullHistoricalRikishi("r1")],
       ["r2", makeFullHistoricalRikishi("r2", { careerWins: 200 })],
@@ -236,7 +236,7 @@ describe("runRetiredRikishiSummarization", () => {
     const archiveSpy = opfsArchiveService.archiveFullRikishiRecord as ReturnType<typeof vi.fn>;
     archiveSpy.mockClear();
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r-sum", makeSummaryEntry("r-sum")],
       ["r-full", makeFullHistoricalRikishi("r-full")],
@@ -255,7 +255,7 @@ describe("runRetiredRikishiSummarization", () => {
     archiveSpy.mockClear();
     archiveSpy.mockImplementation(() => Promise.reject(new Error("OPFS full")));
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r1", makeFullHistoricalRikishi("r1")],
     ]);

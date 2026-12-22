@@ -6,7 +6,7 @@ import {
   isSponsorPlayerRelevant,
 } from "@/engine/npc/eventSurfacing";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { createHeyaFixture as mockHeya, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createOyakataFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
@@ -48,7 +48,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
 
   describe("Myoseki Surfacing", () => {
     it("surfaces major for elite tier shares", () => {
-      const playerHeya = mockHeya(playerHeyaId, { funds: 0, oyakataId: "o1" });
+      const playerHeya = createHeyaFixture(playerHeyaId, { funds: 0, oyakataId: "o1" });
       world.heyas.set(playerHeyaId, playerHeya);
 
       const stock: MyosekiStock = {
@@ -67,7 +67,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
       const playerHeya = world.heyas.get(playerHeyaId)!;
       playerHeya.funds = 1000000;
       playerHeya.oyakataId = "o1";
-      const oyakata = mockOyakata("o1", { name: "Test Oyakata", traits: { ambition: 80 } });
+      const oyakata = createOyakataFixture("o1", { name: "Test Oyakata", traits: { ambition: 80 } });
       world.oyakata.set("o1", oyakata);
 
       const stock: MyosekiStock = {

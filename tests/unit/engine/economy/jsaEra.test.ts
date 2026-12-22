@@ -13,7 +13,7 @@ import {
 import { payBashoTeate, paySanyakuBashoAllowance } from "@/engine/lifecycle/PrizeDistribution";
 import { announceJsaBulletins } from "@/engine/media/MediaEventService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { RikishiEconomics } from "@/engine/types/economy";
 
@@ -125,14 +125,14 @@ describe("payBashoTeate — teate + shoshi-kin + kachikoshi-kin (real JSA worked
   // The 2026-11 ShuPre worked example: a makushita rikishi going 6-1 earns
   // ¥226,000 under the legacy schedule and ¥254,000 under the revised one.
   const worldWith = (year: number): WorldState => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "makushita",
       division: "makushita",
       currentBashoWins: 6,
       currentBashoLosses: 1,
       economics: econ(),
     });
-    return makeMockWorld({
+    return createWorldFixture({
       year,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -154,14 +154,14 @@ describe("payBashoTeate — teate + shoshi-kin + kachikoshi-kin (real JSA worked
   it("absence days count in the loss column for kachikoshi-kin (負け数には休場も含む)", () => {
     // 4-1 makushita whose last two days were missed after a withdrawal:
     // record 4-1-2 → losses for the formula = 1 + 2 absences → net 1 point.
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "makushita",
       division: "makushita",
       currentBashoWins: 4,
       currentBashoLosses: 1,
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -172,14 +172,14 @@ describe("payBashoTeate — teate + shoshi-kin + kachikoshi-kin (real JSA worked
   });
 
   it("make-koshi pays no kachikoshi bonus", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "jonidan",
       division: "jonidan",
       currentBashoWins: 3,
       currentBashoLosses: 4,
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -190,14 +190,14 @@ describe("payBashoTeate — teate + shoshi-kin + kachikoshi-kin (real JSA worked
   });
 
   it("sekitori get nothing from the non-sekitori pipeline", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       currentBashoWins: 10,
       currentBashoLosses: 5,
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2027,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -234,14 +234,14 @@ describe("jsaSanyakuBashoAllowance — honbasho special allowance", () => {
 
 describe("paySanyakuBashoAllowance", () => {
   it("pays the full allowance to a yokozuna who contested all 15 days", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "yokozuna",
       division: "makuuchi",
       currentBashoWins: 11,
       currentBashoLosses: 4,
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -251,14 +251,14 @@ describe("paySanyakuBashoAllowance", () => {
   });
 
   it("pays nothing on full kyujo", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       currentBashoWins: 0,
       currentBashoLosses: 0,
       economics: econ(),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       rikishi: new Map([["r1", r]]),
       activeRikishiIds: new Set(["r1"]),
@@ -277,7 +277,7 @@ describe("jsaJungyoStipendMultiplier", () => {
 
 describe("announceJsaBulletins — JSA rule-change news items", () => {
   const worldAt = (year: number, month: number): WorldState =>
-    makeMockWorld({
+    createWorldFixture({
       year,
       calendar: { currentWeek: 1, month, currentDay: 1 },
       economy: {

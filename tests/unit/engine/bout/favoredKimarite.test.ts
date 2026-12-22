@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { PushBattleState, EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Division } from "@/engine/types/banzuke";
@@ -15,8 +15,8 @@ const DIVISION: Division = "makuuchi";
 const META = { tone: "classic", drift: {} };
 
 function makeEngineState(eastLeadFoot: number, westLeadFoot: number): EngineStateV2 {
-  const east = mockRikishi("e");
-  const west = mockRikishi("w");
+  const east = createRikishiFixture("e");
+  const west = createRikishiFixture("w");
   const eastBody = initPhysicalBody(east, "east");
   const westBody = initPhysicalBody(west, "west");
   eastBody.leadingFootX = eastLeadFoot;
@@ -53,14 +53,14 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
   it("adds +0.08 to successProbability when winner favors the classified technique", () => {
     // Use technique=0 so techBonus=0 → base prob=0.8, boosted=0.88 (no cap interference)
     // style:"oshi" so isPusher condition passes for oshidashi selection
-    const eastWithFavored = mockRikishi("east", {
+    const eastWithFavored = createRikishiFixture("east", {
       style: "oshi",
       favoredKimarite: ["oshidashi"],
       stats: {
         technique: 0,
       },
     });
-    const west = mockRikishi("west", { stats: { technique: 0 },});
+    const west = createRikishiFixture("west", { stats: { technique: 0 },});
 
     // Push battle with east near edge (east at 3.8+, west near 0)
     // Actually: westNearEdge = abs(westLeadFoot) > 3.5 → pusherSide = east
@@ -85,8 +85,8 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     st.phase = { tag: "push_battle", state: push };
 
     // Run without favored — get baseline successProbability
-    const eastNoFavored = mockRikishi("east-no-fav", { style: "oshi", stats: { technique: 0 },}); // no favoredKimarite
-    const westNoFavored = mockRikishi("west-no-favored");
+    const eastNoFavored = createRikishiFixture("east-no-fav", { style: "oshi", stats: { technique: 0 },}); // no favoredKimarite
+    const westNoFavored = createRikishiFixture("west-no-favored");
     const baseAttempt = evaluateKimariteAttempt(
       eastNoFavored,
       westNoFavored,
@@ -127,8 +127,8 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
   it("does NOT boost when winner's favoredKimarite does not include the classified technique", () => {
     // East favors yoritaoshi (belt_battle-only) — in a push_battle it is never applicable,
     // so the 1.5× weight boost has no effect and successProbability equals the no-favor base.
-    const east = mockRikishi("east", { style: "oshi", favoredKimarite: ["yoritaoshi"] });
-    const west = mockRikishi("west");
+    const east = createRikishiFixture("east", { style: "oshi", favoredKimarite: ["yoritaoshi"] });
+    const west = createRikishiFixture("west");
 
     const westLeadFoot = -3.8;
     const st = makeEngineState(0, westLeadFoot);
@@ -149,7 +149,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     };
     st.phase = { tag: "push_battle", state: push };
 
-    const noFavor = mockRikishi("east-no-favor", { style: "oshi" });
+    const noFavor = createRikishiFixture("east-no-favor", { style: "oshi" });
     const base = evaluateKimariteAttempt(
       noFavor,
       west,
@@ -179,7 +179,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
   it("caps boosted successProbability at 0.97", () => {
     // Craft a situation where base probability is already 0.92 (morozashi yorikiri)
     // + 0.08 favored boost would exceed 0.97 → must be capped
-    const east = mockRikishi("east");
+    const east = createRikishiFixture("east");
     // West near edge, east has morozashi grip
     const westLeadFoot = -3.9;
     const st = makeEngineState(0, westLeadFoot);
@@ -187,7 +187,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
     // so instead verify the cap holds with a high techBonus scenario.
     // Use technique=100 → techBonus = 0.2, base edge oshidashi=0.75+0.2=0.95
     // With +0.08 favored → 1.03, should cap at 0.97
-    const eastHighTech = mockRikishi("east-high", {
+    const eastHighTech = createRikishiFixture("east-high", {
       style: "oshi",
       favoredKimarite: ["oshidashi"],
       stats: {
@@ -213,7 +213,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
 
     const attempt = evaluateKimariteAttempt(
       eastHighTech,
-      mockRikishi("west"),
+      createRikishiFixture("west"),
       push,
       null,
       st,

@@ -6,15 +6,15 @@ import {
   adjustKoenkaiBandToPrestige,
 } from "@/engine/economy/SponsorshipService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createKoenkai, createSponsor } from "@tests/helpers/utils/factoryCore";
 import type { Koenkai, Sponsor, SponsorPool } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("computeHeyaPrestigeScore", () => {
   it("yokozuna contributes 40 points", () => {
-    const r = mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -22,9 +22,9 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("ozeki contributes 30 points", () => {
-    const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -32,9 +32,9 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("sekiwake contributes 20 points", () => {
-    const r = mockRikishi("r1", { rank: "sekiwake", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "sekiwake", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -42,9 +42,9 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("komusubi contributes 15 points", () => {
-    const r = mockRikishi("r1", { rank: "komusubi", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "komusubi", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -52,9 +52,9 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("maegashira contributes 8 points", () => {
-    const r = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -62,9 +62,9 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("juryo contributes 4 points", () => {
-    const r = mockRikishi("r1", { rank: "juryo", division: "juryo" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "juryo", division: "juryo" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -75,14 +75,14 @@ describe("computeHeyaPrestigeScore", () => {
     const rikishi: Rikishi[] = [];
     const rikishiMap = new Map();
     for (let i = 0; i < 4; i++) {
-      const r = mockRikishi(`r${i}`, { rank: "yokozuna", division: "makuuchi" });
+      const r = createRikishiFixture(`r${i}`, { rank: "yokozuna", division: "makuuchi" });
       rikishi.push(r);
       rikishiMap.set(`r${i}`, r);
     }
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       rikishiIds: rikishi.map((r) => r.id),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: rikishiMap,
       heyas: new Map([["h1", heya]]),
     });
@@ -90,15 +90,15 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("empty roster → 0", () => {
-    const heya = makeMockHeya("h1", { rikishiIds: [] });
-    const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
+    const heya = createHeyaFixture("h1", { rikishiIds: [] });
+    const world = createWorldFixture({ heyas: new Map([["h1", heya]]) });
     expect(computeHeyaPrestigeScore(heya, world)).toBe(0);
   });
 
   it("scores prestige once per rikishi when ID is duplicated", () => {
-    const r = mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -136,10 +136,10 @@ describe("targetKoenkaiBandFromPrestige", () => {
 
 describe("recalculateKoenkaiBand — prestige-based", () => {
   it("heya with 2 yokozuna → prestige 80 → powerful", () => {
-    const r1 = mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" });
-    const r2 = mockRikishi("r2", { rank: "yokozuna", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"] });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" });
+    const r2 = createRikishiFixture("r2", { rank: "yokozuna", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -150,9 +150,9 @@ describe("recalculateKoenkaiBand — prestige-based", () => {
   });
 
   it("heya with 1 ozeki → prestige 30 → moderate", () => {
-    const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -160,9 +160,9 @@ describe("recalculateKoenkaiBand — prestige-based", () => {
   });
 
   it("heya with only makushita → prestige 0 → none", () => {
-    const r = mockRikishi("r1", { rank: "makushita", division: "makushita" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "makushita", division: "makushita" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });
@@ -177,7 +177,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     currentBand: Koenkai["strengthBand"],
     members: Koenkai["members"] = []
   ) {
-    const heya = makeMockHeya("h1", { rikishiIds: heyaRikishiIds, koenkaiId: "k1" });
+    const heya = createHeyaFixture("h1", { rikishiIds: heyaRikishiIds, koenkaiId: "k1" });
     const koenkai = createKoenkai("k1", {
       heyaId: "h1",
       strengthBand: currentBand,
@@ -187,7 +187,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
       sponsors: new Map<string, Sponsor>(),
       koenkais: new Map([["k1", koenkai]]),
     };
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi: rikishiMap,
       heyas: new Map([["h1", heya]]),
       economy: { sponsorPool },
@@ -195,7 +195,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
   }
 
   it("downgrades band when prestige drops (powerful → none)", () => {
-    const r = mockRikishi("r1", { rank: "makushita", division: "makushita" });
+    const r = createRikishiFixture("r1", { rank: "makushita", division: "makushita" });
     const world = makeWorldWithKoenkai(["r1"], new Map([["r1", r]]), "powerful", [
       {
         relId: "sr1",
@@ -227,7 +227,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
   });
 
   it("downgrades band and trims weakest members proportional to gap", () => {
-    const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
+    const r = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
     const world = makeWorldWithKoenkai(
       ["r1"],
       new Map([["r1", r]]),
@@ -274,18 +274,18 @@ describe("adjustKoenkaiBandToPrestige", () => {
   });
 
   it("upgrades band when prestige rises (none → moderate)", () => {
-    const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
+    const r = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
     const sponsors = new Map<string, Sponsor>([
       ["s1", createSponsor("s1", { active: false, tier: "T2" })],
       ["s2", createSponsor("s2", { active: false, tier: "T1" })],
     ]);
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"], koenkaiId: "k1" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"], koenkaiId: "k1" });
     const koenkai = createKoenkai("k1", {
       heyaId: "h1",
       strengthBand: "none",
       members: [],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
       economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } },
@@ -304,7 +304,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
   });
 
   it("no change when band already matches prestige", () => {
-    const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
+    const r = createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
     const world = makeWorldWithKoenkai(["r1"], new Map([["r1", r]]), "moderate", [
       {
         relId: "sr1",
@@ -326,9 +326,9 @@ describe("adjustKoenkaiBandToPrestige", () => {
   });
 
   it("handles empty sponsor pool gracefully", () => {
-    const r = mockRikishi("r1", { rank: "makushita", division: "makushita" });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"], koenkaiId: "k1" });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r1", { rank: "makushita", division: "makushita" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"], koenkaiId: "k1" });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
     });

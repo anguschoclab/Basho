@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
@@ -32,13 +32,13 @@ function makeBoutResult(
 }
 
 function makeWorld(): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test-77-pressure",
     year: 2025,
     week: 1,
     dayIndexGlobal: 1,
     cyclePhase: "active_basho",
-    currentBasho: makeMockBasho({ year: 2025, day: 14, isActive: true }),
+    currentBasho: createBashoFixture({ year: 2025, day: 14, isActive: true }),
   });
 }
 
@@ -49,12 +49,12 @@ function runNarrative(
   westLosses: number,
   winner: "east" | "west"
 ) {
-  const east = mockRikishi("east-1", {
+  const east = createRikishiFixture("east-1", {
     shikona: "EastMan",
     currentBashoWins: eastWins,
     currentBashoLosses: eastLosses,
   });
-  const west = mockRikishi("west-1", {
+  const west = createRikishiFixture("west-1", {
     shikona: "WestMan",
     currentBashoWins: westWins,
     currentBashoLosses: westLosses,

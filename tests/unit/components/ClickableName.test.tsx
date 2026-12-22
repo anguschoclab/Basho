@@ -8,7 +8,7 @@ import {
   OyakataName,
 } from "@/components/shared/ClickableName";
 import { GameContext, type GameContextValue } from "@/state/game/gameContextInstance";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -21,8 +21,8 @@ vi.mock("@tanstack/react-router", async () =>
 
 // ── Helpers ────────────────────────────────────────────────
 function worldWithOyakata(id: string): WorldState {
-  const world = makeMockWorld();
-  world.oyakata.set(id, mockOyakata(id, { name: "Chiganoura" } as Partial<Oyakata>));
+  const world = createWorldFixture();
+  world.oyakata.set(id, createOyakataFixture(id, { name: "Chiganoura" } as Partial<Oyakata>));
   return world;
 }
 
@@ -296,7 +296,7 @@ describe("ClickableName type=oyakata", () => {
 
   it("renders plain text when the oyakata id is absent from the world", () => {
     renderWithWorld(
-      makeMockWorld(),
+      createWorldFixture(),
       <ClickableName type="oyakata" id="o-missing" name="Ghost" />
     );
     expect(screen.queryByTestId("router-link")).toBeNull();

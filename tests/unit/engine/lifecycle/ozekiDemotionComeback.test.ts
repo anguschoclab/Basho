@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockBashoResult, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, mockBashoResult, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 
 function createComebackWorld(yushoId: string, wasDemoted: boolean | undefined, wins: number = 14): WorldState {
-  const rikishi = mockRikishi(yushoId, {
+  const rikishi = createRikishiFixture(yushoId, {
     rank: "sekiwake",
     division: "makuuchi",
     wasDemotedFromOzeki: wasDemoted,
@@ -17,7 +17,7 @@ function createComebackWorld(yushoId: string, wasDemoted: boolean | undefined, w
     milestones: [],
   });
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: new Map([[yushoId, rikishi]]),
     year: 2025,
     cyclePhase: "post_basho",
@@ -38,9 +38,9 @@ function createComebackWorld(yushoId: string, wasDemoted: boolean | undefined, w
       }),
     ],
     heyas: new Map([
-      ["heya-1", makeMockHeya("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
+      ["heya-1", createHeyaFixture("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
     ]),
-    oyakata: new Map([["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
+    oyakata: new Map([["oyakata-1", createOyakataFixture("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
   });
 
   return world;
@@ -119,7 +119,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
   });
 
   it("does not clear wasDemotedFromOzeki when no comeback yusho (non-winner)", () => {
-    const rikishi = mockRikishi("r7", {
+    const rikishi = createRikishiFixture("r7", {
       rank: "sekiwake",
       division: "makuuchi",
       wasDemotedFromOzeki: true,
@@ -130,7 +130,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
       milestones: [],
     });
 
-    const winner = mockRikishi("winner", {
+    const winner = createRikishiFixture("winner", {
       rank: "yokozuna",
       division: "makuuchi",
       wasDemotedFromOzeki: false,
@@ -141,7 +141,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
       milestones: [],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r7", rikishi],
         ["winner", winner],
@@ -168,12 +168,12 @@ describe("Ozeki Demotion Comeback Tracking", () => {
         }),
       ],
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { name: "Stable 1", oyakataId: "oyakata-1" })],
-        ["heya-2", makeMockHeya("heya-2", { name: "Stable 2", oyakataId: "oyakata-2" })],
+        ["heya-1", createHeyaFixture("heya-1", { name: "Stable 1", oyakataId: "oyakata-1" })],
+        ["heya-2", createHeyaFixture("heya-2", { name: "Stable 2", oyakataId: "oyakata-2" })],
       ]),
       oyakata: new Map([
-        ["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Oyakata 1" })],
-        ["oyakata-2", mockOyakata("oyakata-2", { age: 50, name: "Oyakata 2" })],
+        ["oyakata-1", createOyakataFixture("oyakata-1", { age: 50, name: "Oyakata 1" })],
+        ["oyakata-2", createOyakataFixture("oyakata-2", { age: 50, name: "Oyakata 2" })],
       ]),
     });
 

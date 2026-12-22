@@ -16,7 +16,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -25,7 +25,7 @@ function injuredRikishi(
   heyaId: string,
   severity: "minor" | "moderate" | "serious"
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     id,
     heyaId,
     injured: true,
@@ -64,7 +64,7 @@ function bashoWorld(opts: {
     });
   }
   for (const e of opts.entrants) {
-    rikishi.set(e.id, mockRikishi(e.id, { id: e.id, heyaId: e.heyaId }));
+    rikishi.set(e.id, createRikishiFixture(e.id, { id: e.id, heyaId: e.heyaId }));
   }
   const standings = toKeyedMap(
     Object.entries(opts.standings ?? {}),
@@ -72,7 +72,7 @@ function bashoWorld(opts: {
     ([, s]) => ({ ...s })
   );
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     cyclePhase: "active_basho",
     rikishi,
     week: 20,
@@ -88,7 +88,7 @@ function bashoWorld(opts: {
     isActive: true,
   } as BashoState;
 
-  const oyakata: Oyakata = mockOyakata("o-npc", {
+  const oyakata: Oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",
     archetype: opts.archetype ?? "nurturer",
     traits: { ...TRAITS, ...opts.traits },
@@ -97,8 +97,8 @@ function bashoWorld(opts: {
     name: "Npc Oyakata",
   });
   world.oyakata.set("o-npc", oyakata);
-  world.heyas.set("h-npc", mockHeya("h-npc", { oyakataId: "o-npc" }));
-  world.heyas.set("h-player", mockHeya("h-player", { oyakataId: "o-player" }));
+  world.heyas.set("h-npc", createHeyaFixture("h-npc", { oyakataId: "o-npc" }));
+  world.heyas.set("h-player", createHeyaFixture("h-player", { oyakataId: "o-player" }));
   world.playerHeyaId = "h-player";
   return world;
 }
@@ -114,7 +114,7 @@ describe("phase01_basho_npc_tactics — phase registration", () => {
   });
 
   it("is a no-op outside active_basho", () => {
-    const world = makeMockWorld({ cyclePhase: "interim" });
+    const world = createWorldFixture({ cyclePhase: "interim" });
     const impact = phase01_basho_npc_tactics(world);
     expect(impact.worldFields).toBeUndefined();
     expect(impact.entities).toBeUndefined();

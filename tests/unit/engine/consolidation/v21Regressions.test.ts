@@ -6,7 +6,7 @@
  * Item ids reference docs/audit/archive/bug-registry-v21.md.
  */
 import { describe, it, expect, vi } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createSponsor, createSponsorRelationship, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createSponsor, createSponsorRelationship, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
@@ -104,19 +104,19 @@ function win(day: number, winner: string, loser: string, n: number): MatchSchedu
 // already scopes to makuuchi with the comment "a lower-division zensho must
 // never outrank it"; the AM committee must agree with the PM verdict.
 describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
-  function buildWorld(): { world: WorldState; basho: ReturnType<typeof makeMockBasho> } {
-    const world = makeMockWorld({});
-    const jLeader = mockRikishi("j-lead", { division: "juryo" });
-    const mLeader = mockRikishi("m-lead", {
+  function buildWorld(): { world: WorldState; basho: ReturnType<typeof createBashoFixture> } {
+    const world = createWorldFixture({});
+    const jLeader = createRikishiFixture("j-lead", { division: "juryo" });
+    const mLeader = createRikishiFixture("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const candidate = mockRikishi("cand", {
+    const candidate = createRikishiFixture("cand", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const pendingE = mockRikishi("pend-e", { division: "juryo" });
-    const pendingW = mockRikishi("pend-w", { division: "juryo" });
+    const pendingE = createRikishiFixture("pend-e", { division: "juryo" });
+    const pendingW = createRikishiFixture("pend-w", { division: "juryo" });
     for (const r of [jLeader, mLeader, candidate, pendingE, pendingW]) world.rikishi.set(r.id, r);
 
     // Resolved day<15 bouts: candidate racks up 8 wins, one scalp = m-lead.
@@ -124,7 +124,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
     for (let i = 0; i < 7; i++) resolved.push(win(i + 1, "cand", `fodder-${i}`, i));
     resolved.push(win(8, "cand", "m-lead", 8));
     const fodder = [...Array(7)].map((_, i) =>
-      mockRikishi(`fodder-${i}`, { division: "makuuchi" })
+      createRikishiFixture(`fodder-${i}`, { division: "makuuchi" })
     );
     for (const r of fodder) world.rikishi.set(r.id, r);
 
@@ -134,7 +134,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
       // no extra makuuchi stats enter the pool.
       { boutId: "d15-pend", day: 15, eastRikishiId: "pend-e", westRikishiId: "pend-w" },
     ];
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 15,
       matches,
       standings: new Map([
@@ -183,7 +183,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
       relationships: [mkRel("rel-1", "h1"), mkRel("rel-2", "h2")],
       loyalty: 50,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       week: 50,
       economy: {
         sponsorPool: {
@@ -251,7 +251,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
 // +3 eligibility windows read `undefined` and NEVER fire.
 describe("V21-07 — TalentCandidate.poolType is persisted at generation", () => {
   it("generateCandidate writes poolType onto the returned candidate", () => {
-    const world = makeMockWorld({ year: 2030 });
+    const world = createWorldFixture({ year: 2030 });
     const rng = rngForWorld(world, "scouting", "v21-07");
     const uni = generateCandidate({
       id: "uni-1",
@@ -277,14 +277,14 @@ describe("V21-07 — TalentCandidate.poolType is persisted at generation", () =>
 // sibling `popularity` clamps at 100.
 describe("V20-E10 — marketability clamps at 100", () => {
   it("a kinboshi bout cannot push marketability past 100", () => {
-    const winner = mockRikishi("w", {
+    const winner = createRikishiFixture("w", {
       division: "makuuchi",
       heyaId: "h1",
       marketability: 99,
     });
-    const loser = mockRikishi("l", { division: "makuuchi" });
-    const heya = mockHeya("h1", { rikishiIds: ["w"] });
-    const world = makeMockWorld({
+    const loser = createRikishiFixture("l", { division: "makuuchi" });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["w"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w", winner],
         ["l", loser],
@@ -317,13 +317,13 @@ describe("V20-E10 — marketability clamps at 100", () => {
 // wrong man while the resolver's own victory line names the right one.
 describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout's", () => {
   it("press conference context carries the resolver's winner for juryo", () => {
-    const mLeader = mockRikishi("m-lead", {
+    const mLeader = createRikishiFixture("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
     });
-    const jKuji = mockRikishi("j-kuji", { division: "juryo" });
-    const jLoser = mockRikishi("j-loser", { division: "juryo" });
-    const world = makeMockWorld({
+    const jKuji = createRikishiFixture("j-kuji", { division: "juryo" });
+    const jLoser = createRikishiFixture("j-loser", { division: "juryo" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m-lead", mLeader],
         ["j-kuji", jKuji],
@@ -333,7 +333,7 @@ describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout
     // Single clear makuuchi winner (no top playoff); juryo tied at the top →
     // division playoff path → our stub returns winner=j-kuji with the last
     // bout won by j-loser.
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       day: 15,
       standings: new Map([
         ["m-lead", { wins: 13, losses: 2 }],

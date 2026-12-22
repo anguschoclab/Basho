@@ -8,7 +8,7 @@ import {
   MASS_CA_SHARE,
   massScore,
 } from "@/engine/development/caPa";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
 const stats = (v: number): RikishiStats =>
@@ -35,8 +35,8 @@ describe("CA_STAT_WEIGHTS", () => {
 
 describe("mass in CA", () => {
   it("a bigger frame reads higher CA at equal skill — Enho vs an ozeki physique", () => {
-    const light = currentAbility(mockRikishi("l", { stats: { ...stats(60), weight: 100 } }));
-    const heavy = currentAbility(mockRikishi("h", { stats: { ...stats(60), weight: 200 } }));
+    const light = currentAbility(createRikishiFixture("l", { stats: { ...stats(60), weight: 100 } }));
+    const heavy = currentAbility(createRikishiFixture("h", { stats: { ...stats(60), weight: 200 } }));
     expect(heavy).toBeGreaterThan(light);
     // 100kg → massScore ~8 vs 200kg → ~92: ~17 CA points of pure frame
     expect(heavy - light).toBeGreaterThanOrEqual(15);
@@ -53,9 +53,9 @@ describe("mass in CA", () => {
 describe("currentAbility", () => {
   it("maps uniform stats onto the 0–200 scale (150kg frame adds its mass share)", () => {
     // massScore(150)=50 × 0.12 = 6 on the 0–100 scale → +12 CA
-    expect(currentAbility(mockRikishi("r0", { stats: stats(0) }))).toBe(12);
-    expect(currentAbility(mockRikishi("r50", { stats: stats(50) }))).toBe(100);
-    expect(currentAbility(mockRikishi("r100", { stats: stats(100) }))).toBe(188);
+    expect(currentAbility(createRikishiFixture("r0", { stats: stats(0) }))).toBe(12);
+    expect(currentAbility(createRikishiFixture("r50", { stats: stats(50) }))).toBe(100);
+    expect(currentAbility(createRikishiFixture("r100", { stats: stats(100) }))).toBe(188);
   });
 
   it("is monotonic in every weighted stat", () => {
@@ -63,20 +63,20 @@ describe("currentAbility", () => {
       const base = stats(50);
       const bumped = { ...base, [key]: base[key] + 20 } as RikishiStats;
       expect(
-        currentAbility(mockRikishi("r", { stats: bumped })),
+        currentAbility(createRikishiFixture("r", { stats: bumped })),
         `${key} bump should raise CA`
-      ).toBeGreaterThan(currentAbility(mockRikishi("r", { stats: base })));
+      ).toBeGreaterThan(currentAbility(createRikishiFixture("r", { stats: base })));
     }
   });
 
   it("is capped at 200 for over-100 stats", () => {
-    expect(currentAbility(mockRikishi("r", { stats: stats(120) }))).toBe(200);
+    expect(currentAbility(createRikishiFixture("r", { stats: stats(120) }))).toBe(200);
   });
 });
 
 describe("potentialAbility", () => {
   it("applies ceilingFraction to the potential stats", () => {
-    const r = mockRikishi("r", {
+    const r = createRikishiFixture("r", {
       stats: stats(60),
       potential: {
         stats: stats(100),
@@ -89,7 +89,7 @@ describe("potentialAbility", () => {
       },
     });
     expect(potentialAbility(r)).toBe(200);
-    const capped = mockRikishi("r2", {
+    const capped = createRikishiFixture("r2", {
       stats: stats(60),
       potential: {
         stats: stats(100),
@@ -105,7 +105,7 @@ describe("potentialAbility", () => {
   });
 
   it("PA is never below CA — a realized player has met his potential", () => {
-    const r = mockRikishi("r", {
+    const r = createRikishiFixture("r", {
       stats: stats(80),
       potential: {
         stats: stats(60),
@@ -121,7 +121,7 @@ describe("potentialAbility", () => {
   });
 
   it("falls back to currentAbility when no potential block exists", () => {
-    const r = mockRikishi("r", { stats: stats(55), potential: undefined });
+    const r = createRikishiFixture("r", { stats: stats(55), potential: undefined });
     expect(potentialAbility(r)).toBe(currentAbility(r));
   });
 });

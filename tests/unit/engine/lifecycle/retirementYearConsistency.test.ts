@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { CareerService } from "@/engine/lifecycle/CareerService";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("retirementYearConsistency — all paths stamp world.year", () => {
   it("CareerService.processRetirements stamps retirementYear = world.year (2050)", () => {
-    const r = mockRikishi("r45a", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r45a"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r45a", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r45a"] });
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-career-year",
@@ -26,9 +26,9 @@ describe("retirementYearConsistency — all paths stamp world.year", () => {
   });
 
   it("runRetirements stamps retirementYear = world.year (2050)", () => {
-    const r = mockRikishi("r45b", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
-    const heya = makeMockHeya("heya-2", { rikishiIds: ["r45b"] });
-    const world = makeMockWorld({
+    const r = createRikishiFixture("r45b", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
+    const heya = createHeyaFixture("heya-2", { rikishiIds: ["r45b"] });
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-gov-year",
@@ -47,14 +47,14 @@ describe("retirementYearConsistency — all paths stamp world.year", () => {
   it("honors pendingIntaiReason unconditionally — no re-roll (P1 mid-basho intai)", () => {
     // Age-20 rikishi: the probabilistic check can NEVER retire him, so any
     // retirement here must come from the announced intai flag.
-    const r = mockRikishi("intai1", {
+    const r = createRikishiFixture("intai1", {
       birthYear: 2030,
       rank: "juryo",
       stats: { power: 60 },
       pendingIntaiReason: "Career-ending injury",
     });
-    const heya = makeMockHeya("heya-3", { rikishiIds: ["intai1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-3", { rikishiIds: ["intai1"] });
+    const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
       seed: "test-intai",

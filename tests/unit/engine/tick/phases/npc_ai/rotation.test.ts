@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -13,7 +13,7 @@ import {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function makeOyakataForHeya(heyaId: string): Oyakata {
-  return mockOyakata(`oy_${heyaId}`, {
+  return createOyakataFixture(`oy_${heyaId}`, {
     heyaId,
     archetype: "traditionalist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
@@ -22,7 +22,7 @@ function makeOyakataForHeya(heyaId: string): Oyakata {
 
 function makeHeyaWithOyakata(id: string): { heya: Heya; oyakata: Oyakata } {
   const oyakata = makeOyakataForHeya(id);
-  const heya = mockHeya(id, {
+  const heya = createHeyaFixture(id, {
     oyakataId: oyakata.id,
     rikishiIds: [],
   });
@@ -44,7 +44,7 @@ function buildWorldWithNpcHeyas(
 
   // Player heya
   const playerId = opts.playerHeyaId ?? "player";
-  const playerHeya = mockHeya(playerId, {
+  const playerHeya = createHeyaFixture(playerId, {
     oyakataId: `oy_${playerId}`,
   });
   heyas.set(playerId, playerHeya);
@@ -58,7 +58,7 @@ function buildWorldWithNpcHeyas(
     oyakata.set(oy.id, oy);
   }
 
-  return makeMockWorld({
+  return createWorldFixture({
     heyas,
     oyakata,
     playerHeyaId: playerId,
@@ -290,7 +290,7 @@ describe("NPC AI rotation", () => {
       const rikishiMap = new Map(world.rikishi);
       for (let i = 0; i < 35; i++) {
         const rId = `overflow_r_${i}`;
-        const r = mockRikishi(rId, { heyaId: "npc_00" });
+        const r = createRikishiFixture(rId, { heyaId: "npc_00" });
         rikishiMap.set(rId, r);
         rikishiIds.push(rId);
       }

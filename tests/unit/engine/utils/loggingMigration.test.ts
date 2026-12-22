@@ -5,7 +5,7 @@ import { applyOyakataCreationConfig } from "@/engine/generation/applyOyakataConf
 import { generateGovernanceHeadline } from "@/engine/media/MediaEventService";
 import { advanceDays } from "@/engine/tick/tickDaily";
 import { interpolate } from "@/engine/bard/BardEngine";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("logging migration to Logger", () => {
@@ -53,7 +53,7 @@ describe("logging migration to Logger", () => {
 
   describe("applyOyakataConfig.ts", () => {
     it("routes 'Heya not found' through logger.warn with context 'applyOyakataCreationConfig'", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       applyOyakataCreationConfig(world, "nonexistent-heya", {
         backstoryId: "former_ozeki",
         name: "Test",
@@ -66,10 +66,10 @@ describe("logging migration to Logger", () => {
     });
 
     it("routes 'Unknown backstoryId' through logger.warn", () => {
-      const world = makeMockWorld();
-      const heya = makeMockHeya("h-player", { oyakataId: "oy-player" });
+      const world = createWorldFixture();
+      const heya = createHeyaFixture("h-player", { oyakataId: "oy-player" });
       world.heyas.set("h-player", heya);
-      world.oyakata.set("oy-player", mockOyakata("oy-player", { heyaId: "h-player" }));
+      world.oyakata.set("oy-player", createOyakataFixture("oy-player", { heyaId: "h-player" }));
       applyOyakataCreationConfig(world, "h-player", {
         backstoryId: "nonexistent",
         name: "Test",
@@ -85,7 +85,7 @@ describe("logging migration to Logger", () => {
   describe("MediaEventService.ts", () => {
     it("does not call console.log directly for governance headline", () => {
       const consoleLogSpy = vi.spyOn(console, "log");
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         mediaState: {
           version: "1.0.0",
           headlines: [],
@@ -101,7 +101,7 @@ describe("logging migration to Logger", () => {
           absenceAnnouncements: [],
         },
       } as Partial<WorldState>);
-      world.heyas.set("h1", makeMockHeya("h1"));
+      world.heyas.set("h1", createHeyaFixture("h1"));
 
       generateGovernanceHeadline({
         world,
@@ -121,7 +121,7 @@ describe("logging migration to Logger", () => {
 
   describe("tickDaily.ts", () => {
     it("routes advanceDays cap warning through logger.warn with context 'advanceDays'", () => {
-      const world = makeMockWorld({ dayIndexGlobal: 0 });
+      const world = createWorldFixture({ dayIndexGlobal: 0 });
       advanceDays(world, 9999);
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining("exceeds MAX_DAYS_ADVANCE"),

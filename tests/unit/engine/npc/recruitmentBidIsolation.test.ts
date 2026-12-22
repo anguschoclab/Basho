@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { AIPlan } from "@/engine/npc/types";
 
@@ -40,17 +40,17 @@ describe("Recruitment bid policy isolation (V14-B10)", () => {
   const oyaA = "oya-a" as Id;
   const oyaB = "oya-b" as Id;
 
-  let world: ReturnType<typeof makeMockWorld>;
+  let world: ReturnType<typeof createWorldFixture>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
-    world = makeMockWorld({ week: 1, year: 1990 });
+    world = createWorldFixture({ week: 1, year: 1990 });
     for (const [hid, oid] of [
       [heyaA, oyaA],
       [heyaB, oyaB],
     ] as const) {
-      const heya = mockHeya(hid, { oyakataId: oid });
-      const oya = mockOyakata(oid, { heyaId: hid });
+      const heya = createHeyaFixture(hid, { oyakataId: oid });
+      const oya = createOyakataFixture(oid, { heyaId: hid });
       world.heyas.set(hid, heya);
       world.oyakata.set(oid, oya);
     }

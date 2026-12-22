@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { bestTierAllowed } from "@/engine/banzuke/promotionLogic";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -119,12 +119,12 @@ describe("Ozeki reclaim — updateBanzuke integration", () => {
       ["k2", { rikishiId: "k2", wins: 8, losses: 7 } as BashoPerformance],
     ]);
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
     // Set up rikishi with wasDemotedFromOzeki flag
     world.rikishi.set(
       "reclaim",
-      mockRikishi("reclaim", {
+      createRikishiFixture("reclaim", {
         rank: "sekiwake",
         division: "makuuchi",
         wasDemotedFromOzeki: true,
@@ -135,7 +135,7 @@ describe("Ozeki reclaim — updateBanzuke integration", () => {
       if (e.rikishiId === "reclaim") continue;
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, {
+        createRikishiFixture(e.rikishiId, {
           rank: e.position.rank,
           division: e.division,
           heyaId: "heya-1",

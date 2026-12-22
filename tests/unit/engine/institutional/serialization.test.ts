@@ -4,14 +4,14 @@
 
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("institutional state round-trip", () => {
   it("oyakata.tenure survives save/load", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.oyakata.set(
       "o1",
-      mockOyakata("o1", {
+      createOyakataFixture("o1", {
         heyaId: "h1",
         age: 55,
         yearsInCharge: 4,
@@ -34,8 +34,8 @@ describe("institutional state round-trip", () => {
   });
 
   it("heya.legacyModifier and world.factionPostures survive save/load", () => {
-    const world = makeMockWorld();
-    const h = mockHeya("h1", {});
+    const world = createWorldFixture();
+    const h = createHeyaFixture("h1", {});
     h.legacyModifier = { planFamilyBias: "rebuilding", bashoRemaining: 2 };
     world.heyas.set("h1", h);
     world.economy.factionPostures = {

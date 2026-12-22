@@ -15,13 +15,13 @@
 import { describe, it, expect } from "vitest";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createOyakataFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 
 const oyakata = (quirks: string[], age = 50): Oyakata =>
-  mockOyakata("oy1", { quirks, age } as Partial<Oyakata>);
+  createOyakataFixture("oy1", { quirks, age } as Partial<Oyakata>);
 
 describe("quirk-driven bid suppression", () => {
   it("a Domestic-Only Traditionalist never bids on foreign talent", () => {
@@ -37,7 +37,7 @@ describe("quirk-driven bid suppression", () => {
 
 describe("stall-attrition pressure on foreign-slot consumers", () => {
   const stalledForeign = (): Rikishi =>
-    mockRikishi("f-stall", {
+    createRikishiFixture("f-stall", {
       id: "f-stall",
       nationality: "Mongolia",
       citizenshipStatus: "foreign",
@@ -59,7 +59,7 @@ describe("stall-attrition pressure on foreign-slot consumers", () => {
 
   it("a stalled foreign rikishi retires while an identical native continues", () => {
     const foreign = stalledForeign();
-    const native = mockRikishi("j-same", {
+    const native = createRikishiFixture("j-same", {
       ...stalledForeign(),
       id: "j-same",
       nationality: "Japan",

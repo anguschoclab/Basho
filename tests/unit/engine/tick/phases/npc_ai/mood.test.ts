@@ -1,4 +1,4 @@
-import { createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
 import { processOyakataMood } from "@/engine/tick/phases/npc_ai/mood";
@@ -9,7 +9,7 @@ import { createEmptyImpact } from "@/engine/core/StateImpact";
 
 function makeOyakata(mood: Oyakata["mood"] = "content"): Oyakata {
   return {
-    ...mockOyakata("o1", { heyaId: "h1", archetype: "nurturer" }),
+    ...createOyakataFixture("o1", { heyaId: "h1", archetype: "nurturer" }),
     mood,
   };
 }

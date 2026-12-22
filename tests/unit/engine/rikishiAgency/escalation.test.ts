@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, emptyMediaState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, emptyMediaState } from "@tests/helpers/utils/factoryCore";
 import {
   INCIDENT_PROBABILITY,
   INCIDENT_WELFARE_RISK_DELTA,
@@ -20,14 +20,14 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function worldWith(r: Rikishi): WorldState {
-  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
+  const world = createWorldFixture({ cyclePhase: "interim", week: 10 });
   world.rikishi = new Map([[r.id, r]]);
-  world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: [r.id] }));
+  world.heyas.set("h-npc", createHeyaFixture("h-npc", { rikishiIds: [r.id] }));
   return world;
 }
 
 function volatileRikishi(discipline: number): Rikishi {
-  return mockRikishi("r-volatile", {
+  return createRikishiFixture("r-volatile", {
     id: "r-volatile",
     heyaId: "h-npc",
     motivation: 15,
@@ -72,7 +72,7 @@ describe("incident escalation", () => {
 
   it("a settled rikishi never escalates", () => {
     const world = worldWith(
-      mockRikishi("r-calm", {
+      createRikishiFixture("r-calm", {
         id: "r-calm",
         heyaId: "h-npc",
         motivation: 80,
@@ -125,12 +125,12 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
   }
 
   function worldWithEscalating(discipline: number, ids: string[]): WorldState {
-    const world = makeMockWorld({ cyclePhase: "interim", week: WEEK });
-    world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: ids }));
+    const world = createWorldFixture({ cyclePhase: "interim", week: WEEK });
+    world.heyas.set("h-npc", createHeyaFixture("h-npc", { rikishiIds: ids }));
     for (const id of ids) {
       world.rikishi.set(
         id,
-        mockRikishi(id, {
+        createRikishiFixture(id, {
           id,
           heyaId: "h-npc",
           motivation: 15,
@@ -152,7 +152,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
 
   function scandalBatch() {
     // discipline < INCIDENT_DISCIPLINE_SCANDAL_MAX → reportScandal path
-    const probe = makeMockWorld({ cyclePhase: "interim", week: WEEK });
+    const probe = createWorldFixture({ cyclePhase: "interim", week: WEEK });
     const world = worldWithEscalating(15, escalatingIds(probe, 4));
     // economy.mediaState restored explicitly: the headline-composition pins
     // below require its presence (generateGovernanceHeadline no-ops without
@@ -188,7 +188,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
 
   it("two same-heya welfare escalations in one phase each add welfare risk", () => {
     // discipline >= INCIDENT_DISCIPLINE_SCANDAL_MAX → welfare-risk path
-    const probe = makeMockWorld({ cyclePhase: "interim", week: WEEK });
+    const probe = createWorldFixture({ cyclePhase: "interim", week: WEEK });
     const ids = escalatingIds(probe, 4);
     const world = worldWithEscalating(80, ids);
 

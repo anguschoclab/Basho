@@ -11,14 +11,14 @@
 import { describe, it, expect } from "vitest";
 import { CareerService } from "@/engine/lifecycle/CareerService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("CareerService.processRetirements — oyakata conversion + founding", () => {
   it("an accomplished retirement-age retiree is converted to oyakata even with an empty myoseki market", () => {
     // --- Set up the retiree ---
     // birthYear 1980, world.year 2025 → age 45 → mandatory retirement
     // careerWins 400 → isAccomplished = true
-    const retiree = mockRikishi("legend-cs", {
+    const retiree = createRikishiFixture("legend-cs", {
       heyaId: "old-heya-cs",
       rank: "maegashira",
       division: "makuuchi",
@@ -32,11 +32,11 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
 
     // --- World with exhausted myoseki market (all stocks held, none available) ---
     const heyas = new Map([
-      ["old-heya-cs", makeMockHeya("old-heya-cs", { rikishiIds: ["legend-cs"] })],
-      ["filler-cs", makeMockHeya("filler-cs", { rikishiIds: [] })],
+      ["old-heya-cs", createHeyaFixture("old-heya-cs", { rikishiIds: ["legend-cs"] })],
+      ["filler-cs", createHeyaFixture("filler-cs", { rikishiIds: [] })],
     ]);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       rikishi: new Map([["legend-cs", retiree]]),
@@ -44,7 +44,7 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
       economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
-    // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
+    // Sanity check: retiree is in activeRikishiIds (patched by createWorldFixture)
     expect(world.activeRikishiIds.has("legend-cs")).toBe(true);
 
     const before = {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
 
 function makeTrainingState(
@@ -28,9 +28,9 @@ function makeTrainingState(
 
 describe("TrainingService focusSlots resolution", () => {
   it("resolves correct individualFocus per rikishi across multiple heyas", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: true, fatigue: 60 });
-    const r2 = mockRikishi("r2", { heyaId: "h1", injured: true, fatigue: 60 });
-    const r3 = mockRikishi("r3", { heyaId: "h2", injured: true, fatigue: 60 });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: true, fatigue: 60 });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", injured: true, fatigue: 60 });
+    const r3 = createRikishiFixture("r3", { heyaId: "h2", injured: true, fatigue: 60 });
 
     const h1FocusSlots: IndividualFocus[] = [
       { rikishiId: "r1", focusType: "protect" },
@@ -40,15 +40,15 @@ describe("TrainingService focusSlots resolution", () => {
       { rikishiId: "r3", focusType: "protect" },
     ];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
         ["r3", r3],
       ]),
       heyas: new Map([
-        ["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1", "r2"] })],
-        ["h2", makeMockHeya("h2", { name: "H2", rikishiIds: ["r3"] })],
+        ["h1", createHeyaFixture("h1", { name: "H1", rikishiIds: ["r1", "r2"] })],
+        ["h2", createHeyaFixture("h2", { name: "H2", rikishiIds: ["r3"] })],
       ]),
       trainingState: new Map([
         ...makeTrainingState("h1", h1FocusSlots),
@@ -69,15 +69,15 @@ describe("TrainingService focusSlots resolution", () => {
   });
 
   it("returns undefined focus for rikishi not in focusSlots without crashing", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: false, fatigue: 50 });
-    const r2 = mockRikishi("r2", { heyaId: "h1", injured: false, fatigue: 50 });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: false, fatigue: 50 });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", injured: false, fatigue: 50 });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
       ]),
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1", "r2"] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "H1", rikishiIds: ["r1", "r2"] })]]),
       trainingState: makeTrainingState("h1", [
         { rikishiId: "r1", focusType: "develop" },
       ]),
@@ -91,16 +91,16 @@ describe("TrainingService focusSlots resolution", () => {
   });
 
   it("handles duplicate rikishiId in focusSlots with first-match semantics", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", injured: true, fatigue: 60 });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", injured: true, fatigue: 60 });
 
     const focusSlots: IndividualFocus[] = [
       { rikishiId: "r1", focusType: "protect" },
       { rikishiId: "r1", focusType: "rebuild" },
     ];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1"] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "H1", rikishiIds: ["r1"] })]]),
       trainingState: makeTrainingState("h1", focusSlots),
     });
 
@@ -114,7 +114,7 @@ describe("TrainingService focusSlots resolution", () => {
     const rikishi = new Map();
     const ids = ["r1", "r2", "r3", "r4", "r5"];
     for (const id of ids) {
-      rikishi.set(id, mockRikishi(id, { heyaId: "h1", injured: false, fatigue: 30 }));
+      rikishi.set(id, createRikishiFixture(id, { heyaId: "h1", injured: false, fatigue: 30 }));
     }
 
     const focusSlots: IndividualFocus[] = [
@@ -123,9 +123,9 @@ describe("TrainingService focusSlots resolution", () => {
       { rikishiId: "r5", focusType: "protect" },
     ];
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi,
-      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ids })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { name: "H1", rikishiIds: ids })]]),
       trainingState: makeTrainingState("h1", focusSlots),
     });
 

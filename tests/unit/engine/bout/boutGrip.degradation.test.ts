@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { initBeltBattle, evolveGripGeometry } from "@/engine/bout/boutGrip";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("grip degradation under pressure (1.8)", () => {
   it("grip strength decays under pressure when torque differential exceeds threshold", () => {
-    const east = mockRikishi("r1", { stats: { technique: 70, power: 80 },});
-    const west = mockRikishi("r2", { stats: { technique: 50, power: 40 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 70, power: 80 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 50, power: 40 },});
     const rng = new SeededRNG("test-pressure-decay");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -28,8 +28,8 @@ describe("grip degradation under pressure (1.8)", () => {
   });
 
   it("grip class downgrades from morozashi when one arm is broken under pressure", () => {
-    const east = mockRikishi("r1", { stats: { technique: 80, power: 90 },});
-    const west = mockRikishi("r2", { stats: { technique: 40, power: 30 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 80, power: 90 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 40, power: 30 },});
     const rng = new SeededRNG("test-grip-break");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -51,8 +51,8 @@ describe("grip degradation under pressure (1.8)", () => {
   });
 
   it("grip class downgrades from uwate to shitate when arm reach reduced under pressure", () => {
-    const east = mockRikishi("r1", { stats: { technique: 80, power: 90 },});
-    const west = mockRikishi("r2", { stats: { technique: 40, power: 30 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 80, power: 90 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 40, power: 30 },});
     const rng = new SeededRNG("test-reach-reduce");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -74,8 +74,8 @@ describe("grip degradation under pressure (1.8)", () => {
   });
 
   it("no grip breaking when torque differential is below threshold", () => {
-    const east = mockRikishi("r1", { stats: { technique: 55, power: 50 },});
-    const west = mockRikishi("r2", { stats: { technique: 50, power: 50 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 55, power: 50 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 50, power: 50 },});
     const rng = new SeededRNG("test-no-break");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -97,8 +97,8 @@ describe("grip degradation under pressure (1.8)", () => {
   });
 
   it("grip breaking is deterministic for same seed", () => {
-    const east = mockRikishi("r1", { stats: { technique: 80, power: 90 },});
-    const west = mockRikishi("r2", { stats: { technique: 40, power: 30 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 80, power: 90 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 40, power: 30 },});
 
     const runOnce = () => {
       const rng = new SeededRNG("deterministic-break");

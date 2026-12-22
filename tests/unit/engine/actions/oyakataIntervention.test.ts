@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { INTERVENTION_MOTIVATION_BOOST } from "@/constants/engine/generation";
 
 describe("Oyakata Intervention (B2)", () => {
-  function makeWorldWithRikishi(overrides: Parameters<typeof mockRikishi>[1] = {}): WorldState {
-    const r = mockRikishi("intervene-1", {
+  function makeWorldWithRikishi(overrides: Parameters<typeof createRikishiFixture>[1] = {}): WorldState {
+    const r = createRikishiFixture("intervene-1", {
       shikona: "Slumping",
       heyaId: "heya-1",
       motivation: 50,
@@ -22,10 +22,10 @@ describe("Oyakata Intervention (B2)", () => {
       ...overrides,
     });
 
-    return makeMockWorld({
+    return createWorldFixture({
       rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -89,7 +89,7 @@ describe("Oyakata Intervention (B2)", () => {
   });
 
   it("fails outside day 5-13 range (day 4)", () => {
-    const r = mockRikishi("intervene-1", {
+    const r = createRikishiFixture("intervene-1", {
       shikona: "Slumping",
       heyaId: "heya-1",
       motivation: 50,
@@ -102,10 +102,10 @@ describe("Oyakata Intervention (B2)", () => {
       interventionUsedThisBasho: false,
       frozeUp: false,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -121,7 +121,7 @@ describe("Oyakata Intervention (B2)", () => {
   });
 
   it("fails outside day 5-13 range (day 14)", () => {
-    const r = mockRikishi("intervene-1", {
+    const r = createRikishiFixture("intervene-1", {
       shikona: "Slumping",
       heyaId: "heya-1",
       motivation: 50,
@@ -134,10 +134,10 @@ describe("Oyakata Intervention (B2)", () => {
       interventionUsedThisBasho: false,
       frozeUp: false,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",

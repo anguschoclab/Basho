@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { runPipeline } from "@/engine/tick/pipelineRunner";
@@ -30,7 +30,7 @@ function deepFreeze<T>(obj: T): T {
 
 describe("pipeline immutability", () => {
   it("advanceOneDay does not mutate the input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       dayIndexGlobal: 0,
       calendar: { month: 1, currentWeek: 1, currentDay: 1 },
     });
@@ -42,7 +42,7 @@ describe("pipeline immutability", () => {
   });
 
   it("runPipeline does not mutate the input world for each phase", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       dayIndexGlobal: 0,
       calendar: { month: 1, currentWeek: 1, currentDay: 1 },
     });

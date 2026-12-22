@@ -6,7 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v22.md §1 queue.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
 import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -40,7 +40,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 // basho silently fought 14 makuuchi bout-days instead of 15.
 describe("V22-43 — tick-driven basho start schedules Day 1", () => {
   it("pre_basho → active_basho transition posts day-1 matches", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "pre_basho",
       runtime: { interimDaysRemaining: 0 },
       currentBashoName: "hatsu",
@@ -48,7 +48,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
     // 10 makuuchi rikishi spread across three heyas — enough for a real
     // day-1 card (5 bouts) with no same-heya pairing pressure.
     for (let i = 0; i < 10; i++) {
-      const r = mockRikishi(`mk-${i}`, {
+      const r = createRikishiFixture(`mk-${i}`, {
         division: "makuuchi",
         rank: "maegashira",
         rankNumber: i + 1,
@@ -60,7 +60,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
     for (let h = 0; h < 3; h++) {
       const ids = [`mk-${h}`, `mk-${h + 3}`, `mk-${h + 6}`];
       if (h === 0) ids.push("mk-9");
-      world.heyas.set(`heya-${h}`, mockHeya(`heya-${h}`, { rikishiIds: ids }));
+      world.heyas.set(`heya-${h}`, createHeyaFixture(`heya-${h}`, { rikishiIds: ids }));
     }
 
     const resolved = resolveImpacts(world, [phase00_preflight(world)]);
@@ -80,7 +80,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
 // san'yaku rikishi (san'yaku ⊂ sekitori; overlap guaranteed).
 describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
   it("a komusubi receives BOTH the basho allowance and the patronage gift", () => {
-    const komu = mockRikishi("komu", {
+    const komu = createRikishiFixture("komu", {
       division: "makuuchi",
       rank: "komusubi",
       rankNumber: 1,
@@ -97,15 +97,15 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
         popularity: 50,
       },
     });
-    const leader = mockRikishi("m-lead", {
+    const leader = createRikishiFixture("m-lead", {
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 2,
     });
-    const world = makeMockWorld({ currentBashoName: "hatsu" });
+    const world = createWorldFixture({ currentBashoName: "hatsu" });
     world.rikishi.set("komu", komu);
     world.rikishi.set("m-lead", leader);
-    world.competition.basho = makeMockBasho({
+    world.competition.basho = createBashoFixture({
       day: 15,
       bashoName: "hatsu",
       standings: new Map([
@@ -144,8 +144,8 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
 // participant.
 describe("V22-44 — jungyo writes compose on live rikishi state", () => {
   it("stipend adds to LIVE cash and attendance increments the LIVE count", () => {
-    const world = makeMockWorld();
-    const live = mockRikishi("jungyo-r", {
+    const world = createWorldFixture();
+    const live = createRikishiFixture("jungyo-r", {
       heyaId: "heya-a",
       economics: {
         cash: 100_000,
@@ -192,7 +192,7 @@ describe("V22-44 — jungyo writes compose on live rikishi state", () => {
 // crediting the receiver — minting FACTION_BAILOUT_AMOUNT out of thin air.
 describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () => {
   it("a merger-deleted clan-mate is not debited and no gift is minted", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.playerHeyaId = "heya-10";
 
     // Rich but chronically failing — enters the frozen benefactor map, then a
@@ -200,7 +200,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // sort it before the distressed receiver).
     world.heyas.set(
       "heya-00-benefactor",
-      mockHeya("heya-00-benefactor", {
+      createHeyaFixture("heya-00-benefactor", {
         ichimon: "Dewanoumi",
         funds: 80_000_000,
         consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -213,7 +213,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // rescue; funds -5M + FACTION_BAILOUT_AMOUNT >= 0 → rescuable.
     world.heyas.set(
       "heya-01-distressed",
-      mockHeya("heya-01-distressed", {
+      createHeyaFixture("heya-01-distressed", {
         ichimon: "Dewanoumi",
         funds: -5_000_000,
         runwayBand: "desperate",
@@ -235,7 +235,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // Merger target for the failing heya — same clan, modest+ prestige.
     world.heyas.set(
       "heya-02-target",
-      mockHeya("heya-02-target", {
+      createHeyaFixture("heya-02-target", {
         ichimon: "Dewanoumi",
         funds: 10_000_000,
         prestigeBand: "respected",
@@ -243,7 +243,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     );
     // Fillers — mergers are blocked at or below HEYA_FLOOR.
     for (let i = 10; world.heyas.size <= HEYA_FLOOR; i++) {
-      world.heyas.set(`heya-${i}`, mockHeya(`heya-${i}`, { prestigeBand: "modest" }));
+      world.heyas.set(`heya-${i}`, createHeyaFixture(`heya-${i}`, { prestigeBand: "modest" }));
     }
 
     const impact = runGovernanceReview(world);
@@ -274,26 +274,26 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
 // (the governanceReview.ts:92 queued-funds pattern) instead.
 describe("V22-34 — donor roster reads the queued list, not the frozen one", () => {
   it("two loans from one donor leave the donor roster empty, not [heir-1]", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.playerHeyaId = "heya-player";
 
     // Donor — young master auto-passes donorHeyaKeepsDepth (age < 62), so
     // both heirs are lendable in one pass.
     world.heyas.set(
       "heya-donor",
-      mockHeya("heya-donor", {
+      createHeyaFixture("heya-donor", {
         rikishiIds: ["heir-1", "heir-2"],
         rosterTarget: 10,
       })
     );
     world.oyakata.set(
       "oyakata_heya-donor",
-      mockOyakata("oyakata_heya-donor", { heyaId: "heya-donor", age: 50 })
+      createOyakataFixture("oyakata_heya-donor", { heyaId: "heya-donor", age: 50 })
     );
     for (const hid of ["heir-1", "heir-2"]) {
       world.rikishi.set(
         hid,
-        mockRikishi(hid, {
+        createRikishiFixture(hid, {
           heyaId: "heya-donor",
           division: "makuuchi",
           sekitoriBashoCount: 20, // meetsInheritBar
@@ -306,10 +306,10 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     // recv-a iterate first.
     for (const hid of ["heya-recv-a", "heya-recv-b"]) {
       const members = [`${hid}-m1`, `${hid}-m2`, `${hid}-m3`];
-      world.heyas.set(hid, mockHeya(hid, { rikishiIds: members, rosterTarget: 4 }));
+      world.heyas.set(hid, createHeyaFixture(hid, { rikishiIds: members, rosterTarget: 4 }));
       world.oyakata.set(
         `oyakata_${hid}`,
-        mockOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })
+        createOyakataFixture(`oyakata_${hid}`, { heyaId: hid, age: 65 })
       );
       // Unqualified members — makushita below the top-10 fallback, no
       // sekitori history → hasQualifiedHeir stays false, and they can never
@@ -317,7 +317,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
       for (const mid of members) {
         world.rikishi.set(
           mid,
-          mockRikishi(mid, {
+          createRikishiFixture(mid, {
             heyaId: hid,
             division: "makushita",
             rankNumber: 15,

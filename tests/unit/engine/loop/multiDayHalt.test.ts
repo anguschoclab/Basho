@@ -3,7 +3,7 @@ import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/should
 import { resolveLoopDecision } from "@/engine/npc/decision/LoopDecisionEngine";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -24,7 +24,7 @@ vi.mock("@/engine/core/world", () => ({
 }));
 import * as worldEngine from "@/engine/core/world";
 
-const base = makeMockWorld({});
+const base = createWorldFixture({});
 base.decisions.pendingCrisis = undefined;
 base.decisions.pendingDecisions = [];
 
@@ -114,7 +114,7 @@ describe("shouldHaltAdvance", () => {
 
 describe("advanceOneDay halt behavior", () => {
   it("does not halt on pendingCrisis when _autonomousSim is true", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { autonomousSim: true },
       pendingCrisis: {
         id: "c1",
@@ -131,7 +131,7 @@ describe("advanceOneDay halt behavior", () => {
   });
 
   it("halts early (returns before main phases) when pendingCrisis is set and not autonomous", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       pendingCrisis: {
         id: "c1",
         type: "loop_decision",
@@ -162,9 +162,9 @@ describe("advanceOneDay halt behavior", () => {
    * basho for the rest of the week while calendar days burn.
    */
   it("a this-week major world event does NOT swallow the basho-day tick", () => {
-    const heya = makeMockHeya("heya-1", { rikishiIds: ["r-east", "r-west"] });
-    const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi" });
-    const west = mockRikishi("r-west", { heyaId: "heya-1", division: "makuuchi" });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r-east", "r-west"] });
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1", division: "makuuchi" });
+    const west = createRikishiFixture("r-west", { heyaId: "heya-1", division: "makuuchi" });
     const matches: MatchSchedule[] = [
       {
         boutId: "d1-b0",
@@ -173,12 +173,12 @@ describe("advanceOneDay halt behavior", () => {
         westRikishiId: "r-west",
       } as MatchSchedule,
     ];
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2030,
       week: 5,
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 1, matches, isActive: true }),
+        basho: createBashoFixture({ day: 1, matches, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -218,19 +218,19 @@ describe("advanceOneDay halt behavior", () => {
    * week rollover mints a NEW id, which still must fire.
    */
   it("a resolved insolvency id does not re-fire and re-freeze the basho", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       rikishiIds: ["r-east"],
       runwayBand: "critical",
     });
-    const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1", division: "makuuchi" });
+    const world = createWorldFixture({
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 9, isActive: true }),
+        basho: createBashoFixture({ day: 9, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -287,19 +287,19 @@ describe("advanceOneDay halt behavior", () => {
    * modal is unresolvable, and shouldBlockTick swallows every tick.
    */
   it("a same-tick expired queue default must not orphan the promoted crisis decision", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       rikishiIds: ["r-east"],
       runwayBand: "critical",
     });
-    const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1", division: "makuuchi" });
+    const world = createWorldFixture({
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 9, isActive: true }),
+        basho: createBashoFixture({ day: 9, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -345,19 +345,19 @@ describe("advanceOneDay halt behavior", () => {
    * world.year froze at 2026 through the new-year basho).
    */
   it("a blocked weekly-gate tick holds the gate — week rolls once, weekly pipeline runs on first unblocked tick", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       rikishiIds: ["r-east"],
       runwayBand: "critical",
     });
-    const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east", { heyaId: "heya-1", division: "makuuchi" });
+    const world = createWorldFixture({
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 6 }, // one day from the weekly gate
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 1, isActive: true }),
+        basho: createBashoFixture({ day: 1, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -449,7 +449,7 @@ describe("advanceOneDay halt behavior", () => {
       required: true,
       options: [{ id: "opt", label: "Opt", impact: "do it" }],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       pendingCrisis: {
         id: "d1",
         type: "loop_decision",

@@ -7,14 +7,14 @@
 import { describe, it, expect } from "vitest";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("founding reliability with exhausted myoseki", () => {
   it("an accomplished retiree founds a stable / becomes oyakata even when no myoseki stock is available", () => {
     // --- Set up the retiree ---
     // birthYear 1980, world.year 2025 → age 45 → mandatory retirement
     // careerWins 400 → isAccomplished = true
-    const retiree = mockRikishi("legend", {
+    const retiree = createRikishiFixture("legend", {
       heyaId: "old-heya",
       rank: "maegashira",
       division: "makuuchi",
@@ -28,11 +28,11 @@ describe("founding reliability with exhausted myoseki", () => {
 
     // --- World with exhausted myoseki market (all stocks held, none available) ---
     const heyas = new Map([
-      ["old-heya", makeMockHeya("old-heya", { rikishiIds: ["legend"] })],
-      ["filler", makeMockHeya("filler", { rikishiIds: [] })],
+      ["old-heya", createHeyaFixture("old-heya", { rikishiIds: ["legend"] })],
+      ["filler", createHeyaFixture("filler", { rikishiIds: [] })],
     ]);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       rikishi: new Map([["legend", retiree]]),
@@ -40,7 +40,7 @@ describe("founding reliability with exhausted myoseki", () => {
       economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
-    // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
+    // Sanity check: retiree is in activeRikishiIds (patched by createWorldFixture)
     expect(world.activeRikishiIds.has("legend")).toBe(true);
 
     const before = {
@@ -84,7 +84,7 @@ describe("founding reliability with exhausted myoseki", () => {
   });
 
   it("reuses an available stock instead of minting when one exists", () => {
-    const retiree = mockRikishi("legend2", {
+    const retiree = createRikishiFixture("legend2", {
       heyaId: "old-heya",
       rank: "yokozuna",
       division: "makuuchi",
@@ -97,12 +97,12 @@ describe("founding reliability with exhausted myoseki", () => {
     });
 
     const heyas = new Map([
-      ["old-heya", makeMockHeya("old-heya", { rikishiIds: ["legend2"] })],
-      ["filler", makeMockHeya("filler", { rikishiIds: [] })],
+      ["old-heya", createHeyaFixture("old-heya", { rikishiIds: ["legend2"] })],
+      ["filler", createHeyaFixture("filler", { rikishiIds: [] })],
     ]);
 
     const existingStockId = "MY-existing-1";
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       rikishi: new Map([["legend2", retiree]]),
@@ -135,7 +135,7 @@ describe("founding reliability with exhausted myoseki", () => {
   });
 
   it("does not convert a non-accomplished retiree", () => {
-    const retiree = mockRikishi("journeyman", {
+    const retiree = createRikishiFixture("journeyman", {
       heyaId: "old-heya",
       rank: "maegashira",
       division: "makuuchi",
@@ -146,9 +146,9 @@ describe("founding reliability with exhausted myoseki", () => {
       injuryWeeksRemaining: 0,
     });
 
-    const heyas = new Map([["old-heya", makeMockHeya("old-heya", { rikishiIds: ["journeyman"] })]]);
+    const heyas = new Map([["old-heya", createHeyaFixture("old-heya", { rikishiIds: ["journeyman"] })]]);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       rikishi: new Map([["journeyman", retiree]]),
@@ -164,7 +164,7 @@ describe("founding reliability with exhausted myoseki", () => {
   });
 
   it("does not convert a young accomplished retiree (age < 28)", () => {
-    const retiree = mockRikishi("young-yokozuna", {
+    const retiree = createRikishiFixture("young-yokozuna", {
       heyaId: "old-heya",
       rank: "yokozuna",
       division: "makuuchi",
@@ -176,10 +176,10 @@ describe("founding reliability with exhausted myoseki", () => {
     });
 
     const heyas = new Map([
-      ["old-heya", makeMockHeya("old-heya", { rikishiIds: ["young-yokozuna"] })],
+      ["old-heya", createHeyaFixture("old-heya", { rikishiIds: ["young-yokozuna"] })],
     ]);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       heyas,
       rikishi: new Map([["young-yokozuna", retiree]]),

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -17,13 +17,13 @@ function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
 
 describe("boutResolver copies dramaticContext onto BoutResult", () => {
   it("copies dramaticContext from match schedule to result", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
     const dramaContext: DramaContext = {
       label: "make_or_break",
       score: 50,
     } as DramaContext;
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       matches: [
         {
           boutId: "bout-test-001",
@@ -43,13 +43,13 @@ describe("boutResolver copies dramaticContext onto BoutResult", () => {
   });
 
   it("generates drama line in pbpLines when dramaticContext is set", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
     const dramaContext: DramaContext = {
       label: "make_or_break",
       score: 50,
     } as DramaContext;
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       matches: [
         {
           boutId: "bout-test-001",
@@ -69,9 +69,9 @@ describe("boutResolver copies dramaticContext onto BoutResult", () => {
   });
 
   it("copies crossDivisionCallupId and eighthBoutForRikishiId from match schedule to result", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture({
       matches: [
         {
           boutId: "bout-test-001",
@@ -92,9 +92,9 @@ describe("boutResolver copies dramaticContext onto BoutResult", () => {
   });
 
   it("does not generate drama line when no dramaticContext is set", () => {
-    const east = mockRikishi("r-east", { injured: false });
-    const west = mockRikishi("r-west", { injured: false });
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("r-east", { injured: false });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture({
       matches: [
         {
           boutId: "bout-test-001",

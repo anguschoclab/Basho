@@ -37,7 +37,7 @@ import { evaluateYaochoIndicators } from "@/engine/bout/yaocho";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { MonoiiOutcome, Gyoji } from "@/engine/types/gyoji";
@@ -73,9 +73,9 @@ function makeMonoiiResult(boutId: string): BoutResult {
 }
 
 function officialsWorld(overrides: Partial<WorldState> = {}): WorldState {
-  const east = mockRikishi("r-east", { shikona: "Alpha", side: "east" });
-  const west = mockRikishi("r-west", { shikona: "Beta", side: "west" });
-  return makeMockWorld({
+  const east = createRikishiFixture("r-east", { shikona: "Alpha", side: "east" });
+  const west = createRikishiFixture("r-west", { shikona: "Beta", side: "west" });
+  return createWorldFixture({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -102,7 +102,7 @@ describe("V18-O1 — mono-ii narrative outcome matches the recorded outcome", ()
     const world = officialsWorld();
     const east = world.rikishi.get("r-east")!;
     const west = world.rikishi.get("r-west")!;
-    const basho = makeMockBasho({ day: 5 });
+    const basho = createBashoFixture({ day: 5 });
 
     const mismatches: string[] = [];
     for (let i = 0; i < 12; i++) {
@@ -140,7 +140,7 @@ describe("V18-O2 — mono-ii without a shimpan panel records no reversal", () =>
     const result = makeMonoiiResult("v18-nopanel");
     const builder = createImpactBuilder("test-nopanel");
 
-    applyGyojiOfficiation(world, result, makeMockBasho({ day: 5 }), builder);
+    applyGyojiOfficiation(world, result, createBashoFixture({ day: 5 }), builder);
 
     const updatedPool = builder.build().worldFields?.gyojiPool as Gyoji[];
     expect(updatedPool[0].boutsOfficiated).toBe(1);
@@ -156,7 +156,7 @@ describe("V18-O2 — mono-ii without a shimpan panel records no reversal", () =>
     const result = makeMonoiiResult("v18-panel-ctrl");
     const builder = createImpactBuilder("test-panel");
 
-    applyGyojiOfficiation(world, result, makeMockBasho({ day: 5 }), builder);
+    applyGyojiOfficiation(world, result, createBashoFixture({ day: 5 }), builder);
 
     const updatedPool = builder.build().worldFields?.gyojiPool as Gyoji[];
     expect(["upheld", "reversed", "rematch", "azukari", "itamiwake"]).toContain(result.monoiiOutcome);
@@ -166,9 +166,9 @@ describe("V18-O2 — mono-ii without a shimpan panel records no reversal", () =>
 
 describe("V18-O3 — double-absent bout must not award east a walkover", () => {
   it("resolveBout with both rikishi absent declares no winner", () => {
-    const east = mockRikishi("e", { isKyujo: true, side: "east" });
-    const west = mockRikishi("w", { isKyujo: true, side: "west" });
-    const basho = makeMockBasho({ day: 3 });
+    const east = createRikishiFixture("e", { isKyujo: true, side: "east" });
+    const west = createRikishiFixture("w", { isKyujo: true, side: "west" });
+    const basho = createBashoFixture({ day: 3 });
     const bout: BoutContext = {
       id: "v18-double-kyujo",
       day: 3,
@@ -210,7 +210,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
   }
 
   function fixtureWorld(historyKimarite: string[]): WorldState {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       heyaId: "heya-a",
       h2h: {
         l1: {
@@ -235,8 +235,8 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
         year: 2024,
       })),
     });
-    const loser = mockRikishi("l1", { heyaId: "heya-b" });
-    return makeMockWorld({
+    const loser = createRikishiFixture("l1", { heyaId: "heya-b" });
+    return createWorldFixture({
       rikishi: new Map([
         [winner.id, winner],
         [loser.id, loser],
@@ -252,7 +252,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
     const indicators = evaluateYaochoIndicators(
       world,
       makeResult("yorikiri"),
-      makeMockBasho({ day: 10 }),
+      createBashoFixture({ day: 10 }),
       10
     );
     expect(indicators.repeatedKimarite).toBe(false);
@@ -263,7 +263,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
     const indicators = evaluateYaochoIndicators(
       world,
       makeResult("yorikiri"),
-      makeMockBasho({ day: 10 }),
+      createBashoFixture({ day: 10 }),
       10
     );
     expect(indicators.repeatedKimarite).toBe(true);

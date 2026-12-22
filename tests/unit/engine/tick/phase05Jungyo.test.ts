@@ -10,14 +10,14 @@
 import { describe, it, expect } from "vitest";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const JUNGYO_MONTH = 8; // summer tour — the long gauntlet
 
 function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   world.transientContext = {
     boundaries: { monthBoundary: true, yearBoundary: false },
   } as WorldState["transientContext"];
@@ -27,8 +27,8 @@ function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
   return world;
 }
 
-function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof mockRikishi>[1] = {}) {
-  const r = mockRikishi(id, {
+function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof createRikishiFixture>[1] = {}) {
+  const r = createRikishiFixture(id, {
     division: "makuuchi",
     rank: "yokozuna",
     heyaId: "heya-1",
@@ -54,7 +54,7 @@ function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Par
 describe("phase05 jungyō — yokozuna tour attendance", () => {
   it("an injured yokozuna sits out the tour and accrues a consecutive absence", () => {
     const world = jungyoWorld();
-    const heya = mockHeya("heya-1", { rikishiIds: ["y1"] });
+    const heya = createHeyaFixture("heya-1", { rikishiIds: ["y1"] });
     world.heyas.set("heya-1", heya);
     addYokozuna(world, "y1", true);
 
@@ -66,7 +66,7 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("a healthy yokozuna attends — absence counter resets and attendance accrues", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["y1"] }));
+    world.heyas.set("heya-1", createHeyaFixture("heya-1", { rikishiIds: ["y1"] }));
     addYokozuna(world, "y1", false, { consecutiveJungyoAbsences: 2 });
 
     const next = resolveImpacts(world, [phase05_monthly_boundary(world)]);
@@ -77,7 +77,7 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("the YDC issues a formal warning at the consecutive-absence threshold", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["y1"] }));
+    world.heyas.set("heya-1", createHeyaFixture("heya-1", { rikishiIds: ["y1"] }));
     addYokozuna(world, "y1", true, { consecutiveJungyoAbsences: 1, councilWarnings: 0 });
 
     const impact = phase05_monthly_boundary(world);
@@ -93,8 +93,8 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
 
   it("an injured juryo rikishi still tours — the YDC only tracks yokozuna", () => {
     const world = jungyoWorld();
-    world.heyas.set("heya-1", mockHeya("heya-1", { rikishiIds: ["j1"] }));
-    const j = mockRikishi("j1", {
+    world.heyas.set("heya-1", createHeyaFixture("heya-1", { rikishiIds: ["j1"] }));
+    const j = createRikishiFixture("j1", {
       division: "juryo",
       rank: "juryo",
       heyaId: "heya-1",

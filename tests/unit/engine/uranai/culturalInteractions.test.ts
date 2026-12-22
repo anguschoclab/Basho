@@ -9,7 +9,7 @@
  * judging/bout-outcome effect — stats must be untouched by the response layer.
  */
 import { describe, expect, it } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -44,9 +44,9 @@ function withIdentity(
 }
 
 function pairWorld(): { world: WorldState; a: Rikishi; b: Rikishi } {
-  const a = mockRikishi("a1", { heyaId: "h1" });
-  const b = mockRikishi("b1", { heyaId: "h1" });
-  const world = makeMockWorld({
+  const a = createRikishiFixture("a1", { heyaId: "h1" });
+  const b = createRikishiFixture("b1", { heyaId: "h1" });
+  const world = createWorldFixture({
     rikishi: new Map([
       [a.id, a],
       [b.id, b],
@@ -143,7 +143,7 @@ describe("U20 interaction cultural response", () => {
 
   it("mentor completion path consumes the response for mentor and apprentice", () => {
     const { world, a, b } = pairWorld();
-    const mentor = mockRikishi("m1", {
+    const mentor = createRikishiFixture("m1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "ozeki",
@@ -197,8 +197,8 @@ describe("U20 interaction cultural response", () => {
     const { world, a, b } = pairWorld();
     // a visits b's heya: cross-heya interaction — responses must land per-participant-heya.
     (b as { heyaId: string }).heyaId = "h2";
-    const h1 = makeMockHeya("h1", { rikishiIds: [a.id] });
-    const h2 = makeMockHeya("h2", { rikishiIds: [b.id] });
+    const h1 = createHeyaFixture("h1", { rikishiIds: [a.id] });
+    const h2 = createHeyaFixture("h2", { rikishiIds: [b.id] });
     world.heyas = new Map([
       ["h1", h1],
       ["h2", h2],
@@ -226,7 +226,7 @@ describe("U20 interaction cultural response", () => {
 
   it("no all-pairs matrix: a heya of N rikishi triggers responses only for actual interaction pairs", () => {
     const { world, a, b } = pairWorld();
-    const c = mockRikishi("c1", { heyaId: "h1" });
+    const c = createRikishiFixture("c1", { heyaId: "h1" });
     withIdentity(world, c, { year: 2000, month: 1, day: 15 });
     world.rikishi.set(c.id, c);
     world.training.sparringPairs = new Map([

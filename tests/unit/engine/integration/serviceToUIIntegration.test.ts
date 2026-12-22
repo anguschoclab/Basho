@@ -4,7 +4,7 @@
  * through presenter projections to produce UI-ready digests.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { NarrativeService } from "@/engine/narrative/NarrativeService";
@@ -15,10 +15,10 @@ import { projectRikishiWithHeya } from "@/presenters/projections/rikishiProjecti
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeIntegrationWorld(): WorldState {
-  const r1 = mockRikishi("r1", { heyaId: "h1", division: "makuuchi", style: "oshi" });
-  const r2 = mockRikishi("r2", { heyaId: "h1", division: "makuuchi", style: "yotsu" });
-  const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"], name: "Integration Heya" });
-  const world = makeMockWorld({
+  const r1 = createRikishiFixture("r1", { heyaId: "h1", division: "makuuchi", style: "oshi" });
+  const r2 = createRikishiFixture("r2", { heyaId: "h1", division: "makuuchi", style: "yotsu" });
+  const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"], name: "Integration Heya" });
+  const world = createWorldFixture({
     rikishi: new Map([
       ["r1", r1],
       ["r2", r2],
@@ -69,7 +69,7 @@ describe("Service-to-UI Integration", () => {
 
   describe("Dashboard projection integration", () => {
     it("projectDashboardUIDigest returns null for empty world", () => {
-      const world = makeMockWorld();
+      const world = createWorldFixture();
       const digest = projectDashboardUIDigest(world);
       // With no player heya, should return null or minimal digest
       expect(digest).toBeNull();

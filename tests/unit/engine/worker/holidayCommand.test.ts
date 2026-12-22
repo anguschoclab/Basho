@@ -8,7 +8,7 @@ import { logEventImpact } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { selectHolidayDigest } from "@/presenters/projections/holidayDigestProjections";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
@@ -125,8 +125,8 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
 
 /** A world whose player heya is in `interim`, far from any phase transition. */
 function interimWorldWithPlayer(rikishi: import("@/engine/types/rikishi").Rikishi[]): WorldState {
-  const heya = makeMockHeya("h-player", { rikishiIds: rikishi.map((r) => r.id) });
-  return makeMockWorld({
+  const heya = createHeyaFixture("h-player", { rikishiIds: rikishi.map((r) => r.id) });
+  return createWorldFixture({
     playerHeyaId: "h-player",
     heyas: new Map([["h-player", heya]]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
@@ -140,7 +140,7 @@ function interimWorldWithPlayer(rikishi: import("@/engine/types/rikishi").Rikish
 function activeBashoWorldAtDay(day: number): WorldState {
   const ids = ["r-e1", "r-w1", "r-e2", "r-w2"];
   const rikishi = ids.map((id) =>
-    mockRikishi(id, {
+    createRikishiFixture(id, {
       heyaId: "h-npc",
       division: "makuuchi",
       side: id.endsWith("1") ? "east" : "west",
@@ -154,14 +154,14 @@ function activeBashoWorldAtDay(day: number): WorldState {
       { boutId: `b-d${d}-2`, day: d, eastRikishiId: "r-e2", westRikishiId: "r-w2" }
     );
   }
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     day,
     matches,
     standings: new Map(ids.map((id) => [id, { wins: 0, losses: 0 }])),
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
-    heyas: new Map([["h-npc", makeMockHeya("h-npc", { rikishiIds: ids })]]),
+    heyas: new Map([["h-npc", createHeyaFixture("h-npc", { rikishiIds: ids })]]),
     currentBasho: basho,
     cyclePhase: "active_basho",
     currentBashoName: "hatsu",
@@ -170,7 +170,7 @@ function activeBashoWorldAtDay(day: number): WorldState {
 
 describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
   it("the world returned by runHoliday does not carry the run-mode flag", () => {
-    const world = interimWorldWithPlayer([mockRikishi("r1", { heyaId: "h-player" })]);
+    const world = interimWorldWithPlayer([createRikishiFixture("r1", { heyaId: "h-player" })]);
     const result = runHoliday(world, {
       target: "nextDay",
       gates: [],
@@ -188,7 +188,7 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
   });
 
   it("a blocking loop decision still halts the next tick after a holiday", () => {
-    const world = interimWorldWithPlayer([mockRikishi("r1", { heyaId: "h-player" })]);
+    const world = interimWorldWithPlayer([createRikishiFixture("r1", { heyaId: "h-player" })]);
     const result = runHoliday(world, {
       target: "nextDay",
       gates: [],
@@ -230,7 +230,7 @@ describe("V18-B02 — HolidayConfig.delegationPolicy must drive auto-resolution"
   it("aggressive policy resolves pre_basho_readiness with 'push', not balanced 'rest'", () => {
     // A fatigued rikishi in pre_basho makes pre_basho_readiness due every tick.
     const world = {
-      ...interimWorldWithPlayer([mockRikishi("r-fat", { heyaId: "h-player", fatigue: 80 })]),
+      ...interimWorldWithPlayer([createRikishiFixture("r-fat", { heyaId: "h-player", fatigue: 80 })]),
       cyclePhase: "pre_basho" as const,
       _interimDaysRemaining: 30,
     };

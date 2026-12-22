@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * P4.10: advanceDaysFast tests.
@@ -10,7 +10,7 @@ import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBash
 
 describe("P2.3: advanceDaysFast", () => {
   it("7-day fast advance increments dayIndexGlobal by 7", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -21,7 +21,7 @@ describe("P2.3: advanceDaysFast", () => {
   });
 
   it("42-day fast advance increments dayIndexGlobal by 42", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       // Enough interim runway to stay out of the next basho — otherwise the
@@ -36,13 +36,13 @@ describe("P2.3: advanceDaysFast", () => {
   });
 
   it("determinism: same seed produces same final dayIndexGlobal", () => {
-    const world1 = makeMockWorld({
+    const world1 = createWorldFixture({
       seed: "determinism-test",
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
-    const world2 = makeMockWorld({
+    const world2 = createWorldFixture({
       seed: "determinism-test",
       cyclePhase: "interim",
       dayIndexGlobal: 0,
@@ -55,7 +55,7 @@ describe("P2.3: advanceDaysFast", () => {
   });
 
   it("advanceDaysFast does not mutate input world", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 },
@@ -68,7 +68,7 @@ describe("P2.3: advanceDaysFast", () => {
   });
 
   it("fast advance across a year boundary updates world.year", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       runtime: { daysSinceLastWeeklyTick: 6 }, // tomorrow is a weekly tick so phase06 runs
@@ -86,9 +86,9 @@ describe("P2.3: advanceDaysFast", () => {
   // must stop at senshuraku instead of running the day counter into
   // post-tournament limbo (observed live: day 33/15).
   it("does not advance an active basho past senshuraku", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 15 }),
+      currentBasho: createBashoFixture({ day: 15 }),
       calendar: { month: 1, currentDay: 10, currentWeek: 3 },
     });
 
@@ -99,9 +99,9 @@ describe("P2.3: advanceDaysFast", () => {
   });
 
   it("resolves every basho day through the pipeline (no batch skipping)", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 10 }),
+      currentBasho: createBashoFixture({ day: 10 }),
       calendar: { month: 1, currentDay: 10, currentWeek: 3 },
     });
 

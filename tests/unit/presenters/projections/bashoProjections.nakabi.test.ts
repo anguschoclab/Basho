@@ -6,18 +6,18 @@ import { describe, it, expect } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { isNakabiDay } from "@/engine/basho/NakabiService";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(day: number): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "nakabi-test",
     year: 2026,
     week: 1,
     playerHeyaId: "h1",
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test" })]]),
     rikishi: new Map(),
     activeRikishiIds: new Set(),
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       id: "2026-01",
       year: 2026,
       day,

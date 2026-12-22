@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary } from "../../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -36,7 +36,7 @@ function makeSummary(
 
 describe("SerializationService historicalRikishi with RetiredRikishiSummary", () => {
   it("serializes and deserializes historicalRikishi with summary entries", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([
       ["r1", makeSummary("r1")],
       ["r2", makeSummary("r2", { careerWins: 250, peakRank: "yokozuna" })],
@@ -60,9 +60,9 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
   });
 
   it("serializes and deserializes historicalRikishi with full Rikishi entries", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map([
-      ["r-full", mockRikishi("r-full", { isRetired: true, careerWins: 300 })],
+      ["r-full", createRikishiFixture("r-full", { isRetired: true, careerWins: 300 })],
     ]);
 
     const serialized = SerializationService.serializeWorld(world);
@@ -75,10 +75,10 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
   });
 
   it("serializes mixed state (some summaries, some full)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r-sum", makeSummary("r-sum")],
-      ["r-full", mockRikishi("r-full", { isRetired: true })],
+      ["r-full", createRikishiFixture("r-full", { isRetired: true })],
     ]);
 
     const serialized = SerializationService.serializeWorld(world);
@@ -94,7 +94,7 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
   });
 
   it("handles empty historicalRikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.historicalRikishi = new Map();
 
     const serialized = SerializationService.serializeWorld(world);

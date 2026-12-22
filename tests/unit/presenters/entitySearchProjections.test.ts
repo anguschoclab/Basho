@@ -14,7 +14,7 @@ import {
   STAFF_RESULT_CAP,
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createStaff, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -27,7 +27,7 @@ import type { ScoutedRikishi } from "@/engine/recruitment/ScoutingService";
 import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 
 function rikishiFixture(overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi("r1", {
+  return createRikishiFixture("r1", {
     id: "r1",
     shikona: "Takanohana",
     heyaId: "h1",
@@ -57,7 +57,7 @@ function makeSummary(overrides: Partial<RetiredRikishiSummary> = {}): RetiredRik
 }
 
 function heyaFixture(overrides: Partial<Heya> = {}): Heya {
-  return mockHeya(overrides.id ?? "h1", {
+  return createHeyaFixture(overrides.id ?? "h1", {
     name: "Futagoyama",
     rikishiIds: ["r1", "r2"],
     ...overrides,
@@ -65,7 +65,7 @@ function heyaFixture(overrides: Partial<Heya> = {}): Heya {
 }
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,
@@ -73,7 +73,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
 }
 
 function oyakataFixture(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
-  return mockOyakata(id, {
+  return createOyakataFixture(id, {
     name: `Oyakata ${id}`,
     shikona: `Ex-Rikishi ${id}`,
     heyaId: "h2",

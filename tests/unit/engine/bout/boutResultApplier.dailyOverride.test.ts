@@ -4,10 +4,10 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: `Rikishi-${id}`,
     heyaId: "test-heya",
     careerWins: 10,
@@ -23,19 +23,19 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   const east = makeRikishi("east");
   const west = makeRikishi("west", { side: "west" });
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     id: "test-basho",
     standings: new Map([
       ["east", { wins: 0, losses: 0 }],
       ["west", { wins: 0, losses: 0 }],
     ]),
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
-    heyas: new Map([["test-heya", makeMockHeya("test-heya", { rikishiIds: ["east", "west"] })]]),
+    heyas: new Map([["test-heya", createHeyaFixture("test-heya", { rikishiIds: ["east", "west"] })]]),
     activeRikishiIds: new Set(["east", "west"]),
     competition: { basho },
     ...overrides,

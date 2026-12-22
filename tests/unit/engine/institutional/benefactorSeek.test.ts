@@ -12,14 +12,14 @@ import { spawnFinanceAgent } from "@/engine/npc/agents/FinanceAgent";
 import { applyCrisisRescue } from "@/engine/npc/execution";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function oya(traits: Partial<typeof TRAITS>): Oyakata {
-  return mockOyakata("o1", {
+  return createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS, ...traits },
@@ -31,7 +31,7 @@ function oya(traits: Partial<typeof TRAITS>): Oyakata {
 }
 
 function ctx(traits: Partial<typeof TRAITS>, runwayBand = "desperate") {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   return {
     oyakata: oya(traits),
     world,
@@ -66,8 +66,8 @@ describe("FinanceAgent rescue seeking", () => {
 
 describe("applyCrisisRescue", () => {
   function rescueWorld(): WorldState {
-    const world = makeMockWorld({ week: 10, year: 5 });
-    const h = mockHeya("h1", { oyakataId: "o1" });
+    const world = createWorldFixture({ week: 10, year: 5 });
+    const h = createHeyaFixture("h1", { oyakataId: "o1" });
     h.funds = -8_000_000;
     world.heyas.set("h1", h);
     world.oyakata.set("o1", oya({}));

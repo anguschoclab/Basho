@@ -10,14 +10,14 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("ImpactResolver", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = makeMockWorld({
+    world = createWorldFixture({
       id: "world-1",
       seed: "test-seed",
       year: 2025,
@@ -35,7 +35,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies heya entity updates", () => {
-      const heya: Heya = makeMockHeya("heya-1", {
+      const heya: Heya = createHeyaFixture("heya-1", {
         name: "Test Heya",
         funds: 1000,
         reputation: 50,
@@ -58,7 +58,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies rikishi entity updates", () => {
-      const rikishi = mockRikishi("r1", { shikona: "Test", stats: { power: 50 } });
+      const rikishi = createRikishiFixture("r1", { shikona: "Test", stats: { power: 50 } });
       world.rikishi.set(rikishi.id, rikishi);
 
       const impact: StateImpact = {
@@ -75,7 +75,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies collection operations - rikishi to historical", () => {
-      const rikishi = mockRikishi("r1", { shikona: "Test" });
+      const rikishi = createRikishiFixture("r1", { shikona: "Test" });
       world.rikishi.set(rikishi.id, rikishi);
 
       const impact: StateImpact = {
@@ -92,7 +92,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies collection operations - rikishi from historical", () => {
-      const rikishi = mockRikishi("r1", { shikona: "Test" });
+      const rikishi = createRikishiFixture("r1", { shikona: "Test" });
       world.historicalRikishi.set(rikishi.id, rikishi);
 
       const impact: StateImpact = {
@@ -125,7 +125,7 @@ describe("ImpactResolver", () => {
     });
 
     it("applies multiple impacts in order", () => {
-      const heya: Heya = makeMockHeya("heya-1", {
+      const heya: Heya = createHeyaFixture("heya-1", {
         name: "Test Heya",
         funds: 1000,
         reputation: 50,
@@ -233,7 +233,7 @@ describe("ImpactResolver", () => {
 
   describe("heya roster sync", () => {
     function makeHeya(id: string, rikishiIds: string[] | undefined): Heya {
-      const heya = makeMockHeya(id, {
+      const heya = createHeyaFixture(id, {
         funds: 1000,
         reputation: 50,
         oyakataId: `oyakata-${id}`,
@@ -251,7 +251,7 @@ describe("ImpactResolver", () => {
 
     function setupRikishi(world: WorldState, ids: string[], heyaId: string = "h1"): void {
       for (const id of ids) {
-        world.rikishi.set(id, mockRikishi(id, { heyaId }));
+        world.rikishi.set(id, createRikishiFixture(id, { heyaId }));
       }
     }
 
@@ -491,7 +491,7 @@ describe("ImpactResolver", () => {
     it("add then remove same rikishi in one impact", () => {
       world.heyas.set("h1", makeHeya("h1", ["r2"]));
       setupRikishi(world, ["r2"], "h1");
-      const r1 = mockRikishi("r1", { heyaId: "h1" });
+      const r1 = createRikishiFixture("r1", { heyaId: "h1" });
 
       const impact: StateImpact = {
         collections: {
@@ -515,7 +515,7 @@ describe("mergeImpacts add/delete ordering", () => {
       deletedEntities: { rikishiIds: ["r1"] },
       metadata: { source: "a" },
     };
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
     const add: StateImpact = {
       collections: { rikishiToAdd: [r1] },
       metadata: { source: "b" },
@@ -528,7 +528,7 @@ describe("mergeImpacts add/delete ordering", () => {
   });
 
   it("a later delete supersedes an earlier add of the same entity", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
     const add: StateImpact = {
       collections: { rikishiToAdd: [r1], activeRikishiIdsToAdd: ["r1"] },
       metadata: { source: "a" },
@@ -546,9 +546,9 @@ describe("mergeImpacts add/delete ordering", () => {
 
 describe("sequenceImpacts fault isolation", () => {
   it("a throwing producer is skipped; earlier and later impacts still apply", () => {
-    const w = makeMockWorld({ id: "w", seed: "s" });
-    const r1 = mockRikishi("r1");
-    const r2 = mockRikishi("r2");
+    const w = createWorldFixture({ id: "w", seed: "s" });
+    const r1 = createRikishiFixture("r1");
+    const r2 = createRikishiFixture("r2");
     const mk = (r: Rikishi): StateImpact => ({
       collections: { rikishiToAdd: [r] },
       metadata: { source: "t" },

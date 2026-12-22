@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import {
   sendScout,
   tickScoutMissions,
@@ -31,8 +31,8 @@ function mkScout(): Staff {
 
 function mk() {
   const scout = mkScout();
-  const heya = mockHeya("h1", { funds: 5_000_000, staffIds: ["scout1"] });
-  const world = makeMockWorld({
+  const heya = createHeyaFixture("h1", { funds: 5_000_000, staffIds: ["scout1"] });
+  const world = createWorldFixture({
     week: 4,
     heyas: new Map([["h1", heya]]),
     staff: new Map([["scout1", scout]]),

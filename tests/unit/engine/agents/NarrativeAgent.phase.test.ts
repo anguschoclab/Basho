@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { spawnNarrativeAgent } from "@/engine/npc/agents/NarrativeAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -23,7 +23,7 @@ describe("NarrativeAgent — phase checks", () => {
       traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
       managerFlags: { publicityHawk: true },
     });
-    const topRikishi = [mockRikishi("r1", { shikona: "Star" })];
+    const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 
     const result = spawnNarrativeAgent({
       oyakata,
@@ -40,7 +40,7 @@ describe("NarrativeAgent — phase checks", () => {
     const oyakata = makeOyakata({
       traits: { ambition: 70, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     });
-    const topRikishi = [mockRikishi("r1", { shikona: "Champion" })];
+    const topRikishi = [createRikishiFixture("r1", { shikona: "Champion" })];
 
     const result = spawnNarrativeAgent({
       oyakata,
@@ -58,7 +58,7 @@ describe("NarrativeAgent — phase checks", () => {
       traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
       managerFlags: { publicityHawk: true },
     });
-    const topRikishi = [mockRikishi("r1", { shikona: "Star" })];
+    const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 
     const result = spawnNarrativeAgent({
       oyakata,
@@ -76,7 +76,7 @@ describe("NarrativeAgent — phase checks", () => {
       traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
       managerFlags: { publicityHawk: true },
     });
-    const topRikishi = [mockRikishi("r1", { shikona: "Star" })];
+    const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 
     const result = spawnNarrativeAgent({
       oyakata,

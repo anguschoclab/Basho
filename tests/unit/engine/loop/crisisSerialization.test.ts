@@ -3,7 +3,7 @@ import { CrisisService } from "@/engine/narrative/CrisisService";
 import { evaluatePendingDecisions } from "@/engine/npc/decision/LoopDecisionEngine";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -15,7 +15,7 @@ import { assertDefined } from "@tests/helpers/assertions";
  * the world never synced, and every subsequent tick died cloning.
  */
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     playerHeyaId: "h1",
     cyclePhase: "interim",
     week: 3,
@@ -40,7 +40,7 @@ describe("world-stored crises are serializable", () => {
   });
 
   it("evaluatePendingDecisions stores a cloneable pendingCrisis for blocking decisions", () => {
-    const heya = mockHeya("h1", { runwayBand: "desperate" });
+    const heya = createHeyaFixture("h1", { runwayBand: "desperate" });
     const world = makeWorld({ heyas: new Map([["h1", heya]]) });
     const impact = evaluatePendingDecisions(world);
     const stored = impact.decisionsUpdates?.pendingCrisis;
@@ -51,8 +51,8 @@ describe("world-stored crises are serializable", () => {
   });
 
   it("triggerCrisis stores a cloneable activeCrisis on the heya", () => {
-    const heya = mockHeya("heya-a", { funds: -1000 });
-    const oyakata = mockOyakata("oya-a", { heyaId: "heya-a" });
+    const heya = createHeyaFixture("heya-a", { funds: -1000 });
+    const oyakata = createOyakataFixture("oya-a", { heyaId: "heya-a" });
     const world = makeWorld({
       heyas: new Map([["heya-a", heya]]),
       oyakata: new Map([["oya-a", oyakata]]),

@@ -9,7 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
@@ -32,7 +32,7 @@ function upperDeck(): Rikishi[] {
     side: "east" | "west",
     heya: string
   ) =>
-    mockRikishi(id, {
+    createRikishiFixture(id, {
       id,
       rank,
       rankNumber,
@@ -65,7 +65,7 @@ describe("sekitori swiss golden master — pre-extraction capture", () => {
   for (const day of [1, 2, 5, 7]) {
     it(`phase1 day ${day}`, () => {
       const pool = upperDeck();
-      const basho = makeMockBasho({ day });
+      const basho = createBashoFixture({ day });
       withStandings(basho, pool, () => 0);
       const pairings = buildSwissTorikumi(basho, pool, { seed: `gold-${day}`, day });
       expect(normalize(pairings)).toMatchSnapshot();
@@ -75,7 +75,7 @@ describe("sekitori swiss golden master — pre-extraction capture", () => {
   for (const day of [8, 12]) {
     it(`phase2 day ${day} — win buckets + hot-streak/yokozuna hooks`, () => {
       const pool = upperDeck();
-      const basho = makeMockBasho({ day });
+      const basho = createBashoFixture({ day });
       // y1 unbeaten (hot-streak shape), others spread across buckets
       withStandings(basho, pool, (id) =>
         id === "y1" ? day - 1 : Math.max(0, day - 3 - "o1s1k1m1m2".indexOf(id) / 2)
@@ -88,7 +88,7 @@ describe("sekitori swiss golden master — pre-extraction capture", () => {
   for (const day of [13, 14, 15]) {
     it(`day ${day} — kore-yori / senshuraku`, () => {
       const pool = upperDeck();
-      const basho = makeMockBasho({ day });
+      const basho = createBashoFixture({ day });
       withStandings(basho, pool, (id) => (id === "y1" ? day - 2 : day - 4));
       const pairings = buildSwissTorikumi(basho, pool, { seed: `gold-${day}`, day });
       expect(normalize(pairings)).toMatchSnapshot();

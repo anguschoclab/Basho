@@ -15,7 +15,7 @@
  * empirical backstop, not a unit test).
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initPhysicalBody, leadLegLoad } from "@/engine/bout/boutSpatial";
 import { integrateLateralClampDecaySync } from "@/engine/bout/physics/battleShared";
@@ -28,8 +28,8 @@ import type {
 const BOUT = { id: "leg-1", day: 1, rikishiEastId: "e1", rikishiWestId: "w1" };
 
 function makeState() {
-  const east = mockRikishi("e1");
-  const west = mockRikishi("w1");
+  const east = createRikishiFixture("e1");
+  const west = createRikishiFixture("w1");
   const st = initEngineStateV2(BOUT, east, west);
   const push = {
     contestLine: 0,
@@ -51,13 +51,13 @@ function makeState() {
 
 describe("leadLegLoad — analytic derivation from lean geometry", () => {
   it("T-C2a-i: upright body (zero lean) splits weight evenly", () => {
-    const body = initPhysicalBody(mockRikishi("e1"), "east");
+    const body = initPhysicalBody(createRikishiFixture("e1"), "east");
     body.forwardLean = 0;
     expect(leadLegLoad(body)).toBeCloseTo(0.5, 6);
   });
 
   it("T-C2a-ii: forward lean loads the leading leg — linear across the spread", () => {
-    const body = initPhysicalBody(mockRikishi("e1"), "east");
+    const body = initPhysicalBody(createRikishiFixture("e1"), "east");
     body.footSpread = 0.4;
     body.forwardLean = 0.1;
     // 0.5 + 0.1/0.4 = 0.75
@@ -65,7 +65,7 @@ describe("leadLegLoad — analytic derivation from lean geometry", () => {
   });
 
   it("T-C2a-iii: monotonic in lean", () => {
-    const body = initPhysicalBody(mockRikishi("e1"), "east");
+    const body = initPhysicalBody(createRikishiFixture("e1"), "east");
     body.footSpread = 0.4;
     const loads = [-0.15, -0.05, 0, 0.05, 0.15].map((lean) => {
       body.forwardLean = lean;
@@ -77,7 +77,7 @@ describe("leadLegLoad — analytic derivation from lean geometry", () => {
   });
 
   it("T-C2a-iv: clamps at the falling edges — full lead load forward, zero backward", () => {
-    const body = initPhysicalBody(mockRikishi("e1"), "east");
+    const body = initPhysicalBody(createRikishiFixture("e1"), "east");
     body.footSpread = 0.4;
     body.forwardLean = 0.2; // half-spread — the forward falling edge
     expect(leadLegLoad(body)).toBeCloseTo(1.0, 6);

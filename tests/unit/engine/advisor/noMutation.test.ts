@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 
 const PLAYER_HEYA_ID = "player-heya";
 
 describe("AdvisorService does not mutate world state", () => {
   it("generateRecommendations returns recommendations without modifying the input world", () => {
-    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID });
-    const heya = makeMockHeya(PLAYER_HEYA_ID, { runwayBand: "critical" as const });
+    const world = createWorldFixture({ playerHeyaId: PLAYER_HEYA_ID });
+    const heya = createHeyaFixture(PLAYER_HEYA_ID, { runwayBand: "critical" as const });
     world.heyas.set(PLAYER_HEYA_ID, heya);
     const snapshot = JSON.stringify(world);
 

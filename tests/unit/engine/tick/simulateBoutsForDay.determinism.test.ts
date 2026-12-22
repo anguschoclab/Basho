@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { MatchSchedule } from "@/engine/types/basho";
 
 function world() {
   const mk = (id: string, side: "east" | "west") =>
-    mockRikishi(id, {
+    createRikishiFixture(id, {
       division: "makuuchi",
       rank: "maegashira",
       side,
@@ -44,11 +44,11 @@ function world() {
     (id) => id,
     () => ({ wins: 0, losses: 0, absences: 0 })
   );
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi,
     playerHeyaId: "h1",
     cyclePhase: "active_basho",
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       id: "b1",
       year: 2026,
       bashoNumber: 1,

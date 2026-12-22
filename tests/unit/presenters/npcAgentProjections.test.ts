@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { projectNPCAgentActivity } from "@/presenters/projections/npcAgentProjections";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 import type { Heya } from "@/engine/types/heya";
 import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
@@ -12,11 +12,11 @@ function makeWorld(
   heyas: Array<Pick<Heya, "id"> & Partial<Heya>> = []
 ): WorldState {
   const events = eventPartials.map((e) => mockEngineEvent(e));
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "test",
     year: 2024,
     week: 10,
-    heyas: toIdMap(heyas.map((h) => makeMockHeya(h.id, h))),
+    heyas: toIdMap(heyas.map((h) => createHeyaFixture(h.id, h))),
     rikishi: new Map(),
   });
   world.narrative.events = { version: "1.0.0", log: events, dedupe: {} };

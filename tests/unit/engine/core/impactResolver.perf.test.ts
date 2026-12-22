@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -11,8 +11,8 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 
 describe("P2.7: ImpactResolver batched resolution", () => {
   it("resolving 10 impacts in one resolveImpacts call equals sequential resolution", () => {
-    const world1 = makeMockWorld({ dayIndexGlobal: 0 });
-    const world2 = makeMockWorld({ dayIndexGlobal: 0 });
+    const world1 = createWorldFixture({ dayIndexGlobal: 0 });
+    const world2 = createWorldFixture({ dayIndexGlobal: 0 });
 
     // Create 10 impacts that update dayIndexGlobal
     const impacts = Array.from({ length: 10 }, (_, i) =>
@@ -35,13 +35,13 @@ describe("P2.7: ImpactResolver batched resolution", () => {
   });
 
   it("resolveImpacts with empty array returns world unchanged", () => {
-    const world = makeMockWorld({ dayIndexGlobal: 42 });
+    const world = createWorldFixture({ dayIndexGlobal: 42 });
     const result = resolveImpacts(world, []);
     expect(result.dayIndexGlobal).toBe(42);
   });
 
   it("resolveImpacts preserves world entity maps", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const impact = createImpactBuilder("test").updateWorldField("dayIndexGlobal", 99).build();
 
     const result = resolveImpacts(world, [impact]);

@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("phase01_week_npc_ai mentorship", () => {
   it("assigns mentors to eligible NPC apprentices using lineage.assignMentor", () => {
-    const mentor = mockRikishi("mentor", {
+    const mentor = createRikishiFixture("mentor", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -15,7 +15,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -23,13 +23,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["mentor", mentor],
         ["apprentice", apprentice],
@@ -50,7 +50,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("does not assign mentors to player heya", () => {
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -58,7 +58,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const mentor = mockRikishi("mentor", {
+    const mentor = createRikishiFixture("mentor", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -66,13 +66,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["mentor", mentor],
         ["apprentice", apprentice],
@@ -89,7 +89,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("excludes retired rikishi from active and apprentices", () => {
-    const retired = mockRikishi("retired", {
+    const retired = createRikishiFixture("retired", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -98,7 +98,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -106,13 +106,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["retired", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["retired", retired],
         ["apprentice", apprentice],
@@ -133,7 +133,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("excludes injured rikishi from active and apprentices", () => {
-    const injured = mockRikishi("injured", {
+    const injured = createRikishiFixture("injured", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -142,7 +142,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -150,13 +150,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["injured", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["injured", injured],
         ["apprentice", apprentice],
@@ -176,7 +176,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("sekitori without mentor is active but not apprentice", () => {
-    const sekitori = mockRikishi("sekitori", {
+    const sekitori = createRikishiFixture("sekitori", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -184,7 +184,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -192,13 +192,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["sekitori", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["sekitori", sekitori],
         ["apprentice", apprentice],
@@ -219,7 +219,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("non-sekitori with mentor is active but not apprentice", () => {
-    const mentor = mockRikishi("mentor", {
+    const mentor = createRikishiFixture("mentor", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -227,7 +227,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const withMentor = mockRikishi("withMentor", {
+    const withMentor = createRikishiFixture("withMentor", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -236,13 +236,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["mentor", "withMentor"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["mentor", mentor],
         ["withMentor", withMentor],
@@ -261,7 +261,7 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("non-sekitori without mentor is both active and apprentice", () => {
-    const mentor = mockRikishi("mentor", {
+    const mentor = createRikishiFixture("mentor", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
@@ -269,7 +269,7 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 80,
       },
     });
-    const apprentice = mockRikishi("apprentice", {
+    const apprentice = createRikishiFixture("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
@@ -277,13 +277,13 @@ describe("phase01_week_npc_ai mentorship", () => {
         technique: 40,
       },
     });
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["mentor", "apprentice"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["mentor", mentor],
         ["apprentice", apprentice],
@@ -302,13 +302,13 @@ describe("phase01_week_npc_ai mentorship", () => {
   });
 
   it("empty heya does not crash", () => {
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(),
       heyas: new Map([["h1", heya]]),
       oyakata: new Map([["o1", oyakata]]),
@@ -324,13 +324,13 @@ describe("phase01_week_npc_ai mentorship", () => {
 
 describe("phase01_week_npc_ai perceptionCache", () => {
   it("writes a perception snapshot for each processed NPC heya", () => {
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(),
       heyas: new Map([["h1", heya]]),
       oyakata: new Map([["o1", oyakata]]),
@@ -344,8 +344,8 @@ describe("phase01_week_npc_ai perceptionCache", () => {
   });
 
   it("merges new snapshots over the existing cache", () => {
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: [],
       oyakataId: "o1",
     });
@@ -355,7 +355,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       "legacy perception-cache entries predate the current snapshot shape and are carried opaquely"
     );
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(),
       heyas: new Map([["h1", heya]]),
       oyakata: new Map([["o1", oyakata]]),
@@ -376,23 +376,23 @@ describe("phase01_week_npc_ai perceptionCache", () => {
 describe("phase01_week_npc_ai sparring", () => {
   it("assigns highest scoring pairs first and respects existing pairs", () => {
     // a1 and a2 will have best score due to power gap
-    const a1 = mockRikishi("a1", { heyaId: "h1", stats: { power: 100, technique: 50 },});
-    const a2 = mockRikishi("a2", { heyaId: "h1", stats: { power: 40, technique: 50 },});
+    const a1 = createRikishiFixture("a1", { heyaId: "h1", stats: { power: 100, technique: 50 },});
+    const a2 = createRikishiFixture("a2", { heyaId: "h1", stats: { power: 40, technique: 50 },});
     // b1 is injured, should be ignored
-    const b1 = mockRikishi("b1", { heyaId: "h1", injured: true, stats: { power: 50, technique: 50 },});
+    const b1 = createRikishiFixture("b1", { heyaId: "h1", injured: true, stats: { power: 50, technique: 50 },});
     // c1 is retired, should be ignored
-    const c1 = mockRikishi("c1", { heyaId: "h1", isRetired: true, stats: { power: 50, technique: 50 },});
+    const c1 = createRikishiFixture("c1", { heyaId: "h1", isRetired: true, stats: { power: 50, technique: 50 },});
     // d1 and d2 are already paired
-    const d1 = mockRikishi("d1", { heyaId: "h1", stats: { power: 60, technique: 50 },});
-    const d2 = mockRikishi("d2", { heyaId: "h1", stats: { power: 65, technique: 50 },});
+    const d1 = createRikishiFixture("d1", { heyaId: "h1", stats: { power: 60, technique: 50 },});
+    const d2 = createRikishiFixture("d2", { heyaId: "h1", stats: { power: 65, technique: 50 },});
 
-    const oyakata = mockOyakata("o1", { heyaId: "h1" });
-    const heya = mockHeya("h1", {
+    const oyakata = createOyakataFixture("o1", { heyaId: "h1" });
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["a1", "a2", "b1", "c1", "d1", "d2"],
       oyakataId: "o1",
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["a1", a1],
         ["a2", a2],

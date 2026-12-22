@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { phase01_daily_welfare } from "@/engine/tick/phases/phase01_daily_welfare";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -25,7 +25,7 @@ function makeWorldWithDiet(
   heya: Heya;
   rikishi: Rikishi;
 } {
-  const heya = mockHeya("heya_test", {
+  const heya = createHeyaFixture("heya_test", {
     welfareState: {
       welfareRisk: 10,
       complianceState: "compliant",
@@ -33,7 +33,7 @@ function makeWorldWithDiet(
       activeDiet: diet,
     },
   });
-  const rikishi = mockRikishi("rikishi_test", {
+  const rikishi = createRikishiFixture("rikishi_test", {
     heyaId: heya.id,
     weight: 140,
     fatigue: 10,
@@ -55,7 +55,7 @@ function makeWorldWithDiet(
     ...rikishiOverrides,
   });
 
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([[heya.id, heya]]),
     rikishi: new Map([[rikishi.id, rikishi]]),
     activeRikishiIds: new Set([rikishi.id]),
@@ -134,7 +134,7 @@ describe("phase01_daily_welfare", () => {
   });
 
   it("caches heya diets for performance", () => {
-    const heya = mockHeya("heya_cache", {
+    const heya = createHeyaFixture("heya_cache", {
       welfareState: {
         welfareRisk: 10,
         complianceState: "compliant",
@@ -142,10 +142,10 @@ describe("phase01_daily_welfare", () => {
         activeDiet: "premium",
       },
     });
-    const r1 = mockRikishi("r1", { heyaId: heya.id, fatigue: 5 });
-    const r2 = mockRikishi("r2", { heyaId: heya.id, fatigue: 5 });
+    const r1 = createRikishiFixture("r1", { heyaId: heya.id, fatigue: 5 });
+    const r2 = createRikishiFixture("r2", { heyaId: heya.id, fatigue: 5 });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([[heya.id, heya]]),
       rikishi: new Map([
         [r1.id, r1],

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -11,7 +11,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
   it("advanceOneDay during active_basho resolves all day-1 bouts", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
       calendar: { month: 1, currentDay: 3, currentWeek: 1 },
@@ -40,7 +40,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     // The phase01_basho_bouts phase uses a MAX_ITERATIONS cap of 128
     // but breaks early when no unplayed bouts remain for the day.
     // This test verifies the phase doesn't loop excessively.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
       calendar: { month: 1, currentDay: 3, currentWeek: 1 },
@@ -68,7 +68,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     // Full bout resolution requires complete rikishi data (stats, ranks, etc.)
     // which the mock world doesn't provide. The phase01_basho_bouts phase
     // handles this gracefully by breaking when simulateBoutForToday returns no result.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
       calendar: { month: 1, currentDay: 3, currentWeek: 1 },

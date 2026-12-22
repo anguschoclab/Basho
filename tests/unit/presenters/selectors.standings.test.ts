@@ -2,13 +2,13 @@ import { describe, it, expect } from "vitest";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { selectMakuuchiStandings } from "@/presenters/selectors";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { BashoState } from "@/engine/types/basho";
 
 function mkRikishi(id: string, division: Rikishi["division"]): Rikishi {
   return {
-    ...mockRikishi(id),
+    ...createRikishiFixture(id),
     division,
   };
 }
@@ -19,9 +19,9 @@ function mkWorld(
 ): WorldState {
   const rMap = new Map<string, Rikishi>();
   for (const r of rikishi) rMap.set(r.id, r);
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: rMap,
-    currentBasho: makeMockBasho({ day: 5, standings, matches: [] }),
+    currentBasho: createBashoFixture({ day: 5, standings, matches: [] }),
   });
 }
 
@@ -56,15 +56,15 @@ describe("selectMakuuchiStandings", () => {
   });
 
   it("returns empty array when no currentBasho", () => {
-    const world = makeMockWorld({ rikishi: new Map(), currentBasho: undefined });
+    const world = createWorldFixture({ rikishi: new Map(), currentBasho: undefined });
     delete world.competition.basho;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 
   it("returns empty array when no standings map", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     world.competition.basho = malformedInput<BashoState>(
-      { ...makeMockBasho({ day: 1, matches: [] }), standings: undefined },
+      { ...createBashoFixture({ day: 1, matches: [] }), standings: undefined },
       "selector must tolerate legacy saves whose basho predates the standings table"
     );
     expect(selectMakuuchiStandings(world)).toEqual([]);

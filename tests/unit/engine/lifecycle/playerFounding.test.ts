@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { evaluatePlayerFounding, foundPlayerStable } from "@/engine/lifecycle/playerFounding";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 
 function playerWorld(overrides: {
@@ -12,11 +12,11 @@ function playerWorld(overrides: {
   heyaCount?: number;
 }) {
   const rosterIds = overrides.rosterIds ?? ["r1", "r2", "r3", "r4"];
-  const oyakata = mockOyakata("player_o", {
+  const oyakata = createOyakataFixture("player_o", {
     heyaId: "player_h",
     shikona: "Testmaster",
   });
-  const heya = makeMockHeya("player_h", {
+  const heya = createHeyaFixture("player_h", {
     oyakataId: "player_o",
     funds: overrides.heyaFunds ?? FOUNDING_SEED_FUNDS * 2,
     rikishiIds: rosterIds,
@@ -28,15 +28,15 @@ function playerWorld(overrides: {
   const rikishi = new Map(
     rosterIds.map((id) => [
       id,
-      mockRikishi(id, { heyaId: "player_h", division: "sandanme", rank: "sandanme" }),
+      createRikishiFixture(id, { heyaId: "player_h", division: "sandanme", rank: "sandanme" }),
     ])
   );
   // Pad the league so the count-gate is reachable independently of the roster.
   const heyas = new Map([["player_h", heya]]);
   for (let i = 0; i < (overrides.heyaCount ?? 20) - 1; i++) {
-    heyas.set(`npc_${i}`, makeMockHeya(`npc_${i}`));
+    heyas.set(`npc_${i}`, createHeyaFixture(`npc_${i}`));
   }
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2026,
     heyas,
     rikishi,

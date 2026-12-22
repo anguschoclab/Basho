@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ensureRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
@@ -7,7 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 
 describe("persistent family-member person entities", () => {
   it("mints bounded named family members with reciprocal canonical relations", () => {
-    const rikishi = mockRikishi("r-family", {
+    const rikishi = createRikishiFixture("r-family", {
       heyaId: "h1",
       shikona: "Familyman",
       personId: "p-family",
@@ -21,7 +21,7 @@ describe("persistent family-member person entities", () => {
     let world: WorldState | undefined;
     let members: ReturnType<typeof ensureRikishiFamilyNetwork> = [];
     for (const seedSuffix of ["", "-b", "-c", "-d", "-e"]) {
-      const candidate = makeMockWorld({
+      const candidate = createWorldFixture({
         seed: `family${seedSuffix}`,
         rikishi: new Map([[rikishi.id, rikishi]]),
       });
@@ -59,12 +59,12 @@ describe("persistent family-member person entities", () => {
   });
 
   it("keeps family identity independent of the wrestling role so retirement cannot orphan it", () => {
-    const rikishi = mockRikishi("r-retire", {
+    const rikishi = createRikishiFixture("r-retire", {
       heyaId: "h1",
       personId: "p-retire",
       rank: "juryo",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       seed: "family-retire",
       rikishi: new Map([[rikishi.id, rikishi]]),
     });
@@ -91,9 +91,9 @@ describe("persistent family-member person entities", () => {
         competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         seed: `material-family-${i}`,
-        heyas: new Map([["heya-1", mockHeya("heya-1", { rikishiIds: [] })]]),
+        heyas: new Map([["heya-1", createHeyaFixture("heya-1", { rikishiIds: [] })]]),
         rikishi: new Map(),
         year: 2026,
       });

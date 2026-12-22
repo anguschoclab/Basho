@@ -3,11 +3,11 @@ import { simulateBoutForToday } from "@/engine/core/world";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "makuuchi",
     rank: "maegashira",
     rankNumber: 1,
@@ -54,13 +54,13 @@ function makeWorldWithMatches(
     isActive: true,
     ...bashoOverrides,
   };
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", mockHeya("test-heya", { rikishiIds: ["east", "west"] })],
+      ["test-heya", createHeyaFixture("test-heya", { rikishiIds: ["east", "west"] })],
     ]),
     currentBasho: basho,
     cyclePhase: "active_basho",
@@ -183,7 +183,7 @@ describe("simulateBoutForToday", () => {
   });
 
   it("Test 2.8: returns { world } unchanged when no currentBasho", () => {
-    const world = makeMockWorld({ currentBasho: undefined });
+    const world = createWorldFixture({ currentBasho: undefined });
     const result = simulateBoutForToday(world, 0);
     expect(result.world).toBe(world);
     expect(result.result).toBeUndefined();

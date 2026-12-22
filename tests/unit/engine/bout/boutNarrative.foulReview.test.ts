@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 
@@ -55,12 +55,12 @@ function makeClearedResult(): BoutResult {
 }
 
 function makePair() {
-  const east = mockRikishi("r-east", {
+  const east = createRikishiFixture("r-east", {
     shikona: "Alpha",
     currentBashoWins: 5,
     currentBashoLosses: 2,
   });
-  const west = mockRikishi("r-west", {
+  const west = createRikishiFixture("r-west", {
     shikona: "Beta",
     currentBashoWins: 4,
     currentBashoLosses: 3,

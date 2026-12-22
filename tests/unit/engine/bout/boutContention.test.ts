@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(
   id: string,
   rank: Rikishi["rank"] = "maegashira",
   division: Rikishi["division"] = "makuuchi"
 ): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     rank,
     division,
     stats: {
@@ -30,7 +30,7 @@ function mkWorld(rikishi: Rikishi[], extraIds: string[] = []): WorldState {
   const map = new Map<string, Rikishi>();
   for (const r of rikishi) map.set(r.id, r);
   for (const id of extraIds) if (!map.has(id)) map.set(id, makeRikishi(id));
-  return makeMockWorld({ rikishi: map });
+  return createWorldFixture({ rikishi: map });
 }
 
 describe("boutContention", () => {
@@ -44,7 +44,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west], ["leader"]);
-      expect(isYushoContention(east, west, makeMockBasho({ standings, day: 10 }), world)).toBe(
+      expect(isYushoContention(east, west, createBashoFixture({ standings, day: 10 }), world)).toBe(
         true
       );
     });
@@ -58,7 +58,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west], ["leader"]);
-      expect(isYushoContention(east, west, makeMockBasho({ standings, day: 10 }), world)).toBe(
+      expect(isYushoContention(east, west, createBashoFixture({ standings, day: 10 }), world)).toBe(
         false
       );
     });
@@ -71,7 +71,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
-      expect(isYushoContention(east, west, makeMockBasho({ standings, day: 10 }), world)).toBe(
+      expect(isYushoContention(east, west, createBashoFixture({ standings, day: 10 }), world)).toBe(
         true
       );
     });
@@ -81,7 +81,7 @@ describe("boutContention", () => {
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
       expect(
-        isYushoContention(east, west, makeMockBasho({ standings: new Map(), day: 10 }), world)
+        isYushoContention(east, west, createBashoFixture({ standings: new Map(), day: 10 }), world)
       ).toBe(false);
     });
 
@@ -90,7 +90,7 @@ describe("boutContention", () => {
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
       // deliberate-absence probe: guard clause must handle standings === undefined
-      const basho = makeMockBasho({ id: "test", day: 10, isActive: true, standings: undefined });
+      const basho = createBashoFixture({ id: "test", day: 10, isActive: true, standings: undefined });
       expect(isYushoContention(east, west, basho, world)).toBe(false);
     });
 
@@ -102,7 +102,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west], ["leader"]);
-      expect(isYushoContention(east, west, makeMockBasho({ standings, day: 10 }), world)).toBe(
+      expect(isYushoContention(east, west, createBashoFixture({ standings, day: 10 }), world)).toBe(
         false
       );
     });
@@ -118,7 +118,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west], ["other"]);
-      expect(isPlayoffScenario(east, west, makeMockBasho({ standings, day: 15 }), world)).toBe(
+      expect(isPlayoffScenario(east, west, createBashoFixture({ standings, day: 15 }), world)).toBe(
         true
       );
     });
@@ -131,7 +131,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
-      expect(isPlayoffScenario(east, west, makeMockBasho({ standings, day: 10 }), world)).toBe(
+      expect(isPlayoffScenario(east, west, createBashoFixture({ standings, day: 10 }), world)).toBe(
         false
       );
     });
@@ -144,7 +144,7 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
-      expect(isPlayoffScenario(east, west, makeMockBasho({ standings, day: 15 }), world)).toBe(
+      expect(isPlayoffScenario(east, west, createBashoFixture({ standings, day: 15 }), world)).toBe(
         false
       );
     });
@@ -154,7 +154,7 @@ describe("boutContention", () => {
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
       expect(
-        isPlayoffScenario(east, west, makeMockBasho({ standings: new Map(), day: 15 }), world)
+        isPlayoffScenario(east, west, createBashoFixture({ standings: new Map(), day: 15 }), world)
       ).toBe(false);
     });
   });
@@ -171,7 +171,7 @@ describe("boutContention", () => {
         ["east", { wins: 9, losses: 1 }],
         ["west", { wins: 9, losses: 1 }],
       ]);
-      const bashoN = makeMockBasho({ standings: standingsN, day: 10 });
+      const bashoN = createBashoFixture({ standings: standingsN, day: 10 });
       expect(isYushoContention(east, west, bashoN, world)).toBe(true);
 
       // Bout N+1: standings object replaced with east now 4 behind — out of window.
@@ -180,7 +180,7 @@ describe("boutContention", () => {
         ["east", { wins: 7, losses: 4 }],
         ["west", { wins: 9, losses: 2 }],
       ]);
-      const bashoN1 = makeMockBasho({ standings: standingsN1, day: 10 });
+      const bashoN1 = createBashoFixture({ standings: standingsN1, day: 10 });
       expect(isYushoContention(east, west, bashoN1, world)).toBe(false);
     });
   });

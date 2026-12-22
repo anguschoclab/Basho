@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildMediaDigest } from "@/engine/media/MediaPreBashoService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { MediaHeadline } from "@/engine/types/media";
 
 function makeHeadline(overrides: Partial<MediaHeadline> = {}): MediaHeadline {
@@ -21,7 +21,7 @@ function makeHeadline(overrides: Partial<MediaHeadline> = {}): MediaHeadline {
 
 describe("buildMediaDigest", () => {
   it("returns empty digest when mediaState is undefined", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     delete world.economy.mediaState;
     const digest = buildMediaDigest(world);
     expect(digest.topHeadlines).toEqual([]);
@@ -31,7 +31,7 @@ describe("buildMediaDigest", () => {
   });
 
   it("returns weeklyGazette with only non-empty titles", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         mediaState: {
           version: "1.0.0",
@@ -58,7 +58,7 @@ describe("buildMediaDigest", () => {
   });
 
   it("returns empty weeklyGazette when no headlines have titles", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         mediaState: {
           version: "1.0.0",
@@ -84,11 +84,11 @@ describe("buildMediaDigest", () => {
   });
 
   it("returns hotRikishi sorted by heat descending", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
-        ["r1", mockRikishi("r1", { shikona: "Alpha" })],
-        ["r2", mockRikishi("r2", { shikona: "Beta" })],
-        ["r3", mockRikishi("r3", { shikona: "Gamma" })],
+        ["r1", createRikishiFixture("r1", { shikona: "Alpha" })],
+        ["r2", createRikishiFixture("r2", { shikona: "Beta" })],
+        ["r3", createRikishiFixture("r3", { shikona: "Gamma" })],
       ]),
       economy: {
         mediaState: {
@@ -115,10 +115,10 @@ describe("buildMediaDigest", () => {
   });
 
   it("returns hotHeya sorted by pressure descending", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([
-        ["h1", mockHeya("h1", { name: "Stable One" })],
-        ["h2", mockHeya("h2", { name: "Stable Two" })],
+        ["h1", createHeyaFixture("h1", { name: "Stable One" })],
+        ["h2", createHeyaFixture("h2", { name: "Stable Two" })],
       ]),
       economy: {
         mediaState: {
@@ -148,7 +148,7 @@ describe("buildMediaDigest", () => {
     for (let i = 0; i < 8; i++) {
       headlines.push(makeHeadline({ id: `h${i}`, title: `Title ${i}`, impact: i * 10 }));
     }
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         mediaState: {
           version: "1.0.0",

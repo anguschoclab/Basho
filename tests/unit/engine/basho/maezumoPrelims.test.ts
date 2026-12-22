@@ -8,7 +8,7 @@ import {
 } from "@/engine/basho/maezumoPrelims";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BanzukeEntry } from "@/engine/types/banzuke";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -20,7 +20,7 @@ import type { WorldState } from "@/engine/types/world";
  */
 
 function shinDeshi(id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     division: "jonokuchi",
     rank: "jonokuchi",
     rankNumber: 30,
@@ -32,11 +32,11 @@ function shinDeshi(id: string, heyaId: string, overrides: Partial<Rikishi> = {})
 }
 
 function jk(id: string, rankNumber: number, side: "east" | "west" = "east"): Rikishi {
-  return mockRikishi(id, { division: "jonokuchi", rank: "jonokuchi", rankNumber, side });
+  return createRikishiFixture(id, { division: "jonokuchi", rank: "jonokuchi", rankNumber, side });
 }
 
 function worldWith(list: Rikishi[]): WorldState {
-  const world = makeMockWorld({ seed: "maezumo-prelims" });
+  const world = createWorldFixture({ seed: "maezumo-prelims" });
   for (const r of list) world.rikishi.set(r.id, r);
   return world;
 }
@@ -65,7 +65,7 @@ describe("maezumo preliminary — enrollment", () => {
       shinDeshi("sd-a", "h2"),
       shinDeshi("done", "h1", { maezumoCompleted: true }),
       shinDeshi("gone", "h1", { isRetired: true }),
-      mockRikishi("maezumo-x-0", { isMaezumo: true, heyaId: "" } as Partial<Rikishi>),
+      createRikishiFixture("maezumo-x-0", { isMaezumo: true, heyaId: "" } as Partial<Rikishi>),
       jk("jk-1", 1),
     ]);
     expect(initMaezumoState(world)?.entrantIds).toEqual(["sd-a", "sd-b"]);
@@ -89,7 +89,7 @@ describe("maezumo preliminary — pairing", () => {
       shinDeshi("c", "h2"),
       shinDeshi("d", "h2"),
     ]);
-    const basho = makeMockBasho({ maezumo: { entrantIds: ["a", "b", "c", "d"] } });
+    const basho = createBashoFixture({ maezumo: { entrantIds: ["a", "b", "c", "d"] } });
     expect(scheduleMaezumoDay(world, basho, 2)).toEqual([]);
     const day3 = scheduleMaezumoDay(world, basho, 3);
     expect(day3).toHaveLength(2);
@@ -103,7 +103,7 @@ describe("maezumo preliminary — pairing", () => {
 
   it("an entrant with two wins is finished and sits out", () => {
     const world = worldWith([shinDeshi("a", "h1"), shinDeshi("b", "h2"), shinDeshi("c", "h3")]);
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       maezumo: { entrantIds: ["a", "b", "c"] },
       matches: [resolved(3, "a", "b", "a"), resolved(5, "a", "c", "a")],
     });
@@ -121,7 +121,7 @@ describe("maezumo preliminary — pairing", () => {
       shinDeshi("sd-1", "h1"),
       shinDeshi("sd-2", "h2"),
     ]);
-    const basho = makeMockBasho({ day: 3, maezumo: { entrantIds: ["sd-1", "sd-2"] } });
+    const basho = createBashoFixture({ day: 3, maezumo: { entrantIds: ["sd-1", "sd-2"] } });
     const { scheduled, impact } = scheduleAllDivisionsDay({
       world,
       basho,
@@ -150,7 +150,7 @@ describe("maezumo preliminary — graduation", () => {
       shinDeshi("c", "h3"),
       shinDeshi("hurt", "h4", { injured: true }),
     ]);
-    const basho: BashoState = makeMockBasho({
+    const basho: BashoState = createBashoFixture({
       maezumo: { entrantIds: ["a", "b", "c", "hurt"] },
       matches: [
         resolved(3, "a", "b", "b"),
@@ -180,11 +180,11 @@ describe("maezumo preliminary — graduation", () => {
   it("is a no-op for exhibition basho or when nobody enrolled", () => {
     const world = worldWith([shinDeshi("a", "h1")]);
     const builder = createImpactBuilder("test");
-    expect(graduateMaezumoRikishi(world, makeMockBasho(), [], builder)).toEqual([]);
+    expect(graduateMaezumoRikishi(world, createBashoFixture(), [], builder)).toEqual([]);
     expect(
       graduateMaezumoRikishi(
         world,
-        makeMockBasho({ isExhibition: true, maezumo: { entrantIds: ["a"] } }),
+        createBashoFixture({ isExhibition: true, maezumo: { entrantIds: ["a"] } }),
         [],
         builder
       )

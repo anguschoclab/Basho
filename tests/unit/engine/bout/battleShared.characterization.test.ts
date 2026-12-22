@@ -23,7 +23,7 @@ import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { BoutLogEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 const meta = { tone: "classic", drift: {} };
 
@@ -60,8 +60,8 @@ function tickOnce(
 
 describe("shared fatigue accumulation — exact per-tick increments", () => {
   it("pins increments for fixed stamina spread across 5 ticks", () => {
-    const east = mockRikishi("r-east", { stats: { power: 60, speed: 50, stamina: 80 } });
-    const west = mockRikishi("r-west", { stats: { power: 55, speed: 50, stamina: 25 } });
+    const east = createRikishiFixture("r-east", { stats: { power: 60, speed: 50, stamina: 80 } });
+    const west = createRikishiFixture("r-west", { stats: { power: 55, speed: 50, stamina: 25 } });
     const { st, boutLog, rng } = enterBattle("fatigue-pin", east, west);
 
     const series: Array<{ tick: number; east: number; west: number }> = [];
@@ -76,8 +76,8 @@ describe("shared fatigue accumulation — exact per-tick increments", () => {
 
 describe("shared lateral integrate/clamp/decay — numeric outcomes", () => {
   it("pins positions and lateral velocities after 6 ticks of a push battle", () => {
-    const east = mockRikishi("r-east", { style: "oshi", stats: { power: 88, speed: 35, balance: 55 } });
-    const west = mockRikishi("r-west", { style: "oshi", stats: { power: 42, speed: 78, balance: 55 } });
+    const east = createRikishiFixture("r-east", { style: "oshi", stats: { power: 88, speed: 35, balance: 55 } });
+    const west = createRikishiFixture("r-west", { style: "oshi", stats: { power: 42, speed: 78, balance: 55 } });
     const { st, boutLog, rng } = enterBattle("lateral-pin-push", east, west);
 
     const positions: Array<Record<string, number>> = [];
@@ -100,8 +100,8 @@ describe("shared lateral integrate/clamp/decay — numeric outcomes", () => {
   });
 
   it("pins positions and lateral velocities after 6 ticks of a belt battle", () => {
-    const east = mockRikishi("r-east", { style: "yotsu", stats: { power: 72, speed: 40, technique: 80 } });
-    const west = mockRikishi("r-west", { style: "yotsu", stats: { power: 70, speed: 45, technique: 76 } });
+    const east = createRikishiFixture("r-east", { style: "yotsu", stats: { power: 72, speed: 40, technique: 80 } });
+    const west = createRikishiFixture("r-west", { style: "yotsu", stats: { power: 70, speed: 45, technique: 76 } });
     const { st, boutLog, rng } = enterBattle("lateral-pin-belt", east, west);
 
     const positions: Array<Record<string, number>> = [];
@@ -124,8 +124,8 @@ describe("shared lateral integrate/clamp/decay — numeric outcomes", () => {
 
 describe("shared kimarite-attempt sequencing — fixed seeds", () => {
   it("pins the attempt/outcome sequence for a fixed seeded battle", () => {
-    const east = mockRikishi("r-east", { stats: { power: 80, technique: 85, speed: 60 } });
-    const west = mockRikishi("r-west", { stats: { power: 50, technique: 40, speed: 45 } });
+    const east = createRikishiFixture("r-east", { stats: { power: 80, technique: 85, speed: 60 } });
+    const west = createRikishiFixture("r-west", { stats: { power: 50, technique: 40, speed: 45 } });
     const outcomes: unknown[] = [];
     for (const seed of ["kima-1", "kima-2", "kima-3"]) {
       const { st, boutLog, rng } = enterBattle(seed, east, west);

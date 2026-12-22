@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { presentEvent, defaultImportanceFor } from "@/engine/events/eventPresentation";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -18,16 +18,16 @@ import { scanRecentEvents } from "@/engine/events/events";
  */
 
 function worldWithEntities(): WorldState {
-  const junior = mockRikishi("r-junior", { heyaId: "h-npc" });
+  const junior = createRikishiFixture("r-junior", { heyaId: "h-npc" });
   junior.shikona = "Wakamatsu";
-  const mentor = mockRikishi("r-mentor", { heyaId: "h-npc" });
+  const mentor = createRikishiFixture("r-mentor", { heyaId: "h-npc" });
   mentor.shikona = "Oginohana";
-  const partner = mockRikishi("r-partner", { heyaId: "h-npc" });
+  const partner = createRikishiFixture("r-partner", { heyaId: "h-npc" });
   partner.shikona = "Takanoryu";
-  const winner = mockRikishi("r-winner", { heyaId: "h-player" });
+  const winner = createRikishiFixture("r-winner", { heyaId: "h-player" });
   winner.shikona = "Asanoyama";
 
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "presentation-test",
     year: 2026,
     week: 10,
@@ -39,8 +39,8 @@ function worldWithEntities(): WorldState {
       ["r-winner", winner],
     ]),
     heyas: new Map([
-      ["h-npc", makeMockHeya("h-npc", { name: "Nishonoseki" })],
-      ["h-player", makeMockHeya("h-player", { name: "Isegahama" })],
+      ["h-npc", createHeyaFixture("h-npc", { name: "Nishonoseki" })],
+      ["h-player", createHeyaFixture("h-player", { name: "Isegahama" })],
     ]),
     events: { version: "1.0.0", log: [], dedupe: {} },
   });

@@ -77,18 +77,18 @@ vi.mock("@/components/training/InjuryRiskHeatmap", () => ({
 import { useGame } from "@/state/game/useGame";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import InjuryRecoveryPage from "@/pages/InjuryRecoveryPage";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeWorld() {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2025,
     week: 1,
-    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", rikishiIds: ["r1"] })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { name: "Test Heya", rikishiIds: ["r1"] })]]),
     rikishi: new Map([
       [
         "r1",
-        mockRikishi("r1", {
+        createRikishiFixture("r1", {
           shikona: "Test Rikishi",
           rank: "yokozuna",
           isRetired: false,

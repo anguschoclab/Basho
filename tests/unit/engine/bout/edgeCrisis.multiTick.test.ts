@@ -21,7 +21,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { tickEdgeCrisis, buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
-import { createRikishiFixture as mockRikishi, makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2, BeltBattleState } from "@/engine/types/combat-spatial";
@@ -73,14 +73,14 @@ function crisisFixture(o: CrisisOpts = {}): {
   east: Rikishi;
   west: Rikishi;
 } {
-  const west = mockRikishi("west", {
+  const west = createRikishiFixture("west", {
     stats: {
       power: 50, speed: 50, balance: 50, mental: 50, technique: 50, stamina: 90,
       ...(o.defenderStats ?? {}),
     },
     combatProfile: profileOverrides({ edgeEscapeBonus: o.defenderEdgeEscapeBonus }),
   });
-  const east = mockRikishi("east", {
+  const east = createRikishiFixture("east", {
     stats: {
       power: 50, speed: 50, balance: 50, mental: 50, technique: 50, stamina: 90,
       ...(o.attackerStats ?? {}),

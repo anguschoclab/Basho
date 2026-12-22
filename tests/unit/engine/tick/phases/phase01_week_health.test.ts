@@ -6,7 +6,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/condition";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createStaff, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture, createStaff, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {
@@ -31,7 +31,7 @@ describe("phase01_week_health", () => {
     }
 
     function makeHeya(id: string): Heya {
-      return makeMockHeya(id, {
+      return createHeyaFixture(id, {
         name: `${id} name`,
         oyakataId: `oy-${id}`,
         funds: 1000,
@@ -41,7 +41,7 @@ describe("phase01_week_health", () => {
     }
 
     function makeInjuredRikishi(id: string, heyaId: string, weeksRemaining: number): Rikishi {
-      return mockRikishi(id, {
+      return createRikishiFixture(id, {
         heyaId,
         birthYear: 2000,
         injured: true,
@@ -67,7 +67,7 @@ describe("phase01_week_health", () => {
       const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", { ...makeHeya("heya-1"), staffIds: ["doc-1"] });
 
-      const w = makeMockWorld({
+      const w = createWorldFixture({
         playerHeyaId: "heya-1",
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -118,7 +118,7 @@ describe("phase01_week_health", () => {
       const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", makeHeya("heya-1"));
 
-      const w = makeMockWorld({
+      const w = createWorldFixture({
         playerHeyaId: "heya-1",
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -146,11 +146,11 @@ describe("phase01_week_health", () => {
       rikishiMap.set(rikishi.id, rikishi);
 
       const heyasMap = new Map<string, Heya>();
-      heyasMap.set(rikishi.heyaId, makeMockHeya(rikishi.heyaId, {
+      heyasMap.set(rikishi.heyaId, createHeyaFixture(rikishi.heyaId, {
         facilities: { training: 50, recovery: 50, nutrition: 50 },
       }));
 
-      const w = makeMockWorld({
+      const w = createWorldFixture({
         playerHeyaId: rikishi.heyaId,
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -163,7 +163,7 @@ describe("phase01_week_health", () => {
     }
 
     it("applies new injury to uninjured rikishi when roll is successful (interim)", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 100,
@@ -188,7 +188,7 @@ describe("phase01_week_health", () => {
     });
 
     it("does not apply new injury when roll fails (interim)", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 0,
@@ -211,7 +211,7 @@ describe("phase01_week_health", () => {
     });
 
     it("does not roll for injury during active_basho", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         heyaId: "heya-1",
         injured: false,
         fatigue: 100,
@@ -238,17 +238,17 @@ describe("phase01_week_health", () => {
 
 describe("phase01_week_health — injury event severity threading", () => {
   function buildInjuryWorld(): WorldState {
-    const rikishi = mockRikishi("r1", {
+    const rikishi = createRikishiFixture("r1", {
       heyaId: "heya-1",
       injured: false,
       fatigue: 100,
       durability: 50,
     });
-    return makeMockWorld({
+    return createWorldFixture({
       playerHeyaId: "heya-1",
       rikishi: new Map([[rikishi.id, rikishi]]),
       heyas: new Map([
-        ["heya-1", makeMockHeya("heya-1", { facilities: { training: 50, recovery: 50, nutrition: 50 } })],
+        ["heya-1", createHeyaFixture("heya-1", { facilities: { training: 50, recovery: 50, nutrition: 50 } })],
       ]),
       activeRikishiIds: new Set([rikishi.id]),
       year: 2026,

@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { getH2HReport } from "@/engine/bout/h2h";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { H2H_MAX_RECENT_MEETINGS } from "@/constants/engine/generation";
 import type { MatchResultLog } from "@/engine/types/records";
 
 describe("getH2HReport", () => {
   it("builds a report with total wins for both rikishi and sorted recent meetings", () => {
-    const rA = mockRikishi("a1", {
+    const rA = createRikishiFixture("a1", {
       id: "a1",
       history: [
         {
@@ -37,7 +37,7 @@ describe("getH2HReport", () => {
       ],
     });
 
-    const rB = mockRikishi("b1", {
+    const rB = createRikishiFixture("b1", {
       id: "b1",
       history: [
         {
@@ -108,8 +108,8 @@ describe("getH2HReport", () => {
       });
     }
 
-    const rA = mockRikishi("a1", { id: "a1", history: historyA });
-    const rB = mockRikishi("b1", { id: "b1", history: historyB });
+    const rA = createRikishiFixture("a1", { id: "a1", history: historyA });
+    const rB = createRikishiFixture("b1", { id: "b1", history: historyB });
 
     const report = getH2HReport(rA, rB);
 
@@ -119,8 +119,8 @@ describe("getH2HReport", () => {
   });
 
   it("handles rikishi with no history gracefully", () => {
-    const rA = mockRikishi("a1", { id: "a1", history: undefined });
-    const rB = mockRikishi("b1", { id: "b1", history: [] });
+    const rA = createRikishiFixture("a1", { id: "a1", history: undefined });
+    const rB = createRikishiFixture("b1", { id: "b1", history: [] });
 
     const report = getH2HReport(rA, rB);
 

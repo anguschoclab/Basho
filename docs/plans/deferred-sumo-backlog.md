@@ -398,7 +398,28 @@ the self-contained worker bundle. Any reduction must preserve byte-level
 determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
 gate.
 
-### D16 — Demographic equilibrium tail decision 🔻 OPEN — P3 calibration decision — measurement inputs complete 2026-12-22
+### D16 — Demographic equilibrium tail decision ✅ TUNE PATH LANDED 2026-12-22 — genesis veteran seeding verified
+**Resolution (tune path implemented)**: genesis-specific veteran seeding
+landed — `GENESIS_AGE_BY_RANK` parallel table (development.ts) mints the
+cross-sectional ecosystem snapshot with means lifted +1-2yr in salaried
+divisions and max caps extended into the real veteran span (maegashira 38,
+juryo 36, yokozuna/ozeki 36); `mintContext: "genesis" | "intake"` threads
+through generateFullRikishi with intake as the default so every recruitment
+channel keeps the legacy young distribution. Verification evidence:
+multi-seed genesis pyramids — aged30+ mass 22-26/590 (pre-change: 6 aged
+31+), makuuchi mean 28.2-28.8 (real cross-section ~28), max ages 35-38;
+veteran lifetime records scale with career length (17y yokozuna veteran
+816-522, sekitoriBasho 87 — succession eligibility intact; careerHistory
+rolling-6 window means no synthetic-looking depth gap); attrition probe
+post-change: natural-age pass-all-gates pool 0 -> 5, age-30+ mass at year 3
+14 -> 34, realized attrition texture diversified (youth dropout share 77% ->
+66%; demotion-from-salary, diminishing-physicality, dignity retirements now
+realize); determinism byte-identical basho horizon; full suite green modulo
+foreign in-flight migration breakage. Residual follow-up: 25-year population
+trajectory validation (the register's original ~506-vs-530 framing is
+orthogonal and small) — measure post-change equilibrium before closing the
+population-level question.
+
 
 Promoted 2026-12-19 from the D3 residual notes. Post-repair 25-year
 validation: population stabilizes around **~506 vs in-game target ~530**

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
 import type { WorldState } from "@/engine/types/world";
@@ -53,7 +53,7 @@ function makeDigestWorld(
   events: EngineEvent[] = [],
   overrides: Partial<WorldState> = {}
 ): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     week: 5,
     year: 2025,
     playerHeyaId: "h1",
@@ -126,7 +126,7 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
       { weeklyStatDeltas: [] },
       {},
     ]) {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         week: 5,
         year: 2025,
         playerHeyaId: "h1",

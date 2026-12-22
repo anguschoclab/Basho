@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { toEconomicsDTO } from "@/presenters/rikishi/transformers/economics";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import type { RikishiEconomics } from "@/engine/types/economy";
 
 describe("toEconomicsDTO — cumulative earnings fields", () => {
@@ -20,7 +20,7 @@ describe("toEconomicsDTO — cumulative earnings fields", () => {
       currentBashoEarnings: 21000,
       popularity: 75,
     };
-    const rikishi = mockRikishi("r1", { rank: "maegashira", economics });
+    const rikishi = createRikishiFixture("r1", { rank: "maegashira", economics });
 
     const dto = toEconomicsDTO(rikishi);
     expect(dto.totalEarnings).toBe(500000);
@@ -33,7 +33,7 @@ describe("toEconomicsDTO — cumulative earnings fields", () => {
   });
 
   it("defaults all economics fields to 0 when economics is undefined", () => {
-    const rikishi = mockRikishi("r1", { rank: "maegashira", economics: undefined });
+    const rikishi = createRikishiFixture("r1", { rank: "maegashira", economics: undefined });
 
     const dto = toEconomicsDTO(rikishi);
     expect(dto.totalEarnings).toBe(0);
@@ -53,7 +53,7 @@ describe("toEconomicsDTO — cumulative earnings fields", () => {
       totalEarnings: 0,
       currentBashoEarnings: 0,
     } as RikishiEconomics;
-    const rikishi = mockRikishi("r1", { rank: "maegashira", economics });
+    const rikishi = createRikishiFixture("r1", { rank: "maegashira", economics });
 
     const dto = toEconomicsDTO(rikishi);
     expect(dto.popularity).toBe(50);
@@ -69,7 +69,7 @@ describe("toEconomicsDTO — cumulative earnings fields", () => {
       currentBashoEarnings: 21000,
       popularity: 75,
     };
-    const rikishi = mockRikishi("r1", { rank: "maegashira", economics });
+    const rikishi = createRikishiFixture("r1", { rank: "maegashira", economics });
 
     const dto = toEconomicsDTO(rikishi);
     expect(dto.salaryBreakdown.base).toEqual(expect.any(Number));

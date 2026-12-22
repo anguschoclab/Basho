@@ -7,18 +7,18 @@
 import { describe, it, expect } from "vitest";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import { generateKeshoMawashi } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Kesho-Mawashi Determinism", () => {
   describe("HeyaBrandIdentity generation", () => {
     it("produces identical brand identities for same seed", () => {
-      const world1 = makeMockWorld({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
-      const world2 = makeMockWorld({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
+      const world1 = createWorldFixture({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
+      const world2 = createWorldFixture({ seed: "deterministic-test-123", rng: new SeededRNG("deterministic-test-123") });
 
-      const heya1 = makeMockHeya("heya-1");
-      const heya2 = makeMockHeya("heya-2");
+      const heya1 = createHeyaFixture("heya-1");
+      const heya2 = createHeyaFixture("heya-2");
 
       world1.heyas.set(heya1.id, heya1);
       world1.heyas.set(heya2.id, heya2);
@@ -42,10 +42,10 @@ describe("Kesho-Mawashi Determinism", () => {
     });
 
     it("produces different brand identities for different seeds", () => {
-      const world1 = makeMockWorld({ seed: "seed-a", rng: new SeededRNG("seed-a") });
-      const world2 = makeMockWorld({ seed: "seed-b", rng: new SeededRNG("seed-b") });
+      const world1 = createWorldFixture({ seed: "seed-a", rng: new SeededRNG("seed-a") });
+      const world2 = createWorldFixture({ seed: "seed-b", rng: new SeededRNG("seed-b") });
 
-      const heya = makeMockHeya("heya-1");
+      const heya = createHeyaFixture("heya-1");
 
       world1.heyas.set(heya.id, heya);
       world2.heyas.set(heya.id, heya);
@@ -71,11 +71,11 @@ describe("Kesho-Mawashi Determinism", () => {
   describe("KeshoMawashi generation", () => {
     it("produces identical kesho for same seed and rikishi ID", () => {
       const seed = "kesho-determinism-test";
-      const world1 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
-      const world2 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
+      const world1 = createWorldFixture({ seed, rng: new SeededRNG(seed) });
+      const world2 = createWorldFixture({ seed, rng: new SeededRNG(seed) });
 
-      const heya = makeMockHeya("heya-1");
-      const rikishi = mockRikishi("rikishi-1", {
+      const heya = createHeyaFixture("heya-1");
+      const rikishi = createRikishiFixture("rikishi-1", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -111,14 +111,14 @@ describe("Kesho-Mawashi Determinism", () => {
 
     it("produces different kesho for different rikishi IDs with same seed", () => {
       const seed = "kesho-determinism-test";
-      const world = makeMockWorld({ seed, rng: new SeededRNG(seed) });
+      const world = createWorldFixture({ seed, rng: new SeededRNG(seed) });
 
-      const heya = makeMockHeya("heya-1");
-      const rikishi1 = mockRikishi("rikishi-1", {
+      const heya = createHeyaFixture("heya-1");
+      const rikishi1 = createRikishiFixture("rikishi-1", {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      const rikishi2 = mockRikishi("rikishi-2", {
+      const rikishi2 = createRikishiFixture("rikishi-2", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -145,10 +145,10 @@ describe("Kesho-Mawashi Determinism", () => {
 
     it("produces identical kesho when regenerated with same parameters", () => {
       const seed = "regenerate-test";
-      const world1 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
+      const world1 = createWorldFixture({ seed, rng: new SeededRNG(seed) });
 
-      const heya = makeMockHeya("heya-1");
-      const rikishi = mockRikishi("rikishi-1", {
+      const heya = createHeyaFixture("heya-1");
+      const rikishi = createRikishiFixture("rikishi-1", {
         heyaId: heya.id,
         nationality: "Japan",
       });
@@ -163,7 +163,7 @@ describe("Kesho-Mawashi Determinism", () => {
       const kesho1a = generateKeshoMawashi(world1, rikishi, "makuuchi");
 
       // Create new world with same seed and regenerate
-      const world2 = makeMockWorld({ seed, rng: new SeededRNG(seed) });
+      const world2 = createWorldFixture({ seed, rng: new SeededRNG(seed) });
       world2.heyas.set(heya.id, heya);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
       world2.heyaBrandIdentities = brands2;

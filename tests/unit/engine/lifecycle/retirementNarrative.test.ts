@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(year = 2025): WorldState {
-  const heya = makeMockHeya("heya-r1", {
+  const heya = createHeyaFixture("heya-r1", {
     name: "Test Beya",
     rikishiIds: ["r1"],
     staffIds: [],
@@ -19,7 +19,7 @@ function makeWorld(year = 2025): WorldState {
     facilities: { training: 50, recovery: 50, nutrition: 50 },
     riskIndicators: { financial: false, welfare: false, governance: false, rivalry: false },
   });
-  return makeMockWorld({
+  return createWorldFixture({
     year,
     heyas: new Map([["heya-r1", heya]]),
   });
@@ -27,7 +27,7 @@ function makeWorld(year = 2025): WorldState {
 
 describe("retirement narrative (6.2)", () => {
   it("generates multi-paragraph narrative for retiring rikishi", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       careerWins: 400,
@@ -46,7 +46,7 @@ describe("retirement narrative (6.2)", () => {
   });
 
   it("career summary includes win count", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 350,
@@ -61,7 +61,7 @@ describe("retirement narrative (6.2)", () => {
   });
 
   it("legacy includes highest rank", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       careerWins: 500,
@@ -76,7 +76,7 @@ describe("retirement narrative (6.2)", () => {
   });
 
   it("press reaction varies by persona", () => {
-    const stoic = mockRikishi("r1", {
+    const stoic = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 200,
@@ -84,7 +84,7 @@ describe("retirement narrative (6.2)", () => {
       birthYear: 1990,
       pressPersona: "stoic",
     });
-    const celebrity = mockRikishi("r2", {
+    const celebrity = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 200,
@@ -104,7 +104,7 @@ describe("retirement narrative (6.2)", () => {
   });
 
   it("oyakata conversion mentioned when rikishi qualifies", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "ozeki",
       division: "makuuchi",
       careerWins: 500,
@@ -119,7 +119,7 @@ describe("retirement narrative (6.2)", () => {
   });
 
   it("no oyakata conversion when rikishi does not qualify", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerWins: 50,

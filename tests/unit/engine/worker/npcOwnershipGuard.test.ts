@@ -8,10 +8,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 
-function makeRt(world: ReturnType<typeof makeMockWorld>): WorkerRuntime {
+function makeRt(world: ReturnType<typeof createWorldFixture>): WorkerRuntime {
   return {
     world,
     worldVersion: 0,
@@ -26,14 +26,14 @@ function makeRt(world: ReturnType<typeof makeMockWorld>): WorkerRuntime {
 }
 
 function worldWithPlayerAndNpc() {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "guard-test",
     year: 2024,
     week: 10,
     playerHeyaId: "h-player",
     heyas: new Map([
-      ["h-player", makeMockHeya("h-player", { funds: 50_000_000 })],
-      ["h-npc", makeMockHeya("h-npc", { funds: 50_000_000 })],
+      ["h-player", createHeyaFixture("h-player", { funds: 50_000_000 })],
+      ["h-npc", createHeyaFixture("h-npc", { funds: 50_000_000 })],
     ]),
   });
   return world;

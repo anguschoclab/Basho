@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, Division, RankPosition } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeEntry(
@@ -37,7 +37,7 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
       ["s2", { rikishiId: "s2", wins: 8, losses: 7, absences: 0 }],
     ]);
 
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition.ozekiKadoban = {
       o1: { isKadoban: false, consecutiveMakeKoshi: 0 },
       o2: { isKadoban: true, consecutiveMakeKoshi: 1 },
@@ -46,7 +46,7 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, {
+        createRikishiFixture(e.rikishiId, {
           rank: e.position.rank,
           division: e.division,
           heyaId: "heya-1",

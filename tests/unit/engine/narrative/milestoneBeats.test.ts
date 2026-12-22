@@ -12,7 +12,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName, BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -28,19 +28,19 @@ function narrate(east: Rikishi, west: Rikishi, seed = "seed-mb"): BoutResult {
   return result;
 }
 
-const opponent = () => mockRikishi("r-opp", { shikona: "Foe" });
+const opponent = () => createRikishiFixture("r-opp", { shikona: "Foe" });
 
 beforeEach(() => BardEngine.resetCache());
 
 describe("pre_bout.iron_man", () => {
   it("fires at streak ≥25", () => {
-    const iron = mockRikishi("r-iron", { shikona: "Ironman", consecutiveBashoFought: 26 });
+    const iron = createRikishiFixture("r-iron", { shikona: "Ironman", consecutiveBashoFought: 26 });
     const result = narrate(iron, opponent());
     expect(linesWith(result, "iron_man").length).toBeGreaterThan(0);
   });
 
   it("is silent below the threshold", () => {
-    const short = mockRikishi("r-short", { shikona: "Streaklet", consecutiveBashoFought: 24 });
+    const short = createRikishiFixture("r-short", { shikona: "Streaklet", consecutiveBashoFought: 24 });
     const result = narrate(short, opponent());
     expect(linesWith(result, "iron_man")).toEqual([]);
   });
@@ -48,13 +48,13 @@ describe("pre_bout.iron_man", () => {
 
 describe("pre_bout.oldest_division", () => {
   it("fires for a 38+ veteran", () => {
-    const vet = mockRikishi("r-vet", { shikona: "Oldtimer", age: 40, birthYear: 1985 });
+    const vet = createRikishiFixture("r-vet", { shikona: "Oldtimer", age: 40, birthYear: 1985 });
     const result = narrate(vet, opponent());
     expect(linesWith(result, "oldest_division").length).toBeGreaterThan(0);
   });
 
   it("is silent under 38", () => {
-    const young = mockRikishi("r-young", { shikona: "Kid", age: 25, birthYear: 2000 });
+    const young = createRikishiFixture("r-young", { shikona: "Kid", age: 25, birthYear: 2000 });
     const result = narrate(young, opponent());
     expect(linesWith(result, "oldest_division")).toEqual([]);
   });
@@ -71,7 +71,7 @@ describe("pre_bout.makuuchi_bout_milestone", () => {
   });
 
   it("fires when the next bout reaches a round hundred", () => {
-    const r = mockRikishi("r-cen", {
+    const r = createRikishiFixture("r-cen", {
       shikona: "Centurion",
       division: "makuuchi",
       divisionRecords: makuuchiRecord(60, 39), // 99 → 100th top-division bout
@@ -81,7 +81,7 @@ describe("pre_bout.makuuchi_bout_milestone", () => {
   });
 
   it("is silent off the milestone", () => {
-    const r = mockRikishi("r-mid", {
+    const r = createRikishiFixture("r-mid", {
       shikona: "Midway",
       division: "makuuchi",
       divisionRecords: makuuchiRecord(60, 40), // 100 → 101st, not a milestone
@@ -93,7 +93,7 @@ describe("pre_bout.makuuchi_bout_milestone", () => {
 
 describe("pre_bout.origin_first", () => {
   it("fires when firstFromOriginThisBasho is set", () => {
-    const pioneer = mockRikishi("r-pio", {
+    const pioneer = createRikishiFixture("r-pio", {
       shikona: "Pioneer",
       origin: "Tottori",
       firstFromOriginThisBasho: true,
@@ -103,7 +103,7 @@ describe("pre_bout.origin_first", () => {
   });
 
   it("is silent without the flag", () => {
-    const normal = mockRikishi("r-norm", { shikona: "Regular", origin: "Tottori" });
+    const normal = createRikishiFixture("r-norm", { shikona: "Regular", origin: "Tottori" });
     const result = narrate(normal, opponent());
     expect(linesWith(result, "origin_first")).toEqual([]);
   });

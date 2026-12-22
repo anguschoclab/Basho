@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   selectAllTimeKimaritePercentages,
@@ -15,12 +15,12 @@ import { KIMARITE_REGISTRY } from "@/engine/bout/kimarite/kimariteRegistry";
  */
 describe("selectKimaritePercentages", () => {
   it("returns empty array when no bouts have been recorded", () => {
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     expect(selectKimaritePercentages(world)).toEqual([]);
   });
 
   it("computes observed percentages that sum to 100", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { yorikiri: 60, oshidashi: 30, tsutaezori: 10 },
     });
     const rows = selectKimaritePercentages(world);
@@ -29,7 +29,7 @@ describe("selectKimaritePercentages", () => {
   });
 
   it("returns per-kimarite rows sorted by count descending", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 30, yorikiri: 60, tsutaezori: 10 },
     });
     const rows = selectKimaritePercentages(world);
@@ -45,7 +45,7 @@ describe("selectKimaritePercentages", () => {
   });
 
   it("includes every registered kimarite even when unobserved", () => {
-    const world = makeMockWorld({ globalKimariteStats: { yorikiri: 3 } });
+    const world = createWorldFixture({ globalKimariteStats: { yorikiri: 3 } });
     const rows = selectKimaritePercentages(world);
     expect(rows.length).toBe(KIMARITE_REGISTRY.length);
     const unobserved = rows.filter((r) => r.count === 0);
@@ -54,7 +54,7 @@ describe("selectKimaritePercentages", () => {
   });
 
   it("includes real-world reference share and rarity", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { yorikiri: 5, tsutaezori: 1 },
     });
     const rows = selectKimaritePercentages(world);
@@ -66,7 +66,7 @@ describe("selectKimaritePercentages", () => {
   });
 
   it("surfaces a display name from the registry", () => {
-    const world = makeMockWorld({ globalKimariteStats: { yorikiri: 3 } });
+    const world = createWorldFixture({ globalKimariteStats: { yorikiri: 3 } });
     const rows = selectKimaritePercentages(world);
     expect(rows[0].name).toBe("Yorikiri");
   });
@@ -74,17 +74,17 @@ describe("selectKimaritePercentages", () => {
 
 describe("selectAllTimeKimaritePercentages", () => {
   it("returns empty array when no all-time stats exist", () => {
-    const world = makeMockWorld({ allTimeKimariteStats: {} });
+    const world = createWorldFixture({ allTimeKimariteStats: {} });
     expect(selectAllTimeKimaritePercentages(world)).toEqual([]);
   });
 
   it("returns empty array when the field is absent (pre-1.4.0 saves)", () => {
-    const world = makeMockWorld({ allTimeKimariteStats: undefined });
+    const world = createWorldFixture({ allTimeKimariteStats: undefined });
     expect(selectAllTimeKimaritePercentages(world)).toEqual([]);
   });
 
   it("reads allTimeKimariteStats, not the era-scoped map", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { yorikiri: 5 },
       allTimeKimariteStats: { yorikiri: 90, uwatenage: 10 },
     });
@@ -97,7 +97,7 @@ describe("selectAllTimeKimaritePercentages", () => {
 
 describe("selectKimariteObservedShare", () => {
   it("returns the observed share of a technique this era", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { yorikiri: 60, oshidashi: 40 },
     });
     expect(selectKimariteObservedShare(world, "yorikiri")).toBeCloseTo(60, 1);
@@ -105,12 +105,12 @@ describe("selectKimariteObservedShare", () => {
   });
 
   it("returns undefined when the technique has no recorded endings", () => {
-    const world = makeMockWorld({ globalKimariteStats: { yorikiri: 10 } });
+    const world = createWorldFixture({ globalKimariteStats: { yorikiri: 10 } });
     expect(selectKimariteObservedShare(world, "oshidashi")).toBeUndefined();
   });
 
   it("returns undefined when no bouts have been recorded", () => {
-    const world = makeMockWorld({ globalKimariteStats: {} });
+    const world = createWorldFixture({ globalKimariteStats: {} });
     expect(selectKimariteObservedShare(world, "yorikiri")).toBeUndefined();
   });
 });

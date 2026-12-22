@@ -4,7 +4,7 @@ import { onBoutResolvedEconomics } from "@/engine/economy/economics";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KENSHO_SPLIT, KENSHO_AMOUNT_PER_ENVELOPE } from "@/constants/engine/economic";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -42,7 +42,7 @@ function resolveKensho(
 
 describe("Kensho split — real JSA model (post-May-2025)", () => {
   it("winner gets ¥10K cash per envelope", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -56,13 +56,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-2",
     });
-    const heya = makeMockHeya("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -78,7 +78,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
   });
 
   it("winner gets ¥50K retirement account per envelope", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -92,13 +92,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-2",
     });
-    const heya = makeMockHeya("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -114,7 +114,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
   });
 
   it("heya gets ¥0 from kensho", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -128,14 +128,14 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-2",
     });
     const initialFunds = 10_000_000;
-    const heya = makeMockHeya("heya-1", { funds: initialFunds, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: initialFunds, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -164,7 +164,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
   });
 
   it("2 envelopes → ¥20K cash + ¥100K retirement + ¥20K JSA fee", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -178,13 +178,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-2",
     });
-    const heya = makeMockHeya("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -200,7 +200,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
   });
 
   it("0 envelopes → no economic update", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-1",
@@ -214,13 +214,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "heya-2",
     });
-    const heya = makeMockHeya("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -236,7 +236,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
   });
 
   it("non-makuuchi bout → no kensho", () => {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "juryo",
       division: "juryo",
       heyaId: "heya-1",
@@ -250,13 +250,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         popularity: 50,
       },
     });
-    const loser = mockRikishi("l1", {
+    const loser = createRikishiFixture("l1", {
       rank: "juryo",
       division: "juryo",
       heyaId: "heya-2",
     });
-    const heya = makeMockHeya("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("heya-1", { funds: 10_000_000, rikishiIds: ["w1"] });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["l1", loser],
@@ -294,7 +294,7 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
   function buildCrossDivisionWorld({ eastDivision, winnerSide }: MatrixCase) {
     const westDivision = eastDivision === "juryo" ? "makuuchi" : "juryo";
     const lowerDivisionId = eastDivision === "juryo" ? "e1" : "w1";
-    const east = mockRikishi("e1", {
+    const east = createRikishiFixture("e1", {
       division: eastDivision,
       rank: eastDivision === "makuuchi" ? "maegashira" : "juryo",
       side: "east",
@@ -309,7 +309,7 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
         popularity: 50,
       },
     });
-    const west = mockRikishi("w1", {
+    const west = createRikishiFixture("w1", {
       division: westDivision,
       rank: westDivision === "makuuchi" ? "maegashira" : "juryo",
       side: "west",
@@ -343,16 +343,16 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
       tachiaiWinner: winnerSide,
       kenshoEnvelopes: ENVELOPES,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["e1", east],
         ["w1", west],
       ]),
       heyas: new Map([
-        ["heya-east", makeMockHeya("heya-east", { rikishiIds: ["e1"] })],
-        ["heya-west", makeMockHeya("heya-west", { rikishiIds: ["w1"] })],
+        ["heya-east", createHeyaFixture("heya-east", { rikishiIds: ["e1"] })],
+        ["heya-west", createHeyaFixture("heya-west", { rikishiIds: ["w1"] })],
       ]),
-      currentBasho: makeMockBasho(),
+      currentBasho: createBashoFixture(),
     });
     return { world, match, result, winnerId };
   }
@@ -377,7 +377,7 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
   }
 
   it("does not settle envelopes on a draw even when a makuuchi participant is present", () => {
-    const east = mockRikishi("e1", {
+    const east = createRikishiFixture("e1", {
       division: "juryo",
       rank: "juryo",
       side: "east",
@@ -392,7 +392,7 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
         popularity: 50,
       },
     });
-    const west = mockRikishi("w1", {
+    const west = createRikishiFixture("w1", {
       division: "makuuchi",
       rank: "maegashira",
       side: "west",
@@ -420,16 +420,16 @@ describe("V22-30 — cross-division kenshō settlement through applyBoutResult",
       winnerRikishiId: "",
       loserRikishiId: "",
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["e1", east],
         ["w1", west],
       ]),
       heyas: new Map([
-        ["heya-east", makeMockHeya("heya-east", { rikishiIds: ["e1"] })],
-        ["heya-west", makeMockHeya("heya-west", { rikishiIds: ["w1"] })],
+        ["heya-east", createHeyaFixture("heya-east", { rikishiIds: ["e1"] })],
+        ["heya-west", createHeyaFixture("heya-west", { rikishiIds: ["w1"] })],
       ]),
-      currentBasho: makeMockBasho(),
+      currentBasho: createBashoFixture(),
     });
 
     const impact = applyBoutResult(world, match, result);

@@ -5,7 +5,7 @@ import { AwardLogEntry, BashoName, BoutResult } from "@/engine/types/basho";
 import { Rikishi } from "@/engine/types/rikishi";
 import { MatchSchedule } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function divRecords(
   makuuchi: [number, number] = [0, 0],
@@ -99,7 +99,7 @@ function makeWorldForBout(opts?: {
     heyas: new Map([
       [
         "test-heya",
-        makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] }),
+        createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] }),
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
@@ -455,7 +455,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
       heyas: new Map([
         [
           "test-heya",
-          makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] }),
+          createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] }),
         ],
       ]),
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
@@ -471,7 +471,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
           isActive: true,
         },
       },
-      history: { ...makeMockWorld({}).history, awardLog: [] },
+      history: { ...createWorldFixture({}).history, awardLog: [] },
     };
 
     const match: MatchSchedule = {

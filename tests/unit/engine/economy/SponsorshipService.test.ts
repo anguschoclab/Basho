@@ -22,7 +22,7 @@ import type {
   SponsorRelationship,
 } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createKoenkai as createKoenkaiFixture, createSponsor, createSponsorPool, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createKoenkai as createKoenkaiFixture, createSponsor, createSponsorPool, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngFromSeed } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -125,10 +125,10 @@ describe("SponsorshipService", () => {
 
   describe("applyAchievementImpact", () => {
     it("applies popularity boost based on award type", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         economics: { popularity: 10 },
       });
-      const world = makeMockWorld({ rikishi: new Map([["r1", rikishi]]) });
+      const world = createWorldFixture({ rikishi: new Map([["r1", rikishi]]) });
 
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
       const resolved = resolveImpacts(world, [impact]);
@@ -144,10 +144,10 @@ describe("SponsorshipService", () => {
     });
 
     it("caps popularity at 100", () => {
-      const rikishi = mockRikishi("r1", {
+      const rikishi = createRikishiFixture("r1", {
         economics: { popularity: 90 },
       });
-      const world = makeMockWorld({ rikishi: new Map([["r1", rikishi]]) });
+      const world = createWorldFixture({ rikishi: new Map([["r1", rikishi]]) });
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
       const resolved = resolveImpacts(world, [impact]);
       expect(resolved.rikishi.get("r1")?.economics?.popularity).toBe(100);
@@ -156,17 +156,17 @@ describe("SponsorshipService", () => {
 
   describe("computeStarPower", () => {
     it("computes star power based on rikishi ranks", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })], // +30
-          ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })], // +20
-          ["r3", mockRikishi("r3", { rank: "sekiwake", division: "makuuchi" })], // +10
-          ["r4", mockRikishi("r4", { rank: "maegashira", division: "makuuchi" })], // +5
-          ["r5", mockRikishi("r5", { rank: "juryo", division: "juryo" })], // +0
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })], // +30
+          ["r2", createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" })], // +20
+          ["r3", createRikishiFixture("r3", { rank: "sekiwake", division: "makuuchi" })], // +10
+          ["r4", createRikishiFixture("r4", { rank: "maegashira", division: "makuuchi" })], // +5
+          ["r5", createRikishiFixture("r5", { rank: "juryo", division: "juryo" })], // +0
         ]),
       });
 
-      const heya = mockHeya("heya-1", {
+      const heya = createHeyaFixture("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4", "r5"],
       });
 
@@ -174,16 +174,16 @@ describe("SponsorshipService", () => {
     });
 
     it("caps star power at 100", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna" })],
-          ["r2", mockRikishi("r2", { rank: "yokozuna" })],
-          ["r3", mockRikishi("r3", { rank: "yokozuna" })],
-          ["r4", mockRikishi("r4", { rank: "yokozuna" })],
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna" })],
+          ["r2", createRikishiFixture("r2", { rank: "yokozuna" })],
+          ["r3", createRikishiFixture("r3", { rank: "yokozuna" })],
+          ["r4", createRikishiFixture("r4", { rank: "yokozuna" })],
         ]),
       });
 
-      const heya = mockHeya("heya-1", {
+      const heya = createHeyaFixture("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4"],
       });
 
@@ -256,13 +256,13 @@ describe("SponsorshipService", () => {
       return { sponsors, koenkais };
     };
     it("returns empty values if no sponsors pool", () => {
-      const result = processSponsorChurn(makeMockWorld());
+      const result = processSponsorChurn(createWorldFixture());
       expect(result.metadata?.churned).toEqual([]);
       expect(result.metadata?.retained).toBe(0);
     });
 
     it("evaluates satisfaction and updates koenkai band", () => {
-      const heya = mockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
         reputation: 20,
@@ -271,7 +271,7 @@ describe("SponsorshipService", () => {
       });
       const { sponsors, koenkais } = createSponsorsAndKoenkai();
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: { sponsorPool: { sponsors, koenkais } },
@@ -306,7 +306,7 @@ describe("SponsorshipService", () => {
     });
 
     it("retains sponsors if satisfaction is high enough", () => {
-      const heya = mockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
         reputation: 100,
@@ -319,10 +319,10 @@ describe("SponsorshipService", () => {
 
       const { sponsors, koenkais } = createSponsorsAndKoenkai(true);
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })],
         ]),
         economy: { sponsorPool: { sponsors, koenkais } },
       });
@@ -388,13 +388,13 @@ describe("SponsorshipService", () => {
         members,
       });
 
-      const heya = mockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         funds: opts.funds ?? 10_000_000,
         rikishiIds: [],
         koenkaiId: "k1",
       });
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -436,7 +436,7 @@ describe("SponsorshipService", () => {
     });
 
     it("returns empty impact when no sponsorPool", () => {
-      const world = makeMockWorld({ heyas: new Map(), rikishi: new Map() });
+      const world = createWorldFixture({ heyas: new Map(), rikishi: new Map() });
       const impact = recruitSponsor(world, "h1", "sp1", rng);
       expect(impact.events ?? []).toHaveLength(0);
     });
@@ -496,35 +496,35 @@ describe("SponsorshipService", () => {
 
   describe("computeHeyaPrestigeScore", () => {
     it("sums prestige weights for roster ranks", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
-          ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })],
+          ["r2", createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" })],
         ]),
       });
-      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"] });
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] });
       // yokozuna=40 + maegashira=8 = 48
       expect(computeHeyaPrestigeScore(heya, world)).toBe(48);
     });
 
     it("caps at 100", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna" })],
-          ["r2", mockRikishi("r2", { rank: "yokozuna" })],
-          ["r3", mockRikishi("r3", { rank: "yokozuna" })],
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna" })],
+          ["r2", createRikishiFixture("r2", { rank: "yokozuna" })],
+          ["r3", createRikishiFixture("r3", { rank: "yokozuna" })],
         ]),
       });
-      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2", "r3"] });
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2", "r3"] });
       // 3*40 = 120 -> capped 100
       expect(computeHeyaPrestigeScore(heya, world)).toBe(100);
     });
 
     it("returns 0 for non-sekitori roster", () => {
-      const world = makeMockWorld({
-        rikishi: new Map([["r1", mockRikishi("r1", { rank: "makushita", division: "makushita" })]]),
+      const world = createWorldFixture({
+        rikishi: new Map([["r1", createRikishiFixture("r1", { rank: "makushita", division: "makushita" })]]),
       });
-      const heya = mockHeya("h1", { rikishiIds: ["r1"] });
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
       expect(computeHeyaPrestigeScore(heya, world)).toBe(0);
     });
   });
@@ -560,13 +560,13 @@ describe("SponsorshipService", () => {
 
   describe("recalculateKoenkaiBand", () => {
     it("returns band derived from heya prestige", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         rikishi: new Map([
-          ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
-          ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })],
+          ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })],
+          ["r2", createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" })],
         ]),
       });
-      const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"] });
+      const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] });
       // prestige = 40 + 30 = 70 -> strong
       expect(recalculateKoenkaiBand(heya, world)).toBe("strong");
     });
@@ -576,13 +576,13 @@ describe("SponsorshipService", () => {
 
   describe("adjustKoenkaiBandToPrestige", () => {
     it("does nothing when band matches target", () => {
-      const heya = mockHeya("h1", { rikishiIds: [], koenkaiBand: "none" });
+      const heya = createHeyaFixture("h1", { rikishiIds: [], koenkaiBand: "none" });
       const koenkai = createKoenkaiFixture("k1", {
         heyaId: "h1",
         strengthBand: "none",
         members: [],
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -599,7 +599,7 @@ describe("SponsorshipService", () => {
     });
 
     it("trims weakest members on band downgrade", () => {
-      const heya = mockHeya("h1", { rikishiIds: [], koenkaiBand: "strong" });
+      const heya = createHeyaFixture("h1", { rikishiIds: [], koenkaiBand: "strong" });
       const members: SponsorRelationship[] = [
         createSponsorRelationship("sr1", {
           sponsorId: "s1",
@@ -625,7 +625,7 @@ describe("SponsorshipService", () => {
         strengthBand: "strong",
         members,
       });
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
         economy: {
@@ -665,33 +665,33 @@ describe("SponsorshipService", () => {
       switch (opts.targetBand) {
         case "weak": // prestige >= 10
           rikishiMap = new Map([
-            ["r1", mockRikishi("r1", { rank: "maegashira", division: "makuuchi" })], // 8
-            ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })], // 8 → total 16
+            ["r1", createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi" })], // 8
+            ["r2", createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi" })], // 8 → total 16
           ]);
           break;
         case "moderate": // prestige >= 30
           rikishiMap = new Map([
-            ["r1", mockRikishi("r1", { rank: "ozeki", division: "makuuchi" })], // 30
+            ["r1", createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" })], // 30
           ]);
           break;
         case "strong": // prestige >= 55
           rikishiMap = new Map([
-            ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })], // 40
-            ["r2", mockRikishi("r2", { rank: "sekiwake", division: "makuuchi" })], // 20 → total 60
+            ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })], // 40
+            ["r2", createRikishiFixture("r2", { rank: "sekiwake", division: "makuuchi" })], // 20 → total 60
           ]);
           break;
         case "powerful": // prestige >= 80
           rikishiMap = new Map([
-            ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })], // 40
-            ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })], // 30
-            ["r3", mockRikishi("r3", { rank: "sekiwake", division: "makuuchi" })], // 20 → total 90
+            ["r1", createRikishiFixture("r1", { rank: "yokozuna", division: "makuuchi" })], // 40
+            ["r2", createRikishiFixture("r2", { rank: "ozeki", division: "makuuchi" })], // 30
+            ["r3", createRikishiFixture("r3", { rank: "sekiwake", division: "makuuchi" })], // 20 → total 90
           ]);
           break;
         default:
           rikishiMap = new Map();
       }
 
-      const heya = mockHeya("h1", {
+      const heya = createHeyaFixture("h1", {
         rikishiIds: Array.from(rikishiMap.keys()),
         koenkaiBand: opts.currentBand,
       });
@@ -702,7 +702,7 @@ describe("SponsorshipService", () => {
         members: opts.existingMembers ?? [],
       });
 
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         heyas: new Map([["h1", heya]]),
         rikishi: rikishiMap,
         economy: {
@@ -1040,9 +1040,9 @@ describe("V22-20 — genesis mirror invariant and startedAtTick units", () => {
       ["s2", createSponsor("s2", { active: true, tier: "T2" })],
     ]);
     const rikishiMap = new Map([
-      ["r1", mockRikishi("r1", { rank: "ozeki", division: "makuuchi" })],
+      ["r1", createRikishiFixture("r1", { rank: "ozeki", division: "makuuchi" })],
     ]);
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       rikishiIds: ["r1"],
       koenkaiBand: "none",
     });
@@ -1051,7 +1051,7 @@ describe("V22-20 — genesis mirror invariant and startedAtTick units", () => {
       strengthBand: "none",
       members: [],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       week: 20,
       dayIndexGlobal: 100,
       heyas: new Map([["h1", heya]]),

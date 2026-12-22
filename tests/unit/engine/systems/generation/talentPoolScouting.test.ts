@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { listVisibleCandidates } from "@/engine/generation/TalentPoolScouting";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, TalentPoolWorldState, TalentPoolType } from "@/engine/types/talent";
 
 function makeCandidate(id: string, overrides: Partial<TalentCandidate> = {}): TalentCandidate {
@@ -95,12 +95,12 @@ function makeTalentPool(
 
 describe("listVisibleCandidates", () => {
   it("returns empty array when talentPool is missing", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     expect(listVisibleCandidates(world, "high_school")).toEqual([]);
   });
 
   it("returns empty array when pool is missing", () => {
-    const world = makeMockWorld({ recruitment: { talentPool: makeTalentPool({}) } });
+    const world = createWorldFixture({ recruitment: { talentPool: makeTalentPool({}) } });
     // Pool exists but has no visible candidates
     expect(listVisibleCandidates(world, "high_school")).toEqual([]);
   });
@@ -108,7 +108,7 @@ describe("listVisibleCandidates", () => {
   it("returns all visible candidates for non-foreign pools", () => {
     const c1 = makeCandidate("c1");
     const c2 = makeCandidate("c2");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: {
         talentPool: makeTalentPool(
           { c1, c2 },
@@ -126,10 +126,10 @@ describe("listVisibleCandidates", () => {
   it("filters foreign candidates by regional presence >= 40", () => {
     const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
     const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       regionalPresence: { Mongolia: 10, Georgia: 85 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: {
         talentPool: makeTalentPool(
           { c1, c2 },
@@ -149,7 +149,7 @@ describe("listVisibleCandidates", () => {
   it("returns all foreign candidates when no player heya", () => {
     const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
     const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: {
         talentPool: makeTalentPool(
           { c1, c2 },
@@ -165,7 +165,7 @@ describe("listVisibleCandidates", () => {
 
   it("does not include undefined candidates from visible list", () => {
     const c1 = makeCandidate("c1");
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       recruitment: {
         talentPool: makeTalentPool(
           { c1 },

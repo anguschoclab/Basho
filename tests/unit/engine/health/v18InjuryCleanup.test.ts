@@ -16,7 +16,7 @@
  * keeps the wrestler flagged as hurt to every reader of injuryStatus/injury.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { clearInjury } from "@/engine/health/InjuryService";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -24,7 +24,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 const ID = "r-inj";
 
 function injuredRikishi() {
-  return mockRikishi(ID, {
+  return createRikishiFixture(ID, {
     injured: true,
     injuryWeeksRemaining: 3,
     isKyujo: true,
@@ -57,7 +57,7 @@ function injuredRikishi() {
 
 describe("clearInjury — consistent post-clearance state (S7 InjuryService)", () => {
   it("clears injuryStatus and the legacy injury alias like the recovery path does", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[ID, injuredRikishi()]]),
     });
 

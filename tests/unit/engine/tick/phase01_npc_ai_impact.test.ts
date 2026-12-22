@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, makeMediaState, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, makeMediaState, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MediaState } from "@/engine/types/media";
@@ -13,14 +13,14 @@ import type { MediaState } from "@/engine/types/media";
  * layer is computed and discarded every week.
  */
 function setupWorld() {
-  const world = makeMockWorld();
-  const heya = makeMockHeya("h1", {
+  const world = createWorldFixture();
+  const heya = createHeyaFixture("h1", {
     oyakataId: "o1",
     runwayBand: "comfortable",
     rikishiIds: [],
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", mockOyakata("o1", {
+  world.oyakata.set("o1", createOyakataFixture("o1", {
       heyaId: "h1",
       name: "Oya",
       // "hardliner" was never a valid archetype — "tyrant" carries the intent.
@@ -82,13 +82,13 @@ function makeRuling(id: string, heyaId: string): GovernanceRuling {
 describe("phase01_week_npc_ai — worldField snapshot composition", () => {
   it("keeps every NPC heya's bid policy, not just the last merged", () => {
     const { world } = setupWorld();
-    const heya2 = makeMockHeya("h2", {
+    const heya2 = createHeyaFixture("h2", {
       oyakataId: "o2",
       runwayBand: "comfortable",
       rikishiIds: [],
     });
     world.heyas.set("h2", heya2);
-    world.oyakata.set("o2", mockOyakata("o2", {
+    world.oyakata.set("o2", createOyakataFixture("o2", {
       heyaId: "h2",
       name: "Oya2",
       // "hardliner" was never a valid archetype — "tyrant" carries the intent.

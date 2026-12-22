@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -47,7 +47,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => createWorldFixture({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -78,11 +78,11 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
   const BASE_LEVEL = 10;
 
   function createWorldWithHeya(funds: number = BASE_FUNDS, level: number = BASE_LEVEL) {
-    const heya = mockHeya(HEYA_ID, {
+    const heya = createHeyaFixture(HEYA_ID, {
       funds,
       facilities: { training: level, recovery: level, nutrition: level },
     });
-    return makeMockWorld({
+    return createWorldFixture({
       seed: "invest-test",
       playerHeyaId: HEYA_ID,
       heyas: new Map([[HEYA_ID, heya]]),

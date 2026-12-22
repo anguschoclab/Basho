@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_economy";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { DIET_COSTS, DEBT_LIMIT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("phase01_daily_economy", () => {
   it("does not deduct food costs daily (charged weekly via FinanceCalculator)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas = new Map();
 
     // Setup Heya A: 2 Rikishi, maintenance diet
-    world.heyas.set("heyaA", mockHeya("heyaA", {
+    world.heyas.set("heyaA", createHeyaFixture("heyaA", {
       name: "Heya A",
       funds: 100000,
       rikishiIds: ["r1", "r2"],
@@ -23,7 +23,7 @@ describe("phase01_daily_economy", () => {
     }));
 
     // Setup Heya B: 1 Rikishi, premium diet
-    world.heyas.set("heyaB", mockHeya("heyaB", {
+    world.heyas.set("heyaB", createHeyaFixture("heyaB", {
       name: "Heya B",
       funds: 100000,
       rikishiIds: ["r3"],
@@ -36,7 +36,7 @@ describe("phase01_daily_economy", () => {
     }));
 
     // Setup Heya C: No Rikishi, should not be deducted
-    world.heyas.set("heyaC", mockHeya("heyaC", {
+    world.heyas.set("heyaC", createHeyaFixture("heyaC", {
       name: "Heya C",
       funds: 100000,
       rikishiIds: [],
@@ -60,11 +60,11 @@ describe("phase01_daily_economy", () => {
   });
 
   it("does not deduct below debt limit", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas = new Map();
     const nearDebtFunds = DEBT_LIMIT + 10;
 
-    world.heyas.set("heyaA", mockHeya("heyaA", {
+    world.heyas.set("heyaA", createHeyaFixture("heyaA", {
       name: "Heya A",
       funds: nearDebtFunds,
       rikishiIds: ["r1"],
@@ -83,7 +83,7 @@ describe("phase01_daily_economy", () => {
   });
 
   it("updates transientContext expenses if present", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas = new Map();
 
     world.transientContext = {
@@ -95,7 +95,7 @@ describe("phase01_daily_economy", () => {
       },
     };
 
-    world.heyas.set("heyaA", mockHeya("heyaA", {
+    world.heyas.set("heyaA", createHeyaFixture("heyaA", {
       name: "Heya A",
       funds: 100000,
       rikishiIds: ["r1"],

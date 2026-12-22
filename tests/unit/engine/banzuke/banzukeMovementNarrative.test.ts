@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateBanzukeMovementNarrative } from "@/engine/banzuke/banzukeMovementNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
 function makeMovement(overrides: Partial<MovementEvent> = {}): MovementEvent {
@@ -16,8 +16,8 @@ function makeMovement(overrides: Partial<MovementEvent> = {}): MovementEvent {
 
 describe("banzuke movement narrative (4.1)", () => {
   it("jump promotion generates narrative", () => {
-    const r = mockRikishi("r1", { shikona: "JumpRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "JumpRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makuuchi:Maegashira 10",
@@ -34,8 +34,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("sekitori promotion generates narrative", () => {
-    const r = mockRikishi("r1", { shikona: "SekitoriRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "SekitoriRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makushita:Makushita 1",
@@ -51,8 +51,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("sanyaku promotion generates narrative", () => {
-    const r = mockRikishi("r1", { shikona: "SanyakuRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "SanyakuRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makuuchi:Maegashira 1",
@@ -68,8 +68,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("standard promotion generates narrative", () => {
-    const r = mockRikishi("r1", { shikona: "StdPromoRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "StdPromoRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makuuchi:Maegashira 10",
@@ -84,8 +84,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("demotion generates narrative", () => {
-    const r = mockRikishi("r1", { shikona: "DemoRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "DemoRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makuuchi:Maegashira 5",
@@ -100,8 +100,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("lateral movements are skipped", () => {
-    const r = mockRikishi("r1", { shikona: "LateralRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "LateralRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "makuuchi:Maegashira 5 East",
@@ -115,8 +115,8 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("status movements are skipped", () => {
-    const r = mockRikishi("r1", { shikona: "StatusRiki" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
+    const r = createRikishiFixture("r1", { shikona: "StatusRiki" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
     const movements = [
       makeMovement({
         from: "kadoban:true",
@@ -130,10 +130,10 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("multiple movements generate multiple lines", () => {
-    const r1 = mockRikishi("r1", { shikona: "Riki1" });
-    const r2 = mockRikishi("r2", { shikona: "Riki2" });
-    const r3 = mockRikishi("r3", { shikona: "Riki3" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Riki1" });
+    const r2 = createRikishiFixture("r2", { shikona: "Riki2" });
+    const r3 = createRikishiFixture("r3", { shikona: "Riki3" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -151,7 +151,7 @@ describe("banzuke movement narrative (4.1)", () => {
   });
 
   it("rikishi not found in world is handled gracefully", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     const movements = [makeMovement({ rikishiId: "unknown", kind: "promotion" })];
 
     const lines = generateBanzukeMovementNarrative(movements, world, "unknown-seed");

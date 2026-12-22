@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona: id === "east" ? "East Rikishi" : "West Rikishi",
     careerWins: 10,
     careerLosses: 5,
@@ -52,7 +52,7 @@ function makeWorld(opts?: {
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
+      ["test-heya", createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
@@ -140,7 +140,7 @@ function makeFusenshoWorld(opts?: {
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
+      ["test-heya", createHeyaFixture("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
@@ -307,14 +307,14 @@ describe("Bug 15 + N5: Absences tracking", () => {
     // West fusenpai'd on day 12 after going 5-6: the withdrawal-day bout sits
     // in the losses column and the three unscheduled days publish as absences.
     const standings = new Map([["r1", { wins: 5, losses: 6, absences: 0 }]]);
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       rank: "maegashira",
       rankNumber: 5,
       division: "makuuchi",
       careerHistory: [],
     });
-    const basho = makeMockBasho({ bashoName: "hatsu", standings, isActive: false, day: 15 });
-    const world = makeMockWorld({
+    const basho = createBashoFixture({ bashoName: "hatsu", standings, isActive: false, day: 15 });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
       competition: {
@@ -350,15 +350,15 @@ describe("Bug 15 + N5: Absences tracking", () => {
   });
 
   it("A.7: BanzukePublisher passes actual absences from standings to careerHistory (N5)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       rank: "maegashira",
       rankNumber: 5,
       division: "makuuchi",
       careerHistory: [],
     });
     const standings = new Map([["r1", { wins: 5, losses: 5, absences: 5 }]]);
-    const basho = makeMockBasho({ bashoName: "hatsu", standings, isActive: false, day: 15 });
-    const world = makeMockWorld({
+    const basho = createBashoFixture({ bashoName: "hatsu", standings, isActive: false, day: 15 });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
       competition: {

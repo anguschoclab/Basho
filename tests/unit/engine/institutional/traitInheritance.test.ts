@@ -14,7 +14,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -33,8 +33,8 @@ function successionWorld(opts: {
   // world.year is the civil year in production (worldgen starts at
   // DEFAULT_START_YEAR); small institutional years produce invalid negative
   // civil birth years now that person identities validate dates.
-  const world = makeMockWorld({ week: 10, year: 2026 });
-  const oya = mockOyakata("o1", {
+  const world = createWorldFixture({ week: 10, year: 2026 });
+  const oya = createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -58,7 +58,7 @@ function successionWorld(opts: {
   });
   world.oyakata.set("o1", oya);
 
-  const heir = mockRikishi("heir1", {
+  const heir = createRikishiFixture("heir1", {
     id: "heir1",
     heyaId: "h1",
     division: "makuuchi",
@@ -68,7 +68,7 @@ function successionWorld(opts: {
   world.rikishi.set("heir1", heir);
   world.activeRikishiIds = new Set(["heir1"]);
 
-  world.heyas.set("h1", mockHeya("h1", { oyakataId: "o1", rikishiIds: ["heir1"] }));
+  world.heyas.set("h1", createHeyaFixture("h1", { oyakataId: "o1", rikishiIds: ["heir1"] }));
   return { world, oya, heir };
 }
 
@@ -184,8 +184,8 @@ describe("legacyModifier", () => {
     const { world } = successionWorld({});
     const heya = world.heyas.get("h1")!;
     heya.legacyModifier = { planFamilyBias: "rebuilding", bashoRemaining: 2 };
-    world.rikishi.set("r1", mockRikishi("r1", { id: "r1", heyaId: "h1" }));
-    const basho = makeMockBasho({ id: "b1", standings: new Map([["r1", { wins: 8, losses: 7 }]]), matches: [] });
+    world.rikishi.set("r1", createRikishiFixture("r1", { id: "r1", heyaId: "h1" }));
+    const basho = createBashoFixture({ id: "b1", standings: new Map([["r1", { wins: 8, losses: 7 }]]), matches: [] });
 
     const b1 = createImpactBuilder("t");
     applyBashoTenure(world, b1, basho, "r1");

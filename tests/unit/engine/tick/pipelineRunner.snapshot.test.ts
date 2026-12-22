@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 
 function createMockWorld(dayIndex: number): WorldState {
@@ -101,7 +101,7 @@ describe("pipelineRunner error recovery", () => {
 
     const mutator: PipelinePhase = (world) => {
       const next = new Map(world.rikishi);
-      next.set("rik2", mockRikishi("rik2", { shikona: "New" }));
+      next.set("rik2", createRikishiFixture("rik2", { shikona: "New" }));
       return { ...world, rikishi: next };
     };
     mutator.touches = ["rikishi"];
@@ -155,7 +155,7 @@ describe("pipelineRunner error recovery", () => {
     const initialWorld = createMockWorld(1);
 
     const mutator: PipelinePhase = (world) => {
-      world.rikishi.set("rik-bad", mockRikishi("rik-bad"));
+      world.rikishi.set("rik-bad", createRikishiFixture("rik-bad"));
       throw new Error("in-place mutation then throw");
     };
     mutator.touches = ["rikishi"];
@@ -172,7 +172,7 @@ describe("pipelineRunner error recovery", () => {
     const mutator: PipelinePhase = (world) => {
       // Undeclared in-place mutation is a contract violation — the runner no
       // longer pays a 4-map clone per phase to forgive it, so it persists.
-      world.heyas.set("heya-bad", mockHeya("heya-bad"));
+      world.heyas.set("heya-bad", createHeyaFixture("heya-bad"));
       throw new Error("undeclared in-place mutation then throw");
     };
 

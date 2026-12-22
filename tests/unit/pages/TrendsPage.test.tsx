@@ -4,7 +4,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import TrendsPage from "@/pages/TrendsPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/useGame");
 
@@ -44,7 +44,7 @@ vi.mock("@/presenters/reads", async (importOriginal) => ({
 }));
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? makeMockWorld(overrides) : null;
+  const world = overrides ? createWorldFixture(overrides) : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 

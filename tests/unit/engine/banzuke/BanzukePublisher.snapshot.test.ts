@@ -18,7 +18,7 @@ import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { buildBanzukeSnapshot } from "@/engine/banzuke/banzukeSnapshot";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeBashoKey } from "@/engine/history/historyIndex";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BanzukeEntry, Division } from "@/engine/types/banzuke";
@@ -48,18 +48,18 @@ function makeResultFixture(yusho: string): BashoResult {
  */
 function makePostBashoWorld(): WorldState {
   const rikishi = [
-    mockRikishi("r_yoko", { rank: "yokozuna", rankNumber: undefined }),
-    mockRikishi("r_ozeki", { rank: "ozeki", rankNumber: undefined }),
-    mockRikishi("r_sek", { rank: "sekiwake", rankNumber: undefined }),
-    mockRikishi("r_m5", { rank: "maegashira", rankNumber: 5 }),
-    mockRikishi("r_m10", { rank: "maegashira", rankNumber: 10 }),
+    createRikishiFixture("r_yoko", { rank: "yokozuna", rankNumber: undefined }),
+    createRikishiFixture("r_ozeki", { rank: "ozeki", rankNumber: undefined }),
+    createRikishiFixture("r_sek", { rank: "sekiwake", rankNumber: undefined }),
+    createRikishiFixture("r_m5", { rank: "maegashira", rankNumber: 5 }),
+    createRikishiFixture("r_m10", { rank: "maegashira", rankNumber: 10 }),
   ];
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     year: YEAR,
     cyclePhase: "post_basho",
     rikishi: toIdMap(rikishi),
     history: [makeResultFixture("r_m5")],
-    currentBasho: makeMockBasho({
+    currentBasho: createBashoFixture({
       year: YEAR,
       bashoNumber: BASHO_NUMBER,
       bashoName: "hatsu",

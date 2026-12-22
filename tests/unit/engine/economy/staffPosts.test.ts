@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   STAFF_POST_SLOTS,
   openSlots,
@@ -43,8 +43,8 @@ function staff(over: Partial<Staff> = {}): Staff {
 describe("staff posts (P2)", () => {
   it("slot caps and open slots", () => {
     const s = staff();
-    const heya = mockHeya("h1", { staffIds: ["st1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: ["st1"] });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff: new Map([["st1", s]]),
     });
@@ -55,8 +55,8 @@ describe("staff posts (P2)", () => {
 
   it("severance is 3 months wage and is charged on fire", () => {
     const s = staff({ wageYen: 100_000 });
-    const heya = mockHeya("h1", { staffIds: ["st1"], funds: 1_000_000 });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: ["st1"], funds: 1_000_000 });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff: new Map([["st1", s]]),
     });
@@ -68,8 +68,8 @@ describe("staff posts (P2)", () => {
 
   it("monthlyWageBill sums staff wages", () => {
     const s = staff({ wageYen: 120_000 });
-    const heya = mockHeya("h1", { staffIds: ["st1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: ["st1"] });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff: new Map([["st1", s]]),
     });
@@ -78,7 +78,7 @@ describe("staff posts (P2)", () => {
 
   it("candidate pool refresh is deterministic per (seed, month)", () => {
     const mk = () => {
-      const w = makeMockWorld({ year: 1, calendar: { currentWeek: 1, month: 3 } });
+      const w = createWorldFixture({ year: 1, calendar: { currentWeek: 1, month: 3 } });
       return refreshStaffCandidatePool(w).recruitmentUpdates?.staffCandidatePool;
     };
     const a = mk();
@@ -88,8 +88,8 @@ describe("staff posts (P2)", () => {
   });
 
   it("hireStaffCandidate debits signing fee, adds staff + post, removes from pool", () => {
-    const world = makeMockWorld({ year: 1, calendar: { currentWeek: 1, month: 3 } });
-    const heya = mockHeya("h1", { funds: 10_000_000, staffIds: [] });
+    const world = createWorldFixture({ year: 1, calendar: { currentWeek: 1, month: 3 } });
+    const heya = createHeyaFixture("h1", { funds: 10_000_000, staffIds: [] });
     world.heyas = new Map([["h1", heya]]);
     world.playerHeyaId = "h1";
     const pool = refreshStaffCandidatePool(world).recruitmentUpdates!.staffCandidatePool!;
@@ -107,8 +107,8 @@ describe("staff posts (P2)", () => {
 
   it("expired contracts release staff on monthly tick", () => {
     const s = staff({ wageYen: 50_000, contractEndYear: 0 });
-    const heya = mockHeya("h1", { staffIds: ["st1"], funds: 1_000_000 });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: ["st1"], funds: 1_000_000 });
+    const world = createWorldFixture({
       year: 5,
       heyas: new Map([["h1", heya]]),
       staff: new Map([["st1", s]]),
@@ -133,8 +133,8 @@ describe("staff posts (P2)", () => {
   });
 
   it("vacant scout/nutritionist/medical posts drag bonuses below baseline", () => {
-    const world = makeMockWorld({
-      heyas: new Map([["h1", mockHeya("h1", { staffIds: [] })]]),
+    const world = createWorldFixture({
+      heyas: new Map([["h1", createHeyaFixture("h1", { staffIds: [] })]]),
     });
     const b = getHeyaStaffBonuses(world, "h1");
     expect(b.scouting).toBeCloseTo(STAFF_VACANT_SCOUT_PENALTY, 5);
@@ -146,8 +146,8 @@ describe("staff posts (P2)", () => {
 
   it("filling a post lifts the vacant-post penalty", () => {
     const s = staff({ role: "scout" });
-    const heya = mockHeya("h1", { staffIds: ["st1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { staffIds: ["st1"] });
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       staff: new Map([["st1", s]]),
     });
@@ -172,12 +172,12 @@ describe("V18 — multiple expired contracts in one month", () => {
   it("two expired staff in one heya are both released — no ghost staffIds", () => {
     const s1 = staff({ id: "st1", contractEndYear: 0, wageYen: 50_000 });
     const s2 = staff({ id: "st2", contractEndYear: 0, wageYen: 50_000 });
-    const heya = mockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       staffIds: ["st1", "st2"],
       staffPosts: { scout: { slots: 2, filledIds: ["st1", "st2"] } },
       funds: 1_000_000,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 5,
       heyas: new Map([["h1", heya]]),
       staff: new Map([
@@ -208,9 +208,9 @@ describe("V18 — multiple expired contracts in one month", () => {
  */
 describe("V18 — staff id reuse after mid-list removal", () => {
   it("hiring after a mid-list removal must not overwrite a live staff entity", () => {
-    const world0 = makeMockWorld({
+    const world0 = createWorldFixture({
       seed: "v18-staff-ids",
-      heyas: new Map([["h1", mockHeya("h1", { funds: 10_000_000, staffIds: [] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { funds: 10_000_000, staffIds: [] })]]),
     });
 
     // Two real hires: sequences 1 and 2 → ids id1, id2.

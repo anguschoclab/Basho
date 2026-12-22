@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
@@ -87,7 +87,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i3", title: "Sprained ankle" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     expect(screen.getByText("Training Report")).toBeTruthy();
@@ -110,7 +110,7 @@ describe("DigestWidget", () => {
         ],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const link = screen.getByTestId("router-link");
@@ -132,7 +132,7 @@ describe("DigestWidget", () => {
         ],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const link = screen.getByTestId("router-link");
@@ -148,7 +148,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "Training gain", rikishiId: "r-5" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const row = screen.getByRole("button");
@@ -164,7 +164,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "Training gain", rikishiId: "r-5" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const row = screen.getByRole("button");
@@ -180,7 +180,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "Budget update", heyaId: "s-3" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const row = screen.getByRole("button");
@@ -196,7 +196,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "Generic event" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     expect(screen.queryByRole("button")).toBeNull();
@@ -210,7 +210,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "Training gain", rikishiId: "r-5" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     const row = screen.getByRole("button");
@@ -226,7 +226,7 @@ describe("DigestWidget", () => {
         items: [makeDigestItem({ id: "i1", title: "No detail" })],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     expect(screen.getByText("No detail")).toBeTruthy();
@@ -238,7 +238,7 @@ describe("DigestWidget", () => {
       makeDigestItem({ id: `i${i}`, title: `Item ${i}` })
     );
     const digest = makeDigest([{ id: "sec-1", title: "Big Section", items }]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     expect(screen.getByText("Item 0")).toBeTruthy();
@@ -258,7 +258,7 @@ describe("DigestWidget", () => {
         ],
       },
     ]);
-    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: makeMockWorld() } }));
+    vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world: createWorldFixture() } }));
     vi.mocked(buildWeeklyDigest).mockReturnValue(digest);
     render(<DigestWidget />);
     // Post-#928: rows with role="button" expose aria-label equal to the title.

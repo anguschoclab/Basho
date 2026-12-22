@@ -16,12 +16,12 @@ import { describe, expect, it } from "vitest";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { SaveGame } from "@/engine/types/save";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 
 function fixtureSaveJson(): string {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
   const save: SaveGame = {
     version: CURRENT_SAVE_VERSION,
     createdAtISO: "2026-01-01T00:00:00Z",
@@ -34,7 +34,7 @@ function fixtureSaveJson(): string {
 
 describe("serialization determinism", () => {
   it("serializing the same world twice produces byte-identical output", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const first = stringifySave({
       version: CURRENT_SAVE_VERSION,
       createdAtISO: "t",
@@ -67,7 +67,7 @@ describe("serialization determinism", () => {
   });
 
   it("Map-key ordering never depends on insertion order", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // Rebuild the rikishi map in reverse insertion order — serialized bytes
     // must be identical either way.
     const reversed = new Map([...world.rikishi.entries()].reverse());
@@ -79,7 +79,7 @@ describe("serialization determinism", () => {
 });
 
 describe("scenario round-trips — critical resume state", () => {
-  function roundTripBytes(world: ReturnType<typeof makeMockWorld>): {
+  function roundTripBytes(world: ReturnType<typeof createWorldFixture>): {
     original: string;
     resaved: string;
   } {
@@ -101,7 +101,7 @@ describe("scenario round-trips — critical resume state", () => {
   }
 
   it("mid-basho save — schedule, results, standings, and metrics round-trip to identical bytes", () => {
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 7,
       schedule: [
         [
@@ -114,13 +114,13 @@ describe("scenario round-trips — critical resume state", () => {
         ],
       ],
     });
-    const world = makeMockWorld({ cyclePhase: "active_basho", currentBasho: basho });
+    const world = createWorldFixture({ cyclePhase: "active_basho", currentBasho: basho });
     const { original, resaved } = roundTripBytes(world);
     expect(resaved).toBe(original);
   });
 
   it("pending decisions, chains, and scout missions round-trip to identical bytes", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       pendingDecisions: [
         {
           id: "pd-1",
@@ -154,7 +154,7 @@ describe("scenario round-trips — critical resume state", () => {
   });
 
   it("nested Map fields (trainingState, sparringPairs) round-trip to identical bytes", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       trainingState: new Map([
         [
           "heya-1",
@@ -185,7 +185,7 @@ describe("scenario round-trips — critical resume state", () => {
     // A valid current-version rikishi always carries identity/seed fields —
     // generation stamps them at creation. Saves missing them are corrupt
     // (Wave 5 validation slice) — this pin covers the valid-save contract.
-    const rikishi = mockRikishi("default_id", {
+    const rikishi = createRikishiFixture("default_id", {
       shikona: "Testyama",
       debutYear: 2024,
       talentSeed: 55,
@@ -213,7 +213,7 @@ describe("scenario round-trips — critical resume state", () => {
         },
       ],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[rikishi.id, rikishi]]),
     });
     const { original, resaved } = roundTripBytes(world);

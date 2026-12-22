@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -35,7 +35,7 @@ function hasTag(l: PbpLine, tag: PbpTag): boolean {
 
 describe("heya style pre-bout narrative (5.3)", () => {
   it("heya style line when trainingPhilosophy.signatureStyle set", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       trainingPhilosophy: {
         focusBias: "power",
         intensityBias: "moderate",
@@ -43,9 +43,9 @@ describe("heya style pre-bout narrative (5.3)", () => {
         signatureStyle: "oshi",
       },
     });
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -63,10 +63,10 @@ describe("heya style pre-bout narrative (5.3)", () => {
   });
 
   it("no heya style line when no trainingPhilosophy", () => {
-    const heya = makeMockHeya("h1");
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1");
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -84,16 +84,16 @@ describe("heya style pre-bout narrative (5.3)", () => {
   });
 
   it("falls back to focusBias when no signatureStyle", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       trainingPhilosophy: {
         focusBias: "technique",
         intensityBias: "moderate",
         recruitmentBias: "domestic",
       },
     });
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -111,7 +111,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
   });
 
   it("deduplicates when both rikishi from same heya", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       trainingPhilosophy: {
         focusBias: "power",
         intensityBias: "moderate",
@@ -119,9 +119,9 @@ describe("heya style pre-bout narrative (5.3)", () => {
         signatureStyle: "yotsu",
       },
     });
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -139,7 +139,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
   });
 
   it("two lines when different heya with different styles", () => {
-    const heya1 = makeMockHeya("h1", {
+    const heya1 = createHeyaFixture("h1", {
       trainingPhilosophy: {
         focusBias: "power",
         intensityBias: "moderate",
@@ -147,7 +147,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
         signatureStyle: "oshi",
       },
     });
-    const heya2 = makeMockHeya("h2", {
+    const heya2 = createHeyaFixture("h2", {
       trainingPhilosophy: {
         focusBias: "technique",
         intensityBias: "moderate",
@@ -155,9 +155,9 @@ describe("heya style pre-bout narrative (5.3)", () => {
         signatureStyle: "yotsu",
       },
     });
-    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
+    const west = createRikishiFixture("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

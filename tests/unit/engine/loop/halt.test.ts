@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { ActiveCrisis } from "@/engine/types/crises";
 
@@ -27,8 +27,8 @@ function decision(id: string, required: boolean): DecisionEntry {
   };
 }
 
-function makeWorld(overrides: Parameters<typeof makeMockWorld>[0] = {}): WorldState {
-  return makeMockWorld({ cyclePhase: "interim", ...overrides });
+function makeWorld(overrides: Parameters<typeof createWorldFixture>[0] = {}): WorldState {
+  return createWorldFixture({ cyclePhase: "interim", ...overrides });
 }
 
 describe("P1.4: shouldHaltAdvance", () => {
@@ -91,7 +91,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when an active basho has passed senshuraku (day > 15)", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 16 }),
+      currentBasho: createBashoFixture({ day: 16 }),
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
@@ -99,7 +99,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false during active_basho on or before the final day", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 15 }),
+      currentBasho: createBashoFixture({ day: 15 }),
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -107,7 +107,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false for non-basho phases even with a stale currentBasho", () => {
     const world = makeWorld({
       cyclePhase: "interim",
-      currentBasho: makeMockBasho({ day: 20 }),
+      currentBasho: createBashoFixture({ day: 20 }),
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -115,7 +115,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when basho is past day 15 AND a required decision exists", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 16 }),
+      currentBasho: createBashoFixture({ day: 16 }),
       decisions: { pendingDecisions: [decision("d1", true)] },
     });
     expect(shouldHaltAdvance(world)).toBe(true);

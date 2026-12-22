@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type {
   EngineStateV2,
   PushBattleState,
@@ -118,8 +118,8 @@ function makeBeltState(overrides: Partial<BeltBattleState> = {}): BeltBattleStat
 
 describe("evaluateKimariteAttempt — edge conditions", () => {
   it("returns yorikiri when defender near edge and attacker has uwate grip", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // East near edge (positive side), west has uwate attacking with forward momentum
     const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "uwate", eastGripClass: "none" });
@@ -134,8 +134,8 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
   });
 
   it("returns yorikiri with highest prob when attacker has morozashi", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // West attacks east near east edge — morozashi grip, west pushing forward
     const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "morozashi", eastGripClass: "none" });
@@ -148,8 +148,8 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
   });
 
   it("returns oshidashi when defender near edge with no belt grip", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // East near edge, west pushing forward (no grip)
     const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ eastGripClass: "none", westGripClass: "none" });
@@ -166,8 +166,8 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     // WS2 honest retreat geometry: the victim's backward velocity must exceed
     // the winner's forward drive (backing out ahead of the pursuit) — a static
     // victim is the frontal force-out state, not the rear push-out.
-    const east = mockRikishi("r1", { style: "yotsu" });
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { style: "yotsu" });
+    const west = createRikishiFixture("r2");
     const st = makeEngineState(
       { leadingFootX: 4.1, velocityX: -0.3 }, // east pressing forward slowly
       // west backpedaling fast-but-controlled: above the retreat exceedance
@@ -192,8 +192,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   it("returns uwatenage when attacker has morozashi and defender is falling", () => {
     // power: 65 so w.stats.power (65) > l.balanceResistance (50)
     // cogOffset: 0.6 → west.stats.balance = max(0, 100 - 0.6*200) = 0 → l.stats.balance <= 0
-    const east = mockRikishi("r1", { stats: { power: 65 },});
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { stats: { power: 65 },});
+    const west = createRikishiFixture("r2");
     const st = makeEngineState({}, { cogOffset: 0.6, footSpread: 0.4 }, "belt_battle");
     const belt = makeBeltState({
       eastGripClass: "morozashi",
@@ -210,8 +210,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns uwatenage with uwate grip when defender is falling", () => {
-    const east = mockRikishi("r1", { stats: { power: 65 },});
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { stats: { power: 65 },});
+    const west = createRikishiFixture("r2");
     const st = makeEngineState({}, { cogOffset: 0.6, footSpread: 0.4 }, "belt_battle");
     const belt = makeBeltState({
       eastGripClass: "uwate",
@@ -227,8 +227,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns shitatenage when west dominates torque and east is falling", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2", { stats: { power: 65 },}); // west needs power > east.balanceResistance (50)
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2", { stats: { power: 65 },}); // west needs power > east.balanceResistance (50)
     const st = makeEngineState(
       { cogOffset: 0.6, footSpread: 0.4 }, // east falling: balance = 0
       {},
@@ -247,8 +247,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns yorikiri when belt holder pushes defender near edge", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // East near edge, west has uwate + forward velocity
     const st = makeEngineState({ leadingFootX: 3.6 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({
@@ -265,8 +265,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns yoritaoshi when opponent is falling with belt grip", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // West falling: cogOffset = 0.6 → balance = max(0, 100 - 120) = 0
     const st = makeEngineState(
       { velocityX: -2 }, // east pushing forward
@@ -288,8 +288,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
   });
 
   it("returns null when belt is present but no decisive condition met", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     const st = makeEngineState(); // both centered, not falling
     const belt = makeBeltState({
       eastGripClass: "shitate",
@@ -310,8 +310,8 @@ describe("evaluateKimariteAttempt — belt battle", () => {
 
 describe("evaluateKimariteAttempt — push battle", () => {
   it("returns oshidashi when pusher has momentum advantage and defender near edge", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     const st = makeEngineState({ leadingFootX: 0.7, velocityX: -5 }, { leadingFootX: -3.6 });
     const push = makePushState({
       eastLeadFoot: 0.7,
@@ -329,8 +329,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
   });
 
   it("returns oshitaoshi when opponent is falling with high momentum", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // West falling: cogOffset=0.6 → balance=max(0,100-120)=0 ≤ 0; east pushing, nearCenter (edgeDistance=3.85)
     const st = makeEngineState(
       { cogOffset: 0, forwardLean: 0, stepPhase: 0, stepParity: 0, stepLastX: null, velocityX: -5 },
@@ -360,8 +360,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
     //   - velocityX=0 on east prevents oshitaoshi (requires forwardMomentum>0)
     //   - tsukitaoshi (line 118) appears before sukuinage (line 342) in strategy array
     //   - firstRng returns 0 → roll=0 → always selects first applicable technique (tsukitaoshi)
-    const east = mockRikishi("r1", { stats: { power: 65 },}); // power>=65; style="oshi" by default
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { stats: { power: 65 },}); // power>=65; style="oshi" by default
+    const west = createRikishiFixture("r2");
     // West falling: cogOffset=0.6 → balance=max(0,100-120)=0; nearCenter (edgeDistance=3.85)
     // East has no velocityX (defaults to 0) → forwardMomentum=0 → oshitaoshi won't compete
     const st = makeEngineState({ cogOffset: 0 }, { cogOffset: 0.6, footSpread: 0.4 });
@@ -382,8 +382,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
 
   it("returns tsukidashi when pusher has high power and defender near edge", () => {
     // tsukidashi requires noBelt && power >= 65 && atEdge(l)
-    const east = mockRikishi("r1", { stats: { power: 70 },});
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { stats: { power: 70 },});
+    const west = createRikishiFixture("r2");
     // Isolate tsukidashi under real-share weighting:
     //   - east leadingFootX = 3.6 excludes oshidashi (winner lead < 3.5)
     //   - west velocityX > 0 excludes okuridashi (needs loser momentum ≤ 0)
@@ -411,8 +411,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
   });
 
   it("returns null when no push conditions are met", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     const st = makeEngineState(); // both centered, not falling
     const push = makePushState({
       contestLine: 0.5, // below threshold
@@ -426,8 +426,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
   });
 
   it("returns null when no push or belt state is given and center of ring", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     const st = makeEngineState();
 
     const result = evaluateKimariteAttempt(east, west, null, null, st, mockRng);
@@ -442,8 +442,8 @@ describe("evaluateKimariteAttempt — push battle", () => {
 
 describe("evaluateKimariteAttempt — priority ordering", () => {
   it("yorikiri fires when both belt-throw and edge conditions are met (highest weight)", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // East near edge AND west has uwate pushing forward
     const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({
@@ -466,8 +466,8 @@ describe("evaluateKimariteAttempt — priority ordering", () => {
 
 describe("evaluateKimariteAttempt — result shape", () => {
   it("returned attempt has required fields", () => {
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
     // East near edge, west pushing with uwate
     const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "uwate", eastGripClass: "none" });
@@ -546,8 +546,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the victim is deep-leaning but immobile at the edge (T-B1, inversion)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.25, westMomentumX: 0, westVelocityZ: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -556,8 +556,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is OPEN when the victim retreats backward at moderate speed, upright (T-B2)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { speed: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { speed: 80 },});
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
@@ -566,8 +566,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is OPEN when the victim pivots laterally at the edge, upright (T-B2b)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: 0, westVelocityZ: 0.3, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { speed: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { speed: 80 },});
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
@@ -579,8 +579,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the winner is too slow to dive for the pick, even fully open (T-B5)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { speed: 40 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { speed: 40 },});
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -589,24 +589,24 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the victim is tumbling at panic-scramble speed (T-B1b, niche fence)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -1.3, westVelocityZ: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("is CLOSED when the victim is mobile but mid-ring (T-B1c)", () => {
     const ctx = makeCtx({ westLeadFoot: -1.0, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("is CLOSED when the victim is static-planted at the edge (T-B1e)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.1, westVelocityZ: 0.05 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -618,8 +618,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
       eastGrip: "uwate",
     });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -631,16 +631,16 @@ describe("susotori window geometry — mobile-victim redesign", () => {
   it("is CLOSED when the victim is mobile but the foot has just planted (T-C3a)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.05 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { speed: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { speed: 80 },});
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("is CLOSED when the victim is mobile but the step is completing (T-C3b)", () => {
     const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.95 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { speed: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { speed: 80 },});
+    const l = createRikishiFixture("l");
     expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -652,8 +652,8 @@ describe("susotori window geometry — mobile-victim redesign", () => {
       westLeadFoot: -0.5, // near center — kosotogari's positional gate
     });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     // kosotogari: deep victim lean or drive-overcommit + nearCenter + non-oshi
     expect(kosotogari.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
@@ -679,32 +679,32 @@ describe("leg-family step-phase composition — ketaguri/kirikaeshi (C3)", () =>
   it("ketaguri stays OPEN mid-stride (T-C3k1)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("ketaguri is CLOSED when the advancing foot is planted (T-C3k2)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.05 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("kirikaeshi stays OPEN mid-stride (T-C3k3)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(kirikaeshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("kirikaeshi is CLOSED when the advancing foot is planted (T-C3k4)", () => {
     const ctx = makeCtx({ ...overcommit, westStepPhase: 0.9 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(kirikaeshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -727,24 +727,24 @@ describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
   it("sotogake stays OPEN when the victim's lead leg is loaded (T-C3t1)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("sotogake is CLOSED when the victim's weight is off the lead leg (T-C3t2)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("uchigake is CLOSED when the victim's weight is off the lead leg (T-C3t3)", () => {
     const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.45 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(uchigake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -771,32 +771,32 @@ describe("leg-family load composition — omata/chongake (C3)", () => {
   it("omata stays OPEN when the victim's lead leg is loaded (T-C3o1)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(omata.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("omata is CLOSED when the victim's weight is off the lead leg (T-C3o2)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(omata.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("chongake stays OPEN when the victim's lead leg is loaded (T-C3c1)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("chongake is CLOSED when the victim's weight is off the lead leg (T-C3c2)", () => {
     const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -823,48 +823,48 @@ describe("susoharai/tsumatori — frequency-draw passenger repair", () => {
   it("susoharai stays OPEN for loose-contact sweep on a foot-light victim (T-SH1)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("susoharai is CLOSED when the victim's foot is planted (T-SH2)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.9 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("susoharai is CLOSED under belt grip — sweeping leg cannot swing (T-SH3)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, eastGrip: "uwate" });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("tsumatori stays OPEN for a mobile retreating victim, leg light (T-TS1)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, westMomentumX: -0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("tsumatori is CLOSED when the victim is stationary — no moving leg to grab (T-TS2)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, westMomentumX: 0 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("tsumatori is CLOSED when the victim's leg is planted (T-TS3)", () => {
     const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.9, westMomentumX: -0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w");
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w");
+    const l = createRikishiFixture("l");
     expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -885,16 +885,16 @@ describe("nimaigeri — loaded-leg kick-out composition", () => {
   it("nimaigeri stays OPEN when the victim's supporting leg is loaded (T-NM1)", () => {
     const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.75 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("nimaigeri is CLOSED when the victim's leg is unweighted (T-NM2)", () => {
     const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { style: "yotsu" });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { style: "yotsu" });
+    const l = createRikishiFixture("l");
     expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -914,16 +914,16 @@ describe("kimedashi — inside arm-control composition", () => {
   it("kimedashi stays OPEN with inside grip at the edge (T-KD1)", () => {
     const ctx = makeCtx({ ...edgeWindow, eastGrip: "shitate" });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 },});
+    const l = createRikishiFixture("l");
     expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("kimedashi is CLOSED under uwate grip — overarm cannot lock arms (T-KD2)", () => {
     const ctx = makeCtx({ ...edgeWindow, eastGrip: "uwate" });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 },});
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 },});
+    const l = createRikishiFixture("l");
     expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 });
@@ -949,32 +949,32 @@ describe("abisetaoshi — full-body-weight press composition", () => {
   it("abisetaoshi stays OPEN with the winner's weight poured forward (T-AB1)", () => {
     const ctx = makeCtx({ ...pressWindow });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("abisetaoshi is CLOSED when the winner's weight is neutral — cannot pour weight he does not commit (T-AB2)", () => {
     const ctx = makeCtx({ ...pressWindow, eastLeadLegLoad: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("abisetaoshi is CLOSED when the winner's weight is backward — leaning away cannot crush (T-AB3)", () => {
     const ctx = makeCtx({ ...pressWindow, eastLeadLegLoad: 0.3 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("abisetaoshi is CLOSED when the victim is NOT arched backward — upright resistance is yorikiri/yoritaoshi territory (T-AB4)", () => {
     const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.5 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
@@ -986,24 +986,24 @@ describe("abisetaoshi — full-body-weight press composition", () => {
     // both failure modes ("arched backward like a bow OR the hips break").
     const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.4 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 
   it("abisetaoshi is CLOSED when the victim lean is shallow — weight barely back is force-out territory (T-AB7)", () => {
     const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.46 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
   });
 
   it("abisetaoshi stays OPEN at the boundary arch depth (T-AB5)", () => {
     const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.29 });
     const st = makeEngineState();
-    const w = mockRikishi("w", { stats: { power: 80 } });
-    const l = mockRikishi("l");
+    const w = createRikishiFixture("w", { stats: { power: 80 } });
+    const l = createRikishiFixture("l");
     expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 });

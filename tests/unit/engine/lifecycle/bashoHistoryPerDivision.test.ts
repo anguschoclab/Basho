@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { recordBashoHistory } from "@/engine/lifecycle/BashoHistory";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Division } from "@/engine/types/banzuke";
 
@@ -10,13 +10,13 @@ const NO_PRIZES = { shukunsho: [], kantosho: [], ginoSho: [] };
 
 describe("recordBashoHistory — per-division yusho prizes (real JSA values)", () => {
   it("makuuchi yusho winner gets ¥10M (50% cash, 50% retirement)", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "yokozuna",
       division: "makuuchi",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const basho = makeMockBasho();
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const basho = createBashoFixture();
 
     const impact = recordBashoHistory(world, basho, "r1", [], [], NO_PRIZES, 14);
     const resolved = resolveImpacts(world, [impact]);
@@ -27,13 +27,13 @@ describe("recordBashoHistory — per-division yusho prizes (real JSA values)", (
   });
 
   it("juryo yusho winner gets ¥2M", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "juryo",
       division: "juryo",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const basho = makeMockBasho();
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const basho = createBashoFixture();
 
     const impact = recordBashoHistory(world, basho, "r1", [], [], NO_PRIZES, 13);
     const resolved = resolveImpacts(world, [impact]);
@@ -44,13 +44,13 @@ describe("recordBashoHistory — per-division yusho prizes (real JSA values)", (
   });
 
   it("makushita yusho winner gets ¥500K", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "makushita",
       division: "makushita",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const basho = makeMockBasho();
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const basho = createBashoFixture();
 
     const impact = recordBashoHistory(world, basho, "r1", [], [], NO_PRIZES, 7);
     const resolved = resolveImpacts(world, [impact]);
@@ -61,13 +61,13 @@ describe("recordBashoHistory — per-division yusho prizes (real JSA values)", (
   });
 
   it("BashoResult.prizes.yushoAmount records actual per-division amount", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "juryo",
       division: "juryo",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const basho = makeMockBasho();
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const basho = createBashoFixture();
 
     const impact = recordBashoHistory(world, basho, "r1", [], [], NO_PRIZES, 13);
     const resolved = resolveImpacts(world, [impact]);
@@ -77,13 +77,13 @@ describe("recordBashoHistory — per-division yusho prizes (real JSA values)", (
   });
 
   it("falls back to flat yusho value for unknown division", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       rank: "maegashira",
       division: malformedInput<Division>(undefined, "missing division must fall back to flat yusho value"),
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const basho = makeMockBasho();
+    const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
+    const basho = createBashoFixture();
 
     const impact = recordBashoHistory(world, basho, "r1", [], [], NO_PRIZES, 14);
     const resolved = resolveImpacts(world, [impact]);
@@ -94,17 +94,17 @@ describe("recordBashoHistory — per-division yusho prizes (real JSA values)", (
 
 describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no points)", () => {
   function setup() {
-    const winner = mockRikishi("w1", {
+    const winner = createRikishiFixture("w1", {
       rank: "yokozuna",
       division: "makuuchi",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const runner = mockRikishi("r2", {
+    const runner = createRikishiFixture("r2", {
       rank: "ozeki",
       division: "makuuchi",
       economics: { cash: 0, totalEarnings: 0 },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["w1", winner],
         ["r2", runner],
@@ -112,7 +112,7 @@ describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no po
     });
     const impact = recordBashoHistory(
       world,
-      makeMockBasho(),
+      createBashoFixture(),
       "w1",
       ["w1", "r2"],
       [],

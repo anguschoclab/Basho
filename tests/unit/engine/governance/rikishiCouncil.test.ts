@@ -10,12 +10,12 @@ import { phase01_week_governance } from "@/engine/tick/phases/phase01_week_gover
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import { phase01_week_health } from "@/engine/tick/phases/phase01_week_health";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
 function buildCouncilWorld(): WorldState {
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "rikishi-council-seed",
     year: 2027,
     week: 12,
@@ -23,15 +23,15 @@ function buildCouncilWorld(): WorldState {
     playerHeyaId: "heya-1",
   });
 
-  const h1 = makeMockHeya("heya-1", { politicalCapital: 50, rikishiIds: ["y-1", "m-1", "j-1"] });
-  const h2 = makeMockHeya("heya-2", { politicalCapital: 50, rikishiIds: ["o-1", "m-2", "j-2"] });
-  const h3 = makeMockHeya("heya-3", { politicalCapital: 50, rikishiIds: ["jk-1"] });
+  const h1 = createHeyaFixture("heya-1", { politicalCapital: 50, rikishiIds: ["y-1", "m-1", "j-1"] });
+  const h2 = createHeyaFixture("heya-2", { politicalCapital: 50, rikishiIds: ["o-1", "m-2", "j-2"] });
+  const h3 = createHeyaFixture("heya-3", { politicalCapital: 50, rikishiIds: ["jk-1"] });
   world.heyas.set(h1.id, h1);
   world.heyas.set(h2.id, h2);
   world.heyas.set(h3.id, h3);
 
   const roster: Rikishi[] = [
-    mockRikishi("y-1", {
+    createRikishiFixture("y-1", {
       heyaId: "heya-1",
       division: "makuuchi",
       rank: "yokozuna",
@@ -39,7 +39,7 @@ function buildCouncilWorld(): WorldState {
       side: "east",
       careerWins: 400,
     }),
-    mockRikishi("o-1", {
+    createRikishiFixture("o-1", {
       heyaId: "heya-2",
       division: "makuuchi",
       rank: "ozeki",
@@ -47,35 +47,35 @@ function buildCouncilWorld(): WorldState {
       side: "west",
       careerWins: 300,
     }),
-    mockRikishi("m-1", {
+    createRikishiFixture("m-1", {
       heyaId: "heya-1",
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 1,
       side: "east",
     }),
-    mockRikishi("m-2", {
+    createRikishiFixture("m-2", {
       heyaId: "heya-2",
       division: "makuuchi",
       rank: "maegashira",
       rankNumber: 2,
       side: "west",
     }),
-    mockRikishi("j-1", {
+    createRikishiFixture("j-1", {
       heyaId: "heya-1",
       division: "juryo",
       rank: "juryo",
       rankNumber: 1,
       side: "east",
     }),
-    mockRikishi("j-2", {
+    createRikishiFixture("j-2", {
       heyaId: "heya-2",
       division: "juryo",
       rank: "juryo",
       rankNumber: 2,
       side: "west",
     }),
-    mockRikishi("jk-1", {
+    createRikishiFixture("jk-1", {
       heyaId: "heya-3",
       division: "jonokuchi",
       rank: "jonokuchi",

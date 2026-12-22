@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { boundHistoryArrays } from "@/engine/tick/phases/boundHistoryArrays";
 import type { BashoResult, AwardLogEntry } from "@/engine/types/basho";
-import { createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 
 function makeBashoResult(id: string, year: number): BashoResult {
   return mockBashoResult({ id, year, yusho: "r1" });
@@ -22,7 +22,7 @@ describe("History array bounding (B2.5)", () => {
     for (let i = 0; i < 600; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
     }
-    const world = makeMockWorld({ history });
+    const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
     expect(bounded.history.ledger.length).toBeLessThanOrEqual(500);
@@ -35,7 +35,7 @@ describe("History array bounding (B2.5)", () => {
     for (let i = 0; i < 600; i++) {
       awardLog.push(makeAwardLogEntry(`a${i}`));
     }
-    const world = makeMockWorld({ awardLog });
+    const world = createWorldFixture({ awardLog });
     const bounded = boundHistoryArrays(world);
 
     expect((bounded.history.awardLog ?? []).length).toBeLessThanOrEqual(500);
@@ -46,7 +46,7 @@ describe("History array bounding (B2.5)", () => {
     for (let i = 0; i < 100; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
     }
-    const world = makeMockWorld({ history });
+    const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
     expect(bounded.history.ledger.length).toBe(100);
@@ -57,7 +57,7 @@ describe("History array bounding (B2.5)", () => {
     for (let i = 0; i < 550; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
     }
-    const world = makeMockWorld({ history });
+    const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
     // Should keep the last 500 entries
@@ -67,7 +67,7 @@ describe("History array bounding (B2.5)", () => {
   });
 
   it("returns world unchanged when arrays are small", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       history: [makeBashoResult("b1", 2026)],
     });
     const bounded = boundHistoryArrays(world);

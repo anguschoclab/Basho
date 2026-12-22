@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -18,8 +18,8 @@ function worldWithAgedHeya(opts: { age: number; elderStatus?: Oyakata["elderStat
   world: WorldState;
   oya: Oyakata;
 } {
-  const world = makeMockWorld({ week: 10, year: 5 });
-  const oya = mockOyakata("o-h1", {
+  const world = createWorldFixture({ week: 10, year: 5 });
+  const oya = createOyakataFixture("o-h1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -39,9 +39,9 @@ function worldWithAgedHeya(opts: { age: number; elderStatus?: Oyakata["elderStat
     },
   });
   world.oyakata.set(oya.id, oya);
-  world.heyas.set("h1", mockHeya("h1", { oyakataId: oya.id }));
+  world.heyas.set("h1", createHeyaFixture("h1", { oyakataId: oya.id }));
   // An eligible sekitori successor on the roster.
-  const heir = mockRikishi("heir-1", { division: "makuuchi", rank: "komusubi", heyaId: "h1" });
+  const heir = createRikishiFixture("heir-1", { division: "makuuchi", rank: "komusubi", heyaId: "h1" });
   world.rikishi.set(heir.id, heir);
   world.activeRikishiIds = new Set([heir.id]);
   return { world, oya };

@@ -444,4 +444,67 @@ describe("CandidateBuilder — structural compatibility", () => {
       expect(r.potential?.profile).toBe("late_bloomer");
     });
   });
+
+  describe("D16 genesis veteran seeding — mint-context age distributions", () => {
+    function mintBatch(rank: "maegashira" | "juryo" | "jonokuchi", count: number, genesis: boolean) {
+      const ages: number[] = [];
+      for (let i = 0; i < count; i++) {
+        const rng = rngFromSeed("test", "d16-batch", `${rank}-${i}`);
+        const r = generateFullRikishi({
+          id: `rikishi-d16-${rank}-${i}`,
+          rng,
+          currentYear: 2025,
+          rank,
+          division: rank === "jonokuchi" ? "jonokuchi" : rank === "juryo" ? "juryo" : "makuuchi",
+          side: "east",
+          rankNumber: 10,
+          mintContext: genesis ? "genesis" : "intake",
+        });
+        ages.push(2025 - r.birthYear);
+      }
+      return ages;
+    }
+
+    it("T-D16-A: genesis minting produces veterans beyond the intake caps at salaried ranks", () => {
+      // The intake table caps maegashira at 31 — real cross-sectional makuuchi
+      // populations include veterans to ~38. Genesis mints an ongoing-ecosystem
+      // snapshot, so the veteran tail must exist.
+      const ages = mintBatch("maegashira", 120, true);
+      const veterans = ages.filter((a) => a >= 32);
+      expect(veterans.length).toBeGreaterThan(0);
+      expect(Math.max(...ages)).toBeGreaterThanOrEqual(34);
+    });
+
+    it("T-D16-B: intake minting never exceeds the intake caps (table unchanged)", () => {
+      const ages = mintBatch("maegashira", 120, false);
+      expect(Math.max(...ages)).toBeLessThanOrEqual(31);
+    });
+
+    it("T-D16-C: genesis veterans debut at a plausible age — career depth consistent", () => {
+      for (let i = 0; i < 40; i++) {
+        const rng = rngFromSeed("test", "d16-career", `c${i}`);
+        const r = generateFullRikishi({
+          id: `rikishi-d16-career-${i}`,
+          rng,
+          currentYear: 2025,
+          rank: "maegashira",
+          division: "makuuchi",
+          side: "east",
+          rankNumber: 10,
+          mintContext: "genesis",
+        });
+        const age = 2025 - r.birthYear;
+        const debutAge = age - (2025 - (r.debutYear ?? 2025));
+        // debut age must sit inside the plausible band — no 8-year-old or
+        // 30-year-old debuts — regardless of mint age.
+        expect(debutAge).toBeGreaterThanOrEqual(15);
+        expect(debutAge).toBeLessThanOrEqual(26);
+      }
+    });
+
+    it("T-D16-D: genesis jonokuchi stays young — recruits are young in every mode", () => {
+      const ages = mintBatch("jonokuchi", 80, true);
+      expect(Math.max(...ages)).toBeLessThanOrEqual(23);
+    });
+  });
 });

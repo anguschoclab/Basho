@@ -9,7 +9,7 @@ import { render } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import type { GameState } from "@/state/game/gameTypes";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 let Dashboard: React.ComponentType;
@@ -140,16 +140,16 @@ function makeWorld(
 ): WorldState {
   const heyaId = "h1";
   const oyakataId = "o1";
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2024,
     week: opts.week ?? 10,
     cyclePhase: "interim",
     playerHeyaId: heyaId,
-    heyas: new Map([[heyaId, makeMockHeya(heyaId, { oyakataId, name: "Test Stable", rikishiIds: [] })]]),
+    heyas: new Map([[heyaId, createHeyaFixture(heyaId, { oyakataId, name: "Test Stable", rikishiIds: [] })]]),
     oyakata: new Map([
       [
         oyakataId,
-        mockOyakata(oyakataId, {
+        createOyakataFixture(oyakataId, {
           heyaId,
           name: "Old Oyakata",
           shikona: "Ex-Old",

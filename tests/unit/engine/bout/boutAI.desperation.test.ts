@@ -6,7 +6,7 @@
  * and the spontaneous-henka chance gets a bounded bump.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { spontaneousHenkaChance } from "@/engine/bout/physics/tachiai";
 import type { SeededRNG } from "@/engine/core/rng";
@@ -22,32 +22,32 @@ const base = { style: "hybrid" as const, stats: { speed: 60 } };
 
 describe("chooseTactic — desperation keeps HENKA under promotion pressure", () => {
   it("promotion pressure normally swaps HENKA → OSHI_THRUST", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 0, currentBashoLosses: 3 });
-    const tactic = chooseTactic(cpu, mockRikishi("opp"), ctx({ rankPressure: "promotion" }));
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 0, currentBashoLosses: 3 });
+    const tactic = chooseTactic(cpu, createRikishiFixture("opp"), ctx({ rankPressure: "promotion" }));
     expect(tactic).toBe("OSHI_THRUST");
   });
 
   it("a 5+ loss streak is desperate — HENKA survives promotion pressure", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 5 });
-    const tactic = chooseTactic(cpu, mockRikishi("opp"), ctx({ rankPressure: "promotion" }));
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 5 });
+    const tactic = chooseTactic(cpu, createRikishiFixture("opp"), ctx({ rankPressure: "promotion" }));
     expect(tactic).toBe("HENKA");
   });
 
   it("8+ basho losses is desperate — HENKA survives promotion pressure", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 2, currentBashoLosses: 8 });
-    const tactic = chooseTactic(cpu, mockRikishi("opp"), ctx({ rankPressure: "promotion" }));
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 2, currentBashoLosses: 8 });
+    const tactic = chooseTactic(cpu, createRikishiFixture("opp"), ctx({ rankPressure: "promotion" }));
     expect(tactic).toBe("HENKA");
   });
 
   it("below the thresholds the swap still applies", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 4, currentBashoLosses: 6 });
-    const tactic = chooseTactic(cpu, mockRikishi("opp"), ctx({ rankPressure: "promotion" }));
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 4, currentBashoLosses: 6 });
+    const tactic = chooseTactic(cpu, createRikishiFixture("opp"), ctx({ rankPressure: "promotion" }));
     expect(tactic).toBe("OSHI_THRUST");
   });
 
   it("desperation does not change neutral-pressure choices", () => {
-    const cpu = mockRikishi("cpu", { ...base, currentLossStreak: 9 });
-    const tactic = chooseTactic(cpu, mockRikishi("opp"), ctx({ rankPressure: "neutral" }));
+    const cpu = createRikishiFixture("cpu", { ...base, currentLossStreak: 9 });
+    const tactic = chooseTactic(cpu, createRikishiFixture("opp"), ctx({ rankPressure: "neutral" }));
     expect(tactic).toBe("HENKA"); // base roll already produced HENKA
   });
 });
@@ -55,16 +55,16 @@ describe("chooseTactic — desperation keeps HENKA under promotion pressure", ()
 describe("spontaneousHenkaChance — desperation bump", () => {
   // Base condition: technique>60, speed>60, opponent 15+ power stronger.
   const trickster = () =>
-    mockRikishi("npc", {
+    createRikishiFixture("npc", {
       stats: { technique: 70, speed: 70, power: 40, aggression: 50 },
     });
   const powerhouse = () =>
-    mockRikishi("opp", {
+    createRikishiFixture("opp", {
       stats: { technique: 50, speed: 50, power: 95, aggression: 50 },
     });
 
   it("returns 0 when the tech/speed/power-gap gates fail", () => {
-    const weak = mockRikishi("npc", {
+    const weak = createRikishiFixture("npc", {
       stats: { technique: 40, speed: 40, power: 40 },
     });
     expect(spontaneousHenkaChance(weak, powerhouse())).toBe(0);
@@ -72,7 +72,7 @@ describe("spontaneousHenkaChance — desperation bump", () => {
 
   it("desperation adds a bounded bonus on top of the base chance", () => {
     const calm = trickster();
-    const desperate = mockRikishi("npc", {
+    const desperate = createRikishiFixture("npc", {
       stats: { technique: 70, speed: 70, power: 40, aggression: 50 },
       currentLossStreak: 6,
     });

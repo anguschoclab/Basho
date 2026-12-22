@@ -7,7 +7,7 @@ import {
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { evaluateNpcDegeiko } from "@/engine/training/DegeikoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -20,15 +20,15 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 
 function buildWorld(seed: string, playerHeyaId = "heya_player"): WorldState {
-  const world = makeMockWorld({ seed, playerHeyaId, week: 10 });
-  const player = mockHeya(playerHeyaId, { name: "Player Beya", prestige: 60 });
-  const npcA = mockHeya("heya_npc_a", { name: "Alpha Beya", prestige: 80 });
-  const npcB = mockHeya("heya_npc_b", { name: "Beta Beya", prestige: 40 });
+  const world = createWorldFixture({ seed, playerHeyaId, week: 10 });
+  const player = createHeyaFixture(playerHeyaId, { name: "Player Beya", prestige: 60 });
+  const npcA = createHeyaFixture("heya_npc_a", { name: "Alpha Beya", prestige: 80 });
+  const npcB = createHeyaFixture("heya_npc_b", { name: "Beta Beya", prestige: 40 });
   world.heyas.set(player.id, player);
   world.heyas.set(npcA.id, npcA);
   world.heyas.set(npcB.id, npcB);
   const young = (id: string, heyaId: string): Rikishi =>
-    mockRikishi(id, {
+    createRikishiFixture(id, {
       heyaId,
       shikona: `Young ${id}`,
       stats: { experience: 15 } as Rikishi["stats"],
@@ -106,7 +106,7 @@ describe("requestDegeiko — NPC target keeps seeded acceptance", () => {
     const world = buildWorld("npc-target");
     const impact = requestDegeiko(world, "heya_npc_b", "heya_npc_a", ["r_guest1"]);
     // r_guest1 belongs to heya_npc_a not heya_npc_b — invalid; use a beta member.
-    const rb = mockRikishi("r_b1", {
+    const rb = createRikishiFixture("r_b1", {
       heyaId: "heya_npc_b",
       stats: { experience: 10 } as Rikishi["stats"],
     });
@@ -122,11 +122,11 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
   it("an NPC heya with developing rikishi requests degeiko at a stronger stable", () => {
     const world = buildWorld("npc-plan");
     // Beta (prestige 40) has two young rikishi → should target Alpha (80) or Player (60).
-    const r1 = mockRikishi("r_b1", {
+    const r1 = createRikishiFixture("r_b1", {
       heyaId: "heya_npc_b",
       stats: { experience: 10 } as Rikishi["stats"],
     });
-    const r2 = mockRikishi("r_b2", {
+    const r2 = createRikishiFixture("r_b2", {
       heyaId: "heya_npc_b",
       stats: { experience: 12 } as Rikishi["stats"],
     });
@@ -152,7 +152,7 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
 
   it("heya with no developing rikishi does not request", () => {
     const world = buildWorld("npc-skip");
-    const vet = mockRikishi("r_vet", {
+    const vet = createRikishiFixture("r_vet", {
       heyaId: "heya_npc_b",
       stats: { experience: 90 } as Rikishi["stats"],
     });

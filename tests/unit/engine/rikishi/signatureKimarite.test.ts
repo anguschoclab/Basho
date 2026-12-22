@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { tallyKimariteWins, deriveSignatureKimarite } from "@/engine/rikishi/signatureKimarite";
 
 const hist = (k: string, win = true) => ({
@@ -14,24 +14,24 @@ const hist = (k: string, win = true) => ({
 
 describe("signature kimarite (P6)", () => {
   it("tallies only wins", () => {
-    const r = mockRikishi("r1");
+    const r = createRikishiFixture("r1");
     r.history = [hist("yorikiri"), hist("yorikiri"), hist("oshidashi"), hist("hatakikomi", false)];
     expect(tallyKimariteWins(r)).toEqual({ yorikiri: 2, oshidashi: 1 });
   });
 
   it("derives the most frequent winner; empty history → null", () => {
-    const r = mockRikishi("r1");
+    const r = createRikishiFixture("r1");
     r.history = [hist("yorikiri"), hist("oshidashi"), hist("oshidashi"), hist("oshidashi")];
     const sig = deriveSignatureKimarite(r);
     expect(sig.kimariteId).toBe("oshidashi");
     expect(sig.wins).toBe(3);
-    const empty = mockRikishi("r2");
+    const empty = createRikishiFixture("r2");
     empty.history = [];
     expect(deriveSignatureKimarite(empty).kimariteId).toBeNull();
   });
 
   it("ties break deterministically by id", () => {
-    const r = mockRikishi("r1");
+    const r = createRikishiFixture("r1");
     r.history = [hist("yorikiri"), hist("oshidashi")];
     expect(deriveSignatureKimarite(r).kimariteId).toBe("oshidashi");
   });

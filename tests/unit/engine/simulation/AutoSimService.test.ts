@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { checkStopCondition, type AutoSimConfig } from "@/engine/simulation/AutoSimService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { StopCondition } from "@/engine/simulation/AutoSimService";
 import type { BashoSimResult } from "@/engine/types/basho";
@@ -27,12 +27,12 @@ describe("checkStopCondition", () => {
     promotions: [],
     demotions: [],
     divisionYushoMap: {},
-    finalWorld: makeMockWorld(),
+    finalWorld: createWorldFixture(),
     ...overrides,
   });
 
   it("should return true for yokozunaPromotion when a yokozuna promotion occurs", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const config = createMockConfig();
     const bashoResult = createMockBashoResult({
       promotions: [{ rikishiId: "r1", from: "ozeki", to: "yokozuna", description: "" }],
@@ -42,7 +42,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for yokozunaPromotion when no yokozuna promotion occurs", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const config = createMockConfig();
     const bashoResult = createMockBashoResult({
       promotions: [{ rikishiId: "r1", from: "sekiwake", to: "ozeki", description: "" }],
@@ -52,7 +52,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for ozekiPromotion when an ozeki promotion occurs", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const config = createMockConfig();
     const bashoResult = createMockBashoResult({
       promotions: [{ rikishiId: "r1", from: "sekiwake", to: "ozeki", description: "" }],
@@ -62,7 +62,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for ozekiPromotion when no ozeki promotion occurs", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const config = createMockConfig();
     const bashoResult = createMockBashoResult({
       promotions: [{ rikishiId: "r1", from: "ozeki", to: "yokozuna", description: "" }],
@@ -72,8 +72,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for yusho when player's rikishi wins", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("winner-id", { heyaId: "player-heya" });
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("winner-id", { heyaId: "player-heya" });
     world.rikishi.set(rikishi.id, rikishi);
 
     const config = createMockConfig({ playerHeyaId: "player-heya" });
@@ -85,8 +85,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for yusho when another heya's rikishi wins", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("winner-id", { heyaId: "other-heya" });
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("winner-id", { heyaId: "other-heya" });
     world.rikishi.set(rikishi.id, rikishi);
 
     const config = createMockConfig({ playerHeyaId: "player-heya" });
@@ -98,8 +98,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for yusho in observer mode", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("winner-id", { heyaId: "player-heya" });
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("winner-id", { heyaId: "player-heya" });
     world.rikishi.set(rikishi.id, rikishi);
 
     const config = createMockConfig({
@@ -114,8 +114,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for stableInsolvency when player's heya is desperate", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("player-heya", { runwayBand: "desperate" });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("player-heya", { runwayBand: "desperate" });
     world.heyas.set(heya.id, heya);
 
     const config = createMockConfig({ playerHeyaId: "player-heya" });
@@ -125,8 +125,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for stableInsolvency when player's heya is not desperate", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("player-heya", { runwayBand: "comfortable" });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("player-heya", { runwayBand: "comfortable" });
     world.heyas.set(heya.id, heya);
 
     const config = createMockConfig({ playerHeyaId: "player-heya" });
@@ -136,7 +136,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for scandal when a major scandal occurs in current year", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     world.narrative.events.log = [
       mockEngineEvent({
         year: 2025,
@@ -152,7 +152,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for scandal when event log has a critical scandal", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     world.narrative.events.log = [
       mockEngineEvent({
         year: 2025,
@@ -168,7 +168,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for scandal when no major scandal in current year", () => {
-    const world = makeMockWorld({ year: 2025 });
+    const world = createWorldFixture({ year: 2025 });
     world.narrative.events.log = [
       mockEngineEvent({
         year: 2024,
@@ -190,8 +190,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for retirementOfStar when a star (tier <= 4) retires", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", { rank: "sekiwake" }); // tier 3
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", { rank: "sekiwake" }); // tier 3
     world.historicalRikishi.set(rikishi.id, rikishi);
 
     const config = createMockConfig();
@@ -201,8 +201,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for retirementOfStar when a non-star retires", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("non-star-1", { rank: "juryo" }); // tier > 4
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("non-star-1", { rank: "juryo" }); // tier > 4
     world.historicalRikishi.set(rikishi.id, rikishi);
 
     const config = createMockConfig();
@@ -212,8 +212,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury when player's rikishi is seriously injured this basho", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", {
       shikona: "Injured One",
       heyaId: "player-heya",
       injured: true,
@@ -228,8 +228,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury on a long layoff even if not 'serious'", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", {
       shikona: "Long Layoff",
       heyaId: "player-heya",
       injured: true,
@@ -244,8 +244,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury on a minor short injury", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", {
       shikona: "Minor Knock",
       heyaId: "player-heya",
       injured: true,
@@ -260,8 +260,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury when the injured rikishi belongs to another heya", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("other-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("other-1", {
       shikona: "Rival Wrestler",
       heyaId: "other-heya",
       injured: true,
@@ -276,8 +276,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury in observer mode when a star is seriously injured", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", {
       shikona: "Star Ozeki",
       rank: "ozeki", // tier <= 4
       injured: true,
@@ -292,8 +292,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury in observer mode when a non-star is injured", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("juryo-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("juryo-1", {
       shikona: "Juryo Hopeful",
       rank: "juryo", // tier > 4
       injured: true,
@@ -308,8 +308,8 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury when a serious injury was not sustained this basho", () => {
-    const world = makeMockWorld();
-    const rikishi = mockRikishi("star-1", {
+    const world = createWorldFixture();
+    const rikishi = createRikishiFixture("star-1", {
       shikona: "Carried Over",
       heyaId: "player-heya",
       injured: true,
@@ -325,7 +325,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for unknown conditions", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const config = createMockConfig();
     const bashoResult = createMockBashoResult();
 

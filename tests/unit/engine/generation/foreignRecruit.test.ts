@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { createRosters } from "@/engine/generation/RosterFactory";
 import { SeededRNG } from "@/engine/core/rng";
-import { createHeyaFixture as mockHeya, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -21,8 +21,8 @@ function genesis() {
   const heyaMap = new Map<string, Heya>();
   const oyakataMap = new Map<string, Oyakata>();
   for (let i = 0; i < HEYA_COUNT; i++) {
-    heyaMap.set(`h${i}`, mockHeya(`h${i}`, {}));
-    oyakataMap.set(`o${i}`, mockOyakata(`o${i}`, { heyaId: `h${i}` }));
+    heyaMap.set(`h${i}`, createHeyaFixture(`h${i}`, {}));
+    oyakataMap.set(`o${i}`, createOyakataFixture(`o${i}`, { heyaId: `h${i}` }));
   }
   const rikishi = createRosters(new SeededRNG("genesis-spec"), heyaMap, oyakataMap);
   return { rikishi };

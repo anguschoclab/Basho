@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { applyImpactToGameState, applyImpacts } from "@/state/game/gameHelpers";
 import type { GameState } from "@/state/game/gameTypes";
@@ -20,7 +20,7 @@ function makeState(world: WorldState | null): GameState {
 }
 
 function makeWorld(): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 1,
     week: 1,
     heyas: new Map(),

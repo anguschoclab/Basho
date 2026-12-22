@@ -198,6 +198,11 @@ export function generateFullRikishi(args: {
   rankNumber: number;
   legacyShikona?: string;
   heyaPrefix?: string;
+  /** D16 — "genesis" mints the cross-sectional ecosystem snapshot (veterans
+   *  included, GENESIS_AGE_BY_RANK); "intake" is the recruitment channel
+   *  (genuinely young). Defaults to intake — every non-genesis caller keeps
+   *  the legacy distribution. */
+  mintContext?: "genesis" | "intake";
 }): Rikishi {
   const { id, rng, currentYear, rank, division, side, rankNumber } = args;
 
@@ -205,7 +210,7 @@ export function generateFullRikishi(args: {
   const profile = buildCombatProfile(archetype);
 
   // Age first (biased by rank, Gaussian, not hard-gated)
-  const age = rollAgeForRank(rng, rank);
+  const age = rollAgeForRank(rng, rank, args.mintContext === "genesis");
   const birthYear = currentYear - age;
 
   // Development profile — consistency-checked against age/rank

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
@@ -9,14 +9,14 @@ import {
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithBirthdayPerson(): WorldState {
-  const world = makeMockWorld({ seed: "annual-observances" });
-  const rikishi = mockRikishi("r1", {
+  const world = createWorldFixture({ seed: "annual-observances" });
+  const rikishi = createRikishiFixture("r1", {
     heyaId: "h",
     personId: "p1",
     shikona: "Observed",
   });
   world.rikishi.set("r1", rikishi);
-  world.heyas.set("h", mockHeya("h", { rikishiIds: ["r1"] }));
+  world.heyas.set("h", createHeyaFixture("h", { rikishiIds: ["r1"] }));
   world.playerHeyaId = "h";
   world.personIdentities = new Map([
     [
@@ -126,7 +126,7 @@ describe("annual cultural observances", () => {
     expanded.heyas.set("h", { ...world.heyas.get("h")!, rikishiIds: ["r1", "r2"] });
     expanded.rikishi.set(
       "r2",
-      mockRikishi("r2", { heyaId: "h", personId: "p2", shikona: "Added" })
+      createRikishiFixture("r2", { heyaId: "h", personId: "p2", shikona: "Added" })
     );
     expanded.personIdentities!.set(
       "p2",
@@ -153,7 +153,7 @@ describe("annual cultural observances", () => {
     // subjects scattered through the year plus a Feb-29 edge case — every
     // receipt must fire on exactly its observance date (Feb 29 observes on
     // Feb 28 in non-leap years, on Feb 29 in leap years) and nowhere else.
-    const world = makeMockWorld({ seed: "sweep-observances" });
+    const world = createWorldFixture({ seed: "sweep-observances" });
     const specs: Array<[string, number, number]> = [
       ["p-jan", 1, 1],
       ["p-mar", 3, 14],
@@ -168,7 +168,7 @@ describe("annual cultural observances", () => {
     for (const [pid, month, day] of specs) {
       const rid = `r-${pid}`;
       rikishiIds.push(rid);
-      world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h", personId: pid }));
+      world.rikishi.set(rid, createRikishiFixture(rid, { heyaId: "h", personId: pid }));
       persons.set(
         pid,
         createPersonIdentity({
@@ -180,7 +180,7 @@ describe("annual cultural observances", () => {
         })
       );
     }
-    world.heyas.set("h", mockHeya("h", { rikishiIds }));
+    world.heyas.set("h", createHeyaFixture("h", { rikishiIds }));
     world.playerHeyaId = "h";
     world.personIdentities = persons;
     world.narrative.culture = { version: 1, heyas: { h: {} } };
@@ -210,12 +210,12 @@ describe("annual cultural observances", () => {
 
     // Leap-year sweep across February only: Feb 29 observes on the 29th.
     let febObserved: string[] = [];
-    const leapWorld = makeMockWorld({ seed: "sweep-leap" });
+    const leapWorld = createWorldFixture({ seed: "sweep-leap" });
     leapWorld.rikishi.set(
       "r-leap",
-      mockRikishi("r-leap", { heyaId: "h", personId: "p-leap" })
+      createRikishiFixture("r-leap", { heyaId: "h", personId: "p-leap" })
     );
-    leapWorld.heyas.set("h", mockHeya("h", { rikishiIds: ["r-leap"] }));
+    leapWorld.heyas.set("h", createHeyaFixture("h", { rikishiIds: ["r-leap"] }));
     leapWorld.playerHeyaId = "h";
     leapWorld.personIdentities = new Map([
       [

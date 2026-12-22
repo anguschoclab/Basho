@@ -3,7 +3,7 @@ import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections"
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { createRikishiFixture, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { Rank } from "@/engine/types/banzuke";
 
 function makeRikishi(
@@ -23,10 +23,10 @@ function makeRikishi(
 }
 
 function makeWorld(rikishi: Rikishi[] = [], playerHeyaId = "h1"): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "test",
     year: 2024,
-    heyas: new Map([["h1", makeMockHeya("h1")]]),
+    heyas: new Map([["h1", createHeyaFixture("h1")]]),
     rikishi: toIdMap(rikishi),
     playerHeyaId,
   });

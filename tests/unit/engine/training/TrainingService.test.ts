@@ -6,13 +6,13 @@ import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("TrainingService.applyWeeklyTraining", () => {
   let world: WorldState;
 
   function makeHeya(id: string): Heya {
-    return makeMockHeya(id, {
+    return createHeyaFixture(id, {
       name: `${id} name`,
       oyakataId: `oy-${id}`,
       funds: 1000,
@@ -22,7 +22,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
   }
 
   function makeRikishi(id: string, heyaId: string): Rikishi {
-    return mockRikishi(id, {
+    return createRikishiFixture(id, {
       heyaId,
       birthYear: 2000,
       stats: {
@@ -72,7 +72,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
     heyasMap.set("heya-player", makeHeya("heya-player"));
     heyasMap.set("heya-npc", makeHeya("heya-npc"));
 
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       playerHeyaId: "heya-player",
       rikishi: rikishiMap,
       heyas: heyasMap,

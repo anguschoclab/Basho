@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 
@@ -12,7 +12,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
   it("does NOT run phase05 on a non-weekly day (day 3) even if monthBoundary is true", () => {
     // Set up a world where day 3 is a month boundary
     // calendar.currentDay = 27 (last day of a 28-day month) → next day crosses month
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 }, // day 3 of the week (not weekly tick)
       cyclePhase: "interim",
       calendar: {
@@ -34,7 +34,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
 
   it("runs phase05 on a weekly tick (day 7) when monthBoundary is true", () => {
     // Set up a world where day 7 is a month boundary
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 6 }, // day 7 of the week (weekly tick)
       cyclePhase: "interim",
       calendar: {
@@ -55,7 +55,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
 
   it("defers month boundary from day 3 to day 7 (next weekly tick)", () => {
     // Start at day 3 with a month boundary
-    let world = makeMockWorld({
+    let world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 }, // day 3
       cyclePhase: "interim",
       calendar: {
@@ -89,7 +89,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
 
 describe("P1.1: Boundary gate — year boundary", () => {
   it("does NOT run phase06 on a non-weekly day (day 3) even if yearBoundary is true", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 }, // day 3
       cyclePhase: "interim",
       calendar: {
@@ -105,7 +105,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
   });
 
   it("runs phase06 on a weekly tick (day 7) when yearBoundary is true", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 6 }, // day 7 (weekly tick)
       cyclePhase: "interim",
       calendar: {
@@ -122,7 +122,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
   });
 
   it("defers year boundary from day 3 to day 7", () => {
-    let world = makeMockWorld({
+    let world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 },
       cyclePhase: "interim",
       calendar: {
@@ -153,7 +153,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
 
 describe("P1.1: Boundary gate — both boundaries", () => {
   it("defers both month + year boundaries from day 3 to day 7; phase05 before phase06", () => {
-    let world = makeMockWorld({
+    let world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 },
       cyclePhase: "interim",
       calendar: {
@@ -185,7 +185,7 @@ describe("P1.1: Boundary gate — both boundaries", () => {
 
 describe("P1.1: Boundary gate — non-boundary weekly tick", () => {
   it("does not run boundary phases on a weekly tick with no boundaries", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 6 }, // day 7 (weekly tick)
       cyclePhase: "interim",
       calendar: {
@@ -207,7 +207,7 @@ describe("P3.7: Monthly market placement", () => {
   it("phase01_monthly_market is NOT in the daily micro-phase list (moved to boundary section)", () => {
     // This is a structural test — verify that advanceOneDay with skipDailyMicroPhases=false
     // on a non-boundary, non-weekly day does not run the monthly market phase.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       runtime: { interimDaysRemaining: 42, daysSinceLastWeeklyTick: 2 }, // day 3 (not weekly)
       cyclePhase: "interim",
       calendar: {

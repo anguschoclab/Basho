@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOffSeason } from "@/engine/simulation/AutoSimService";
 
@@ -17,7 +17,7 @@ describe("advanceOffSeason — kyushu year-roll tail", () => {
     // boundary lands ~52 days into the off-season — inside the tail
     // (post_basho 7 + interim 42 = 49) and past the pre_basho→active_basho
     // transition on tail day 1.
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       cyclePhase: "post_basho",
       currentBashoName: "hatsu",

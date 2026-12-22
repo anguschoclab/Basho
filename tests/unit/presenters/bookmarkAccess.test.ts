@@ -1,11 +1,11 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { getAllBookmarks, getBookmarksByType } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { BookmarkEntry } from "@/engine/types/world";
 
 function worldWithBookmarks(bookmarks: BookmarkEntry[]): WorldState {
-  return makeMockWorld({ recruitment: { playerKnowledge: { scouting: {}, bookmarks } } });
+  return createWorldFixture({ recruitment: { playerKnowledge: { scouting: {}, bookmarks } } });
 }
 
 describe("worldAccess bookmark accessors", () => {

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, renderHook } from "@testing-library/react";
 import { RequireWorld } from "@/components/app-shell/RequireWorld";
@@ -27,7 +27,7 @@ vi.mock("react", async () => {
 
 const noAutosaveGame = (worldLoaded: boolean) =>
   mockGameContext({
-    state: { world: worldLoaded ? makeMockWorld() : null },
+    state: { world: worldLoaded ? createWorldFixture() : null },
     hasAutosave: () => false,
     loadFromAutosave: () => false,
   });

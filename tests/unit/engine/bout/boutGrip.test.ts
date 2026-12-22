@@ -5,13 +5,13 @@ import {
   calculateTorque,
   computeNetTorque,
 } from "@/engine/bout/boutGrip";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 describe("initBeltBattle", () => {
   it("gives tachiai winner inside arm advantage", () => {
-    const east = mockRikishi("r1", { combatProfile: { preferredGrip: "migi" } });
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { combatProfile: { preferredGrip: "migi" } });
+    const west = createRikishiFixture("r2");
     const rng = new SeededRNG("test-seed");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -21,8 +21,8 @@ describe("initBeltBattle", () => {
   });
 
   it("sets initial gripClass correctly for migi-preference east winner", () => {
-    const east = mockRikishi("r1", { combatProfile: { preferredGrip: "migi" } });
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { combatProfile: { preferredGrip: "migi" } });
+    const west = createRikishiFixture("r2");
     const rng = new SeededRNG("test-seed");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -30,7 +30,7 @@ describe("initBeltBattle", () => {
   });
 
   it("morozashi when both arms inside", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       combatProfile: {
         archetype: "hybrid",
         familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
@@ -47,7 +47,7 @@ describe("initBeltBattle", () => {
         },
       },
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       combatProfile: {
         archetype: "hybrid",
         familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
@@ -79,8 +79,8 @@ describe("initBeltBattle", () => {
 
 describe("evolveGripGeometry", () => {
   it("arm reach increases when technique margin > 12", () => {
-    const east = mockRikishi("r1", { stats: { technique: 70 },});
-    const west = mockRikishi("r2", { stats: { technique: 50 },});
+    const east = createRikishiFixture("r1", { stats: { technique: 70 },});
+    const west = createRikishiFixture("r2", { stats: { technique: 50 },});
     const rng = new SeededRNG("test-seed");
     const belt = initBeltBattle(rng, east, west, "east");
 
@@ -91,8 +91,8 @@ describe("evolveGripGeometry", () => {
   });
 
   it("grip strength decays with fatigue", () => {
-    const east = mockRikishi("r1", { fatigue: 50 });
-    const west = mockRikishi("r2");
+    const east = createRikishiFixture("r1", { fatigue: 50 });
+    const west = createRikishiFixture("r2");
     const rng = new SeededRNG("test-seed");
     const belt = initBeltBattle(rng, east, west, "east");
 

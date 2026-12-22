@@ -10,14 +10,14 @@
 import { describe, it, expect } from "vitest";
 import { payMonthlyEndorsements, applyBashoPatronage } from "@/engine/economy/OutsideIncomeService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   ENDORSEMENT_ANNUAL_BY_RANK,
   outsideIncomeStarFactor,
 } from "@/constants/engine/economyExtended";
 
-function worldWith(r: ReturnType<typeof mockRikishi>) {
-  const world = makeMockWorld({ year: 2026 });
+function worldWith(r: ReturnType<typeof createRikishiFixture>) {
+  const world = createWorldFixture({ year: 2026 });
   world.rikishi.set(r.id, r);
   world.activeRikishiIds.add(r.id);
   return world;
@@ -35,7 +35,7 @@ const econ = (cash = 0) => ({
 
 describe("payMonthlyEndorsements", () => {
   it("credits a yokozuna ~annual×starFactor/12 into cash", () => {
-    const yoko = mockRikishi("y1", {
+    const yoko = createRikishiFixture("y1", {
       rank: "yokozuna",
       division: "makuuchi",
       marketability: 90,
@@ -50,7 +50,7 @@ describe("payMonthlyEndorsements", () => {
   });
 
   it("pays jūryō and lower divisions nothing", () => {
-    const juryo = mockRikishi("j1", {
+    const juryo = createRikishiFixture("j1", {
       rank: "juryo",
       division: "juryo",
       marketability: 95,
@@ -70,19 +70,19 @@ describe("payMonthlyEndorsements", () => {
 
 describe("applyBashoPatronage", () => {
   it("pays a per-basho gift, larger for yokozuna than maegashira", () => {
-    const yoko = mockRikishi("y1", {
+    const yoko = createRikishiFixture("y1", {
       rank: "yokozuna",
       division: "makuuchi",
       marketability: 80,
       economics: econ(0),
     });
-    const mae = mockRikishi("m1", {
+    const mae = createRikishiFixture("m1", {
       rank: "maegashira",
       division: "makuuchi",
       marketability: 80,
       economics: econ(0),
     });
-    const world = makeMockWorld({ year: 2026, currentBashoName: "hatsu" });
+    const world = createWorldFixture({ year: 2026, currentBashoName: "hatsu" });
     world.rikishi.set("y1", yoko);
     world.rikishi.set("m1", mae);
     world.activeRikishiIds.add("y1").add("m1");
@@ -98,7 +98,7 @@ describe("applyBashoPatronage", () => {
   it("is deterministic per world seed + basho", () => {
     const mk = () => {
       const w = worldWith(
-        mockRikishi("o1", {
+        createRikishiFixture("o1", {
           rank: "ozeki",
           division: "makuuchi",
           marketability: 70,
@@ -114,18 +114,18 @@ describe("applyBashoPatronage", () => {
   });
 
   it("skips retired rikishi and non-sekitori", () => {
-    const retired = mockRikishi("r1", {
+    const retired = createRikishiFixture("r1", {
       rank: "yokozuna",
       division: "makuuchi",
       isRetired: true,
       economics: econ(0),
     });
-    const makushita = mockRikishi("ms1", {
+    const makushita = createRikishiFixture("ms1", {
       rank: "makushita",
       division: "makushita",
       economics: econ(0),
     });
-    const world = makeMockWorld({ year: 2026 });
+    const world = createWorldFixture({ year: 2026 });
     world.rikishi.set("r1", retired);
     world.rikishi.set("ms1", makushita);
     world.activeRikishiIds.add("r1").add("ms1");

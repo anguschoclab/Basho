@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { nextBashoRecordId } from "@/engine/simulation/AutoSimService";
@@ -12,7 +12,7 @@ import { nextBashoRecordId } from "@/engine/simulation/AutoSimService";
 describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
   it("advanceOneDay crossing Dec 31 → Jan 1 fires year boundary naturally", () => {
     // Set up a world on Dec 31
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 364,
       calendar: {
@@ -35,7 +35,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
   });
 
   it("no manual calendar reset needed — year increments naturally", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 364,
       calendar: {
@@ -54,7 +54,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
 
   it("advanceDays crossing year boundary does not double-fire phase06", () => {
     // Advance 2 days from Dec 31 — should cross to Jan 2
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "interim",
       dayIndexGlobal: 364,
       calendar: {

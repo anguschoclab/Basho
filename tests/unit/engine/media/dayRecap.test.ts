@@ -3,7 +3,7 @@ import { generateDayRecapHeadline } from "@/engine/media/MediaBoutService";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createDefaultMediaState } from "@/engine/media/MediaStateService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -39,22 +39,22 @@ function match(day: number, result: BoutResult | null): MatchSchedule {
 }
 
 function dayWorld(day: number, matches: MatchSchedule[]): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     year: 2025,
     week: 10,
     cyclePhase: "active_basho",
     rikishi: new Map([
-      ["yoko", mockRikishi("yoko", { rank: "yokozuna", division: "makuuchi" })],
-      ["ozeki1", mockRikishi("ozeki1", { rank: "ozeki", division: "makuuchi" })],
-      ["seki", mockRikishi("seki", { rank: "sekiwake", division: "makuuchi" })],
-      ["m1", mockRikishi("m1", { rank: "maegashira", division: "makuuchi", rankNumber: 3 })],
-      ["m2", mockRikishi("m2", { rank: "maegashira", division: "makuuchi", rankNumber: 5 })],
-      ["m3", mockRikishi("m3", { rank: "maegashira", division: "makuuchi", rankNumber: 8 })],
-      ["j1", mockRikishi("j1", { rank: "juryo", division: "juryo", rankNumber: 2 })],
+      ["yoko", createRikishiFixture("yoko", { rank: "yokozuna", division: "makuuchi" })],
+      ["ozeki1", createRikishiFixture("ozeki1", { rank: "ozeki", division: "makuuchi" })],
+      ["seki", createRikishiFixture("seki", { rank: "sekiwake", division: "makuuchi" })],
+      ["m1", createRikishiFixture("m1", { rank: "maegashira", division: "makuuchi", rankNumber: 3 })],
+      ["m2", createRikishiFixture("m2", { rank: "maegashira", division: "makuuchi", rankNumber: 5 })],
+      ["m3", createRikishiFixture("m3", { rank: "maegashira", division: "makuuchi", rankNumber: 8 })],
+      ["j1", createRikishiFixture("j1", { rank: "juryo", division: "juryo", rankNumber: 2 })],
     ]),
-    heyas: new Map([["h1", makeMockHeya("h1")]]),
+    heyas: new Map([["h1", createHeyaFixture("h1")]]),
     economy: { mediaState: createDefaultMediaState() },
-    currentBasho: makeMockBasho({ day, matches }),
+    currentBasho: createBashoFixture({ day, matches }),
   });
 }
 

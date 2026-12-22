@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { chooseTactic } from "@/engine/bout/BoutAI";
@@ -7,10 +7,10 @@ import { SeededRNG } from "@/engine/core/rng";
 
 describe("AI memory and decision determinism", () => {
   it("StrategicPlanner.createPlan returns the same plan for identical contexts", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { runwayBand: "critical", oyakataId: "o1" });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { runwayBand: "critical", oyakataId: "o1" });
     world.heyas.set("h1", heya);
-    world.oyakata.set("o1", mockOyakata("o1", {
+    world.oyakata.set("o1", createOyakataFixture("o1", {
       name: "Oya",
       archetype: "traditionalist",
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
@@ -22,8 +22,8 @@ describe("AI memory and decision determinism", () => {
   });
 
   it("BoutAI.chooseTactic is deterministic for identical inputs", () => {
-    const cpu = mockRikishi("cpu", { style: "yotsu", stats: { technique: 70, speed: 60 } });
-    const opponent = mockRikishi("opp", {
+    const cpu = createRikishiFixture("cpu", { style: "yotsu", stats: { technique: 70, speed: 60 } });
+    const opponent = createRikishiFixture("opp", {
       style: "oshi",
       stats: { technique: 50, speed: 50 },
     });

@@ -3,11 +3,11 @@ import {
   ensurePersonaForOyakata,
   getManagerPersona,
 } from "@/engine/npc/personas/NPCPersonaService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function makeOyakataWithoutPersona(): Oyakata {
-  return mockOyakata("o1", {
+  return createOyakataFixture("o1", {
     heyaId: "h1",
     archetype: "nurturer",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
@@ -17,7 +17,7 @@ function makeOyakataWithoutPersona(): Oyakata {
 
 describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
   it("returns persona data without mutating the original oyakata", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const oyakata = makeOyakataWithoutPersona();
     const originalQuirks = oyakata.quirks;
     const originalFlags = oyakata.managerFlags;
@@ -38,7 +38,7 @@ describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
   });
 
   it("returns existing quirks without regenerating when already set", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const oyakata = makeOyakataWithoutPersona();
     const existingQuirks = ["Old-School Stickler", "Gambler's Instinct"];
     const existingFlags = {
@@ -59,17 +59,17 @@ describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
 
 describe("getManagerPersona — styleBias is a valid StyleBias value", () => {
   it("returns a styleBias that is one of oshi/yotsu/neutral", () => {
-    const heya = makeMockHeya("h1", { oyakataId: "o1", rikishiIds: ["r1", "r2"] });
-    const oyakata: Oyakata = mockOyakata("o1", {
+    const heya = createHeyaFixture("h1", { oyakataId: "o1", rikishiIds: ["r1", "r2"] });
+    const oyakata: Oyakata = createOyakataFixture("o1", {
       heyaId: "h1",
       archetype: "nurturer",
       traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     });
 
-    const r1 = mockRikishi("r1", { heyaId: "h1", style: "oshi" });
-    const r2 = mockRikishi("r2", { heyaId: "h1", style: "oshi" });
+    const r1 = createRikishiFixture("r1", { heyaId: "h1", style: "oshi" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h1", style: "oshi" });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       oyakata: new Map([["o1", oyakata]]),
       rikishi: new Map([

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -44,9 +44,9 @@ function monoiiResult(overrides: Partial<BoutResult> = {}): BoutResult {
 
 function params(
   result: BoutResult,
-  east: ReturnType<typeof mockRikishi>,
-  west: ReturnType<typeof mockRikishi>,
-  world?: ReturnType<typeof makeMockWorld>
+  east: ReturnType<typeof createRikishiFixture>,
+  west: ReturnType<typeof createRikishiFixture>,
+  world?: ReturnType<typeof createWorldFixture>
 ) {
   const bout: BoutContext = {
     id: result.boutId,
@@ -62,7 +62,7 @@ function params(
     west,
     eastBout: east,
     westBout: west,
-    basho: makeMockBasho({ id: "basho-t", day: result.day }),
+    basho: createBashoFixture({ id: "basho-t", day: result.day }),
     world,
     builder: createImpactBuilder("test-torinaoshi"),
   };
@@ -70,8 +70,8 @@ function params(
 
 describe("torinaoshi — rematch actually re-fights", () => {
   it("re-runs the bout and marks it torinaoshi", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     const result = monoiiResult();
 
     const { result: final } = applyMonoiiVerdict(params(result, east, west));
@@ -92,15 +92,15 @@ describe("torinaoshi — rematch actually re-fights", () => {
     const a = applyMonoiiVerdict(
       params(
         monoiiResult(),
-        mockRikishi("r-east"),
-        mockRikishi("r-west")
+        createRikishiFixture("r-east"),
+        createRikishiFixture("r-west")
       )
     ).result;
     const b = applyMonoiiVerdict(
       params(
         monoiiResult(),
-        mockRikishi("r-east"),
-        mockRikishi("r-west")
+        createRikishiFixture("r-east"),
+        createRikishiFixture("r-west")
       )
     ).result;
     expect(a.winnerRikishiId).toBe(b.winnerRikishiId);
@@ -109,8 +109,8 @@ describe("torinaoshi — rematch actually re-fights", () => {
   });
 
   it("the salted rerun diverges from a naive re-run (basho id reaches physics)", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     // Re-running physics with the SAME basho id must not be what happens —
     // the rematch is salted, so its log differs from a same-seed replay.
     const { result: final } = applyMonoiiVerdict(
@@ -120,11 +120,11 @@ describe("torinaoshi — rematch actually re-fights", () => {
   });
 
   it("only the rematch counts — one standings entry per rikishi", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const world = makeMockWorld({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 5 }),
+      currentBasho: createBashoFixture({ day: 5 }),
     });
     world.rikishi.set(east.id, east);
     world.rikishi.set(west.id, west);

@@ -5,13 +5,13 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, shikona: string): Rikishi {
-  return mockRikishi(id, {
+  return createRikishiFixture(id, {
     shikona,
     heyaId: "h1",
     nationality: "Japan",
@@ -42,7 +42,7 @@ describe("boutResolver gyoji assignment", () => {
     const east = makeRikishi("e1", "East");
     const west = makeRikishi("w1", "West");
     const bout = makeBout(east, west);
-    const basho = makeMockBasho({ year: 2026, bashoNumber: 1, day: 1 });
+    const basho = createBashoFixture({ year: 2026, bashoNumber: 1, day: 1 });
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
     expect(typeof result.gyojiId).toBe("string");

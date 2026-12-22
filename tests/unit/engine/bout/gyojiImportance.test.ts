@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyGyojiOfficiation, boutImportanceForBout } from "@/engine/bout/resolution/gyoji";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 /**
@@ -38,7 +38,7 @@ function resultFor(day: number, overrides: Partial<BoutResult> = {}): BoutResult
 }
 
 function rikishi(rank: "yokozuna" | "ozeki" | "sekiwake" | "maegashira") {
-  return mockRikishi(`r-${rank}`, { rank });
+  return createRikishiFixture(`r-${rank}`, { rank });
 }
 
 describe("boutImportanceForBout", () => {
@@ -79,7 +79,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
   it("a yokozuna bout draws the highest-tier available gyoji", () => {
     const junior = generateGyoji("imp-junior", "makushita", 0);
     const senior = generateGyoji("imp-senior", "tate", 0);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       gyojiPool: [junior, senior],
       shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("imp-sh", i)),
     });
@@ -89,7 +89,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
     applyGyojiOfficiation(
       world,
       result,
-      makeMockBasho({ day: 3 }),
+      createBashoFixture({ day: 3 }),
       builder,
       rikishi("yokozuna"),
       rikishi("maegashira")
@@ -101,7 +101,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
   it("assigns importance from rikishi ranks, not post-hoc stakes flags", () => {
     const junior = generateGyoji("imp2-junior", "makushita", 0);
     const senior = generateGyoji("imp2-senior", "tate", 0);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       gyojiPool: [junior, senior],
       shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("imp2-sh", i)),
     });
@@ -112,7 +112,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
     applyGyojiOfficiation(
       world,
       result,
-      makeMockBasho({ day: 5 }),
+      createBashoFixture({ day: 5 }),
       builder,
       rikishi("ozeki"),
       rikishi("maegashira")

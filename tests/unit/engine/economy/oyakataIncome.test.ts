@@ -10,18 +10,18 @@ import { KOENKAI_INCOME_NONE } from "@/constants/engine/economyExtended";
 // Even a none-band heya draws the informal-supporter floor — the heya
 // portion flows into weekly revenue alongside oyakata salary and the grant.
 const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("Oyakata salary as heya income", () => {
   it("zero-wrestler heya earns oyakata salary + JSA grant + supporter floor", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 1_000_000,
       rikishiIds: [],
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["heya-1", heya]]) });
 
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedOyakataWeekly = OYAKATA_SALARY_MONTHLY / 4;
@@ -29,14 +29,14 @@ describe("Oyakata salary as heya income", () => {
   });
 
   it("oyakata salary is OYAKATA_SALARY_MONTHLY / 4", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 1_000_000,
       rikishiIds: [],
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["heya-1", heya]]) });
 
     const result = calculateHeyaWeeklyFinances(heya, world);
     // Revenue = oyakata salary + JSA base grant + none-band supporter floor
@@ -47,14 +47,14 @@ describe("Oyakata salary as heya income", () => {
   });
 
   it("no maintenance subsidy when funds < 0", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: -5_000_000,
       rikishiIds: [],
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["heya-1", heya]]) });
 
     const result = calculateHeyaWeeklyFinances(heya, world);
     // With safety nets removed, revenue is oyakata + JSA grant + supporter floor
@@ -65,14 +65,14 @@ describe("Oyakata salary as heya income", () => {
   });
 
   it("no KOENKAI_SURVIVAL_FLOOR applied", () => {
-    const heya = makeMockHeya("heya-1", {
+    const heya = createHeyaFixture("heya-1", {
       funds: 1_000_000,
       rikishiIds: [],
       koenkaiBand: "none",
       facilities: { training: 0, recovery: 0, nutrition: 0 },
       staffIds: [],
     });
-    const world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
+    const world = createWorldFixture({ heyas: new Map([["heya-1", heya]]) });
 
     const result = calculateHeyaWeeklyFinances(heya, world);
     // Revenue should be exactly oyakata + JSA grant + supporter floor — income,

@@ -7,13 +7,13 @@ import {
   KANREKI_POPULARITY_BOOST,
 } from "@/engine/governance/ceremonies/kanrekiCeremony";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeYokozuna(age: number): Rikishi {
-  const world = makeMockWorld({});
+  const world = createWorldFixture({});
   const birthYear = world.year - age;
-  return mockRikishi("yoko-1", {
+  return createRikishiFixture("yoko-1", {
     shikona: "Yokozuna Test",
     heyaId: "heya-1",
     rank: "yokozuna",
@@ -30,26 +30,26 @@ function makeYokozuna(age: number): Rikishi {
 describe("isEligibleForKanreki", () => {
   it("returns true for a 60-year-old yokozuna", () => {
     const yoko = makeYokozuna(60);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(isEligibleForKanreki(yoko, world)).toBe(true);
   });
 
   it("returns false for a 59-year-old", () => {
     const yoko = makeYokozuna(59);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(isEligibleForKanreki(yoko, world)).toBe(false);
   });
 
   it("returns false for a 61-year-old", () => {
     const yoko = makeYokozuna(61);
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(isEligibleForKanreki(yoko, world)).toBe(false);
   });
 
   it("returns true for a 60-year-old former yokozuna with dohyoIriStyle", () => {
     const yoko = makeYokozuna(60);
     yoko.rank = "ozeki"; // demoted but still has style
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(isEligibleForKanreki(yoko, world)).toBe(true);
   });
 
@@ -57,19 +57,19 @@ describe("isEligibleForKanreki", () => {
     const yoko = makeYokozuna(60);
     yoko.rank = "ozeki";
     yoko.dohyoIriStyle = undefined;
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(isEligibleForKanreki(yoko, world)).toBe(false);
   });
 });
 
 describe("hasHadKanrekiCeremony", () => {
   it("returns false when no prior ceremony", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     expect(hasHadKanrekiCeremony(world, "yoko-1")).toBe(false);
   });
 
   it("returns true when prior ceremony exists", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     world.narrative.events = {
       version: "1.0.0",
       log: [
@@ -96,7 +96,7 @@ describe("hasHadKanrekiCeremony", () => {
 describe("performKanrekiCeremony", () => {
   it("applies popularity boost to yokozuna", () => {
     const yoko = makeYokozuna(60);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[yoko.id, yoko]]),
     });
 
@@ -110,7 +110,7 @@ describe("performKanrekiCeremony", () => {
   it("caps popularity at 100", () => {
     const yoko = makeYokozuna(60);
     yoko.economics!.popularity = 90;
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[yoko.id, yoko]]),
     });
 
@@ -123,7 +123,7 @@ describe("performKanrekiCeremony", () => {
 
   it("logs a milestone event", () => {
     const yoko = makeYokozuna(60);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[yoko.id, yoko]]),
     });
 
@@ -138,7 +138,7 @@ describe("performKanrekiCeremony", () => {
 
   it("does nothing for ineligible rikishi", () => {
     const yoko = makeYokozuna(50);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[yoko.id, yoko]]),
     });
 
@@ -148,7 +148,7 @@ describe("performKanrekiCeremony", () => {
 
   it("does nothing if ceremony already performed", () => {
     const yoko = makeYokozuna(60);
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([[yoko.id, yoko]]),
     });
     world.narrative.events = {

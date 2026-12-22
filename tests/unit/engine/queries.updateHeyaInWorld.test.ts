@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { updateHeyaInWorld } from "@/engine/core/queries";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeHeya(id: string, funds: number = 100): Heya {
-  return makeMockHeya(id, {
+  return createHeyaFixture(id, {
     name: `Stable ${id}`,
     funds,
   });
@@ -14,7 +14,7 @@ function makeHeya(id: string, funds: number = 100): Heya {
 function makeWorld(heyas: Heya[] = []): WorldState {
   const map = new Map<string, Heya>();
   for (const h of heyas) map.set(h.id, h);
-  return makeMockWorld({ heyas: map });
+  return createWorldFixture({ heyas: map });
 }
 
 describe("updateHeyaInWorld", () => {

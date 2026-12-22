@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
@@ -36,7 +36,7 @@ vi.mock("@/engine/worker/digestProjections", () => ({
 }));
 
 vi.mock("@/engine/generation/WorldFactory", () => ({
-  generateInitialWorld: vi.fn((seed) => makeMockWorld({ seed })),
+  generateInitialWorld: vi.fn((seed) => createWorldFixture({ seed })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({
@@ -148,9 +148,9 @@ describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
   });
 
   it("a non-tick syncAndDigest command posts WORLD_UPDATED before DIGEST_UPDATED", async () => {
-    const world = makeMockWorld({ seed: "order-nontick" });
+    const world = createWorldFixture({ seed: "order-nontick" });
     world.playerHeyaId = "heya-p";
-    world.heyas.set("heya-p", mockHeya("heya-p", { funds: 5_000_000 }));
+    world.heyas.set("heya-p", createHeyaFixture("heya-p", { funds: 5_000_000 }));
     await sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world });
     mockPostMessage.mockClear();
 

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useSaveSlotManager } from "@/hooks/useSaveSlotManager";
@@ -163,7 +163,7 @@ describe("useSaveSlotManager", () => {
 
   it("handleImportSave passes the imported world to loadWorldDirect — never regenerates via createWorld", async () => {
     const { importSave } = await import("@/presenters/actions");
-    const importedWorld = makeMockWorld({ seed: "seed-x", playerHeyaId: "heya-1", year: 2031 });
+    const importedWorld = createWorldFixture({ seed: "seed-x", playerHeyaId: "heya-1", year: 2031 });
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 
     const loadWorldDirect = vi.fn();
@@ -191,7 +191,7 @@ describe("useSaveSlotManager", () => {
 
   it("handleImportSave never falls back to createWorld — seed regeneration discards save progress", async () => {
     const { importSave } = await import("@/presenters/actions");
-    const importedWorld = makeMockWorld({ seed: "seed-y", playerHeyaId: "h1" });
+    const importedWorld = createWorldFixture({ seed: "seed-y", playerHeyaId: "h1" });
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 
     // Reproduces the buggy pre-fix MainMenu config: createWorld provided,

@@ -17,7 +17,7 @@
  * is the baseline-scenario inventory, not a proof of exhaustive ownership.
  */
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, emptyMediaState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, emptyMediaState } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
@@ -86,11 +86,11 @@ function impactChannels(impact: StateImpact): string[] {
 }
 
 function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
-  const heya = mockHeya("h-fixture", { funds: 50_000_000 });
+  const heya = createHeyaFixture("h-fixture", { funds: 50_000_000 });
   const rikishi = Array.from({ length: 6 }, (_, i) =>
-    mockRikishi(`r-${i}`, { heyaId: heya.id })
+    createRikishiFixture(`r-${i}`, { heyaId: heya.id })
   );
-  return makeMockWorld({
+  return createWorldFixture({
     cyclePhase,
     heyas: new Map([[heya.id, heya]]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),

@@ -6,7 +6,7 @@
  * no mocks of KIMARITE_STRATEGIES here.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 
 describe("east/west position invariance", () => {
@@ -18,12 +18,12 @@ describe("east/west position invariance", () => {
     // flip toward one slot — which is what the old east-first seed produced.
     let consistent = 0;
     const flips = { toEast: 0, toWest: 0 };
-    const basho = makeMockBasho();
+    const basho = createBashoFixture();
     for (let i = 0; i < 40; i++) {
-      const a = mockRikishi(`alpha-${i}`, {
+      const a = createRikishiFixture(`alpha-${i}`, {
         stats: { power: 30 + ((i * 7) % 40), technique: 30 + ((i * 11) % 40) },
       });
-      const b = mockRikishi(`beta-${i}`, {
+      const b = createRikishiFixture(`beta-${i}`, {
         stats: { power: 30 + ((i * 13) % 40), technique: 30 + ((i * 17) % 40) },
       });
       const r1 = resolveBoutPhysics(
@@ -55,9 +55,9 @@ describe("east/west position invariance", () => {
       const b = { id: `pop-${i}`, day: 1, rikishiEastId: `pe-${i}`, rikishiWestId: `pw-${i}` };
       const { result } = resolveBoutPhysics(
         b,
-        mockRikishi(`pe-${i}`, { stats: { power: 30 + (i % 40), speed: 30 + ((i * 7) % 40) } }),
-        mockRikishi(`pw-${i}`, { stats: { power: 30 + ((i * 11) % 40), speed: 30 + ((i * 13) % 40) } }),
-        makeMockBasho()
+        createRikishiFixture(`pe-${i}`, { stats: { power: 30 + (i % 40), speed: 30 + ((i * 7) % 40) } }),
+        createRikishiFixture(`pw-${i}`, { stats: { power: 30 + ((i * 11) % 40), speed: 30 + ((i * 13) % 40) } }),
+        createBashoFixture()
       );
       if (result.winner === "east") eastWins++;
     }

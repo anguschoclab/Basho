@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { simulateBoutForToday, simulateBoutsForDay } from "@/engine/core/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -11,24 +11,24 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * BoutResults for the same fixture — same winner, kimarite, and log.
  */
 function worldWithMatch(): {
-  world: ReturnType<typeof makeMockWorld>;
+  world: ReturnType<typeof createWorldFixture>;
   match: MatchSchedule;
   east: Rikishi;
   west: Rikishi;
 } {
-  const east = mockRikishi("east", {
-    stats: { ...mockRikishi("tmp").stats, power: 60 },
+  const east = createRikishiFixture("east", {
+    stats: { ...createRikishiFixture("tmp").stats, power: 60 },
   });
-  const west = mockRikishi("west");
+  const west = createRikishiFixture("west");
   const match: MatchSchedule = {
     boutId: "parity-bout",
     day: 3,
     eastRikishiId: east.id,
     westRikishiId: west.id,
   } as MatchSchedule;
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     cyclePhase: "active_basho",
-    currentBasho: makeMockBasho({ day: 3, matches: [match] }),
+    currentBasho: createBashoFixture({ day: 3, matches: [match] }),
   });
   world.rikishi.set(east.id, east);
   world.rikishi.set(west.id, west);

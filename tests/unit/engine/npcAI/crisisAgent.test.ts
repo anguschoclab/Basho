@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { applyImpact } from "@/engine/core/ImpactResolver";
@@ -20,7 +20,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
   world: WorldState;
   heya: Heya;
 } {
-  const oyakata = mockOyakata("oya-a", {
+  const oyakata = createOyakataFixture("oya-a", {
     heyaId: "heya-a",
     traits: {
       ambition: traits?.ambition ?? 50,
@@ -30,7 +30,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
       compassion: traits && "compassion" in traits ? 80 : 50,
     },
   });
-  const heya = mockHeya("heya-a", {
+  const heya = createHeyaFixture("heya-a", {
     oyakataId: "oya-a",
     funds: -1000,
     reputation: 60,
@@ -38,10 +38,10 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
     scandalScore: 0,
     riskIndicators: { financial: false, governance: false, rivalry: false },
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     heyas: new Map([
       ["heya-a", heya],
-      ["player-heya", mockHeya("player-heya")],
+      ["player-heya", createHeyaFixture("player-heya")],
     ]),
     oyakata: new Map([["oya-a", oyakata]]),
     playerHeyaId: "player-heya",

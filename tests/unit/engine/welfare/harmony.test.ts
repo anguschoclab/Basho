@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   deriveStableHarmony,
   harmonyBandFor,
@@ -8,7 +8,7 @@ import {
 } from "@/engine/welfare/harmony";
 
 function worldWith(morale: number, welfareRisk: number, scandal: number) {
-  const heya = mockHeya("h1");
+  const heya = createHeyaFixture("h1");
   heya.welfareState = {
     welfareRisk,
     morale,
@@ -17,7 +17,7 @@ function worldWith(morale: number, welfareRisk: number, scandal: number) {
     activeDiet: "maintenance",
   };
   heya.scandalScore = scandal;
-  return makeMockWorld({
+  return createWorldFixture({
     heyas: new Map([["h1", heya]]),
     staff: new Map(),
     playerHeyaId: "h1",

@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("bout cultural execution", () => {
   it("applies only bounded bout-clone efficiency without mutating permanent stats", () => {
-    const world = makeMockWorld({ seed: "bout-culture", year: 2026 });
-    const east = mockRikishi("east", { heyaId: "h", personId: "pe" });
-    const west = mockRikishi("west", { heyaId: "x", personId: "pw" });
+    const world = createWorldFixture({ seed: "bout-culture", year: 2026 });
+    const east = createRikishiFixture("east", { heyaId: "h", personId: "pe" });
+    const west = createRikishiFixture("west", { heyaId: "x", personId: "pw" });
     world.personIdentities = new Map([
       ["pe", createPersonIdentity({ id: "pe", seed: "s", birthYear: 1995 })],
       ["pw", createPersonIdentity({ id: "pw", seed: "s", birthYear: 1996 })],
     ]);
     world.rikishi.set("east", east);
     world.rikishi.set("west", west);
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       id: "b",
       year: 2026,
       bashoName: "hatsu",
@@ -34,9 +34,9 @@ describe("bout cultural execution", () => {
   });
 
   it("standalone preview bouts are explicitly culturally neutral", () => {
-    const east = mockRikishi("east");
-    const west = mockRikishi("west");
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("east");
+    const west = createRikishiFixture("west");
+    const basho = createBashoFixture({
       id: "b",
       year: 2026,
       bashoName: "hatsu",

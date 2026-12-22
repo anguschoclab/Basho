@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import {
   transitionToSanctioned,
@@ -27,8 +27,8 @@ function makeState(overrides: Partial<WelfareState> = {}): WelfareState {
 
 describe("welfare transitions — impact purity", () => {
   it("transitionToSanctioned routes the fine through updateHeya, not in-place mutation", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { funds: 20_000_000 });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
     const state = makeState();
     const builder = createImpactBuilder("test");
     const pressure: Record<string, number> = {};
@@ -42,8 +42,8 @@ describe("welfare transitions — impact purity", () => {
   });
 
   it("handleSanctionedTransition does not mutate the shared sanctions object", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { funds: 20_000_000 });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
     const sanctions = { recruitmentFreezeWeeks: 2 } as WelfareState["sanctions"];
     const state = makeState({ complianceState: "sanctioned", sanctions });
     const nextState = { ...state }; // the phase's shallow clone shares nested sanctions
@@ -61,8 +61,8 @@ describe("welfare transitions — impact purity", () => {
     // heyas, freezing the whole intake pipeline (25-yr run: population
     // 665→205). Sanction now requires a live violation — serious injury,
     // negligence, or an actively scandal-plagued stable.
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { funds: 20_000_000, scandalScore: 0 });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000, scandalScore: 0 });
     const state = makeState({
       complianceState: "investigation",
       welfareRisk: 90,
@@ -81,8 +81,8 @@ describe("welfare transitions — impact purity", () => {
   });
 
   it("risk ≥85 WITH a live violation (scandal ≥50) still sanctions", () => {
-    const world = makeMockWorld();
-    const heya = makeMockHeya("h1", { funds: 20_000_000, scandalScore: 60 });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000, scandalScore: 60 });
     const state = makeState({
       complianceState: "investigation",
       welfareRisk: 90,

@@ -7,7 +7,7 @@ import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { createBashoFixture as makeMockBasho, createWorldFixture as baseMakeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createBashoFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -21,8 +21,8 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast: vi.fn() }),
 }));
 
-function makeWorld(overrides: Parameters<typeof baseMakeMockWorld>[0] = {}): WorldState {
-  return baseMakeMockWorld({
+function makeWorld(overrides: Parameters<typeof createWorldFixture>[0] = {}): WorldState {
+  return createWorldFixture({
     year: 2026,
     week: 5,
     cyclePhase: "interim",
@@ -82,7 +82,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: makeMockBasho({ day: 3 }),
+        currentBasho: createBashoFixture({ day: 3 }),
       })
     );
     renderWidget();
@@ -106,7 +106,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: makeMockBasho({ day: 3 }),
+        currentBasho: createBashoFixture({ day: 3 }),
       })
     );
     renderWidget();
@@ -128,7 +128,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: makeMockBasho({ day: 3 }),
+        currentBasho: createBashoFixture({ day: 3 }),
       })
     );
     setWorkerBusy(true);
@@ -147,7 +147,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: makeMockBasho({ day: 3 }),
+        currentBasho: createBashoFixture({ day: 3 }),
       })
     );
     setWorkerBusy(false);

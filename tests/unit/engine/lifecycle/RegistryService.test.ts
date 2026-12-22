@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { runCareerJournalUpdates } from "@/engine/lifecycle/RegistryService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { WorldState } from "@/engine/types/world";
 import { jsaYushoPrize, jsaSanshoPrize } from "@/constants/engine/jsaEra";
 
 describe("RegistryService", () => {
   describe("runCareerJournalUpdates", () => {
     it("should NOT update careerWins/careerLosses (deprecated behavior)", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -55,12 +55,12 @@ describe("RegistryService", () => {
     });
 
     it("should update careerRecord helper with current career values", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -102,12 +102,12 @@ describe("RegistryService", () => {
     });
 
     it("should update yusho count when rikishi won yusho", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -148,12 +148,12 @@ describe("RegistryService", () => {
     });
 
     it("should NOT update yusho count when rikishi did not win yusho", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -194,12 +194,12 @@ describe("RegistryService", () => {
     });
 
     it("should update momentum based on basho performance", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -240,12 +240,12 @@ describe("RegistryService", () => {
     });
 
     it("should decrease momentum for poor performance", () => {
-      const world = makeMockWorld({
+      const world = createWorldFixture({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
             "rikishi-1",
-            mockRikishi("rikishi-1", {
+            createRikishiFixture("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,

@@ -6,7 +6,7 @@ import {
   type HoFInductee,
   type HallOfFameState,
 } from "@/engine/history/hallOfFame";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -29,10 +29,10 @@ describe("hallOfFame.ts - tryAddInductee", () => {
   let rikishi: Rikishi;
 
   beforeEach(() => {
-    world = makeMockWorld({ year: 2025 });
+    world = createWorldFixture({ year: 2025 });
     hof = createEmptyHallOfFame();
     newInductees = [];
-    rikishi = mockRikishi("r1", {
+    rikishi = createRikishiFixture("r1", {
       shikona: "Testyama",
       rank: "yokozuna",
       careerWins: 100,
@@ -95,8 +95,8 @@ describe("hallOfFame.ts - tryAddInductee", () => {
 
 describe("HoF iron man - processYearEndInduction", () => {
   it("inducts a retired rikishi with 30+ basho career", () => {
-    const world = makeMockWorld({ year: 2030 });
-    const retired = mockRikishi("r1", {
+    const world = createWorldFixture({ year: 2030 });
+    const retired = createRikishiFixture("r1", {
       shikona: "Ironclad",
       rank: "maegashira",
       isRetired: true,
@@ -113,8 +113,8 @@ describe("HoF iron man - processYearEndInduction", () => {
   });
 
   it("does NOT induct an active rikishi with only 5 basho", () => {
-    const world = makeMockWorld({ year: 2030 });
-    const rookie = mockRikishi("r2", {
+    const world = createWorldFixture({ year: 2030 });
+    const rookie = createRikishiFixture("r2", {
       shikona: "Rookie",
       rank: "sandanme",
       isRetired: false,
@@ -134,8 +134,8 @@ describe("HoF iron man - processYearEndInduction", () => {
     // careerHistory is a 6-row window — a veteran with a 36-basho career can
     // legitimately hold 1-2 rows (e.g. a synthetic full-kyūjō row). Eligibility
     // must fall back to the career-bouts estimate, not the window length.
-    const world = makeMockWorld({ year: 2030 });
-    const veteran = mockRikishi("r3", {
+    const world = createWorldFixture({ year: 2030 });
+    const veteran = createRikishiFixture("r3", {
       shikona: "Weathered",
       rank: "maegashira",
       isRetired: true,

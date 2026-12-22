@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngFromSeed } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -47,14 +47,14 @@ describe("audit: stale-base snapshot merges", () => {
     expect(salary).toBeGreaterThan(0);
     expect(travelCash).toBeGreaterThan(0);
 
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       rank,
       division: "makuuchi",
       economics: baseEconomics(1_000_000),
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",
@@ -79,8 +79,8 @@ describe("audit: stale-base snapshot merges", () => {
 
   it("phase05: NPC myoseki purchase does not wipe the heya's monthly burn", () => {
     // A regular NPC heya with a marketplace stock it can afford.
-    const heya = makeMockHeya("npc", { funds: 10_000_000, rikishiIds: [] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("npc", { funds: 10_000_000, rikishiIds: [] });
+    const world = createWorldFixture({
       heyas: new Map([["npc", heya]]),
       economy: {
         myosekiMarket: {
@@ -117,11 +117,11 @@ describe("audit: stale-base snapshot merges", () => {
       availabilityState: "available",
       talentSeed: 95,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       playerHeyaId: "player",
       heyas: new Map([
-        ["player", makeMockHeya("player", { reputation: 50 })],
-        ["npc", makeMockHeya("npc", { reputation: 100 })],
+        ["player", createHeyaFixture("player", { reputation: 50 })],
+        ["npc", createHeyaFixture("npc", { reputation: 100 })],
       ]),
       week: 3,
       recruitment: {
@@ -224,7 +224,7 @@ describe("audit: stale-base snapshot merges", () => {
   });
 
   it("phase01_week_welfare keeps generated headlines when media pressure is applied", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       welfareState: {
         welfareRisk: 90,
         activeDiet: "maintenance",
@@ -233,7 +233,7 @@ describe("audit: stale-base snapshot merges", () => {
         morale: 50,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 },
       week: 2,
@@ -262,7 +262,7 @@ describe("audit: stale-base snapshot merges", () => {
   });
 
   it("phase01_week_welfare does not mutate the input world's nested investigation", () => {
-    const heya = makeMockHeya("h1", {
+    const heya = createHeyaFixture("h1", {
       welfareState: {
         welfareRisk: 10,
         activeDiet: "maintenance",
@@ -272,7 +272,7 @@ describe("audit: stale-base snapshot merges", () => {
         investigation: { openedWeek: 1, severity: "low", triggers: [], progress: 40 },
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 },
       week: 2,
@@ -297,7 +297,7 @@ describe("audit: stale-base snapshot merges", () => {
   });
 
   it("phase01_week_health does not mutate the input world's injuryStatus on partial recovery", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
@@ -308,9 +308,9 @@ describe("audit: stale-base snapshot merges", () => {
         isInjured: true,
       },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
-      heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1"] })]]),
+      heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1"] })]]),
       week: 4,
       calendar: { currentWeek: 4 },
     });
@@ -321,7 +321,7 @@ describe("audit: stale-base snapshot merges", () => {
   });
 
   it("tickWeekTalentPool does not mutate the input world's pool arrays", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       week: 2,
       recruitment: {
         talentPool: {
@@ -380,18 +380,18 @@ describe("audit: stale-base snapshot merges", () => {
   });
 
   it("withdrawRikishi detects in-bout injuries via the week the injury occurred", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 2,
       currentInjury: { id: "inj-1", severity: "moderate", type: "sprain", weeksOut: 2, weekOccurred: 7, area: "knee" },
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r]]),
       week: 7,
       cyclePhase: "active_basho",
     });
-    world.competition.basho = makeMockBasho({ day: 9 });
+    world.competition.basho = createBashoFixture({ day: 9 });
     const impact = withdrawRikishi(world, "r1");
     const ev = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
     // weekOccurred 7 === world.week 7 → in-bout injury. The old code compared

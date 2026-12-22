@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
@@ -45,7 +45,7 @@ vi.mock("@tanstack/react-router", async () =>
 );
 
 function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
-  return makeMockWorld({ year: 2026, week: 5, ...overrides });
+  return createWorldFixture({ year: 2026, week: 5, ...overrides });
 }
 
 function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {

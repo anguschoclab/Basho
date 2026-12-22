@@ -7,22 +7,22 @@ import {
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 
 describe("kyujo_decision detection", () => {
   it("fires during active_basho with injured player rikishi scheduled today", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -40,20 +40,20 @@ describe("kyujo_decision detection", () => {
   });
 
   it("does NOT fire during interim phase", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       cyclePhase: "interim",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
       competition: {
-        basho: makeMockBasho({ day: 5 }),
+        basho: createBashoFixture({ day: 5 }),
       },
     });
 
@@ -62,18 +62,18 @@ describe("kyujo_decision detection", () => {
   });
 
   it("does NOT fire for minor injuries", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 1,
       injuryStatus: { type: "contusion", severity: "minor", weeksRemaining: 1 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -88,19 +88,19 @@ describe("kyujo_decision detection", () => {
   });
 
   it("does NOT fire if rikishi is already isKyujo", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       isKyujo: true,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -115,18 +115,18 @@ describe("kyujo_decision detection", () => {
   });
 
   it("does NOT fire if no player rikishi is in today's matches", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r3", "r4")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -141,18 +141,18 @@ describe("kyujo_decision detection", () => {
   });
 
   it("does NOT duplicate if decision already pending", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -177,18 +177,18 @@ describe("kyujo_decision detection", () => {
   });
 
   it("fires for west-side player rikishi", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r2", "r1")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -207,14 +207,14 @@ describe("kyujo_decision detection", () => {
 
 describe("kyujo_decision applyDecisionEffect", () => {
   it("withdraw sets isKyujo and kyujoReason", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
@@ -228,14 +228,14 @@ describe("kyujo_decision applyDecisionEffect", () => {
   });
 
   it("withdraw sets medicalCertificate with injury details", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
@@ -250,14 +250,14 @@ describe("kyujo_decision applyDecisionEffect", () => {
   });
 
   it("compete writes dailyInjuryRiskOverrides to transientContext", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
@@ -271,14 +271,14 @@ describe("kyujo_decision applyDecisionEffect", () => {
   });
 
   it("compete uses 1.5 multiplier for moderate severity", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
@@ -294,14 +294,14 @@ describe("kyujo_decision applyDecisionEffect", () => {
 
 describe("kyujo_decision resolveLoopDecision", () => {
   it("threads decisionId and resolves withdraw", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
@@ -330,18 +330,18 @@ describe("kyujo_decision resolveLoopDecision", () => {
 
 describe("kyujo_decision autonomous resolution", () => {
   it("conservative policy picks withdraw", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -357,18 +357,18 @@ describe("kyujo_decision autonomous resolution", () => {
   });
 
   it("aggressive policy picks compete", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -389,27 +389,27 @@ describe("kyujo_decision autonomous resolution", () => {
 
 describe("kyujo_decision — additional edge cases", () => {
   it("generates separate decisions for two injured player rikishi on the same day", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const r2 = mockRikishi("r2", {
+    const r2 = createRikishiFixture("r2", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 4,
       injuryStatus: { type: "sprain", severity: "serious", weeksRemaining: 4 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r2"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [
         createMatchSchedule(5, "r1", "r3"),
         createMatchSchedule(5, "r2", "r4"),
       ],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -431,18 +431,18 @@ describe("kyujo_decision — additional edge cases", () => {
   });
 
   it("description includes ~20% risk for moderate severity", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -458,18 +458,18 @@ describe("kyujo_decision — additional edge cases", () => {
   });
 
   it("description includes ~40% risk for serious severity", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const basho = makeMockBasho({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const basho = createBashoFixture({
       day: 5,
       matches: [createMatchSchedule(5, "r1", "r2")],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       cyclePhase: "active_basho",
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
@@ -485,14 +485,14 @@ describe("kyujo_decision — additional edge cases", () => {
   });
 
   it("compete uses 2.0 multiplier for serious severity", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 3,
       injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
-    const heya = mockHeya("h1", { rikishiIds: ["r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),

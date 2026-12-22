@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 
@@ -10,7 +10,7 @@ import { runAutoSim } from "@/engine/simulation/AutoSimService";
  */
 describe("runAutoSim", () => {
   it("should run the simulation for exactly 1 basho", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "basho", count: 1 },
       stopConditions: [],
@@ -27,7 +27,7 @@ describe("runAutoSim", () => {
     // S7-23: `days` means world-days — a basho spans ~60 world-days (15 basho
     // + 7 post-basho + 42 interim). The old ceil(N/15) arm simulated ~4× the
     // requested span.
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "days", count: 30 },
       stopConditions: [],
@@ -40,7 +40,7 @@ describe("runAutoSim", () => {
   });
 
   it("should run the simulation for weeks-based duration (10 weeks = 2 bashos)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "weeks", count: 10 },
       stopConditions: [],
@@ -53,7 +53,7 @@ describe("runAutoSim", () => {
   });
 
   it("should run the simulation for months-based duration (4 months = 2 bashos)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "months", count: 4 },
       stopConditions: [],
@@ -66,7 +66,7 @@ describe("runAutoSim", () => {
   });
 
   it("should run the simulation for years-based duration (1 year = 6 bashos)", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "years", count: 1 },
       stopConditions: [],
@@ -79,7 +79,7 @@ describe("runAutoSim", () => {
   });
 
   it("should run the simulation for untilEvent duration with 'never' stopping early", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "untilEvent", eventType: "never" },
       // Use an event that stops it on the first iteration to prevent infinite loop/600 basho run
@@ -94,7 +94,7 @@ describe("runAutoSim", () => {
   });
 
   it("should correctly log verbosity detailed highlights", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "basho", count: 1 },
       stopConditions: [],
@@ -107,7 +107,7 @@ describe("runAutoSim", () => {
   });
 
   it("should return early if duration count is 0", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const result = runAutoSim(world, {
       duration: { type: "days", count: 0 },
       stopConditions: [],

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -60,18 +60,18 @@ function makeCareerHistory(division: string): CareerSnapshot[] {
 
 describe("backstory debut narrative (5.2)", () => {
   it("debut backstory line when makuuchiCount === 0 and backstory set", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: [],
       backstory: "Hailing from Osaka, a determined wrestler.",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -88,18 +88,18 @@ describe("backstory debut narrative (5.2)", () => {
   });
 
   it("no debut backstory when makuuchiCount > 0", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
       backstory: "Hailing from Osaka.",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -116,17 +116,17 @@ describe("backstory debut narrative (5.2)", () => {
   });
 
   it("no debut backstory when backstory not set", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: [],
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -143,19 +143,19 @@ describe("backstory debut narrative (5.2)", () => {
   });
 
   it("backstory text interpolated in debut line", () => {
-    const east = mockRikishi("r1", {
+    const east = createRikishiFixture("r1", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: [],
       backstory: "A unique origin story",
       shikona: "DebutRiki",
     });
-    const west = mockRikishi("r2", {
+    const west = createRikishiFixture("r2", {
       rank: "maegashira",
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
     rikishi: new Map([
         ["r1", east],
         ["r2", west],

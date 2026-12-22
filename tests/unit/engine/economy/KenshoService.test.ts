@@ -7,7 +7,7 @@ import {
 import { rngFromSeed } from "@/engine/core/rng";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createSponsor } from "@tests/helpers/utils/factoryCore";
 
 function makeBanners(count: number): import("@/engine/types/sponsors").KenshoBannerSlot[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -93,8 +93,8 @@ describe("KenshoService", () => {
   describe("calculateKenshoEnvelopes", () => {
     it("calculates correctly with kinboshi", () => {
       const rng = rngFromSeed("test-kinboshi", "kensho", "envelopes");
-      const rikishi = mockRikishi("r1");
-      const world = makeMockWorld({});
+      const rikishi = createRikishiFixture("r1");
+      const world = createWorldFixture({});
       const banners = makeBanners(0);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, "kinboshi", rng);
       expect(res).toBeGreaterThanOrEqual(15);
@@ -103,8 +103,8 @@ describe("KenshoService", () => {
 
     it("calculates correctly with ginboshi", () => {
       const rng = rngFromSeed("test-ginboshi", "kensho", "envelopes");
-      const rikishi = mockRikishi("r1");
-      const world = makeMockWorld({});
+      const rikishi = createRikishiFixture("r1");
+      const world = createWorldFixture({});
       const banners = makeBanners(0);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, "ginboshi", rng);
       expect(res).toBeGreaterThanOrEqual(5);
@@ -113,8 +113,8 @@ describe("KenshoService", () => {
 
     it("calculates correctly with normal awards", () => {
       const rng = rngFromSeed("test-normal", "kensho", "envelopes");
-      const rikishi = mockRikishi("r1");
-      const world = makeMockWorld({});
+      const rikishi = createRikishiFixture("r1");
+      const world = createWorldFixture({});
       const banners = makeBanners(3);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, undefined, rng);
       expect(res).toBe(3);
@@ -122,8 +122,8 @@ describe("KenshoService", () => {
 
     it("applies buzz modifier correctly", () => {
       const rng = rngFromSeed("test-buzz", "kensho", "envelopes");
-      const rikishi = mockRikishi("r1");
-      const world = makeMockWorld({});
+      const rikishi = createRikishiFixture("r1");
+      const world = createWorldFixture({});
       world.economy.mediaState = {
         version: "1.0.0",
         headlines: [],

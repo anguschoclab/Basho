@@ -13,12 +13,12 @@ import {
   updateHeyaImpact,
   updateRikishiImpact,
 } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 function makeFixtureWorld() {
-  return makeMockWorld({
-    rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h1" })]]),
-    heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1"] })]]),
+  return createWorldFixture({
+    rikishi: new Map([["r1", createRikishiFixture("r1", { heyaId: "h1" })]]),
+    heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1"] })]]),
   });
 }
 
@@ -53,7 +53,7 @@ describe("resolveImpacts — ID-list deduplication at the update chokepoint", ()
 
   it("dedupes rikishiIds carried by an added heya", () => {
     const impact = createImpactBuilder("test")
-      .addHeya(makeMockHeya("h2", { rikishiIds: ["r9", "r9", "r8"], oyakataId: "o1" }))
+      .addHeya(createHeyaFixture("h2", { rikishiIds: ["r9", "r9", "r8"], oyakataId: "o1" }))
       .build();
     const next = resolveImpacts(makeFixtureWorld(), [impact]);
     expect(next.heyas.get("h2")?.rikishiIds).toEqual(["r9", "r8"]);

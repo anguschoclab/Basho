@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
@@ -44,9 +44,9 @@ function basePerception(
 }
 
 function buildCtx(overrides: Partial<AIContext> = {}, perceptionOverrides = {}): AIContext {
-  const world = overrides.world || makeMockWorld();
+  const world = overrides.world || createWorldFixture();
   const heyaId = overrides.heyaId || "h1";
-  if (!world.heyas.get(heyaId)) world.heyas.set(heyaId, makeMockHeya(heyaId));
+  if (!world.heyas.get(heyaId)) world.heyas.set(heyaId, createHeyaFixture(heyaId));
   const league = overrides.leaguePerception || buildLeaguePerception(world);
   return {
     world,
@@ -139,10 +139,10 @@ function coordInput(agentDecisions: AgentDecisions): CoordinationInput {
 
 describe("kadoban_survival plan", () => {
   it("is selected when a heya ozeki is kadoban", () => {
-    const world = makeMockWorld();
-    const ozeki = mockRikishi("oz-1", { heyaId: "h1", rank: "ozeki" });
+    const world = createWorldFixture();
+    const ozeki = createRikishiFixture("oz-1", { heyaId: "h1", rank: "ozeki" });
     world.rikishi.set("oz-1", ozeki);
-    const heya = makeMockHeya("h1", { rikishiIds: ["oz-1"] });
+    const heya = createHeyaFixture("h1", { rikishiIds: ["oz-1"] });
     world.heyas.set("h1", heya);
     world.competition.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
@@ -152,10 +152,10 @@ describe("kadoban_survival plan", () => {
   });
 
   it("protect_rikishi constraint carries the kadoban rikishi into proposals", () => {
-    const world = makeMockWorld();
-    const ozeki = mockRikishi("oz-1", { heyaId: "h1", rank: "ozeki" });
+    const world = createWorldFixture();
+    const ozeki = createRikishiFixture("oz-1", { heyaId: "h1", rank: "ozeki" });
     world.rikishi.set("oz-1", ozeki);
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["oz-1"] }));
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["oz-1"] }));
     world.competition.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const ctx = buildCtx({ world, heyaId: "h1" });
@@ -172,10 +172,10 @@ describe("kadoban_survival plan", () => {
 
 describe("yusho_defense plan", () => {
   it("is selected when the heya holds the reigning yusho", () => {
-    const world = makeMockWorld();
-    const champ = mockRikishi("champ-1", { heyaId: "h1", rank: "yokozuna" });
+    const world = createWorldFixture();
+    const champ = createRikishiFixture("champ-1", { heyaId: "h1", rank: "yokozuna" });
     world.rikishi.set("champ-1", champ);
-    world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["champ-1"] }));
+    world.heyas.set("h1", createHeyaFixture("h1", { rikishiIds: ["champ-1"] }));
     world.history.ledger = [mockBashoResult({ yusho: "champ-1" })];
 
     const ctx = buildCtx({ world, heyaId: "h1" }, { rosterStrengthBand: "dominant" });
@@ -187,9 +187,9 @@ describe("yusho_defense plan", () => {
 
 describe("faction_ascension plan", () => {
   it("scores when the heya trails its ichimon leader with capital and ambition", () => {
-    const world = makeMockWorld();
-    const leader = makeMockHeya("h-leader", { ichimon: "Dewanoumi", politicalCapital: 90 });
-    const self = makeMockHeya("h1", { ichimon: "Dewanoumi", politicalCapital: 55 });
+    const world = createWorldFixture();
+    const leader = createHeyaFixture("h-leader", { ichimon: "Dewanoumi", politicalCapital: 90 });
+    const self = createHeyaFixture("h1", { ichimon: "Dewanoumi", politicalCapital: 55 });
     world.heyas.set("h-leader", leader);
     world.heyas.set("h1", self);
 
@@ -203,8 +203,8 @@ describe("faction_ascension plan", () => {
   });
 
   it("does not outscore when the heya already leads its ichimon", () => {
-    const world = makeMockWorld();
-    world.heyas.set("h1", makeMockHeya("h1", { ichimon: "Dewanoumi", politicalCapital: 90 }));
+    const world = createWorldFixture();
+    world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi", politicalCapital: 90 }));
     const league = buildLeaguePerception(world);
     const ctx = buildCtx({ world, heyaId: "h1", leaguePerception: league });
     ctx.oyakata!.traits.ambition = 85;
@@ -213,12 +213,12 @@ describe("faction_ascension plan", () => {
   });
 
   it("use_favors directive drives governance.shouldUsePoliticalFavor", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.heyas.set(
       "h-leader",
-      makeMockHeya("h-leader", { ichimon: "Dewanoumi", politicalCapital: 90 })
+      createHeyaFixture("h-leader", { ichimon: "Dewanoumi", politicalCapital: 90 })
     );
-    world.heyas.set("h1", makeMockHeya("h1", { ichimon: "Dewanoumi", politicalCapital: 55 }));
+    world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi", politicalCapital: 55 }));
     const league = buildLeaguePerception(world);
     const ctx = buildCtx({ world, heyaId: "h1", leaguePerception: league });
     ctx.oyakata!.traits.ambition = 85;
@@ -235,7 +235,7 @@ describe("faction_ascension plan", () => {
 
 describe("talent_pipeline plan", () => {
   it("is selected for a weak roster with a top recruit visible", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const league = {
       ...buildLeaguePerception(world),
       topRecruitAvailable: true,
@@ -251,7 +251,7 @@ describe("talent_pipeline plan", () => {
   });
 
   it("invest_academy constraint reaches agentDecisions.infrastructure", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const league = { ...buildLeaguePerception(world), topRecruitAvailable: true };
     const ctx = buildCtx(
       { world, heyaId: "h1", leaguePerception: league },

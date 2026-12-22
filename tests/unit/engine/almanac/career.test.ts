@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateCareerRecord } from "@/engine/almanac/career";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
 // A simple deterministic PRNG for testing, generating values in [0, 1)
 function makeSeededRNG(seed: number) {
@@ -14,10 +14,10 @@ function makeSeededRNG(seed: number) {
 
 describe("generateCareerRecord", () => {
   it("generates a predictable baseline career record", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2024;
     world.competition.bashoName = "hatsu";
-    const rikishi = mockRikishi("r1", { shikona: "Test", rank: "jonokuchi" });
+    const rikishi = createRikishiFixture("r1", { shikona: "Test", rank: "jonokuchi" });
 
     // Seed 123 provides a predictable sequence of numbers for generation
     const rng = makeSeededRNG(123);
@@ -37,11 +37,11 @@ describe("generateCareerRecord", () => {
   });
 
   it("calculates debut year and history duration predictably", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.year = 2024;
     world.competition.bashoName = "natsu";
     // Starting rank affects career length multiplier
-    const rikishi = mockRikishi("r2", { shikona: "Test2", rank: "makushita", debutYear: 2020 });
+    const rikishi = createRikishiFixture("r2", { shikona: "Test2", rank: "makushita", debutYear: 2020 });
 
     const rng = makeSeededRNG(456);
     const record = generateCareerRecord(rikishi, world, rng);

@@ -2,12 +2,12 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { FacilitiesManagementPanel } from "@/components/stable/FacilitiesManagementPanel";
 
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { FacilityAxis } from "@/presenters/types";
 
 function makeHeya(overrides: Partial<Heya> = {}): Heya {
-  return mockHeya("h1", {
+  return createHeyaFixture("h1", {
     facilities: { training: 10, recovery: 10, nutrition: 10 },
     funds: 10_000_000,
     ...overrides,

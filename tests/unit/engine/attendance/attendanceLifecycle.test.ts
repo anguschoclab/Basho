@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -10,12 +10,12 @@ import type { BashoState } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithYokozuna() {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 85,
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
@@ -107,7 +107,7 @@ describe("daily finalization semantics", () => {
 
   it("no-ops cleanly when the basho carries no attendance state (exhibitions)", () => {
     const world = worldWithYokozuna();
-    const bare = makeMockBasho({ bashoName: "hatsu", day: 1, isExhibition: true });
+    const bare = createBashoFixture({ bashoName: "hatsu", day: 1, isExhibition: true });
     const next = appendAttendanceDay(world, bare);
     expect(next.attendance).toBeUndefined();
   });

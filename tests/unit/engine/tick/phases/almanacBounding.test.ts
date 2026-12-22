@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { boundHistoryArrays, ALMANAC_SNAPSHOTS_MAX } from "@/engine/tick/phases/boundHistoryArrays";
 import type { AlmanacSnapshot } from "@/engine/almanac/types";
@@ -23,7 +23,7 @@ describe("almanacSnapshots bounding", () => {
       makeAlmanacSnapshot(2000 + Math.floor(i / 6), BASHO_NUMBERS[i % 6])
     );
 
-    const world = makeMockWorld({ almanacSnapshots: snapshots });
+    const world = createWorldFixture({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
     expect(result.history.almanacSnapshots).toHaveLength(6);
@@ -37,7 +37,7 @@ describe("almanacSnapshots bounding", () => {
   it("does not truncate under 6", () => {
     const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, BASHO_NUMBERS[i % 6]));
 
-    const world = makeMockWorld({ almanacSnapshots: snapshots });
+    const world = createWorldFixture({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
     expect(result.history.almanacSnapshots).toHaveLength(3);
@@ -49,7 +49,7 @@ describe("almanacSnapshots bounding", () => {
       (_, i) => makeAlmanacSnapshot(2000 + i, 1) // each has unique year
     );
 
-    const world = makeMockWorld({ almanacSnapshots: snapshots });
+    const world = createWorldFixture({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
     expect(result.history.almanacSnapshots).toHaveLength(6);
@@ -61,7 +61,7 @@ describe("almanacSnapshots bounding", () => {
   it("returns world unchanged when under cap and history/awardLog under cap", () => {
     const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, BASHO_NUMBERS[i % 6]));
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       almanacSnapshots: snapshots,
       history: [],
       awardLog: [],
@@ -77,7 +77,7 @@ describe("almanacSnapshots bounding", () => {
   });
 
   it("handles undefined almanacSnapshots", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.history.almanacSnapshots = undefined;
     const result = boundHistoryArrays(world);
     // Should not crash

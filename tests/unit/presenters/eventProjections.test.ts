@@ -3,7 +3,7 @@ import {
   projectBashoResults,
   projectPressConferenceData,
 } from "@/presenters/projections/eventProjections";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult, MatchSchedule, BoutResult } from "@/engine/types/basho";
 
 vi.mock("@/presenters/rikishi/index", () => ({
@@ -48,9 +48,9 @@ function makeMatch(
 
 describe("projectBashoResults", () => {
   it("returns champion data when yusho winner exists", () => {
-    const r1 = mockRikishi("r1", { shikona: "Champion", heyaId: "h1" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const r1 = createRikishiFixture("r1", { shikona: "Champion", heyaId: "h1" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -61,7 +61,7 @@ describe("projectBashoResults", () => {
   });
 
   it("returns null champion when yusho is 'none'", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const basho = mockBashoResult({ yusho: "none" });
     const result = projectBashoResults(world, basho);
     expect(result.champion).toBeNull();
@@ -73,7 +73,7 @@ describe("projectBashoResults", () => {
     // synchronously inside END_BASHO, so the recap displayed a fabricated
     // 0-0 for the yusho winner. The honest source is the persisted career
     // snapshot written in the same publish pass.
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       shikona: "Champion",
       heyaId: "h1",
       currentBashoWins: 0,
@@ -90,8 +90,8 @@ describe("projectBashoResults", () => {
         }),
       ],
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -102,15 +102,15 @@ describe("projectBashoResults", () => {
   it("champion record falls back to live fields before the publish pass", () => {
     // Tick-path post_basho window: the snapshot isn't written until banzuke
     // publication, but live fields are still truthful there.
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       shikona: "Champion",
       heyaId: "h1",
       currentBashoWins: 12,
       currentBashoLosses: 3,
       careerHistory: [],
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -121,15 +121,15 @@ describe("projectBashoResults", () => {
   it("champion record is undefined rather than a fabricated 0-0", () => {
     // Post-publish with no matching snapshot: live fields are zeroed and
     // meaningless — the ceremony must render nothing rather than a lie.
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       shikona: "Champion",
       heyaId: "h1",
       currentBashoWins: 0,
       currentBashoLosses: 0,
       careerHistory: [],
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -138,7 +138,7 @@ describe("projectBashoResults", () => {
   });
 
   it("ignores snapshots from a different basho", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       shikona: "Champion",
       heyaId: "h1",
       currentBashoWins: 0,
@@ -155,8 +155,8 @@ describe("projectBashoResults", () => {
         }),
       ],
     });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -165,15 +165,15 @@ describe("projectBashoResults", () => {
   });
 
   it("returns junYusho list with valid rikishi", () => {
-    const r1 = mockRikishi("r1", { shikona: "Runner1", heyaId: "h1" });
-    const r2 = mockRikishi("r2", { shikona: "Runner2", heyaId: "h1" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Runner1", heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { shikona: "Runner2", heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ junYusho: ["r1", "r2"] });
     const result = projectBashoResults(world, basho);
@@ -184,9 +184,9 @@ describe("projectBashoResults", () => {
   });
 
   it("filters out null junYusho entries for missing rikishi", () => {
-    const r1 = mockRikishi("r1", { shikona: "Runner1", heyaId: "h1" });
-    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    const r1 = createRikishiFixture("r1", { shikona: "Runner1", heyaId: "h1" });
+    const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ junYusho: ["r1", "missing"] });
     const result = projectBashoResults(world, basho);
@@ -196,29 +196,29 @@ describe("projectBashoResults", () => {
   });
 
   it("returns empty junYusho list when input is empty", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     const basho = mockBashoResult({ junYusho: [] });
     const result = projectBashoResults(world, basho);
     expect(result.junYusho).toEqual([]);
   });
 
   it("returns empty junYusho list when all entries are missing", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     const basho = mockBashoResult({ junYusho: ["ghost1", "ghost2"] });
     const result = projectBashoResults(world, basho);
     expect(result.junYusho).toEqual([]);
   });
 
   it("preserves junYusho order when valid entries are interspersed with missing ids", () => {
-    const r1 = mockRikishi("r1", { shikona: "Runner1", heyaId: "h1" });
-    const r2 = mockRikishi("r2", { shikona: "Runner2", heyaId: "h1" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Runner1", heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { shikona: "Runner2", heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable One" }));
 
     const basho = mockBashoResult({ junYusho: ["missing", "r1", "missing", "r2"] });
     const result = projectBashoResults(world, basho);
@@ -229,23 +229,23 @@ describe("projectBashoResults", () => {
   });
 
   it("returns kinboshi entries from matches with isKinboshi", () => {
-    const maegashira = mockRikishi("m1", { shikona: "Giant Killer", heyaId: "h1" });
-    const yokozuna = mockRikishi("y1", { shikona: "Yokozuna", heyaId: "h2" });
-    const world = makeMockWorld({
+    const maegashira = createRikishiFixture("m1", { shikona: "Giant Killer", heyaId: "h1" });
+    const yokozuna = createRikishiFixture("y1", { shikona: "Yokozuna", heyaId: "h2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", maegashira],
         ["y1", yokozuna],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable A" }));
-    world.heyas.set("h2", makeMockHeya("h2", { name: "Stable B" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable A" }));
+    world.heyas.set("h2", createHeyaFixture("h2", { name: "Stable B" }));
 
     const match = makeMatch("m1", "y1", {
       isKinboshi: true,
       winnerRikishiId: "m1",
       loserRikishiId: "y1",
     });
-    world.competition.basho = makeMockBasho({ matches: [match] });
+    world.competition.basho = createBashoFixture({ matches: [match] });
 
     const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
@@ -258,9 +258,9 @@ describe("projectBashoResults", () => {
   it("falls back to persisted keyBouts after currentBasho is cleared", () => {
     // Regression pin: the recap projects after END_BASHO has cleared
     // currentBasho, so kinboshi must come from the BashoResult document.
-    const maegashira = mockRikishi("m1", { shikona: "Giant Killer", heyaId: "h1" });
-    const yokozuna = mockRikishi("y1", { shikona: "Yokozuna", heyaId: "h2" });
-    const world = makeMockWorld({
+    const maegashira = createRikishiFixture("m1", { shikona: "Giant Killer", heyaId: "h1" });
+    const yokozuna = createRikishiFixture("y1", { shikona: "Yokozuna", heyaId: "h2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", maegashira],
         ["y1", yokozuna],
@@ -292,19 +292,19 @@ describe("projectBashoResults", () => {
   });
 
   it("skips non-kinboshi matches", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" });
-    const r2 = mockRikishi("r2", { heyaId: "h2" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { heyaId: "h2" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "H1" }));
-    world.heyas.set("h2", makeMockHeya("h2", { name: "H2" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "H1" }));
+    world.heyas.set("h2", createHeyaFixture("h2", { name: "H2" }));
 
     const match = makeMatch("r1", "r2", { isKinboshi: false });
-    world.competition.basho = makeMockBasho({ matches: [match] });
+    world.competition.basho = createBashoFixture({ matches: [match] });
 
     const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
@@ -313,10 +313,10 @@ describe("projectBashoResults", () => {
   });
 
   it("returns prize winner projections when IDs exist", () => {
-    const r1 = mockRikishi("r1", { shikona: "Technician", heyaId: "h1" });
-    const r2 = mockRikishi("r2", { shikona: "Fighter", heyaId: "h1" });
-    const r3 = mockRikishi("r3", { shikona: "Spirit", heyaId: "h1" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Technician", heyaId: "h1" });
+    const r2 = createRikishiFixture("r2", { shikona: "Fighter", heyaId: "h1" });
+    const r3 = createRikishiFixture("r3", { shikona: "Spirit", heyaId: "h1" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
@@ -333,7 +333,7 @@ describe("projectBashoResults", () => {
   });
 
   it("returns null prize winners when IDs are missing", () => {
-    const world = makeMockWorld({});
+    const world = createWorldFixture({});
     const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
 
@@ -343,19 +343,19 @@ describe("projectBashoResults", () => {
   });
 
   it("caches projectRikishi — same rikishi in multiple kinboshi gets same projection object", () => {
-    const maegashira = mockRikishi("m1", { shikona: "Giant Killer", heyaId: "h1" });
-    const yokozuna1 = mockRikishi("y1", { shikona: "Yokozuna1", heyaId: "h2" });
-    const yokozuna2 = mockRikishi("y2", { shikona: "Yokozuna2", heyaId: "h3" });
-    const world = makeMockWorld({
+    const maegashira = createRikishiFixture("m1", { shikona: "Giant Killer", heyaId: "h1" });
+    const yokozuna1 = createRikishiFixture("y1", { shikona: "Yokozuna1", heyaId: "h2" });
+    const yokozuna2 = createRikishiFixture("y2", { shikona: "Yokozuna2", heyaId: "h3" });
+    const world = createWorldFixture({
       rikishi: new Map([
         ["m1", maegashira],
         ["y1", yokozuna1],
         ["y2", yokozuna2],
       ]),
     });
-    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable A" }));
-    world.heyas.set("h2", makeMockHeya("h2", { name: "Stable B" }));
-    world.heyas.set("h3", makeMockHeya("h3", { name: "Stable C" }));
+    world.heyas.set("h1", createHeyaFixture("h1", { name: "Stable A" }));
+    world.heyas.set("h2", createHeyaFixture("h2", { name: "Stable B" }));
+    world.heyas.set("h3", createHeyaFixture("h3", { name: "Stable C" }));
 
     const match1 = makeMatch("m1", "y1", {
       isKinboshi: true,
@@ -367,7 +367,7 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "m1",
       loserRikishiId: "y2",
     });
-    world.competition.basho = makeMockBasho({ matches: [match1, match2] });
+    world.competition.basho = createBashoFixture({ matches: [match1, match2] });
 
     const basho = mockBashoResult({ yusho: "m1" });
     const result = projectBashoResults(world, basho);
@@ -382,13 +382,13 @@ describe("projectBashoResults", () => {
   });
 
   it("handles missing rikishi in kinboshi gracefully", () => {
-    const world = makeMockWorld({ rikishi: new Map() });
+    const world = createWorldFixture({ rikishi: new Map() });
     const match = makeMatch("missing1", "missing2", {
       isKinboshi: true,
       winnerRikishiId: "missing1",
       loserRikishiId: "missing2",
     });
-    world.competition.basho = makeMockBasho({ matches: [match] });
+    world.competition.basho = createBashoFixture({ matches: [match] });
 
     const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
@@ -397,12 +397,12 @@ describe("projectBashoResults", () => {
   });
 
   it("detects player champion", () => {
-    const r1 = mockRikishi("r1", { shikona: "Champion", heyaId: "player-heya" });
-    const world = makeMockWorld({
+    const r1 = createRikishiFixture("r1", { shikona: "Champion", heyaId: "player-heya" });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       playerHeyaId: "player-heya",
     });
-    world.heyas.set("player-heya", makeMockHeya("player-heya", { name: "Player Stable" }));
+    world.heyas.set("player-heya", createHeyaFixture("player-heya", { name: "Player Stable" }));
 
     const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
@@ -413,13 +413,13 @@ describe("projectBashoResults", () => {
 
 describe("projectPressConferenceData — duplicate rikishiIds (target behavior: deduped)", () => {
   it("does not double-count wins/losses when player heya has duplicate rikishiIds", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId: "h1",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r1"] });
-    const world = makeMockWorld({
+    const heya = createHeyaFixture("h1", { rikishiIds: ["r1", "r1"] });
+    const world = createWorldFixture({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",

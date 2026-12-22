@@ -31,12 +31,12 @@ import { logger } from "@/engine/utils/Logger";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("impact merge semantics — Wave 6 contract pins", () => {
   it("entity updates compose — disjoint top-level fields compose", () => {
-    const world = makeMockWorld();
-    const r = mockRikishi("default_id", { shikona: "Mergema" });
+    const world = createWorldFixture();
+    const r = createRikishiFixture("default_id", { shikona: "Mergema" });
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
 
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
@@ -91,7 +91,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("runtimeUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.runtime.interimDaysRemaining = 41;
     world.runtime.populationTarget = 585;
 
@@ -103,7 +103,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("runtimeUpdates last-write-wins per key across a batch", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const i1 = createImpactBuilder("t1").updateRuntime({ interimDaysRemaining: 30 }).build();
     const i2 = createImpactBuilder("t2").updateRuntime({ interimDaysRemaining: 29 }).build();
     const out = resolveImpacts(world, [i1, i2]);
@@ -126,7 +126,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("recruitmentUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.recruitment.npcScoutingPriorities = { h1: "passive" };
     world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
 
@@ -140,7 +140,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("recruitmentUpdates last-write-wins per key across a batch", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const i1 = createImpactBuilder("t1")
       .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
       .build();
@@ -165,7 +165,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("economyUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.economy.governanceLog = [];
     world.economy.encouragementLog = [{ from: "a", to: "b", basho: "x" }];
 
@@ -179,7 +179,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("economyUpdates last-write-wins per key across a batch", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const i1 = createImpactBuilder("t1").updateEconomy({ encouragementLog: [] }).build();
     const i2 = createImpactBuilder("t2")
       .updateEconomy({ encouragementLog: [{ from: "a", to: "b", basho: "x" }] })
@@ -202,7 +202,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historyUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.history.awardLog = [];
     world.history.allTimeKimariteStats = { yorikiri: 4 };
 
@@ -214,7 +214,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historyUpdates last-write-wins per key across a batch", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const i1 = createImpactBuilder("t1")
       .updateHistory({ globalKimariteStats: { yorikiri: 1 } })
       .build();
@@ -226,7 +226,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2")
-      .addHeya(mockHeya("h1"))
+      .addHeya(createHeyaFixture("h1"))
       .build();
     const merged = mergeImpacts([del, add]);
     // Delete was superseded — the add survives, the delete is dropped.
@@ -236,7 +236,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("a later delete supersedes an earlier collection add of the same entity", () => {
     const add = createImpactBuilder("t1")
-      .addHeya(mockHeya("h1"))
+      .addHeya(createHeyaFixture("h1"))
       .build();
     const del = createImpactBuilder("t2").deleteHeya("h1").build();
     const merged = mergeImpacts([add, del]);
@@ -247,8 +247,8 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historicalRikishi updates are full replacement — last writer wins wholesale", () => {
-    const first = mockRikishi("r1", { shikona: "First" });
-    const second = mockRikishi("r1", { shikona: "Second" });
+    const first = createRikishiFixture("r1", { shikona: "First" });
+    const second = createRikishiFixture("r1", { shikona: "Second" });
     const i1 = createImpactBuilder("t1")
       .updateHistoricalRikishi("r1", first)
       .build();
@@ -296,7 +296,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("resolves interactionFamiliarity key-by-key without wiping untouched pair familiarity", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.narrative.culture = {
       version: 1,
       heyas: {
@@ -319,8 +319,8 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {
-    const world = makeMockWorld();
-    const r = mockRikishi("r-merge");
+    const world = createWorldFixture();
+    const r = createRikishiFixture("r-merge");
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
     const before = withR.rikishi.get(r.id);
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
@@ -430,11 +430,11 @@ describe("batch union for segment channels — deep merge of plain-object values
     // Both writers carry a basho object with a Map-valued standings field.
     // Deep union recurses into the basho plain object but must REPLACE the
     // nested Map — naive object-spread recursion would corrupt it into {}.
-    const b1 = makeMockBasho({
+    const b1 = createBashoFixture({
       day: 5,
       standings: new Map([["r1", { wins: 1, losses: 0 }]]),
     });
-    const b2 = makeMockBasho({
+    const b2 = createBashoFixture({
       day: 6,
       standings: new Map([["r2", { wins: 2, losses: 0 }]]),
     });
@@ -462,7 +462,7 @@ describe("competitionUpdates segment channel — migration infrastructure", () =
   });
 
   it("competitionUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition = {
       bashoName: "hatsu",
       yokozunaVacancyStreak: 3,
@@ -476,7 +476,7 @@ describe("competitionUpdates segment channel — migration infrastructure", () =
   });
 
   it("competitionUpdates never mutate the input world", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.competition = { bashoName: "haru", yokozunaVacancyStreak: 1 };
     const before = world.competition;
     const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 9 }).build();
@@ -499,7 +499,7 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
   });
 
   it("decisionsUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     (world as { decisions?: object }).decisions = {
       resolvedDecisionIds: ["x"],
       pendingDegeikoInvites: [],
@@ -525,7 +525,7 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
   });
 
   it("narrativeUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     (world as { narrative?: object }).narrative = {
       events: { version: "1.0.0", log: [], dedupe: {} },
       chainCooldowns: { c1: 5 },
@@ -540,7 +540,7 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
   });
 
   it("resolution does not mutate the input world", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     (world as { decisions?: object }).decisions = { resolvedDecisionIds: ["x"] };
     const before = JSON.stringify((world as { decisions?: object }).decisions);
     const i1 = createImpactBuilder("d1").updateDecisions({ pendingDecisions: [] }).build();
@@ -563,7 +563,7 @@ describe("trainingUpdates segment channel — migration infrastructure", () => {
   });
 
   it("trainingUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.training = {
       bashoNpcPosture: { h1: "aggressive" },
       sparringPairs: new Map([["h1", { heyaId: "h1", pairs: {} }]]),

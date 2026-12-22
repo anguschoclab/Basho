@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { recordBashoPerformance } from "@/engine/banzuke/publish/performance";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -33,7 +33,7 @@ const tracked = (statsUpdate: Partial<RikishiStats> = {}) => ({
 
 describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
   it("captures the post-basho stats on the appended career entry", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",
@@ -41,12 +41,12 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
       stats: stats(60),
       careerHistory: [],
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       history: [],
       rikishi: new Map([["r1", r]]),
     });
-    const lastBasho = makeMockBasho({
+    const lastBasho = createBashoFixture({
       bashoName: "hatsu",
       matches: [],
       standings: new Map(),
@@ -93,19 +93,19 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
       weight: 150,
       momentum: 0,
     }));
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",
       stats: stats(60),
       careerHistory: prior,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2025,
       history: [],
       rikishi: new Map([["r1", r]]),
     });
-    const lastBasho = makeMockBasho({
+    const lastBasho = createBashoFixture({
       bashoName: "haru",
       matches: [],
       standings: new Map(),

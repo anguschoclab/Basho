@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
@@ -15,12 +15,12 @@ function makeWorldForPublish(
   for (const r of rikishiList) {
     rikishiMap.set(r.id, r);
   }
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     day: 15,
     standings: standingsMap,
     bashoName: "hatsu",
   });
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     rikishi: rikishiMap,
     currentBasho: basho,
     cyclePhase: "post_basho",
@@ -46,7 +46,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
   });
 
   it("T16.1: kachi-koshi with consecutiveKachiKoshi=1 → updated to 2", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 5,
@@ -60,7 +60,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
   });
 
   it("T16.2: make-koshi with consecutiveKachiKoshi=3 → reset to 0", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 5,
@@ -74,7 +74,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
   });
 
   it("T16.3: consecutiveKachiKoshi undefined → initialized to 1 on kachi-koshi", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 5,
@@ -89,7 +89,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
   });
 
   it("T16.4: absences >= 15 → reset to 0", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 5,
@@ -104,7 +104,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
 
   it("T16.5: Makushita rikishi with 4 wins (kachi-koshi at 7-bout basho) → increment", () => {
     // Makushita has 7 bouts, so 4 wins is kachi-koshi
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "makushita",
       rankNumber: 20,
@@ -121,7 +121,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
   });
 
   it("T16.7: maegashira (non-yokozuna) kachi-koshi → consecutiveKachiKoshi incremented (outside yokozuna block)", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 10,
@@ -137,7 +137,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
 
 describe("BanzukePublisher — dayResults (hoshitori) capture", () => {
   it("records per-day outcomes incl. kinboshi into the appended careerHistory entry", () => {
-    const r = mockRikishi("r-1", {
+    const r = createRikishiFixture("r-1", {
       shikona: "Alpha",
       rank: "maegashira",
       rankNumber: 5,

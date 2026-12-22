@@ -1,7 +1,7 @@
 // src/engine/legacy/__tests__/BloodlineService.test.ts
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 
@@ -15,8 +15,8 @@ const mockTrait: BloodlineTrait = {
   registeredYear: 2020,
 };
 
-function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrait): WorldState {
-  return makeMockWorld({
+function makeWorld(rikishi: ReturnType<typeof createRikishiFixture>, trait: BloodlineTrait): WorldState {
+  return createWorldFixture({
     id: "w1",
     seed: "s",
     year: 2025,
@@ -33,7 +33,7 @@ function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrai
 
 describe("BloodlineService.applyHeritageBonus", () => {
   it("adds technique bonus to rikishi carrying the bloodline trait", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 60,
         power: 50,
@@ -59,7 +59,7 @@ describe("BloodlineService.applyHeritageBonus", () => {
   });
 
   it("does not double-apply bonus beyond ceiling", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 99,
         power: 50,
@@ -86,7 +86,7 @@ describe("BloodlineService.applyHeritageBonus", () => {
   });
 
   it("skips rikishi with no lineage bloodlineTraitId", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       stats: {
         technique: 60,
         power: 50,
@@ -116,7 +116,7 @@ describe("BloodlineService.applyHeritageBonus", () => {
 
 describe("BloodlineService.checkDynastyNarrative", () => {
   it("returns ancestor shikona when rikishi surname matches ancestor surname", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       // Shikona are FamilyName GivenName — the bloodline match compares the
       // family-name (first) token to the ancestor surname.
       shikona: "Hakuryu Taro",
@@ -129,7 +129,7 @@ describe("BloodlineService.checkDynastyNarrative", () => {
   });
 
   it("returns null when rikishi surname does not match ancestor surname", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       shikona: "Fujiyama Taro",
       lineage: { bloodlineTraitId: "bl_legend1" },
     });
@@ -140,7 +140,7 @@ describe("BloodlineService.checkDynastyNarrative", () => {
   });
 
   it("returns null when rikishi has no bloodlineTraitId", () => {
-    const r = mockRikishi("r1", {
+    const r = createRikishiFixture("r1", {
       shikona: "Hakuryu Taro",
       lineage: {},
     });

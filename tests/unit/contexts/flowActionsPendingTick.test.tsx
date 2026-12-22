@@ -22,14 +22,14 @@ import { useFlowActions } from "@/state/game/provider/useFlowActions";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
 function renderFlowActions() {
   const dispatch = vi.fn<(a: GameAction) => void>();
   const startTransition = (cb: () => void) => cb();
   const state = mockGameState({
-    world: makeMockWorld({}),
+    world: createWorldFixture({}),
     uiWorldRevision: 0,
   });
   const { result } = renderHook(() => useFlowActions(state, dispatch, startTransition));

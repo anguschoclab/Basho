@@ -8,7 +8,7 @@
  * key — so training items display under "Governance & Compliance". The fix
  * adds a dedicated `ui.digest.sections.training` template and resolves it.
  */
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
 import type { EngineEvent } from "@/engine/types/events";
@@ -36,7 +36,7 @@ function makeTrainingEvent(overrides: Partial<EngineEvent> = {}): EngineEvent {
 }
 
 function worldWithEvents(events: EngineEvent[]): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     week: 5,
     year: 2025,
     playerHeyaId: "h1",

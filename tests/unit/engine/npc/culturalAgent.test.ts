@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { spawnCulturalAgent } from "@/engine/npc/agents/CulturalAgent";
 import { executeAgentDecisions } from "@/engine/npc/execution";
@@ -13,13 +13,13 @@ function culturalFixture(
   options: { tradition?: number; funds?: number; cultureMemoryWeek?: number } = {}
 ) {
   const tradition = options.tradition ?? 90;
-  const heya = mockHeya("h-npc", {
+  const heya = createHeyaFixture("h-npc", {
     oyakataId: "o-npc",
     rikishiIds: ["r-1"],
     funds: options.funds ?? 10_000_000,
     runwayBand: "comfortable",
   });
-  const oyakata = mockOyakata("o-npc", {
+  const oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",
     archetype: tradition >= 70 ? "traditionalist" : "scientist",
     traits: { ambition: 50, patience: 50, risk: 40, tradition, compassion: 60 },
@@ -35,7 +35,7 @@ function culturalFixture(
       lastExecutedAt: { culture: options.cultureMemoryWeek },
     };
   }
-  const rikishi = mockRikishi("r-1", {
+  const rikishi = createRikishiFixture("r-1", {
     heyaId: "h-npc",
     personId: "p-1",
     division: "makuuchi",
@@ -44,7 +44,7 @@ function culturalFixture(
   });
   const basePerson = createPersonIdentity({ id: "p-1", seed: "npc-culture", birthYear: 1985 });
   const person = { ...basePerson, birthDate: { year: 1985, month: 5, day: 12 } };
-  const world = makeMockWorld({
+  const world = createWorldFixture({
     seed: "npc-culture-world",
     year: 2026,
     week: 2,

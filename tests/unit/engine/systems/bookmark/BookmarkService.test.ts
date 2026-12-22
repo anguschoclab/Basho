@@ -1,11 +1,11 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { addBookmark, removeBookmark } from "@/engine/bookmark/BookmarkService";
 import type { WorldState } from "@/engine/types/world";
 import type { BookmarkEntry } from "@/engine/types/world";
 
 function makeWorld(): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     id: "test-world",
     seed: "test-seed",
     year: 2025,

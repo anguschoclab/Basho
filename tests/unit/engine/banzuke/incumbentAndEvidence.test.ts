@@ -22,7 +22,7 @@ import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 
 function entry(
   id: string,
@@ -99,11 +99,11 @@ function divisionOf(result: ReturnType<typeof updateBanzuke>, id: string) {
 describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => {
   it("a marginal J1 promotable (8-7) does NOT displace a 7-8 bottom maegashira", () => {
     const { entries, perfs } = bubbleSheet();
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, { division: e.division })
+        createRikishiFixture(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -114,11 +114,11 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
   it("the incumbent bonus cannot hold a clearly beaten man — J1 12-3 still promotes", () => {
     const { entries, perfs } = bubbleSheet();
     perfs.set("j1", perf("j1", 12, 3));
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, { division: e.division })
+        createRikishiFixture(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -130,11 +130,11 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
 describe("cross-division merit evidence", () => {
   it("crossover wins win the bubble call — J1 8-7 with 3 wins vs makuuchi promotes", () => {
     const { entries, perfs } = bubbleSheet({ crossDivisionWins: 3 });
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, { division: e.division })
+        createRikishiFixture(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -163,11 +163,11 @@ describe("cross-division merit evidence", () => {
       entries.push(entry(`ms${i}`, "makushita", i, i % 2 ? "east" : "west", "makushita"));
       perfs.set(`ms${i}`, perf(`ms${i}`, 3, 4));
     }
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        mockRikishi(e.rikishiId, { division: e.division })
+        createRikishiFixture(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -185,16 +185,16 @@ describe("cross-division merit evidence", () => {
 
 describe("buildPerformanceList — crossover evidence wiring", () => {
   it("counts wins and the pulled-up flag from tagged crossover bouts", () => {
-    const world = makeMockWorld();
-    world.rikishi.set("j1", mockRikishi("j1", { division: "juryo", rank: "juryo" }));
+    const world = createWorldFixture();
+    world.rikishi.set("j1", createRikishiFixture("j1", { division: "juryo", rank: "juryo" }));
     world.rikishi.set(
       "msA",
-      mockRikishi("msA", { division: "makushita", rank: "makushita" })
+      createRikishiFixture("msA", { division: "makushita", rank: "makushita" })
     );
     world.competition.banzuke = undefined;
     world.activeRikishiIds = new Set(["j1", "msA"]);
 
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       bashoName: "hatsu",
       matches: [
         {

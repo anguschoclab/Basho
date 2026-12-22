@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { PressPersona } from "@/engine/types/media";
@@ -18,12 +18,12 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T13.7: interview always generates at least 1 line", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -36,12 +36,12 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T13.9: deterministic — same seed → same interview text", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -57,12 +57,12 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T13.10: no [MISSING:] tokens in interview lines", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -76,13 +76,13 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T21.1: stoic persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "stoic" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -95,13 +95,13 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T21.2: villain persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "villain" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -114,13 +114,13 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T21.4: firebrand persona → interview line generated", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
       pressPersona: "firebrand" as PressPersona,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -133,13 +133,13 @@ describe("generateBoutNarrative — post-bout interview (T13)", () => {
   });
 
   it("T21.14: pressPersona undefined → defaults to neutral, no error", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
     delete east.pressPersona;
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,
       currentBashoLosses: 5,
@@ -161,8 +161,8 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   /** Loop seeds until the 25% interview gate fires; return the interview lines. */
   function interviewText(
     result: BoutResult,
-    east: ReturnType<typeof mockRikishi>,
-    west: ReturnType<typeof mockRikishi>
+    east: ReturnType<typeof createRikishiFixture>,
+    west: ReturnType<typeof createRikishiFixture>
   ): string {
     const world = makeBoutWorld(east, west);
     for (let i = 0; i < 40; i++) {
@@ -175,13 +175,13 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   }
 
   it("kinboshi award → kinboshi/gold-star question", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "maegashira",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "yokozuna",
       currentBashoWins: 6,
@@ -196,13 +196,13 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   });
 
   it("hansoku win → hansoku/foul question", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "maegashira",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "maegashira",
       currentBashoWins: 4,
@@ -231,13 +231,13 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   });
 
   it("maegashira upset over ozeki → giant-killer question", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "maegashira",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "ozeki",
       currentBashoWins: 6,
@@ -248,13 +248,13 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   });
 
   it("kinboshi outranks hansoku when both apply", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       rank: "maegashira",
       currentBashoWins: 5,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       rank: "yokozuna",
       currentBashoWins: 6,
@@ -281,14 +281,14 @@ describe("generateBoutNarrative — cultural reading interviews", () => {
   });
 
   it("asks about a recent consultation without leaking hidden internals", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       shikona: "Alpha",
       personId: "p-east",
       heyaId: "heya-east",
       currentBashoWins: 1,
       currentBashoLosses: 1,
     });
-    const west = mockRikishi("r-west", {
+    const west = createRikishiFixture("r-west", {
       shikona: "Beta",
       currentBashoWins: 1,
       currentBashoLosses: 1,

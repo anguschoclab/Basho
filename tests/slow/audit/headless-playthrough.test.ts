@@ -21,7 +21,7 @@ import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { collectSource, SRC } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { EventCategory } from "@/engine/types/events";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createSponsor, createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createOyakataFixture, createSponsor, createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * All 19 EventCategory values defined in the type system.
@@ -55,24 +55,24 @@ function buildPlaythroughWorld(): WorldState {
   // Include oyakata (for NPC AI), varied ranks (for basho/promotion),
   // welfare risk (for welfare events), scandal (for discipline),
   // low funds (for economy), and sponsor pool (for sponsor events).
-  const r1 = mockRikishi("r1", { heyaId: "h1", rank: "yokozuna", careerWins: 120, fatigue: 60 });
-  const r2 = mockRikishi("r2", { heyaId: "h1", rank: "ozeki", careerWins: 80, fatigue: 50 });
-  const r3 = mockRikishi("r3", { heyaId: "h1", rank: "maegashira", fatigue: 40 });
-  const r4 = mockRikishi("r4", { heyaId: "h2", rank: "sekiwake", careerWins: 60, fatigue: 55 });
-  const r5 = mockRikishi("r5", { heyaId: "h2", rank: "komusubi", fatigue: 45 });
-  const r6 = mockRikishi("r6", { heyaId: "h2", rank: "maegashira", fatigue: 70 });
-  const r7 = mockRikishi("r7", { heyaId: "h3", rank: "ozeki", careerWins: 90, fatigue: 30 });
-  const r8 = mockRikishi("r8", { heyaId: "h3", rank: "maegashira", fatigue: 65 });
+  const r1 = createRikishiFixture("r1", { heyaId: "h1", rank: "yokozuna", careerWins: 120, fatigue: 60 });
+  const r2 = createRikishiFixture("r2", { heyaId: "h1", rank: "ozeki", careerWins: 80, fatigue: 50 });
+  const r3 = createRikishiFixture("r3", { heyaId: "h1", rank: "maegashira", fatigue: 40 });
+  const r4 = createRikishiFixture("r4", { heyaId: "h2", rank: "sekiwake", careerWins: 60, fatigue: 55 });
+  const r5 = createRikishiFixture("r5", { heyaId: "h2", rank: "komusubi", fatigue: 45 });
+  const r6 = createRikishiFixture("r6", { heyaId: "h2", rank: "maegashira", fatigue: 70 });
+  const r7 = createRikishiFixture("r7", { heyaId: "h3", rank: "ozeki", careerWins: 90, fatigue: 30 });
+  const r8 = createRikishiFixture("r8", { heyaId: "h3", rank: "maegashira", fatigue: 65 });
   // Deterministic injury-category coverage: r9 starts injured, so the first
   // weekly health tick emits a "recovery" event — independent of roll luck.
-  const r9 = mockRikishi("r9", {
+  const r9 = createRikishiFixture("r9", {
     heyaId: "h3",
     rank: "maegashira",
     injured: true,
     injuryWeeksRemaining: 1,
   });
 
-  const h1 = makeMockHeya("h1", {
+  const h1 = createHeyaFixture("h1", {
     rikishiIds: ["r1", "r2", "r3"],
     oyakataId: "oy1",
     funds: 100_000, // low funds to trigger economy alerts
@@ -84,7 +84,7 @@ function buildPlaythroughWorld(): WorldState {
       weeksInState: 3,
     },
   });
-  const h2 = makeMockHeya("h2", {
+  const h2 = createHeyaFixture("h2", {
     rikishiIds: ["r4", "r5", "r6"],
     oyakataId: "oy2",
     funds: 8_000_000,
@@ -96,7 +96,7 @@ function buildPlaythroughWorld(): WorldState {
       weeksInState: 10,
     },
   });
-  const h3 = makeMockHeya("h3", {
+  const h3 = createHeyaFixture("h3", {
     rikishiIds: ["r7", "r8", "r9"],
     oyakataId: "oy3",
     funds: 12_000_000,
@@ -109,7 +109,7 @@ function buildPlaythroughWorld(): WorldState {
     },
   });
 
-  const oy1 = mockOyakata("oy1", {
+  const oy1 = createOyakataFixture("oy1", {
     heyaId: "h1",
     name: "Oyakata-1",
     shikona: "Former-1",
@@ -118,7 +118,7 @@ function buildPlaythroughWorld(): WorldState {
     traits: { ambition: 60, patience: 50, risk: 40, tradition: 80, compassion: 30 },
     yearsInCharge: 15,
     mood: "frustrated",});
-  const oy2 = mockOyakata("oy2", {
+  const oy2 = createOyakataFixture("oy2", {
     heyaId: "h2",
     name: "Oyakata-2",
     shikona: "Former-2",
@@ -127,7 +127,7 @@ function buildPlaythroughWorld(): WorldState {
     traits: { ambition: 80, patience: 30, risk: 70, tradition: 20, compassion: 50 },
     yearsInCharge: 8,
     mood: "determined",});
-  const oy3 = mockOyakata("oy3", {
+  const oy3 = createOyakataFixture("oy3", {
     heyaId: "h3",
     name: "Oyakata-3",
     shikona: "Former-3",
@@ -193,7 +193,7 @@ function buildPlaythroughWorld(): WorldState {
     koenkais: new Map(),
   };
 
-  return makeMockWorld({
+  return createWorldFixture({
     seed: "playthrough-2025",
     rikishi,
     heyas,

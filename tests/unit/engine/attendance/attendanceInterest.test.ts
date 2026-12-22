@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -8,12 +8,12 @@ import {
 import type { BashoAttendanceDay } from "@/engine/types/attendance";
 
 function makeWorldWithStars(marketability: number, interest = 90) {
-  const yoko = mockRikishi("y1", {
+  const yoko = createRikishiFixture("y1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability,
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([["y1", yoko]]),
     competition: {
       attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest },
@@ -53,7 +53,7 @@ function completedBasho(world: ReturnType<typeof makeWorldWithStars>, sellThroug
   const attendance = initializeBashoAttendance(world, "hatsu");
   const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, sellThrough));
   return {
-    ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
+    ...createBashoFixture({ bashoName: "hatsu", day: 15 }),
     attendance: { ...attendance, days },
   };
 }
@@ -68,13 +68,13 @@ describe("public interest drift", () => {
   });
 
   it("starless scandal-heavy leagues drift interest downward", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map(),
       competition: {
         attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 },
       },
     });
-    const heya = mockHeya("h1", { scandalScore: 95 });
+    const heya = createHeyaFixture("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);
     const basho = completedBasho(world as ReturnType<typeof makeWorldWithStars>, 0.4);
     const next = computeConcludedLeagueAttendance(world, basho);

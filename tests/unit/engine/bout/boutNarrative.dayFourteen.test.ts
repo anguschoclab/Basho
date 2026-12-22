@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
@@ -103,7 +103,7 @@ function standingsWorld(
   extra: Array<[string, number, number]> = [],
   opts: { leaderWins?: number; juryoLeaderWins?: number } = {}
 ): FullWorld {
-  const leader = mockRikishi("leader", { division: "makuuchi" });
+  const leader = createRikishiFixture("leader", { division: "makuuchi" });
   const standings: Array<[string, { wins: number; losses: number }]> = [
     ["leader", { wins: opts.leaderWins ?? 12, losses: 2 }],
     [east.id, { wins: east.currentBashoWins ?? 0, losses: east.currentBashoLosses ?? 0 }],
@@ -112,7 +112,7 @@ function standingsWorld(
       ([id, w, l]) => [id, { wins: w, losses: l }] as [string, { wins: number; losses: number }]
     ),
   ];
-  const basho = makeMockBasho({
+  const basho = createBashoFixture({
     id: "kyushu-2026",
     bashoName: "kyushu",
     day: 14,
@@ -127,7 +127,7 @@ function standingsWorld(
 
 describe("Z4 — milestone set", () => {
   it("fires makuuchi_win_milestone on a round-hundred top-division win", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       divisionRecords: {
         makuuchi: { wins: 499, losses: 400 },
         juryo: { wins: 50, losses: 40 },
@@ -137,30 +137,30 @@ describe("Z4 — milestone set", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const west = mockRikishi("r-west");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "milestone").some((t) => /500/.test(t))).toBe(true);
   });
 
   it("fires career_bout_milestone on the 300th career appearance", () => {
-    const east = mockRikishi("r-east", { careerWins: 180, careerLosses: 119 });
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east", { careerWins: 180, careerLosses: 119 });
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "milestone").some((t) => /300/.test(t))).toBe(true);
   });
 
   it("fires double_digit on the 10th win", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 9, currentBashoLosses: 4 });
-    const west = mockRikishi("r-west", { currentBashoWins: 6, currentBashoLosses: 7 });
+    const east = createRikishiFixture("r-east", { currentBashoWins: 9, currentBashoLosses: 4 });
+    const west = createRikishiFixture("r-west", { currentBashoWins: 6, currentBashoLosses: 7 });
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(allText(result)).toMatch(/double|ten|figures/i);
   });
 
   it("uses the 'first since' variant when a prior basho had 10+ but recent ones did not", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       currentBashoWins: 9,
       currentBashoLosses: 4,
       careerHistory: [
@@ -168,15 +168,15 @@ describe("Z4 — milestone set", () => {
         snap(6, 9, { bashoName: "aki", year: 2026, bashoId: "aki-2026" }),
       ],
     });
-    const west = mockRikishi("r-west");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(allText(result)).toMatch(/since/i);
   });
 
   it("stays silent at 9 and 11 wins / off-round milestones", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 8, currentBashoLosses: 5 });
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east", { currentBashoWins: 8, currentBashoLosses: 5 });
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(allText(result)).not.toMatch(/double figures/i);
@@ -187,33 +187,33 @@ describe("Z4 — milestone set", () => {
 
 describe("Z5 — sanyaku_retention + kadoban_pending", () => {
   it("fires sanyaku_retention for a sekiwake/komusubi trending to demotion", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       rank: "sekiwake",
       currentBashoWins: 5,
       currentBashoLosses: 6,
     });
-    const west = mockRikishi("r-west");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "sanyaku_retention").length).toBeGreaterThan(0);
   });
 
   it("does NOT fire sanyaku_retention for a maegashira (demotion_watch's lane)", () => {
-    const east = mockRikishi("r-east", {
+    const east = createRikishiFixture("r-east", {
       rank: "maegashira",
       rankNumber: 16,
       currentBashoWins: 3,
       currentBashoLosses: 9,
     });
-    const west = mockRikishi("r-west");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "sanyaku_retention")).toHaveLength(0);
   });
 
   it("fires kadoban_pending when an ozeki clinches make-koshi", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west", {
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west", {
       rank: "ozeki",
       currentBashoWins: 6,
       currentBashoLosses: 7,
@@ -224,8 +224,8 @@ describe("Z5 — sanyaku_retention + kadoban_pending", () => {
   });
 
   it("does NOT fire kadoban_pending for a non-ozeki loser or ozeki winner", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west", {
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west", {
       rank: "sekiwake",
       currentBashoWins: 6,
       currentBashoLosses: 7,
@@ -240,43 +240,43 @@ describe("Z5 — sanyaku_retention + kadoban_pending", () => {
 
 describe("Z6 — mirror_grips / same_class / feast_famine", () => {
   it("fires mirror_grips on opposite declared grips", () => {
-    const east = mockRikishi("r-east", { combatProfile: pref("migi") });
-    const west = mockRikishi("r-west", { combatProfile: pref("hidari") });
+    const east = createRikishiFixture("r-east", { combatProfile: pref("migi") });
+    const west = createRikishiFixture("r-west", { combatProfile: pref("hidari") });
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "mirror_grips").length).toBeGreaterThan(0);
   });
 
   it("stays silent when a grip is 'none' or both share the same side", () => {
-    const east = mockRikishi("r-east", { combatProfile: pref("migi") });
-    const westNone = mockRikishi("r-west", { combatProfile: pref("none") });
+    const east = createRikishiFixture("r-east", { combatProfile: pref("migi") });
+    const westNone = createRikishiFixture("r-west", { combatProfile: pref("none") });
     const world = makeBoutWorld(east, westNone) as FullWorld;
     const r1 = narrate(east, westNone, world);
     expect(tagged(r1, "mirror_grips")).toHaveLength(0);
 
-    const westSame = mockRikishi("r-west", { combatProfile: pref("migi") });
+    const westSame = createRikishiFixture("r-west", { combatProfile: pref("migi") });
     const world2 = makeBoutWorld(east, westSame) as FullWorld;
     const r2 = narrate(east, westSame, world2);
     expect(tagged(r2, "mirror_grips")).toHaveLength(0);
   });
 
   it("fires same_class when both debuted the same year in different heyas", () => {
-    const east = mockRikishi("r-east", { debutYear: 2021 });
-    const west = mockRikishi("r-west", { debutYear: 2021, heyaId: "heya-other" });
+    const east = createRikishiFixture("r-east", { debutYear: 2021 });
+    const west = createRikishiFixture("r-west", { debutYear: 2021, heyaId: "heya-other" });
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "same_class").length).toBeGreaterThan(0);
   });
 
   it("does NOT fire same_class on dual-undefined debutYear or same heya", () => {
-    const east = mockRikishi("r-east", {});
-    const west = mockRikishi("r-west", {});
+    const east = createRikishiFixture("r-east", {});
+    const west = createRikishiFixture("r-west", {});
     const world = makeBoutWorld(east, west) as FullWorld;
     const r1 = narrate(east, west, world);
     expect(tagged(r1, "same_class")).toHaveLength(0);
 
-    const westSameHeya = mockRikishi("r-west", { debutYear: 2021, heyaId: "heya-r-east" });
-    const eastD = mockRikishi("r-east", { debutYear: 2021, heyaId: "heya-r-east" });
+    const westSameHeya = createRikishiFixture("r-west", { debutYear: 2021, heyaId: "heya-r-east" });
+    const eastD = createRikishiFixture("r-east", { debutYear: 2021, heyaId: "heya-r-east" });
     const world2 = makeBoutWorld(eastD, westSameHeya) as FullWorld;
     const r2 = narrate(eastD, westSameHeya, world2);
     expect(tagged(r2, "same_class")).toHaveLength(0);
@@ -291,13 +291,13 @@ describe("Z6 — mirror_grips / same_class / feast_famine", () => {
       mochikyukinPoints: 0,
       specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
     };
-    const east = mockRikishi("r-east", {
-      stats: { ...mockRikishi("s").stats, achievements },
+    const east = createRikishiFixture("r-east", {
+      stats: { ...createRikishiFixture("s").stats, achievements },
       currentBashoWins: 5,
       currentBashoLosses: 7,
     });
-    const west = mockRikishi("r-west", {
-      stats: { ...mockRikishi("s").stats, achievements },
+    const west = createRikishiFixture("r-west", {
+      stats: { ...createRikishiFixture("s").stats, achievements },
       currentBashoWins: 6,
       currentBashoLosses: 7,
     });
@@ -315,13 +315,13 @@ describe("Z6 — mirror_grips / same_class / feast_famine", () => {
       mochikyukinPoints: 0,
       specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
     };
-    const east = mockRikishi("r-east", {
-      stats: { ...mockRikishi("s").stats, achievements: noScalp },
+    const east = createRikishiFixture("r-east", {
+      stats: { ...createRikishiFixture("s").stats, achievements: noScalp },
       currentBashoWins: 5,
       currentBashoLosses: 7,
     });
-    const west = mockRikishi("r-west", {
-      stats: { ...mockRikishi("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
+    const west = createRikishiFixture("r-west", {
+      stats: { ...createRikishiFixture("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
       currentBashoWins: 6,
       currentBashoLosses: 7,
     });
@@ -329,13 +329,13 @@ describe("Z6 — mirror_grips / same_class / feast_famine", () => {
     const r1 = narrate(east, west, world);
     expect(tagged(r1, "feast_famine")).toHaveLength(0);
 
-    const winning = mockRikishi("r-west", {
-      stats: { ...mockRikishi("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
+    const winning = createRikishiFixture("r-west", {
+      stats: { ...createRikishiFixture("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
       currentBashoWins: 9,
       currentBashoLosses: 4,
     });
-    const east2 = mockRikishi("r-east", {
-      stats: { ...mockRikishi("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
+    const east2 = createRikishiFixture("r-east", {
+      stats: { ...createRikishiFixture("s").stats, achievements: { ...noScalp, kinboshiEarned: 1 } },
       currentBashoWins: 6,
       currentBashoLosses: 7,
     });
@@ -349,9 +349,9 @@ describe("Z6 — mirror_grips / same_class / feast_famine", () => {
 
 describe("Z8 — versatile_kimarite", () => {
   it("fires when the winner has finished with many distinct techniques this basho", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const basho = createBashoFixture({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -373,9 +373,9 @@ describe("Z8 — versatile_kimarite", () => {
   });
 
   it("stays silent below the distinct-technique threshold", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
-    const basho = makeMockBasho({
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
+    const basho = createBashoFixture({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -401,14 +401,14 @@ describe("Z8 — versatile_kimarite", () => {
 
 describe("Z10 — sibling_lead interview question", () => {
   it("asks about the brother leading another division", () => {
-    const sib = mockRikishi("sib-1", { division: "juryo" });
-    const east = mockRikishi("r-east", {
+    const sib = createRikishiFixture("sib-1", { division: "juryo" });
+    const east = createRikishiFixture("r-east", {
       siblingIds: ["sib-1"],
       currentBashoWins: 11,
       currentBashoLosses: 2,
     });
-    const west = mockRikishi("r-west", { currentBashoWins: 8, currentBashoLosses: 5 });
-    const juryoFiller = mockRikishi("juryo-x", { division: "juryo" });
+    const west = createRikishiFixture("r-west", { currentBashoWins: 8, currentBashoLosses: 5 });
+    const juryoFiller = createRikishiFixture("juryo-x", { division: "juryo" });
     const standings: Array<[string, { wins: number; losses: number }]> = [
       ["leader", { wins: 12, losses: 2 }],
       ["sib-1", { wins: 10, losses: 4 }],
@@ -416,7 +416,7 @@ describe("Z10 — sibling_lead interview question", () => {
       [east.id, { wins: 11, losses: 2 }],
       [west.id, { wins: 8, losses: 5 }],
     ];
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -449,16 +449,16 @@ describe("Z10 — sibling_lead interview question", () => {
 
 describe("Z12 — spoiler_strike 'again' variant", () => {
   it("uses the again variant when yesterday's victim was also a contender", () => {
-    const prevOpp = mockRikishi("prev-opp", { division: "makuuchi" });
-    const east = mockRikishi("r-east", {
+    const prevOpp = createRikishiFixture("prev-opp", { division: "makuuchi" });
+    const east = createRikishiFixture("r-east", {
       currentBashoWins: 8,
       currentBashoLosses: 5,
       history: [h2hEntry({ opponentId: "prev-opp", day: 13, win: true })],
     });
     // west is a contender (within window of the 12-2 leader)
-    const west = mockRikishi("r-west", { currentBashoWins: 10, currentBashoLosses: 3 });
-    const leader = mockRikishi("leader", { division: "makuuchi" });
-    const basho = makeMockBasho({
+    const west = createRikishiFixture("r-west", { currentBashoWins: 10, currentBashoLosses: 3 });
+    const leader = createRikishiFixture("leader", { division: "makuuchi" });
+    const basho = createBashoFixture({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -482,8 +482,8 @@ describe("Z12 — spoiler_strike 'again' variant", () => {
 
 describe("Z13 — bloodied_unfazed", () => {
   it("fires when the winner took a minor in-bout cut and won anyway", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(
       east,
@@ -504,8 +504,8 @@ describe("Z13 — bloodied_unfazed", () => {
   });
 
   it("stays silent without a winner-side minor injury entry", () => {
-    const east = mockRikishi("r-east");
-    const west = mockRikishi("r-west");
+    const east = createRikishiFixture("r-east");
+    const west = createRikishiFixture("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
     const result = narrate(east, west, world);
     expect(allText(result)).not.toMatch(/blood|unfazed/i);

@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import { isUnexpectedFailureReason } from "@/engine/economy/infrastructureValidation";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 
 describe("InfrastructureService", () => {
   describe("startConstruction", () => {
     it("should successfully queue construction and deduct funds", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         funds: 100_000_000,
       });
       world.heyas.set(heya.id, heya);
@@ -21,8 +21,8 @@ describe("InfrastructureService", () => {
     });
 
     it("should reject construction if already under construction", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         funds: 100_000_000,
         infrastructure: {
           weights_room: {
@@ -40,8 +40,8 @@ describe("InfrastructureService", () => {
     });
 
     it("should scale cost with current level", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         funds: 100_000_000,
         infrastructure: {
           weights_room: {
@@ -59,8 +59,8 @@ describe("InfrastructureService", () => {
     });
 
     it("should fail if requirements are not met (e.g. regional presence)", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         funds: 100_000_000,
         regionalPresence: { mongolia: 10 }, // Insufficient, requires 80? Let's check registry
       });
@@ -76,8 +76,8 @@ describe("InfrastructureService", () => {
 
   describe("processCompletionTick", () => {
     it("should activate completed facilities and remove them from the queue", () => {
-      const world = makeMockWorld({ year: 2026 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2026 });
+      const heya = createHeyaFixture("heya-1", {
         constructionQueue: [
           {
             facilityId: "weights_room",
@@ -99,8 +99,8 @@ describe("InfrastructureService", () => {
     });
 
     it("should ignore projects not yet ready to complete", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         constructionQueue: [
           {
             facilityId: "weights_room",
@@ -122,7 +122,7 @@ describe("InfrastructureService", () => {
 
   describe("getHeyaBonuses", () => {
     it("should return default bonuses if heya has no active infrastructure", () => {
-      const heya = mockHeya("heya-1", {});
+      const heya = createHeyaFixture("heya-1", {});
       const bonuses = InfrastructureService.getHeyaBonuses(heya);
 
       expect(bonuses.statBuffs.power).toBe(1);
@@ -130,7 +130,7 @@ describe("InfrastructureService", () => {
     });
 
     it("should aggregate bonuses for active facilities only", () => {
-      const heya = mockHeya("heya-1", {
+      const heya = createHeyaFixture("heya-1", {
         infrastructure: {
           weights_room: { level: 2, status: "active" },
           medical_suite: { level: 1, status: "under_construction" }, // should be ignored
@@ -176,8 +176,8 @@ describe("InfrastructureService", () => {
 
   describe("startConstruction — regional presence failure logs event", () => {
     it("logs CONSTRUCTION_STARTED with failed_requirements for unexpected reason", () => {
-      const world = makeMockWorld({ year: 2025 });
-      const heya = mockHeya("heya-1", {
+      const world = createWorldFixture({ year: 2025 });
+      const heya = createHeyaFixture("heya-1", {
         funds: 100_000_000,
         regionalPresence: { mongolia: 10 },
       });

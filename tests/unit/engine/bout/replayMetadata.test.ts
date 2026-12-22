@@ -6,7 +6,7 @@ import {
   type BoutScript,
 } from "@/engine/bout/ReplayMetadata";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------
@@ -198,9 +198,9 @@ describe("buildBoutScript", () => {
 
   it("does not crash on a real resolveBoutPhysics result", () => {
     const bout = { id: "test-real", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1");
-    const west = mockRikishi("r2");
-    const basho = makeMockBasho();
+    const east = createRikishiFixture("r1");
+    const west = createRikishiFixture("r2");
+    const basho = createBashoFixture();
     const { result } = resolveBoutPhysics(bout, east, west, basho);
     const script = buildBoutScript(result);
     expect(script.winnerSide).toBe(result.winner);

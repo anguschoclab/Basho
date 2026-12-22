@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
 
@@ -45,21 +45,21 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   const heyaId = "heya-1" as Id;
   const oyakataId = "oyakata-1" as Id;
 
-  let world: ReturnType<typeof makeMockWorld>;
-  let heya: ReturnType<typeof mockHeya>;
-  let oyakata: ReturnType<typeof mockOyakata>;
+  let world: ReturnType<typeof createWorldFixture>;
+  let heya: ReturnType<typeof createHeyaFixture>;
+  let oyakata: ReturnType<typeof createOyakataFixture>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
-    world = makeMockWorld({ week: 1, year: 1990 });
-    heya = mockHeya(heyaId, { oyakataId });
-    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    world = createWorldFixture({ week: 1, year: 1990 });
+    heya = createHeyaFixture(heyaId, { oyakataId });
+    oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
 
   it("adds kadoban ozeki to protect list", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "ozeki",
       division: "makuuchi",
@@ -74,7 +74,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   });
 
   it("adds non-kadoban ozeki to push list for Yokozuna run", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "ozeki",
       division: "makuuchi",
@@ -88,7 +88,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   });
 
   it("adds sekiwake to develop list as Ozeki candidate", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "sekiwake",
       division: "makuuchi",
@@ -102,7 +102,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   });
 
   it("adds komusubi to develop list as Ozeki candidate", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "komusubi",
       division: "makuuchi",
@@ -119,21 +119,21 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   const heyaId = "heya-yoko" as Id;
   const oyakataId = "oyakata-yoko" as Id;
 
-  let world: ReturnType<typeof makeMockWorld>;
-  let heya: ReturnType<typeof mockHeya>;
-  let oyakata: ReturnType<typeof mockOyakata>;
+  let world: ReturnType<typeof createWorldFixture>;
+  let heya: ReturnType<typeof createHeyaFixture>;
+  let oyakata: ReturnType<typeof createOyakataFixture>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
-    world = makeMockWorld({ week: 1, year: 1990 });
-    heya = mockHeya(heyaId, { oyakataId });
-    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    world = createWorldFixture({ week: 1, year: 1990 });
+    heya = createHeyaFixture(heyaId, { oyakataId });
+    oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
 
   it("adds yokozuna with 1 council warning to protect list", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "yokozuna",
       division: "makuuchi",
@@ -149,7 +149,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   });
 
   it("reduces training intensity when yokozuna has 2+ council warnings", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "yokozuna",
       division: "makuuchi",
@@ -177,7 +177,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   });
 
   it("does not affect yokozuna with 0 council warnings", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "yokozuna",
       division: "makuuchi",
@@ -192,7 +192,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   });
 
   it("adds yokozuna with 3 warnings to protect list (not double-counted)", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "yokozuna",
       division: "makuuchi",
@@ -212,22 +212,22 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
   const heyaId = "heya-2" as Id;
   const oyakataId = "oyakata-2" as Id;
 
-  let world: ReturnType<typeof makeMockWorld>;
-  let heya: ReturnType<typeof mockHeya>;
-  let oyakata: ReturnType<typeof mockOyakata>;
+  let world: ReturnType<typeof createWorldFixture>;
+  let heya: ReturnType<typeof createHeyaFixture>;
+  let oyakata: ReturnType<typeof createOyakataFixture>;
 
   beforeEach(() => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
-    world = makeMockWorld({ week: 1, year: 1990 });
-    heya = mockHeya(heyaId, { oyakataId });
-    oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    world = createWorldFixture({ week: 1, year: 1990 });
+    heya = createHeyaFixture(heyaId, { oyakataId });
+    oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
   });
 
   it("reduces punishing to intensive when high risk ratio", () => {
     // Create rikishi with very low condition (high risk)
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -255,7 +255,7 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
   });
 
   it("adds high-risk rikishi to protect list", () => {
-    const r1 = mockRikishi("r1", {
+    const r1 = createRikishiFixture("r1", {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
@@ -284,9 +284,9 @@ describe("NPC Weekly Decisions — mood override", () => {
       },
     });
 
-    const world = makeMockWorld({ week: 1, year: 1990 });
-    const heya = mockHeya(heyaId, { oyakataId });
-    const oyakata = mockOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
+    const world = createWorldFixture({ week: 1, year: 1990 });
+    const heya = createHeyaFixture(heyaId, { oyakataId });
+    const oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
 

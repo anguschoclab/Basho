@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { advanceDaysFast, advanceOneDay } from "@/engine/tick/tickDaily";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { CulturalScheduledAction } from "@/engine/types/uranai";
 
 describe("civil calendar progression", () => {
   it("exposes a complete civil date separate from the institutional reporting year", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       calendar: { year: 2027, month: 2, currentDay: 3, currentWeek: 5 },
     });
@@ -15,7 +15,7 @@ describe("civil calendar progression", () => {
   });
 
   it("advances December 31 into January 1 without double-incrementing the reporting year", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       cyclePhase: "interim",
       runtime: { daysSinceLastWeeklyTick: 6, interimDaysRemaining: 80 },
@@ -27,7 +27,7 @@ describe("civil calendar progression", () => {
   });
 
   it("batch advance does not mutate the reporting year before the annual boundary phase", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       cyclePhase: "interim",
       runtime: { interimDaysRemaining: 90 },
@@ -39,13 +39,13 @@ describe("civil calendar progression", () => {
   });
 
   it("fast advance stops at a cultural due date and executes it exactly once", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       year: 2026,
       cyclePhase: "interim",
       runtime: { interimDaysRemaining: 80 },
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
-    world.heyas.set("h", mockHeya("h", { funds: 1_000_000 }));
+    world.heyas.set("h", createHeyaFixture("h", { funds: 1_000_000 }));
     world.personIdentities = new Map([
       ["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })],
     ]);

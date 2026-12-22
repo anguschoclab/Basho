@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getOrCreateScouted, tickWeekScouting } from "@/engine/recruitment/scoutingStore";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { logger } from "@/engine/utils/Logger";
 
 describe("scoutingStore - Logger integration", () => {
@@ -15,7 +15,7 @@ describe("scoutingStore - Logger integration", () => {
   });
 
   it("warns via Logger when scouting non-existent rikishi", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
     getOrCreateScouted(world, "nonexistent-id");
 
@@ -27,11 +27,11 @@ describe("scoutingStore - Logger integration", () => {
   });
 
   it("does not warn when rikishi exists", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     // Add a rikishi to the world so it exists
     world.rikishi.set(
       "existing-id",
-      mockRikishi("existing-id", {
+      createRikishiFixture("existing-id", {
         shikona: "Test Wrestler",
         heyaId: "heya-1",
         rank: "maegashira",
@@ -52,7 +52,7 @@ describe("scoutingStore - Logger integration", () => {
 
 describe("scoutingStore - tickWeekScouting", () => {
   it("applies decay to scouting levels correctly", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     world.week = 10;
     world.recruitment.playerKnowledge = {
       scouting: {

@@ -5,7 +5,7 @@ import {
   buildPostBashoPayload,
   KACHI_NOKORI_THRESHOLD,
 } from "@/engine/economy/KachiNokoriService";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 
 describe("calculateKachiNokori", () => {
   it("returns 0 when wins <= 8", () => {
@@ -27,7 +27,7 @@ describe("calculateKachiNokori", () => {
 
 describe("getKachiNokoriForRikishi", () => {
   it("returns kachi-nokori for makuuchi rikishi", () => {
-    const riki = mockRikishi("r-1", {
+    const riki = createRikishiFixture("r-1", {
       division: "makuuchi",
       currentBashoWins: 11,
     });
@@ -35,7 +35,7 @@ describe("getKachiNokoriForRikishi", () => {
   });
 
   it("returns kachi-nokori for juryo rikishi", () => {
-    const riki = mockRikishi("r-1", {
+    const riki = createRikishiFixture("r-1", {
       division: "juryo",
       currentBashoWins: 10,
     });
@@ -43,7 +43,7 @@ describe("getKachiNokoriForRikishi", () => {
   });
 
   it("returns 0 for makushita and below", () => {
-    const riki = mockRikishi("r-1", {
+    const riki = createRikishiFixture("r-1", {
       division: "makushita",
       currentBashoWins: 7,
     });
@@ -51,7 +51,7 @@ describe("getKachiNokoriForRikishi", () => {
   });
 
   it("returns 0 when wins <= 8 even for sekitori", () => {
-    const riki = mockRikishi("r-1", {
+    const riki = createRikishiFixture("r-1", {
       division: "makuuchi",
       currentBashoWins: 7,
     });
@@ -61,40 +61,40 @@ describe("getKachiNokoriForRikishi", () => {
 
 describe("buildPostBashoPayload", () => {
   it("includes kachi-nokori field", () => {
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
     const payload = buildPostBashoPayload(riki, 11, 4);
     expect(payload.kachiNokori).toBe(3);
   });
 
   it("includes wins and losses", () => {
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
     const payload = buildPostBashoPayload(riki, 10, 5);
     expect(payload.wins).toBe(10);
     expect(payload.losses).toBe(5);
   });
 
   it("isKachikoshi is true when wins > losses", () => {
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
     const payload = buildPostBashoPayload(riki, 9, 6);
     expect(payload.isKachikoshi).toBe(true);
     expect(payload.isMakekoshi).toBe(false);
   });
 
   it("isMakekoshi is true when wins < losses", () => {
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
     const payload = buildPostBashoPayload(riki, 5, 10);
     expect(payload.isKachikoshi).toBe(false);
     expect(payload.isMakekoshi).toBe(true);
   });
 
   it("kachiNokori is 0 for makekoshi records", () => {
-    const riki = mockRikishi("r-1", { shikona: "Test Rikishi" });
+    const riki = createRikishiFixture("r-1", { shikona: "Test Rikishi" });
     const payload = buildPostBashoPayload(riki, 5, 10);
     expect(payload.kachiNokori).toBe(0);
   });
 
   it("includes shikona in payload", () => {
-    const riki = mockRikishi("r-1", { shikona: "Yokozuna Test" });
+    const riki = createRikishiFixture("r-1", { shikona: "Yokozuna Test" });
     const payload = buildPostBashoPayload(riki, 13, 2);
     expect(payload.shikona).toBe("Yokozuna Test");
   });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -8,17 +8,17 @@ import { VENUE_ATTENDANCE_PROFILES } from "@/constants/engine/attendance";
 import type { BashoState } from "@/engine/types/basho";
 
 function worldWithElites() {
-  const yoko = mockRikishi("yoko1", {
+  const yoko = createRikishiFixture("yoko1", {
     rank: "yokozuna",
     division: "makuuchi",
     marketability: 80,
   });
-  const ozeki = mockRikishi("oz1", {
+  const ozeki = createRikishiFixture("oz1", {
     rank: "ozeki",
     division: "makuuchi",
     marketability: 60,
   });
-  return makeMockWorld({
+  return createWorldFixture({
     rikishi: new Map([
       ["yoko1", yoko],
       ["oz1", ozeki],
@@ -30,7 +30,7 @@ function honbashoWithAttendance(
   world: ReturnType<typeof worldWithElites>,
   bashoName: BashoState["bashoName"] = "hatsu"
 ): BashoState {
-  const basho = makeMockBasho({ bashoName, day: 1 });
+  const basho = createBashoFixture({ bashoName, day: 1 });
   return { ...basho, attendance: initializeBashoAttendance(world, bashoName) };
 }
 

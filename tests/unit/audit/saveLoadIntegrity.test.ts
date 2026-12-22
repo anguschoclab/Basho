@@ -5,7 +5,7 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 import { worldCodec } from "@/engine/persistence/codec/worldCodec";
 import { NON_PERSISTED_WORLD_FIELDS } from "@/engine/types/save";
 import { boundHistoryArrays, HISTORY_MAX_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya , createWorldFixture} from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -34,11 +34,11 @@ function makeMockWorld() {
   const world = createWorldFixture({ seed: "save-load-test" });
   for (let i = 0; i < 5; i++) {
     const id = `rik-${i}`;
-    world.rikishi.set(id, mockRikishi(id, { shikona: `Rikishi ${i}` }));
+    world.rikishi.set(id, createRikishiFixture(id, { shikona: `Rikishi ${i}` }));
   }
   world.heyas.set(
     "heya-0",
-    mockHeya("heya-0", {
+    createHeyaFixture("heya-0", {
       name: "Test Heya",
       rikishiIds: ["rik-0", "rik-1", "rik-2", "rik-3", "rik-4"],
     })

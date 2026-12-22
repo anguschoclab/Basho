@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { processDramaTick, checkBashoDayDrama } from "@/engine/bard/dramaGenerator";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { OVERSLEEP_CHANCE } from "@/constants/engine/generation";
@@ -10,7 +10,7 @@ describe("Oversleeping Event (B1)", () => {
 
   beforeAll(() => {
     // Build a world with an active basho on day 5
-    const r = mockRikishi("sleepy-1", {
+    const r = createRikishiFixture("sleepy-1", {
       shikona: "Sleepy Riki",
       heyaId: "heya-1",
       motivation: 60,
@@ -19,10 +19,10 @@ describe("Oversleeping Event (B1)", () => {
       isRetired: false,
     });
 
-    world = makeMockWorld({
+    world = createWorldFixture({
       rikishi: new Map([["sleepy-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -48,7 +48,7 @@ describe("Oversleeping Event (B1)", () => {
   });
 
   it("does not trigger for injured rikishi", () => {
-    const injuredR = mockRikishi("injured-1", {
+    const injuredR = createRikishiFixture("injured-1", {
       shikona: "Broken",
       heyaId: "heya-1",
       motivation: 50,
@@ -56,10 +56,10 @@ describe("Oversleeping Event (B1)", () => {
       injured: true,
       isRetired: false,
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       rikishi: new Map([["injured-1", injuredR]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -74,7 +74,7 @@ describe("Oversleeping Event (B1)", () => {
   });
 
   it("does not trigger for retired rikishi", () => {
-    const retiredR = mockRikishi("retired-1", {
+    const retiredR = createRikishiFixture("retired-1", {
       shikona: "Gone",
       heyaId: "heya-1",
       motivation: 50,
@@ -82,10 +82,10 @@ describe("Oversleeping Event (B1)", () => {
       injured: false,
       isRetired: true,
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       rikishi: new Map([["retired-1", retiredR]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -100,7 +100,7 @@ describe("Oversleeping Event (B1)", () => {
   });
 
   it("does not trigger for rikishi already in kyujo", () => {
-    const kyujoR = mockRikishi("kyujo-1", {
+    const kyujoR = createRikishiFixture("kyujo-1", {
       shikona: "Withdrawn",
       heyaId: "heya-1",
       motivation: 50,
@@ -108,10 +108,10 @@ describe("Oversleeping Event (B1)", () => {
       injured: false,
       isRetired: false,
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       rikishi: new Map([["kyujo-1", kyujoR]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -126,7 +126,7 @@ describe("Oversleeping Event (B1)", () => {
   });
 
   it("logs GOVERNANCE_RULING event with incident: oversleeping when triggered", () => {
-    const rikishi = mockRikishi("sleepy-trigger", {
+    const rikishi = createRikishiFixture("sleepy-trigger", {
       shikona: "Sleepy Trigger",
       heyaId: "heya-1",
       motivation: 60,
@@ -134,11 +134,11 @@ describe("Oversleeping Event (B1)", () => {
       injured: false,
       isRetired: false,
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       seed: "oversleep-hit-325",
       rikishi: new Map([[rikishi.id, rikishi]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -170,7 +170,7 @@ describe("Oversleeping Event (B1)", () => {
   });
 
   it("resolved impact sets oversleptBasho and isKyujo on target", () => {
-    const rikishi = mockRikishi("force-sleepy", {
+    const rikishi = createRikishiFixture("force-sleepy", {
       shikona: "Forced Sleepy",
       heyaId: "heya-1",
       motivation: 60,
@@ -178,11 +178,11 @@ describe("Oversleeping Event (B1)", () => {
       injured: false,
       isRetired: false,
     });
-    const w = makeMockWorld({
+    const w = createWorldFixture({
       seed: "oversleep-hit-325",
       rikishi: new Map([[rikishi.id, rikishi]]),
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",

@@ -8,12 +8,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { isCandidateSignable } from "@/engine/generation/talentPoolReads";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createWorldFixture, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const baseWorld = () => {
-  const world = makeMockWorld({ year: 2026 });
-  world.heyas.set("h1", mockHeya("h1", {}));
+  const world = createWorldFixture({ year: 2026 });
+  world.heyas.set("h1", createHeyaFixture("h1", {}));
   return world;
 };
 

@@ -8,7 +8,7 @@ import { SparringPanel } from "@/components/training/SparringPanel";
 import { MentorAssignmentPanel } from "@/components/training/MentorAssignmentPanel";
 import { DegeikoPanel } from "@/components/training/DegeikoPanel";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture } from "@tests/helpers/utils/factoryCore";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 import type { SparringPair } from "@/engine/types/training";
 
@@ -78,8 +78,8 @@ describe("training rikishi identity links", () => {
   });
 
   it("sparring pair identities link to both profiles", () => {
-    const a = mockRikishi("r1", { shikona: "Aobajo" });
-    const b = mockRikishi("r2", { shikona: "Wakamaro" });
+    const a = createRikishiFixture("r1", { shikona: "Aobajo" });
+    const b = createRikishiFixture("r2", { shikona: "Wakamaro" });
     const pair: SparringPair = { key: "r1|r2", aId: "r1", bId: "r2", chemistry: "neutral", weeksActive: 2, establishedWeek: 1 };
     render(
       <TooltipProvider>
@@ -92,8 +92,8 @@ describe("training rikishi identity links", () => {
   });
 
   it("the persistent current-mentor badge links to the mentor profile", () => {
-    const apprentice = mockRikishi("apprentice", { shikona: "Apprentice" });
-    const mentor = mockRikishi("mentor", { shikona: "Mentoruma" });
+    const apprentice = createRikishiFixture("apprentice", { shikona: "Apprentice" });
+    const mentor = createRikishiFixture("mentor", { shikona: "Mentoruma" });
     const { container } = render(
       <TooltipProvider>
         <MentorAssignmentPanel
@@ -118,8 +118,8 @@ describe("training rikishi identity links", () => {
     // swallows the toggle click (stopPropagation) and navigates away mid-task —
     // the exact regression the workstream e2e caught. Same exemption class as
     // transient select options.
-    const rikishi = mockRikishi("r1", { shikona: "Aobajo", heyaId: "player" });
-    const host = mockHeya("host", { name: "Host Stable" });
+    const rikishi = createRikishiFixture("r1", { shikona: "Aobajo", heyaId: "player" });
+    const host = createHeyaFixture("host", { name: "Host Stable" });
     const { container } = render(
       <DegeikoPanel heyas={[host]} playerHeyaId="player" heyaRikishi={[rikishi]} />
     );

@@ -1,4 +1,4 @@
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -8,7 +8,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("EraDriftService tactical-family grouping", () => {
   it("correctly groups kimarite stats by tactical family and shifts tone", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 100, yorikiri: 80, hatakikomi: 40 },
     });
     const impact = processYearlyEraDrift(world);
@@ -21,7 +21,7 @@ describe("EraDriftService tactical-family grouping", () => {
   });
 
   it("skips unknown kimarite IDs in stats without crashing", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { fake_move: 999, oshidashi: 100 },
     });
     const impact = processYearlyEraDrift(world);
@@ -32,7 +32,7 @@ describe("EraDriftService tactical-family grouping", () => {
   });
 
   it("produces higher drift for dominant family vs non-dominant", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 200, yorikiri: 10, hatakikomi: 5 },
     });
     const impact = processYearlyEraDrift(world);
@@ -45,7 +45,7 @@ describe("EraDriftService tactical-family grouping", () => {
   });
 
   it("returns early when total moves below threshold", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 1 },
     });
     const impact = processYearlyEraDrift(world);
@@ -55,7 +55,7 @@ describe("EraDriftService tactical-family grouping", () => {
   });
 
   it("WS7 — writes a gazette headline when the era tone changes", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       globalKimariteStats: { oshidashi: 100, yorikiri: 80, hatakikomi: 40 },
       // meta.tone starts undefined → resolved tone "explosive" is a change.
       economy: {

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 beforeAll(async () => {
@@ -14,7 +14,7 @@ beforeAll(async () => {
 });
 
 const champ = () =>
-  mockRikishi("champ", {
+  createRikishiFixture("champ", {
     division: "makuuchi",
     rank: "maegashira",
     currentBashoWins: 13,
@@ -31,20 +31,20 @@ const baseCtx = {
 describe("counterfactual_contender", () => {
   it("fires for a re-entered rikishi unbeaten since return within the window", () => {
     const c = champ();
-    const contender = mockRikishi("cf1", {
+    const contender = createRikishiFixture("cf1", {
       division: "makuuchi",
       rank: "maegashira",
       currentBashoWins: 12,
       currentBashoLosses: 3,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["champ", c],
         ["cf1", contender],
       ]),
       year: 2025,
       activeRikishiIds: new Set(["champ", "cf1"]),
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         reenteredOnDay: { cf1: 6 },
         matches: [
           { boutId: "m7", day: 7, eastRikishiId: "e7", westRikishiId: "w7", result: makeBoutResult({ loserRikishiId: "someone-else" }) },
@@ -58,20 +58,20 @@ describe("counterfactual_contender", () => {
 
   it("stays silent when the rikishi lost after his return", () => {
     const c = champ();
-    const contender = mockRikishi("cf2", {
+    const contender = createRikishiFixture("cf2", {
       division: "makuuchi",
       rank: "maegashira",
       currentBashoWins: 12,
       currentBashoLosses: 3,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["champ", c],
         ["cf2", contender],
       ]),
       year: 2025,
       activeRikishiIds: new Set(["champ", "cf2"]),
-      currentBasho: makeMockBasho({
+      currentBasho: createBashoFixture({
         reenteredOnDay: { cf2: 6 },
         matches: [{ boutId: "m12", day: 12, eastRikishiId: "e12", westRikishiId: "w12", result: makeBoutResult({ loserRikishiId: "cf2" }) }],
       }),
@@ -85,7 +85,7 @@ describe("counterfactual_contender", () => {
 describe("twilight_assessment", () => {
   it("fires for a 31+ veteran in decline", () => {
     const c = champ();
-    const vet = mockRikishi("vet", {
+    const vet = createRikishiFixture("vet", {
       division: "makuuchi",
       rank: "maegashira",
       birthYear: 1993,
@@ -93,7 +93,7 @@ describe("twilight_assessment", () => {
       currentBashoWins: 7,
       currentBashoLosses: 8,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["champ", c],
         ["vet", vet],
@@ -109,19 +109,19 @@ describe("twilight_assessment", () => {
 describe("bubble_watch", () => {
   it("fires for a heavy make-koshi (headed down vs lucky escape)", () => {
     const c = champ();
-    const down = mockRikishi("bub1", {
+    const down = createRikishiFixture("bub1", {
       division: "juryo",
       rank: "juryo",
       currentBashoWins: 2,
       currentBashoLosses: 13,
     });
-    const escape = mockRikishi("bub2", {
+    const escape = createRikishiFixture("bub2", {
       division: "juryo",
       rank: "juryo",
       currentBashoWins: 7,
       currentBashoLosses: 11,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["champ", c],
         ["bub1", down],
@@ -139,7 +139,7 @@ describe("bubble_watch", () => {
 
 describe("retirement variants", () => {
   it("namesake_expectation fires when a namesake retires below sekitori", () => {
-    const r = mockRikishi("ns", {
+    const r = createRikishiFixture("ns", {
       division: "makushita",
       rank: "makushita",
       careerPeakDivision: "makushita",
@@ -147,13 +147,13 @@ describe("retirement variants", () => {
       careerWins: 120,
       careerLosses: 80,
     });
-    const world = makeMockWorld({ rikishi: new Map([["ns", r]]), year: 2030 });
+    const world = createWorldFixture({ rikishi: new Map([["ns", r]]), year: 2030 });
     const lines = generateRetirementNarrative(r, world, "s1");
     expect(lines.some((l) => /Takanohana|name/i.test(l.text) && l.section === "legacy")).toBe(true);
   });
 
   it("never_rose fires for a 10+ year cellar lifer", () => {
-    const r = mockRikishi("nr", {
+    const r = createRikishiFixture("nr", {
       division: "jonidan",
       rank: "jonidan",
       careerPeakDivision: "jonidan",
@@ -161,7 +161,7 @@ describe("retirement variants", () => {
       careerWins: 200,
       careerLosses: 150,
     });
-    const world = makeMockWorld({ rikishi: new Map([["nr", r]]), year: 2040 });
+    const world = createWorldFixture({ rikishi: new Map([["nr", r]]), year: 2040 });
     const lines = generateRetirementNarrative(r, world, "s2");
     expect(lines.some((l) => /basement|lower tiers|persistence|years/i.test(l.text))).toBe(true);
   });
@@ -170,14 +170,14 @@ describe("retirement variants", () => {
 describe("uranai post-basho press texture", () => {
   it("references a recent reading without claiming fortune caused results", () => {
     const c = champ();
-    const cultural = mockRikishi("cultural", {
+    const cultural = createRikishiFixture("cultural", {
       division: "makuuchi",
       rank: "maegashira",
       personId: "p-cultural",
       currentBashoWins: 8,
       currentBashoLosses: 7,
     });
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       rikishi: new Map([
         ["champ", c],
         ["cultural", cultural],

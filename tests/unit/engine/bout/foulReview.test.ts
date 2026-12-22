@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyOfficiating } from "@/engine/bout/resolution/officiating";
 import { applyGyojiOfficiation } from "@/engine/bout/resolution/gyoji";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoState, KinjiteFoul } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutUtils";
@@ -32,13 +32,13 @@ function makeGyoji(): Gyoji {
 }
 
 function makeOfficialsWorld(shimpanCount = 6): WorldState {
-  return makeMockWorld({
+  return createWorldFixture({
     shimpanPool: Array.from({ length: shimpanCount }, (_, i) => makeShimpan(i)),
     gyojiPool: [makeGyoji()],
     economy: { governanceLog: [] },
     heyas: new Map([
-      ["heya-r-east", makeMockHeya("heya-r-east")],
-      ["heya-r-west", makeMockHeya("heya-r-west")],
+      ["heya-r-east", createHeyaFixture("heya-r-east")],
+      ["heya-r-west", createHeyaFixture("heya-r-west")],
     ]),
   }) as WorldState;
 }
@@ -65,7 +65,7 @@ function makePhysicsResult(): BoutResult {
 }
 
 function makeDesperateEast() {
-  return mockRikishi("r-east", {
+  return createRikishiFixture("r-east", {
     shikona: "Alpha",
     stats: { aggression: 95, technique: 25 },
     heyaId: "heya-r-east",
@@ -73,7 +73,7 @@ function makeDesperateEast() {
 }
 
 function makeBasho15(): BashoState {
-  const basho = makeMockBasho({ day: 15 });
+  const basho = createBashoFixture({ day: 15 });
   basho.standings = new Map([
     ["r-east", { wins: 7, losses: 7 }],
     ["r-west", { wins: 7, losses: 7 }],
@@ -86,16 +86,16 @@ function runOfficiating(
   world: WorldState | undefined,
   playerSide?: "east" | "west",
   physicsResult: BoutResult = makePhysicsResult(),
-  eastOverrides: Parameters<typeof mockRikishi>[1] = {},
-  westOverrides: Parameters<typeof mockRikishi>[1] = {}
+  eastOverrides: Parameters<typeof createRikishiFixture>[1] = {},
+  westOverrides: Parameters<typeof createRikishiFixture>[1] = {}
 ) {
-  const east = mockRikishi("r-east", {
+  const east = createRikishiFixture("r-east", {
     shikona: "Alpha",
     stats: { aggression: 95, technique: 25 },
     heyaId: "heya-r-east",
     ...eastOverrides,
   });
-  const west = mockRikishi("r-west", {
+  const west = createRikishiFixture("r-west", {
     shikona: "Beta",
     stats: { technique: 70 },
     heyaId: "heya-r-west",
@@ -176,8 +176,8 @@ describe("applyOfficiating — foul review eligibility", () => {
 describe("applyOfficiating — confirmed foul", () => {
   function findOutcome(
     confirmed: boolean,
-    eastOverrides: Parameters<typeof mockRikishi>[1] = {},
-    westOverrides: Parameters<typeof mockRikishi>[1] = {}
+    eastOverrides: Parameters<typeof createRikishiFixture>[1] = {},
+    westOverrides: Parameters<typeof createRikishiFixture>[1] = {}
   ) {
     const world = makeOfficialsWorld();
     for (let i = 0; i < 1200; i++) {

@@ -9,7 +9,7 @@
  *  5. mid-fight kimarite argmax always favored the better technician
  */
 import { describe, it, expect, vi } from "vitest";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
@@ -138,8 +138,8 @@ describe("counterActivated — counters the opponent's dominant family, not itse
       counterFamily: "push",
       familyPreferences: { push: 5, belt: 45, trick: 25, speed: 25 },
     });
-    const east = mockRikishi("e1", { combatProfile: prof });
-    const west = mockRikishi("w1", { combatProfile: prof });
+    const east = createRikishiFixture("e1", { combatProfile: prof });
+    const west = createRikishiFixture("w1", { combatProfile: prof });
     const st = initEngineStateV2(BOUT, east, west);
     const result = buildBoutResultV2(BOUT, east, west, st, "east", "yorikiri", [], false);
     expect(result.archetypeMatchup?.counterActivated).toBe(false);
@@ -147,13 +147,13 @@ describe("counterActivated — counters the opponent's dominant family, not itse
 
   it("is true when a side's counterFamily matches the opponent's dominant family", () => {
     // east counters "push"; west is push-dominant → counter activated.
-    const east = mockRikishi("e1", {
+    const east = createRikishiFixture("e1", {
       combatProfile: combatProfile({
         counterFamily: "push",
         familyPreferences: { push: 5, belt: 45, trick: 25, speed: 25 },
       }),
     });
-    const west = mockRikishi("w1", {
+    const west = createRikishiFixture("w1", {
       combatProfile: combatProfile({
         counterFamily: "belt",
         familyPreferences: { push: 45, belt: 5, trick: 25, speed: 25 },
@@ -169,9 +169,9 @@ describe("counterActivated — counters the opponent's dominant family, not itse
 
 describe("KimariteSelectionEngine edge cases", () => {
   it("does not crash when the attacker has no stats object", () => {
-    const east = mockRikishi("e-nostats");
+    const east = createRikishiFixture("e-nostats");
     delete (east as { stats?: unknown }).stats;
-    const west = mockRikishi("w1", { stats: { technique: 60 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 60 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase();
 
@@ -196,8 +196,8 @@ describe("KimariteSelectionEngine edge cases", () => {
     // edge_crisis state → only deadwaza applies, and deadwaza has no
     // frequency target → totalWeight 0 → must not deterministically pick
     // the first strategy.
-    const east = mockRikishi("e1", { stats: { technique: 60 },});
-    const west = mockRikishi("w1", { stats: { technique: 60 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 60 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 60 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = {
       tag: "edge_crisis",
@@ -241,9 +241,9 @@ describe("timeout & resolved-phase honesty", () => {
       const bout = { id: `to-${i}`, day: 1, rikishiEastId: `te-${i}`, rikishiWestId: `tw-${i}` };
       const { result } = resolveBoutPhysics(
         bout,
-        mockRikishi(`te-${i}`),
-        mockRikishi(`tw-${i}`),
-        makeMockBasho()
+        createRikishiFixture(`te-${i}`),
+        createRikishiFixture(`tw-${i}`),
+        createBashoFixture()
       );
       if (result.isTimeout) {
         timeouts++;
@@ -254,8 +254,8 @@ describe("timeout & resolved-phase honesty", () => {
   });
 
   it("labels resolved-phase stance from the kimarite family, not a blanket belt tag", () => {
-    const east = mockRikishi("e1");
-    const west = mockRikishi("w1");
+    const east = createRikishiFixture("e1");
+    const west = createRikishiFixture("w1");
     const st = initEngineStateV2(BOUT, east, west);
     // A tachiai-resolved (henka) finish with a push-family technique —
     // previously reported "belt-dominant" because "resolved" mapped to belt.
@@ -274,8 +274,8 @@ describe("timeout & resolved-phase honesty", () => {
 
 describe("mid-fight attempt selection is weighted, not argmax", () => {
   it("lets the weaker technician's attempt win a nonzero share", () => {
-    const east = mockRikishi("e1", { stats: { technique: 70 },});
-    const west = mockRikishi("w1", { stats: { technique: 30 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 70 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 30 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase();
 
@@ -305,8 +305,8 @@ describe("mid-fight attempt selection is weighted, not argmax", () => {
 
 describe("skillTieBreak — skill decides ambiguous outcomes, not position", () => {
   it("awards the higher-stat side every time", () => {
-    const east = mockRikishi("e1", { stats: { technique: 80, balance: 40 },});
-    const west = mockRikishi("w1", { stats: { technique: 30, balance: 90 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 80, balance: 40 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 30, balance: 90 },});
     for (let i = 0; i < 50; i++) {
       const rng = new SeededRNG(`tb-${i}`);
       expect(skillTieBreak(east, west, "technique", rng)).toBe("east");
@@ -315,8 +315,8 @@ describe("skillTieBreak — skill decides ambiguous outcomes, not position", () 
   });
 
   it("falls back to a seeded coin when the stat is equal — no positional default", () => {
-    const east = mockRikishi("e1", { stats: { technique: 50 },});
-    const west = mockRikishi("w1", { stats: { technique: 50 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 50 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 50 },});
     let eastWins = 0;
     for (let i = 0; i < 200; i++) {
       if (skillTieBreak(east, west, "technique", new SeededRNG(`eq-${i}`)) === "east") eastWins++;
@@ -327,8 +327,8 @@ describe("skillTieBreak — skill decides ambiguous outcomes, not position", () 
   });
 
   it("is deterministic for the same seed", () => {
-    const east = mockRikishi("e1", { stats: { technique: 50 },});
-    const west = mockRikishi("w1", { stats: { technique: 50 },});
+    const east = createRikishiFixture("e1", { stats: { technique: 50 },});
+    const west = createRikishiFixture("w1", { stats: { technique: 50 },});
     for (const seed of ["d1", "d2", "d3"]) {
       const a = skillTieBreak(east, west, "technique", new SeededRNG(seed));
       const b = skillTieBreak(east, west, "technique", new SeededRNG(seed));

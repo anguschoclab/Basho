@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -48,7 +48,7 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
       toId: "h2",
       amount: 120_000,
     };
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         myosekiMarket: {
           stocks: {},
@@ -69,7 +69,7 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
 
 describe("applyArrayAppends — id collision dedupe", () => {
   it("remints a colliding appended .id with a deterministic suffix", () => {
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       economy: {
         governanceLog: [ruling("GR-AAAA", "Y1")],
       },
@@ -90,7 +90,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   });
 
   it("leaves unique appends untouched", () => {
-    const world = makeMockWorld({ economy: { governanceLog: [] } });
+    const world = createWorldFixture({ economy: { governanceLog: [] } });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [ruling("GR-1", "Y1"), ruling("GR-2", "Y1")]);
     const next = resolveImpacts(world, [builder.build()]);
@@ -100,7 +100,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   it("still remints intra-batch duplicate .id values when existing is empty", () => {
     // Edge the appendDeduped fast-path must preserve: dedupe runs even with an
     // empty existing array — two appended items sharing an id must not both land.
-    const world = makeMockWorld({ economy: { governanceLog: [] } });
+    const world = createWorldFixture({ economy: { governanceLog: [] } });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [
       ruling("GR-DUP", "Y1"),
@@ -118,7 +118,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
     // MatchSchedule items (keyed by boutId, no .id) must not be touched —
     // the dedupe pass is unreachable for them by construction. Uses the
     // legitimate basho.matches channel rather than foreign shapes in the log.
-    const world = makeMockWorld({ currentBasho: makeMockBasho({ matches: [] }) });
+    const world = createWorldFixture({ currentBasho: createBashoFixture({ matches: [] }) });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("basho.matches", [
       matchSchedule("b1"),

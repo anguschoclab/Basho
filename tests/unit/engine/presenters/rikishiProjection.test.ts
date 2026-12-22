@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { toCareerDataDTO } from "@/presenters/rikishi/transformers/lineage";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
-  const world = makeMockWorld();
+  const world = createWorldFixture();
 
   it("projects weightJourney when present on rikishi", () => {
-    const r = mockRikishi("r-wj", {
+    const r = createRikishiFixture("r-wj", {
       weightJourney: {
         targetKg: 130,
         progressKg: 45,
@@ -24,7 +24,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
   });
 
   it("projects oversleptBasho when present on rikishi", () => {
-    const r = mockRikishi("r-os", {
+    const r = createRikishiFixture("r-os", {
       oversleptBasho: {
         bashoName: "hatsu",
         day: 5,
@@ -39,7 +39,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
   });
 
   it("returns undefined for weightJourney and null for oversleptBasho when absent", () => {
-    const r = mockRikishi("r-empty");
+    const r = createRikishiFixture("r-empty");
 
     const dto = toCareerDataDTO(r, world);
     expect(dto.weightJourney).toBeUndefined();
@@ -47,7 +47,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
   });
 
   it("projects stalled weight journey correctly", () => {
-    const r = mockRikishi("r-stalled", {
+    const r = createRikishiFixture("r-stalled", {
       weightJourney: {
         targetKg: 130,
         progressKg: 10,

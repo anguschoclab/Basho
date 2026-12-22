@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import { assertDefined } from "@tests/helpers/assertions";
 
-type MockRikishiOverrides = Parameters<typeof mockRikishi>[1];
+type MockRikishiOverrides = Parameters<typeof createRikishiFixture>[1];
 
 function makeWorldWithPair(
   mentorOverrides: MockRikishiOverrides = {},
   apprenticeOverrides: MockRikishiOverrides = {},
-  extraRikishi: ReturnType<typeof mockRikishi>[] = []
+  extraRikishi: ReturnType<typeof createRikishiFixture>[] = []
 ) {
-  const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", ...mentorOverrides });
-  const apprentice = mockRikishi("apprentice", {
+  const mentor = createRikishiFixture("mentor", { rank: "maegashira", heyaId: "h1", ...mentorOverrides });
+  const apprentice = createRikishiFixture("apprentice", {
     rank: "makushita",
     heyaId: "h1",
     mentorId: "mentor",
@@ -21,8 +21,8 @@ function makeWorldWithPair(
   mentor.menteeIds = ["apprentice"];
 
   const rikishi = toIdMap([mentor, apprentice, ...extraRikishi]);
-  const heya = makeMockHeya("h1", { rikishiIds: Array.from(rikishi.keys()) });
-  return makeMockWorld({ rikishi, heyas: new Map([["h1", heya]]) });
+  const heya = createHeyaFixture("h1", { rikishiIds: Array.from(rikishi.keys()) });
+  return createWorldFixture({ rikishi, heyas: new Map([["h1", heya]]) });
 }
 
 describe("applyMentorshipBonuses", () => {
@@ -41,7 +41,7 @@ describe("applyMentorshipBonuses", () => {
   });
 
   it("skips unmentored rikishi", () => {
-    const lone = mockRikishi("lone", { rank: "makushita", heyaId: "h1" });
+    const lone = createRikishiFixture("lone", { rank: "makushita", heyaId: "h1" });
     const world = makeWorldWithPair({ stats: { technique: 80 } }, { stats: { technique: 50 } }, [lone]);
     const impact = applyMentorshipBonuses(world);
     expect(impact.entities?.rikishiUpdates?.has("lone")).toBe(false);
@@ -77,13 +77,13 @@ describe("applyMentorshipBonuses", () => {
   });
 
   it("handles multiple apprentices of the same mentor", () => {
-    const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", stats: { technique: 70 } });
-    const apprentice1 = mockRikishi("apprentice1", {
+    const mentor = createRikishiFixture("mentor", { rank: "maegashira", heyaId: "h1", stats: { technique: 70 } });
+    const apprentice1 = createRikishiFixture("apprentice1", {
       rank: "makushita",
       heyaId: "h1",
       mentorId: "mentor",
     });
-    const apprentice2 = mockRikishi("apprentice2", {
+    const apprentice2 = createRikishiFixture("apprentice2", {
       rank: "makushita",
       heyaId: "h1",
       mentorId: "mentor",
@@ -95,8 +95,8 @@ describe("applyMentorshipBonuses", () => {
       [apprentice1.id, apprentice1],
       [apprentice2.id, apprentice2],
     ]);
-    const heya = makeMockHeya("h1", { rikishiIds: Array.from(rikishi.keys()) });
-    const world = makeMockWorld({ rikishi, heyas: new Map([["h1", heya]]) });
+    const heya = createHeyaFixture("h1", { rikishiIds: Array.from(rikishi.keys()) });
+    const world = createWorldFixture({ rikishi, heyas: new Map([["h1", heya]]) });
 
     const impact = applyMentorshipBonuses(world);
     expect(typeof impact.entities?.rikishiUpdates?.get("apprentice1")).toBe("object");

@@ -6,7 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v20.md.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture, createCandidate, mockEngineEvent, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
@@ -34,11 +34,11 @@ const playoff = isPlayoffScenario;
 
 describe("V20-E1 — cross-division standings leak", () => {
   const mkWorld = () => {
-    const world = makeMockWorld();
-    const jLeader = mockRikishi("j-lead", { division: "juryo" });
-    const mE = mockRikishi("m-e1", { division: "makuuchi" });
-    const mW = mockRikishi("m-w1", { division: "makuuchi" });
-    const mOther = mockRikishi("m-o1", { division: "makuuchi" });
+    const world = createWorldFixture();
+    const jLeader = createRikishiFixture("j-lead", { division: "juryo" });
+    const mE = createRikishiFixture("m-e1", { division: "makuuchi" });
+    const mW = createRikishiFixture("m-w1", { division: "makuuchi" });
+    const mOther = createRikishiFixture("m-o1", { division: "makuuchi" });
     for (const r of [jLeader, mE, mW, mOther]) world.rikishi.set(r.id, r);
     const standings = new Map<string, { wins: number; losses: number }>([
       ["j-lead", { wins: 14, losses: 0 }],
@@ -46,7 +46,7 @@ describe("V20-E1 — cross-division standings leak", () => {
       ["m-w1", { wins: 11, losses: 3 }],
       ["m-o1", { wins: 9, losses: 5 }],
     ]);
-    const basho = makeMockBasho({ day: 15, standings });
+    const basho = createBashoFixture({ day: 15, standings });
     return { world, basho, mE, mW, jLeader };
   };
 
@@ -70,16 +70,16 @@ describe("V20-E1 — cross-division standings leak", () => {
 // end; over enough seeds the probability roll must fire at least once.
 describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
   const buildWorld = (seed: string) => {
-    const world = makeMockWorld({ seed });
-    const heya = mockHeya("heya_a");
-    const oyakata = mockOyakata(heya.oyakataId, {
+    const world = createWorldFixture({ seed });
+    const heya = createHeyaFixture("heya_a");
+    const oyakata = createOyakataFixture(heya.oyakataId, {
       heyaId: heya.id,
       archetype: "traditionalist",
       formerShikona: "Takanohana",
     });
     world.heyas.set(heya.id, heya);
     world.oyakata.set(oyakata.id, oyakata);
-    const r = mockRikishi("r-j2m", {
+    const r = createRikishiFixture("r-j2m", {
       heyaId: heya.id,
       division: "juryo",
       rank: "juryo",
@@ -96,7 +96,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
       const builder = createImpactBuilder("test");
       applyNewRanks(
         world,
-        makeMockBasho(),
+        createBashoFixture(),
         {
           newBanzuke: [
             {
@@ -129,20 +129,20 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
 // activeRikishiIds with no isMaezumo guard.
 describe("V20-E5 — maezumo exclusion", () => {
   it("maezumo bout results do not write standings or career counters", () => {
-    const world = makeMockWorld();
-    const filler = mockRikishi("mz-1", {
+    const world = createWorldFixture();
+    const filler = createRikishiFixture("mz-1", {
       division: "jonokuchi",
       isMaezumo: true,
       careerWins: 0,
     });
-    const opp = mockRikishi("jk-1", {
+    const opp = createRikishiFixture("jk-1", {
       division: "jonokuchi",
       careerWins: 0,
     });
     world.rikishi.set(filler.id, filler);
     world.rikishi.set(opp.id, opp);
     world.activeRikishiIds = new Set([filler.id, opp.id]);
-    world.competition.basho = makeMockBasho({ standings: new Map() });
+    world.competition.basho = createBashoFixture({ standings: new Map() });
 
     const impact = applyBoutResult(
       world,
@@ -164,8 +164,8 @@ describe("V20-E5 — maezumo exclusion", () => {
   });
 
   it("maezumo rikishi do not land on record boards", () => {
-    const world = makeMockWorld();
-    const filler = mockRikishi("mz-1", {
+    const world = createWorldFixture();
+    const filler = createRikishiFixture("mz-1", {
       isMaezumo: true,
       careerWins: 40,
       careerLosses: 5,
@@ -185,7 +185,7 @@ describe("V20-E5 — maezumo exclusion", () => {
 // eighth bout, so a day-3 fill is narrated as having seven bouts complete.
 describe("V20-E7 — eighth-bout flag is day-gated", () => {
   it("does not set eighthBoutForRikishiId for a mid-basho callup", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
     const ids: string[] = [];
     // Odd makushita roster → bottom man needs a fixed callup bout; the donor
     // comes from a lower division in cascade order.
@@ -195,14 +195,14 @@ describe("V20-E7 — eighth-bout flag is day-gated", () => {
       ["mk-3", "makushita"],
       ["sd-donor", "sandanme"],
     ] as const) {
-      const r = mockRikishi(id, { division });
+      const r = createRikishiFixture(id, { division });
       world.rikishi.set(id, r);
       ids.push(id);
     }
     // Only these four rikishi exist — sd-donor is the sole possible callup.
     world.rikishi = new Map([...world.rikishi].filter(([id]) => ids.includes(id)));
     world.activeRikishiIds = new Set(ids);
-    const basho = makeMockBasho({
+    const basho = createBashoFixture({
       day: 3,
       standings: new Map(ids.map((id) => [id, { wins: 0, losses: 0 }])),
       matches: [
@@ -238,9 +238,9 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
     // 0.04 mint chance → brute-force world seeds until a sibling appears.
     let verified = false;
     for (let i = 0; i < 300 && !verified; i++) {
-      const world = makeMockWorld({ seed: `v20-e13-${i}` });
-      const playerHeya = mockHeya("heya_p");
-      const npcHeya = mockHeya("heya_n");
+      const world = createWorldFixture({ seed: `v20-e13-${i}` });
+      const playerHeya = createHeyaFixture("heya_p");
+      const npcHeya = createHeyaFixture("heya_n");
       // Replace the roster wholesale: with only player+NPC heyas the sibling
       // fallback (`?? heyaId`) is forced into the main recruit's own stable —
       // the only configuration where the stale-base clobber manifests.
@@ -285,13 +285,13 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
 // candidates the NPC path already consumed — pool zombies.
 describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
   it("candidate minted by the NPC fill is absent after finalize merges", () => {
-    const world = makeMockWorld();
-    const npcHeya = mockHeya("heya_n");
+    const world = createWorldFixture();
+    const npcHeya = createHeyaFixture("heya_n");
     world.heyas.set(npcHeya.id, npcHeya);
     // Bidding requires the heya's oyakata to exist in world.oyakata.
     world.oyakata.set(
       npcHeya.oyakataId,
-      mockOyakata(npcHeya.oyakataId, { heyaId: npcHeya.id })
+      createOyakataFixture(npcHeya.oyakataId, { heyaId: npcHeya.id })
     );
 
     const pool = createTalentPoolFixture();
@@ -359,13 +359,13 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
 describe("PR#1202 — getHeyaRoster contract", () => {
   it("returns all and only non-retired heya members", async () => {
     const { EntityCollection } = await import("@/engine/core/EntityCollection");
-    const world = makeMockWorld();
-    const heya = mockHeya("h1", { rikishiIds: ["a1", "a2", "r1"] });
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { rikishiIds: ["a1", "a2", "r1"] });
     world.heyas.set(heya.id, heya);
-    const active1 = mockRikishi("a1", { heyaId: heya.id });
-    const active2 = mockRikishi("a2", { heyaId: heya.id });
-    const retired = mockRikishi("r1", { heyaId: heya.id, isRetired: true });
-    const other = mockRikishi("o1", { heyaId: heya.id }); // heyaId match but NOT in roster ids
+    const active1 = createRikishiFixture("a1", { heyaId: heya.id });
+    const active2 = createRikishiFixture("a2", { heyaId: heya.id });
+    const retired = createRikishiFixture("r1", { heyaId: heya.id, isRetired: true });
+    const other = createRikishiFixture("o1", { heyaId: heya.id }); // heyaId match but NOT in roster ids
     for (const r of [active1, active2, retired, other]) world.rikishi.set(r.id, r);
     world.activeRikishiIds = new Set([active1.id, active2.id, other.id]);
 
@@ -376,10 +376,10 @@ describe("PR#1202 — getHeyaRoster contract", () => {
 
     // Edges: unknown heya → empty; all-retired heya → empty.
     expect(EntityCollection.getHeyaRoster(world, "nope")).toEqual([]);
-    const world2 = makeMockWorld();
-    const h2 = mockHeya("h2");
+    const world2 = createWorldFixture();
+    const h2 = createHeyaFixture("h2");
     world2.heyas.set(h2.id, h2);
-    const onlyRetired = mockRikishi("rr", {
+    const onlyRetired = createRikishiFixture("rr", {
       heyaId: h2.id,
       isRetired: true,
     });
@@ -396,8 +396,8 @@ describe("PR#1202 — getHeyaRoster contract", () => {
 describe("PR#1203 — oyakata incident dedup semantics", () => {
   it("dedupes within the same tick only", async () => {
     const { consolidateOyakataMemoryPure } = await import("@/engine/tick/phases/npc_ai/memory");
-    const world = makeMockWorld({ week: 10 });
-    const oyakata = mockOyakata("oy1", { heyaId: "h1" });
+    const world = createWorldFixture({ week: 10 });
+    const oyakata = createOyakataFixture("oy1", { heyaId: "h1" });
     let evSeq = 0;
     const mkEvent = (summary: string) =>
       mockEngineEvent({
@@ -444,7 +444,7 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
     expect(summaries).toEqual(["dup", "uniq"]);
 
     // An older-tick observation with the same summary must not suppress.
-    const oyakata2 = mockOyakata("oy2", { heyaId: "h1" });
+    const oyakata2 = createOyakataFixture("oy2", { heyaId: "h1" });
     (oyakata2 as { memory?: { observations: unknown[] } }).memory = {
       observations: [{ type: "incident", summary: "dup", importance: 6, tick: 3 }],
     };

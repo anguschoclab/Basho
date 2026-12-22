@@ -9,7 +9,7 @@ import {
   NON_SEKITORI_OVERHEAD_MONTHLY,
   FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
 } from "@/constants/engine/economic";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -51,15 +51,15 @@ describe("Insolvency pressure and wealth stratification", () => {
   it("weak heya bleeds slowly — negative within a year, but not terminal", () => {
     // Weak heya: no koenkai, no sponsors, roster-heavy with non-sekitori
     const rikishi = [
-      mockRikishi("w-r1", { rank: "makushita", division: "makushita", heyaId: "heya-weak" }),
-      mockRikishi("w-r2", { rank: "makushita", division: "makushita", heyaId: "heya-weak" }),
-      mockRikishi("w-r3", { rank: "sandanme", division: "sandanme", heyaId: "heya-weak" }),
-      mockRikishi("w-r4", { rank: "sandanme", division: "sandanme", heyaId: "heya-weak" }),
-      mockRikishi("w-r5", { rank: "jonidan", division: "jonidan", heyaId: "heya-weak" }),
+      createRikishiFixture("w-r1", { rank: "makushita", division: "makushita", heyaId: "heya-weak" }),
+      createRikishiFixture("w-r2", { rank: "makushita", division: "makushita", heyaId: "heya-weak" }),
+      createRikishiFixture("w-r3", { rank: "sandanme", division: "sandanme", heyaId: "heya-weak" }),
+      createRikishiFixture("w-r4", { rank: "sandanme", division: "sandanme", heyaId: "heya-weak" }),
+      createRikishiFixture("w-r5", { rank: "jonidan", division: "jonidan", heyaId: "heya-weak" }),
     ];
     const rikishiMap = toIdMap(rikishi);
 
-    const weakHeya = makeMockHeya("heya-weak", {
+    const weakHeya = createHeyaFixture("heya-weak", {
       funds: 0,
       rikishiIds: rikishi.map((r) => r.id),
       koenkaiBand: "none",
@@ -67,7 +67,7 @@ describe("Insolvency pressure and wealth stratification", () => {
       staffIds: [],
     });
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["heya-weak", weakHeya]]),
       rikishi: rikishiMap,
     });
@@ -92,14 +92,14 @@ describe("Insolvency pressure and wealth stratification", () => {
   it("strong heya with powerful koenkai and T4/T5 sponsors stays solvent", () => {
     // Strong heya: powerful koenkai, high-tier sponsors, sekitori roster
     const rikishi = [
-      mockRikishi("s-r1", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-strong" }),
-      mockRikishi("s-r2", { rank: "ozeki", division: "makuuchi", heyaId: "heya-strong" }),
-      mockRikishi("s-r3", { rank: "maegashira", division: "makuuchi", heyaId: "heya-strong" }),
-      mockRikishi("s-r4", { rank: "makushita", division: "makushita", heyaId: "heya-strong" }),
+      createRikishiFixture("s-r1", { rank: "yokozuna", division: "makuuchi", heyaId: "heya-strong" }),
+      createRikishiFixture("s-r2", { rank: "ozeki", division: "makuuchi", heyaId: "heya-strong" }),
+      createRikishiFixture("s-r3", { rank: "maegashira", division: "makuuchi", heyaId: "heya-strong" }),
+      createRikishiFixture("s-r4", { rank: "makushita", division: "makushita", heyaId: "heya-strong" }),
     ];
     const rikishiMap = toIdMap(rikishi);
 
-    const strongHeya = makeMockHeya("heya-strong", {
+    const strongHeya = createHeyaFixture("heya-strong", {
       funds: 50_000_000,
       rikishiIds: rikishi.map((r) => r.id),
       koenkaiBand: "powerful",
@@ -158,7 +158,7 @@ describe("Insolvency pressure and wealth stratification", () => {
       ],
     ]);
 
-    const world = makeMockWorld({
+    const world = createWorldFixture({
       heyas: new Map([["heya-strong", strongHeya]]),
       rikishi: rikishiMap,
       economy: { sponsorPool: { sponsors, koenkais } },
