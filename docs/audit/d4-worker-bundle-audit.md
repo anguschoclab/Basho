@@ -102,3 +102,32 @@ worker-core. No dead subsystems identified in the top-50 files.
 4. Whatever lands must be verified with `bench-pipelines` + the bundleBudget
    gate, and byte-level determinism is unaffected by any of these levers
    (they move code, not logic).
+
+## Addendum 2026-12-22 (evening) — full-surface census correction
+
+Re-measurement with per-file span attribution over the complete
+`bout/narrative/` directory (`scripts/measure/probe-worker-bundle-composition.ts`,
+artifact 1,220,474 bytes, headroom 29,526 / 2.4%) corrects the lever census
+upward. The original top-file list missed the tail modules:
+
+| file | bytes |
+|---|---|
+| aftermath.ts | 26.7kB |
+| stakes.ts | 22.1kB |
+| context.ts | 12.7kB |
+| frames.ts | 10.1kB |
+| interview.ts | 6.9kB |
+| prelude.ts | 4.5kB |
+| postbout.ts | 4.4kB |
+| helpers.ts | 2.1kB |
+| resolution.ts | 2.1kB |
+| pipeline.ts | 1.1kB |
+| ceremony/personGeography/boutNarrative | 1.4kB |
+| **TOTAL bout-narrative surface** | **94.0kB** |
+
+plus eventPresentation 22.2kB and the almanac-closure narrativeEnrichment
+3.9kB — **total honest relocation lever ~120kB**, not the ~134kB originally
+estimated (which included the non-relocatable chainRegistry 42.6kB) nor the
+~70kB bout-only top-file figure. Individual module disposition (interview/
+ceremony may have non-bout consumers) is Phase-2/3 inventory work in the
+approved relocation program.

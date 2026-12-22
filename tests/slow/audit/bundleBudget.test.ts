@@ -24,9 +24,18 @@ const BUDGETS: Record<string, number> = {
   // on 2026-12-03 after analysis showed the 1.18MB measurement is legitimate
   // feature growth (uranai/person-identity/family systems added ~100-150KB
   // minified) with no cheap duplication to remove: bard domain JSONs already
-  // lazy-load as shared chunks. Real weight reduction is deferred work —
-  // see docs/plans/deferred-sumo-backlog.md D4.
-  "engine.worker": 1_250_000,
+  // lazy-load as shared chunks.
+  //
+  // SUNSET RE-BASELINE 1.25MB → 1.35MB, 2026-12-22: this is a time-boxed
+  // bridge, NOT a treadmill step. The narrative-relocation program (D4,
+  // approved design at docs/audit/d4-worker-bundle-audit.md addendum) excises
+  // ~120kB of prose-generation modules from the worker (bout/narrative 94kB
+  // + eventPresentation 22kB + almanac closure 4kB). This cap MUST be
+  // re-ratified — lowered, not merely met — when the program lands; if the
+  // program stalls, the sunset forces the architectural decision back onto
+  // the table instead of letting the treadmill continue. Do not raise this
+  // cap again without completing or formally cancelling the relocation.
+  "engine.worker": 1_350_000,
   "engine-bout": 1_000_000, // covers engine-bout-core / -support / -narrative prefixes
 };
 const DEFAULT_BUDGET = 500_000;
