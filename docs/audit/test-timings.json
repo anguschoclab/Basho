@@ -117,8 +117,8 @@
     },
     "fast": {
       "totalDurationMs": 118655,
-      "fileCount": 1353,
-      "testCount": 12580,
+      "fileCount": 1354,
+      "testCount": 12593,
       "files": [
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -5988,6 +5988,11 @@
         {
           "file": "tests/unit/store/culturalCommandFlow.test.ts",
           "testCount": 2,
+          "durationMs": 15
+        },
+        {
+          "file": "tests/unit/engine/utils/patchDiff.test.ts",
+          "testCount": 13,
           "durationMs": 15
         },
         {

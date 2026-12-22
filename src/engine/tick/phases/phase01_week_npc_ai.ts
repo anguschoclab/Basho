@@ -241,18 +241,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
         mergeAbsorb
       );
 
-      // Minimal-patch conversion (D6 write-volume extinction): the full-clone
-      // oyakata write cost ~32 leaves per NPC heya per week at 93.7% no-op —
-      // 30/66 weekly patches were fully redundant. `nextOya` is a shallow
-      // clone chain mutated purely by key reassignment (verified: persona keys
-      // are reference-stable, memory/mood/cooldowns are rebuilt fresh).
-      // diffToPatch recurses into the memory structure — top-level diffing
-      // alone still wrote coreDirectives/planHistory/opponentModels at 100%
-      // no-op whenever any sibling memory leaf changed.
-      const oyaPatch = diffToPatch(nextOya, oyakata);
-      if (oyaPatch !== undefined) {
-        builder.updateOyakata(nextOya.id, oyaPatch as DeepPartial<Oyakata>);
-      }
+      writeOyakataMinimalPatch(builder, nextOya, oyakata);
 
       // Member list is shared by mentors + sparring assignment — build once
       // per heya instead of twice (dedupeIdList + a map.get per member).
@@ -719,6 +708,25 @@ function applyPostDecisionBookkeeping(
  * memory snapshot. Fold the cooldown stamps into nextOya.memory so the
  * final updateOyakata doesn't overwrite them.
  */
+/** Minimal-patch oyakata write (D6 write-volume extinction): the full-clone
+ *  write cost ~32 leaves per NPC heya per week at 93.7% no-op — 30/66 weekly
+ *  patches were fully redundant. `nextOya` is a shallow clone chain mutated
+ *  purely by key reassignment (verified: persona keys are reference-stable,
+ *  memory/mood/cooldowns are rebuilt fresh). diffToPatch recurses into the
+ *  memory structure — top-level diffing alone still wrote
+ *  coreDirectives/planHistory/opponentModels at 100% no-op whenever any
+ *  sibling memory leaf changed. */
+function writeOyakataMinimalPatch(
+  builder: ReturnType<typeof createImpactBuilder>,
+  nextOya: Oyakata,
+  baseOyakata: Oyakata
+): void {
+  const oyaPatch = diffToPatch(nextOya, baseOyakata);
+  if (oyaPatch !== undefined) {
+    builder.updateOyakata(nextOya.id, oyaPatch as DeepPartial<Oyakata>);
+  }
+}
+
 function foldExecutionCooldowns(
   world: WorldState,
   nextOya: Oyakata,
