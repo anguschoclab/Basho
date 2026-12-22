@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { createPlan } from "@/engine/npc/StrategicPlanner";

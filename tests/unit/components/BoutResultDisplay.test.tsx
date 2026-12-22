@@ -1,10 +1,10 @@
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { BoutResultDisplay } from "@/components/basho/BoutResultDisplay";
 import type { BoutResult } from "@/engine/types/basho";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()

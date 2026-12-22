@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, SuitorRef } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
 import { buildCombatProfile } from "@/engine/bout/archetype";
@@ -9,7 +8,7 @@ import { buildCombatProfile } from "@/engine/bout/archetype";
 type Suitor = SuitorRef;
 
 function inTalksCandidate(suitors: Suitor[]): TalentCandidate {
-  return MockFactory.createCandidate("c1", {
+  return createCandidate("c1", {
     personId: "c1",
     name: "Test Prospect",
     originRegion: "Japan",
@@ -43,7 +42,7 @@ function worldWith(opts: {
   const weak = makeMockHeya("weak", { reputation: opts.weakRep ?? 50 });
   const staff = new Map();
   if (opts.scoutSkill != null) {
-    const scout = MockFactory.createStaff("scout-1", {
+    const scout = createStaff("scout-1", {
       heyaId: "strong",
       role: "scout",
       skill: opts.scoutSkill,

@@ -25,7 +25,7 @@ import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { TalentCandidate } from "@/engine/types/talent";
@@ -41,7 +41,7 @@ function worldWithRikishi(list: Rikishi[]): WorldState {
 }
 
 function tdCandidate(id: string, tier: "makushita" | "sandanme"): TalentCandidate {
-  return MockFactory.createCandidate(id as Id, {
+  return createCandidate(id as Id, {
     candidateId: id as Id,
     tsukedashi: tier,
     availabilityState: "available",

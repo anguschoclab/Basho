@@ -11,7 +11,7 @@ import {
 } from "@/engine/generation/avatarGenerator";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createAcademyStaff, createCandidate, createProspect } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function stripAvatars(world: WorldState): void {
@@ -61,7 +61,7 @@ describe("ensureAvatarIdentities", () => {
 
   it("backfills pool candidates seeded by personId", () => {
     const world = generateInitialWorld("avatar-backfill-cand");
-    const candidate = MockFactory.createCandidate("cand-bf-1", {
+    const candidate = createCandidate("cand-bf-1", {
       personId: "PS-BF0001",
       name: "Backfill Test",
     });
@@ -83,8 +83,8 @@ describe("ensureAvatarIdentities", () => {
       budget: 0,
       totalGraduated: 0,
       lastIntakeYear: 0,
-      prospects: [MockFactory.createProspect("pros-bf-1", { shikona: "P", age: 16 })],
-      staff: [MockFactory.createAcademyStaff("astaff-bf-1", { role: "head_coach", name: "S", quality: 50, age: 45 })],
+      prospects: [createProspect("pros-bf-1", { shikona: "P", age: 16 })],
+      staff: [createAcademyStaff("astaff-bf-1", { role: "head_coach", name: "S", quality: 50, age: 45 })],
     };
 
     ensureAvatarIdentities(world);
@@ -129,8 +129,8 @@ describe("ensureAvatarIdentities", () => {
       totalGraduated: 0,
       lastIntakeYear: 0,
       prospects: [
-        MockFactory.createProspect("pros-mn", { shikona: "T", age: 16, region: "Mongolia" }),
-        MockFactory.createProspect("pros-ao", { shikona: "K", age: 16, region: "Aomori" }),
+        createProspect("pros-mn", { shikona: "T", age: 16, region: "Mongolia" }),
+        createProspect("pros-ao", { shikona: "K", age: 16, region: "Aomori" }),
       ],
       staff: [],
     };

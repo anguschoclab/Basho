@@ -11,11 +11,11 @@ import { describe, it, expect } from "vitest";
 import { offerCandidate } from "@/engine/generation/TalentPoolOffers";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const tdCandidate = (overrides: Partial<TalentCandidate> = {}): TalentCandidate =>
-  MockFactory.createCandidate("c-td", {
+  createCandidate("c-td", {
     personId: "p-td",
     birthYear: 2008, // 24 in 2032
     nationality: "Japan",

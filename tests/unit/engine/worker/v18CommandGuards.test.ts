@@ -28,7 +28,7 @@ import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { economyCommands } from "@/engine/worker/commands/economy";
 import { governanceCommands } from "@/engine/worker/commands/governance";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -257,7 +257,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         staff: new Map([
-          ["npc-scout", MockFactory.createStaff("npc-scout", { heyaId: NPC, role: "scout" })],
+          ["npc-scout", createStaff("npc-scout", { heyaId: NPC, role: "scout" })],
         ]),
       })
     );
@@ -276,7 +276,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       twoHeyaWorld([], {
         recruitment: {
           talentPool: MockFactory.createTalentPool({
-            candidates: { c1: MockFactory.createCandidate("c1") },
+            candidates: { c1: createCandidate("c1") },
           }),
         },
         economy: {},
@@ -299,7 +299,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       twoHeyaWorld([], {
         recruitment: {
           candidatePool: MockFactory.createTalentPool({
-            candidates: { c1: MockFactory.createCandidate("c1") },
+            candidates: { c1: createCandidate("c1") },
           }),
         },
         economy: {},
@@ -320,7 +320,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       twoHeyaWorld([], {
         recruitment: {
           talentPool: MockFactory.createTalentPool({
-            candidates: { c1: MockFactory.createCandidate("c1") },
+            candidates: { c1: createCandidate("c1") },
           }),
         },
         economy: {},

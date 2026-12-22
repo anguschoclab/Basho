@@ -9,7 +9,7 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -346,7 +346,7 @@ describe("F1 myoseki purchase canonical contract", () => {
 describe("F2 candidate signing eligibility", () => {
   function candidateWorld(age: number, tsukedashi?: "makushita" | "sandanme") {
     const world = makeMockWorld({ year: 2026, week: 10 });
-    const cand = MockFactory.createCandidate("cand-1", {
+    const cand = createCandidate("cand-1", {
       birthYear: 2026 - age,
       ...(tsukedashi ? { tsukedashi } : {}),
     });

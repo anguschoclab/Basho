@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { evaluatePlanOutcome, computePlanBaseline } from "@/engine/npc/planOutcomes";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { AIPlan } from "@/engine/npc/types";
@@ -8,7 +8,6 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import type { Rank } from "@/engine/types/banzuke";
-import { mockBashoResult } from "@tests/unit/engine/utils";
 
 /**
  * WS2 contract tests — plan outcome evaluation.

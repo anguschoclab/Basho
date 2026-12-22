@@ -5,8 +5,7 @@ import * as GameContext from "@/state/game/useGame";
 import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -69,7 +68,7 @@ let mockCandidates: CandidateDigestEntry[] = [];
 
 function makeCandidate(id: string, overrides: Partial<CandidateDigestEntry> = {}): CandidateDigestEntry {
   return {
-    ...MockFactory.createCandidate(id),
+    ...createCandidate(id),
     scoutLevel: 0,
     perceivedSeed: 50,
     scoutInfo: { label: "Unknown", color: "gray", narrative: "" },

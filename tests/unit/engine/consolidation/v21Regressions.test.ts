@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createSponsor, createSponsorRelationship, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
@@ -21,7 +21,6 @@ import type { Sponsor, SponsorRelationship } from "@/engine/types/sponsors";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngForWorld } from "@/engine/core/rng";
 import type { Id } from "@/engine/types/common";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // ── V21-05: swappable division-playoff stub (set per-test) ─────────────────
@@ -169,7 +168,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
 // reverts the first's endsAtTick/strength.
 describe("V21-02 — sponsor renewal reads the resolved pool, not the base snapshot", () => {
   function mkRel(relId: string, targetId: string): SponsorRelationship {
-    return MockFactory.createSponsorRelationship(relId, {
+    return createSponsorRelationship(relId, {
       sponsorId: "s1",
       targetType: "heya",
       targetId,
@@ -181,7 +180,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
   }
 
   function sponsorWorld(): { world: WorldState; sponsor: Sponsor } {
-    const sponsor = MockFactory.createSponsor("s1", {
+    const sponsor = createSponsor("s1", {
       relationships: [mkRel("rel-1", "h1"), mkRel("rel-2", "h2")],
       loyalty: 50,
     });

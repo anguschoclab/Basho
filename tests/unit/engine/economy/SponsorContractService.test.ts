@@ -3,11 +3,10 @@ import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
-  const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {
+  const rel: SponsorRelationship = createSponsorRelationship("rel1", {
     sponsorId: "s1",
     targetType: "heya",
     targetId: "h1",
@@ -16,7 +15,7 @@ function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
     startedAtTick: 48,
     endsAtTick: 100,
   });
-  return MockFactory.createSponsor("s1", {
+  return createSponsor("s1", {
     displayName: "Test Sponsor",
     category: "local_business",
     tier: "T2",
@@ -59,7 +58,7 @@ function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
  */
 describe("renewSponsorContract — kōenkai mirror consistency (V22-20)", () => {
   function makeMirroredWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
-    const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {
+    const rel: SponsorRelationship = createSponsorRelationship("rel1", {
       sponsorId: "s1",
       targetType: "heya",
       targetId: "h1",
@@ -68,14 +67,14 @@ describe("renewSponsorContract — kōenkai mirror consistency (V22-20)", () => 
       startedAtTick: 4,
       endsAtTick: 40,
     });
-    const sponsor = MockFactory.createSponsor("s1", {
+    const sponsor = createSponsor("s1", {
       displayName: "Mirrored Sponsor",
       tier: "T2",
       loyalty: 50,
       active: true,
       relationships: [rel],
     });
-    const koenkai = MockFactory.createKoenkai("KN-H1", {
+    const koenkai = createKoenkai("KN-H1", {
       heyaId: "h1",
       members: [rel],
     });

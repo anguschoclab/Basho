@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { TalentCandidate } from "@/engine/types/talent";
@@ -23,7 +23,7 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
     let gemCandidate: TalentCandidate | undefined;
     for (let i = 1; i <= 20; i++) {
       const cId = `gem-c${i}` as Id;
-      const candidate = MockFactory.createCandidate(cId, {
+      const candidate = createCandidate(cId, {
         candidateId: cId,
         talentSeed: 95,
         availabilityState: "available",
@@ -45,7 +45,7 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
     const visibleIds: string[] = [gemId];
     for (let i = 1; i <= 10; i++) {
       const dId = `decoy-d${i}`;
-      candidates[dId] = MockFactory.createCandidate(dId as Id, {
+      candidates[dId] = createCandidate(dId as Id, {
         candidateId: dId as Id,
         talentSeed: 20,
         availabilityState: "available",

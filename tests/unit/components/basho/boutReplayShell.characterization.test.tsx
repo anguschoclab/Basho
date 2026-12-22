@@ -8,6 +8,7 @@
  * ReplayHeader, narration feed, controls wiring, and seek-handle passthrough.
  * Must pass unchanged before AND after the extraction.
  */
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
@@ -57,7 +58,6 @@ import { BoutReplayViewer } from "@/components/basho/BoutReplayViewer";
 import { BoutReplay3D } from "@/components/basho/boutReplay3d/BoutReplay3D";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import type { BoutResult } from "@/engine/types/basho";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 const result = mockBoutResult({
   boutId: "b1",

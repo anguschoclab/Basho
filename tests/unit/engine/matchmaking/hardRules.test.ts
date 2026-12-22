@@ -16,11 +16,9 @@ import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/LowerDivisionSwiss";
 import { reconcileFutureScheduleForWithdrawals } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 const mk = (id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi =>
   mockRikishi(id, { id, heyaId, division: "makuuchi", ...overrides });
@@ -64,7 +62,7 @@ describe("no rematches outside ketteisen", () => {
   it("a faced pair is not re-paired on a later day", () => {
     const basho = makeMockBasho({ day: 9 });
     // Seed a prior meeting into the card so the faced-set contains a↔b.
-    basho.matches.push(MockFactory.createMatchSchedule(3, "a", "b", {
+    basho.matches.push(createMatchSchedule(3, "a", "b", {
       boutId: "m-prior",
       result: mockBoutResult({ winnerRikishiId: "a", loserRikishiId: "b", kimarite: "yorikiri" }),
     }));

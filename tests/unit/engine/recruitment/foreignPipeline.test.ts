@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -51,7 +51,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   }
 
   function foreigner(id: string, talentSeed: number): TalentCandidate {
-    return MockFactory.createCandidate(id as Id, {
+    return createCandidate(id as Id, {
       candidateId: id as Id,
       nationality: "Mongolia",
       talentSeed,
@@ -60,7 +60,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   }
 
   function domestic(id: string, talentSeed: number): TalentCandidate {
-    return MockFactory.createCandidate(id as Id, {
+    return createCandidate(id as Id, {
       candidateId: id as Id,
       nationality: "Japan",
       talentSeed,

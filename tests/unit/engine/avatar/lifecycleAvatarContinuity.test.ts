@@ -19,13 +19,12 @@ import {
   getYouthAcademy,
 } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeCandidate(personId: string): TalentCandidate {
-  return MockFactory.createCandidate(`${personId}-cand`, {
+  return createCandidate(`${personId}-cand`, {
     personId,
     name: "Continuity Test",
     birthYear: 2005,

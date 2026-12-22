@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import {
   listVisibleCandidates,
   resolveForeignRegionalPresence,
@@ -18,22 +17,22 @@ function buildForeignPresenceScenario(regionalPresence?: Record<string, number>)
   });
 
   const tp = ensureTalentPoolState(world);
-  const mongol = MockFactory.createCandidate("c-mongol", {
+  const mongol = createCandidate("c-mongol", {
     originRegion: "Mongolia",
     nationality: "Mongolia",
     visibilityBand: "public",
   });
-  const russian = MockFactory.createCandidate("c-russia", {
+  const russian = createCandidate("c-russia", {
     originRegion: "Russia",
     nationality: "Russia",
     visibilityBand: "public",
   });
-  const brazilian = MockFactory.createCandidate("c-brazil", {
+  const brazilian = createCandidate("c-brazil", {
     originRegion: "Brazil",
     nationality: "Brazil",
     visibilityBand: "public",
   });
-  const kazakh = MockFactory.createCandidate("c-kazakh", {
+  const kazakh = createCandidate("c-kazakh", {
     originRegion: "Kazakhstan",
     nationality: "Kazakhstan",
     visibilityBand: "public",

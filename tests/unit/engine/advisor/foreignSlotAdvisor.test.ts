@@ -7,12 +7,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate, TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
-  return MockFactory.createCandidate("c-x", {
+  return createCandidate("c-x", {
     personId: "p-x",
     name: "Foreign Star",
     birthYear: 2005,

@@ -2,13 +2,12 @@ import { describe, it, expect } from "vitest";
 import { processSponsorChurn } from "@/engine/economy/sponsorshipMutations";
 import { filterEligibleSponsors } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
 import type { Koenkai } from "@/engine/types/sponsors";
 
 describe("sponsor churn — free agency not death", () => {
   it("churned sponsor stays active and re-eligible for other heyas", () => {
-    const sponsor = MockFactory.createSponsor("sp-1", {
+    const sponsor = createSponsor("sp-1", {
       relationships: [
         {
           relId: "rel-sp-1",
@@ -73,7 +72,7 @@ describe("sponsor churn — free agency not death", () => {
 
 describe("sponsor re-sign cooldown", () => {
   function churnedWorld() {
-    const sponsor = MockFactory.createSponsor("sp-1", {
+    const sponsor = createSponsor("sp-1", {
       relationships: [
         {
           relId: "rel-sp-1",

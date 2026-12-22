@@ -20,9 +20,8 @@ import type { CareerSnapshot } from "@/engine/types/history";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
-import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, createStaff, mockBoutResult } from "@tests/helpers/utils/factoryCore";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -178,7 +177,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
 
 describe("perceivedTalentSeed scout count (PR #939)", () => {
   function makeCandidate(): TalentCandidate {
-    return MockFactory.createCandidate("c1", {
+    return createCandidate("c1", {
     candidateId: "c1",
     personId: "p1",
     name: "Test Candidate",
@@ -202,7 +201,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
     const staffIds: string[] = [];
     for (let i = 0; i < scoutCount; i++) {
       const id = `scout-${i}`;
-      staff.set(id, MockFactory.createStaff(id, { heyaId: "h1", role: "scout", careerPhase: "established" }));
+      staff.set(id, createStaff(id, { heyaId: "h1", role: "scout", careerPhase: "established" }));
       staffIds.push(id);
     }
     heya.staffIds = staffIds;

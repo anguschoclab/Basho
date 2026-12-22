@@ -22,8 +22,7 @@ import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import { collectSource, SRC } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { EventCategory } from "@/engine/types/events";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createSponsor } from "@tests/helpers/utils/factoryCore";
 
 /**
  * All 19 EventCategory values defined in the type system.
@@ -162,7 +161,7 @@ function buildPlaythroughWorld(): WorldState {
   ]);
 
   // Create a sponsor pool with one sponsor that has a relationship
-  const sponsor = MockFactory.createSponsor("sp1", {
+  const sponsor = createSponsor("sp1", {
     displayName: "Test Sponsor Corp",
     category: "regional_corporation",
     tier: "T2",

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { boundHistoryArrays } from "@/engine/tick/phases/boundHistoryArrays";
 import type { BashoResult, AwardLogEntry } from "@/engine/types/basho";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { mockBashoResult } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 
 function makeBashoResult(id: string, year: number): BashoResult {
   return mockBashoResult({ id, year, yusho: "r1" });

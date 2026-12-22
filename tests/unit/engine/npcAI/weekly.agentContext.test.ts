@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { AIPlan } from "@/engine/npc/types";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { assertDefined } from "@tests/helpers/assertions";
 
 /**
@@ -65,8 +64,8 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
     world.recruitment.talentPool = {
       ...mockTalentPoolState(),
       candidates: {
-        weak: MockFactory.createCandidate("weak", { talentSeed: 30, availabilityState: "available" }),
-        strong: MockFactory.createCandidate("strong", { talentSeed: 95, availabilityState: "available" }),
+        weak: createCandidate("weak", { talentSeed: 30, availabilityState: "available" }),
+        strong: createCandidate("strong", { talentSeed: 95, availabilityState: "available" }),
       },
     };
     const decision = makeNPCWeeklyDecision(world, "h1");

@@ -21,7 +21,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_candidate_pool } from "@/engine/tick/phases/phase01_week_candidate_pool";
 import { poachCandidate } from "@/engine/generation/CandidatePoolService";
 import { finalizeSignedCandidates } from "@/engine/generation/TalentPoolService";
@@ -41,7 +41,7 @@ const CAND = "cand-1" as Id;
  * so the player deterministically wins any honest deadline resolution).
  */
 function watchedCandidateWorld(week = 1): WorldState {
-  const candidate = MockFactory.createCandidate(CAND, {
+  const candidate = createCandidate(CAND, {
     talentSeed: 70,
     availabilityState: "available",
   });
@@ -131,7 +131,7 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
 
 describe("S7-4b — signed candidatePool entries are materialized into rikishi", () => {
   it("mints a rikishi when a watchlist candidate is resolved 'signed' to the player's heya", () => {
-    const candidate = MockFactory.createCandidate(CAND, {
+    const candidate = createCandidate(CAND, {
       availabilityState: "signed",
       competingSuitors: [
         {

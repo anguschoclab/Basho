@@ -9,13 +9,13 @@
 import { describe, it, expect } from "vitest";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { TalentCandidate, TalentPoolState } from "@/engine/types/talent";
 import { SIBLING_MAX_AGE_GAP } from "@/constants/engine/generation";
 
 function fixture(seed: string) {
-  const candidate: TalentCandidate = MockFactory.createCandidate("cand-1", {
+  const candidate: TalentCandidate = createCandidate("cand-1", {
     availabilityState: "signed",
     competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
     originRegion: "Aomori",

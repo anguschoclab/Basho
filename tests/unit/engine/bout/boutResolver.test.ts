@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout, simulateBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createSponsor } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -203,7 +202,7 @@ describe("resolveBout — kensho banners", () => {
     for (let i = 0; i < 10; i++) {
       sponsors.set(
         `s${i}`,
-        MockFactory.createSponsor(`s${i}`, {
+        createSponsor(`s${i}`, {
           active: true,
           tier: "T5",
           prestigeAffinity: 50,

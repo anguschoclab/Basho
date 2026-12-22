@@ -4,14 +4,13 @@
  * hatakikomi finish — "the tricky move backfired, down on his hands").
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { rngFromSeed } from "@/engine/core/rng";
 import type { BashoState, BoutLogEntry, MatchSchedule } from "@/engine/types/basho";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => `hb-${i}`);
 
@@ -106,7 +105,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
       },
       cyclePhase: "active_basho",
     });
-    const match = MockFactory.createMatchSchedule(11, east.id, west.id);
+    const match = createMatchSchedule(11, east.id, west.id);
     const result = makeBoutResult({
       winner: "west",
       winnerRikishiId: west.id,
@@ -133,7 +132,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
       },
       cyclePhase: "active_basho",
     });
-    const match = MockFactory.createMatchSchedule(11, east.id, west.id);
+    const match = createMatchSchedule(11, east.id, west.id);
     const result = makeBoutResult({
       winner: "west",
       winnerRikishiId: west.id,

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectBashoSummary, projectBoutRow } from "@/presenters/projections/bashoUI";
-import { mockBoutResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, BashoResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { IdMapRuntime } from "@/engine/types/common";

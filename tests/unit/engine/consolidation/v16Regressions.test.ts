@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 /**
@@ -128,8 +128,8 @@ describe("V16-B12b talent-pool materialization roster", () => {
     const { resolveImpacts } = await import("@/engine/core/ImpactResolver");
 
     const heya = makeMockHeya("npc-heya", { rikishiIds: ["incumbent-1"] });
-    const c1 = MockFactory.createCandidate("cand-1");
-    const c2 = MockFactory.createCandidate("cand-2");
+    const c1 = createCandidate("cand-1");
+    const c2 = createCandidate("cand-2");
     const world = makeMockWorld({
       heyas: new Map([["npc-heya", heya]]),
       economy: {},

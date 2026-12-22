@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import {
   getForeignCountInHeya,
   getForeignCountsByHeya,
@@ -20,7 +20,7 @@ function addSignedForeignCandidate(
   heyaId: string,
   nationality = "Mongolia"
 ): void {
-  const candidate = MockFactory.createCandidate(candidateId as Id, {
+  const candidate = createCandidate(candidateId as Id, {
     nationality,
     availabilityState: "signed",
     competingSuitors: [
@@ -103,7 +103,7 @@ describe("getForeignCountInHeya", () => {
       rikishi: new Map(),
     });
     if (world.recruitment.talentPool) {
-      const available = MockFactory.createCandidate("cand-avail" as Id, {
+      const available = createCandidate("cand-avail" as Id, {
         nationality: "Mongolia",
         availabilityState: "available",
         competingSuitors: [],
@@ -111,7 +111,7 @@ describe("getForeignCountInHeya", () => {
       world.recruitment.talentPool.candidates["cand-avail"] = available;
       world.recruitment.talentPool.pools.foreign.candidatesVisible.push("cand-avail");
 
-      const inTalks = MockFactory.createCandidate("cand-talks" as Id, {
+      const inTalks = createCandidate("cand-talks" as Id, {
         nationality: "Mongolia",
         availabilityState: "in_talks",
         competingSuitors: [

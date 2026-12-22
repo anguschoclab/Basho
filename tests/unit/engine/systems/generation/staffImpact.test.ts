@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getHeyaStaffBonuses } from "@/engine/economy/staff";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
 
 describe("Staff System Integration", () => {
   it("should calculate aggregate stacking bonuses for multiple staff", () => {
@@ -9,14 +8,14 @@ describe("Staff System Integration", () => {
     const heyaId = "test-heya";
 
     // Create 2 Technique Coaches with 'strong' competence (+0.15 each)
-    const staff1 = MockFactory.createStaff("s1", {
+    const staff1 = createStaff("s1", {
       name: "Coach A",
       role: "technique_coach",
       competenceBands: { primary: "strong" },
       heyaId,
     });
 
-    const staff2 = MockFactory.createStaff("s2", {
+    const staff2 = createStaff("s2", {
       name: "Coach B",
       role: "technique_coach",
       competenceBands: { primary: "strong" },
@@ -43,7 +42,7 @@ describe("Staff System Integration", () => {
     const world = makeMockWorld();
     const heyaId = "test-heya";
 
-    const staff1 = MockFactory.createStaff("s1", {
+    const staff1 = createStaff("s1", {
       name: "Tired Coach",
       role: "conditioning_coach",
       fatigue: 100, // 100% fatigue = 50% effectiveness

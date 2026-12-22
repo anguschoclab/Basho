@@ -14,8 +14,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { mockBoutResult } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import type { KimariteId } from "@/engine/types/combat";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

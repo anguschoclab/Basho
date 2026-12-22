@@ -2,10 +2,10 @@
  * T1.3 — announcer commentary projection: broadcast-style lines derived
  * ONLY from real bout facts (kimarite, upset, kinboshi, win streaks).
  */
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { generateAnnouncerLines } from "@/presenters/projections/commentaryProjections";
 import type { BoutResult } from "@/engine/types/basho";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 const base = mockBoutResult({
   boutId: "b1",

@@ -3,7 +3,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { TalentPoolService } from "@/engine/generation/TalentPoolService";
 import { mockTalentPoolState } from "@tests/unit/engine/utils";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createCandidate } from "@tests/helpers/utils/factoryCore";
 
 describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD pick challengers from the talent pool if available", () => {
@@ -19,7 +19,7 @@ describe("Global Cup & Talent Pool Parity", () => {
     for (const pt of ["high_school", "university", "foreign"] as const) {
       tp.pools[pt] = { ...tp.pools[pt], candidatesHidden: [], candidatesVisible: [] };
     }
-    tp.candidates[foreignCandidateId] = MockFactory.createCandidate(foreignCandidateId, {
+    tp.candidates[foreignCandidateId] = createCandidate(foreignCandidateId, {
       name: "Mongolian Beast",
       nationality: "Mongolia",
       talentSeed: 99,

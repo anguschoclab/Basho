@@ -6,8 +6,7 @@ import {
   isSponsorPlayerRelevant,
 } from "@/engine/npc/eventSurfacing";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 
@@ -18,7 +17,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
 
   describe("Recruitment Surfacing", () => {
     it("surfaces headline importance for player-competed talent", () => {
-      const candidate = MockFactory.createCandidate("c1", {
+      const candidate = createCandidate("c1", {
         competingSuitors: [
           { heyaId: playerHeyaId, interestBand: "high", offerType: "standard", deadlineWeek: 10 },
         ],
@@ -28,7 +27,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
     });
 
     it("surfaces major importance for scouted talent", () => {
-      const candidate = MockFactory.createCandidate("c2");
+      const candidate = createCandidate("c2");
       const pool = assertDefined(
         world.recruitment.talentPool,
         "generated world must include a talent pool"
@@ -41,7 +40,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
     });
 
     it("surfaces notable importance for prodigies", () => {
-      const candidate = MockFactory.createCandidate("c3", { isEmergentProdigy: true } as Partial<import("@/engine/types/talent").TalentCandidate>);
+      const candidate = createCandidate("c3", { isEmergentProdigy: true } as Partial<import("@/engine/types/talent").TalentCandidate>);
       const importance = isRecruitmentPlayerRelevant(world, candidate);
       expect(importance).toBe("notable");
     });

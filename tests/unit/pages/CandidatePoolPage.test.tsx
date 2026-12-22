@@ -4,8 +4,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import CandidatePoolPage from "@/pages/CandidatePoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -73,7 +72,7 @@ const mockScoutLevels = new Map<string, number>();
 function makeCandidate(id: string, overrides: Partial<TalentCandidate> & { scoutLevel?: number } = {}): TalentCandidate {
   const { scoutLevel, ...candidateOverrides } = overrides;
   mockScoutLevels.set(id, scoutLevel ?? 50);
-  return MockFactory.createCandidate(id, candidateOverrides);
+  return createCandidate(id, candidateOverrides);
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {

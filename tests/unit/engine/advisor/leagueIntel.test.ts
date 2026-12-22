@@ -8,9 +8,8 @@
 import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function baseWorld(): WorldState {
@@ -128,7 +127,7 @@ describe("AdvisorService — WS7 league intel", () => {
   it("flags a contested foreign recruit while the player's slot is free", () => {
     const world = baseWorld();
     const pool = MockFactory.createTalentPool();
-    const foreignStar = MockFactory.createCandidate("fc-star", {
+    const foreignStar = createCandidate("fc-star", {
       nationality: "Mongolia",
       isEmergentProdigy: true,
       availabilityState: "available",
@@ -153,7 +152,7 @@ describe("AdvisorService — WS7 league intel", () => {
     const player = world.heyas.get("h-player")!;
     player.rikishiIds = ["r-foreign"];
     const pool = MockFactory.createTalentPool();
-    const foreignStar = MockFactory.createCandidate("fc-star", {
+    const foreignStar = createCandidate("fc-star", {
       nationality: "Mongolia",
       isEmergentProdigy: true,
       availabilityState: "available",

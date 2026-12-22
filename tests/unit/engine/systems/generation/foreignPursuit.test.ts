@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -29,7 +29,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   const tp = MockFactory.createTalentPool({});
   // Two strong domestics — their bids outrank any foreign pursuit bid.
   for (const cid of ["dom-1", "dom-2"]) {
-    const c = MockFactory.createCandidate(cid as Id, {
+    const c = createCandidate(cid as Id, {
       candidateId: cid as Id,
       nationality: "Japan",
       talentSeed: 98,
@@ -39,7 +39,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
     tp.pools.high_school.candidatesVisible.push(cid);
   }
   // One weak foreigner — loses every head-to-head on bid amount.
-  const gaijin = MockFactory.createCandidate("gaijin" as Id, {
+  const gaijin = createCandidate("gaijin" as Id, {
     candidateId: "gaijin" as Id,
     nationality: "Mongolia",
     talentSeed: 20,

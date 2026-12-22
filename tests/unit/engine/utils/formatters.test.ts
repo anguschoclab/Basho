@@ -1,6 +1,6 @@
+import { mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import type { EngineEvent } from "@/engine/types/events";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 import {
   formatStance,
   formatSaveDate,

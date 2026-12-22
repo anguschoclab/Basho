@@ -4,8 +4,7 @@ import { render, screen, fireEvent, cleanup, act } from "@testing-library/react"
 import * as GameContext from "@/state/game/useGame";
 import StaffPage from "@/pages/StaffPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { Staff } from "@/engine/types/staff";
 
 vi.mock("@/state/game/useGame");
@@ -113,7 +112,7 @@ const STORAGE_KEY = "basho_sort_staff";
 let mockStaff: Staff[] = [];
 
 function makeStaff(id: string, overrides: Partial<Staff> = {}): Staff {
-  return MockFactory.createStaff(id, {
+  return createStaff(id, {
     role: "assistant_oyakata",
     competenceBands: { primary: "strong" },
     reputationBand: "respected",

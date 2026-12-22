@@ -22,8 +22,7 @@ import { rikishiCodec } from "@/engine/persistence/codec/rikishiCodec";
 import { heyaCodec } from "@/engine/persistence/codec/entities";
 import { SaveValidationError } from "@/engine/persistence/codec/core";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 

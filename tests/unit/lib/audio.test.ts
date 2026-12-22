@@ -1,8 +1,8 @@
+import { mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SOUND_MAP } from "@/constants/audio/soundMap";
 import { isAudioEnabled, playForEvent } from "@/lib/audio";
 import type { EngineEvent } from "@/engine/types/events";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 
 /**
  * T2-G5: the audio layer — importance→tone map keeps minor events silent, and

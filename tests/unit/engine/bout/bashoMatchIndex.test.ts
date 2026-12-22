@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildBashoMatchIndex } from "@/engine/bout/bashoMatchIndex";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
-import { createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
-import { mockBoutResult } from "@tests/unit/engine/utils";
+import { createBashoFixture as makeMockBasho, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeMatch(boutId: string, day: number, eastId = "east", westId = "west"): MatchSchedule {

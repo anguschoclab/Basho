@@ -15,13 +15,12 @@ import {
   foreignSlotBidAggression,
   foreignRetentionMultiplier,
 } from "@/engine/npc/ForeignSlotPolicy";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
-  return MockFactory.createCandidate("c1", overrides);
+  return createCandidate("c1", overrides);
 }
 
 function makeOyakata(overrides: Partial<Oyakata>): Oyakata {

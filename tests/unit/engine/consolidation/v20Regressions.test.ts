@@ -7,9 +7,8 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
@@ -252,7 +251,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
       ]);
       world.playerHeyaId = playerHeya.id;
 
-      const cand = MockFactory.createCandidate("c1", { availabilityState: "signed" });
+      const cand = createCandidate("c1", { availabilityState: "signed" });
       const candidates = { c1: cand };
       const pools = MockFactory.createTalentPool().pools;
 
@@ -297,14 +296,14 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
     );
 
     const pool = MockFactory.createTalentPool();
-    const signed = MockFactory.createCandidate("c-signed", {
+    const signed = createCandidate("c-signed", {
       availabilityState: "signed",
       personId: "p-signed",
       competingSuitors: [
         { heyaId: npcHeya.id, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
       ],
     });
-    const open = MockFactory.createCandidate("c-open", {
+    const open = createCandidate("c-open", {
       availabilityState: "available",
       personId: "p-open",
     });

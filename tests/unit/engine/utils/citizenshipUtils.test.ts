@@ -8,8 +8,7 @@ import {
 } from "@/engine/utils/citizenshipUtils";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
 import { SeededRNG } from "@/engine/core/rng";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createCandidate } from "@tests/helpers/utils/factoryCore";
 
 describe("citizenshipUtils", () => {
   describe("getCitizenshipStatus", () => {
@@ -94,7 +93,7 @@ describe("citizenshipUtils", () => {
       // raw field overrode the "dual" derived from dualCitizen, so an
       // exempt signing counted against the quota (25-yr diagnostic:
       // phantom +1 foreign-slot violations on absorbed stables).
-      const candidate = MockFactory.createCandidate("dual-cand", {
+      const candidate = createCandidate("dual-cand", {
         nationality: "Mongolia",
         dualCitizen: true,
         citizenshipStatus: "foreign",

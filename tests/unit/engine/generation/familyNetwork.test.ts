@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ensureRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
@@ -87,7 +87,7 @@ describe("persistent family-member person entities", () => {
 
   it("queues family-member identity upserts during runtime recruit materialization", () => {
     for (let i = 0; i < 12; i += 1) {
-      const candidate = MockFactory.createCandidate(`cand-family-${i}`, {
+      const candidate = createCandidate(`cand-family-${i}`, {
         availabilityState: "signed",
         competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",

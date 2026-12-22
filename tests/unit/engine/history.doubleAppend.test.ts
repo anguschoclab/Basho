@@ -8,8 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { runHistoryUpdates } from "@/engine/history/history";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("careerHistory double-append fix", () => {

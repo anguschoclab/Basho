@@ -3,8 +3,7 @@ import { getEffectiveCeiling } from "@/engine/training/TrainingMath";
 import { rollPotential } from "@/engine/generation/CandidateStats";
 import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
 import { applyPhysicalMaturationTick } from "@/engine/training/WeightJourney";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { CombatProfile } from "@/engine/types/combat";
@@ -120,7 +119,7 @@ describe("reachable ceiling — injury derailment", () => {
       boutId: "b1",
       inBoutInjury: { rikishiId: victimId, area: "knee", severity, triggerEvent: "edge_crisis" },
     } as Parameters<typeof makeBoutResult>[0]);
-  const match = MockFactory.createMatchSchedule(1, "r-east", "r-west");
+  const match = createMatchSchedule(1, "r-east", "r-west");
 
   it("a serious in-bout injury permanently shaves the reachable ceiling", () => {
     const victim = mockRikishi("r-west", {

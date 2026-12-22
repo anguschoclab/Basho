@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { RivalriesState, RivalryTone } from "@/constants/engine/rivalry";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("buildLeaguePerception", () => {
   it("returns empty pressure data outside active basho", () => {
@@ -134,7 +133,7 @@ describe("buildLeaguePerception", () => {
   it("reports top recruit available when a prodigy exists", () => {
     const world = makeMockWorld();
     world.recruitment.talentPool = mockTalentPoolState({
-      c1: MockFactory.createCandidate("c1", {
+      c1: createCandidate("c1", {
           isEmergentProdigy: true,
       }),
     });
@@ -146,7 +145,7 @@ describe("buildLeaguePerception", () => {
   it("reports no top recruit when candidates lack prodigy or amateur star tags", () => {
     const world = makeMockWorld();
     world.recruitment.talentPool = mockTalentPoolState({
-      c1: MockFactory.createCandidate("c1", {
+      c1: createCandidate("c1", {
           tags: [],
       }),
     });

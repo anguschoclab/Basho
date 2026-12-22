@@ -1,5 +1,5 @@
+import { mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 import { buildActionQueue } from "@/presenters/projections/actionQueue";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";

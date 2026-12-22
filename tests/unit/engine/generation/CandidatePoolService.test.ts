@@ -19,7 +19,7 @@ import {
   listNPCWatchedCandidates,
 } from "@/engine/generation/CandidatePoolService";
 import { refreshAllPools } from "@/engine/generation/TalentPoolStateService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createCandidate } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(seed = "test-candidate-pool"): WorldState {
   return generateInitialWorld(seed);
@@ -166,7 +166,7 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate with the player's heya as a suitor
       const candidateId = "test-poach-own";
-      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+      cp.candidates[candidateId] = createCandidate(candidateId, {
               name: "Test Candidate",
               reputationSeed: 50,
               talentSeed: 50,
@@ -193,7 +193,7 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate watched by the NPC heya
       const candidateId = "test-poach-npc";
-      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+      cp.candidates[candidateId] = createCandidate(candidateId, {
               name: "Poachable Candidate",
               reputationSeed: 70,
               talentSeed: 70,
@@ -227,7 +227,7 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate with an expired deadline
       const candidateId = "test-expired";
-      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+      cp.candidates[candidateId] = createCandidate(candidateId, {
               name: "Expired Candidate",
               reputationSeed: 50,
               talentSeed: 50,
@@ -264,7 +264,7 @@ describe("CandidatePoolService", () => {
       const npcHeyaIds = Array.from(world.heyas.keys()).filter((id) => id !== playerHeyaId);
 
       // Inject candidates
-      cp.candidates["watched-1"] = MockFactory.createCandidate("watched-1", {
+      cp.candidates["watched-1"] = createCandidate("watched-1", {
               name: "Watched One",
               reputationSeed: 60,
               talentSeed: 60,
@@ -273,7 +273,7 @@ describe("CandidatePoolService", () => {
           { heyaId: npcHeyaIds[0], interestBand: "high", offerType: "standard", deadlineWeek: 999 },
         ],
             });
-      cp.candidates["unwatched-1"] = MockFactory.createCandidate("unwatched-1", {
+      cp.candidates["unwatched-1"] = createCandidate("unwatched-1", {
               name: "Unwatched One",
               reputationSeed: 40,
               talentSeed: 40,

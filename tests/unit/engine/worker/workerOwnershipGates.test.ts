@@ -14,13 +14,12 @@
  * (control — proves the harness isn't just dead).
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Sponsor } from "@/engine/types/sponsors";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -86,9 +85,9 @@ function gateWorld(): WorldState {
     ["o-player", { id: "o-player", heyaId: "h-player" } as Oyakata],
     ["o-rival", { id: "o-rival", heyaId: "h-rival" } as Oyakata],
   ]);
-  const sponsor = MockFactory.createSponsor("s1", {
+  const sponsor = createSponsor("s1", {
     relationships: [
-      MockFactory.createSponsorRelationship("rel-rival", {
+      createSponsorRelationship("rel-rival", {
         sponsorId: "s1",
         targetType: "heya",
         targetId: "h-rival",
@@ -97,7 +96,7 @@ function gateWorld(): WorldState {
         startedAtTick: 0,
         endsAtTick: 100,
       }),
-      MockFactory.createSponsorRelationship("rel-player", {
+      createSponsorRelationship("rel-player", {
         sponsorId: "s1",
         targetType: "heya",
         targetId: "h-player",

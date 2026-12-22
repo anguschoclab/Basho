@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPC } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -37,7 +37,7 @@ describe("hidden gems: backfill path signs a high-TRUE-talent candidate into a l
     let gemCandidate: TalentCandidate | undefined;
     for (let i = 1; i <= 20; i++) {
       const cId = `gem-c${i}` as Id;
-      const candidate = MockFactory.createCandidate(cId, {
+      const candidate = createCandidate(cId, {
         candidateId: cId,
         talentSeed: 95,
         availabilityState: "available",
@@ -65,7 +65,7 @@ describe("hidden gems: backfill path signs a high-TRUE-talent candidate into a l
     const visibleIds: string[] = [gemId];
     for (let i = 1; i <= 10; i++) {
       const dId = `decoy-d${i}`;
-      candidates[dId] = MockFactory.createCandidate(dId as Id, {
+      candidates[dId] = createCandidate(dId as Id, {
         candidateId: dId as Id,
         talentSeed: 20,
         availabilityState: "available",

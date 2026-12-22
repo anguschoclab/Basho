@@ -18,7 +18,7 @@
  *    weeklyTraining.ts:156 (`rikishi.injuryStatus?.isEmergentProdigy`) is dead code.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createCandidate } from "@tests/helpers/utils/factoryCore";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { AMATEUR_STAR_TAG_CHANCE } from "@/constants/engine/generation";
@@ -71,7 +71,7 @@ describe("CandidateGenerator amateur-star tagging (S7-42/43)", () => {
 
 describe("convertCandidateToRikishi — emergent prodigy flag", () => {
   it("propagates isEmergentProdigy so the weeklyTraining burnout gate can fire", () => {
-    const candidate = MockFactory.createCandidate("prod-1", {
+    const candidate = createCandidate("prod-1", {
       isEmergentProdigy: true,
     });
     const rikishi = convertCandidateToRikishi({

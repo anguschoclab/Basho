@@ -4,8 +4,7 @@ import type { Rikishi, RikishiAchievements } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
 import type { KimariteId } from "@/engine/types/combat";
 import type { BoutResult } from "@/engine/types/basho";
-import { mockBoutResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 function makeAchievements(): RikishiAchievements {
   return {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -68,7 +68,7 @@ describe("league-aware advisor recommendations", () => {
     world.rikishi.set("x1", mockRikishi("x1", { heyaId: "heya-r" }));
     // Talent pool with a visible top recruit.
     world.recruitment.talentPool = MockFactory.createTalentPool();
-    world.recruitment.talentPool.candidates["cand-1"] = MockFactory.createCandidate("cand-1", {
+    world.recruitment.talentPool.candidates["cand-1"] = createCandidate("cand-1", {
       availabilityState: "available",
       isEmergentProdigy: true,
       tags: ["amateur_star"],

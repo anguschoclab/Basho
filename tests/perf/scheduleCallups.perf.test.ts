@@ -11,12 +11,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { planDivisionCallups } from "@/engine/calendar/callups";
-import { mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 const LOWER_DIVISIONS = ["makushita", "sandanme", "jonidan", "jonokuchi"] as const;
 
@@ -45,7 +44,7 @@ function denseMatchCard(roster: Rikishi[], daysElapsed: number): MatchSchedule[]
   const matches: MatchSchedule[] = [];
   for (let day = 1; day <= daysElapsed; day++) {
     for (let i = 0; i + 1 < roster.length; i += 2) {
-      matches.push(MockFactory.createMatchSchedule(day, roster[i].id, roster[i + 1].id, {
+      matches.push(createMatchSchedule(day, roster[i].id, roster[i + 1].id, {
         result: mockBoutResult({ winner: "east", kimarite: "yorikiri" }),
       }));
     }

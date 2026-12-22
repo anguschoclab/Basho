@@ -13,8 +13,7 @@
 
 import { describe, it, expect } from "vitest";
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Sponsor, SponsorRelationship, SponsorTier } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -26,7 +25,7 @@ function relationshipFor(
   sponsorId: string,
   overrides: Partial<SponsorRelationship> = {}
 ): SponsorRelationship {
-  return MockFactory.createSponsorRelationship(`rel_${sponsorId}`, {
+  return createSponsorRelationship(`rel_${sponsorId}`, {
     sponsorId,
     targetType: "heya",
     targetId: PLAYER_HEYA,
@@ -43,7 +42,7 @@ function sponsorWith(
   relationships: SponsorRelationship[],
   overrides: Partial<Sponsor> = {}
 ): Sponsor {
-  return MockFactory.createSponsor(id, {
+  return createSponsor(id, {
     displayName: `Sponsor ${id}`,
     tier,
     relationships,

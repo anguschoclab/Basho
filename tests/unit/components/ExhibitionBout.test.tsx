@@ -1,10 +1,10 @@
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ExhibitionBout } from "@/components/onboarding/ExhibitionBout";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 import { createEmptyImpact } from "@/engine/core/StateImpact";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 

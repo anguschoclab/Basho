@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { rankScore, projectRosterEntry } from "@/presenters/rikishi/index";
-import { mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";

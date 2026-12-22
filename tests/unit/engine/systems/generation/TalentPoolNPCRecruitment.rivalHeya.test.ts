@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 
@@ -26,7 +26,7 @@ function makeWorldForBidding(
 
   const tp = MockFactory.createTalentPool({});
   for (const cid of candidateIds) {
-    const candidate = MockFactory.createCandidate(cid as Id, {
+    const candidate = createCandidate(cid as Id, {
       candidateId: cid as Id,
       availabilityState: "available",
       competingSuitors: [],

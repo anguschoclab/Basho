@@ -3,7 +3,7 @@ import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recr
 import { allocateVacancies } from "@/engine/generation/RecruitmentController";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
@@ -59,7 +59,7 @@ function buildStallWorld(): WorldState {
   const visible: string[] = [];
   for (let i = 0; i < 300; i++) {
     const cId = `cand-${i}`;
-    candidates[cId] = MockFactory.createCandidate(cId as Id, {
+    candidates[cId] = createCandidate(cId as Id, {
       candidateId: cId as Id,
       availabilityState: "available",
     });

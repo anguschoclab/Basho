@@ -13,8 +13,7 @@ import { SponsorContractsPanel } from "@/components/economy/SponsorContractsPane
 import { projectMedicalUIDigest } from "@/presenters/projections/medicalProjection";
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
 import { assertDefined } from "@tests/helpers/assertions";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorRelationship } from "@/engine/types/sponsors";
 
 /**
@@ -92,7 +91,7 @@ describe("SponsorContractsPanel — real projection vertical slice (V22-20)", ()
     sponsorId: string,
     overrides: Partial<SponsorRelationship> = {}
   ): SponsorRelationship {
-    return MockFactory.createSponsorRelationship(`rel_${sponsorId}`, {
+    return createSponsorRelationship(`rel_${sponsorId}`, {
       sponsorId,
       targetType: "heya",
       targetId: "h1",
@@ -106,7 +105,7 @@ describe("SponsorContractsPanel — real projection vertical slice (V22-20)", ()
     tier: Sponsor["tier"],
     relationships: SponsorRelationship[]
   ): Sponsor {
-    return MockFactory.createSponsor(id, {
+    return createSponsor(id, {
       displayName: `${id} Benefactor`,
       tier,
       relationships,

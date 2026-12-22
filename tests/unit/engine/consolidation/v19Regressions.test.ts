@@ -6,7 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v17.md / _v18-findings-consolidated.md.
  */
 import { describe, it, expect, vi } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { computeTargetBasho } from "@/engine/simulation/AutoSimService";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { scoreDrama } from "@/engine/matchmaking/DramaMatchmaker";
@@ -20,7 +20,6 @@ import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { mockBashoResult } from "@tests/unit/engine/utils";
 import { rngFromSeed } from "@/engine/core/rng";
 import type { SaveGame } from "@/engine/types/save";
 import { assertDefined } from "@tests/helpers/assertions";

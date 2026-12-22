@@ -15,7 +15,7 @@ import {
   CANDIDATE_RESULT_CAP,
 } from "@/presenters/projections/entitySearchProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate, createStaff } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -84,7 +84,7 @@ function oyakataFixture(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
 }
 
 function staffFixture(id: string, overrides: Partial<Staff> = {}): Staff {
-  return MockFactory.createStaff(id, {
+  return createStaff(id, {
     name: `Staff ${id}`,
     role: "technique_coach",
     heyaId: "h1",
@@ -93,7 +93,7 @@ function staffFixture(id: string, overrides: Partial<Staff> = {}): Staff {
 }
 
 function candidateFixture(id: string, overrides: Partial<TalentCandidate> = {}): TalentCandidate {
-  return MockFactory.createCandidate(id, {
+  return createCandidate(id, {
     name: `Candidate ${id}`,
     birthYear: 2008,
     nationality: "Japan",

@@ -1,3 +1,4 @@
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -6,7 +7,6 @@ import type { BoutResult, BashoName } from "@/engine/types/basho";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 // Mock @tanstack/react-router to avoid jsdom router context issues
 vi.mock("@tanstack/react-router", () => ({

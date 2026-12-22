@@ -12,11 +12,10 @@ import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
-  const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {
+  const rel: SponsorRelationship = createSponsorRelationship("rel1", {
     sponsorId: "s1",
     targetType: "heya",
     targetId: "h1",
@@ -25,7 +24,7 @@ function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
     startedAtTick: 48,
     endsAtTick: 100,
   });
-  return MockFactory.createSponsor("s1", {
+  return createSponsor("s1", {
     displayName: "Test Sponsor",
     category: "local_business",
     tier: "T2",

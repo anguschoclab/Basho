@@ -1,13 +1,12 @@
 import { it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
 import { tickStaffWeek } from "@/engine/economy/staff";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { assertDefined } from "@tests/helpers/assertions";
 
 it("staff service completion writes bounded social responses for staff and rikishi", () => {
   const rikishi = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
-  const staff = MockFactory.createStaff("st1", {
+  const staff = createStaff("st1", {
     personId: "p-st1",
     careerPhase: "established",
     fatigue: 10,
@@ -46,7 +45,7 @@ it("staff service completion writes bounded social responses for staff and rikis
 
 it("retired staff and staff without personId produce no responses", () => {
   const rikishi = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
-  const retired = MockFactory.createStaff("st1", {
+  const retired = createStaff("st1", {
     personId: "p-st1",
     careerPhase: "retired",
     fatigue: 0,
@@ -86,7 +85,7 @@ it("cohort influence accumulates across all served rikishi — not just the last
   // one interaction's influence across the whole cohort.
   const r1 = mockRikishi("r1", { heyaId: "h1", personId: "p-r1" });
   const r2 = mockRikishi("r2", { heyaId: "h1", personId: "p-r2" });
-  const staff = MockFactory.createStaff("st1", {
+  const staff = createStaff("st1", {
     personId: "p-st1",
     careerPhase: "established",
     fatigue: 10,

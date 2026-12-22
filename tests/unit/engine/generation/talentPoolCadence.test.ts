@@ -24,7 +24,7 @@ import { describe, it, expect } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -46,7 +46,7 @@ function poolWithStamp(
     // A single young recruit keeps the pipeline non-empty (self-heal must not
     // fire) without interacting with withdrawal bands (age 14 in 2026).
     const id = "cand-seed-1";
-    tp.candidates[id] = MockFactory.createCandidate(id as Id, {
+    tp.candidates[id] = createCandidate(id as Id, {
       candidateId: id as Id,
       birthYear: 2012,
       availabilityState: "available",

@@ -1,18 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { adjustKoenkaiBandToPrestige } from "@/engine/economy/SponsorshipService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { KoenkaiBandType } from "@/engine/types/narrative";
 
 function makeSponsor(id: string, tier: "T1" | "T2" | "T3" = "T2", active = false): Sponsor {
-  return MockFactory.createSponsor(id, { active, tier, prestigeAffinity: 50 });
+  return createSponsor(id, { active, tier, prestigeAffinity: 50 });
 }
 
 function makeKoenkaiMember(sponsorId: string, strength: 1 | 2 | 3 | 4 | 5 = 3): SponsorRelationship {
-  return MockFactory.createSponsorRelationship(`rel_${sponsorId}`, {
+  return createSponsorRelationship(`rel_${sponsorId}`, {
     sponsorId,
     targetType: "heya",
     targetId: "h1",
@@ -23,7 +22,7 @@ function makeKoenkaiMember(sponsorId: string, strength: 1 | 2 | 3 | 4 | 5 = 3): 
 }
 
 function makeKoenkai(heyaId: string, band: Koenkai["strengthBand"], members: SponsorRelationship[]): Koenkai {
-  return MockFactory.createKoenkai(`k_${heyaId}`, {
+  return createKoenkai(`k_${heyaId}`, {
     heyaId,
     strengthBand: band,
     members,

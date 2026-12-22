@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { consolidateOyakataMemoryPure } from "@/engine/tick/phases/npc_ai/memory";
-import { mockPerceptionSnapshot, mockEngineEvent } from "@tests/unit/engine/utils";
-import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { assertDefined } from "@tests/helpers/assertions";

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,
@@ -62,7 +62,7 @@ describe("scouting noise calibration", () => {
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
+      candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,
@@ -114,7 +114,7 @@ describe("scouting noise calibration", () => {
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
+      candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,
@@ -182,7 +182,7 @@ describe("competitive-balance handicap does not create absolute talent lockout",
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
+      candidates[`c${i}`] = createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,

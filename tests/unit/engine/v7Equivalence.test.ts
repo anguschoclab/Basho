@@ -8,7 +8,7 @@
  * after the intentional change lands.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, type MockWorldOverrides, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
@@ -22,7 +22,6 @@ import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 import { SeededRNG } from "@/engine/core/rng";
 import type { NarrativeContext } from "@/engine/types/events";
 import { assertDefined } from "@tests/helpers/assertions";

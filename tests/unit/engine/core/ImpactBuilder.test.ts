@@ -8,8 +8,7 @@ import {
   updateHeyaImpact,
   logEventImpact,
 } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createOyakataFixture as mockOyakata, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 
@@ -313,7 +312,7 @@ describe("ImpactBuilder", () => {
   describe("addStaff", () => {
     it("should add a staff member to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      const staff = MockFactory.createStaff("s1", { role: "technique_coach" });
+      const staff = createStaff("s1", { role: "technique_coach" });
       builder.addStaff(staff);
 
       const impact = builder.build();
@@ -323,14 +322,14 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addStaff(MockFactory.createStaff("s1"));
+      const result = builder.addStaff(createStaff("s1"));
 
       expect(result).toBe(builder);
     });
 
     it("should accumulate multiple staff additions", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.addStaff(MockFactory.createStaff("s1")).addStaff(MockFactory.createStaff("s2"));
+      builder.addStaff(createStaff("s1")).addStaff(createStaff("s2"));
 
       const impact = builder.build();
       expect(impact.collections?.staffToAdd).toHaveLength(2);

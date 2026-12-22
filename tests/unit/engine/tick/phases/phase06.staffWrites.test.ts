@@ -14,15 +14,15 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createStaff } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function yearBoundaryWorld(seed: string): WorldState {
   const world = generateInitialWorld(seed);
   const heyaId = [...world.heyas.keys()][0] ?? "heya-1";
   const staff = new Map(world.staff ?? []);
-  staff.set("staff-alpha", MockFactory.createStaff("staff-alpha", { heyaId, age: 31, yearsAtBeya: 4 }));
-  staff.set("staff-beta", MockFactory.createStaff("staff-beta", { heyaId, age: 46, yearsAtBeya: 9 }));
+  staff.set("staff-alpha", createStaff("staff-alpha", { heyaId, age: 31, yearsAtBeya: 4 }));
+  staff.set("staff-beta", createStaff("staff-beta", { heyaId, age: 46, yearsAtBeya: 9 }));
   return {
     ...world,
     staff,

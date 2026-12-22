@@ -8,14 +8,13 @@
  * careerHistory record — never from hidden proneness/durability stats.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import { projectPublicInjuryAvailability } from "@/presenters/rikishi/transformers/publicInjury";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Division } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 import type { ScoutedRikishi } from "@/engine/recruitment/ScoutingService";
-import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 
 const PLAYER_HEYA = "player_heya";
 

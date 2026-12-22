@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
 import {
   tickMonthlyKoenkaiDemands,
   resolveKoenkaiDemand,
@@ -41,8 +40,8 @@ function makeWorld(withKoenkai = true) {
     lastChangedTick: 0,
   };
   const sponsors = new Map([
-    ["s1", MockFactory.createSponsor("s1", { satisfaction: 60 })],
-    ["s2", MockFactory.createSponsor("s2", { satisfaction: 40 })],
+    ["s1", createSponsor("s1", { satisfaction: 60 })],
+    ["s2", createSponsor("s2", { satisfaction: 40 })],
   ]);
   const world = makeMockWorld({
     week: 10,

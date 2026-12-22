@@ -5,8 +5,7 @@ import {
   calculateWeeklyWelfareDelta,
 } from "@/engine/welfare/WelfareCalculations";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -82,7 +81,7 @@ function setupHeya(
     ...worldOverrides,
   });
   // Staffed nutritionist keeps dietMult ~1.15 — diet expectations unchanged.
-  world.staff.set("chef-1", MockFactory.createStaff("chef-1", { role: "nutritionist", heyaId }));
+  world.staff.set("chef-1", createStaff("chef-1", { role: "nutritionist", heyaId }));
   world.heyas.set(heyaId, heya);
   return { world: world as WorldState, heya: heya as Heya };
 }

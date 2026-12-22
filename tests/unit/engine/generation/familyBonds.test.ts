@@ -11,8 +11,7 @@ import { describe, it, expect } from "vitest";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SeededRNG } from "@/engine/core/rng";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const SCHOOL = "Saitama Sakae";
@@ -31,7 +30,7 @@ function worldWith(rikishi: Rikishi[]) {
 const recruit = (extra: Partial<Rikishi> = {}) =>
   mockRikishi("new-guy", { heyaId: "heya-1", ...extra });
 
-const japaneseCandidate = () => MockFactory.createCandidate("cand-1", { nationality: "Japan" });
+const japaneseCandidate = () => createCandidate("cand-1", { nationality: "Japan" });
 
 describe("mintFamilyBonds — sibling foreign-slot guard", () => {
   // "bond-seed-22": first rng.next() ≈ 0.0126 < SIBLING_CHANCE, so the
@@ -61,7 +60,7 @@ describe("mintFamilyBonds — sibling foreign-slot guard", () => {
 
   it("never mints a sibling for a foreign candidate (kyodai are domestic only)", () => {
     const rikishi = recruit();
-    const foreign = MockFactory.createCandidate("cand-1", { nationality: "Mongolia" });
+    const foreign = createCandidate("cand-1", { nationality: "Mongolia" });
     const builder = createImpactBuilder("test");
     mintFamilyBonds(worldWith([]), builder, rikishi, foreign, "heya-1", new SeededRNG(FIRE_SEED));
     expect(builder.build().collections?.rikishiToAdd ?? []).toHaveLength(0);

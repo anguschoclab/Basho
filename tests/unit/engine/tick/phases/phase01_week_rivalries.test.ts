@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { phase01_week_rivalries } from "@/engine/tick/phases/phase01_week_rivalries";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
   RIVALRY_DECAY_RATES,
@@ -9,7 +9,6 @@ import {
   RIVALRY_DECAY_THRESHOLDS,
   RIVALRY_PRUNING,
 } from "@/constants/engine/time";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 

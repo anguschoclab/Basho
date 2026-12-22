@@ -8,8 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { isCandidateSignable } from "@/engine/generation/talentPoolReads";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 const baseWorld = () => {
@@ -21,7 +20,7 @@ const baseWorld = () => {
 describe("tsukedashi expiry gate", () => {
   it("a candidate whose credential expired last year is not signable", () => {
     const world = baseWorld();
-    const cand = MockFactory.createCandidate("c1", {
+    const cand = createCandidate("c1", {
       tsukedashi: "makushita",
     } as Partial<TalentCandidate>);
     (cand as TalentCandidate & { tsukedashiExpiryYear?: number }).tsukedashiExpiryYear = 2025;
@@ -30,7 +29,7 @@ describe("tsukedashi expiry gate", () => {
 
   it("a candidate with a live credential remains signable", () => {
     const world = baseWorld();
-    const cand = MockFactory.createCandidate("c2", {
+    const cand = createCandidate("c2", {
       tags: ["tsukedashi_makushita"],
     });
     (cand as TalentCandidate & { tsukedashiExpiryYear?: number }).tsukedashiExpiryYear = 2026;

@@ -1,14 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { phase01_week_health } from "@/engine/tick/phases/phase01_week_health";
 import { applyImpact } from "@/engine/core/ImpactResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/condition";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
 import { scriptedRng } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createStaff } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {
@@ -76,7 +75,7 @@ describe("phase01_week_health", () => {
         // Staffed medical post keeps staffBonuses.medical at baseline —
         // vacant posts now apply the P2 recovery penalty.
         staff: new Map([
-          ["doc-1", MockFactory.createStaff("doc-1", { role: "medical_staff", heyaId: "heya-1" })],
+          ["doc-1", createStaff("doc-1", { role: "medical_staff", heyaId: "heya-1" })],
         ]),
         activeRikishiIds: new Set(["r1"]),
         year: 2026,

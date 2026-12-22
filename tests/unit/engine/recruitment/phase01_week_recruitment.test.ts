@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_recruitment } from "@/engine/tick/phases/phase01_week_recruitment";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
@@ -63,7 +63,7 @@ function buildWorldWithPool(opts: {
   const visibleIds: string[] = [];
   for (let i = 0; i < opts.visibleCandidates; i++) {
     const cId = `cand-${i}`;
-    candidates[cId] = MockFactory.createCandidate(cId as Id, {
+    candidates[cId] = createCandidate(cId as Id, {
       candidateId: cId as Id,
       availabilityState: "available",
     });

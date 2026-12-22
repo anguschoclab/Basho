@@ -4,9 +4,8 @@ import * as RegistryService from "@/engine/lifecycle/RegistryService";
 import * as NPCStrategyService from "@/engine/npc/strategy/NPCStrategyService";
 import { SeededRNG } from "@/engine/core/rng";
 import { EventBus } from "@/engine/events/events";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockPerceptionSnapshot, mockTalentPoolState, mockBashoResult } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 
 function makeEventBusReturn(): EngineEvent {
@@ -35,7 +34,7 @@ describe("Bard Engine Integration", () => {
   });
 
   it("TalentPoolService logs RECRUIT_DISCOVERED with high_talent_signed status", () => {
-    const candidate = MockFactory.createCandidate("c1", {
+    const candidate = createCandidate("c1", {
       name: "Prospect",
       birthYear: 2008,
       talentSeed: 95,

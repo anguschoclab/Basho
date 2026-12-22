@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import {
   ensureRikishiFamilyNetwork,
@@ -59,7 +59,7 @@ describe("family birthplace coherence", () => {
     // Roll materialization seeds until the 4% sibling roll fires; then compare
     // the two brothers' canonical person identities.
     for (let i = 0; i < 200; i += 1) {
-      const candidate = MockFactory.createCandidate(`cand-kyodai-${i}`, {
+      const candidate = createCandidate(`cand-kyodai-${i}`, {
         availabilityState: "signed",
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
@@ -99,7 +99,7 @@ describe("family birthplace coherence", () => {
 describe("kyodai graph unification", () => {
   it("sibling relations appear in the family graph on both brothers", () => {
     for (let i = 0; i < 200; i += 1) {
-      const candidate = MockFactory.createCandidate(`cand-graph-${i}`, {
+      const candidate = createCandidate(`cand-graph-${i}`, {
         availabilityState: "signed",
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
@@ -144,7 +144,7 @@ describe("kyodai graph unification", () => {
 
   it("both brothers share the same parent person entities — one family, not parallel mothers", () => {
     for (let i = 0; i < 200; i += 1) {
-      const candidate = MockFactory.createCandidate(`cand-shared-${i}`, {
+      const candidate = createCandidate(`cand-shared-${i}`, {
         availabilityState: "signed",
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
@@ -312,7 +312,7 @@ describe("blood type inheritance", () => {
       await import("@/engine/generation/TalentPoolMaterialization");
     let pairsChecked = 0;
     for (let i = 0; i < 250 && pairsChecked < 4; i += 1) {
-      const candidate = MockFactory.createCandidate(`cand-blood-${i}`, {
+      const candidate = createCandidate(`cand-blood-${i}`, {
         availabilityState: "signed",
         competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
