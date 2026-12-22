@@ -827,10 +827,19 @@ promotion surface rather than the calendar), still open-ended content work.
 - **Batch-harness compression**: batch diagnostic runs measure about 10%
   cold on daily-driven channels versus faithful fixtures. Relevant when
   interpreting measurements, not a player-facing defect.
-- **Rivalry heat-spike noise**: flagged in D12 — ~10.9k of ~20.7k events in
-  a sim year are RIVALRY_HEAT_SPIKE, so the threshold-crossing definition
-  may be too noisy to be meaningful as a "spike". Review when the rivalry
-  system next gets attention.
+- ~~**Rivalry heat-spike noise**~~ ✅ REVIEWED + REPAIRED 2026-12-22
+  (commit 985675b94) — full measured review in
+  `docs/audit/rivalry-heat-spike-review.md`. Confirmed and worse than
+  flagged: ~13k spikes/year at 85-90% of the fresh event stream, with
+  crossings carrying no durable-state information (transient fluctuations
+  of shallow pairings — 62% of pairs sit at 0-9 heat), logged at headline
+  importance which inverted feed prominence AND captured event-log
+  durability (~5.1 MiB/year permanent save-weight accumulation). Landed
+  repairs: importance re-tier (never headline — major only past heat 75)
+  and census-tier elimination (thresholds [25,50,75] → [50,75]). Residual
+  redesign direction documented in the review: sustained-presence or
+  escalation-velocity semantics plus producer-incoherence cleanup — a
+  future workstream, not a defect.
 
 ## Resolved deferred items
 
