@@ -361,7 +361,7 @@ testing, static enforcement — is consolidated and actively executed under the
 current implementation plan (see `docs/plans/megaplan.md` test-honesty row).
 This item is closed as a tracking entry; the consolidated plan is the live source.
 
-### D4 — Engine worker bundle weight 🔻 OPEN — re-measured 2026-12-22, reduction now urgent
+### D4 — Engine worker bundle weight 🔻 OPEN — composition audit complete 2026-12-22, architectural decision needed
 
 `engine.worker` is a fully self-contained bundling of the static engine. It
 measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
@@ -387,14 +387,21 @@ eventPresentation 21.7k, bout stakes 21.6k — supporting the register's
 narrative-static-linking lever: events+bout-narrative content alone is
 roughly 130-150kB of the bundle.
 
-Next step is cheap: `bun run build`, record the exact current worker size
-and cap headroom. If headroom is comfortable, close or icebox the reduction.
-If thin, scope real levers: dead-weight audit inside statically inlined
-subsystems (npc/tick/generation), slimmer serialization of hot type unions,
-lazy-loading simulation phases where determinism permits, and reviewing
-whether the worker genuinely needs every narrative/press system statically
-linked. Note that Vite `manualChunks` splits the main app but does not help
-the self-contained worker bundle. Any reduction must preserve byte-level
+**Composition audit 2026-12-22** (`docs/audit/d4-worker-bundle-audit.md`,
+method-validated span attribution at adc909697): worker **1,239,539 bytes**,
+headroom **10,461 (0.84%)**, growth ~3.0k/day — runway is days. Findings:
+narrative/prose relocation is the only triple-digit-kB lever (~134kB: bout
+narrative 70k + chainRegistry 42k + eventPresentation 22k) but requires
+re-contracting BoutResult to structured-only data — architectural work with
+save-format implications. nhatnguyet astrology libs are 69kB (90% of all
+node_modules weight) through barrel-chain tree-shake defeat, of which
+ve-svg 11kB is definitively dead (SVG chart rendering in a non-rendering
+worker) and tu-vung 13kB probably dead — recovery 10-25kB but the package
+exports map blocks the clean path. Everything else is diffuse worker-live
+logic. No cheap lever exists; the decision is when, not whether, to do the
+relocation architecture. Interim triage options documented in the audit.
+
+Any reduction must preserve byte-level
 determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
 gate.
 
