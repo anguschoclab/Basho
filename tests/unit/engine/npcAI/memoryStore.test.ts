@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { AIPlan, OpponentTacticModel } from "@/engine/npc/types";
 import {
@@ -14,13 +15,10 @@ import {
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
-  return {
-    id: "oy1",
+  return createOyakataFixture("oy1", {
     name: "Takanohana",
-    archetype: "traditionalist",
-    traits: { ambition: 50, risk: 50, loyalty: 50, tradition: 50, charisma: 50 },
     ...overrides,
-  } as Oyakata;
+  });
 }
 
 const basePlan: AIPlan = {

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
 import { recruitmentBalanceMultiplier } from "@/engine/generation/competitiveBalance";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { createRikishiFixture, createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createCandidate, createHeyaFixture, createOyakataFixture, createRikishiFixture, createTalentPoolFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import {
   PERCEPTION_NOISE_BASE,
@@ -12,16 +12,11 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function makeOyakata(heyaId: string): Oyakata {
-  return {
-    id: `oyakata-${heyaId}`,
+  return createOyakataFixture(`oyakata-${heyaId}`, {
     heyaId,
-    name: `Oyakata-${heyaId}`,
     shikona: `Oyakata-${heyaId}`,
     age: 55,
-    archetype: "traditionalist",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-    yearsInCharge: 5,
-  } as Oyakata;
+  });
 }
 
 beforeEach(() => clearQueryCaches());

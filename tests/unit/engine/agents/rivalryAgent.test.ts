@@ -1,16 +1,15 @@
+import { createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { spawnRivalryAgent } from "@/engine/npc/agents/RivalryAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
-  return {
-    id: "o1",
+  return createOyakataFixture("o1", {
     name: "Oya",
     archetype: "strategist",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     ...overrides,
-  } as Oyakata;
+  });
 }
 
 function makePair(heat: number): RivalryPairState {

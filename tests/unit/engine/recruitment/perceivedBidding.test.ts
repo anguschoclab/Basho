@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getRecruitmentStrategy } from "@/engine/npc/strategy/npcRecruitmentStrategy";
-import { createHeyaFixture, createWorldFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
+import { createCandidate, createHeyaFixture, createOyakataFixture, createTalentPoolFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -38,16 +38,11 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
   }
 
   function makeOyakata(heyaId: string): Oyakata {
-    return {
-      id: `oyakata-${heyaId}`,
+    return createOyakataFixture(`oyakata-${heyaId}`, {
       heyaId,
-      name: `Oyakata-${heyaId}`,
       shikona: `Oyakata-${heyaId}`,
       age: 55,
-      archetype: "traditionalist",
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-      yearsInCharge: 5,
-    } as Oyakata;
+    });
   }
 
   it("identical stables produce different bids for the same candidate", () => {

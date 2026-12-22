@@ -1,30 +1,19 @@
+import { createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoName } from "@/engine/types/basho";
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
-    competition: {},
+  return createWorldFixture({
     id: "world_test",
     seed: "test-seed-123",
     year: 2026,
     week: 1,
     dayIndexGlobal: 0,
     cyclePhase: "pre_basho",
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
-    heyas: new Map(),
-    oyakata: new Map(),
-    staff: new Map(),
-    history: [],
-    records: {
-      allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
-      active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
-    },
-    calendar: { currentWeek: 1 },
     ...overrides,
-  } as WorldState;
+  });
 }
 
 describe("initializeBasho", () => {

@@ -3,21 +3,19 @@
  * Verifies that the legacy WorldState return path is removed.
  */
 
+import { createWorldFixture, createHeyaFixture, createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 
 function createMockWorld(dayIndex: number): WorldState {
-  return {
-    heyas: new Map([["heya1", { id: "heya1", name: "Test Stable" }]]),
-    rikishi: new Map([["rik1", { id: "rik1", shikona: "Test" }]]),
+  return createWorldFixture({
+    heyas: new Map([["heya1", createHeyaFixture("heya1", { name: "Test Stable" })]]),
+    rikishi: new Map([["rik1", createRikishiFixture("rik1", { shikona: "Test" })]]),
     activeRikishiIds: new Set(["rik1"]),
     dayIndexGlobal: dayIndex,
-    runtime: {},
-    recruitment: {},
-    economy: {},
-  } as WorldState;
+  });
 }
 
 describe("Pipeline runner legacy removal (B3.3)", () => {
