@@ -5,8 +5,7 @@ import {
 } from "@/engine/lifecycle/PlayoffResolver";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { PbpLine } from "@/engine/bout/narrative/pbpTypes";
 

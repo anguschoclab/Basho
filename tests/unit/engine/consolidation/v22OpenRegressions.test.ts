@@ -6,8 +6,7 @@
  * be weakened to green; production fixes land only after these RED pins exist.
  */
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -270,11 +269,11 @@ describe("V22-36 — retired sanyo elders do not keep a caucus vote", () => {
     );
     world.oyakata.set(
       "active-elder",
-      MockFactory.createOyakata("active-elder", { heyaId: "heya-active" })
+      mockOyakata("active-elder", { heyaId: "heya-active" })
     );
     world.oyakata.set(
       "retired-elder",
-      MockFactory.createOyakata("retired-elder", {
+      mockOyakata("retired-elder", {
         heyaId: "heya-retired",
         elderStatus: "sanyo",
         retirementYear: world.year - 1,
@@ -316,7 +315,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     );
     world.oyakata.set(
       "receiver-master",
-      MockFactory.createOyakata("receiver-master", { heyaId: "receiver", age: 64 })
+      mockOyakata("receiver-master", { heyaId: "receiver", age: 64 })
     );
 
     const donor = mockRikishi("donor-heir", {
@@ -340,7 +339,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     );
     world.oyakata.set(
       "donor-master",
-      MockFactory.createOyakata("donor-master", { heyaId: "donor", age: 40 })
+      mockOyakata("donor-master", { heyaId: "donor", age: 40 })
     );
 
     const chairedLegend = mockRikishi("chaired-legend", {
@@ -356,7 +355,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     );
     world.oyakata.set(
       "legend-chair",
-      MockFactory.createOyakata("legend-chair", {
+      mockOyakata("legend-chair", {
         heyaId: "legend-chair-heya",
         formerRikishiId: chairedLegend.id,
       })
@@ -386,7 +385,7 @@ describe("V22-35 — elections use the post-succession world", () => {
       sekitoriBashoCount: 20,
     });
     world.rikishi.set(heir.id, heir);
-    const predecessor = MockFactory.createOyakata("predecessor", {
+    const predecessor = mockOyakata("predecessor", {
       heyaId: "h-election",
       age: 66,
     });

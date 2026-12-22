@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { foundStable } from "@/engine/generation/WorldFactory";
 import { rngForWorld } from "@/engine/core/rng";
-import { mockOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 
 describe("foundStable", () => {

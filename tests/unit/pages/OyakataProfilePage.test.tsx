@@ -10,8 +10,7 @@ import { render, screen, cleanup, within, fireEvent } from "@testing-library/rea
 import React from "react";
 import OyakataProfilePage, { PlayerOyakataRedirect } from "@/pages/OyakataProfilePage";
 import { useGame } from "@/state/game/useGame";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
@@ -116,7 +115,7 @@ describe("OyakataProfilePage", () => {
   afterEach(() => cleanup());
 
   it("renders the oyakata header with the public record", () => {
-    const o = MockFactory.createOyakata("o1", {
+    const o = mockOyakata("o1", {
       name: "Chiganoura",
       age: 58,
       heyaId: "h1",
@@ -136,7 +135,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("renders the manager record grid including produced-rank counters", () => {
-    const o = MockFactory.createOyakata("o1", { name: "Chiganoura", tenure: FULL_TENURE });
+    const o = mockOyakata("o1", { name: "Chiganoura", tenure: FULL_TENURE });
     const world = profileWorld({ oyakata: [o], playerHeyaId: "h1" });
     mockContext(world);
     render(<OyakataProfilePage />);
@@ -149,7 +148,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("shows full intel for the player's own oyakata", () => {
-    const o = MockFactory.createOyakata("o1", {
+    const o = mockOyakata("o1", {
       name: "Chiganoura",
       heyaId: "h1",
       archetype: "traditionalist",
@@ -164,7 +163,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("hides private intel for an unscouted rival oyakata", () => {
-    const o = MockFactory.createOyakata("o1", {
+    const o = mockOyakata("o1", {
       name: "Chiganoura",
       heyaId: "h9",
       archetype: "traditionalist",
@@ -185,7 +184,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("reveals intel for a rival oyakata whose stable is scouted", () => {
-    const o = MockFactory.createOyakata("o1", {
+    const o = mockOyakata("o1", {
       name: "Chiganoura",
       heyaId: "h9",
       archetype: "scientist",
@@ -205,7 +204,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("shows the succession card only for the player's own stable", () => {
-    const own = MockFactory.createOyakata("o1", {
+    const own = mockOyakata("o1", {
       name: "Own Elder",
       heyaId: "h1",
       successionReadiness: "transitioning",
@@ -216,7 +215,7 @@ describe("OyakataProfilePage", () => {
     expect(screen.getByText(/succession/i)).toBeTruthy();
     unmount();
 
-    const rival = MockFactory.createOyakata("o1", {
+    const rival = mockOyakata("o1", {
       name: "Rival Elder",
       heyaId: "h9",
       successionReadiness: "transitioning",
@@ -227,7 +226,7 @@ describe("OyakataProfilePage", () => {
   });
 
   it("renders emeritus and elder-status badges", () => {
-    const o = MockFactory.createOyakata("o1", {
+    const o = mockOyakata("o1", {
       name: "Elder One",
       isEmeritus: true,
       elderStatus: "ichidai_toshiyori",
@@ -247,8 +246,8 @@ describe("OyakataProfilePage", () => {
   });
 
   it("directory lists all oyakata and navigates to their profiles", () => {
-    const o1 = MockFactory.createOyakata("o1", { name: "Alpha Elder" });
-    const o2 = MockFactory.createOyakata("o2", { name: "Beta Elder", heyaId: "h2" });
+    const o1 = mockOyakata("o1", { name: "Alpha Elder" });
+    const o2 = mockOyakata("o2", { name: "Beta Elder", heyaId: "h2" });
     const world = profileWorld({ oyakata: [o1, o2], playerHeyaId: "h1" });
     mockContext(world);
     render(<OyakataProfilePage />);
@@ -272,7 +271,7 @@ describe("PlayerOyakataRedirect (/stable/oyakata)", () => {
 
   it("redirects to the player's oyakata profile", () => {
     const world = profileWorld({
-      oyakata: [MockFactory.createOyakata("o1", { heyaId: "h1" })],
+      oyakata: [mockOyakata("o1", { heyaId: "h1" })],
       heyas: [mockHeya("h1", { oyakataId: "o1" })],
       playerHeyaId: "h1",
     });
