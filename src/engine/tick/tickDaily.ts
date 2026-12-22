@@ -153,7 +153,18 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   const activePhases: import("@/engine/tick/pipelineRunner").PipelinePhase[] = [];
 
   if (!opts?.skipDailyMicroPhases) {
-    activePhases.push(phases.phase01_daily_micro);
+    // D6 residual (c): the daily micro phases run unfused. The pipeline
+    // runner resolves each phase's impact before the next phase executes,
+    // so cross-phase reads (welfare reading economy-updated funds, etc.)
+    // are correct without the fusion wrapper. The fusion performed the
+    // same four phases but resolved economy/welfare/sponsors write-sets
+    // TWICE (once for threading inside the fusion, once in the merged
+    // final resolution) plus mergeImpacts cost — 7 resolution passes over
+    // the same write volume where 4 suffice, strictly dominated.
+    activePhases.push(phases.phase01_daily_economy);
+    activePhases.push(phases.phase01_daily_welfare);
+    activePhases.push(phases.phase01_daily_sponsors);
+    activePhases.push(phases.phase01_daily_drama);
   }
 
   // P1.2: Bout resolution runs daily during active_basho (not just weekly).
