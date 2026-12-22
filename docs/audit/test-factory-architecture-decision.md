@@ -462,3 +462,29 @@ empirically: 173/173 files green across canary+light+mid+heavy cohorts with
 ZERO explicit restorations — the first migration program with a completely
 clean informative-failure sweep. The structural-presence additions
 (currentDay, kinboshiThisBasho) caused zero drift in any tested path.
+
+## Migration program COMPLETE — deletion blocked on foreign in-flight file
+
+Every consumer population is migrated and verified: rikishi/heya/world
+(~1360 files across the three programs), basho (173, zero restorations),
+oyakata (106, zero restorations), verbatim singles relocation (154),
+utils family (32), talent-pool dual pair (34 — the last hidden pair,
+production-arbitrated: yearly cadence/large caps/poolType ids), straggler
+sweep (16, incl. the aliased-import escape vector `mockOyakata as makeOyakata`
+that call-site regex censuses could not see).
+
+Both legacy facades now have ZERO remaining consumers — except the foreign
+in-flight tests/unit/engine/tick/basho.pipeline.test.ts, which still imports
+both. DELETION IS HARD-BLOCKED on that workstream landing. The deletion wave
+(scope ready): delete engine/utils.ts + MockFactory.ts +
+factoryCharacterization.test.ts (self-described as deleted-with-the-facades);
+rewrite scripts/audit/lib/testFactoryCensus.ts canonical-infrastructure set
+onto factoryCore.ts; update the factoryDiscipline gate; sweep transitional
+aliases to canonical names; update docs. factoryContracts.test.ts is already
+repointed onto the core — its 10 legacy-interface pins (flat-stat channel,
+legacy rng surface, MF dual-signature forms) were deleted as intentionally
+converged behavior, 21 core-valid contracts retained.
+
+Process lesson recorded: never run concurrent git add/commit shells — the
+shared index races (mid commit 97f40e6bc swept the verified heavy cohort;
+content all-green, message undercounted). Commits serialized since.

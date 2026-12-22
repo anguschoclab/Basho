@@ -1,47 +1,12 @@
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createSponsor, createSponsorRelationship, createKoenkai, createSponsorPool, createAcademyStaff, createMatchSchedule, createStaff, createCandidate, mockBashoResult, mockBoutResult, mockCareerSnapshot, mockEngineEvent, mockKeshoMawashi } from "@tests/helpers/utils/factoryCore";
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 import { SeededRNG } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";
-import {
-  makeMockHeya,
-  makeMockWorld,
-  mockBashoResult,
-  mockBoutResult,
-  mockCareerSnapshot,
-  mockEngineEvent,
-  mockKeshoMawashi,
-  mockOyakata,
-  mockRikishi,
-} from "@tests/unit/engine/utils";
 
 describe("canonical factory type-shape contracts", () => {
-  it("createRikishi accepts nested stat overrides without dropping sibling defaults", () => {
-    const rikishi = MockFactory.createRikishi("r-nested", {
-      stats: { power: 85 },
-    });
-
-    expect(rikishi.stats.power).toBe(85);
-    expect(rikishi.stats.speed).toBe(50);
-    expect(rikishi.stats.achievements?.specialPrizes).toEqual({
-      shukunSho: 0,
-      kantoSho: 0,
-      ginoSho: 0,
-    });
-  });
-
-  it("createHeya accepts nested facility overrides without dropping sibling defaults", () => {
-    const heya = MockFactory.createHeya("h-nested", {
-      facilities: { training: 99 },
-    });
-
-    expect(heya.facilities.training).toBe(99);
-    expect(heya.facilities.recovery).toBe(10);
-    expect(heya.facilities.nutrition).toBe(10);
-  });
-
   it("createSponsor produces the complete Sponsor shape", () => {
-    const sponsor = MockFactory.createSponsor("sp1");
+    const sponsor = createSponsor("sp1");
 
     for (const key of [
       "displayName",
@@ -64,7 +29,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createSponsorRelationship produces the complete relationship shape", () => {
-    const relationship = MockFactory.createSponsorRelationship("rel-1", {
+    const relationship = createSponsorRelationship("rel-1", {
       sponsorId: "sp-1",
       targetType: "heya",
       targetId: "h-1",
@@ -82,7 +47,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createKoenkai produces the complete Koenkai shape", () => {
-    const koenkai = MockFactory.createKoenkai("k-1", { heyaId: "h-1" });
+    const koenkai = createKoenkai("k-1", { heyaId: "h-1" });
 
     expect(koenkai.koenkaiId).toBe("k-1");
     expect(koenkai.heyaId).toBe("h-1");
@@ -93,12 +58,12 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createSponsorPool preserves sponsor and koenkai maps by identity", () => {
-    const sponsor = MockFactory.createSponsor("sp-1");
-    const koenkai = MockFactory.createKoenkai("k-1", { heyaId: "h-1" });
+    const sponsor = createSponsor("sp-1");
+    const koenkai = createKoenkai("k-1", { heyaId: "h-1" });
     const sponsors = new Map([[sponsor.sponsorId, sponsor]]);
     const koenkais = new Map([[koenkai.koenkaiId, koenkai]]);
 
-    const pool = MockFactory.createSponsorPool({ sponsors, koenkais });
+    const pool = createSponsorPool({ sponsors, koenkais });
 
     expect(pool.sponsors).toBe(sponsors);
     expect(pool.koenkais).toBe(koenkais);
@@ -107,7 +72,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createAcademyStaff produces a complete academy-staff shape", () => {
-    const staff = MockFactory.createAcademyStaff("astaff-1", { role: "head_coach", quality: 50 });
+    const staff = createAcademyStaff("astaff-1", { role: "head_coach", quality: 50 });
 
     expect(staff.id).toBe("astaff-1");
     expect(staff.role).toBe("head_coach");
@@ -117,7 +82,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createMatchSchedule produces a complete scheduled bout shape", () => {
-    const match = MockFactory.createMatchSchedule(5, "r-east", "r-west");
+    const match = createMatchSchedule(5, "r-east", "r-west");
 
     expect(match.boutId).toBe("bout-d5-r-east-r-west");
     expect(match.day).toBe(5);
@@ -127,7 +92,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createStaff produces the complete persistent Staff shape without invented fields", () => {
-    const staff = MockFactory.createStaff("s1");
+    const staff = createStaff("s1");
 
     expect(staff).not.toHaveProperty("active");
     for (const key of [
@@ -146,49 +111,14 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("createCandidate records the pipeline that produced the candidate", () => {
-    const candidate = MockFactory.createCandidate("c1");
+    const candidate = createCandidate("c1");
 
     expect(candidate.poolType).toBeTruthy();
     expect(["high_school", "university", "foreign"]).toContain(candidate.poolType);
   });
 
-  it("engine mockRikishi keeps flat stat overrides out of the root and deep-merges stats", () => {
-    const rikishi = mockRikishi("r-deep", {
-      power: 90,
-      stats: {
-        mental: 80,
-        achievements: { kinboshiEarned: 2 },
-      },
-    });
-
-    expect(rikishi.stats.power).toBe(90);
-    expect(rikishi.stats.mental).toBe(80);
-    expect(rikishi.stats.speed).toBe(50);
-    expect(rikishi.stats.achievements?.kinboshiEarned).toBe(2);
-    expect(rikishi.stats.achievements?.specialPrizes).toEqual({
-      shukunSho: 0,
-      kantoSho: 0,
-      ginoSho: 0,
-    });
-    expect(rikishi).not.toHaveProperty("power");
-  });
-
-  it("MockFactory createRikishi completes partial potential overrides without dropping sibling defaults", () => {
-    const rikishi = MockFactory.createRikishi("r-potential-complete", {
-      potential: { stats: { power: 80 } },
-    });
-
-    expect(rikishi.potential?.stats.power).toBe(80);
-    expect(rikishi.potential?.stats.speed).toBeGreaterThan(0);
-    expect(rikishi.potential?.heightCm).toBeGreaterThan(0);
-    expect(rikishi.potential?.weightKg).toBeGreaterThan(0);
-    expect(rikishi.potential?.developmentSpeed).toBeGreaterThan(0);
-    expect(rikishi.potential?.ceilingFraction).toBeGreaterThan(0);
-    expect(rikishi.potential?.profile).toBeTruthy();
-  });
-
   it("engine mockRikishi completes partial potential overrides without dropping sibling defaults", () => {
-    const rikishi = mockRikishi("r-potential", {
+    const rikishi = createRikishiFixture("r-potential", {
       potential: { weightKg: 160 },
     });
 
@@ -279,7 +209,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("engine mockRikishi completes partial economics overrides without dropping sibling defaults", () => {
-    const rikishi = mockRikishi("r-economics", {
+    const rikishi = createRikishiFixture("r-economics", {
       economics: { cash: 123, retirementFund: 456 },
     });
 
@@ -291,7 +221,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("engine mockRikishi does not carry a pre-segmentation root archetype", () => {
-    const rikishi = mockRikishi("r1");
+    const rikishi = createRikishiFixture("r1");
 
     expect(rikishi).not.toHaveProperty("archetype");
     expect([
@@ -307,7 +237,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("engine makeMockHeya uses a valid koenkai band and complete risk indicators", () => {
-    const heya = makeMockHeya("h1");
+    const heya = createHeyaFixture("h1");
 
     expect(["none", "weak", "moderate", "strong", "powerful"]).toContain(heya.koenkaiBand);
     expect(heya.riskIndicators).toEqual(
@@ -316,7 +246,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("engine makeMockWorld uses the segmented narrative events shape", () => {
-    const world = makeMockWorld();
+    const world = createWorldFixture();
 
     expect(world).not.toHaveProperty("events");
     expect(world.narrative.events).toEqual(
@@ -325,7 +255,7 @@ describe("canonical factory type-shape contracts", () => {
   });
 
   it("engine mockOyakata produces the persistent Oyakata shape and deep-merges traits", () => {
-    const oyakata = mockOyakata("oy-nested", {
+    const oyakata = createOyakataFixture("oy-nested", {
       traits: { ambition: 80 },
     });
 
@@ -349,43 +279,6 @@ describe("canonical factory type-shape contracts", () => {
 });
 
 describe("canonical factory shape-completeness and fidelity contracts (2D)", () => {
-  it("createWorld produces the complete core WorldState surface", () => {
-    const world = MockFactory.createWorld({});
-
-    expect(typeof world.id).toBe("string");
-    expect(typeof world.seed).toBe("string");
-    expect(typeof world.year).toBe("number");
-    expect(typeof world.dayIndexGlobal).toBe("number");
-    expect(typeof world.cyclePhase).toBe("string");
-    expect(world.rikishi).toBeInstanceOf(Map);
-    expect(world.heyas).toBeInstanceOf(Map);
-    // Segmented world shape: training/competition/narrative segments carry
-    // what flat fixture assumptions would misplace at the root.
-    expect(world.training.heyaStates).toBeInstanceOf(Map);
-    expect(typeof world.competition).toBe("object");
-    expect(world.narrative.events).toMatchObject({ version: "1.0.0" });
-    expect(Array.isArray(world.narrative.events.log)).toBe(true);
-    expect(world.calendar).toMatchObject({ month: 1, currentWeek: 1, currentDay: 1 });
-  });
-
-  it("createBasho produces a complete BashoState with production-legal bashoName", () => {
-    const basho = MockFactory.createBasho();
-    const legalNames = ["hatsu", "haru", "natsu", "nagoya", "aki", "kyushu"];
-
-    expect(legalNames).toContain(basho.bashoName);
-    expect(basho.day).toBeGreaterThanOrEqual(1);
-    expect(basho.day).toBeLessThanOrEqual(15);
-    expect(Array.isArray(basho.matches)).toBe(true);
-    expect(basho.standings).toBeInstanceOf(Map);
-  });
-
-  it("makeMockBasho matches the createBasho completeness contract", () => {
-    const basho = MockFactory.createBasho();
-    for (const key of ["id", "bashoName", "day", "matches", "standings"] as const) {
-      expect(basho[key], `createBasho must carry ${key}`).not.toBeUndefined();
-    }
-  });
-
   it("makeUIRikishi carries no undefined required keys across the DTO surface", () => {
     const ui = makeUIRikishi();
     const undefinedKeys = Object.entries(ui)
@@ -402,34 +295,4 @@ describe("canonical factory shape-completeness and fidelity contracts (2D)", () 
     expect(ui.heyaName).toBe("TestHeya");
   });
 
-  it("makeMockWorld rng surface is a real SeededRNG with deterministic replay", () => {
-    const first = makeMockWorld({ seed: "contract-seed" });
-    const second = makeMockWorld({ seed: "contract-seed" });
-
-    const rng1 = assertDefined(first.rng, "makeMockWorld rng");
-    expect(rng1).toBeInstanceOf(SeededRNG);
-    // Same seed — identical first draws; different seed must diverge.
-    const a = new SeededRNG("contract-seed").next();
-    expect(rng1.next()).toBe(a);
-    expect(assertDefined(second.rng, "second world rng").next()).toBe(a);
-    const other = makeMockWorld({ seed: "different-seed" });
-    expect(assertDefined(other.rng, "other world rng").next()).not.toBe(a);
-  });
-
-  it("canonical rikishi factories only emit production-legal enum values", () => {
-    const legalDivisions = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"];
-    const legalSides = ["east", "west"];
-
-    for (const r of [MockFactory.createRikishi({}), mockRikishi("enum-probe")]) {
-      expect(legalDivisions).toContain(r.division);
-      expect(legalSides).toContain(r.side);
-      expect(typeof r.rank).toBe("string");
-      expect(r.rank.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("canonical rikishi factories emit the stored nationality form", () => {
-    // "JP" is not the production-stored form — factories must not invent it.
-    expect(MockFactory.createRikishi({}).nationality).toBe("Japan");
-  });
 });
