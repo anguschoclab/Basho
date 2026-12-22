@@ -329,8 +329,12 @@ function presentMediaResponse(world: WorldState, data: NarrativeContext): EventP
   return null;
 }
 
-function presentBashoStatus(data: NarrativeContext): EventPresentation | null {
+function presentBashoStatus(world: WorldState, data: NarrativeContext): EventPresentation | null {
   const status = typeof data.status === "string" ? data.status : "";
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ?? shikonaOf(world, data.rikishiId);
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const name = shikona ?? "A rikishi";
   switch (status) {
     case "day_advanced": {
       const day = typeof data.day === "number" ? data.day : undefined;
@@ -379,8 +383,81 @@ function presentBashoStatus(data: NarrativeContext): EventPresentation | null {
         summary: `The regional exhibition tour begins${scale ? ` — ${scale}` : ""}.`,
       };
     }
-    default:
-      return null;
+    case "banzuke_movement": {
+      // Producer threads MovementEvent fields: from/to are "division:rankCode"
+      // compact strings (or "banzuke-gai"), kind is promotion/demotion. The
+      // Bard narrative prose rides in `description` and wins the summary —
+      // the title's job is the compact directional fact. Division-crossing
+      // moves name the division; same-division moves name the rank code,
+      // which is established player-facing vocabulary (RankBadge/RivalryCard).
+      const kind = data.kind === "demotion" ? "demotion" : "promotion";
+      const verb = kind === "demotion" ? "demoted" : "promoted";
+      const from = typeof data.from === "string" ? data.from : undefined;
+      const to = typeof data.to === "string" ? data.to : undefined;
+      const toParts = to?.includes(":") ? to.split(":") : undefined;
+      const fromParts = from?.includes(":") ? from.split(":") : undefined;
+      let dest = "";
+      if (to && !toParts) dest = ` to ${to}`;
+      else if (toParts && fromParts && toParts[0] !== fromParts[0]) dest = ` to ${toParts[0]}`;
+      else if (toParts) dest = ` to ${toParts[1]}`;
+      return {
+        title: `${name} — ${verb}${dest}`,
+        summary:
+          from && to
+            ? `${name} is ${verb} from ${from} to ${to} on the new banzuke.`
+            : `${name} is ${verb} on the new banzuke.`,
+      };
+    }
+    case "kyujo_return": {
+      const missed = typeof data.bashosMissed === "number" ? data.bashosMissed : undefined;
+      const narrative = typeof data.narrative === "string" && data.narrative ? data.narrative : undefined;
+      const bashoText =
+        missed !== undefined ? ` after missing ${missed} basho${missed === 1 ? "" : "s"}` : "";
+      return {
+        title: `${name} — returns from kyujo`,
+        summary: narrative ?? `${name} returns to the banzuke${bashoText}.`,
+      };
+    }
+    case "kachi_nokori": {
+      const wins = typeof data.wins === "number" ? data.wins : undefined;
+      const losses = typeof data.losses === "number" ? data.losses : undefined;
+      const surplus = typeof data.kachiNokori === "number" ? data.kachiNokori : undefined;
+      const record = wins !== undefined && losses !== undefined ? `${wins}-${losses}` : undefined;
+      const surplusText =
+        surplus !== undefined ? `${surplus} surplus win${surplus === 1 ? "" : "s"} (kachi-nokori)` : "kachi-nokori";
+      return {
+        title: `${name} — kachi-nokori`,
+        summary: `${name} finishes ${record ?? "the basho with a winning record"} — ${surplusText} banked toward mochikyukin.`,
+      };
+    }
+    default: {
+      // Entity-aware generic — same contract as presentLifecycle's default:
+      // a basho-status event the world can speak about must never fall
+      // through to bare-type telemetry. Covers the long tail of rare statuses
+      // (gomenfuda_posted, sekitori_presser, ozeki_promotion, sanction
+      // warnings, pledges, watch notices) and every future status, with facts
+      // riding in the producer description/summary chain. Heya-scoped
+      // statuses (JSA sanctions) resolve the stable when no rikishi is
+      // threaded. When no entity resolves, a self-contained incident (the
+      // election shapes) still carries the facts — only when neither exists
+      // do we return null so nothing is fabricated.
+      const human = humanizeKey(status);
+      if (!human) return null;
+      const label = human.charAt(0).toUpperCase() + human.slice(1);
+      const subject = shikona ?? heyaName;
+      if (!subject) {
+        const incident = typeof data.incident === "string" && data.incident ? data.incident : undefined;
+        if (!incident) return null;
+        return {
+          title: label,
+          summary: incident.endsWith(".") ? incident : `${incident}.`,
+        };
+      }
+      return {
+        title: `${subject} — ${label}`,
+        summary: `${subject} — ${human}.`,
+      };
+    }
   }
 }
 
@@ -441,6 +518,16 @@ function presentNpcManagerDecision(world: WorldState, data: NarrativeContext): E
       summary: `${heyaName ?? "A rival stable"} pursues ${candidate}${bid}.`,
     };
   }
+  // Strategy-declaration shape (npc/ticks.ts): {strategy, ambition} — the
+  // stable's directional pivot is exactly the intelligence a player scans
+  // rival behavior for.
+  const strategy = typeof data.strategy === "string" ? humanizeKey(data.strategy) : undefined;
+  if (strategy) {
+    return {
+      title: `${heyaName ?? "Rival stable"} — strategy shift`,
+      summary: `${heyaName ?? "A rival stable"} adopts a ${strategy} strategy.`,
+    };
+  }
   return null;
 }
 
@@ -448,11 +535,54 @@ function presentDegeikoScheduled(data: NarrativeContext): EventPresentation | nu
   const heya = typeof data.heya === "string" ? data.heya : undefined;
   const target = typeof data.targetHeya === "string" ? data.targetHeya : undefined;
   const count = Array.isArray(data.rikishiIds) ? data.rikishiIds.length : undefined;
-  if (!heya || !target) return null;
   const sizeText = count !== undefined ? `${count} rikishi` : "a delegation";
+  if (!heya || !target) {
+    // Degenerate edge — a stable dissolved mid-session leaves the name keys
+    // unthreaded. Degrade to the delegation facts rather than bare telemetry;
+    // the event itself is real even when the entities are gone.
+    if (count === undefined) return null;
+    return {
+      title: "Degeiko session scheduled",
+      summary: `A stable sends ${sizeText} to train at another stable.`,
+    };
+  }
   return {
     title: `${heya} — degeiko at ${target}`,
     summary: `${heya} sends ${sizeText} to train at ${target}.`,
+  };
+}
+
+function presentDegeikoCompleted(data: NarrativeContext): EventPresentation | null {
+  const heya = typeof data.heya === "string" ? data.heya : undefined;
+  const target = typeof data.targetHeya === "string" ? data.targetHeya : undefined;
+  const count = Array.isArray(data.rikishiIds) ? data.rikishiIds.length : undefined;
+  const sizeText = count !== undefined ? `${count} rikishi` : "The delegation";
+  const singular = count === undefined || count === 1;
+  if (!heya || !target) {
+    if (count === undefined) return null;
+    return {
+      title: "Degeiko session completed",
+      summary: `${sizeText} complete${singular ? "s" : ""} degeiko training at a host stable.`,
+    };
+  }
+  return {
+    title: `${heya} — degeiko completed at ${target}`,
+    summary: `${sizeText} from ${heya} complete${singular ? "s" : ""} degeiko training at ${target}.`,
+  };
+}
+
+function presentPoliticalFavorRedeemed(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const incident = typeof data.incident === "string" && data.incident ? data.incident : undefined;
+  const favorId = typeof data.favorId === "string" ? data.favorId : undefined;
+  const cost = typeof data.cost === "number" ? data.cost : undefined;
+  if (!heyaName && !incident && !favorId) return null;
+  const fallback = favorId
+    ? `${heyaName ?? "The stable"} redeems a faction favor — ${humanizeKey(favorId)}${cost !== undefined ? ` (cost ${cost} political capital)` : ""}.`
+    : `${heyaName ?? "The stable"} redeems a faction favor.`;
+  return {
+    title: `${heyaName ?? "Stable"} — faction favor redeemed`,
+    summary: incident ? (incident.endsWith(".") ? incident : `${incident}.`) : fallback,
   };
 }
 
@@ -525,13 +655,21 @@ function presentFacilityUpgraded(world: WorldState, data: NarrativeContext): Eve
 }
 
 function presentFinancialAlert(world: WorldState, data: NarrativeContext): EventPresentation | null {
-  const heyaName = heyaNameOf(world, data.heyaId);
+  const heyaName =
+    heyaNameOf(world, data.heyaId) ??
+    (typeof data.heyaname === "string" ? data.heyaname : undefined);
   const reason = typeof data.reason === "string" ? data.reason : undefined;
+  const incident = typeof data.incident === "string" ? humanizeKey(data.incident) : undefined;
   const status = typeof data.status === "string" ? data.status : undefined;
-  if (!reason) return null;
+  // Loan shapes thread `reason` (strings-attached detail); crisis shapes
+  // (dramaGenerator insolvency) thread only `incident`; NPC awareness shapes
+  // thread only `decision` — all three are factual.
+  const decision = typeof data.decision === "string" ? humanizeKey(data.decision) : undefined;
+  const detail = reason ?? incident ?? decision;
+  if (!detail) return null;
   return {
     title: `${heyaName ?? "Stable"} — financial ${status ?? "alert"}`,
-    summary: reason.endsWith(".") ? reason : `${reason}.`,
+    summary: detail.endsWith(".") ? detail : `${detail}.`,
   };
 }
 
@@ -560,6 +698,168 @@ function presentRivalryHeatSpike(data: NarrativeContext): EventPresentation | nu
   };
 }
 
+function presentTrainingUpdate(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ?? shikonaOf(world, data.rikishiId);
+  if (!shikona) return null;
+  const status = typeof data.status === "string" ? data.status : "";
+  const incident = typeof data.incident === "string" ? humanizeKey(data.incident) : undefined;
+  const score = typeof data.score === "number" ? data.score : undefined;
+  if (status === "debuff") {
+    const what = incident ?? "a training setback";
+    return {
+      title: `${shikona} — training setback`,
+      summary: `${shikona} suffers ${what}${score !== undefined && score < 0 ? ` (${score} power)` : ""}.`,
+    };
+  }
+  // Milestone shape: status carries the training focus, score the power level
+  // crossed. Archetype-evolution events carry producer title/summary and
+  // never reach this policy.
+  const focus = status ? humanizeKey(status) : undefined;
+  return {
+    title: `${shikona} — training milestone`,
+    summary: `${shikona}'s${focus ? ` ${focus}` : ""} training pays off — power reaches ${score ?? "a new level"}.`,
+  };
+}
+
+function presentKeshoCreated(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ?? shikonaOf(world, data.rikishiId);
+  if (!shikona) return null;
+  const tier = typeof data.tier === "string" ? data.tier : undefined;
+  return {
+    title: `${shikona} — kesho-mawashi`,
+    summary: `${shikona} receives ${tier ? `a ${tier}-tier` : "their"} kesho-mawashi.`,
+  };
+}
+
+function presentSparringRivalrySeeded(data: NarrativeContext): EventPresentation | null {
+  const shikona = typeof data.shikona === "string" ? data.shikona : undefined;
+  const rival = typeof data.rival === "string" ? data.rival : undefined;
+  if (!shikona || !rival) return null;
+  const tone = typeof data.tone === "string" ? humanizeKey(data.tone) : undefined;
+  return {
+    title: `${shikona} — ${rival} sparring rivalry`,
+    summary: `A${tone ? ` ${tone}` : ""} sparring rivalry kindles between ${shikona} and ${rival}.`,
+  };
+}
+
+function presentRecordBroken(data: NarrativeContext): EventPresentation | null {
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ??
+    (typeof data.rikishiName === "string" ? data.rikishiName : undefined);
+  if (!incident && !shikona) return null;
+  const wins = typeof data.wins === "number" ? data.wins : undefined;
+  const previous = typeof data.previousHolder === "string" ? data.previousHolder : undefined;
+  const facts = [
+    wins !== undefined && `${wins} wins`,
+    previous && `passing ${previous}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return {
+    title: `${shikona ?? "Record books"} — record broken`,
+    summary: incident
+      ? `${incident.endsWith(".") ? incident.slice(0, -1) : incident}${facts ? ` — ${facts}` : ""}.`
+      : `${shikona} enters the all-time record books${facts ? ` — ${facts}` : ""}.`,
+  };
+}
+
+function presentGlobalCupStart(data: NarrativeContext): EventPresentation | null {
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  return {
+    title: "Worlds Exhibition begins",
+    summary: incident ?? "The global exhibition cup begins.",
+  };
+}
+
+function presentWorldMetaEvolution(data: NarrativeContext): EventPresentation | null {
+  const status = typeof data.status === "string" ? data.status : undefined;
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  if (!status && !incident) return null;
+  const era = status ? humanizeKey(status) : undefined;
+  return {
+    title: `The meta shifts${era ? ` — ${era} era` : ""}`,
+    summary: incident ?? `The world enters a ${era ?? "new"} phase.`,
+  };
+}
+
+function presentOyakataMoodShift(data: NarrativeContext): EventPresentation | null {
+  const mood = typeof data.newMood === "string" ? data.newMood : undefined;
+  if (!mood) return null;
+  return {
+    title: "Oyakata mood shifts",
+    summary: `The stablemaster's mood turns ${mood}.`,
+  };
+}
+
+function presentRecruitDiscovered(data: NarrativeContext): EventPresentation | null {
+  const status = typeof data.status === "string" ? data.status : "";
+  const candidate = typeof data.candidateName === "string" ? data.candidateName : undefined;
+  if (candidate) {
+    return {
+      title: `${candidate} — scouting lead`,
+      summary: `${candidate} has been scouted as a recruitment prospect.`,
+    };
+  }
+  if (status === "window_opened" || status === "window_closed") {
+    const open = status === "window_opened";
+    return {
+      title: `Recruitment window ${open ? "opens" : "closes"}`,
+      summary: `The recruitment window ${open ? "opens — new candidates can be scouted" : "closes for this intake period"}.`,
+    };
+  }
+  return null;
+}
+
+function presentCrisisResponse(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const crisisId = typeof data.crisisId === "string" ? humanizeKey(data.crisisId) : undefined;
+  if (!heyaName && !crisisId) return null;
+  return {
+    title: `${heyaName ?? "Stable"} — crisis response`,
+    summary: `${heyaName ?? "The stable"} responds to the ${crisisId ?? "unfolding"} crisis.`,
+  };
+}
+
+function presentFacilityDegraded(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName =
+    heyaNameOf(world, data.heyaId) ??
+    (typeof data.heyaname === "string" ? data.heyaname : undefined);
+  if (!heyaName) return null;
+  const reason = typeof data.reason === "string" ? humanizeKey(data.reason) : undefined;
+  return {
+    title: `${heyaName} — facilities degrade`,
+    summary: `${heyaName}'s facilities degrade${reason ? ` — ${reason}` : ""}.`,
+  };
+}
+
+function presentPreBashoJournalism(data: NarrativeContext): EventPresentation | null {
+  const headlines = Array.isArray(data.headlines)
+    ? data.headlines.filter((h): h is string => typeof h === "string")
+    : [];
+  const lead = headlines[0];
+  const more =
+    headlines.length > 1
+      ? ` — and ${headlines.length - 1} more stor${headlines.length === 2 ? "y" : "ies"} in the pre-basho press`
+      : "";
+  return {
+    title: "The press preview the basho",
+    summary: lead ? `${lead}${more}.` : "The pre-basho press roundup is in.",
+  };
+}
+
+function presentGlobalCupFinale(data: NarrativeContext): EventPresentation | null {
+  const winner = typeof data.winnerName === "string" ? data.winnerName : undefined;
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  if (!winner && !incident) return null;
+  return {
+    title: `${winner ?? "A champion"} — Global Champion`,
+    summary: incident ?? `${winner ?? "The winner"} is crowned Global Champion.`,
+  };
+}
+
 /**
  * Derive factual, entity-aware presentation for an impact-queued event.
  * Returns null when no specific mapping exists — the resolver then falls
@@ -585,7 +885,7 @@ export function presentEvent(
     case "MEDIA_RESPONSE":
       return presentMediaResponse(world, data);
     case "BASHO_STATUS":
-      return presentBashoStatus(data);
+      return presentBashoStatus(world, data);
     case "MEDICAL_REPORT":
       return presentMedicalReport(world, data);
     case "WELFARE_COMPLIANCE":
@@ -594,6 +894,10 @@ export function presentEvent(
       return presentNpcManagerDecision(world, data);
     case "DEGEIKO_SCHEDULED":
       return presentDegeikoScheduled(data);
+    case "DEGEIKO_COMPLETED":
+      return presentDegeikoCompleted(data);
+    case "POLITICAL_FAVOR_REDEEMED":
+      return presentPoliticalFavorRedeemed(world, data);
     case "SANSHO_CONDITIONAL":
       return presentSanshoConditional(data);
     case "RETIREMENT_ANNOUNCED":
@@ -604,6 +908,30 @@ export function presentEvent(
       return presentFacilityUpgraded(world, data);
     case "RIVALRY_HEAT_SPIKE":
       return presentRivalryHeatSpike(data);
+    case "TRAINING_UPDATE":
+      return presentTrainingUpdate(world, data);
+    case "KESHO_CREATED":
+      return presentKeshoCreated(world, data);
+    case "SPARRING_RIVALRY_SEEDED":
+      return presentSparringRivalrySeeded(data);
+    case "RECORD_BROKEN":
+      return presentRecordBroken(data);
+    case "GLOBAL_CUP_START":
+      return presentGlobalCupStart(data);
+    case "WORLD_META_EVOLUTION":
+      return presentWorldMetaEvolution(data);
+    case "OYAKATA_MOOD_SHIFT":
+      return presentOyakataMoodShift(data);
+    case "RECRUIT_DISCOVERED":
+      return presentRecruitDiscovered(data);
+    case "CRISIS_RESPONSE":
+      return presentCrisisResponse(world, data);
+    case "FACILITY_DEGRADED":
+      return presentFacilityDegraded(world, data);
+    case "PRE_BASHO_JOURNALISM":
+      return presentPreBashoJournalism(data);
+    case "GLOBAL_CUP_FINALE":
+      return presentGlobalCupFinale(data);
     case "FINANCIAL_ALERT":
       return presentFinancialAlert(world, data);
     case "PHASE_TRANSITION":
@@ -677,6 +1005,9 @@ export function defaultImportanceFor(
     case "RETIREMENT_ANNOUNCED":
       return "notable";
     case "DEGEIKO_SCHEDULED":
+    case "DEGEIKO_COMPLETED":
+      return isPlayer ? "notable" : "minor";
+    case "POLITICAL_FAVOR_REDEEMED":
       return isPlayer ? "notable" : "minor";
     case "BASHO_STATUS": {
       // Day-advance telemetry is plumbing, not news; call-ups are real movement.

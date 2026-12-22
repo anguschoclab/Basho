@@ -22,7 +22,7 @@ operational prerequisite for measurement-driven sign-off of the P1 items.
 | --- | --- | --- |
 | **P1** — next substantive work | D12 · D6 | ~~D13~~ resolved 2026-12-20 with calibration residuals; D12 is a measured superlinear sim cost with a defined structural fix's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
 | **P2** — cheap enabling work | D14 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D4's next step is a cheap re-measurement that either closes or properly scopes it. (D15 superseded 2026-12-20 — absorbed into the active consolidated test-quality plan.) |
-| **P3** — realism/calibration tail | D16 · D7 · D10 · D17 | Calibration decisions and realism texture, plus the measured event-presentation coverage tail; none are core-loop critical. |
+| **P3** — realism/calibration tail | D16 · D7 · D10 · ~~D17~~ | Calibration decisions and realism texture; ~~the measured event-presentation coverage tail~~ D17 resolved 2026-12-22 — 0 bare-type titles in 122,308 events over 3 autosim bashos. |
 | **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
 | **Watch only** | late-run NPC wealth accumulation · batch-harness compression | Monitor; no scheduled work. |
 
@@ -287,7 +287,7 @@ healthy-era targets only; no scenario-seeded crisis-tail harness exists.
 Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
 the healthy-era calibration without paired measurements.
 
-### D17 — Event-presentation coverage tail 📰 OPEN — P3 presentation coverage
+### D17 — Event-presentation coverage tail ✅ RESOLVED 2026-12-22
 
 Measured 2026-12-20 (probe over 3 deterministic bashos, seed
 `e2e-year-of-bashos-v1`, after `dd8aa5ede`): 878 events still render
@@ -302,6 +302,42 @@ shapes with factual entity-aware titles/summaries, in the same pattern as
 `5f40a30b3` — measurement-first, per-shape tests, then policy entries.
 None of these are the telemetry flood (importance calibration already
 holds), so this is polish-tier coverage, not a firehose regression.
+
+**Resolution** (2026-12-22): the type+status policy in
+`src/engine/events/eventPresentation.ts` was extended to every measured
+offender shape, RED-first per-shape tests in
+`tests/unit/engine/events/eventPresentation.test.ts` (128 tests).
+Authoritative measurement through the upgraded
+`scripts/measure/probe-event-presentation.ts` (`--mode autosim` — see the
+probe header for why the fast mode structurally cannot see this offender
+class): pre-fix **1749 bare-type titles** over 3 bashos (higher than the
+original 878 because the original probe undercounted — the live event log
+rotates at `MAX_LIVE_EVENT_LOG` 10,000, about one basho of volume, so
+point-in-time sampling misses publication-cascade events; the probe now
+harvests cumulatively per step with dedupe-by-id); post-fix **0 bare-type
+titles out of 122,308 events** over the same 3-basho horizon.
+
+Coverage added: `BASHO_STATUS` shapes banzuke_movement (cross-division
+promotion names rikishi+new division, direction-honest same-division and
+demotion variants), kyujo_return, kachi_nokori, sekitori_presser,
+gomenfuda_posted, jsa_sanction_warning, ozeki_promotion/demotion,
+pledge_made, dohyo_iri_assignment, yokozuna_watch, phase_transition
+(including the entity-less self-contained incident fallback for elections);
+plus `DEGEIKO_COMPLETED`, `POLITICAL_FAVOR_REDEEMED` (favor-label lookup),
+the 4th `NPC_MANAGER_DECISION` shape (`{strategy, ambition}` from
+`npc/ticks.ts`), `TRAINING_UPDATE` per-status, `KESHO_CREATED`,
+`SPARRING_RIVALRY_SEEDED`, `CRISIS_RESPONSE`, `FACILITY_DEGRADED`,
+`RECRUIT_DISCOVERED`, `PRE_BASHO_JOURNALISM`, `OYAKATA_MOOD_SHIFT`,
+`GLOBAL_CUP_START`/`GLOBAL_CUP_FINALE`, `WORLD_META_EVOLUTION`,
+`RECORD_BROKEN`, and both `FINANCIAL_ALERT` classes (incident-based and the
+decision-only `weight_journey_funding_awareness` shape).
+
+Residual disclosure: 6 type-derived *summaries* out of 122,308 events
+(0.005%) — noise floor; all titles are entity-aware. `kachi_nokori` is
+covered by policy and unit tests but fired zero times in the 3-basho
+autosim measurement window, so its in-vivo rendering is unverified (rare
+event by construction — needs a rikishi one win from kachi-koshi late in a
+basho).
 
 ## Horizon expansions (deliberately out of the actionable backlog)
 

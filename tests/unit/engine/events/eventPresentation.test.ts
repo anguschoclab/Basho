@@ -617,6 +617,465 @@ describe("presentEvent — BASHO_STATUS", () => {
     expect(p!.summary).toMatch(/Wakamatsu/);
     expect(p!.summary).toMatch(/juryo/i);
   });
+
+  it("banzuke_movement — cross-division promotion names the rikishi and the new division", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "banzuke_movement",
+      rikishiId: "r-junior",
+      from: "makushita:Ms5E",
+      to: "juryo:J10W",
+      kind: "promotion",
+      isSekitoriPromotion: true,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/promot/i);
+    expect(p!.title).toMatch(/juryo/i);
+  });
+
+  it("banzuke_movement — same-division promotion names the rikishi and direction", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "banzuke_movement",
+      rikishiId: "r-junior",
+      from: "makuuchi:M10E",
+      to: "makuuchi:M3E",
+      kind: "promotion",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/promot/i);
+    expect(p!.title).not.toMatch(/demot/i);
+  });
+
+  it("banzuke_movement — demotion is direction-honest", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "banzuke_movement",
+      rikishiId: "r-junior",
+      from: "makuuchi:M3E",
+      to: "makuuchi:M10W",
+      kind: "demotion",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/demot/i);
+    expect(p!.title).not.toMatch(/promot/i);
+  });
+
+  it("kyujo_return names the rikishi and carries the absence length", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "kyujo_return",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      bashosMissed: 2,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/return|kyujo/i);
+    expect(p!.summary).toMatch(/2/);
+  });
+
+  it("kyujo_return prefers the producer narrative as summary when present", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "kyujo_return",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      bashosMissed: 1,
+      narrative: "Wakamatsu returns to the dohyo, injury finally healed.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toBe("Wakamatsu returns to the dohyo, injury finally healed.");
+  });
+
+  it("kachi_nokori carries the rikishi and the record facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "kachi_nokori",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      kachiNokori: 5,
+      wins: 10,
+      losses: 5,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.summary).toMatch(/10-5/);
+    expect(p!.summary).toMatch(/kachi.?nokori|surplus/i);
+  });
+});
+
+describe("presentEvent — DEGEIKO_COMPLETED", () => {
+  it("names both stables and the delegation size", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "DEGEIKO_COMPLETED", {
+      heya: "Nishonoseki",
+      heyaId: "h-npc",
+      targetHeya: "Isegahama",
+      targetHeyaId: "h-player",
+      rikishiIds: ["r-junior", "r-mentor"],
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/Isegahama/);
+    expect(p!.summary).toMatch(/2/);
+  });
+});
+
+describe("presentEvent — POLITICAL_FAVOR_REDEEMED", () => {
+  it("names the stable and carries the favor facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "POLITICAL_FAVOR_REDEEMED", {
+      heyaId: "h-npc",
+      favorId: "matchmaking_avoid",
+      cost: 15,
+      incident: "Spent faction favor: Matchmaking Influence",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/Matchmaking Influence/);
+  });
+});
+
+describe("presentEvent — NPC_MANAGER_DECISION strategy shape", () => {
+  it("the strategy/ambition declaration shape resolves to heya-aware text", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+      heyaId: "h-npc",
+      strategy: "rebuild",
+      ambition: 0.7,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.title + " " + p!.summary).toMatch(/rebuild/i);
+  });
+});
+
+describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
+  it("gomenfuda_posted resolves the rikishi entity, never the bare type", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "gomenfuda_posted",
+      rikishiId: "r-junior",
+      heyaId: "h-npc",
+      reason: "injury",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/gomenfuda/i);
+  });
+
+  it("jsa_sanction_warning resolves the heya entity when no rikishi is threaded", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "jsa_sanction_warning",
+      heyaId: "h-npc",
+      withdrawalCount: 3,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Nishonoseki/);
+    expect(p!.title).toMatch(/sanction/i);
+  });
+
+  it("sekitori_presser names the promotee", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "sekitori_presser",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      incident: "Sekitori Promotion Press Conference",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).not.toBe("Basho Status");
+  });
+
+  it("ozeki_promotion is entity-aware", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "ozeki_promotion",
+      rikishiId: "r-junior",
+      wins: 12,
+      losses: 3,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/ozeki/i);
+  });
+
+  it("an unknown future status with a resolvable entity still never renders bare", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "some_future_status",
+      rikishiId: "r-junior",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/some future status/i);
+  });
+
+  it("an unknown status with no resolvable entity returns null (no fabrication)", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", { status: "some_future_status" });
+    expect(p).toBeNull();
+  });
+});
+
+describe("presentEvent — TRAINING_UPDATE", () => {
+  it("the milestone shape names the rikishi and the power facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "TRAINING_UPDATE", {
+      status: "technique",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      intensity: "intensive",
+      score: 65,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).not.toBe("Training Update");
+    expect(p!.summary).toMatch(/65/);
+  });
+
+  it("the cultural-friction debuff shape is entity-aware", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "TRAINING_UPDATE", {
+      status: "debuff",
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      incident: "cultural_friction",
+      score: -5,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title + " " + p!.summary).toMatch(/cultural friction/i);
+  });
+});
+
+describe("presentEvent — KESHO_CREATED", () => {
+  it("resolves the rikishi for the first-kesho title", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "KESHO_CREATED", {
+      rikishiId: "r-junior",
+      heyaId: "h-npc",
+      tier: "juryo",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title).toMatch(/kesho/i);
+  });
+});
+
+describe("presentEvent — SPARRING_RIVALRY_SEEDED", () => {
+  it("names both partners", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "SPARRING_RIVALRY_SEEDED", {
+      shikona: "Wakamatsu",
+      rival: "Takanoryu",
+      tone: "fierce",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.title + " " + p!.summary).toMatch(/Takanoryu/);
+  });
+});
+
+describe("presentEvent — RECORD_BROKEN", () => {
+  it("the annual-wins shape names the record holder and the facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "RECORD_BROKEN", {
+      status: "annual_wins_record",
+      incident: "Annual Wins Record",
+      shikona: "Asanoyama",
+      rikishiId: "r-winner",
+      wins: 82,
+      previousHolder: "Oginohana",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Asanoyama/);
+    expect(p!.title + " " + p!.summary).toMatch(/82/);
+  });
+
+  it("the generic all-time shape falls back to the incident text", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "RECORD_BROKEN", {
+      rikishiName: "Wakamatsu",
+      incident: "A new entry has been added to the All-Time Record books for Wakamatsu.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Record Broken");
+    expect(p!.summary).toMatch(/All-Time Record/);
+  });
+});
+
+describe("presentEvent — GLOBAL_CUP_START", () => {
+  it("carries the cup facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "GLOBAL_CUP_START", {
+      incident: "The Worlds Exhibition 2026 has begun! 8 elite wrestlers enter the dohyo.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Global Cup Start");
+    expect(p!.summary).toMatch(/Worlds Exhibition/);
+  });
+});
+
+describe("presentEvent — WORLD_META_EVOLUTION", () => {
+  it("names the era and carries the narrative", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "WORLD_META_EVOLUTION", {
+      status: "explosive",
+      incident: "The 'Tsuppari Rush'. A high-impact meta where pushing overwhelms technical defenses.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("World Meta Evolution");
+    expect(p!.summary).toMatch(/Tsuppari Rush/);
+  });
+});
+
+describe("presentEvent — FINANCIAL_ALERT incident-only shape", () => {
+  it("the insolvency shape (no reason key) still presents", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FINANCIAL_ALERT", {
+      heyaId: "h-npc",
+      heyaname: "Nishonoseki",
+      incident: "insolvency",
+      money: -500000,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/insolvency/i);
+  });
+});
+
+describe("presentEvent — OYAKATA_MOOD_SHIFT", () => {
+  it("renders the mood fact without fabrication", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "OYAKATA_MOOD_SHIFT", { newMood: "furious" });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/furious/i);
+  });
+});
+
+describe("presentEvent — RECRUIT_DISCOVERED window shapes", () => {
+  it("window_opened is heya-aware", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "RECRUIT_DISCOVERED", {
+      status: "window_opened",
+      heyaId: "h-player",
+      incident: "mid_interim",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Recruit Discovered");
+    expect(p!.title + " " + p!.summary).toMatch(/window/i);
+  });
+});
+
+describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
+  it("CRISIS_RESPONSE resolves the heya and the crisis", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "CRISIS_RESPONSE", {
+      heyaId: "h-npc",
+      crisisId: "dojo_duel",
+      choiceId: "accept",
+      reputationChange: -2,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Nishonoseki/);
+    expect(p!.title + " " + p!.summary).toMatch(/crisis|dojo duel/i);
+  });
+
+  it("FACILITY_DEGRADED names the stable and the cause", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FACILITY_DEGRADED", {
+      heyaId: "h-npc",
+      heyaname: "Nishonoseki",
+      reason: "insufficient_funds_for_maintenance",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Nishonoseki/);
+    expect(p!.title + " " + p!.summary).toMatch(/maintenance|funds/i);
+  });
+
+  it("PRE_BASHO_JOURNALISM carries the headline facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "PRE_BASHO_JOURNALISM", {
+      headlines: ["Wakamatsu favored for the yusho", "Injury report: two sekitori doubtful"],
+      year: 2026,
+      week: 12,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Pre Basho Journalism");
+    expect(p!.summary).toMatch(/Wakamatsu favored/);
+  });
+
+  it("GLOBAL_CUP_FINALE names the champion", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "GLOBAL_CUP_FINALE", {
+      winnerId: "r-winner",
+      winnerName: "Asanoyama",
+      incident: "The Worlds Exhibition has concluded. Asanoyama has been crowned the Global Champion of 2026.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Asanoyama/);
+    expect(p!.title).not.toBe("Global Cup Finale");
+  });
+
+  it("DEGEIKO_COMPLETED degrades to delegation facts when neither stable resolves", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "DEGEIKO_COMPLETED", {
+      heyaId: "h-dissolved",
+      targetHeyaId: "h-also-dissolved",
+      rikishiIds: ["r-junior", "r-mentor", "r-partner"],
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Degeiko Completed");
+    expect(p!.summary).toMatch(/3/);
+  });
+
+  it("DEGEIKO_SCHEDULED degrades to delegation facts when neither stable resolves", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "DEGEIKO_SCHEDULED", {
+      heyaId: "h-dissolved",
+      targetHeyaId: "h-also-dissolved",
+      rikishiIds: ["r-junior"],
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Degeiko Scheduled");
+    expect(p!.summary).toMatch(/1/);
+  });
+
+  it("FINANCIAL_ALERT decision-only shape (weight-journey funding awareness) presents factually", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FINANCIAL_ALERT", {
+      heyaId: "h-npc",
+      decision: "weight_journey_funding_awareness",
+      rikishiId: "r-junior",
+      funds: 1200000,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Financial Alert");
+    expect(p!.title + " " + p!.summary).toMatch(/weight journey/i);
+  });
+
+  it("BASHO_STATUS entity-less status with self-contained incident still never renders bare", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "phase_transition",
+      incident: "The Tatsunami faction participated in the bi-annual JSA board elections.",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).not.toBe("Basho Status");
+    expect(p!.summary).toMatch(/Tatsunami/);
+  });
+
+  it("BASHO_STATUS entity-less status without incident still returns null (no fabrication)", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", { status: "phase_transition" });
+    expect(p).toBeNull();
+  });
 });
 
 describe("presentEvent — MEDICAL_REPORT", () => {
