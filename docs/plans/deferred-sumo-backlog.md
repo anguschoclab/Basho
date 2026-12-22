@@ -174,10 +174,31 @@ attribution and the residual structural item:
   continued intake — entities leave). The measured growth is still real
   (+38/+17.8/+13.3MB serialized per year over yrs 1-3) but the attribution
   is NOT career-log stacking in the active map — the residual driver is
-  unidentified as of this correction; candidates: historicalRikishi in
-  residence before year-end summarization, post-archival career summaries,
-  HOF/prestige accumulation, basho-result archives. The probe measured only
-  active-map structures — misattributing the growth to them was the error.
+  unidentified as of this correction. **SECTION-LEVEL ATTRIBUTION LANDED
+  2026-12-22 (final)**: 6-year probe completed (serialized 4.2 → 106.6MB,
+  marginals decelerating +38/+18/+13/+14/+11/+9 per year) plus section-size
+  breakdown at yr1. Composition of the yr1 42.3MB: rikishi 18.3MB (active-map
+  career accumulation — equilibrates as population stabilizes: count
+  684→700→693→677→662→673, retirement outflow ≈ intake from yr2-3),
+  narrative 11.1MB, oyakata 4.3MB, recruitment 4.2MB, history 1.8MB
+  (capped), historicalRikishi only 0.49MB (cold-storage summarization
+  working as designed). The PERSISTENT growth drivers at steady state
+  (~10MB/year through yr6): (1) permanent population accumulation —
+  retiree→oyakata conversion adds permanent entities (+4.3MB in yr1 alone),
+  personIdentities and recruitment candidates likewise; (2) rivalriesState
+  .pairs — 17,613 entries by yr6 still growing LINEARLY +2k/year with no
+  cleanup path even after both members retire — the one clearly unbounded
+  non-population structure; (3) durable-event accumulation in the capped
+  log (12k→19k over 6 years, slow). The rikishi-section career mass is the
+  largest single component but is career-bounded and plateaus. Honest
+  residual: which subsection of narrative/oyakata dominates the steady-state
+  marginal was not decomposed further (diminishing returns); a follow-up
+  probe measuring per-section sizes at EACH year boundary would nail it in
+  one run. Projection at measured rates: ~10MB/year steady-state → 25-year
+  sim ≈ 250-300MB serialized — significant but a factor 3-4 below the
+  original 1.1GB-RSS-implied projection; the RSS figure itself was
+  contended-run noise (this probe: RSS 1.4-2.7GB erratic vs heapUsed
+  109→250MB smooth — V8 page retention, not live state).
   Bounds audit: world-level ledgers ARE capped
   (boundHistoryArrays HISTORY_MAX_ENTRIES=500), the events log IS capped
   (MAX_LIVE_EVENT_LOG=10,000 plus durable exceptions — measured 12,129 at
