@@ -45,7 +45,8 @@ export function resolveAndApplyBout(
   basho: BashoState,
   match: MatchScheduleLike,
   tactic: BoutTactic | undefined,
-  fallbackBoutId: string
+  fallbackBoutId: string,
+  rivalryAccumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator
 ): {
   world: WorldState;
   result?: BoutResult;
@@ -88,7 +89,7 @@ export function resolveAndApplyBout(
     currentWorld
   );
 
-  const boutImpact = applyBoutResult(currentWorld, match as MatchSchedule, result);
+  const boutImpact = applyBoutResult(currentWorld, match as MatchSchedule, result, rivalryAccumulator);
   const nextWorld = resolveImpacts(currentWorld, [resolveImpact, boutImpact]);
 
   return {

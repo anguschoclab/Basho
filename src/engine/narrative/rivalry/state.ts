@@ -65,3 +65,26 @@ export function createFreshPair(id1: Id, id2: Id, world: WorldState): RivalryPai
     sameHeya: !!rA && !!rB && rA.heyaId === rB.heyaId,
   };
 }
+
+/**
+ * D12 — loop-carried delta accumulator for rivalry pair writes.
+ *
+ * Measured defect (see docs/plans/deferred-sumo-backlog.md D12): per-bout
+ * `onBoutResolved` copies the entire pair dictionary ({ ...state.pairs },
+ * thousands of keys at sim scale) because the resolver wholesale-replaces
+ * narrative segment keys. The accumulator collects key-level deltas across
+ * a day's bouts (O(1) per bout) and the day loop flushes one merged copy.
+ *
+ * Byte-equivalence relies on key-disjointness: a rikishi pair updates only
+ * when it fights and fights at most once per day, so no mid-day reader can
+ * observe the deferral. Heya pairs DO receive multiple same-day updates —
+ * writers must read existing values through `acc.heyaPairs[key] ?? base`.
+ */
+export interface RivalryDeltaAccumulator {
+  pairs: Record<string, RivalryPairState>;
+  heyaPairs: NonNullable<RivalriesState["heyaRivalryPairs"]>;
+}
+
+export function createRivalryAccumulator(): RivalryDeltaAccumulator {
+  return { pairs: {}, heyaPairs: {} };
+}

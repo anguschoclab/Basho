@@ -21,6 +21,7 @@ import {
   ensureRivalriesState,
   makeRivalryKey,
   createFreshPair,
+  type RivalryDeltaAccumulator,
 } from "@/engine/narrative/rivalry/state";
 
 /**
@@ -30,7 +31,8 @@ import {
  */
 export function onBoutResolved(
   world: WorldState,
-  args: { result: BoutResult; day?: number }
+  args: { result: BoutResult; day?: number },
+  accumulator?: RivalryDeltaAccumulator
 ): StateImpact {
   const { result } = args;
   if (result.isDraw || !result.winnerRikishiId || !result.loserRikishiId) {
@@ -44,7 +46,9 @@ export function onBoutResolved(
 
   const rng = RNGRegistry.getSystemRNG(world, "rivalry", `bout-${key}-${week}`);
   const existing =
-    state.pairs[key] ?? createFreshPair(result.winnerRikishiId, result.loserRikishiId, world);
+    (accumulator?.pairs[key] ??
+      state.pairs[key]) ??
+    createFreshPair(result.winnerRikishiId, result.loserRikishiId, world);
 
   // sameHeya is snapshotted at pair creation but rikishi can change stables
   // (mergers/closures) — refresh it from the live roster before applying.
@@ -96,6 +100,41 @@ export function onBoutResolved(
     }
   }
 
+  // --- D12: delta accumulation vs legacy full-copy write ---
+  // With an accumulator the hook writes key-level deltas (O(1)) and the day
+  // loop flushes one merged copy at day end; without one the legacy
+  // full-copy impact is preserved verbatim for non-batch callers.
+  const heyaAId = result.winnerHeyaId || "";
+  const heyaBId = result.loserHeyaId || "";
+
+  if (accumulator) {
+    accumulator.pairs[key] = next;
+    if (heyaAId && heyaBId && heyaAId !== heyaBId) {
+      const hKey = makeRivalryKey(heyaAId, heyaBId);
+      const [sortedA, sortedB] = heyaAId < heyaBId ? [heyaAId, heyaBId] : [heyaBId, heyaAId];
+      // read-your-writes: prefer the accumulator's in-flight value so
+      // multiple same-heya bouts in one day compose rather than overwrite.
+      const existingH = accumulator.heyaPairs[hKey] ??
+        (state.heyaRivalryPairs || {})[hKey] ?? {
+          id: hKey,
+          heyaAId: sortedA,
+          heyaBId: sortedB,
+          heat: 0,
+          aWins: 0,
+          bWins: 0,
+        };
+
+      const hHeatGain = result.isTitleStakes ? HEYA_HEAT_GAIN_TITLE_STAKES : HEYA_HEAT_GAIN_NORMAL;
+      accumulator.heyaPairs[hKey] = {
+        ...existingH,
+        heat: Math.min(100, existingH.heat + hHeatGain),
+        aWins: existingH.aWins + (result.winnerHeyaId === existingH.heyaAId ? 1 : 0),
+        bWins: existingH.bWins + (result.winnerHeyaId === existingH.heyaBId ? 1 : 0),
+      };
+    }
+    return builder.build();
+  }
+
   // Build the updated rivalries state
   const updatedPairs = { ...state.pairs };
 
@@ -103,8 +142,6 @@ export function onBoutResolved(
   updatedPairs[key] = next;
 
   // --- STABLE RIVALRY MERGE ---
-  const heyaAId = result.winnerHeyaId || "";
-  const heyaBId = result.loserHeyaId || "";
   const updatedHeyaPairs = { ...(state.heyaRivalryPairs || {}) };
 
   if (heyaAId && heyaBId && heyaAId !== heyaBId) {

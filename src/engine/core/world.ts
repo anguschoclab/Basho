@@ -17,6 +17,10 @@ import { resetBashoMediaTracking, handleMediaEvent } from "@/engine/media/MediaS
 import { generateDayRecapHeadline } from "@/engine/media/MediaBoutService";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
+import {
+  createRivalryAccumulator,
+  ensureRivalriesState,
+} from "@/engine/narrative/rivalry/state";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { finalizeDayAttendanceWithNarrative } from "@/engine/attendance/attendanceNarrative";
@@ -259,6 +263,16 @@ export function simulateBoutsForDay(world: WorldState): {
   const matches = (initialBasho.matches ?? []).slice();
   const results: BoutResult[] = [];
 
+  // D12 — rivalry delta accumulation. onBoutResolved copies the entire pair
+  // dictionary per bout ({ ...state.pairs }, thousands of keys at sim scale)
+  // because the resolver wholesale-replaces narrative segment keys — the
+  // measured 48% CPU hotspot. The accumulator collects key-level deltas
+  // across the day's bouts (O(1) each) and one merged copy flushes at day
+  // end. Byte-equivalence: a rikishi pair updates only when it fights and
+  // fights at most once per day, so no mid-day reader can observe the
+  // deferral; heya pairs read-your-writes inside the accumulator.
+  const rivalryAccumulator = createRivalryAccumulator();
+
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i];
     if (match.day !== day || match.result) continue;
@@ -274,7 +288,14 @@ export function simulateBoutsForDay(world: WorldState): {
       world: appliedWorld,
       result,
       updatedStandings,
-    } = resolveAndApplyBout(currentWorld, basho, match, tactic, `d${day}-b${i}`);
+    } = resolveAndApplyBout(
+      currentWorld,
+      basho,
+      match,
+      tactic,
+      `d${day}-b${i}`,
+      rivalryAccumulator
+    );
     currentWorld = appliedWorld;
     if (!result) continue;
 
@@ -299,6 +320,28 @@ export function simulateBoutsForDay(world: WorldState): {
 
     currentWorld = consumeBoutTactic(currentWorld, match.boutId);
     results.push(result);
+  }
+
+  // D12 flush — one merged copy per day replaces the per-bout full copies.
+  // Insertion order is preserved: existing keys keep base positions, new
+  // keys append in bout order — identical to the legacy per-bout sequence.
+  if (
+    Object.keys(rivalryAccumulator.pairs).length > 0 ||
+    Object.keys(rivalryAccumulator.heyaPairs).length > 0
+  ) {
+    const base = ensureRivalriesState(currentWorld);
+    const flushBuilder = createImpactBuilder("rivalryDayFlush");
+    flushBuilder.updateNarrative({
+      rivalriesState: {
+        version: base.version,
+        pairs: { ...base.pairs, ...rivalryAccumulator.pairs },
+        heyaRivalryPairs: {
+          ...(base.heyaRivalryPairs || {}),
+          ...rivalryAccumulator.heyaPairs,
+        },
+      },
+    });
+    currentWorld = resolveImpacts(currentWorld, [flushBuilder.build()]);
   }
 
   return { world: currentWorld, results };

@@ -15,6 +15,10 @@ import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { stableTieBreak, sortStandings } from "@/engine/utils/sort";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import {
+  createRivalryAccumulator,
+  ensureRivalriesState,
+} from "@/engine/narrative/rivalry/state";
 import { appendAttendanceDay } from "@/engine/attendance/AttendanceService";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -178,6 +182,12 @@ function simulateDay(
 
   const dayMatches = activeBasho.matches.filter((m) => m.day === day && !m.result);
 
+  // D12 — rivalry delta accumulation: key-level deltas per bout, one merged
+  // copy flushed at day end. Byte-equivalence rests on the same guarantee as
+  // the interactive batch path: a rikishi pair fights at most once per day,
+  // so the deferral is invisible to every mid-day reader.
+  const rivalryAccumulator = createRivalryAccumulator();
+
   for (let boutIndex = 0; boutIndex < dayMatches.length; boutIndex++) {
     const match = dayMatches[boutIndex];
     const east = getRikishi(workingWorld, match.eastRikishiId);
@@ -196,7 +206,8 @@ function simulateDay(
       activeBasho,
       match,
       undefined,
-      `${seed}-d${day}-b${boutIndex}`
+      `${seed}-d${day}-b${boutIndex}`,
+      rivalryAccumulator
     );
     workingWorld = nextWorld;
     activeBasho = workingWorld.competition.basho ?? activeBasho;
@@ -241,6 +252,26 @@ function simulateDay(
         injuries.push(r.shikona);
       }
     }
+  }
+
+  // D12 flush — one merged copy per day replaces the per-bout full copies.
+  if (
+    Object.keys(rivalryAccumulator.pairs).length > 0 ||
+    Object.keys(rivalryAccumulator.heyaPairs).length > 0
+  ) {
+    const base = ensureRivalriesState(workingWorld);
+    const flushBuilder = createImpactBuilder("rivalryDayFlush");
+    flushBuilder.updateNarrative({
+      rivalriesState: {
+        version: base.version,
+        pairs: { ...base.pairs, ...rivalryAccumulator.pairs },
+        heyaRivalryPairs: {
+          ...(base.heyaRivalryPairs || {}),
+          ...rivalryAccumulator.heyaPairs,
+        },
+      },
+    });
+    workingWorld = resolveImpacts(workingWorld, [flushBuilder.build()]);
   }
 
   // Sync the sekitori-only return map from the authoritative basho

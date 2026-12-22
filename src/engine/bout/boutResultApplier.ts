@@ -416,7 +416,8 @@ function notifySecondarySystems(
   winner: Rikishi,
   loser: Rikishi,
   kinboshiAwardCount: number,
-  builder: ImpactBuilder
+  builder: ImpactBuilder,
+  rivalryAccumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator
 ): void {
   const bashoId = world.competition.basho?.id ?? "unknown";
   const year = world.year ?? 0;
@@ -454,7 +455,7 @@ function notifySecondarySystems(
     });
   }
 
-  builder.merge(onBoutResolvedRivalries(world, { match, result, east, west }));
+  builder.merge(onBoutResolvedRivalries(world, { match, result, east, west }, rivalryAccumulator));
   builder.merge(economics.onBoutResolvedEconomics(world, { match, result, east, west }));
 
   // Legacy economics.kinboshiCount counter — written AFTER the kensho
@@ -679,7 +680,8 @@ function applyDrawBoutResult(
 export function applyBoutResult(
   world: WorldState,
   match: MatchSchedule,
-  result: BoutResult
+  result: BoutResult,
+  rivalryAccumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator
 ): StateImpact {
   const builder = createImpactBuilder("boutResult");
   const basho = world.competition.basho;
@@ -751,7 +753,8 @@ export function applyBoutResult(
     winner,
     loser,
     kinboshiAwardCount,
-    builder
+    builder,
+    rivalryAccumulator
   );
 
   // 5. Media

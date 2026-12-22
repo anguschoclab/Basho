@@ -40,12 +40,17 @@ export function getRivalry(state: RivalriesState, aId: Id, bId: Id): RivalryPair
  */
 export function onBoutResolvedRivalries(
   world: WorldState,
-  context: { match: MatchSchedule; result: BoutResult; east: Rikishi; west: Rikishi }
+  context: { match: MatchSchedule; result: BoutResult; east: Rikishi; west: Rikishi },
+  accumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator
 ): StateImpact {
-  return RivalryService.onBoutResolved(world, {
-    result: context.result,
-    day: context.match?.day,
-  });
+  return RivalryService.onBoutResolved(
+    world,
+    {
+      result: context.result,
+      day: context.match?.day,
+    },
+    accumulator
+  );
 }
 
 // Re-export type definitions for backward compatibility
