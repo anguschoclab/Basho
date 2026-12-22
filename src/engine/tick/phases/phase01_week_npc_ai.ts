@@ -11,12 +11,13 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
-import type { Id } from "@/engine/types/common";
+import type { DeepPartial, Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { MetaAdaptation } from "@/engine/npc/ArchetypeAdaptation";
 import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { diffToPatch } from "@/engine/utils/patchDiff";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { getRikishi, getNPCHeyas } from "@/engine/core/queries";
 import { dedupeIdList } from "@/engine/core/idIntegrity";
@@ -240,7 +241,18 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
         mergeAbsorb
       );
 
-      builder.updateOyakata(nextOya.id, nextOya);
+      // Minimal-patch conversion (D6 write-volume extinction): the full-clone
+      // oyakata write cost ~32 leaves per NPC heya per week at 93.7% no-op —
+      // 30/66 weekly patches were fully redundant. `nextOya` is a shallow
+      // clone chain mutated purely by key reassignment (verified: persona keys
+      // are reference-stable, memory/mood/cooldowns are rebuilt fresh).
+      // diffToPatch recurses into the memory structure — top-level diffing
+      // alone still wrote coreDirectives/planHistory/opponentModels at 100%
+      // no-op whenever any sibling memory leaf changed.
+      const oyaPatch = diffToPatch(nextOya, oyakata);
+      if (oyaPatch !== undefined) {
+        builder.updateOyakata(nextOya.id, oyaPatch as DeepPartial<Oyakata>);
+      }
 
       // Member list is shared by mentors + sparring assignment — build once
       // per heya instead of twice (dedupeIdList + a map.get per member).
