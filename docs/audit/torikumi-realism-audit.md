@@ -133,10 +133,19 @@ calibration harness and a population-level measurement. Findings:
 
 ### Newly surfaced (not yet fixed)
 
-- **Greedy bucket-matching stragglers**: the in-bucket greedy pairing can
-  strand individuals even when legal cross-bucket opponents exist (visible
-  in small synthetic pools). Real torikumi plans optimally; a repair pass
-  or lookahead would close this. Separate matching-quality item.
+- **Greedy bucket-matching stragglers** — ⚠️ SUPERSEDED 2026-12-22
+  annotation: depth-1 straggler repair landed 2026-12-06 (`1ec70a097`) in
+  `src/engine/matchmaking/swissCore.ts` (explicitly tagged "torikumi-realism
+  Fix B"): two leftovers who cannot pair each other are repaired by
+  splicing legal opponents out of in-bucket pairings, with atomic
+  registration in the shared `paired` set. This row is the pre-repair
+  measurement, retained as historical record. Whether depth-2+ lookahead
+  cases still strand in live pools is unmeasured; no failure has been
+  observed in the golden-master fixtures since the repair.
+  Original text: the in-bucket greedy pairing can strand individuals even
+  when legal cross-bucket opponents exist (visible in small synthetic
+  pools). Real torikumi plans optimally; a repair pass or lookahead would
+  close this. Separate matching-quality item.
 - **Winless-in-week-3 population**: multiple rikishi at 0-10/0-11 in the
   same basho is unrealistic — likely injured-but-competing rikishi rather
   than withdrawals. Bout-balance/NPC-kyujo-decision issue, not torikumi.

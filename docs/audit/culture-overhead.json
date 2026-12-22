@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-05T20:38:09.493Z",
-  "commit": "71c5e1ab9aa16133b105ca9007a6d559ca411c4c",
+  "timestamp": "2026-12-22T04:01:58.619Z",
+  "commit": "258ab335ac1d84118f69a465a88b0d0c1287cc50",
   "environment": {
     "platform": "darwin",
     "arch": "arm64",
@@ -9,9 +9,11 @@
   "methodology": {
     "comparison": "same-source control vs culture-ablated copy, paired seeds, alternating execution order; source is HEAD plus any uncommitted worktree overlay",
     "overlaidWorktreeFiles": [
-      ".devin/audit/baseline-orphans.json",
-      ".devin/audit/orphan-tracker.csv",
-      "scripts/measure/measure-culture-overhead.ts"
+      "docs/plans/deferred-sumo-backlog.md",
+      "tests/perf/culturalCompatibility.perf.test.ts",
+      "tests/slow/audit/orphan-audit.test.ts",
+      "scripts/measure/scratch-dump-world.ts",
+      "tests/unit/engine/narrative/rivalryDeltaAccumulation.test.ts"
     ],
     "ablationGroups": [
       "daily",
@@ -33,26 +35,26 @@
     {
       "scenario": "steady_offseason_week",
       "runs": 20,
-      "controlP50Ms": 80.8,
-      "ablatedP50Ms": 69.5,
-      "controlMeanMs": 81.4,
-      "ablatedMeanMs": 71.9,
-      "overheadAtP50Pct": 14,
-      "medianPairedOverheadPct": 10.9,
-      "meanPairedOverheadPct": 12.9,
-      "medianPairedDeltaMs": 7.3
+      "controlP50Ms": 102.1,
+      "ablatedP50Ms": 89.8,
+      "controlMeanMs": 99.2,
+      "ablatedMeanMs": 87.9,
+      "overheadAtP50Pct": 12.1,
+      "medianPairedOverheadPct": 13.6,
+      "meanPairedOverheadPct": 14.7,
+      "medianPairedDeltaMs": 13.6
     },
     {
       "scenario": "autosim_basho",
       "runs": 6,
-      "controlP50Ms": 3125.3,
-      "ablatedP50Ms": 3051.3,
-      "controlMeanMs": 3123.3,
-      "ablatedMeanMs": 3091.3,
-      "overheadAtP50Pct": 2.4,
-      "medianPairedOverheadPct": 1.3,
-      "meanPairedOverheadPct": 1,
-      "medianPairedDeltaMs": 41.7
+      "controlP50Ms": 5789.6,
+      "ablatedP50Ms": 5695.4,
+      "controlMeanMs": 5676.5,
+      "ablatedMeanMs": 5930.4,
+      "overheadAtP50Pct": 1.6,
+      "medianPairedOverheadPct": 1.6,
+      "meanPairedOverheadPct": -4.3,
+      "medianPairedDeltaMs": 94.2
     }
   ]
 }

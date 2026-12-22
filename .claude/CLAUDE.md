@@ -42,9 +42,11 @@ src/
 │                    myoseki, npc, officials, onboarding, oyakata, recap, rivalries,
 │                    settings, staff, worker, wizard)
 ├── presenters/      engine→UI translation: uiDigest.ts (re-export facade),
-│                    selectors.ts, uiModels.ts, engineAccess.ts, worldAccess.ts,
-│                    uiActions.ts, uiFormatters.ts, uiUtilities.ts, entityLinks.ts,
-│                    uiDigestTypes.ts + projections/ + rikishi/
+│                    selectors.ts, reads.ts, actions.ts, types.ts, format.ts,
+│                    constants.ts, interactive.ts, utils.ts + projections/ + rikishi/
+│                    (the grab-bag barrels uiModels/engineAccess/worldAccess/
+│                    uiFormatters/uiUtilities/entityLinks/uiDigestTypes were
+│                    dissolved into these seven intentional modules in 37b67bd97)
 ├── state/           game/ (GameContext + reducer slices + provider/) + stores/ (gameStore, eventReadStore)
 └── lib/             a11y, audio, engineUtils, sortUtils, storageKeyValidation, utils, validatePath
 
@@ -87,7 +89,8 @@ tests/               All tests: unit/, slow/, perf/, e2e/, helpers/, setup/
 
 - **`uiDigest.ts`** — re-export facade (no logic of its own) over `projections/` + utilities; `buildWeeklyDigest(world)` → `UIDigest` (news items grouped by category). Also re-exports helpers: `formatFinePenalty`, `getStatusColor`, `getStatusLabel`, `spendPoliticalCapital`, `toPrizeBand`, `toScandalBand`, `projectMergerWarnings`
 - **`selectors.ts`** — memoized selectors via `createSelector()` wrapper. Key exports: `selectInjuredRikishi`, `selectRecentEvents`, `selectPromotionCandidates`, `selectKadobanRikishi`, `selectTopRivals`, `selectRetiredRikishi`, `selectHeyasWithCriticalWelfare`, `selectMergerCandidates`
-- **`uiModels.ts`** — `UIRikishi` shape + `projectRikishi(rikishi, world)` projection
+- **`rikishi/`** — `UIRikishi`/`UIRikishiDTO` shape (types.ts) + `projectRikishi(rikishi, world)` projection (index.ts) + transformers/
+- **`reads.ts`/`actions.ts`** — world-state accessors/derivations incl. the fog-of-war channel (reads) and write-side operations (actions); **`interactive.ts`** — the ADR-002 interactive-session lease surface
 
 ## State Management
 

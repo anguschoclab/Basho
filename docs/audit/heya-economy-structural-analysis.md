@@ -654,7 +654,7 @@ symmetric and comparison-neutral.
 | avgFunds endstate | ¥38M (min −3.5M) | ¥91M (min **0.0M**) | healthy, arguably rich — see residuals |
 | engine errors / foreign violations / yokozuna-vacant basho | 0 / 0 / 0 | 0 / 0 / 0 | integrity holds in both; D1 stays resolved |
 | retirement metabolism (batch) | 19/yr yrs 1-3, inflating to ~100 by 2049 | 38/yr yrs 1-3, stable ~50-55 mid-run | per-capita endstate: before 10.1%, after 10.9% — the repair is composition + timing, not volume inflation |
-| kimarite (last-5yr all-division) | hatakikomi 19.6% / yorikiri 10.3% | hatakikomi 18.3% / yorikiri 8.7% | **inversion untouched — orthogonal system, Phase 4 scope** (targets ~7% / ~28-30%) |
+| kimarite (last-5yr all-division) | hatakikomi 19.6% / yorikiri 10.3% | hatakikomi 18.3% / yorikiri 8.7% | ⚠️ PRE-REPAIR MEASUREMENT (annotation 2026-12-22): the "inversion untouched — Phase 4 scope" verdict is historical — D13 resolved the inversion 2026-12-20 (`cdf72c0f0` and the shared-race repair series; sekitori hatakikomi now 5.9%/yorikiri 22.8% inside gates per the D13 resolution entry). This row remains as the measurement context of the economy analysis, not current kimarite truth. Original verdict: **inversion untouched — orthogonal system, Phase 4 scope** (targets ~7% / ~28-30%) |
 
 
 
