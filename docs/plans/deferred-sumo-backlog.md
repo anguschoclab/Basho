@@ -328,11 +328,25 @@ Work remaining (measurement-first — do not jump to a rewrite):
      culturalActions territory, ACTIVE FOREIGN LANE as of 2026-12-22 —
      conversion requires coordination, do not touch unilaterally),
      merged cross-producer 12.7k at 75.5% (same uranai/dramaGenerator
-     mergeImpacts surface), phase01_week_rikishi_agency 4.1k at 81.1%,
-     phase01_week_npc_ai 2.1k at 93.7%, phase01_week_health 1.2k at
-     96.2% — the last three are lane-clear conversion candidates
-     (smaller prizes, same algebra, each needs its own paired
-     equivalence run).
+     mergeImpacts surface). The three lane-clear candidates are
+     ✅ CONVERTED 2026-12-22 (second wave, same day): rikishi_agency
+     4,116 → 779 at 0.0% no-op (scalar leaf-diff — lastEvaluatedWeek rolls
+     weekly by design so the write never fully skips), week_health
+     1,179 → 60 (entity-diff over the shallow clone chain — strict !== is
+     a precise reassignment detector there since untouched keys carry
+     exact base references), week_npc_ai 2,149 → 379 (−82%) via the new
+     shared **diffToPatch utility** (src/engine/utils/patchDiff.ts) —
+     recursive minimal-patch computation matched exactly to deep-union
+     merge semantics, introduced because top-level diffing could not reach
+     nested memory-structure no-ops. diffToPatch algebra pinned by 13 unit
+     tests; all three conversions byte-equivalence-verified (same invariant
+     world hash). Residual npc_ai no-op is service-internal heya/rikishi
+     writes inside applyNPCDecisionPure/resolveAgencyRequests — deeper
+     surgery, diminishing returns, not converted.
+     **Arc state after wave 2: 1,591,676 → 23,427 entity leaves/week
+     (−98.5%)**. Remaining convertible volume is the foreign-owned culture
+     channel and the service-internal residue — the producer-side arc is
+     otherwise exhausted.
      applyWeeklyOtotodeshiEffects 5.9k at 89.9% — ✅ CONVERTED 2026-12-22
      (same raw-comparison minimal-patch algebra; byte-equivalence hash
      unchanged, tsukebito suites 20/20). Arc state after that day's
