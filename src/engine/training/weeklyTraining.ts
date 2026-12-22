@@ -46,7 +46,12 @@ import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { culturalTrainingMultiplier } from "@/engine/uranai/effectApplication";
 
-type RikishiUpdates = Partial<Rikishi>;
+// stats is deep-partial: the growth/burnout steps write minimal leaf patches
+// (only stats that actually changed) rather than full-object spreads — safe
+// end-to-end under deep-union composition (AGENTS.md).
+type RikishiUpdates = Omit<Partial<Rikishi>, "stats"> & {
+  stats?: Partial<RikishiStats>;
+};
 type FocusMapCache = Map<Id, Map<Id, IndividualFocus>>;
 type InfraBonuses = ReturnType<(typeof InfrastructureService)["getHeyaBonuses"]>;
 
@@ -153,14 +158,16 @@ function clampToRestFloor(oldFatigue: number, newFatigue: number, restFloor: num
   return Math.max(Math.min(restFloor, oldFatigue), Math.max(0, newFatigue));
 }
 
-/** Step 1: fatigue delta from profile + focus, with the injured-recovery flip. */
+/** Step 1: fatigue delta from profile + focus, with the injured-recovery flip.
+ *  Computes the post-step fatigue value but does NOT write it — the caller
+ *  consolidates the drill-vector accumulation into a single write, since
+ *  updates.fatigue is both the patch channel and the intra-step read channel. */
 function applyFatigueStep(
   rikishi: Rikishi,
   profile: HeyaTrainingState["activeProfile"],
   individualFocus: IndividualFocus | undefined,
-  updates: RikishiUpdates,
   restFloor: number
-): boolean {
+): { isOnRecoveryFocus: boolean; fatigue: number } {
   const fatigueDelta = calculateFatigueDelta(profile, individualFocus);
   const focusType = individualFocus?.focusType;
   const isOnRecoveryFocus = focusType === "protect" || focusType === "rebuild";
@@ -168,18 +175,18 @@ function applyFatigueStep(
 
   if (rikishi.injured && isOnRecoveryFocus) {
     // Recovery focus flips the delta: injured wrestlers on protect/rebuild shed fatigue
-    updates.fatigue = clampToRestFloor(oldFatigue, oldFatigue - Math.abs(fatigueDelta), restFloor);
-  } else {
-    // P3: hard effort accrues more fatigue; light accrues less.
-    const effortFatigue =
-      rikishi.effortLevel === "hard" ? 1.25 : rikishi.effortLevel === "light" ? 0.75 : 1.0;
-    updates.fatigue = clampToRestFloor(
-      oldFatigue,
-      oldFatigue + fatigueDelta * effortFatigue,
-      restFloor
-    );
+    return {
+      isOnRecoveryFocus,
+      fatigue: clampToRestFloor(oldFatigue, oldFatigue - Math.abs(fatigueDelta), restFloor),
+    };
   }
-  return isOnRecoveryFocus;
+  // P3: hard effort accrues more fatigue; light accrues less.
+  const effortFatigue =
+    rikishi.effortLevel === "hard" ? 1.25 : rikishi.effortLevel === "light" ? 0.75 : 1.0;
+  return {
+    isOnRecoveryFocus,
+    fatigue: clampToRestFloor(oldFatigue, oldFatigue + fatigueDelta * effortFatigue, restFloor),
+  };
 }
 
 /** Step 1b: emergent prodigy burnout — crisis event, injury, stat crash. */
@@ -227,11 +234,14 @@ function applyProdigyBurnout(
   );
   // Stats object will be synced in the growth section if not injured,
   // but since we just injured them, we should sync here too.
-  updates.stats = {
-    ...(rikishi.stats || {}),
-    power: Math.floor(crashPower),
-    stamina: Math.floor(crashStamina),
-  };
+  // Minimal patch: only the two crashed leaves, and only when they actually
+  // differ from raw base — the full-spread write was pure self-write volume.
+  const crashPatch: Partial<RikishiStats> = {};
+  const nextPower = Math.floor(crashPower);
+  const nextStamina = Math.floor(crashStamina);
+  if (nextPower !== rikishi.stats?.power) crashPatch.power = nextPower;
+  if (nextStamina !== rikishi.stats?.stamina) crashPatch.stamina = nextStamina;
+  if (Object.keys(crashPatch).length > 0) updates.stats = crashPatch;
 }
 
 type DrillVector = {
@@ -516,7 +526,19 @@ function applyGrowthStep(
   const prevPower = rikishi.stats.power ?? 50;
 
   const newStats = applyStatBounds(rikishi, finalGrowth, world);
-  updates.stats = newStats;
+
+  // Minimal-patch conversion: write only STAT_GROUP leaves whose values
+  // differ from raw base. Spread-copied keys (weight, experience, height,
+  // achievements) are the same references as base and can never differ, so
+  // STAT_GROUP is the complete set of writable keys. Compare against RAW
+  // values, not coerced ones: applyStatBounds' floor/ceiling clamps and
+  // `?? 50` NaN repair are load-bearing normalization, so strict !== lets
+  // repair writes through while numeric self-writes are skipped.
+  const statsPatch: Partial<RikishiStats> = {};
+  for (const key of Object.keys(STAT_GROUP) as Array<keyof typeof STAT_GROUP>) {
+    if (newStats[key] !== rikishi.stats?.[key]) statsPatch[key] = newStats[key];
+  }
+  if (Object.keys(statsPatch).length > 0) updates.stats = statsPatch;
 
   return emitGrowthEvents(rikishi, profile, prevPower, newStats, builder, world);
 }
@@ -530,7 +552,11 @@ function applyArchetypeEvolution(
 ) {
   const age = rikishi.age ?? world.year - rikishi.birthYear;
   const currentArchetype = rikishi.combatProfile?.archetype;
-  const effectiveStats = (updates.stats ?? rikishi.stats);
+  // updates.stats is a minimal patch (post-conversion), not a full object:
+  // reconstruct effective stats by merging it over base rather than reading
+  // it directly — reading the bare patch would feed undefined-ratio
+  // fallbacks into the evolution decisions below.
+  const effectiveStats = updates.stats ? { ...rikishi.stats, ...updates.stats } : rikishi.stats;
   if (!currentArchetype || age < 30) return;
 
   const speedRatio = (effectiveStats.speed ?? 50) / Math.max(1, effectiveStats.power ?? 50);
@@ -608,7 +634,12 @@ export function processRikishiWeekly(
   const updates: RikishiUpdates = {};
   const restFloor = ctx.restFloor;
 
-  const isOnRecoveryFocus = applyFatigueStep(rikishi, profile, individualFocus, updates, restFloor);
+  const { isOnRecoveryFocus, fatigue: fatigueAfterStep } = applyFatigueStep(
+    rikishi,
+    profile,
+    individualFocus,
+    restFloor
+  );
 
   // Phase 5: Emergent Prodigy Burnout Check
   applyProdigyBurnout(rikishi, profile, world, updates, builder);
@@ -616,16 +647,23 @@ export function processRikishiWeekly(
   // 2. Weekly Drill Plan (P2 Phase O)
   const drillVector = aggregateDrillVector(ctx, rikishi);
 
-  // Apply drill fatigue to the running total.
-  // Skip for injured rikishi on recovery focus — they rest, not drill.
+  // Consolidated fatigue write: step-1 output is the accumulation base for
+  // the drill vector, producing a single write instead of two. The `|| 0`
+  // coercion mirrors the original `(updates.fatigue || 0)` read exactly —
+  // including its NaN/0 collapse semantics on pathological state.
+  // Skip drill accrual for injured rikishi on recovery focus — they rest, not drill.
+  let finalFatigue = fatigueAfterStep;
   if (!(rikishi.injured && isOnRecoveryFocus)) {
     const oldFatigue = rikishi.fatigue || 0;
-    updates.fatigue = clampToRestFloor(
+    finalFatigue = clampToRestFloor(
       oldFatigue,
-      (updates.fatigue || 0) + drillVector.fatigue,
+      (fatigueAfterStep || 0) + drillVector.fatigue,
       restFloor
     );
   }
+  // Raw strict-!== comparison: undefined base always writes (the original
+  // normalized unconditionally), numeric self-writes skip.
+  if (finalFatigue !== rikishi.fatigue) updates.fatigue = finalFatigue;
 
   // 3. Growth Logic (Skip if injured - either previously or from a fresh burnout)
   const statDelta = applyGrowthStep(
