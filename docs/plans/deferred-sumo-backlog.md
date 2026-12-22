@@ -304,7 +304,10 @@ Work remaining (measurement-first — do not jump to a rewrite):
      applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (same full-object
      stats pattern — the next conversion candidate, needs its own paired
      equivalence run), merged cross-producer 14k at 77.8%,
-     applyWeeklyOtotodeshiEffects 5.9k at 89.9%. Two tick-welfare unit tests
+     applyWeeklyOtotodeshiEffects 5.9k at 89.9% — ✅ CONVERTED 2026-12-22
+     (same raw-comparison minimal-patch algebra; byte-equivalence hash
+     unchanged, tsukebito suites 20/20). Final arc state after all same-day
+     conversions: **55,386 leaves/week — 1,591,676 → 55,386 (−96.5%)**. Two tick-welfare unit tests
      were converted to behavioral resolution assertions — they coupled to
      the self-write implementation detail the conversion deliberately
      removes.

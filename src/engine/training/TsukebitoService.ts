@@ -159,12 +159,20 @@ export function applyWeeklyOtotodeshiEffects(
     .sort((a, b) => (b.rankNumber ?? 99) - (a.rankNumber ?? 99));
 
   for (const riki of ototodeshi) {
-    const stats = { ...(riki.stats ?? {}) };
-    stats.mental = finiteOr(stats.mental, 50) + OTOTODESHI_MENTAL_GAIN;
-    builder.updateRikishi(riki.id, {
-      stats,
-      fatigue: (riki.fatigue ?? 0) + OTOTODESHI_FATIGUE_PENALTY,
-    });
+    // Minimal patch (D6 write-volume residual): the full-object stats write
+    // cost ~12 self-write leaves per rikishi per week at 89.9% measured
+    // no-op — only mental actually changes (both constants are nonzero).
+    // Raw-value comparison preserves finiteOr repair semantics for
+    // corrupted state: a NaN/undefined leaf always differs from the finite
+    // computed value, so the repair write survives.
+    const mentalNext = finiteOr(riki.stats?.mental, 50) + OTOTODESHI_MENTAL_GAIN;
+    const fatigueNext = (riki.fatigue ?? 0) + OTOTODESHI_FATIGUE_PENALTY;
+    const patch: { stats?: { mental: number }; fatigue?: number } = {};
+    if (mentalNext !== riki.stats?.mental) patch.stats = { mental: mentalNext };
+    if (fatigueNext !== riki.fatigue) patch.fatigue = fatigueNext;
+    if (patch.stats !== undefined || patch.fatigue !== undefined) {
+      builder.updateRikishi(riki.id, patch);
+    }
   }
 
   return builder.build();
