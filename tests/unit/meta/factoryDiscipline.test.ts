@@ -244,3 +244,45 @@ describe("factory discipline — no new local entity factories", () => {
     ).toEqual([]);
   });
 });
+
+/**
+ * Anti-backsliding ratchet (test-factory convergence program): both legacy
+ * facades — tests/unit/engine/utils.ts and tests/helpers/utils/MockFactory.ts
+ * — have ZERO remaining consumers and are pending deletion
+ * (docs/audit/test-factory-architecture-decision.md). New imports are banned
+ * outside the sunset keep-set: the characterization pins (deleted with the
+ * facades) and census scanner-fixture strings.
+ */
+const FACADE_SUNSET_KEEP_SET = new Set([
+  "unit/helpers/factoryCharacterization.test.ts",
+  // synthetic scanner-fixture strings only (no real imports) — the census
+  // rewrite onto factoryCore-canonical infrastructure lands with deletion
+  "unit/meta/testFactoryCensus.test.ts",
+]);
+
+describe("factory discipline — legacy facades are sunset, no new consumers", () => {
+  it("no file outside the sunset keep-set imports the legacy facades", () => {
+    const testFiles = findFiles(TESTS_DIR, { exts: [".test.ts", ".test.tsx"] });
+    const violations: string[] = [];
+
+    for (const file of testFiles) {
+      const rel = normalizePathSlashes(file).replace(`${normalizePathSlashes(TESTS_DIR)}/`, "");
+      if (FACADE_SUNSET_KEEP_SET.has(rel)) continue;
+      const content = readFileSync(file, "utf-8");
+      if (
+        /import[\s\S]{0,200}?from\s*["'](?:@tests\/unit\/engine\/utils|@tests\/helpers\/utils\/MockFactory)["']/.test(
+          content
+        )
+      ) {
+        violations.push(rel);
+      }
+    }
+
+    expect(
+      violations,
+      "New legacy-facade imports detected — use factoryCore fixtures " +
+        "(tests/helpers/utils/factoryCore.ts). The legacy facades are pending deletion:\n" +
+        violations.join("\n")
+    ).toEqual([]);
+  });
+});

@@ -125,9 +125,9 @@ repo-scaling scans (`commandSurfaceCoverage`).
 
 ## Conventions
 
-- Prefer shared helpers: `fsScan.ts` for fs walks, `MockFactory.ts` /
-  `engine/utils.ts` (`mockRikishi`, `makeMockWorld`) for entities —
-  `factoryDiscipline` enforces.
+- Prefer shared helpers: `fsScan.ts` for fs walks, `factoryCore.ts` /
+  (`createRikishiFixture`, `createWorldFixture`, …) for entities —
+  `factoryDiscipline` enforces, and its ratchet bans the sunset legacy facades.
 - Share expensive setup: if several `it`s assert on the same sim/scan result,
   compute once in `beforeAll` (see `headless-playthrough`, `orphan-audit`).
 - Seeded RNG only — never `Math.random()` in engine code paths under test.
@@ -178,7 +178,7 @@ One canonical construction core plus a compatibility facade — see
 `docs/audit/test-factory-architecture-decision.md` for the census
 evidence. Rules for new tests:
 
-- Construct entities with `tests/helpers/utils/MockFactory.ts`
+- Construct entities with `tests/helpers/utils/factoryCore.ts`
   (`makeRikishi`, `makeHeya`, `makeWorld`, `makeBasho`, …) or the
   `tests/unit/engine/utils.ts` facade. Do not hand-roll entity literals —
   `factoryDiscipline` fails new local factories outside the allowlist.

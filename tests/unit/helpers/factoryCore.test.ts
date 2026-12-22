@@ -198,7 +198,7 @@ describe("unified factory core — createWorldFixture", () => {
     expect(w.cyclePhase).toBe("interim");
     expect(w.calendar).toEqual({ year: 2026, month: 1, currentDay: 1, currentWeek: 1 });
     expect((w as { rng?: unknown }).rng).toBeUndefined();
-    expect((w.meta as unknown as Record<string, unknown>).history).toBeUndefined();
+    expect("history" in w.meta).toBe(false);
     expect((w.economy as { mediaState?: unknown }).mediaState).toBeUndefined();
     expect(w.year).toBe(2026);
     expect(w.week).toBe(1);
