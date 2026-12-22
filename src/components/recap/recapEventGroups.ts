@@ -78,7 +78,7 @@ export function groupEventsByNarrative(events: EngineEvent[]) {
         "biased_praise",
         "dissent",
         "fan_etiquette",
-      ].includes(e.data.status as string)
+      ].includes(e.data.status)
     )
       groups.ydcAccountability.push(e);
     else if (e.category === "discipline" || e.type.includes("GOVERNANCE"))
@@ -137,7 +137,7 @@ export function toNarrativeGroupedEvents(groupedEvents: ReturnType<typeof groupE
     promotions: groupedEvents.promotions.map((e) => ({
       title: e.title,
       summary: e.summary,
-      type: e.type as string,
+      type: e.type,
     })),
     retirements: groupedEvents.retirements.map((e) => ({
       title: e.title,

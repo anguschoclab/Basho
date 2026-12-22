@@ -60,7 +60,7 @@ export function useRivalriesDerived(
         bWins: p.bWins ?? 0,
         triggers: p.triggers || {},
         tone: p.tone || "respect",
-      })) as RivalryPairState[];
+      }));
 
     // Search filter
     const filtered = searchQuery

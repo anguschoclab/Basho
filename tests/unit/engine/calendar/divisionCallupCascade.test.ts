@@ -183,7 +183,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
       rank: "jonokuchi",
       rankNumber: 999,
       isMaezumo: true,
-    } as Partial<Rikishi>);
+    });
     const world = buildWorld([
       mkDivision("jonokuchi", "jk-1", 1),
       mkDivision("jonokuchi", "jk-2", 2),
@@ -214,7 +214,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
         rankNumber: 998,
         isMaezumo: true,
         injured: true,
-      } as Partial<Rikishi>);
+      });
     const mz1 = busy("maezumo-1");
     const mz2 = busy("maezumo-2");
     const veteran = mkDivision("jonokuchi", "jk-vet", 5);

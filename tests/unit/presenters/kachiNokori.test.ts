@@ -6,8 +6,8 @@ import type { Rank } from "@/engine/types/banzuke";
 
 describe("computeKachiNokori", () => {
   it("returns 8 - wins for maegashira (threshold 8)", () => {
-    const r = createRikishiFixture("r1", { shikona: "Test" }) as Rikishi;
-    r.rank = "maegashira" as Rank;
+    const r = createRikishiFixture("r1", { shikona: "Test" });
+    r.rank = "maegashira";
     r.rankNumber = 1;
     r.currentBashoWins = 5;
     r.currentBashoLosses = 2;
@@ -15,33 +15,33 @@ describe("computeKachiNokori", () => {
   });
 
   it("returns 0 when wins already meet threshold", () => {
-    const r = createRikishiFixture("r1", { shikona: "Test" }) as Rikishi;
-    r.rank = "maegashira" as Rank;
+    const r = createRikishiFixture("r1", { shikona: "Test" });
+    r.rank = "maegashira";
     r.currentBashoWins = 8;
     r.currentBashoLosses = 0;
     expect(computeKachiNokori(r)).toBe(0);
   });
 
   it("returns 0 when wins exceed threshold", () => {
-    const r = createRikishiFixture("r1", { shikona: "Test" }) as Rikishi;
-    r.rank = "maegashira" as Rank;
+    const r = createRikishiFixture("r1", { shikona: "Test" });
+    r.rank = "maegashira";
     r.currentBashoWins = 12;
     r.currentBashoLosses = 0;
     expect(computeKachiNokori(r)).toBe(0);
   });
 
   it("returns threshold for 0 wins", () => {
-    const r = createRikishiFixture("r1", { shikona: "Test" }) as Rikishi;
+    const r = createRikishiFixture("r1", { shikona: "Test" });
     r.rank = "maegashara" as Rank;
-    r.rank = "maegashira" as Rank;
+    r.rank = "maegashira";
     r.currentBashoWins = 0;
     r.currentBashoLosses = 0;
     expect(computeKachiNokori(r)).toBe(8);
   });
 
   it("returns null for retired rikishi", () => {
-    const r = createRikishiFixture("r1", { shikona: "Test" }) as Rikishi;
-    r.rank = "maegashira" as Rank;
+    const r = createRikishiFixture("r1", { shikona: "Test" });
+    r.rank = "maegashira";
     r.isRetired = true;
     expect(computeKachiNokori(r)).toBeNull();
   });
@@ -49,18 +49,18 @@ describe("computeKachiNokori", () => {
 
 describe("projectCohortStats", () => {
   it("counts kachi-koshi achieved vs remaining for a heya roster", () => {
-    const r1 = createRikishiFixture("r1", { shikona: "A" }) as Rikishi;
-    r1.rank = "maegashira" as Rank;
+    const r1 = createRikishiFixture("r1", { shikona: "A" });
+    r1.rank = "maegashira";
     r1.currentBashoWins = 8;
     r1.currentBashoLosses = 2;
 
-    const r2 = createRikishiFixture("r2", { shikona: "B" }) as Rikishi;
-    r2.rank = "maegashira" as Rank;
+    const r2 = createRikishiFixture("r2", { shikona: "B" });
+    r2.rank = "maegashira";
     r2.currentBashoWins = 5;
     r2.currentBashoLosses = 5;
 
-    const r3 = createRikishiFixture("r3", { shikona: "C" }) as Rikishi;
-    r3.rank = "maegashira" as Rank;
+    const r3 = createRikishiFixture("r3", { shikona: "C" });
+    r3.rank = "maegashira";
     r3.currentBashoWins = 2;
     r3.currentBashoLosses = 8;
 

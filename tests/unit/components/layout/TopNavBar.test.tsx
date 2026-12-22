@@ -150,7 +150,7 @@ function getAdvanceButton(container: HTMLElement): HTMLElement {
   if (!chevron) throw new Error("ChevronRight icon not found");
   const btn = chevron.closest("button");
   if (!btn) throw new Error("Advance button not found");
-  return btn as HTMLElement;
+  return btn;
 }
 
 /** Find the autosave dot — a rounded-full element with animation in its style. */
@@ -309,7 +309,7 @@ describe("TopNavBar", () => {
     render(<TopNavBar />);
     expect(screen.getByText("-¥1,000")).toBeTruthy();
     const fundsSpan = screen.getByText("-¥1,000");
-    expect((fundsSpan as HTMLElement).getAttribute("style")).toContain("hsl(var(--destructive))");
+    expect((fundsSpan).getAttribute("style")).toContain("hsl(var(--destructive))");
   });
 
   it("does not render funds block when getPlayerHeya returns undefined", () => {
@@ -327,7 +327,7 @@ describe("TopNavBar", () => {
     // "¥100" appears in both the funds display and the tooltip content
     const fundsSpans = screen.getAllByText("¥100");
     const displaySpan = fundsSpans.find((el) =>
-      (el as HTMLElement).getAttribute("style")?.includes("hsl(var(--foreground))")
+      (el).getAttribute("style")?.includes("hsl(var(--foreground))")
     );
     expect(displaySpan).toBeTruthy();
   });

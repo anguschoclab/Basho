@@ -120,7 +120,7 @@ describe("buildLeaguePerception", () => {
         "r1-r3": pair("r1-r3", "r1", "r3", 50, "grudge"),
         "r4-r5": pair("r4-r5", "r4", "r5", 20, "respect"),
       },
-    } as RivalriesState;
+    };
 
     const result = buildLeaguePerception(world);
     const cluster = result.rivalryClusters.find((c) => c.keyRikishiId === "r1");

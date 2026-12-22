@@ -205,9 +205,7 @@ describe("CandidatePoolService", () => {
 
       const result = poachCandidate(world, candidateId, playerHeyaId);
       expect(result.ok).toBe(true);
-      const updatedPool = result.impact?.recruitmentUpdates?.candidatePool as
-        | TalentPoolWorldState
-        | undefined;
+      const updatedPool = result.impact?.recruitmentUpdates?.candidatePool;
       const updated = updatedPool?.candidates[candidateId];
       expect(updated?.competingSuitors.some((s) => s.heyaId === playerHeyaId)).toBe(true);
     });

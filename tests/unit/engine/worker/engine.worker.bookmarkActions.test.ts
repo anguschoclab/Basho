@@ -82,7 +82,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("BOOKMARK_ENTITY adds a new bookmark to playerKnowledge", async () => {

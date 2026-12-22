@@ -22,7 +22,7 @@ function buildWorldWithPool(opts: {
 
   // Player heya is first; NPC heyas follow
   for (let i = 0; i < heyaCount; i++) {
-    const heyaId = `heya-${i}` as Id;
+    const heyaId = `heya-${i}`;
     const ids: string[] = [];
     for (let j = 0; j < rosterSize; j++) {
       const rId = `${heyaId}-r${j}`;
@@ -34,7 +34,7 @@ function buildWorldWithPool(opts: {
     heyas.set(
       heyaId,
       createHeyaFixture(heyaId, {
-        oyakataId: `oyakata-${heyaId}` as Id,
+        oyakataId: `oyakata-${heyaId}`,
         rikishiIds: ids,
         rosterTarget: 30,
       })
@@ -45,7 +45,7 @@ function buildWorldWithPool(opts: {
   const npcHeya = heyas.get("heya-1")!;
   while (activeIds.size < opts.activeCount) {
     const rId = `extra-r-${activeIds.size}`;
-    const r = createRikishiFixture(rId, { heyaId: "heya-1" as Id });
+    const r = createRikishiFixture(rId, { heyaId: "heya-1" });
     rikishi.set(rId, r);
     activeIds.add(rId);
     (npcHeya.rikishiIds as string[]).push(rId);
@@ -62,8 +62,8 @@ function buildWorldWithPool(opts: {
   const visibleIds: string[] = [];
   for (let i = 0; i < opts.visibleCandidates; i++) {
     const cId = `cand-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
     });
     visibleIds.push(cId);
@@ -79,7 +79,7 @@ function buildWorldWithPool(opts: {
     cyclePhase: "pre_basho",
     week: 10,
     dayIndexGlobal: 70,
-    playerHeyaId: "heya-0" as Id,
+    playerHeyaId: "heya-0",
     heyas,
     rikishi,
     activeRikishiIds: activeIds,

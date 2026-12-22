@@ -39,8 +39,8 @@ export function deepMerge(
     if (Object.prototype.hasOwnProperty.call(source, key)) {
       if (isPlainObject(source[key]) && isPlainObject(target[key])) {
         output[key] = deepMerge(
-          target[key] as Record<string, unknown>,
-          source[key] as Record<string, unknown>
+          target[key],
+          source[key]
         );
       } else {
         output[key] = source[key];

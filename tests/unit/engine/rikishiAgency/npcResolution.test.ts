@@ -31,7 +31,7 @@ function npcWorld(opts: {
     heyaId: "h-npc",
     fatigue: 85,
     ...opts.rikishi,
-  } as Partial<Rikishi>);
+  });
   world.rikishi = new Map([[r.id, r]]);
   const oya: Oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",

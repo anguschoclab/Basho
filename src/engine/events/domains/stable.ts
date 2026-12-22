@@ -186,7 +186,7 @@ export function rosterEvent(world: WorldState, heyaId: Id, data: NarrativeContex
       importance: "major",
       scope: "heya",
       heyaId,
-      rikishiId: data.rikishiId as Id,
+      rikishiId: data.rikishiId,
       tags: ["roster", "release"],
     },
   });

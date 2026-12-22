@@ -45,7 +45,7 @@ function makeWorld(east: Rikishi, west: Rikishi, overrides: Partial<WorldState> 
       [west.id, west],
     ]),
     ...overrides,
-  }) as WorldState;
+  });
 }
 
 function hasMissingTokens(text: string): boolean {
@@ -218,7 +218,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       const world = createWorldFixture({
         rikishi: new Map([[r.id, r]]),
         currentBasho: createBashoFixture({ day: 7 }),
-      }) as WorldState;
+      });
       const impact = withdrawRikishi(world, r.id);
       const withdrawEvent = impact.events?.find((e) => e.data?.status === "withdrawn_kyujo");
       const narrative = assertDefined(withdrawEvent).data?.narrative;
@@ -255,8 +255,8 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         year: 2025,
         seed: "playoff-test",
         economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
-      }) as WorldState;
-      const basho = createBashoFixture({ bashoName: "hatsu", year: 2025 }) as BashoState;
+      });
+      const basho = createBashoFixture({ bashoName: "hatsu", year: 2025 });
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
       expect(result.matches?.length ?? 0).toBeGreaterThan(0);
       const allLines = result.matches.flatMap((m) => m.result?.pbpLines ?? []);
@@ -289,8 +289,8 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         activeRikishiIds: new Set([r1.id, r2.id]),
         seed: "playoff-missing",
         economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
-      }) as WorldState;
-      const basho = createBashoFixture({ bashoName: "hatsu" }) as BashoState;
+      });
+      const basho = createBashoFixture({ bashoName: "hatsu" });
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
       const allLines = result.matches.flatMap((m) => m.result?.pbpLines ?? []);
       for (const line of allLines) {
@@ -332,7 +332,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         activeRikishiIds: new Set([r1.id, r2.id, r3.id]),
         year: 2025,
         seed: "sansho-test",
-      }) as WorldState;
+      });
 
       // Build a minimal basho with standings and matches
       const basho = createBashoFixture({
@@ -344,7 +344,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
           [r3.id, { wins: 13, losses: 2 }],
         ]),
         matches: [],
-      }) as BashoState;
+      });
 
       const { impact } = distributePrizes(world, basho, r3.id);
       const ceremonyEvent = impact.events?.find(

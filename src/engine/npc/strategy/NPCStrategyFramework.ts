@@ -220,7 +220,7 @@ export function trySpendResource(
   resource: "funds" | "politicalCapital",
   amount: number
 ): boolean {
-  const current = (heya[resource] as number | undefined) ?? 0;
+  const current = (heya[resource]) ?? 0;
   if (current < amount) return false;
 
   (heya[resource] as number) = current - amount;

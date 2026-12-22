@@ -68,7 +68,7 @@ describe("Nekodamashi tactic — tactical clash", () => {
 
 describe("Nekodamashi tactic — counter bonus", () => {
   it("grants counter bonus vs push-dominant opponent", () => {
-    const opponentProfile = createRikishiFixture("r-opp").combatProfile!;
+    const opponentProfile = createRikishiFixture("r-opp").combatProfile;
     // Make opponent push-dominant (trick counters push per TACTICAL_MATRIX)
     opponentProfile.familyPreferences = { push: 70, belt: 10, trick: 10, speed: 10 };
 

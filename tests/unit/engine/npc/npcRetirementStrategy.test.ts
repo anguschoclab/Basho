@@ -17,7 +17,7 @@ function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     traits: { ambition: 30, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     yearsInCharge: 10,
     ...overrides,
-  } as Oyakata;
+  };
 }
 
 describe("npcRetirementStrategy — year source and force-retire guard", () => {
@@ -96,7 +96,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
 
     // No rikishi under 28 should be retired
     for (const id of ids) {
-      const r = resolved.rikishi.get(id) as Rikishi | undefined;
+      const r = resolved.rikishi.get(id);
       expect(r?.isRetired).toBeFalsy();
     }
   });

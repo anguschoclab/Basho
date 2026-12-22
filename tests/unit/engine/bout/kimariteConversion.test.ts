@@ -59,8 +59,8 @@ function makeOvercommitFixture(
   });
   const st = {
     ...base,
-    east: { ...base.east, leadingFootX: 0.5, velocityX: 0 } as PhysicalBody,
-    west: { ...base.west, leadingFootX: -0.3, velocityX: victimMomentum } as PhysicalBody,
+    east: { ...base.east, leadingFootX: 0.5, velocityX: 0 },
+    west: { ...base.west, leadingFootX: -0.3, velocityX: victimMomentum },
   };
   const push = makePushBattleState({
     eastLeadFoot: 0.5,
@@ -221,8 +221,8 @@ describe("failed-pull cost (WS1)", () => {
       });
       const st = {
         ...base,
-        east: { ...base.east, leadingFootX: 0.3, velocityX: -0.4 } as PhysicalBody,
-        west: { ...base.west, leadingFootX: -0.5, velocityX: 0 } as PhysicalBody,
+        east: { ...base.east, leadingFootX: 0.3, velocityX: -0.4 },
+        west: { ...base.west, leadingFootX: -0.5, velocityX: 0 },
       };
       const push = makePushBattleState({
         eastLeadFoot: 0.3,

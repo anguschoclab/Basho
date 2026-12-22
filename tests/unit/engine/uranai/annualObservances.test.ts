@@ -128,7 +128,7 @@ describe("annual cultural observances", () => {
       "r2",
       createRikishiFixture("r2", { heyaId: "h", personId: "p2", shikona: "Added" })
     );
-    expanded.personIdentities!.set(
+    expanded.personIdentities.set(
       "p2",
       createPersonIdentity({
         id: "p2",

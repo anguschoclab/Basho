@@ -214,7 +214,7 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
       narrative: {
         ...(result.narrative ?? {}),
         ...impact.narrativeUpdates,
-      } as import("@/engine/types/world").NarrativeState,
+      },
     };
   }
 
@@ -333,8 +333,8 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
           // context — many producers set them on the envelope, not in data.
           const policyContext = {
             ...data,
-            rikishiId: (data.rikishiId as string | undefined) ?? eventDef.rikishiId,
-            heyaId: (data.heyaId as string | undefined) ?? eventDef.heyaId,
+            rikishiId: (data.rikishiId) ?? eventDef.rikishiId,
+            heyaId: (data.heyaId) ?? eventDef.heyaId,
           } as NarrativeContext;
           const presented = presentEvent(result, eventDef.type, policyContext);
           const title =

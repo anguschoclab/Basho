@@ -46,7 +46,7 @@ function makeSlot(overrides: Partial<SaveSlotInfo> = {}): SaveSlotInfo {
     bashoName: "hatsu",
     playerHeyaName: "Test Heya",
     savedAt: "2025-01-01T00:00:00Z",
-    version: "1.0.0" as SaveSlotInfo["version"],
+    version: "1.0.0",
     isAutosave: false,
     ...overrides,
   };

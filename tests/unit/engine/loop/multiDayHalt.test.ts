@@ -171,7 +171,7 @@ describe("advanceOneDay halt behavior", () => {
         day: 1,
         eastRikishiId: "r-east",
         westRikishiId: "r-west",
-      } as MatchSchedule,
+      },
     ];
     const world = createWorldFixture({
       year: 2030,
@@ -380,14 +380,14 @@ describe("advanceOneDay halt behavior", () => {
     // the week genuinely rolled — so the NEXT tick legitimately mints the
     // new-week id (w11). The held gate must NOT re-roll the week.
     const afterW10 = resolveImpacts(gateDay, [
-      resolveLoopDecision(gateDay, gateDay.decisions.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(gateDay, gateDay.decisions.pendingCrisis!.id, "austerity"),
     ]);
     const w11Day = advanceOneDay(afterW10);
     expect(w11Day.week).toBe(11); // no free-run — still the rolled week
     expect(w11Day.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
     expect(w11Day.runtime.daysSinceLastWeeklyTick).toBe(7);
     const afterW11 = resolveImpacts(w11Day, [
-      resolveLoopDecision(w11Day, w11Day.decisions.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(w11Day, w11Day.decisions.pendingCrisis!.id, "austerity"),
     ]);
 
     // First unblocked tick: the held gate fires — weekly pipeline runs, the
@@ -407,7 +407,7 @@ describe("advanceOneDay halt behavior", () => {
     expect(y27Day.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w11");
     expect(y27Day.competition.basho?.day).toBe(2);
     const afterY27 = resolveImpacts(y27Day, [
-      resolveLoopDecision(y27Day, y27Day.decisions.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(y27Day, y27Day.decisions.pendingCrisis!.id, "austerity"),
     ]);
 
     // The basho then marches on clean ticks for the rest of the week.

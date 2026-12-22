@@ -126,7 +126,7 @@ export class ImpactBuilder {
     const map = this.ensureEntityMap<DeepPartial<T>>(field);
     const existing = map.get(id);
     const merged = existing
-      ? (deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>) as T)
+      ? (deepMerge(existing, update as Record<string, unknown>) as T)
       : update;
     map.set(id, merged as DeepPartial<T>);
     return this;
@@ -302,7 +302,7 @@ export class ImpactBuilder {
     if (!patch) return base;
     return deepMerge(
       base as unknown as Record<string, unknown>,
-      patch as Record<string, unknown>
+      patch
     ) as unknown as Heya;
   }
 
@@ -314,7 +314,7 @@ export class ImpactBuilder {
     if (!patch) return base;
     return deepMerge(
       base as unknown as Record<string, unknown>,
-      patch as Record<string, unknown>
+      patch
     ) as unknown as Rikishi;
   }
 
@@ -740,7 +740,7 @@ export class ImpactBuilder {
     if (other.arrayAppends) {
       for (const append of other.arrayAppends) {
         this.appendToWorldArray(
-          append.field as Parameters<ImpactBuilder["appendToWorldArray"]>[0],
+          append.field,
           append.items
         );
       }
@@ -921,7 +921,7 @@ export function createImpactBuilder(source: string): ImpactBuilder {
 export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder): WorldState {
   const built = builder.build();
   const queued = built.worldFields;
-  let out = queued ? ({ ...world, ...queued } as WorldState) : world;
+  let out = queued ? ({ ...world, ...queued }) : world;
   // Segment channels must fold into the nested substructures or downstream
   // read-modify-write producers compose on stale state — the same hole as
   // the flat worldFields era, one level down. Copy-on-write: never mutate
@@ -950,7 +950,7 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
       narrative: {
         ...(out.narrative ?? {}),
         ...built.narrativeUpdates,
-      } as import("@/engine/types/world").NarrativeState,
+      },
     };
   }
   if (built.runtimeUpdates) {

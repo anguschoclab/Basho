@@ -37,8 +37,8 @@ describe("welfare recovery fallback — falsy zero handling", () => {
     const mediaPressureChanges: Record<string, number> = {};
 
     handleInvestigationTransition(
-      world as WorldState,
-      heya as Heya,
+      world,
+      heya,
       state,
       [],
       builder,
@@ -65,8 +65,8 @@ describe("welfare recovery fallback — falsy zero handling", () => {
     const mediaPressureChanges: Record<string, number> = {};
 
     handleInvestigationTransition(
-      world as WorldState,
-      heya as Heya,
+      world,
+      heya,
       state,
       [],
       builder,
@@ -93,8 +93,8 @@ describe("welfare recovery fallback — falsy zero handling", () => {
     const mediaPressureChanges: Record<string, number> = {};
 
     handleInvestigationTransition(
-      world as WorldState,
-      heya as Heya,
+      world,
+      heya,
       state,
       [],
       builder,
@@ -121,8 +121,8 @@ describe("welfare recovery fallback — falsy zero handling", () => {
     const mediaPressureChanges: Record<string, number> = {};
 
     handleInvestigationTransition(
-      world as WorldState,
-      heya as Heya,
+      world,
+      heya,
       state,
       [],
       builder,

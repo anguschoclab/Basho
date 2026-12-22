@@ -40,7 +40,7 @@ function makeOfficialsWorld(shimpanCount = 6): WorldState {
       ["heya-r-east", createHeyaFixture("heya-r-east")],
       ["heya-r-west", createHeyaFixture("heya-r-west")],
     ]),
-  }) as WorldState;
+  });
 }
 
 function makeBout(id: string, playerSide?: "east" | "west"): BoutContext {
@@ -317,13 +317,13 @@ describe("applyGyojiOfficiation — foul review verdict", () => {
     expect(result.gyojiId).toBe("gy-1");
 
     const impact = builder.build();
-    const pool = (impact.worldFields?.shimpanPool ?? []) as Shimpan[];
+    const pool = (impact.worldFields?.shimpanPool ?? []);
     const credited = pool.filter((s) => s.consultations === 1);
     expect(credited.length).toBe(5);
     for (const s of credited) {
       expect(result.shimpanPanelIds).toContain(s.id);
     }
-    const gyojiPool = (impact.worldFields?.gyojiPool ?? []) as Gyoji[];
+    const gyojiPool = (impact.worldFields?.gyojiPool ?? []);
     expect(gyojiPool[0].callsReversed).toBe(1);
   });
 
@@ -337,9 +337,9 @@ describe("applyGyojiOfficiation — foul review verdict", () => {
     expect(result.monoiiOutcome).toBe("upheld");
     expect(result.shimpanPanelIds?.length).toBe(5);
     const impact = builder.build();
-    const pool = (impact.worldFields?.shimpanPool ?? []) as Shimpan[];
+    const pool = (impact.worldFields?.shimpanPool ?? []);
     expect(pool.filter((s) => s.consultations === 1).length).toBe(5);
-    const gyojiPool = (impact.worldFields?.gyojiPool ?? []) as Gyoji[];
+    const gyojiPool = (impact.worldFields?.gyojiPool ?? []);
     expect(gyojiPool[0].callsReversed).toBe(0);
   });
 

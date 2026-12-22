@@ -3,7 +3,7 @@
  */
 
 import type { Gyoji, Shimpan, ShimpanPanel } from "@/engine/types/gyoji";
-import type { Id } from "@/engine/types/common";
+import type {  } from "@/engine/types/common";
 import { SeededRNG } from "@/engine/core/rng";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 
@@ -16,7 +16,7 @@ export function generateGyoji(seed: string, rank: Gyoji["rank"], index: number):
   const surnames = ["Kimura", "Shikimori", "Inosuke", "Hideki", "Toshio", "Masaru"];
   const givenName = rank === "tate" ? "Shonosuke" : "Kazuki";
   const surname = surnames[Math.floor(rng.next() * surnames.length)];
-  const id = rng.uuid("GY") as Id;
+  const id = rng.uuid("GY");
   const yearsActive = Math.floor(rng.next() * 15) + 1;
 
   return {
@@ -43,7 +43,7 @@ export function generateShimpan(seed: string, index: number): Shimpan {
   const accuracy = Math.max(40, Math.min(90, 60 + Math.floor(rng.next() * 30 - 15)));
   const surnames = ["Iwai", "Nakamura", "Tanaka", "Sato", "Suzuki"];
   const name = surnames[Math.floor(rng.next() * surnames.length)];
-  const id = rng.uuid("SH") as Id;
+  const id = rng.uuid("SH");
   const yearsActive = Math.floor(rng.next() * 20) + 1;
 
   // WS-8 — Shinpan-bu personnel: regulars are drawn from sitting oyakata
@@ -66,7 +66,7 @@ export function generateShimpan(seed: string, index: number): Shimpan {
     age: 40 + yearsActive + Math.floor(rng.next() * 5),
     avatarConfig: generateAvatarIdentity({ seed: id, nationality: "Japan", role: "shimpan" }),
     consultations: 0,
-    oyakataId: `OY-${id}` as Id,
+    oyakataId: `OY-${id}`,
     ichimon: ICHIMON_ROTATION[index % ICHIMON_ROTATION.length],
     role,
     appointedYear: undefined,

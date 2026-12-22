@@ -560,7 +560,7 @@ describe("W U — shared predicate truth tables", () => {
       ["jonidan", false],
       ["jonokuchi", false],
     ] as const) {
-      expect(isSekitoriDivision(div as Division)).toBe(want);
+      expect(isSekitoriDivision(div)).toBe(want);
     }
   });
 

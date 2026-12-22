@@ -22,7 +22,7 @@ function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
     junYusho: [],
     prizes: { yushoAmount: 10_000_000, specialPrizes: 0 },
     ...overrides,
-  } as BashoResult;
+  };
 }
 
 function makeAttendanceSummary(

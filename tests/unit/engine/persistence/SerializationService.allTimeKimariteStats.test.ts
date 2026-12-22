@@ -17,7 +17,7 @@ describe("SerializationService — allTimeKimariteStats round-trip", () => {
     });
 
     const deserialized = SerializationService.deserializeWorld(serialized);
-    expect(deserialized.history!.allTimeKimariteStats).toEqual({
+    expect(deserialized.history.allTimeKimariteStats).toEqual({
       yorikiri: 400,
       uwatenage: 120,
       tsutaezori: 2,
@@ -32,6 +32,6 @@ describe("SerializationService — allTimeKimariteStats round-trip", () => {
     delete serialized.history!.allTimeKimariteStats;
 
     const deserialized = SerializationService.deserializeWorld(serialized);
-    expect(deserialized.history!.allTimeKimariteStats).toBeUndefined();
+    expect(deserialized.history.allTimeKimariteStats).toBeUndefined();
   });
 });

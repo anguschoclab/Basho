@@ -660,7 +660,7 @@ export async function sendWorkerCommand(
   await waitForWorkerIdle(page, { timeout });
   const accepted = await page.evaluate(
     (cmd) =>
-      window.__BASHO_STORE__?.getState?.().sendCommand?.(cmd) as boolean | undefined,
+      window.__BASHO_STORE__?.getState?.().sendCommand?.(cmd),
     command
   );
   if (accepted === false) return false;
@@ -817,7 +817,7 @@ export async function resolveCrisisIfPresent(page: Page): Promise<boolean> {
             return t || al;
           })
           .pop() ?? btns[0];
-      if (!action || (action as HTMLButtonElement).disabled) return false;
+      if (!action || (action).disabled) return false;
       (action as HTMLElement).click();
       return true;
     })

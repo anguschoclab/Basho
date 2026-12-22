@@ -120,7 +120,7 @@ describe("weekly training stat deltas — structured channel (WS2)", () => {
 
     const rec = (updated.training.weeklyStatDeltas ?? []).find((d) => d.rikishiId === "r1");
     for (const [, delta] of Object.entries(assertDefined(rec).deltas)) {
-      expect(Math.abs(delta as number)).toBeGreaterThanOrEqual(0.05);
+      expect(Math.abs(delta)).toBeGreaterThanOrEqual(0.05);
     }
   });
 

@@ -6,7 +6,7 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
-import type { Rank } from "@/engine/types/banzuke";
+import type {  } from "@/engine/types/banzuke";
 import type { TalentCandidate, TalentPoolType } from "@/engine/types/talent";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
@@ -157,7 +157,7 @@ export function projectRecruitmentUIDigest(
             c,
             ["power", "technique"],
             noiseSpread
-          ) as Partial<RikishiStats> | undefined)
+          ))
         : undefined,
     };
   });
@@ -222,8 +222,8 @@ export function projectOpponentScoutingUIDigest(
   }
 
   list.sort((a, b) => {
-    const ta = (RANK_HIERARCHY as Record<string, { tier: number }>)[a.rank as Rank]?.tier ?? 99;
-    const tb = (RANK_HIERARCHY as Record<string, { tier: number }>)[b.rank as Rank]?.tier ?? 99;
+    const ta = (RANK_HIERARCHY as Record<string, { tier: number }>)[a.rank]?.tier ?? 99;
+    const tb = (RANK_HIERARCHY as Record<string, { tier: number }>)[b.rank]?.tier ?? 99;
     if (ta !== tb) return ta - tb;
     return (a.rankNumber ?? 0) - (b.rankNumber ?? 0);
   });

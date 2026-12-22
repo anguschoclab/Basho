@@ -66,8 +66,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
         ["r2", r2],
       ]),
     };
-    const a = makeUIRikishi("r1", { heyaName: "Stable One" } as Partial<UIRikishi>);
-    const b = makeUIRikishi("r2", { heyaName: "Stable Two" } as Partial<UIRikishi>);
+    const a = makeUIRikishi("r1", { heyaName: "Stable One" });
+    const b = makeUIRikishi("r2", { heyaName: "Stable Two" });
     const { container } = render(<CompareModePanel rikishiA={a} rikishiB={b} />);
 
     expect(container.textContent).toContain("Injury & Availability");

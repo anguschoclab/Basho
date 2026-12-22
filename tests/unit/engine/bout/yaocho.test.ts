@@ -45,7 +45,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
 
     const indicators = evaluateYaochoIndicators(world, makeBoutResult(), basho, 15);
@@ -60,7 +60,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
 
     const indicators = evaluateYaochoIndicators(world, makeBoutResult(), basho, 15);
@@ -75,7 +75,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 10, losses: 5 }],
@@ -94,7 +94,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 10 });
     basho.standings = new Map([
       ["r-east", { wins: 10, losses: 5 }],
@@ -113,7 +113,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
 
     const result = makeBoutResult("r-east", "r-west", { duration: 2 });
@@ -129,7 +129,7 @@ describe("Yaocho — evaluateYaochoIndicators", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
 
     const result = makeBoutResult("r-east", "r-west", {
@@ -210,7 +210,7 @@ describe("Yaocho — checkYaocho", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 7, losses: 7 }],
@@ -234,7 +234,7 @@ describe("Yaocho — checkYaocho", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 5 });
     basho.standings = new Map([
       ["r-east", { wins: 3, losses: 2 }],
@@ -260,7 +260,7 @@ describe("Yaocho — checkYaocho", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 8, losses: 6 }],
@@ -291,7 +291,7 @@ describe("Yaocho — checkYaocho", () => {
         ["r-east", east],
         ["r-west", west],
       ]),
-    }) as WorldState;
+    });
     const basho = createBashoFixture({ day: 15 });
     basho.standings = new Map([
       ["r-east", { wins: 8, losses: 6 }],

@@ -23,7 +23,7 @@ function makeWorld(aId: string, bId: string, overrides: MockWorldOverrides = {})
     ...overrides,
   });
   world.heyas.set("h1", heya);
-  return world as WorldState;
+  return world;
 }
 
 function makeRivalriesState(pairs: Record<string, unknown> = {}): RivalriesState {

@@ -23,7 +23,7 @@ describe("phase01_week_staff — integration (no mocking)", () => {
         [s1.id, s1],
         [s2.id, s2],
       ]),
-    }) as WorldState;
+    });
 
     const impact = phase01_week_staff(world);
     const updates = impact.entities?.staffUpdates;
@@ -38,7 +38,7 @@ describe("phase01_week_staff — integration (no mocking)", () => {
   });
 
   it("empty world (no heyas, no staff) returns empty impact without crashing", () => {
-    const world = createWorldFixture() as WorldState;
+    const world = createWorldFixture();
     const impact = phase01_week_staff(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });
@@ -64,7 +64,7 @@ describe("phase01_week_staff — integration (no mocking)", () => {
         [sB1.id, sB1],
         [sB2.id, sB2],
       ]),
-    }) as WorldState;
+    });
 
     const impact = phase01_week_staff(world);
     const updates = impact.entities?.staffUpdates!;

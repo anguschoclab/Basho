@@ -25,7 +25,7 @@ function deepFreeze<T>(obj: T): T {
       deepFreeze(value);
     }
   }
-  return Object.freeze(obj) as T;
+  return Object.freeze(obj);
 }
 
 describe("pipeline immutability", () => {

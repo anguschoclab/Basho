@@ -127,7 +127,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
             west: wst.shikona,
             envelopes: m.result.kenshoEnvelopes ?? 0,
             banners: m.result.kenshoBanners?.length ?? 0,
-          } as BoutPick;
+          };
         }
       }
       return null;

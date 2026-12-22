@@ -45,24 +45,24 @@ describe("applyDohyoCondition — bout-clone modifiers", () => {
   it("slick clay lowers balance for both sides equally", () => {
     const base = createRikishiFixture("r-1", { stats: { balance: 70, speed: 60 } });
     const out = applyDohyoCondition(base, "slick");
-    expect(out.stats!.balance!).toBeLessThan(70);
+    expect(out.stats.balance).toBeLessThan(70);
     // Original untouched — venue penalty lives on the bout clone only.
-    expect(base.stats!.balance).toBe(70);
+    expect(base.stats.balance).toBe(70);
   });
 
   it("heavy clay slows tempo (speed + stamina)", () => {
     const base = createRikishiFixture("r-2", { stats: { speed: 60, stamina: 80 } });
     const out = applyDohyoCondition(base, "heavy");
-    expect(out.stats!.speed!).toBeLessThan(60);
-    expect(out.stats!.stamina!).toBeLessThan(80);
+    expect(out.stats.speed).toBeLessThan(60);
+    expect(out.stats.stamina).toBeLessThan(80);
   });
 
   it("firm clay is a no-op", () => {
     const base = createRikishiFixture("r-3", { stats: { balance: 70, speed: 60, stamina: 80 } });
     const out = applyDohyoCondition(base, "firm");
-    expect(out.stats!.balance).toBe(70);
-    expect(out.stats!.speed).toBe(60);
-    expect(out.stats!.stamina).toBe(80);
+    expect(out.stats.balance).toBe(70);
+    expect(out.stats.speed).toBe(60);
+    expect(out.stats.stamina).toBe(80);
   });
 
   it("all venue modifiers stay within the 10% plan cap", () => {

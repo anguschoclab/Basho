@@ -79,7 +79,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("ADVANCE_TUTORIAL_STEP updates currentStep on existing tutorialState", async () => {

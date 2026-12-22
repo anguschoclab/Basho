@@ -22,7 +22,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { EventImportance, NarrativeContext } from "@/engine/types/events";
 import { enrichEventContext } from "@/engine/events/domains/context";
-import type { Id } from "@/engine/types/common";
+import type {  } from "@/engine/types/common";
 
 export interface EventPresentation {
   title: string;
@@ -46,13 +46,13 @@ function requestLabel(requestType: unknown): string {
 
 function shikonaOf(world: WorldState, id: unknown): string | undefined {
   if (typeof id !== "string") return undefined;
-  const r = world.rikishi.get(id as Id);
+  const r = world.rikishi.get(id);
   return r?.shikona || r?.name || undefined;
 }
 
 function heyaNameOf(world: WorldState, id: unknown): string | undefined {
   if (typeof id !== "string") return undefined;
-  return world.heyas.get(id as Id)?.name;
+  return world.heyas.get(id)?.name;
 }
 
 /** Statuses marking rare, world-significant career/institution events. */
@@ -478,7 +478,7 @@ function presentMedicalReport(world: WorldState, data: NarrativeContext): EventP
 function presentWelfareCompliance(data: NarrativeContext): EventPresentation | null {
   const heyaName =
     (typeof data.heyaname === "string" ? data.heyaname : undefined) ??
-    (typeof data.heyaName === "string" ? (data.heyaName as string) : undefined);
+    (typeof data.heyaName === "string" ? (data.heyaName) : undefined);
   const status = typeof data.status === "string" ? data.status : undefined;
   const reason = typeof data.reason === "string" ? humanizeKey(data.reason) : undefined;
   if (!heyaName && !status) return null;

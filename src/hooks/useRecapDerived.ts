@@ -45,7 +45,7 @@ export function useRecapDerived(
         if (rikishi && "stats" in rikishi && rikishi.heyaId === world.playerHeyaId) {
           playerRetirements.push({
             rikishi: projectRikishi(rikishi, world),
-            reason: event.summary || (event.type as string) || "Retirement",
+            reason: event.summary || (event.type) || "Retirement",
           });
         }
       }

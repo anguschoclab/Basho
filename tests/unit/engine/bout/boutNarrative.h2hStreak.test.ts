@@ -17,7 +17,7 @@ function makeH2H(overrides: Partial<H2HRecord> = {}): H2HRecord {
     streak: 3,
     lastMatch: null,
     ...overrides,
-  } as H2HRecord;
+  };
 }
 
 const BASHO = "hatsu" as BashoName;

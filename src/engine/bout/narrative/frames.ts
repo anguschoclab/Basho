@@ -3,7 +3,7 @@
  * Code moved verbatim; dependencies arrive via the shared PbpPipeline.
  */
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
-import type { PbpPhase, PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import {
   NARRATIVE_DEPTH_CHANGE_CHANCE,
   NARRATIVE_MUTUAL_CONSENT_CHANCE,
@@ -335,7 +335,7 @@ function handleFatigueFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRNG):
         eastRikishiId: east.id,
         westRikishiId: west.id,
       }).text,
-      "fatigue" as PbpPhase
+      "fatigue"
     );
   }
 }
@@ -358,7 +358,7 @@ function handleBoutInjuryFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRN
         AREA: area,
         rikishiId: injuredRikishi.id,
       }).text,
-      "bout_injury" as PbpPhase
+      "bout_injury"
     );
   }
 }
@@ -383,7 +383,7 @@ function handleMomentumShiftFrame(s: FrameState, entry: BoutLogEntry, rng: Seede
         eastRikishiId: east.id,
         westRikishiId: west.id,
       }).text,
-      "momentum_shift" as PbpPhase
+      "momentum_shift"
     );
   }
 }
@@ -463,7 +463,7 @@ function handleGripTransitionFrame(s: FrameState, entry: BoutLogEntry, rng: Seed
             OPP: opp.shikona,
             oppId: opp.id,
           }).text,
-          "grip_transition" as PbpPhase,
+          "grip_transition",
           gripTag ? [gripTag] : undefined
         );
       }
@@ -490,7 +490,7 @@ function handleGripTransitionFrame(s: FrameState, entry: BoutLogEntry, rng: Seed
             NAME: r.shikona,
             rikishiId: r.id,
           }).text,
-          "grip_transition" as PbpPhase,
+          "grip_transition",
           depthTag ? [depthTag] : undefined
         );
       }
@@ -672,7 +672,7 @@ function narrateFrameEntry(s: FrameState, entry: BoutLogEntry, idx: number): voi
   const rng = rngFromSeed(tickSeed, "pbp", "tick");
 
   if (entry.description) {
-    push(entry.description, entry.phase as PbpPhase);
+    push(entry.description, entry.phase);
   }
 
   handleEngagementFrame(s, entry, rng, tickSeed);

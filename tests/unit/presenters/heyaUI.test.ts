@@ -38,7 +38,7 @@ const mockGetHeyaStyleBias = getHeyaStyleBias as Mock;
 function setupMocks(opts: { oyakata?: Oyakata; staff?: Staff[]; styleBias?: Style } = {}): void {
   mockGetOyakataForHeya.mockReturnValue(opts.oyakata);
   mockGetHeyaStaff.mockReturnValue(opts.staff ?? []);
-  mockGetHeyaStyleBias.mockReturnValue((opts.styleBias ?? "neutral") as Style);
+  mockGetHeyaStyleBias.mockReturnValue((opts.styleBias ?? "neutral"));
 }
 
 describe("heyaUI - projectHeya", () => {

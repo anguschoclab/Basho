@@ -410,7 +410,7 @@ export function promoteIntake(world: WorldState, heyaId: string, prospectId: str
   const currentRoster = dedupeIdList(heya.rikishiIds ?? []) ?? [];
   builder.updateHeya(heyaId, {
     rikishiIds: pushUniqueId(currentRoster, newRikishiId),
-  } as Partial<Heya>);
+  });
 
   builder.logEvent(
     "LIFECYCLE_EVENT",
@@ -494,7 +494,7 @@ function buildPromotedRikishi(
       aggression: paLift(potentialPkg.stats.aggression, rikishiStats.aggression),
       weight: paLift(potentialPkg.stats.weight, rikishiStats.weight),
       achievements: rikishiStats.achievements,
-    } as RikishiStats,
+    },
     heightCm: Math.max(potentialPkg.heightCm, rolled.height),
     weightKg: Math.max(potentialPkg.weightKg, rolled.weight),
     developmentSpeed: potentialPkg.developmentSpeed,

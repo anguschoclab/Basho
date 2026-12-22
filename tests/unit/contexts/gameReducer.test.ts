@@ -15,7 +15,7 @@ describe("Game Reducer Purity", () => {
     const nextState = gameReducer(initialState, {
       type: "IMPORT_WORLD",
       world: generateInitialWorld("test-purity-new"),
-    } as GameAction);
+    });
 
     expect(nextState).not.toBe(initialState);
     expect(nextState.world).not.toBe(initialState.world);
@@ -30,7 +30,7 @@ describe("Game Reducer: World Change", () => {
     const nextState = gameReducer(initialState, {
       type: "UPDATE_WORLD",
       world: { ...world, week: world.week + 1 },
-    } as GameAction);
+    });
 
     expect(nextState).not.toBe(initialState);
     expect(nextState.world).not.toBe(initialState.world);

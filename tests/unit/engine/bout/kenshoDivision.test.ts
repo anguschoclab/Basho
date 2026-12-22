@@ -21,7 +21,7 @@ function sponsorFixture(id: string): Sponsor {
   return {
     sponsorId: id,
     displayName: "Test Sponsor",
-    category: "local_business" as Sponsor["category"],
+    category: "local_business",
     tier: "T4",
     originRegionId: "kanto",
     industryTag: "food",

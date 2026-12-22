@@ -75,7 +75,7 @@ describe("historyIndex", () => {
             ["r2", { wins: 8, losses: 7 }],
           ]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult();
@@ -104,7 +104,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map([["r1", { wins: 12, losses: 3 }]]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult();
@@ -129,7 +129,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map([["r1", { wins: 11, losses: 4 }]]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       // First index with yusho to create an entry
@@ -157,7 +157,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map(),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult();
@@ -194,7 +194,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map([["r1", { wins: 14, losses: 1 }]]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult({ yusho: "r1", ginoSho: ["r1"] });
@@ -230,7 +230,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map([["r1", { wins: 13, losses: 2 }]]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult({ yusho: "r1", shukunsho: ["r1"] });
@@ -260,7 +260,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map([["r1", { wins: 7, losses: 8 }]]),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult();
@@ -295,7 +295,7 @@ describe("historyIndex", () => {
           matches: [],
           standings: new Map(standingsEntries),
           isActive: false,
-        } as WorldState["competition"]["basho"],
+        },
       });
 
       const result = makeMockBashoResult();
@@ -389,7 +389,7 @@ describe("bashoKeyForRecord", () => {
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026 });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026 });
     const world = createWorldFixture({ history: [first, second] });
-    const clone = { ...second, id: "patched-id-not-in-history" } as BashoResult;
+    const clone = { ...second, id: "patched-id-not-in-history" };
     expect(bashoKeyForRecord(world, clone)).toBe("2026-1#2");
   });
 

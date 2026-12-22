@@ -32,7 +32,7 @@ describe("lease write contract — new world reference requires a revision bump"
 
   const actionCases: Array<{ label: string; action: GameAction }> = [
     { label: "START_BASHO", action: actions.startBashoAction() },
-    { label: "ADVANCE_DAY", action: { type: "ADVANCE_DAY" } as GameAction },
+    { label: "ADVANCE_DAY", action: { type: "ADVANCE_DAY" } },
     { label: "SIMULATE_BOUT", action: actions.simulateBoutAction(0) },
     { label: "SET_BOUT_TACTIC", action: actions.setBoutTactic("b1", "OSHI_THRUST") },
     { label: "SIMULATE_ALL_BOUTS", action: actions.simulateAllBouts() },

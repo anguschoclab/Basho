@@ -7,7 +7,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaDataUI } from "@/presenters/types";
-import type { Rikishi } from "@/engine/types/rikishi";
+import type {  } from "@/engine/types/rikishi";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { getHeyaRoster } from "@/engine/core/queries";
 import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
@@ -161,9 +161,9 @@ export function projectStableLeague(world: WorldState): StableLeagueResult | nul
     totals.set(heya.id, { wins: 0, losses: 0, rikishi: 0 });
   }
 
-  const universe = getAllRikishi(world) as Rikishi[];
+  const universe = getAllRikishi(world);
   for (const entry of world.historicalRikishi?.values() ?? []) {
-    if (!isRetiredRikishiSummaryEntry(entry)) universe.push(entry as Rikishi);
+    if (!isRetiredRikishiSummaryEntry(entry)) universe.push(entry);
   }
 
   for (const r of universe) {

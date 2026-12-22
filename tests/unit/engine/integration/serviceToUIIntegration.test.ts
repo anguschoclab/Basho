@@ -26,7 +26,7 @@ function makeIntegrationWorld(): WorldState {
     playerHeyaId: "h1",
   });
   world.heyas.set("h1", heya);
-  return world as WorldState;
+  return world;
 }
 
 describe("Service-to-UI Integration", () => {

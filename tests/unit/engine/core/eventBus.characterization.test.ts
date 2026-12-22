@@ -51,7 +51,7 @@ const CTX: NarrativeContext = {
   incident: "scandal",
   day: 8,
   heat: 80,
-} as NarrativeContext;
+};
 
 describe("EventBus — golden master", () => {
   beforeEach(() => BardEngine.resetCache());

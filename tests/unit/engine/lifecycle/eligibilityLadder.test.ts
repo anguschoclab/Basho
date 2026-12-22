@@ -42,7 +42,7 @@ describe("branch-out gate (highest tier)", () => {
       birthYear: 1990,
       isRetired: true,
       economics: { cash: 0, retirementFund: 500_000_000 },
-    } as Partial<Rikishi>);
+    });
     const world = foundingWorld(retiree);
     const eligibility = evaluateFoundingEligibility(world, retiree);
     // Real rule: founding needs Y/O peak, 25 sanyaku basho, or 60 makuuchi
@@ -62,7 +62,7 @@ describe("jun-toshiyori grace — post-2006 Ōzeki-only", () => {
         ownerId: `owner-${i}`,
         holderId: `owner-${i}`,
         status: "held",
-      } as MyosekiStock;
+      };
     }
     return { stocks, history: [] };
   }

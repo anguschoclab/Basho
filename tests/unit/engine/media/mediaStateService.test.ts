@@ -23,7 +23,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 80, r2: 5, r3: 50 },
       heyaPressure: { h1: 10 },
     });
-    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } });
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
@@ -41,7 +41,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: {},
       heyaPressure: { h1: 10, h2: 2, h3: 50 },
     });
-    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } });
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
@@ -66,7 +66,7 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 100, r2: 70, r3: 40, r4: 39 },
       heyaPressure: {},
     });
-    const world = createWorldFixture({ economy: { mediaState } } as Partial<WorldState>);
+    const world = createWorldFixture({ economy: { mediaState } });
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);

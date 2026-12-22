@@ -39,7 +39,7 @@ function makeWorld(east: Rikishi, west: Rikishi): WorldState {
       [east.id, east],
       [west.id, west],
     ]),
-  }) as WorldState;
+  });
 }
 
 function getPreBoutLines(result: BoutResult) {
@@ -65,7 +65,7 @@ function makeCareerSnap(rank: Rank, rankNumber: number): CareerSnapshot {
     specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
     weight: 140,
     momentum: 0,
-  } as CareerSnapshot;
+  };
 }
 
 const BASHO = "hatsu" as BashoName;

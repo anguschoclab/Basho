@@ -37,6 +37,6 @@ export function toVisualDTO(r: Rikishi, world: WorldState): RikishiVisualDTO {
  */
 export function toH2HDTO(r: Rikishi): RikishiH2HDTO {
   return {
-    h2h: r.h2h as RikishiH2HDTO["h2h"],
+    h2h: r.h2h,
   };
 }

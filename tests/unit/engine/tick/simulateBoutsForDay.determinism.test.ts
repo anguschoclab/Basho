@@ -32,7 +32,7 @@ function world() {
       day: 1,
       eastRikishiId: `e${i}`,
       westRikishiId: `w${i}`,
-    } as MatchSchedule);
+    });
   }
   const rikishi = new Map();
   for (let i = 0; i < 8; i++) {
@@ -68,8 +68,8 @@ describe("simulateBoutsForDay determinism", () => {
     const r2 = w2.competition.basho!.matches.map((m) => m.result?.winnerRikishiId);
     expect(r1).toEqual(r2);
     expect(r1.filter(Boolean).length).toBe(8);
-    expect(JSON.stringify([...w1.competition.basho!.standings!])).toBe(
-      JSON.stringify([...w2.competition.basho!.standings!])
+    expect(JSON.stringify([...w1.competition.basho!.standings])).toBe(
+      JSON.stringify([...w2.competition.basho!.standings])
     );
   });
 });

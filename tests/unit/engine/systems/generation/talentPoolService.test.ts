@@ -18,14 +18,14 @@ function makeTalentPool(
   candidateId: string,
   availabilityState: CandidateAvailabilityState = "available"
 ): TalentPoolWorldState {
-  const candidate = createCandidate(candidateId as Id, {
-    candidateId: candidateId as Id,
+  const candidate = createCandidate(candidateId, {
+    candidateId: candidateId,
     availabilityState,
     competingSuitors:
       availabilityState === "signed"
         ? [
             {
-              heyaId: "npc-heya" as Id,
+              heyaId: "npc-heya",
               offerType: "standard",
               interestBand: "high",
               deadlineWeek: 1,
@@ -140,7 +140,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       recruitment: { talentPool: makeTalentPool("cand-1") },
       economy: {},
     });
-    const impact = materialize(world, "non-existent-id" as Id, "some-heya" as Id).impact;
+    const impact = materialize(world, "non-existent-id", "some-heya").impact;
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
@@ -155,7 +155,7 @@ describe("materializeCandidateToRikishiInternal", () => {
     });
     const candidate = world.recruitment.talentPool!.candidates["cand-identity"];
 
-    const impact = materialize(world, "cand-identity" as Id, heyaId).impact;
+    const impact = materialize(world, "cand-identity", heyaId).impact;
     const nextWorld = resolveImpacts(world, [impact]);
     const rikishi = nextWorld.rikishi.get(candidate.personId);
 
@@ -179,7 +179,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       economy: {},
     });
 
-    const impact = materialize(world, "cand-1" as Id, heyaId).impact;
+    const impact = materialize(world, "cand-1", heyaId).impact;
 
     expect(impact.collections?.rikishiToAdd?.length).toBe(1);
   });
@@ -194,7 +194,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       economy: {},
     });
 
-    const impact = materialize(world, "cand-1" as Id, heyaId).impact;
+    const impact = materialize(world, "cand-1", heyaId).impact;
 
     // Check heya update includes the new rikishi id
     const heyaUpdate = impact.entities?.heyaUpdates?.get(heyaId);
@@ -211,7 +211,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       economy: {},
     });
 
-    const { impact, nextCandidates, nextPools } = materialize(world, "cand-1" as Id, heyaId);
+    const { impact, nextCandidates, nextPools } = materialize(world, "cand-1", heyaId);
 
     // Candidate removal is expressed via the returned next-pool state
     expect(nextCandidates["cand-1"]).toBeUndefined();
@@ -229,16 +229,16 @@ describe("materialization duplicate guard", () => {
   it("does not mint a second rikishi when the candidate's personId is already materialized", () => {
     const heyaId = "test-heya" as Id;
     const heya = createHeyaFixture(heyaId, { rikishiIds: ["person-cand-1"] });
-    const existing = createRikishiFixture("person-cand-1" as Id, { heyaId });
+    const existing = createRikishiFixture("person-cand-1", { heyaId });
     const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
-      rikishi: new Map([["person-cand-1" as Id, existing]]),
+      rikishi: new Map([["person-cand-1", existing]]),
       seed: "dup-guard-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
       economy: {},
     });
 
-    const { impact, nextCandidates, nextPools } = materialize(world, "cand-1" as Id, heyaId);
+    const { impact, nextCandidates, nextPools } = materialize(world, "cand-1", heyaId);
 
     // No new rikishi — the personId already exists in the world
     expect(impact.collections?.rikishiToAdd?.length ?? 0).toBe(0);
@@ -257,10 +257,10 @@ describe("materialization duplicate guard", () => {
   it("skips already-materialized candidates in finalizeSignedCandidates without duplicating roster ids", () => {
     const heyaId = "test-heya" as Id;
     const heya = createHeyaFixture(heyaId, { rikishiIds: ["person-cand-signed"] });
-    const existing = createRikishiFixture("person-cand-signed" as Id, { heyaId });
+    const existing = createRikishiFixture("person-cand-signed", { heyaId });
     const world = createWorldFixture({
       heyas: new Map([[heyaId, heya]]),
-      rikishi: new Map([["person-cand-signed" as Id, existing]]),
+      rikishi: new Map([["person-cand-signed", existing]]),
       seed: "dup-guard-finalize-seed",
     });
     const talentPool = makeTalentPool("cand-signed", "signed");
@@ -349,15 +349,15 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
   const heyas = new Map();
   const oyakata = new Map();
   for (const hid of heyaIds) {
-    const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, createHeyaFixture(hid as Id, { oyakataId, rikishiIds: [] }));
-    oyakata.set(oyakataId, createOyakataFixture(oyakataId, { heyaId: hid as Id }));
+    const oyakataId = `oyakata_${hid}`;
+    heyas.set(hid, createHeyaFixture(hid, { oyakataId, rikishiIds: [] }));
+    oyakata.set(oyakataId, createOyakataFixture(oyakataId, { heyaId: hid }));
   }
 
   const tp = createTalentPoolFixture({});
   for (const cid of candidateIds) {
-    const candidate = createCandidate(cid as Id, {
-      candidateId: cid as Id,
+    const candidate = createCandidate(cid, {
+      candidateId: cid,
       availabilityState: "available",
       competingSuitors: [],
     });
@@ -408,7 +408,7 @@ describe("fillVacanciesForNPCWithBidding", () => {
 
     // Give the strong heya sekitori so it has a lower balance multiplier
     const strongRikishi = createRikishiFixture("strong-r1", {
-      heyaId: strongId as Id,
+      heyaId: strongId,
       division: "makuuchi",
     });
     world.rikishi.set("strong-r1", strongRikishi);

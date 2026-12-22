@@ -51,7 +51,7 @@ describe("CANVAS_PHASE_TO_PBP_PHASE", () => {
 
   it("all values in arrays are valid PbpPhase values", () => {
     for (const key of PHASES) {
-      const phases = CANVAS_PHASE_TO_PBP_PHASE[key as ReplayPhase];
+      const phases = CANVAS_PHASE_TO_PBP_PHASE[key];
       for (const p of phases) {
         expect(VALID_PBP_PHASES).toContain(p);
       }

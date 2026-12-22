@@ -69,7 +69,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,
-  } as Partial<WorldState>);
+  });
 }
 
 function oyakataFixture(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
@@ -298,7 +298,7 @@ describe("searchEntities", () => {
       staff: undefined,
       recruitment: { talentPool: undefined },
       economy: {},
-    } as Partial<WorldState>);
+    });
     const res = searchEntities(world, "taka", "h1");
     expect(res).toEqual({
       rikishi: [],
@@ -541,7 +541,7 @@ describe("searchEntities — candidates bucket", () => {
             id: "h1",
             name: "Futagoyama",
             regionalPresence: { Mongolia: 50 },
-          } as Partial<Heya>),
+          }),
         ],
       ]),
       recruitment: {

@@ -32,7 +32,7 @@ function native(id: string, heyaId: string) {
 describe("merger — foreign-slot exception (post-2010 JSA)", () => {
   it("a foreign rikishi from the closing stable stacks onto the receiving stable's occupied slot", () => {
     const world = createWorldFixture({ year: 2026 });
-    world.playerHeyaId = "heya-player" as Id;
+    world.playerHeyaId = "heya-player";
 
     const target = createHeyaFixture("heya-target", { rikishiIds: ["f1", "t1"] });
     const source = createHeyaFixture("heya-source", { rikishiIds: ["f2", "s1"] });
@@ -59,7 +59,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
 
   it("an over-cap stable from merger still cannot recruit new foreigners", () => {
     const world = createWorldFixture({ year: 2026 });
-    world.playerHeyaId = "heya-player" as Id;
+    world.playerHeyaId = "heya-player";
 
     const target = createHeyaFixture("heya-target", { rikishiIds: ["f1", "t1"] });
     const source = createHeyaFixture("heya-source", { rikishiIds: ["f2", "s1"] });
@@ -81,7 +81,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
     // Post-merger the target holds two foreign-slot rikishi — so the
     // recruitment freeze applies (cannot sign another foreigner).
     const tp = createTalentPoolFixture({});
-    const cand = createCandidate("cand-f" as Id, {
+    const cand = createCandidate("cand-f", {
       nationality: "Georgia",
       availabilityState: "available",
       competingSuitors: [],
@@ -90,7 +90,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
     tp.pools.foreign.candidatesVisible.push("cand-f");
     merged.recruitment.talentPool = tp;
 
-    const offer = offerCandidate(merged, "cand-f" as Id, "heya-target" as Id, "standard", "high");
+    const offer = offerCandidate(merged, "cand-f", "heya-target", "standard", "high");
     expect(offer.ok).toBe(false);
   });
 });
@@ -98,7 +98,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
 describe("merger — whole-roster transfer (no roster cap)", () => {
   it("transfers the entire source roster to the receiving stable, even beyond 30", () => {
     const world = createWorldFixture({ year: 2026 });
-    world.playerHeyaId = "heya-player" as Id;
+    world.playerHeyaId = "heya-player";
 
     const sourceIds: string[] = [];
     for (let i = 0; i < 30; i++) sourceIds.push(`s${i}`);

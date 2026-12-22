@@ -36,7 +36,7 @@ describe("share-proportional board seats", () => {
         ownerId: `oya-a${i}`,
         holderId: `oya-a${i}`,
         status: "held",
-      } as MyosekiStock;
+      };
       const g = createHeyaFixture(`z${i}`, {
         politicalCapital: 50,
         reputation: 50,

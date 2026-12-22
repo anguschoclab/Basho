@@ -243,7 +243,7 @@ function simulateMatch(world: WorldState, match: GlobalCupMatch): GlobalCupBoutR
   const roll = rng.next() * total;
 
   return {
-    winner: (roll < eastPower ? "east" : "west") as "east" | "west",
+    winner: (roll < eastPower ? "east" : "west"),
     winningKimarite: "yorikiri",
     duration: 12,
   };

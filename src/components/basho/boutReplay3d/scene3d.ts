@@ -11,7 +11,6 @@ import * as THREE from "three";
 import type {
   RikishiState,
   Particle,
-  BodyPhase,
   ReplayPhase,
 } from "@/components/basho/boutReplay/boutCanvas/types";
 
@@ -98,7 +97,7 @@ function poseRig(rig: RikishiRig, st: RikishiState): void {
   let armF = 0.3; // forward rotation of arms
   let armSpread = 0.35;
 
-  switch (st.bodyPhase as BodyPhase) {
+  switch (st.bodyPhase) {
     case "bowing":
       leanX = 0.7;
       armF = 1.2;

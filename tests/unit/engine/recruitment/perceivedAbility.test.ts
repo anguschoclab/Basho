@@ -22,7 +22,7 @@ const stats = (v: number): RikishiStats =>
     balance: v,
     aggression: v,
     experience: v,
-  }) as RikishiStats;
+  });
 
 const rikishi = (id: string, heyaId: string, stat = 60, pa = 90) =>
   createRikishiFixture(id, {

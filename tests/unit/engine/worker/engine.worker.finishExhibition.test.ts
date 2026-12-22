@@ -79,7 +79,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("FINISH_EXHIBITION sets flag, completed=true, and currentStep=DONE in one WORLD_UPDATED", async () => {

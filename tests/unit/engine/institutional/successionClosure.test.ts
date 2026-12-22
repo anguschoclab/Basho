@@ -102,7 +102,7 @@ function buildWorld(opts: {
         },
       },
       history: [],
-    } as NonNullable<import("@/engine/types/world").EconomyState["myosekiMarket"]>;
+    };
   }
 
   return { world, oya };

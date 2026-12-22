@@ -22,7 +22,7 @@ function makeWorld(aId: string, bId: string, overrides: Partial<WorldState> = {}
   });
   world.heyas.set("h1", heyaA);
   world.heyas.set("h2", heyaB);
-  return world as WorldState;
+  return world;
 }
 
 function makeBoutResult(

@@ -5,7 +5,7 @@
  */
 
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { Rank } from "@/engine/types/banzuke";
+import type {  } from "@/engine/types/banzuke";
 import { jsaSekitoriSalary } from "@/constants/engine/jsaEra";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { getSalaryBreakdown } from "@/engine/economy/awards";
@@ -19,7 +19,7 @@ export function toEconomicsDTO(r: Rikishi, year?: number): RikishiEconomicsDTO {
   const e = r.economics;
   return {
     salaryBreakdown: getSalaryBreakdown(
-      jsaSekitoriSalary((r.rank || "jonokuchi") as Rank, year ?? DEFAULT_START_YEAR),
+      jsaSekitoriSalary((r.rank || "jonokuchi"), year ?? DEFAULT_START_YEAR),
       r.division || "jonokuchi",
       r.stats?.achievements?.mochikyukinPoints ?? 0,
       r.rank

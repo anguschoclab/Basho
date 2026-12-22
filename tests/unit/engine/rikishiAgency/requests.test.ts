@@ -48,7 +48,7 @@ describe("request generation", () => {
       heyaId: "h-npc",
       fatigue: 85,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
-    } as Partial<Rikishi>);
+    });
     const next = resolveImpacts(worldWith([r]), [phase01_week_rikishi_agency(worldWith([r]))]);
     const reqs = (next.decisions.pendingRikishiRequests ?? []).filter(
       (q) => q.rikishiId === "r-tired"
@@ -62,7 +62,7 @@ describe("request generation", () => {
       heyaId: "h-npc",
       fatigue: 85,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
-    } as Partial<Rikishi>);
+    });
     const world = worldWith([r]);
     world.decisions.pendingRikishiRequests = [
       {
@@ -87,7 +87,7 @@ describe("request generation", () => {
       heyaId: "h-npc",
       fatigue: 85,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
-    } as Partial<Rikishi>);
+    });
     const world = worldWith([r]);
     world.decisions.pendingRikishiRequests = [
       {
@@ -120,7 +120,7 @@ describe("request generation", () => {
         grantedCount: 0,
         lastRequestWeek: 10,
       },
-    } as Partial<Rikishi>);
+    });
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     expect(next.decisions.pendingRikishiRequests ?? []).toHaveLength(0);
@@ -133,7 +133,7 @@ describe("request generation", () => {
       fatigue: 10,
       motivation: 60,
       behavior: { discipline: 70, mediaSavvy: 50, stress: 10 },
-    } as Partial<Rikishi>);
+    });
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     expect(next.decisions.pendingRikishiRequests ?? []).toHaveLength(0);

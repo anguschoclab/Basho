@@ -271,7 +271,7 @@ describe("createPlan planHistory failure penalty (PR #939)", () => {
         decisionHistory: [],
         opponentModels: {},
       },
-    } as AIContext;
+    };
   }
 
   it("failures on the top plan reduce its score and can change the choice", () => {
@@ -472,7 +472,7 @@ describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => 
 
 describe("BloodlineService.applyHeritageBonus (perf-audit B2)", () => {
   function worldWithBloodline(power: number): WorldState {
-    const r = createRikishiFixture("r1", { id: "r1", stats: { power } as Rikishi["stats"] });
+    const r = createRikishiFixture("r1", { id: "r1", stats: { power } });
     r.lineage = { bloodlineTraitId: "strong" };
     return createWorldFixture({
       rikishi: new Map([["r1", r]]),
@@ -545,8 +545,8 @@ describe("projectCornerAdvice match selection (perf-audit B4)", () => {
     const other = createRikishiFixture("other", { id: "other", heyaId: "h2" });
     const basho = createBashoFixture({ day: 5 });
     basho.matches = [
-      { boutId: "m1", day: 5, eastRikishiId: "p1", westRikishiId: "o1" } as MatchSchedule,
-      { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" } as MatchSchedule,
+      { boutId: "m1", day: 5, eastRikishiId: "p1", westRikishiId: "o1" },
+      { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" },
     ];
     const world = createWorldFixture({
       rikishi: new Map([

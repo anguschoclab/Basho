@@ -120,7 +120,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       id: "test-basho",
       year: 2026,
       bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
+      bashoName: "hatsu",
       day: 15,
       matches,
       standings: new Map(),
@@ -139,7 +139,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       id: "test-basho",
       year: 2026,
       bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
+      bashoName: "hatsu",
       day: 15,
       matches,
       standings: new Map([["east", { wins: 8, losses: 7 }]]),
@@ -155,7 +155,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       id: "test-basho",
       year: 2026,
       bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
+      bashoName: "hatsu",
       day: 15,
       matches: [],
       standings: new Map(),
@@ -181,7 +181,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       id: "test-basho",
       year: 2026,
       bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
+      bashoName: "hatsu",
       day: 15,
       matches,
       standings: new Map([["east", { wins: 14, losses: 1 }]]),
@@ -201,7 +201,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
       id: "test-basho",
       year: 2026,
       bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
+      bashoName: "hatsu",
       day: 15,
       matches,
       standings: new Map([["east", { wins: 8, losses: 7 }]]),
@@ -412,7 +412,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
       east: { currentWinStreak: 3, currentBashoWins: 5 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLine = result.pbpLines?.find((l) => l.tags?.includes("streak"));
     expect(typeof streakLine).toBe("object");
   });
@@ -422,7 +422,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
       east: { currentWinStreak: 1, currentBashoWins: 5 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLines = result.pbpLines?.filter((l) => l.tags?.includes("streak"));
     const streakContinued = streakLines?.find(
       (l) => l.text?.includes("streak") || l.text?.includes("winning")
@@ -435,7 +435,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
       west: { currentWinStreak: 3, currentBashoWins: 4 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLines = result.pbpLines?.filter((l) => l.tags?.includes("streak"));
     expect(streakLines?.length).toBeGreaterThan(0);
   });
@@ -445,7 +445,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
       west: { currentLossStreak: 3, currentBashoWins: 0, currentBashoLosses: 3 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const winlessLines = result.pbpLines?.filter((l) => l.tags?.includes("winless"));
     expect(winlessLines?.length).toBeGreaterThan(0);
   });

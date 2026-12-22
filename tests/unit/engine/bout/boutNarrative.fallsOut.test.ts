@@ -102,7 +102,7 @@ describe("Bug 3.3: falls_out condition", () => {
       ]),
       day: 8,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 8, "test-seed-f1", world);
+    generateBoutNarrative(result, east, west, "hatsu", 8, "test-seed-f1", world);
     // This should FAIL before fix (condition unreachable), PASS after fix
     expect(hasFallsOutLine(result)).toBe(true);
   });
@@ -120,7 +120,7 @@ describe("Bug 3.3: falls_out condition", () => {
       ]),
       day: 9,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 9, "test-seed-f2", world);
+    generateBoutNarrative(result, east, west, "hatsu", 9, "test-seed-f2", world);
     expect(hasFallsOutLine(result)).toBe(false);
   });
 
@@ -143,7 +143,7 @@ describe("Bug 3.3: falls_out condition", () => {
       "other",
       makeRikishi("other", { shikona: "Other Rikishi", division: "makuuchi" })
     );
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 9, "test-seed-f3", world);
+    generateBoutNarrative(result, east, west, "hatsu", 9, "test-seed-f3", world);
     expect(hasFallsOutLine(result)).toBe(false);
   });
 
@@ -171,7 +171,7 @@ describe("Bug 3.3: falls_out condition", () => {
       "other",
       makeRikishi("other", { shikona: "Other Rikishi", division: "makuuchi" })
     );
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 9, "test-seed-f4", world);
+    generateBoutNarrative(result, east, west, "hatsu", 9, "test-seed-f4", world);
     // This should FAIL before fix (condition unreachable), PASS after fix
     expect(hasFallsOutLine(result)).toBe(true);
   });

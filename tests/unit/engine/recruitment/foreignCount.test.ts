@@ -19,11 +19,11 @@ function addSignedForeignCandidate(
   heyaId: string,
   nationality = "Mongolia"
 ): void {
-  const candidate = createCandidate(candidateId as Id, {
+  const candidate = createCandidate(candidateId, {
     nationality,
     availabilityState: "signed",
     competingSuitors: [
-      { heyaId: heyaId as Id, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
+      { heyaId: heyaId, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
     ],
   });
   tp.candidates[candidateId] = candidate;
@@ -35,7 +35,7 @@ function addSignedForeignCandidate(
 describe("getForeignCountInHeya", () => {
   it("returns 0 when no talent pool exists", () => {
     const world = createWorldFixture();
-    expect(getForeignCountInHeya(world, "any-heya" as Id)).toBe(0);
+    expect(getForeignCountInHeya(world, "any-heya")).toBe(0);
   });
 
   it("counts foreign rikishi in the active roster for the target heya", () => {
@@ -102,7 +102,7 @@ describe("getForeignCountInHeya", () => {
       rikishi: new Map(),
     });
     if (world.recruitment.talentPool) {
-      const available = createCandidate("cand-avail" as Id, {
+      const available = createCandidate("cand-avail", {
         nationality: "Mongolia",
         availabilityState: "available",
         competingSuitors: [],
@@ -110,7 +110,7 @@ describe("getForeignCountInHeya", () => {
       world.recruitment.talentPool.candidates["cand-avail"] = available;
       world.recruitment.talentPool.pools.foreign.candidatesVisible.push("cand-avail");
 
-      const inTalks = createCandidate("cand-talks" as Id, {
+      const inTalks = createCandidate("cand-talks", {
         nationality: "Mongolia",
         availabilityState: "in_talks",
         competingSuitors: [
@@ -161,7 +161,7 @@ describe("getForeignCountInHeya", () => {
       heyas: new Map([[heyaId, createHeyaFixture(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
-    expect(getForeignCountInHeya(world, "non-existent" as Id)).toBe(0);
+    expect(getForeignCountInHeya(world, "non-existent")).toBe(0);
   });
 
   it("counts both active roster foreign rikishi AND signed foreign candidates", () => {

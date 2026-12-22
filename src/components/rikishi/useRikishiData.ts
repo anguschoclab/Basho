@@ -24,7 +24,7 @@ export function useCareerProgressionData(history: CareerSnapshot[] | undefined) 
       jonidan: 10,
       jonokuchi: 5,
     };
-    return (history as CareerSnapshot[])
+    return (history)
       .slice()
       .reverse()
       .map((snap) => ({

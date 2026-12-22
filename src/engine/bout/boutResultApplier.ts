@@ -80,7 +80,7 @@ function applyEdgeCrisisMetrics(
   let edgeEscapes = 0;
   for (const e of result.log ?? []) {
     if (e.phase !== "edge_crisis") continue;
-    const data = e.data as Record<string, unknown> | undefined;
+    const data = e.data;
     if (data?.escaped === true && data?.side === result.winner) {
       edgeEscapes++;
     }
@@ -94,7 +94,7 @@ function applyEdgeCrisisMetrics(
   // side-blind `edgeCrisisSurvived` above.
   for (const e of result.log ?? []) {
     if (e.phase !== "edge_crisis") continue;
-    const data = e.data as Record<string, unknown> | undefined;
+    const data = e.data;
     if (data?.escaped !== true) continue;
     const failedId = data?.side === result.winner ? loser.id : winner.id;
     const fMetrics = ensureMetrics(failedId);

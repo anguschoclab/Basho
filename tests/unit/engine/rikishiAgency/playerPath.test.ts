@@ -28,7 +28,7 @@ function playerWorld(reqs: RikishiRequest[]): WorldState {
     heyaId: "h-player",
     fatigue: 85,
     shikona: "Tiredzan",
-  } as Partial<Rikishi>);
+  });
   world.rikishi = new Map([[r.id, r]]);
   world.heyas.set("h-player", createHeyaFixture("h-player", { rikishiIds: ["r-p"] }));
   world.playerHeyaId = "h-player";

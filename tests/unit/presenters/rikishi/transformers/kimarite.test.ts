@@ -68,7 +68,7 @@ describe("toKimariteDTO", () => {
   it("carries wins through to the detailed DTO", () => {
     const r = createRikishiFixture("k1", {
       history: [bout(true, "yorikiri"), bout(true, "yorikiri")],
-    }) as Rikishi;
+    });
     const dto = toKimariteDTO(r, new SeededRNG("t"));
     expect(dto.favoredKimariteDetailed).toEqual([
       { kimarite: "yorikiri", percentage: 100, wins: 2 },

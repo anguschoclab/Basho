@@ -62,7 +62,7 @@ function pushPhase(
       westLateralMomentum: 0,
       eastDriveCommitment: 0,
       westDriveCommitment: 0,
-    } as PushBattleState,
+    },
   };
 }
 

@@ -37,7 +37,7 @@ function makeWorld(east: Rikishi, west: Rikishi): WorldState {
       [east.id, east],
       [west.id, west],
     ]),
-  }) as WorldState;
+  });
 }
 
 function getMonoiiLines(result: BoutResult) {

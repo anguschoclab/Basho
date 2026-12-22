@@ -93,7 +93,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("ADD_SPARRING_PAIR adds pair to world.training.sparringPairs using currentWorld.week", async () => {

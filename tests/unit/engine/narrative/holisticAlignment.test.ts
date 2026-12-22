@@ -70,7 +70,7 @@ function makeWorld(east: Rikishi, west: Rikishi, overrides: Partial<WorldState> 
       [west.id, west],
     ]),
     ...overrides,
-  }) as WorldState;
+  });
 }
 
 function hasMissingTokens(text: string): boolean {
@@ -243,7 +243,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const world = createWorldFixture({
         rikishi: new Map([[rikishi.id, rikishi]]),
         year: 2025,
-      }) as WorldState;
+      });
       const lines = generateRetirementNarrative(rikishi, world, "retire-test-seed");
       expect(lines.length).toBeGreaterThan(0);
       expect(lines.every((l) => !hasMissingTokens(l.text))).toBe(true);
@@ -263,7 +263,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const world = createWorldFixture({
         rikishi: new Map([[rikishi.id, rikishi]]),
         year: 2025,
-      }) as WorldState;
+      });
       const lines = generateRetirementNarrative(rikishi, world, "retire-test-seed2");
       const sections = lines.map((l) => l.section);
       expect(sections).toContain("ceremony");

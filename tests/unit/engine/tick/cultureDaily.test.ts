@@ -69,7 +69,7 @@ describe("culture date preparation", () => {
 
   it("expires active effects by date comparison even if cleanup was delayed", () => {
     const world = worldWithSchedule({});
-    world.narrative.culture!.heyas.h!.activeEffects = {
+    world.narrative.culture!.heyas.h.activeEffects = {
       p: {
         personId: "p",
         date,

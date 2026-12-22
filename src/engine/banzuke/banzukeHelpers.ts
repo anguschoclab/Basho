@@ -4,7 +4,6 @@ import {
   type Rank,
   type Side,
   type RankPosition,
-  type UnnumberedRank,
   type BanzukeEntry,
   type BashoPerformance,
 } from "@/engine/types/banzuke";
@@ -179,5 +178,5 @@ export function toRankPosition(args: {
     if (!rankNumber || rankNumber < 1) throw new Error(`Rank ${rank} requires rankNumber >= 1`);
     return { rank, side, rankNumber };
   }
-  return { rank: rank as UnnumberedRank, side };
+  return { rank: rank, side };
 }

@@ -77,13 +77,13 @@ describe("worker protocol handshake", () => {
       type: "READY",
       worldExists: true,
       protocolVersion: WORKER_PROTOCOL_VERSION,
-    } as WorkerEvent);
+    });
     expect(useGameStore.getState().error).toBeNull();
   });
 
   it("a mismatched protocolVersion surfaces an error instead of silently desynchronizing", () => {
     const w = startWorker();
-    postToStore(w, { type: "READY", worldExists: true, protocolVersion: -999 } as WorkerEvent);
+    postToStore(w, { type: "READY", worldExists: true, protocolVersion: -999 });
     expect(useGameStore.getState().error).toMatch(/protocol/i);
   });
 
@@ -94,7 +94,7 @@ describe("worker protocol handshake", () => {
       commandType: "ACCEPT_EXHIBITION",
       status: "rejected",
       reason: "invitation not found",
-    } as WorkerEvent);
+    });
     expect(useGameStore.getState().commandRejected).toContain("ACCEPT_EXHIBITION");
     expect(useGameStore.getState().commandRejected).toContain("invitation not found");
   });
@@ -106,7 +106,7 @@ describe("worker protocol handshake", () => {
       type: "COMMAND_RESULT",
       commandType: "BOOKMARK_ENTITY",
       status: "applied",
-    } as WorkerEvent);
+    });
     expect(useGameStore.getState().commandRejected).toBeNull();
   });
 });
@@ -139,7 +139,7 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
       type: "READY",
       worldExists: false,
       protocolVersion: WORKER_PROTOCOL_VERSION,
-    } as WorkerEvent);
+    });
 
     expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
   });
@@ -152,7 +152,7 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
       type: "READY",
       worldExists: true,
       protocolVersion: WORKER_PROTOCOL_VERSION,
-    } as WorkerEvent);
+    });
 
     expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
   });
@@ -168,7 +168,7 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
     useGameStore.setState({ digest: priorDigest, isSimulating: true });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
-    postToStore(w, { type: "TICK_COMPLETED" } as WorkerEvent);
+    postToStore(w, { type: "TICK_COMPLETED" });
 
     expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
     expect(useGameStore.getState().isSimulating).toBe(false);

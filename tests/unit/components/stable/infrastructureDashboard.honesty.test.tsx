@@ -30,7 +30,7 @@ function heyaUnderConstruction(): Heya {
         level: 1,
       },
     ],
-  } as Partial<Heya>);
+  });
 }
 
 describe("InfrastructureDashboard — construction progress honesty", () => {

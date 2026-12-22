@@ -159,7 +159,7 @@ describe("(d) KihakuService yusho-contention wins — division-scoped bar", () =
       eastRikishiId: east,
       westRikishiId: west,
       result: makeResult(winner, winner === east ? west : east),
-    } as MatchSchedule;
+    };
   }
 
   it("a juryo rikishi within 1 win of the JURYO leader counts contention wins despite makuuchi contamination", () => {
@@ -200,7 +200,7 @@ describe("(e) computeStandingsEvolution — makuuchi-scoped lines", () => {
         eastRikishiId: "mk-yoko",
         westRikishiId: "mk-ozeki",
         result: makeResult("mk-yoko", "mk-ozeki"),
-      } as MatchSchedule,
+      },
     ];
     const standings = new Map<string, { wins: number; losses: number }>([
       ["mk-yoko", { wins: 5, losses: 2 }],

@@ -49,7 +49,7 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     ...(bashoNpcPosture ? { bashoNpcPosture } : {}),
     ...(customKeshoConfigs ? { customKeshoConfigs } : {}),
   } as WorldState["training"];
-  const world = createWorldFixture(worldOverrides as Parameters<typeof createWorldFixture>[0]);
+  const world = createWorldFixture(worldOverrides);
   world.training = { ...world.training, ...training };
   world.decisions = { ...world.decisions, ...decisions };
   return world;
@@ -248,7 +248,7 @@ describe("resolveLoopDecision", () => {
         description: "test",
         options: [],
       },
-    } as Partial<WorldState>);
+    });
 
     const impact = resolveLoopDecision(world, "d1", "rest");
     expect(impact.decisionsUpdates?.pendingCrisis).toBeUndefined();

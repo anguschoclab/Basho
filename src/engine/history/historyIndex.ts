@@ -155,7 +155,7 @@ export function buildHistoryIndex(args: {
     const summary: BashoHistorySummary = {
       bashoKey,
       year: br.year,
-      bashoNumber: br.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: br.bashoNumber,
       bashoName: br.bashoName,
       yusho: br.yusho,
       junYusho: br.junYusho,
@@ -304,7 +304,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
   const summary: BashoHistorySummary = {
     bashoKey,
     year: bashoResult.year,
-    bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+    bashoNumber: bashoResult.bashoNumber,
     bashoName: bashoResult.bashoName,
     yusho: bashoResult.yusho,
     junYusho: bashoResult.junYusho,
@@ -337,7 +337,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
     trackedPush(bashoResult.yusho, {
       bashoKey,
       year: bashoResult.year,
-      bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: bashoResult.bashoNumber,
       bashoName: bashoResult.bashoName,
       yusho: true,
       rikishiId: bashoResult.yusho,
@@ -347,7 +347,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
     trackedPush(rid, {
       bashoKey,
       year: bashoResult.year,
-      bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: bashoResult.bashoNumber,
       bashoName: bashoResult.bashoName,
       junYusho: true,
       rikishiId: rid,
@@ -357,7 +357,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
     trackedPush(rid, {
       bashoKey,
       year: bashoResult.year,
-      bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: bashoResult.bashoNumber,
       bashoName: bashoResult.bashoName,
       ginoSho: true,
       rikishiId: rid,
@@ -366,7 +366,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
     trackedPush(rid, {
       bashoKey,
       year: bashoResult.year,
-      bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: bashoResult.bashoNumber,
       bashoName: bashoResult.bashoName,
       kantosho: true,
       rikishiId: rid,
@@ -375,7 +375,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
     trackedPush(rid, {
       bashoKey,
       year: bashoResult.year,
-      bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+      bashoNumber: bashoResult.bashoNumber,
       bashoName: bashoResult.bashoName,
       shukunsho: true,
       rikishiId: rid,
@@ -389,7 +389,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
 
     for (const [rid, stats] of entries) {
       const s = stats as { wins: number; losses: number };
-      const existing = entriesByRidThisBasho.get(rid as Id);
+      const existing = entriesByRidThisBasho.get(rid);
 
       if (existing) {
         existing.wins = s.wins;
@@ -399,7 +399,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
         pushRikishiEntry(idx, rid, {
           bashoKey,
           year: bashoResult.year,
-          bashoNumber: bashoResult.bashoNumber as 1 | 2 | 3 | 4 | 5 | 6,
+          bashoNumber: bashoResult.bashoNumber,
           bashoName: bashoResult.bashoName,
           rikishiId: rid,
           division: r?.division,

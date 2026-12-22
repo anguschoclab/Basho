@@ -12,7 +12,7 @@ import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/f
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function rikishi(over: Partial<Rikishi>): Rikishi {
-  return createRikishiFixture("r1", { id: "r1", heyaId: "h1", ...over } as Partial<Rikishi>);
+  return createRikishiFixture("r1", { id: "r1", heyaId: "h1", ...over });
 }
 
 describe("deriveDisposition", () => {

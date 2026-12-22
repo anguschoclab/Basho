@@ -47,7 +47,7 @@ function h2hEntry(overrides: Partial<MatchResultLog> = {}): MatchResultLog {
     year: 2026,
     division: "makuuchi",
     ...overrides,
-  } as MatchResultLog;
+  };
 }
 
 /** Standings world — makuuchi leader at 11-1 unless overridden. */
@@ -71,8 +71,8 @@ function standingsWorld(
     bashoName: "kyushu",
     day: 13,
     standings: new Map(standings),
-  }) as BashoState;
-  const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+  });
+  const world = makeBoutWorld(east, west, { currentBasho: basho });
   world.rikishi.set(leader.id, leader);
   return world;
 }
@@ -136,7 +136,7 @@ describe("Z2 — rare_technique finish callout", () => {
   it("calls out a rare-tier kimarite finish", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "utchari" }));
     expect(tagged(result, "rare_technique").length).toBeGreaterThan(0);
   });
@@ -144,7 +144,7 @@ describe("Z2 — rare_technique finish callout", () => {
   it("stays silent for a common kimarite", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "yorikiri" }));
     expect(tagged(result, "rare_technique")).toHaveLength(0);
   });
@@ -158,7 +158,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
       history: [h2hEntry({ kimarite: "uwatenage" })],
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "uwatenage" }));
     expect(tagged(result, "deja_vu").length).toBeGreaterThan(0);
   });
@@ -176,7 +176,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
       ],
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "uchigake" }));
     expect(allText(result)).toMatch(/playoff/i);
   });
@@ -186,7 +186,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
       history: [h2hEntry({ kimarite: "yorikiri" }), h2hEntry({ kimarite: "oshidashi" })],
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "hatakikomi" }));
     expect(tagged(result, "h2h_adaptation").length).toBeGreaterThan(0);
   });
@@ -194,7 +194,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
   it("stays silent with no prior meetings, and ignores draws", () => {
     const east = createRikishiFixture("r-east", { history: [] });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     expect(tagged(result, "deja_vu")).toHaveLength(0);
     expect(tagged(result, "h2h_adaptation")).toHaveLength(0);
@@ -202,7 +202,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
     const eastDraw = createRikishiFixture("r-east", {
       history: [h2hEntry({ draw: true, kimarite: "yorikiri" })],
     });
-    const world2 = makeBoutWorld(eastDraw, west) as FullWorld;
+    const world2 = makeBoutWorld(eastDraw, west);
     const result2 = narrate(eastDraw, west, world2);
     expect(tagged(result2, "deja_vu")).toHaveLength(0);
   });
@@ -232,7 +232,7 @@ describe("Z7 — grip_conceded post-bout", () => {
   it("fires when the loser declared a preferred grip but never secured it", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west", { combatProfile: pref("migi") });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -247,7 +247,7 @@ describe("Z7 — grip_conceded post-bout", () => {
       history: [h2hEntry({ win: false })],
     });
     const west = createRikishiFixture("r-west", { combatProfile: pref("hidari") });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -260,7 +260,7 @@ describe("Z7 — grip_conceded post-bout", () => {
   it("stays silent when the loser has no declared grip or secured it", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west", { combatProfile: pref("none") });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -270,7 +270,7 @@ describe("Z7 — grip_conceded post-bout", () => {
     expect(tagged(result, "grip_conceded")).toHaveLength(0);
 
     const westSecured = createRikishiFixture("r-west", { combatProfile: pref("migi") });
-    const world2 = makeBoutWorld(east, westSecured) as FullWorld;
+    const world2 = makeBoutWorld(east, westSecured);
     const result2 = narrate(
       east,
       westSecured,
@@ -287,7 +287,7 @@ describe("Z9 — shared_origin for shared foreign origins", () => {
   it("uses the shared-origin line (not 'prefecture derby') for a foreign pair", () => {
     const east = createRikishiFixture("r-east", { origin: "Philippines" });
     const west = createRikishiFixture("r-west", { origin: "Philippines" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     const home = tagged(result, "hometown").join("\n");
     expect(home.length).toBeGreaterThan(0);
@@ -297,7 +297,7 @@ describe("Z9 — shared_origin for shared foreign origins", () => {
   it("uses shared-origin post-bout copy for a foreign pair (post-bout twin fix)", () => {
     const east = createRikishiFixture("r-east", { origin: "Philippines" });
     const west = createRikishiFixture("r-west", { origin: "Philippines" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     // pre-bout shared_origin + post-bout shared_origin_win
     expect(tagged(result, "shared_origin").length).toBeGreaterThanOrEqual(2);
@@ -307,7 +307,7 @@ describe("Z9 — shared_origin for shared foreign origins", () => {
   it("keeps prefecture_showdown copy for same-prefecture Japanese pairs", () => {
     const east = createRikishiFixture("r-east", { origin: "Kagoshima" });
     const west = createRikishiFixture("r-west", { origin: "Kagoshima" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     expect(tagged(result, "prefecture_showdown").length).toBeGreaterThan(0);
     expect(tagged(result, "shared_origin")).toHaveLength(0);
@@ -320,7 +320,7 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
   it("narrates a matta false start from the log entry", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -339,14 +339,14 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
   it("eventually emits the mutual-consent tachiai flavor line", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     let found = false;
     for (let i = 0; i < 200 && !found; i++) {
       const r = narrate(
         east,
         west,
         world,
-        { ...makeBoutResult(), pbpLines: [] } as BoutResult,
+        { ...makeBoutResult(), pbpLines: [] },
         13,
         `seed-d13-mc-${i}`
       );
@@ -358,7 +358,7 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
   it("fires clean_call on a down-type finish with no mono-ii", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -371,7 +371,7 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
   it("does NOT fire clean_call when a mono-ii happened or no down finish", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const withMonoii = narrate(
       east,
       west,
@@ -383,7 +383,7 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
     const cleanResult = narrate(east, west, world, {
       ...makeBoutResult({ kimarite: "yorikiri" }),
       pbpLines: [],
-    } as BoutResult);
+    });
     expect(tagged(cleanResult, "close_call")).toHaveLength(0);
   });
 });
@@ -394,7 +394,7 @@ describe("W Z stretch — fan_favorite marketability line", () => {
   it("fires for the more popular man when his score clears the bar", () => {
     const east = createRikishiFixture("r-east", { marketability: 90, shikona: "Wrestler-r-east" });
     const west = createRikishiFixture("r-west", { marketability: 55 });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     const lines = tagged(result, "fan_favorite");
     expect(lines).toHaveLength(1);
@@ -415,7 +415,7 @@ describe("W Z stretch — fan_favorite marketability line", () => {
         popularity: 88,
       },
     });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     const lines = tagged(result, "fan_favorite");
     expect(lines).toHaveLength(1);
@@ -425,7 +425,7 @@ describe("W Z stretch — fan_favorite marketability line", () => {
   it("stays silent at default popularity", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     expect(tagged(result, "fan_favorite")).toHaveLength(0);
   });

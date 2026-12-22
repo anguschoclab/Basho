@@ -11,7 +11,7 @@ import { useGame } from "@/state/game/useGame";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { STABLE_TABS } from "@/constants/ui/navigation";
-import type { TrainingIntensity } from "@/engine/types/training";
+import type {  } from "@/engine/types/training";
 import { TrainingHeader } from "@/components/training/TrainingHeader";
 import { BeyaWideRegime } from "@/components/training/BeyaWideRegime";
 import { TrainingAnalytics } from "@/components/training/TrainingAnalytics";
@@ -57,7 +57,7 @@ export default function TrainingPage() {
     );
   }
 
-  const currentIntensity = trainingState.activeProfile.intensity as TrainingIntensity;
+  const currentIntensity = trainingState.activeProfile.intensity;
 
   return (
     <AppLayout pageTitle="Training Management" subNavTabs={STABLE_TABS} activeSubTab="training">

@@ -43,7 +43,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
   const liveWorld = {
     ...decoded,
     id: `world_${decoded.seed}`,
-  } as WorldState;
+  };
 
   // Rebuild derived avatar identities — excluded from the save format because
   // generation is seeded purely by stable entity ids, so regeneration is exact

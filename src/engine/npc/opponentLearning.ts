@@ -96,7 +96,7 @@ export function onBoutResolvedOpponentModels(world: WorldState, ctx: BoutLearnin
       model = observeBoutResult(
         model,
         observed.id,
-        result.kimarite as import("@/engine/types/combat").KimariteId,
+        result.kimarite,
         week,
         resolvedTactic
       );

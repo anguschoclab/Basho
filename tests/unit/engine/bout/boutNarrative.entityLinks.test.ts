@@ -17,7 +17,7 @@ describe("boutNarrative generates entity link markup", () => {
     const world = makeBoutWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "test-seed", world);
 
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
 
@@ -33,7 +33,7 @@ describe("boutNarrative generates entity link markup", () => {
     const world = makeBoutWorld(east, west);
     const result = makeMinimalBoutResult({ winner: "east" });
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "test-seed-finish", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "test-seed-finish", world);
 
     const finishLine = result.pbpLines?.find((l) => l.phase === "finish");
     expect(assertDefined(finishLine).text).toMatch(/\[\[rikishi:/);

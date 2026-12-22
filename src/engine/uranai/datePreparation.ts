@@ -143,9 +143,9 @@ function emissionSubject(
 ): { displayName: string } | null {
   let entity:
     { personId?: string; name?: string; shikona?: string; isRetired?: boolean } | undefined;
-  if (subject.role === "rikishi") entity = world.rikishi.get(subject.entityId) as typeof entity;
-  else if (subject.role === "staff") entity = world.staff.get(subject.entityId) as typeof entity;
-  else entity = world.oyakata.get(subject.entityId) as typeof entity;
+  if (subject.role === "rikishi") entity = world.rikishi.get(subject.entityId);
+  else if (subject.role === "staff") entity = world.staff.get(subject.entityId);
+  else entity = world.oyakata.get(subject.entityId);
   if (!entity?.personId) return null;
   if (subject.role === "rikishi" && entity.isRetired) return null;
   const person = world.personIdentities?.get(subject.personId);

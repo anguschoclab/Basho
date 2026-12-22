@@ -612,6 +612,6 @@ export const retiredRikishiSummaryCodec = obj<RetiredRikishiSummary>()({
  * dozens of additional required keys the summary lacks.
  */
 export const historicalRikishiEntryCodec = union<Rikishi | RetiredRikishiSummary>(
-  [retiredRikishiSummaryCodec as never, rikishiCodec as never],
+  [retiredRikishiSummaryCodec, rikishiCodec],
   "historicalRikishiEntry"
 );

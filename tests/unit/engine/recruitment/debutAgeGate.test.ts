@@ -13,7 +13,7 @@ import type { Id } from "@/engine/types/common";
 function makeWorldWithCandidate(candidateId: string, birthYear: number) {
   const world = createWorldFixture({ year: 2026 });
   const tp = createTalentPoolFixture({});
-  const cand = createCandidate(candidateId as Id, {
+  const cand = createCandidate(candidateId, {
     nationality: "Japan",
     birthYear,
     availabilityState: "available",
@@ -22,32 +22,32 @@ function makeWorldWithCandidate(candidateId: string, birthYear: number) {
   tp.candidates[candidateId] = cand;
   tp.pools.high_school.candidatesVisible.push(candidateId);
   world.recruitment.talentPool = tp;
-  world.heyas.set("h1" as Id, createHeyaFixture("h1" as Id));
+  world.heyas.set("h1", createHeyaFixture("h1"));
   return world;
 }
 
 describe("debut age gate — JSA new-apprentice eligibility", () => {
   it("rejects a candidate who is 23 or older at signing", () => {
     const world = makeWorldWithCandidate("old-cand", 2026 - 25); // age 25
-    const res = offerCandidate(world, "old-cand" as Id, "h1" as Id, "standard", "high");
+    const res = offerCandidate(world, "old-cand", "h1", "standard", "high");
     expect(res.ok).toBe(false);
   });
 
   it("rejects a candidate who is exactly 23", () => {
     const world = makeWorldWithCandidate("edge-cand", 2026 - 23); // age 23
-    const res = offerCandidate(world, "edge-cand" as Id, "h1" as Id, "standard", "high");
+    const res = offerCandidate(world, "edge-cand", "h1", "standard", "high");
     expect(res.ok).toBe(false);
   });
 
   it("allows a candidate under 23", () => {
     const world = makeWorldWithCandidate("young-cand", 2026 - 18); // age 18
-    const res = offerCandidate(world, "young-cand" as Id, "h1" as Id, "standard", "high");
+    const res = offerCandidate(world, "young-cand", "h1", "standard", "high");
     expect(res.ok).toBe(true);
   });
 
   it("allows a 22-year-old (the oldest standard-eligible age)", () => {
     const world = makeWorldWithCandidate("age22-cand", 2026 - 22); // age 22
-    const res = offerCandidate(world, "age22-cand" as Id, "h1" as Id, "standard", "high");
+    const res = offerCandidate(world, "age22-cand", "h1", "standard", "high");
     expect(res.ok).toBe(true);
   });
 });

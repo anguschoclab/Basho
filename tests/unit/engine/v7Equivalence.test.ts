@@ -49,14 +49,14 @@ describe("v7 equivalence — phase05 jungyo participant selection (#961/#969/#97
         ["hB", mkH("hB", { jungyoOptOut: true })],
       ]),
       rikishi,
-      calendar: { month: 2, currentWeek: 8 } as WorldState["calendar"],
+      calendar: { month: 2, currentWeek: 8 },
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
-      } as WorldState["transientContext"],
+      },
     });
     // Force a retired id into the active set to exercise the isRetired guard.
-    (world.activeRikishiIds as Set<string>).add("retired");
-    (world.activeRikishiIds as Set<string>).add("missing");
+    (world.activeRikishiIds).add("retired");
+    (world.activeRikishiIds).add("missing");
     return world;
   }
 
@@ -88,8 +88,7 @@ describe("v7 equivalence — phase01_week_welfare injured/active partition (#991
     ]);
     const world = mkWorld({ heyas: new Map([["hW", heya]]), rikishi });
     const impact = phase01_week_welfare(world);
-    const encLog = impact.economyUpdates?.encouragementLog as
-      { from: string; to: string; basho: string }[] | undefined;
+    const encLog = impact.economyUpdates?.encouragementLog;
     // Retired-injured rikishi must NOT encourage; "inj" encourages first active only.
     expect(encLog).toEqual([{ from: "inj", to: "act1", basho: "off-season" }]);
     const evt = (impact.events ?? []).find((e) => e.type === "NARRATIVE_CRISIS_TRIGGERED");
@@ -305,7 +304,7 @@ describe("v7 behavior — #962 directional h2h streak paths", () => {
     vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: SeededRNG, path: string, ctx?: NarrativeContext) => {
       paths.push(path);
       return orig(rng, path, ctx);
-    }) as typeof BardEngine.resolve);
+    }));
     return paths;
   };
 
@@ -348,7 +347,7 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
     vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: SeededRNG, path: string, ctx?: NarrativeContext) => {
       paths.push(path);
       return orig(rng, path, ctx);
-    }) as typeof BardEngine.resolve);
+    }));
     return paths;
   };
 

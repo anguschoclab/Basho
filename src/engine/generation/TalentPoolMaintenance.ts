@@ -116,7 +116,7 @@ function refreshPoolsIfDue(world: WorldState, tp: TalentPoolWorldState): TalentP
   if (!refreshDue && !(pipelineEmpty && week >= 3)) return tp;
   const refreshImpact = refreshAllPools(world);
   const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool;
-  return refreshedTp ? (refreshedTp as TalentPoolWorldState) : tp;
+  return refreshedTp ? (refreshedTp) : tp;
 }
 
 /**

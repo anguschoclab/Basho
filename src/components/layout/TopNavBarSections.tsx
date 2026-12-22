@@ -21,7 +21,6 @@ import { deriveStableHarmony, getPlayerHeya } from "@/presenters/reads";
 import type { HarmonyBand, StableHarmony } from "@/presenters/types";
 import { EraToneBadge } from "@/components/layout/EraToneBadge";
 import { HolidayDialog } from "@/components/layout/HolidayDialog";
-import type { EraTone } from "@/presenters/projections/eraTone";
 import type { WorldState } from "@/presenters/uiDigest";
 
 const RUNWAY_COLORS: Record<string, string> = {
@@ -113,7 +112,7 @@ export function ContextCluster({ world }: { world: WorldState | null }) {
       </div>
 
       {/* Era Tone badge — surfaces real world.meta.tone */}
-      {world?.meta?.tone && <EraToneBadge tone={world.meta.tone as EraTone} />}
+      {world?.meta?.tone && <EraToneBadge tone={world.meta.tone} />}
 
       {/* Funds block */}
       {playerHeya && (

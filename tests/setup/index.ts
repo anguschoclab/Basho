@@ -52,7 +52,7 @@ export class MockFileSystemDirectoryHandle {
     }
     const child = this.children.get(name);
     if (child?.kind !== "directory") throw new Error("Type mismatch");
-    return child as MockFileSystemDirectoryHandle;
+    return child;
   }
 
   async getFileHandle(name: string, options?: { create?: boolean }) {
@@ -67,7 +67,7 @@ export class MockFileSystemDirectoryHandle {
     }
     const child = this.children.get(name);
     if (child?.kind !== "file") throw new Error("Type mismatch");
-    return child as MockFileSystemFileHandle;
+    return child;
   }
 
   // Async iterator for directory entries

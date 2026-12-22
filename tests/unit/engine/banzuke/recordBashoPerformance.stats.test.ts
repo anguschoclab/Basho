@@ -19,7 +19,7 @@ const stats = (v: number): RikishiStats =>
     balance: v,
     aggression: v,
     experience: v,
-  }) as RikishiStats;
+  });
 
 const tracked = (statsUpdate: Partial<RikishiStats> = {}) => ({
   consecutiveStrongOzeki: 0,
@@ -67,7 +67,7 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
     );
 
     const next = resolveImpacts(world, [builder.build()]);
-    const entry = next.rikishi.get("r1")!.careerHistory!.at(-1)!;
+    const entry = next.rikishi.get("r1")!.careerHistory.at(-1)!;
     // Post-update values — the snapshot reads what the rikishi sheet shows.
     expect(assertDefined(entry.stats).technique).toBe(63);
     expect(assertDefined(entry.stats).power).toBe(60);
@@ -126,7 +126,7 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
     );
 
     const next = resolveImpacts(world, [builder.build()]);
-    const hist = next.rikishi.get("r1")!.careerHistory!;
+    const hist = next.rikishi.get("r1")!.careerHistory;
     expect(hist.length).toBeLessThanOrEqual(6);
     expect(typeof hist.at(-1)!.stats).toBe("object");
     // Entries pushed out of the window lose their stats with the entry —

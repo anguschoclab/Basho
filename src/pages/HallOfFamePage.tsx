@@ -35,7 +35,7 @@ export default function HallOfFamePage() {
     };
     if (!hof) return map;
     for (const ind of hof.inductees) {
-      map[ind.category as HoFCategory]?.push(ind);
+      map[ind.category]?.push(ind);
     }
     return map;
   }, [hof]);

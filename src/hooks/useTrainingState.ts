@@ -76,7 +76,7 @@ export function useTrainingState(
       const plan = { ...(prev.weeklyPlan || {}) };
       const schedule = { ...(plan[rikishiId] || {}) };
       schedule[day] = drillType;
-      plan[rikishiId] = schedule as DaySchedule;
+      plan[rikishiId] = schedule;
       return { ...prev, weeklyPlan: plan };
     });
 

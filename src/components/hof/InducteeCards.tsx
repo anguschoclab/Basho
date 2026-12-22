@@ -48,10 +48,10 @@ export function RikishiPortrait({
 // === Inductee Full Card ===
 
 export function InducteeFullCard({ inductee }: { inductee: UIHofInductee }) {
-  const Icon = CATEGORY_ICONS[inductee.category as HoFCategory];
-  const label = HOF_CATEGORY_LABELS[inductee.category as HoFCategory];
-  const accent = CATEGORY_ACCENT[inductee.category as HoFCategory];
-  const surface = CATEGORY_SURFACE[inductee.category as HoFCategory];
+  const Icon = CATEGORY_ICONS[inductee.category];
+  const label = HOF_CATEGORY_LABELS[inductee.category];
+  const accent = CATEGORY_ACCENT[inductee.category];
+  const surface = CATEGORY_SURFACE[inductee.category];
   const rikishi = inductee.rikishi;
 
   return (

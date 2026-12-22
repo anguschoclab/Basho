@@ -12,7 +12,7 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
 import { formatYen } from "@/lib/engineUtils";
 import type { Heya } from "@/engine/types/heya";
-import type { Oyakata, OyakataArchetype, OyakataTraits } from "@/engine/types/oyakata";
+import type { Oyakata, OyakataTraits } from "@/engine/types/oyakata";
 import { SCANDAL_LABELS, TRAIT_LABELS, getArchetypeDescription, toTraitBand } from "@/presenters/uiDigest";
 import { toScandalBand } from "@/presenters/format";
 import { clamp } from "@/presenters/utils";
@@ -188,7 +188,7 @@ export function PersonaSection({
       </div>
       {oyakata?.archetype && (
         <div className="text-xs text-muted-foreground">
-          {getArchetypeDescription(oyakata.archetype as OyakataArchetype)}
+          {getArchetypeDescription(oyakata.archetype)}
         </div>
       )}
 

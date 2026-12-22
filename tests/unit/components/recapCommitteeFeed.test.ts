@@ -25,7 +25,7 @@ function makeEvent(overrides: Partial<EngineEvent> = {}): EngineEvent {
     summary: "Test summary",
     data: {},
     ...overrides,
-  } as EngineEvent;
+  };
 }
 
 describe("recap committee feed", () => {

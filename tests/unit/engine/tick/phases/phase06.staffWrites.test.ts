@@ -32,7 +32,7 @@ function yearBoundaryWorld(seed: string): WorldState {
       pendingMonthBoundary: true,
       pendingYearBoundary: true,
     },
-  } as WorldState;
+  };
 }
 
 describe("phase06 staff aging — per-entity writes (T-11 integration pin)", () => {
@@ -53,9 +53,7 @@ describe("phase06 staff aging — per-entity writes (T-11 integration pin)", () 
     if (!firstId || !before) throw new Error("fixture seeds two staff members");
 
     const impact = phase06_yearly_boundary(world);
-    const patch = impact.entities?.staffUpdates?.get(firstId) as
-      | { age?: number; yearsAtBeya?: number }
-      | undefined;
+    const patch = impact.entities?.staffUpdates?.get(firstId);
     expect(patch?.age).toBe(before.age + 1);
     expect(patch?.yearsAtBeya).toBe(before.yearsAtBeya + 1);
   });

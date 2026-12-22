@@ -47,7 +47,7 @@ function lastBasho(year = 2026, bashoNumber: 1 | 2 | 3 | 4 | 5 | 6 = 2): BashoRe
     yusho: "r1",
     junYusho: [],
     prizes: { yushoAmount: 10, specialPrizes: 0 },
-  } as BashoResult;
+  };
 }
 
 describe("buildBanzukeRevealEntries", () => {

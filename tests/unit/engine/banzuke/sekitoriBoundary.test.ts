@@ -184,7 +184,7 @@ describe("BashoPerformance crossover evidence", () => {
     const p = perf("j1", 10, 5, {
       crossDivisionWins: 2,
       crossoverPulledUp: false,
-    } as Partial<BashoPerformance>) as BashoPerformance & {
+    }) as BashoPerformance & {
       crossDivisionWins?: number;
       crossoverPulledUp?: boolean;
     };

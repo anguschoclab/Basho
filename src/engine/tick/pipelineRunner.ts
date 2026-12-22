@@ -144,7 +144,7 @@ export function runPipeline(initialWorld: WorldState, phases: PipelinePhase[]): 
 
       let impactSize: number | undefined;
       if (isStateImpact) {
-        const impact = result as StateImpact;
+        const impact = result;
         currentWorld = resolveImpacts(currentWorld, [impact]);
         if (perfEnabled) {
           impactSize = Object.keys(impact.entities ?? {}).length;

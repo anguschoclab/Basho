@@ -19,48 +19,48 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
 describe("initializeBasho", () => {
   it("Test 3.1: returns basho with kinboshiThisBasho as empty object {}", () => {
     const world = makeWorld();
-    const basho = initializeBasho(world, "hatsu" as BashoName);
+    const basho = initializeBasho(world, "hatsu");
     expect(basho.kinboshiThisBasho).toEqual({});
   });
 
   it("Test 3.2: returns basho with day = 1", () => {
     const world = makeWorld();
-    const basho = initializeBasho(world, "hatsu" as BashoName);
+    const basho = initializeBasho(world, "hatsu");
     expect(basho.day).toBe(1);
   });
 
   it("Test 3.3: returns basho with empty matches array", () => {
     const world = makeWorld();
-    const basho = initializeBasho(world, "hatsu" as BashoName);
+    const basho = initializeBasho(world, "hatsu");
     expect(basho.matches).toEqual([]);
   });
 
   it("Test 3.4: returns basho with empty standings Map", () => {
     const world = makeWorld();
-    const basho = initializeBasho(world, "hatsu" as BashoName);
+    const basho = initializeBasho(world, "hatsu");
     expect(basho.standings).toBeInstanceOf(Map);
     expect(basho.standings.size).toBe(0);
   });
 
   it("Test 3.5: returns basho with isActive = true", () => {
     const world = makeWorld();
-    const basho = initializeBasho(world, "hatsu" as BashoName);
+    const basho = initializeBasho(world, "hatsu");
     expect(basho.isActive).toBe(true);
   });
 
   it("Test 3.6: sets correct bashoNumber from bashoName", () => {
     const world = makeWorld();
-    const hatsu = initializeBasho(world, "hatsu" as BashoName);
+    const hatsu = initializeBasho(world, "hatsu");
     expect(hatsu.bashoNumber).toBe(1);
 
-    const haru = initializeBasho(world, "haru" as BashoName);
+    const haru = initializeBasho(world, "haru");
     expect(haru.bashoNumber).toBe(2);
   });
 
   it("Test 3.7: generates deterministic id from seed", () => {
     const world = makeWorld({ seed: "deterministic-seed" });
-    const basho1 = initializeBasho(world, "hatsu" as BashoName);
-    const basho2 = initializeBasho(world, "hatsu" as BashoName);
+    const basho1 = initializeBasho(world, "hatsu");
+    const basho2 = initializeBasho(world, "hatsu");
     expect(basho1.id).toBe(basho2.id);
   });
 });

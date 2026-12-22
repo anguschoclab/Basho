@@ -45,13 +45,6 @@ import {
   MAX_MORALE,
 } from "@/constants/engine/welfare";
 
-interface HeyaRiskIndicators {
-  financial: boolean;
-  governance: boolean;
-  rivalry: boolean;
-  welfare?: boolean;
-}
-
 /** §3 morale composition for one heya — kept under the function-length budget. */
 function computeWeeklyMorale(
   world: WorldState,
@@ -131,7 +124,7 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
       welfare:
         nextState.complianceState !== "compliant" ||
         nextState.welfareRisk >= WELFARE_RISK_THRESHOLD,
-    } as HeyaRiskIndicators;
+    };
 
     heyaUpdates.welfareState = nextState;
 

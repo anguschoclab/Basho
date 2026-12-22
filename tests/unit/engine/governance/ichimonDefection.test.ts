@@ -39,7 +39,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
     const h = next.heyas.get("h1")!;
     expect(h.ichimon).toBe("Isegahama");
     expect(h.politicalCapital!).toBeLessThan(60);
-    expect(h.reputation!).toBeLessThan(50);
+    expect(h.reputation).toBeLessThan(50);
   });
 
   it("is a no-op when targeting the current clan", () => {

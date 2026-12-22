@@ -280,15 +280,15 @@ function assignIdentity(
 export function ensureWorldPersonCoverage(world: WorldState): void {
   if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap
   for (const r of world.rikishi?.values() ?? [])
-    assignIdentity(world, "rikishi", r as never, r.birthYear ?? world.year - (r.age ?? 25));
+    assignIdentity(world, "rikishi", r, r.birthYear ?? world.year - (r.age ?? 25));
   for (const o of world.oyakata?.values() ?? [])
-    assignIdentity(world, "oyakata", o as never, world.year - (o.age ?? 55));
+    assignIdentity(world, "oyakata", o, world.year - (o.age ?? 55));
   for (const s of world.staff?.values() ?? [])
-    assignIdentity(world, "staff", s as never, world.year - ((s as { age?: number }).age ?? 35));
+    assignIdentity(world, "staff", s, world.year - ((s as { age?: number }).age ?? 35));
   for (const g of world.gyojiPool ?? [])
-    assignIdentity(world, "gyoji", g as never, world.year - (g.age ?? 45));
+    assignIdentity(world, "gyoji", g, world.year - (g.age ?? 45));
   for (const j of world.shimpanPool ?? [])
-    assignIdentity(world, "shimpan", j as never, world.year - (j.age ?? 60));
+    assignIdentity(world, "shimpan", j, world.year - (j.age ?? 60));
   const scanPool = (pool: unknown) => {
     const candidates = (pool as { candidates?: unknown } | undefined)?.candidates;
     // candidates is a plain Record<Id, …> in the live schema; the Map/Array
@@ -311,7 +311,7 @@ export function ensureWorldPersonCoverage(world: WorldState): void {
       assignIdentity(
         world,
         "talentCandidate",
-        c as never,
+        c,
         c.birthYear ?? world.year - (c.age ?? 18)
       );
     }

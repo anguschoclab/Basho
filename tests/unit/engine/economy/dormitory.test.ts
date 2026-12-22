@@ -33,7 +33,7 @@ function makeRecoveryWorld(dormLevel: number | null) {
     infrastructure: dormLevel === null ? {} : { dormitory: { level: dormLevel, status: "active" } },
   });
   const rikishi = createRikishiFixture("r1", {
-    heyaId: "heya_1" as Id,
+    heyaId: "heya_1",
     fatigue: 10,
     injured: true,
   });
@@ -47,7 +47,7 @@ function makeRecoveryWorld(dormLevel: number | null) {
     },
     focusSlots: [{ rikishiId: "r1", focusType: "protect" }],
     weeklyPlan: { r1: { 1: "none", 2: "none", 3: "none", 4: "none", 5: "none", 6: "none" } },
-  } as HeyaTrainingState;
+  };
   const world = createWorldFixture({
     rikishi: new Map([["r1", rikishi]]),
     heyas: new Map([["heya_1", heya]]),
@@ -71,15 +71,13 @@ describe("resting fatigue floor (dormitory/kitchen)", () => {
     const { world, rikishi } = makeRecoveryWorld(null);
     const builder = createImpactBuilder("test");
     processRikishiWeekly(rikishi, world, new Map(), builder);
-    const updates = builder.build().entities?.rikishiUpdates?.get("r1") as
-      { fatigue?: number } | undefined;
+    const updates = builder.build().entities?.rikishiUpdates?.get("r1");
     expect(updates?.fatigue).toBe(REST_FATIGUE_FLOOR_BASE);
 
     const { world: dormWorld, rikishi: dormRikishi } = makeRecoveryWorld(1);
     const dormBuilder = createImpactBuilder("test");
     processRikishiWeekly(dormRikishi, dormWorld, new Map(), dormBuilder);
-    const dormUpdates = dormBuilder.build().entities?.rikishiUpdates?.get("r1") as
-      { fatigue?: number } | undefined;
+    const dormUpdates = dormBuilder.build().entities?.rikishiUpdates?.get("r1");
     expect(dormUpdates?.fatigue).toBeLessThan(REST_FATIGUE_FLOOR_BASE);
     // Shed amount (−5) is the binding limit once the floor drops below it.
     expect(dormUpdates?.fatigue).toBe(5);

@@ -303,7 +303,7 @@ function publishBanzukeForSim(
     : {
         bashoName: bashoName,
         year: currentWorld.year,
-        bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
+        bashoNumber: getBashoNumber(bashoName),
         day: BASHO_DAYS,
         matches: [],
         standings: standingsForPublish,
@@ -313,7 +313,7 @@ function publishBanzukeForSim(
   // history record + league-state update must be applied here: day entries
   // were finalized inside simulateEntireBasho and are immutable facts.
   const attendanceSummary = buildAttendanceSummary(
-    concludingBasho as NonNullable<typeof currentWorld.competition.basho>,
+    concludingBasho,
     currentWorld.competition.attendanceState?.consecutiveSelloutBasho ?? 0
   );
   const worldWithStandings: WorldState = {
@@ -325,7 +325,7 @@ function publishBanzukeForSim(
       basho: concludingBasho,
       attendanceState: computeConcludedLeagueAttendance(
         currentWorld,
-        concludingBasho as NonNullable<typeof currentWorld.competition.basho>
+        concludingBasho
       ),
     },
     history: {
@@ -402,7 +402,7 @@ function diffPublishedRanks(
     const to = getRikishi(currentWorld, id)?.rank;
     if (!to || to === from) continue;
     const evt = { rikishiId: id, from, to, description: `${from} → ${to}` };
-    const toTier = RANK_HIERARCHY[to as Rank]?.tier ?? 999;
+    const toTier = RANK_HIERARCHY[to]?.tier ?? 999;
     const fromTier = RANK_HIERARCHY[from as Rank]?.tier ?? 999;
     if (toTier < fromTier) publishedPromotions.push(evt);
     else publishedDemotions.push(evt);

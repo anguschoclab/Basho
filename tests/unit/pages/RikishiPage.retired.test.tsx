@@ -86,7 +86,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
     year: 2026,
     playerHeyaId: "h1",
     ...overrides,
-  } as Partial<WorldState>);
+  });
 }
 
 function fullRetired(overrides: Partial<Rikishi> = {}): Rikishi {

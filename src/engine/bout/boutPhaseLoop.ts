@@ -336,7 +336,7 @@ export function resolveBoutPhysicsImpl(
   let { kimarite } = resolved;
 
   const hiwaza =
-    isDraw || HIWAZA_IDS.has(kimarite as KimariteId)
+    isDraw || HIWAZA_IDS.has(kimarite)
       ? null
       : maybeClassifyHiwaza(winner, east, west, st, rng);
   if (hiwaza) {

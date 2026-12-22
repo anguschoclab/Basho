@@ -20,7 +20,7 @@ function _makeTestWorld(
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
-    bashoName: "hatsu" as BashoName,
+    bashoName: "hatsu",
     day: 1,
     matches,
     standings: new Map([
@@ -159,7 +159,7 @@ describe("simulateBoutsForDay", () => {
     const world = _makeTestWorld(matches, { day: 1 });
 
     const result = simulateBoutsForDay(world);
-    const standings = result.world.competition.basho!.standings!;
+    const standings = result.world.competition.basho!.standings;
 
     let wins = 0;
     let losses = 0;

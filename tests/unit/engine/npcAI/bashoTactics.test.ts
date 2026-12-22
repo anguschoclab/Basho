@@ -38,7 +38,7 @@ function injuredRikishi(
       severity,
       weeksRemaining: 3,
     },
-  } as Partial<Rikishi>);
+  });
 }
 
 function bashoWorld(opts: {
@@ -86,7 +86,7 @@ function bashoWorld(opts: {
     matches,
     standings,
     isActive: true,
-  } as BashoState;
+  };
 
   const oyakata: Oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",

@@ -150,7 +150,7 @@ describe("cultural action execution", () => {
 
   it("enforces the weekly policy budget as an actual-spend cap", () => {
     const world = worldWithPerson();
-    world.narrative.culture!.heyas.h!.ritualPolicy = {
+    world.narrative.culture!.heyas.h.ritualPolicy = {
       observance: "traditional",
       weeklyBudgetYen: 20_000,
     };

@@ -31,7 +31,7 @@ function buildWorld(seed: string, playerHeyaId = "heya_player"): WorldState {
     createRikishiFixture(id, {
       heyaId,
       shikona: `Young ${id}`,
-      stats: { experience: 15 } as Rikishi["stats"],
+      stats: { experience: 15 },
     });
   world.rikishi.set("r_guest1", young("r_guest1", "heya_npc_a"));
   world.rikishi.set("r_guest2", young("r_guest2", "heya_npc_a"));
@@ -108,7 +108,7 @@ describe("requestDegeiko — NPC target keeps seeded acceptance", () => {
     // r_guest1 belongs to heya_npc_a not heya_npc_b — invalid; use a beta member.
     const rb = createRikishiFixture("r_b1", {
       heyaId: "heya_npc_b",
-      stats: { experience: 10 } as Rikishi["stats"],
+      stats: { experience: 10 },
     });
     world.rikishi.set("r_b1", rb);
     const impact2 = requestDegeiko(world, "heya_npc_b", "heya_npc_a", ["r_b1"]);
@@ -124,11 +124,11 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
     // Beta (prestige 40) has two young rikishi → should target Alpha (80) or Player (60).
     const r1 = createRikishiFixture("r_b1", {
       heyaId: "heya_npc_b",
-      stats: { experience: 10 } as Rikishi["stats"],
+      stats: { experience: 10 },
     });
     const r2 = createRikishiFixture("r_b2", {
       heyaId: "heya_npc_b",
-      stats: { experience: 12 } as Rikishi["stats"],
+      stats: { experience: 12 },
     });
     world.rikishi.set("r_b1", r1);
     world.rikishi.set("r_b2", r2);
@@ -154,7 +154,7 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
     const world = buildWorld("npc-skip");
     const vet = createRikishiFixture("r_vet", {
       heyaId: "heya_npc_b",
-      stats: { experience: 90 } as Rikishi["stats"],
+      stats: { experience: 90 },
     });
     world.rikishi.set("r_vet", vet);
     const impact = evaluateNpcDegeiko(world, "heya_npc_b");

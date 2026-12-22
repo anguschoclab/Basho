@@ -310,7 +310,7 @@ function makeEarningsSnapshot(
     weight: 140,
     momentum: 0,
     ...(totalEarningsAtBasho !== undefined ? { totalEarningsAtBasho } : {}),
-  } as CareerSnapshot;
+  };
 }
 
 const sampleEconomics = {

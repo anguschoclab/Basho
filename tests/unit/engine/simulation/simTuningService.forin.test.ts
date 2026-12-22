@@ -66,9 +66,9 @@ describe("SimTuningService.topKimarite (for...in optimization)", () => {
 describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   it("computes correct rates per archetype", () => {
     const r1 = createRikishiFixture("r1", { careerWins: 30, careerLosses: 10 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
+    r1.combatProfile = { ...r1.combatProfile, archetype: "oshi" };
     const r2 = createRikishiFixture("r2", { careerWins: 20, careerLosses: 20 });
-    r2.combatProfile = { ...r2.combatProfile!, archetype: "yotsu" };
+    r2.combatProfile = { ...r2.combatProfile, archetype: "yotsu" };
 
     const world = createWorldFixture();
     world.rikishi.set("r1", r1);
@@ -83,7 +83,7 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
 
   it("handles zero total (rate = 0)", () => {
     const r1 = createRikishiFixture("r1", { careerWins: 0, careerLosses: 0 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
+    r1.combatProfile = { ...r1.combatProfile, archetype: "oshi" };
 
     const world = createWorldFixture();
     world.rikishi.set("r1", r1);
@@ -112,9 +112,9 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
 
   it("handles multiple rikishi with same archetype", () => {
     const r1 = createRikishiFixture("r1", { careerWins: 10, careerLosses: 5 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
+    r1.combatProfile = { ...r1.combatProfile, archetype: "oshi" };
     const r2 = createRikishiFixture("r2", { careerWins: 20, careerLosses: 10 });
-    r2.combatProfile = { ...r2.combatProfile!, archetype: "oshi" };
+    r2.combatProfile = { ...r2.combatProfile, archetype: "oshi" };
 
     const world = createWorldFixture();
     world.rikishi.set("r1", r1);

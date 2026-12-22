@@ -97,7 +97,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("should deduct funds and add to constructionQueue on valid build", async () => {
@@ -116,10 +116,10 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
 
     const def = FACILITY_REGISTRY.weights_room;
     const expectedCost = def.baseCost; // level 0 → nextLevel 1 → cost = baseCost * (1 + 0 * mult) = baseCost
-    expect(heya!.funds).toBe(BASE_FUNDS - expectedCost);
-    expect(heya!.constructionQueue).toHaveLength(1);
-    expect(heya!.constructionQueue![0].facilityId).toBe("weights_room");
-    expect(heya!.constructionQueue![0].level).toBe(1);
+    expect(heya.funds).toBe(BASE_FUNDS - expectedCost);
+    expect(heya.constructionQueue).toHaveLength(1);
+    expect(heya.constructionQueue![0].facilityId).toBe("weights_room");
+    expect(heya.constructionQueue![0].level).toBe(1);
   });
 
   it("should emit WORLD_UPDATED after successful construction start", async () => {

@@ -74,7 +74,7 @@ describe("NPC AI Agentic Refactor", () => {
         opponentModels: {},
       };
 
-      const memory = workingOyakata.memory!;
+      const memory = workingOyakata.memory;
       memory.observations = [];
       for (let i = 0; i < 15; i++) {
         memory.observations.push({

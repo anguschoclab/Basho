@@ -15,11 +15,11 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 function mkWorld(boostedIds: string[]) {
   const world = createWorldFixture();
-  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h as Id, {}));
+  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();
   for (let i = 0; i < 14; i++) {
-    const id = `r${i}` as Id;
+    const id = `r${i}`;
     const isBoosted = boostedIds.includes(id);
     const r = createRikishiFixture(id, {
       heyaId: heyas[i % 4].id,
@@ -38,7 +38,7 @@ function mkWorld(boostedIds: string[]) {
               balance: 95,
               stamina: 85,
               mental: 85,
-            } as Rikishi["stats"],
+            },
           }
         : {
             stats: {
@@ -48,7 +48,7 @@ function mkWorld(boostedIds: string[]) {
               balance: 30,
               stamina: 30,
               mental: 30,
-            } as Rikishi["stats"],
+            },
           }),
     });
     rikishi.set(id, r);
@@ -63,8 +63,8 @@ describe("simulateEntireBasho — adaptive torikumi", () => {
     const world = mkWorld(["r0", "r1"]);
     const res = simulateEntireBasho(world, "hatsu", "adaptive-seed-1");
 
-    const s0 = res.standings.get("r0" as Id);
-    const s1 = res.standings.get("r1" as Id);
+    const s0 = res.standings.get("r0");
+    const s1 = res.standings.get("r1");
     // Pre-gen allowed r0 AND r1 to finish 15-0 without meeting (R11).
     // With records feeding the Swiss each day, the only plausible winner
     // for the other's loss is the fellow 95-stat rikishi.

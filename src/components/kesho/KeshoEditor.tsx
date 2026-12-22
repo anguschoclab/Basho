@@ -66,7 +66,7 @@ export function KeshoEditor({ rikishi, open, onClose }: KeshoEditorProps) {
           size: "large",
           prominence: 0.8,
         }),
-        value: motif as string,
+        value: motif,
       },
     }));
   };

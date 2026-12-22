@@ -57,7 +57,7 @@ import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { resolveCounterTacticBonus } from "@/engine/types/combat";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { pickTerminalKimarite } from "@/engine/bout/terminalKimarite";
-import type { KimariteId } from "@/engine/types/combat";
+import type {  } from "@/engine/types/combat";
 
 /**
  * Tactic-driven tachiai power modifiers: resolved tactic modifier plus
@@ -261,7 +261,7 @@ function resolveHenkaSide(
       const henkaChance = spontaneousHenkaChance(npc, opponent);
       if (henkaChance > 0 && rng.next() < henkaChance) {
         bumpEndingDiag("henka_src_spontaneous");
-        henkaSide = npcSide as Side;
+        henkaSide = npcSide;
         boutLog.push({
           phase: "tachiai",
           clock: 0,
@@ -358,7 +358,7 @@ function attemptHenka(
       ["tsukiotoshi", 0.9],
       ["okuritaoshi", 0.9],
       ["hikiotoshi", 0.7],
-    ]) as KimariteId;
+    ]);
     st.phase = {
       tag: "resolved",
       winner: henkaSide,
@@ -392,7 +392,7 @@ function attemptHenka(
       ["hatakikomi", 2.6],
       ["tsukiotoshi", 1.2],
       ["oshitaoshi", 1.0],
-    ]) as KimariteId;
+    ]);
     st.phase = {
       tag: "resolved",
       winner: opponentSide,

@@ -59,7 +59,7 @@ export function validateConstruction(
   if (def.requirements?.regionalPresence) {
     const presence = heya.regionalPresence || {};
     for (const [region, minPresence] of Object.entries(def.requirements.regionalPresence)) {
-      if ((presence[region] || 0) < (minPresence as number)) {
+      if ((presence[region] || 0) < (minPresence)) {
         return {
           ok: false,
           reason: `Insufficient presence in ${region}. Need ${minPresence}, have ${presence[region] || 0}.`,

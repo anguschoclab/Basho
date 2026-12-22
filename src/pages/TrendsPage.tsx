@@ -51,7 +51,7 @@ export default function TrendsPage() {
     );
   }
 
-  const currentTone: EraTone = (world.meta?.tone as EraTone) ?? "classic";
+  const currentTone: EraTone = (world.meta?.tone) ?? "classic";
   const toneLabel = TONE_LABELS[currentTone] ?? "CLASSIC";
   const toneDescription = ERA_TONE_DESCRIPTIONS[currentTone] ?? "";
 

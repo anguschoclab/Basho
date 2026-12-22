@@ -28,7 +28,7 @@ function makeTraining(overrides: Partial<TrainingSummary> = {}): TrainingSummary
     rosterStatuses: [],
     hasHighRisk: false,
     ...overrides,
-  } as TrainingSummary;
+  };
 }
 
 function makeFinance(overrides: Partial<FinanceSummary> = {}): FinanceSummary {

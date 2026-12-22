@@ -100,7 +100,7 @@ describe("resolveTachiaiV2 — repeat-henka defense bonus", () => {
           lastHenkaDay: 10,
         },
       },
-    }) as BashoState;
+    });
     const repeatWins = countHenkaWins(repeatBasho);
 
     // The contract is relative: vigilance after a fresh henka materially

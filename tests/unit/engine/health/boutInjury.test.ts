@@ -86,7 +86,7 @@ describe("onBoutResolvedInjury — inBoutInjury consumer", () => {
 
   it("an in-bout injury on an already-injured rikishi aggravates", () => {
     const east = createRikishiFixture("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof createRikishiFixture>;
+    const west = { ...hurt(2), id: "r-west" };
     const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
@@ -193,7 +193,7 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
 
   it("in-bout aggravation logs the escalated severity actually applied", () => {
     const east = createRikishiFixture("r-east");
-    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof createRikishiFixture>;
+    const west = { ...hurt(2), id: "r-west" };
     const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],

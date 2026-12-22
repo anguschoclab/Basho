@@ -18,7 +18,7 @@ import { SortMenu } from "@/components/ui/SortMenu";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { WorldState } from "@/presenters/uiDigest";
-import type { Rank } from "@/engine/types/banzuke";
+import type {  } from "@/engine/types/banzuke";
 import { selectCohortSummaries } from "@/presenters/projections/historyCohortProjections";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { RikishiAvatarLink, RikishiIdentityLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
@@ -216,9 +216,9 @@ const retiredAccessor: Record<string, (r: RetiredEntry) => string | number | und
   // Summaries expose peakRank; full Rikishi expose rank (current rank at retirement).
   rank: (r) => {
     if (isSummaryEntry(r)) {
-      return RANK_HIERARCHY[r.peakRank as Rank]?.tier ?? 99;
+      return RANK_HIERARCHY[r.peakRank]?.tier ?? 99;
     }
-    return RANK_HIERARCHY[r.rank as Rank]?.tier ?? 99;
+    return RANK_HIERARCHY[r.rank]?.tier ?? 99;
   },
 };
 
@@ -331,7 +331,7 @@ const StablesTab = ({
                 role: "rikishi",
                 age: isSummaryEntry(r)
                   ? Math.max(30, world.year - r.birthYear)
-                  : ((r as Rikishi).age ?? world.year - r.birthYear),
+                  : ((r).age ?? world.year - r.birthYear),
                 rank: rankLabel,
                 isRetired: true,
               });

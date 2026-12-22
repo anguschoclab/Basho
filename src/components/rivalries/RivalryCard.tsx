@@ -54,7 +54,7 @@ export function RivalryCard({ pair, world, isPlayerRivalry, index }: RivalryCard
   const toneInfo = TONE_CONFIG[pair.tone || "respect"];
 
   const topTriggers = Object.entries(pair.triggers || {})
-    .sort((a, b) => (b[1] as number) - (a[1] as number))
+    .sort((a, b) => (b[1]) - (a[1]))
     .slice(0, 3)
     .filter(([t]) => t in TRIGGER_LABELS)
     .map(([t]) => t as RivalryTrigger);

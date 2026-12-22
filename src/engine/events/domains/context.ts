@@ -1,6 +1,6 @@
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
-import type { Id } from "@/engine/types/common";
+import type {  } from "@/engine/types/common";
 import { getHeya } from "@/engine/core/queries";
 
 /**
@@ -13,7 +13,7 @@ import { getHeya } from "@/engine/core/queries";
 export function enrichEventContext(world: WorldState, ctx: NarrativeContext): NarrativeContext {
   const out: NarrativeContext = { ...ctx };
 
-  const heyaId = (out.heyaId ?? out.stableId) as Id | undefined;
+  const heyaId = (out.heyaId ?? out.stableId);
   if (heyaId) {
     const heya = getHeya(world, heyaId);
     if (heya) {

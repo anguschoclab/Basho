@@ -3,7 +3,7 @@
  * Code moved verbatim; dependencies arrive via the shared PbpPipeline.
  */
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
-import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import type {  } from "@/engine/bout/narrative/pbpTypes";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { rngFromSeed } from "@/engine/core/rng";
@@ -77,7 +77,7 @@ function beatSpecialAwards(p: PbpPipeline): void {
         winnerId: result.winner === "east" ? east.id : west.id,
       }).text,
       "award",
-      [result.awardFact as PbpTag]
+      [result.awardFact]
     );
   }
 }

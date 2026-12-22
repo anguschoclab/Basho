@@ -30,7 +30,7 @@ function createComebackWorld(yushoId: string, wasDemoted: boolean | undefined, w
       matches: [],
       standings: new Map([[yushoId, { wins, losses: 15 - wins, absences: 0 }]]),
       isActive: false,
-    } as BashoState,
+    },
     history: [
       mockBashoResult({
         yusho: yushoId,
@@ -160,7 +160,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
           ["r7", { wins: 10, losses: 5, absences: 0 }],
         ]),
         isActive: false,
-      } as BashoState,
+      },
       history: [
         mockBashoResult({
           yusho: "winner",

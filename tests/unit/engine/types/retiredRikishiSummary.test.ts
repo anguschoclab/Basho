@@ -24,8 +24,8 @@ function makeSummary(overrides: Partial<RetiredRikishiSummary> = {}): RetiredRik
 function makeYearAggregate(overrides: Partial<CareerYearAggregate> = {}): CareerYearAggregate {
   return {
     year: 2005,
-    division: "makuuchi" as Division,
-    rank: "ozeki" as Rank,
+    division: "makuuchi",
+    rank: "ozeki",
     wins: 12,
     losses: 3,
     yusho: 1,

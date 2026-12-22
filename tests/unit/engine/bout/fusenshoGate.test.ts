@@ -106,7 +106,7 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
       day,
       eastRikishiId: east.id,
       westRikishiId: west.id,
-    } as MatchSchedule;
+    };
   }
 
   it("fusensho loser records a fusenpai LOSS (JSA same-day convention)", () => {

@@ -20,9 +20,7 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     builder.updateHeya("h1", { welfareState: { welfareRisk: 40 } });
     builder.updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } });
 
-    const update = builder.build().entities?.heyaUpdates?.get("h1") as
-      | { welfareState?: Record<string, unknown> }
-      | undefined;
+    const update = builder.build().entities?.heyaUpdates?.get("h1");
     expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 
@@ -40,9 +38,7 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     builder.updateStaff("s1", { competenceBands: { primary: "strong" } });
     builder.updateStaff("s1", { competenceBands: { secondary: "serviceable" } });
 
-    const update = builder.build().entities?.staffUpdates?.get("s1") as
-      | { competenceBands?: Record<string, unknown> }
-      | undefined;
+    const update = builder.build().entities?.staffUpdates?.get("s1");
     expect(update?.competenceBands).toEqual({ primary: "strong", secondary: "serviceable" });
   });
 
@@ -66,9 +62,7 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     builder.updateHeya("h1", { welfareState: { welfareRisk: 40 } });
     builder.updateHeya("h1", { welfareState: { welfareRisk: 55 } });
 
-    const update = builder.build().entities?.heyaUpdates?.get("h1") as
-      | { welfareState?: { welfareRisk?: number } }
-      | undefined;
+    const update = builder.build().entities?.heyaUpdates?.get("h1");
     expect(update?.welfareState?.welfareRisk).toBe(55);
   });
 
@@ -88,9 +82,7 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     outer.merge(inner.build());
     outer.updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } });
 
-    const update = outer.build().entities?.heyaUpdates?.get("h1") as
-      | { welfareState?: Record<string, unknown> }
-      | undefined;
+    const update = outer.build().entities?.heyaUpdates?.get("h1");
     expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 
@@ -103,9 +95,7 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     outer.merge(a.build());
     outer.merge(b.build());
 
-    const update = outer.build().entities?.heyaUpdates?.get("h1") as
-      | { welfareState?: Record<string, unknown> }
-      | undefined;
+    const update = outer.build().entities?.heyaUpdates?.get("h1");
     expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 

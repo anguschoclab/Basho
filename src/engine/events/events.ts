@@ -45,7 +45,7 @@ export function ensureEventsState(world: WorldState): EventsState {
   const nested = world.narrative.events;
   if (nested && nested.version && Array.isArray(nested.log)) {
     if (!nested.dedupe) nested.dedupe = {};
-    return nested as EventsState;
+    return nested;
   }
   world.narrative.events = { version: "1.0.0", log: [], dedupe: {} }; // @world-builder
   return world.narrative.events;

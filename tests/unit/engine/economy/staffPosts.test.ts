@@ -37,7 +37,7 @@ function staff(over: Partial<Staff> = {}): Staff {
     priorAffiliations: [],
     successorEligible: false,
     ...over,
-  } as Staff;
+  };
 }
 
 describe("staff posts (P2)", () => {

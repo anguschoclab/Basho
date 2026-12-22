@@ -238,7 +238,7 @@ function awardSansho(
     {
       money: prizeAmount,
       status: "special_prize",
-      regimen: type as string,
+      regimen: type,
       narrative: sanshoNarrativeLines.filter((l) => l.id.includes(`sansho-${type}-${rikishiId}`)),
     },
     { rikishiId: r.id, heyaId: r.heyaId }

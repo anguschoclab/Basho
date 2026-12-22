@@ -304,7 +304,7 @@ describe("projectGovernanceDerived — completedMergerEvents extraction", () => 
       title: "t",
       summary: "s",
       data: { incident: "stable_merger" },
-    } as EngineEvent;
+    };
   }
 
   it("returns only stable_merger rulings, newest-first, capped at 10", () => {

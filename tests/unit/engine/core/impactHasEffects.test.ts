@@ -22,7 +22,7 @@ describe("impactHasEffects", () => {
   });
 
   it("treats metadata-only impacts as effect-free", () => {
-    expect(impactHasEffects({ metadata: { source: "test", timestamp: 1 } } as StateImpact)).toBe(
+    expect(impactHasEffects({ metadata: { source: "test", timestamp: 1 } })).toBe(
       false
     );
   });

@@ -76,7 +76,7 @@ describe("T4 — window.__BASHO_GAME_ACTIONS__ debug bridge", () => {
     const loads = workerPostMessage.mock.calls
       .map(([cmd]) => cmd as EngineCommand)
       .filter((c) => c.type === "LOAD_WORLD");
-    const last = loads.at(-1) as Extract<EngineCommand, { type: "LOAD_WORLD" }> | undefined;
+    const last = loads.at(-1);
     expect(assertDefined(last).world).toBe(grafted);
     expect(
       assertDefined(last).clientRevision,

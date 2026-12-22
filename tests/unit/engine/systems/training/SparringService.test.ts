@@ -29,7 +29,7 @@ function makeSparringWorld(
     sparringPairs,
   });
   world.heyas.set(heyaId, heya);
-  return world as WorldState;
+  return world;
 }
 
 function makeSparringPair(

@@ -160,7 +160,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
   const bashoName = (world.competition.basho?.bashoName ?? "hatsu") as BashoName;
   const venueLocation = BASHO_CALENDAR[bashoName]?.location;
   expect(venueLocation, "basho has a venue location").toBeTruthy();
-  await expect(page.getByText(venueLocation!).first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(venueLocation).first()).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/dohyo:\s*(firm|slick|heavy)/)).toBeVisible({
     timeout: 10_000,
   });
@@ -275,7 +275,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
     expect(callupRikishi, "flagged callup rikishi exists").toBeTruthy();
     // The bout is listed under either participant's division — filter by the
     // called-up rikishi's own division so his badge renders.
-    const hostDivision = callupRikishi!.division as Division;
+    const hostDivision = callupRikishi.division;
 
     // Scope to the Filters card — the top-bar entity search is also a
     // role="combobox" and would shift the indices.
@@ -290,9 +290,9 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
 
     const expectedLabel = flagged.eighthBoutForRikishiId
       ? "8th bout"
-      : callupRikishi!.isMaezumo
+      : callupRikishi.isMaezumo
         ? "Maezumo call-up"
-        : `${DIVISION_NAMES[callupRikishi!.division] ?? callupRikishi!.division} call-up`;
+        : `${DIVISION_NAMES[callupRikishi.division] ?? callupRikishi.division} call-up`;
     await expect(page.getByText(new RegExp(`·\\s*${rx(expectedLabel)}`)).first()).toBeVisible({
       timeout: 10_000,
     });

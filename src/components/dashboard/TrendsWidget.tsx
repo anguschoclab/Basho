@@ -25,7 +25,7 @@ export function TrendsWidget() {
   if (!world) return null;
 
   const data = formatMetaTrends(world);
-  const currentTone: EraTone = (world.meta?.tone as EraTone) ?? "classic";
+  const currentTone: EraTone = (world.meta?.tone) ?? "classic";
   const label = ERA_TONE_LABELS[currentTone] ?? currentTone;
   const color = ERA_TONE_COLORS[currentTone] ?? "hsl(var(--primary))";
 

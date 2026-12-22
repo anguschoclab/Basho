@@ -23,7 +23,7 @@ const stats = (v: number): RikishiStats =>
     balance: v,
     aggression: v,
     experience: v,
-  }) as RikishiStats;
+  });
 
 describe("CA_STAT_WEIGHTS", () => {
   it("trainables + mass share sum to 1", () => {
@@ -61,7 +61,7 @@ describe("currentAbility", () => {
   it("is monotonic in every weighted stat", () => {
     for (const key of TRAINABLE_STAT_KEYS) {
       const base = stats(50);
-      const bumped = { ...base, [key]: base[key] + 20 } as RikishiStats;
+      const bumped = { ...base, [key]: base[key] + 20 };
       expect(
         currentAbility(createRikishiFixture("r", { stats: bumped })),
         `${key} bump should raise CA`

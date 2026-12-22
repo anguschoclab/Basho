@@ -34,7 +34,7 @@ function makeBasho(matches: MatchSchedule[]): BashoState {
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
-    bashoName: "hatsu" as BashoName,
+    bashoName: "hatsu",
     day: 15,
     matches,
     standings: new Map([["east", { wins: 8, losses: 7 }]]),

@@ -30,7 +30,7 @@ export function projectMediaUIDigest(world: WorldState) {
     if (rikishi) {
       hotRikishiRaw.push({
         id,
-        heat: mediaHeat[id] as number,
+        heat: mediaHeat[id],
         rikishi: projectRikishi(rikishi, world),
         history: mediaState.mediaHeatHistory?.[id] ?? [],
       });
@@ -45,7 +45,7 @@ export function projectMediaUIDigest(world: WorldState) {
     if (heya) {
       pressuredHeyaRaw.push({
         id,
-        pressure: heyaPressure[id] as number,
+        pressure: heyaPressure[id],
         heya,
       });
     }

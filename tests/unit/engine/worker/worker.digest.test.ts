@@ -60,7 +60,7 @@ async function sendCommand(cmd: EngineCommand) {
   const event = { data: cmd } as MessageEvent<EngineCommand>;
   // The handler is async (it awaits the BardEngine domain preload before
   // dispatch) — callers must await completion or messages lag assertions.
-  await (mockGlobal.onmessage as (e: MessageEvent<EngineCommand>) => Promise<void>)!(event);
+  await (mockGlobal.onmessage as (e: MessageEvent<EngineCommand>) => Promise<void>)(event);
 }
 
 function getMessagesOfType(type: string): unknown[] {

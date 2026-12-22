@@ -103,7 +103,7 @@ function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
     // presence is written explicitly.
     economy: {
       mediaState: emptyMediaState(),
-    } as never,
+    },
   });
 }
 

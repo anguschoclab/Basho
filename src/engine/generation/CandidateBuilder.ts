@@ -141,7 +141,7 @@ export function createCombatStats(
       []) as import("@/engine/types/rikishi").KimariteId[],
     weakAgainstStyles: deriveWeakAgainstStyles(
       archetype
-    ) as import("@/engine/types/rikishi").Style[],
+    ),
   };
 }
 
@@ -425,7 +425,7 @@ export function convertCandidateToRikishi(args: {
             achievements: rikishiStats.achievements,
             aggression: 50,
             experience: 0,
-          } as RikishiStats,
+          },
           heightCm: candidate.heightPotentialCm,
           weightKg: candidate.weightPotentialKg,
           developmentSpeed: candidate.developmentSpeed ?? 1.0,

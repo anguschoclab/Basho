@@ -49,7 +49,7 @@ describe("careerHistory double-append fix", () => {
       year: 2026,
     });
 
-    const originalHistoryLength = rikishi.careerHistory!.length;
+    const originalHistoryLength = rikishi.careerHistory.length;
     const impact = runHistoryUpdates(world);
     const resolved = resolveImpacts(world, [impact]);
 

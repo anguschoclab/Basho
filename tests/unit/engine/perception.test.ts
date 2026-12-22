@@ -47,7 +47,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "rA|rB": makePair("rA", "rB", 90) },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");
@@ -61,7 +61,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_BLAZING_THRESHOLD) },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("fierce");
@@ -75,7 +75,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_HOT_THRESHOLD) },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("heated");
@@ -89,7 +89,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_WARM_THRESHOLD) },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("simmering");
@@ -103,7 +103,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_WARM_THRESHOLD - 1) },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");
@@ -120,7 +120,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
         "r2|r3": makePair("r2", "r3", 90),
         "r1|r4": makePair("r1", "r4", 10),
       },
-    } as RivalriesState;
+    };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");

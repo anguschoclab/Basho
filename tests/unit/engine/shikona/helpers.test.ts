@@ -41,7 +41,7 @@ describe("choosePattern", () => {
     ];
 
     it.each(cases)("$label", ({ rng, expected }) => {
-      const result = choosePattern(mockRng(rng), weights as Record<PatternId, number>);
+      const result = choosePattern(mockRng(rng), weights);
       expect(result).toBe(expected);
     });
   });
@@ -58,20 +58,20 @@ describe("choosePattern", () => {
     ];
 
     it("returns a valid PatternId for rng=0.0", () => {
-      const result = choosePattern(mockRng(0.0), BASE_PATTERN_WEIGHTS as Record<PatternId, number>);
+      const result = choosePattern(mockRng(0.0), BASE_PATTERN_WEIGHTS);
       expect(validPatterns).toContain(result);
     });
 
     it("returns a valid PatternId for rng=0.999", () => {
       const result = choosePattern(
         mockRng(0.999),
-        BASE_PATTERN_WEIGHTS as Record<PatternId, number>
+        BASE_PATTERN_WEIGHTS
       );
       expect(validPatterns).toContain(result);
     });
 
     it("returns a valid PatternId for rng=0.5", () => {
-      const result = choosePattern(mockRng(0.5), BASE_PATTERN_WEIGHTS as Record<PatternId, number>);
+      const result = choosePattern(mockRng(0.5), BASE_PATTERN_WEIGHTS);
       expect(validPatterns).toContain(result);
     });
   });

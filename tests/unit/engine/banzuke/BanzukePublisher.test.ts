@@ -46,8 +46,8 @@ describe("BanzukePublisher", () => {
       // but BanzukePublisher handles careerHistory updates.
       const newWorld = resolveImpacts(world, [impact]);
       const updatedR1 = newWorld.rikishi.get("r1")!;
-      expect(updatedR1.careerHistory!.length).toBeGreaterThan(0);
-      expect(updatedR1.careerHistory![updatedR1.careerHistory!.length - 1].isYusho).toBe(true);
+      expect(updatedR1.careerHistory.length).toBeGreaterThan(0);
+      expect(updatedR1.careerHistory[updatedR1.careerHistory.length - 1].isYusho).toBe(true);
     });
 
     it("should apply penalty for Yokozuna subpar performance", () => {

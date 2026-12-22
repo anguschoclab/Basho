@@ -103,7 +103,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
         },
       },
       history: [],
-    } as NonNullable<typeof world.economy.myosekiMarket>;
+    };
 
     world.playerHeyaId = "heya-player";
     world.heyas.set("heya-player", createHeyaFixture("heya-player"));

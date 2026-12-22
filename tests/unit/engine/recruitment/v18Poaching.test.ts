@@ -102,7 +102,7 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
 
     // Per-suitor deadlines (S7-35): only when EVERY suitor's deadline has
     // passed does the negotiation resolve — expire all of them.
-    const cand2 = w2.recruitment.candidatePool!.candidates[CAND]!;
+    const cand2 = w2.recruitment.candidatePool!.candidates[CAND];
     const expired = {
       ...cand2,
       competingSuitors: cand2.competingSuitors.map((s) => ({ ...s, deadlineWeek: 5 })),

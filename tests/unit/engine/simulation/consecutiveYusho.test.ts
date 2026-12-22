@@ -16,11 +16,11 @@ import { assertDefined } from "@tests/helpers/assertions";
  */
 function mkWorld(streaks: Record<string, number>, boostedIds: string[]) {
   const world = createWorldFixture();
-  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h as Id, {}));
+  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();
   for (let i = 0; i < 14; i++) {
-    const id = `r${i}` as Id;
+    const id = `r${i}`;
     const isBoosted = boostedIds.includes(id);
     const r = createRikishiFixture(id, {
       heyaId: heyas[i % 4].id,
@@ -40,7 +40,7 @@ function mkWorld(streaks: Record<string, number>, boostedIds: string[]) {
               balance: 95,
               stamina: 85,
               mental: 85,
-            } as Rikishi["stats"],
+            },
           }
         : {
             stats: {
@@ -50,20 +50,20 @@ function mkWorld(streaks: Record<string, number>, boostedIds: string[]) {
               balance: 30,
               stamina: 30,
               mental: 30,
-            } as Rikishi["stats"],
+            },
           }),
     });
     rikishi.set(id, r);
   }
   // A non-sekitori rikishi carrying a stale streak — never appears in
   // `standings` but must still be reset by the sweep.
-  const fringe = createRikishiFixture("fringe1" as Id, {
+  const fringe = createRikishiFixture("fringe1", {
     heyaId: heyas[0].id,
     division: "jonokuchi",
     rank: "jonokuchi",
     consecutiveYusho: streaks["fringe1"] ?? 0,
   });
-  rikishi.set("fringe1" as Id, fringe);
+  rikishi.set("fringe1", fringe);
   world.rikishi = rikishi;
   world.activeRikishiIds = new Set(rikishi.keys());
   return world;
@@ -74,7 +74,7 @@ describe("consecutiveYusho lifecycle", () => {
     const world = mkWorld({ r0: 2 }, ["r0"]);
     const res = simulateEntireBasho(world, "hatsu", "streak-seed-1");
 
-    const winner = res.finalWorld.rikishi.get(res.yushoWinner.id as Id);
+    const winner = res.finalWorld.rikishi.get(res.yushoWinner.id);
     // Whoever won, their streak = their previous streak + 1.
     const prevStreaks: Record<string, number> = { r0: 2 };
     expect(assertDefined(winner).consecutiveYusho).toBe((prevStreaks[res.yushoWinner.id] ?? 0) + 1);
@@ -86,7 +86,7 @@ describe("consecutiveYusho lifecycle", () => {
     const world = mkWorld(streaks, ["r0"]);
     const res = simulateEntireBasho(world, "hatsu", "streak-seed-2");
 
-    const winner = res.finalWorld.rikishi.get(res.yushoWinner.id as Id);
+    const winner = res.finalWorld.rikishi.get(res.yushoWinner.id);
     expect(assertDefined(winner).consecutiveYusho).toBe((streaks[res.yushoWinner.id] ?? 0) + 1);
   });
 
@@ -109,7 +109,7 @@ describe("consecutiveYusho lifecycle", () => {
 
     // fringe1 is jonokuchi — never enters `standings` — but its stale
     // streak must still be swept by the map-wide reset.
-    const fringe = res.finalWorld.rikishi.get("fringe1" as Id);
+    const fringe = res.finalWorld.rikishi.get("fringe1");
     expect(assertDefined(fringe).consecutiveYusho).toBe(0);
   });
 });

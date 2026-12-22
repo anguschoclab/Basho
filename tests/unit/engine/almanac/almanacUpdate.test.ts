@@ -40,7 +40,7 @@ function makeMatch(overrides: Partial<MatchSchedule> = {}): MatchSchedule {
     eastRikishiId: "r1",
     westRikishiId: "r2",
     ...overrides,
-  } as MatchSchedule;
+  };
 }
 
 describe("runAlmanacNarrativeUpdate", () => {

@@ -44,7 +44,7 @@ function makeWelfareState(overrides: Partial<WelfareState> = {}): WelfareState {
     complianceState: "compliant",
     weeksInState: 0,
     ...overrides,
-  } as WelfareState;
+  };
 }
 
 function makeTrainingState(
@@ -61,7 +61,7 @@ function makeTrainingState(
     },
     focusSlots: [],
     ...overrides,
-  } as HeyaTrainingState;
+  };
 }
 
 function setupHeya(
@@ -83,7 +83,7 @@ function setupHeya(
   // Staffed nutritionist keeps dietMult ~1.15 — diet expectations unchanged.
   world.staff.set("chef-1", createStaff("chef-1", { role: "nutritionist", heyaId }));
   world.heyas.set(heyaId, heya);
-  return { world: world as WorldState, heya: heya as Heya };
+  return { world: world, heya: heya };
 }
 
 beforeEach(() => {

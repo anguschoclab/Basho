@@ -64,7 +64,7 @@ describe("SerializationService — kinboshi persistence", () => {
 
   it("deserializes safely when kinboshiThisBasho is absent (older saves)", () => {
     const serialized = SerializationService.serializeBashoState(baseBasho());
-    delete (serialized as SerializedBashoState).kinboshiThisBasho;
+    delete (serialized).kinboshiThisBasho;
     const restored = SerializationService.deserializeBashoState(serialized);
     expect(restored.kinboshiThisBasho ?? {}).toEqual({});
   });
@@ -169,7 +169,7 @@ describe("V22-46 — reenteredOnDay round-trips through serialization", () => {
 
   it("deserializes safely when reenteredOnDay is absent", () => {
     const serialized = SerializationService.serializeBashoState(baseBasho());
-    delete (serialized as SerializedBashoState).reenteredOnDay;
+    delete (serialized).reenteredOnDay;
     const restored = SerializationService.deserializeBashoState(serialized);
     expect(restored.reenteredOnDay ?? {}).toEqual({});
   });

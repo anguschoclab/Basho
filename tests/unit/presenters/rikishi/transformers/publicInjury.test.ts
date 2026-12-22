@@ -42,7 +42,7 @@ function worldWith(
   if (opts.scouting) {
     world.recruitment.playerKnowledge = {
       scouting: opts.scouting,
-    } as import("@/engine/types/world").RecruitmentState["playerKnowledge"];
+    };
   }
   return world;
 }

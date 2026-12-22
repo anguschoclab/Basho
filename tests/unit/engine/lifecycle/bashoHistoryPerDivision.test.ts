@@ -133,7 +133,7 @@ describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no po
   it("the jun-yusho label is still recorded in history and the award log", () => {
     const resolved = setup();
     const lastEntry = (resolved.history.ledger || [])[
-      ((resolved.history.ledger || []).length - 1) as number
+      ((resolved.history.ledger || []).length - 1)
     ];
     expect(lastEntry?.junYusho).toEqual(["r2"]);
     const awardLog = resolved.history.awardLog || [];
@@ -143,7 +143,7 @@ describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no po
   it("result.prizes records no jun-yusho amount", () => {
     const resolved = setup();
     const lastEntry = (resolved.history.ledger || [])[
-      ((resolved.history.ledger || []).length - 1) as number
+      ((resolved.history.ledger || []).length - 1)
     ];
     expect(
       (lastEntry?.prizes as Record<string, unknown> | undefined)?.junYushoAmount

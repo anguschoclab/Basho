@@ -61,7 +61,7 @@ describe("NewsWidget", () => {
         category: "media",
         title: "Tabloid scoop",
         summary: "Scandal!",
-        data: { outlet: "TABLOID" } as EngineEvent["data"],
+        data: { outlet: "TABLOID" },
       }),
     ]);
     expect(screen.getByText("Tabloid scoop")).toBeTruthy();
@@ -74,14 +74,14 @@ describe("NewsWidget", () => {
         category: "media",
         title: "Sports desk report",
         summary: "Analysis",
-        data: { outlet: "SPORTS_DAILY" } as EngineEvent["data"],
+        data: { outlet: "SPORTS_DAILY" },
       }),
       makeEvent({
         id: "e2",
         category: "media",
         title: "JSA statement",
         summary: "Official notice",
-        data: { outlet: "JSA_OFFICIAL" } as EngineEvent["data"],
+        data: { outlet: "JSA_OFFICIAL" },
       }),
     ]);
     expect(screen.getByText("Sports desk report")).toBeTruthy();

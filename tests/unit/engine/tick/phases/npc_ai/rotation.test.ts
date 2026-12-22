@@ -90,7 +90,7 @@ function getProcessedHeyaIds(impact: ReturnType<typeof phase01_week_npc_ai>): Se
 }
 
 function getScoutingMap(impact: ReturnType<typeof phase01_week_npc_ai>): Record<string, string> {
-  return (impact.recruitmentUpdates?.npcScoutingPriorities ?? {}) as Record<string, string>;
+  return (impact.recruitmentUpdates?.npcScoutingPriorities ?? {});
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────────

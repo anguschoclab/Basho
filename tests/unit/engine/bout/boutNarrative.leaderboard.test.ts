@@ -44,7 +44,7 @@ function makeWorldWithStandings(
       [west.id, west],
     ]),
     currentBasho: basho,
-  }) as WorldState;
+  });
 }
 
 function getPreBoutLines(result: BoutResult) {

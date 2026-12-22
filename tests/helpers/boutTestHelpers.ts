@@ -78,5 +78,5 @@ export function makeBoutWorld(
       [west.id, west],
     ]),
     ...overrides,
-  }) as WorldState;
+  });
 }

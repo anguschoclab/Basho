@@ -44,13 +44,13 @@ function gripShift(overrides: {
       westRightInside: overrides.westRightInside ?? false,
       westLeftInside: overrides.westLeftInside ?? false,
     },
-  } as BoutLogEntry;
+  };
 }
 
 function narrate(log: BoutLogEntry[], east = createRikishiFixture("r-e"), west = createRikishiFixture("r-w")) {
   const world = makeBoutWorld(east, west);
   const result = makeBoutResult({ log });
-  generateBoutNarrative(result, east, west, "hatsu" as BashoName, 5, "seed-grip", world);
+  generateBoutNarrative(result, east, west, "hatsu", 5, "seed-grip", world);
   return result.pbpLines ?? [];
 }
 
@@ -60,7 +60,7 @@ describe("favorite_grip", () => {
   it("fires when a migi-preference rikishi secures right-inside", () => {
     const east = createRikishiFixture("r-e", {
       combatProfile: {
-        ...createRikishiFixture("tmp").combatProfile!,
+        ...createRikishiFixture("tmp").combatProfile,
         preferredGrip: "migi",
       },
     });
@@ -75,7 +75,7 @@ describe("favorite_grip", () => {
   it("does not fire when the inside hand mismatches the preference", () => {
     const east = createRikishiFixture("r-e", {
       combatProfile: {
-        ...createRikishiFixture("tmp").combatProfile!,
+        ...createRikishiFixture("tmp").combatProfile,
         preferredGrip: "hidari", // wants LEFT inside; transition gives RIGHT inside
       },
     });
@@ -118,7 +118,7 @@ describe("depth_change variants", () => {
         westDepthFrom: "standard",
         westDepthTo: "standard",
       },
-    }) as BoutLogEntry;
+    });
 
   it("deep destination → deep_grip line", () => {
     // depth_change is chance-gated — run enough seeds to observe the variant
@@ -130,7 +130,7 @@ describe("depth_change variants", () => {
         result,
         world.rikishi.get("r-e")!,
         world.rikishi.get("r-w")!,
-        "hatsu" as BashoName,
+        "hatsu",
         5,
         `seed-depth-${i}`,
         world
@@ -149,7 +149,7 @@ describe("depth_change variants", () => {
         result,
         world.rikishi.get("r-e")!,
         world.rikishi.get("r-w")!,
-        "hatsu" as BashoName,
+        "hatsu",
         5,
         `seed-shallow-${i}`,
         world

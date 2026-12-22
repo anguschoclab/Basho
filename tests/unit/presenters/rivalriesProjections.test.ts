@@ -62,7 +62,7 @@ describe("projectRivalriesPage", () => {
         "r4|r5": makePair("r4", "r5", 60),
         "r6|r7": makePair("r6", "r7", 20),
       },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.playerRivalries).toHaveLength(1);
@@ -79,7 +79,7 @@ describe("projectRivalriesPage", () => {
         "r3|r4": makePair("r3", "r4", 60),
         "r5|r6": makePair("r5", "r6", 30),
       },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.stats.inferno).toBe(1);
@@ -96,7 +96,7 @@ describe("projectRivalriesPage", () => {
         "r3|r4": makePair("r3", "r4", 50),
         "r5|r6": makePair("r5", "r6", 40),
       },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.coolRivalries[0].heat).toBe(50);
@@ -121,7 +121,7 @@ describe("projectRivalriesPage", () => {
           bWins: 2,
         },
       },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.stableRivalries).toHaveLength(1);
@@ -142,7 +142,7 @@ describe("projectRivalriesPage", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r3": makePair("r1", "r3", 30) },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.playerRikishiNames).toContain("Alpha");
@@ -154,7 +154,7 @@ describe("projectRivalriesPage", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", 30) },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.stableRivalries).toEqual([]);
@@ -169,7 +169,7 @@ describe("projectRivalriesPage", () => {
         "r3|r4": makePair("r3", "r4", 60),
         "r5|r6": makePair("r5", "r6", 85),
       },
-    } as RivalriesState;
+    };
 
     const result = projectRivalriesPage(world);
     expect(result.stats.total).toBe(3);

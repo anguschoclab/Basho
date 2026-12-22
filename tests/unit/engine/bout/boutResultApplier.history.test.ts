@@ -60,7 +60,7 @@ function makeBoutWorld(): { world: WorldState; match: MatchSchedule; result: Bou
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as BoutResult;
+  };
 
   return { world, match, result };
 }

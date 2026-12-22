@@ -24,8 +24,8 @@ function buildWorldWithHiddenPool(opts: {
 
   for (let i = 0; i < opts.hiddenPerPool; i++) {
     const cId = `cand-hs-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
       birthYear: 2010, // recruit-aged — the withdrawal channel (19+) must not fire mid-tick
     });
@@ -33,8 +33,8 @@ function buildWorldWithHiddenPool(opts: {
   }
   for (let i = 0; i < opts.hiddenPerPool; i++) {
     const cId = `cand-uni-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
       birthYear: 2010,
     });
@@ -42,8 +42,8 @@ function buildWorldWithHiddenPool(opts: {
   }
   for (let i = 0; i < opts.hiddenPerPool; i++) {
     const cId = `cand-for-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
       birthYear: 2008, // foreign recruits generate 18+
     });
@@ -131,15 +131,15 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
 
     // Aged residue: unsigned at 24 — past NEW_APPRENTICE_MAX_AGE → hard band.
     const oldId = "cand-old-24";
-    tp.candidates[oldId] = createCandidate(oldId as Id, {
-      candidateId: oldId as Id,
+    tp.candidates[oldId] = createCandidate(oldId, {
+      candidateId: oldId,
       birthYear: 2002, // age 24 in 2026
       availabilityState: "available",
     });
     // Young recruit: age 16 — below the soft band, must stay.
     const youngId = "cand-young-16";
-    tp.candidates[youngId] = createCandidate(youngId as Id, {
-      candidateId: youngId as Id,
+    tp.candidates[youngId] = createCandidate(youngId, {
+      candidateId: youngId,
       birthYear: 2010,
       availabilityState: "available",
     });
@@ -181,8 +181,8 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     // Foreign recruits generate at 18-22 by design — a 20yo foreigner must
     // not drain on the domestic curve (eff age 17 < soft 19 → never rolls).
     const foreignId = "cand-foreign-20";
-    tp.candidates[foreignId] = createCandidate(foreignId as Id, {
-      candidateId: foreignId as Id,
+    tp.candidates[foreignId] = createCandidate(foreignId, {
+      candidateId: foreignId,
       birthYear: 2006,
       availabilityState: "available",
       poolType: "foreign",
@@ -190,8 +190,8 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     });
     // Same-age domestic at 20 → mid band — withdraws on the forced roll.
     const domesticId = "cand-domestic-20";
-    tp.candidates[domesticId] = createCandidate(domesticId as Id, {
-      candidateId: domesticId as Id,
+    tp.candidates[domesticId] = createCandidate(domesticId, {
+      candidateId: domesticId,
       birthYear: 2006,
       availabilityState: "available",
       poolType: "high_school",

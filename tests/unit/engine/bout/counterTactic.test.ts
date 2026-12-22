@@ -10,7 +10,7 @@ import {
 
 function makeProfile(prefs: Partial<Record<TacticalFamily, number>> = {}): CombatProfile {
   return {
-    archetype: "hybrid" as CombatArchetype,
+    archetype: "hybrid",
     familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25, ...prefs },
     preferredGrip: "none",
     preferredGripDepth: "standard",

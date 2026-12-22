@@ -20,18 +20,18 @@ function targetedHeya(id: string, target: number, overrides?: Partial<Heya>): He
 
 describe("computeReplacementGap", () => {
   it("returns target - active when active is below target", () => {
-    const world = createWorldFixture({ runtime: { populationTarget: 100 } } as Partial<WorldState>);
+    const world = createWorldFixture({ runtime: { populationTarget: 100 } });
     // createWorldFixture defaults activeRikishiIds to sync with rikishi map (empty → 0 active)
     expect(computeReplacementGap(world)).toBe(100);
   });
 
   it("returns 0 when active is at target", () => {
-    const world = createWorldFixture({ runtime: { populationTarget: 0 } } as Partial<WorldState>);
+    const world = createWorldFixture({ runtime: { populationTarget: 0 } });
     expect(computeReplacementGap(world)).toBe(0);
   });
 
   it("returns 0 when active is above target", () => {
-    const world = createWorldFixture({ runtime: { populationTarget: 5 } } as Partial<WorldState>);
+    const world = createWorldFixture({ runtime: { populationTarget: 5 } });
     // 0 active, target 5 → gap 5; add 10 active to exceed
     const activeIds = new Set<string>();
     for (let i = 0; i < 10; i++) activeIds.add(`r-${i}`);
@@ -48,7 +48,7 @@ describe("computeReplacementGap", () => {
     const heyas = new Map<string, Heya>();
     heyas.set("npc-a", targetedHeya("npc-a", TARGET_A));
     heyas.set("npc-b", targetedHeya("npc-b", TARGET_B));
-    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" } as Partial<WorldState>);
+    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" });
 
     // 20 + 10 = 30 target, 0 active → gap 30
     expect(computeReplacementGap(world)).toBe(30);
@@ -65,7 +65,7 @@ describe("computeReplacementGap", () => {
     heyas.set("npc-a", targetedHeya("npc-a", TARGET_A));
     heyas.set("npc-b", targetedHeya("npc-b", TARGET_B));
     heyas.set("npc-c", targetedHeya("npc-c", 6));
-    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" } as Partial<WorldState>);
+    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" });
     expect(computeReplacementGap(world)).toBe(36);
 
     const shrunk = new Map(world.heyas);
@@ -89,7 +89,7 @@ describe("computeReplacementGap", () => {
         },
       })
     );
-    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" } as Partial<WorldState>);
+    const world = createWorldFixture({ heyas, playerHeyaId: "player-x" });
     expect(computeReplacementGap(world)).toBe(30);
   });
 
@@ -97,7 +97,7 @@ describe("computeReplacementGap", () => {
     const heyas = new Map<string, Heya>();
     heyas.set("player", targetedHeya("player", 30));
     heyas.set("npc-a", targetedHeya("npc-a", TARGET_A));
-    const world = createWorldFixture({ heyas, playerHeyaId: "player" } as Partial<WorldState>);
+    const world = createWorldFixture({ heyas, playerHeyaId: "player" });
     expect(computeReplacementGap(world)).toBe(20);
   });
 });
@@ -134,7 +134,7 @@ describe("allocateVacancies", () => {
         })
       );
     }
-    return createWorldFixture({ heyas, playerHeyaId } as Partial<WorldState>);
+    return createWorldFixture({ heyas, playerHeyaId });
   }
 
   it("excludes the player heya from allocation", () => {

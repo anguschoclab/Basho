@@ -379,7 +379,7 @@ describe("generateBoutNarrative — pre-bout context", () => {
         weight: 140,
         momentum: 0,
         ...overrides,
-      } as CareerSnapshot;
+      };
     }
 
     it("T2.4: empty careerHistory → no error, no previous basho line", () => {

@@ -22,7 +22,7 @@ vi.mock("@tanstack/react-router", async () =>
 // ── Helpers ────────────────────────────────────────────────
 function worldWithOyakata(id: string): WorldState {
   const world = createWorldFixture();
-  world.oyakata.set(id, createOyakataFixture(id, { name: "Chiganoura" } as Partial<Oyakata>));
+  world.oyakata.set(id, createOyakataFixture(id, { name: "Chiganoura" }));
   return world;
 }
 

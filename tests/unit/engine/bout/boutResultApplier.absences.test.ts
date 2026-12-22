@@ -236,7 +236,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    const eastRec = standings!.get("east");
+    const eastRec = standings.get("east");
     expect(eastRec?.wins).toBe(1);
     expect(eastRec?.absences).toBe(0);
   });
@@ -248,8 +248,8 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    expect(standings1!.get("west")?.losses).toBe(1);
-    expect(standings1!.get("west")?.absences).toBe(5);
+    expect(standings1.get("west")?.losses).toBe(1);
+    expect(standings1.get("west")?.absences).toBe(5);
 
     // Manually update the world's basho standings for the second call
     const updatedWorld = {
@@ -267,7 +267,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    const westRec = standings2!.get("west");
+    const westRec = standings2.get("west");
     expect(westRec?.losses).toBe(2);
     expect(westRec?.absences).toBe(5);
   });
@@ -297,10 +297,10 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    expect(standings!.get("east")?.losses).toBe(1);
-    expect(standings!.get("west")?.losses).toBe(1);
-    expect(standings!.get("east")?.absences).toBe(0);
-    expect(standings!.get("west")?.absences).toBe(0);
+    expect(standings.get("east")?.losses).toBe(1);
+    expect(standings.get("west")?.losses).toBe(1);
+    expect(standings.get("east")?.absences).toBe(0);
+    expect(standings.get("west")?.absences).toBe(0);
   });
 
   it("A.9: a fusenpai followed by an absent tail publishes as W-L-A (JSA scorecard shape)", () => {
@@ -329,8 +329,8 @@ describe("Bug 15 + N5: Absences tracking", () => {
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const lastEntry =
-      newWorld.rikishi.get("r1")!.careerHistory![
-        newWorld.rikishi.get("r1")!.careerHistory!.length - 1
+      newWorld.rikishi.get("r1")!.careerHistory[
+        newWorld.rikishi.get("r1")!.careerHistory.length - 1
       ];
     expect(lastEntry.wins).toBe(5);
     expect(lastEntry.losses).toBe(6);
@@ -373,7 +373,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const updatedR1 = newWorld.rikishi.get("r1")!;
-    const lastEntry = updatedR1.careerHistory![updatedR1.careerHistory!.length - 1];
+    const lastEntry = updatedR1.careerHistory[updatedR1.careerHistory.length - 1];
     expect(lastEntry.absences).toBe(5);
   });
 });

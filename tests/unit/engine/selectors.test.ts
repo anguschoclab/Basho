@@ -18,7 +18,7 @@ describe("Selectors", () => {
       const r3 = createRikishiFixture("r3");
 
       world.rikishi.set("r1", r1);
-      world.rikishi.set("r2", r2 as Rikishi); // Retired, not active
+      world.rikishi.set("r2", r2); // Retired, not active
       world.rikishi.set("r3", r3);
 
       const active1 = getActiveRikishi(world);

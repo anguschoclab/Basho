@@ -40,7 +40,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
     });
 
     it("surfaces notable importance for prodigies", () => {
-      const candidate = createCandidate("c3", { isEmergentProdigy: true } as Partial<import("@/engine/types/talent").TalentCandidate>);
+      const candidate = createCandidate("c3", { isEmergentProdigy: true });
       const importance = isRecruitmentPlayerRelevant(world, candidate);
       expect(importance).toBe("notable");
     });

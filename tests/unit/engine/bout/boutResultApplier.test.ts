@@ -530,7 +530,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
     const { world, match, result } = makeKinboshiBout();
     const impact = applyBoutResult(world as WorldState, match, result);
     const appends = impact.arrayAppends?.filter((a) => a.field === "awardLog") ?? [];
-    const entries = appends.flatMap((a) => a.items as AwardLogEntry[]);
+    const entries = appends.flatMap((a) => a.items);
     const kin = entries.find((e) => e.type === "kinboshi");
     expect(kin).toMatchObject({
       winnerId: "east",

@@ -81,7 +81,7 @@ function makeTestWorld(
         }),
       ],
     ]),
-  }) as WorldState;
+  });
 }
 
 describe("boutNarrative.wiring — narrative system is wired to the bout engine", () => {

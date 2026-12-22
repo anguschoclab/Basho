@@ -27,7 +27,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function encodeThenDecode(r: Rikishi): Rikishi {
-  return rikishiCodec.decode(rikishiCodec.encode(r, "r"), "r") as Rikishi;
+  return rikishiCodec.decode(rikishiCodec.encode(r, "r"), "r");
 }
 
 describe("codec validation — honest rejection of corrupt input", () => {

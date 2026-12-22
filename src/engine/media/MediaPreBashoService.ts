@@ -195,13 +195,13 @@ export function buildMediaDigest(world: WorldState): {
   }
 
   const topHeadlines = [...mediaState.headlines]
-    .sort((a, b) => (b.impact as number) - (a.impact as number))
+    .sort((a, b) => (b.impact) - (a.impact))
     .slice(0, 5);
 
   const hotRikishiRaw = [];
   for (const id in mediaState.mediaHeat) {
     if (!Object.prototype.hasOwnProperty.call(mediaState.mediaHeat, id)) continue;
-    const heat = mediaState.mediaHeat[id] as number;
+    const heat = mediaState.mediaHeat[id];
     const r = getRikishi(world, id);
     hotRikishiRaw.push({ id, name: r?.shikona ?? r?.name ?? id, heat });
   }
@@ -210,7 +210,7 @@ export function buildMediaDigest(world: WorldState): {
   const hotHeyaRaw = [];
   for (const id in mediaState.heyaPressure) {
     if (!Object.prototype.hasOwnProperty.call(mediaState.heyaPressure, id)) continue;
-    const pressure = mediaState.heyaPressure[id] as number;
+    const pressure = mediaState.heyaPressure[id];
     const h = getHeya(world, id);
     hotHeyaRaw.push({ id, name: h?.name ?? id, pressure });
   }

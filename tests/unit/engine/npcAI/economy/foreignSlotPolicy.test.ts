@@ -107,13 +107,13 @@ describe("foreignSlotBidAggression", () => {
       makeOyakata({
         traits: { ambition: 90, patience: 50, risk: 90, tradition: 20, compassion: 50 },
         quirks: [],
-      } as Partial<Oyakata>)
+      })
     );
     const meek = foreignSlotBidAggression(
       makeOyakata({
         traits: { ambition: 20, patience: 50, risk: 10, tradition: 90, compassion: 50 },
         quirks: [],
-      } as Partial<Oyakata>)
+      })
     );
     expect(bold).toBeGreaterThan(meek);
     expect(bold).toBeGreaterThan(1);
@@ -129,10 +129,10 @@ describe("foreignSlotBidAggression", () => {
       compassion: 50,
     };
     const believer = foreignSlotBidAggression(
-      makeOyakata({ traits: { ...base }, quirks: ["Foreign Talent Believer"] } as Partial<Oyakata>)
+      makeOyakata({ traits: { ...base }, quirks: ["Foreign Talent Believer"] })
     );
     const plain = foreignSlotBidAggression(
-      makeOyakata({ traits: { ...base }, quirks: [] } as Partial<Oyakata>)
+      makeOyakata({ traits: { ...base }, quirks: [] })
     );
     expect(believer).toBeGreaterThan(plain);
   });
@@ -141,7 +141,7 @@ describe("foreignSlotBidAggression", () => {
 describe("foreignRetentionMultiplier — §9.3 sunk-cost reluctance", () => {
   const oya = makeOyakata({
     traits: { ambition: 90, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-  } as Partial<Oyakata>);
+  });
 
   it("foreign-slot rikishi are retained measurably longer than natives", () => {
     const foreign = createRikishiFixture("rf", {

@@ -83,7 +83,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 3, currentBashoLosses: 6 },
       day: 10,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 10, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 10, "test-seed", world);
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
@@ -93,7 +93,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 2, currentBashoLosses: 7 },
       day: 10,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 10, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 10, "test-seed", world);
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
@@ -103,7 +103,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 2, currentBashoLosses: 3 },
       day: 6,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 6, "test-seed", world);
     expect(hasPbpLineWith(result, "first win")).toBe(false);
   });
 
@@ -113,7 +113,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 5, currentBashoLosses: 0 },
       day: 6,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 6, "test-seed", world);
     expect(hasPbpLineWith(result, "first")).toBe(true);
   });
 
@@ -123,7 +123,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 2, currentBashoLosses: 4 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
@@ -133,7 +133,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 3, currentBashoLosses: 4 },
       day: 8,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 8, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 8, "test-seed", world);
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
@@ -143,7 +143,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 2, currentBashoLosses: 3 },
       day: 6,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 6, "test-seed", world);
     expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
@@ -162,7 +162,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       west: { currentBashoWins: 2, currentBashoLosses: 3 },
       day: 6,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 6, "test-seed", world);
     expect(Array.isArray(result.pbpLines)).toBe(true);
   });
 });

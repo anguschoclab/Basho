@@ -52,11 +52,11 @@ function summaryFixture(overrides: Partial<RetiredRikishiSummary> = {}): Retired
       role: "rikishi",
     }),
     ...overrides,
-  } as RetiredRikishiSummary;
+  };
 }
 
 function worldFixture(): WorldState {
-  return createWorldFixture({ year: 2026 } as Partial<WorldState>);
+  return createWorldFixture({ year: 2026 });
 }
 
 afterEach(cleanup);

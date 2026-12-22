@@ -57,7 +57,7 @@ describe("Autosave effect migration (B4.1.2)", () => {
   it("ADVANCE_DAY does not call autosaveWithSignal (reducer purity)", () => {
     mockAutosave.mockClear();
     const before = makeState();
-    const after = bashoSlice(before, { type: "ADVANCE_DAY" } as GameAction);
+    const after = bashoSlice(before, { type: "ADVANCE_DAY" });
 
     // State evidence: the reducer really processed the action — purity
     // evidence is only meaningful when the action was not a no-op.
@@ -68,7 +68,7 @@ describe("Autosave effect migration (B4.1.2)", () => {
   it("SIMULATE_ALL_BOUTS does not call autosaveWithSignal", () => {
     mockAutosave.mockClear();
     const before = makeState();
-    const after = bashoSlice(before, { type: "SIMULATE_ALL_BOUTS" } as GameAction);
+    const after = bashoSlice(before, { type: "SIMULATE_ALL_BOUTS" });
 
     // State evidence: the reducer really processed the action.
     expect(after).not.toBe(before);

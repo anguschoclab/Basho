@@ -41,7 +41,7 @@ function makeWorld(
       [east.id, east],
       [west.id, west],
     ]),
-  }) as WorldState;
+  });
 }
 
 describe("generateBoutNarrative — unified narrative generation", () => {
@@ -56,7 +56,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-1", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-1", world);
 
       expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
 
@@ -86,7 +86,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const result = makeMinimalBoutResult();
 
       // Day 14 → dramatic voice → closing line
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 14, "seed-dramatic", world);
+      generateBoutNarrative(result, east, west, "hatsu", 14, "seed-dramatic", world);
 
       const phases = result.pbpLines!.map((l) => l.phase);
       expect(phases).toContain("opening");
@@ -106,7 +106,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-open", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-open", world);
 
       const openingLine = result.pbpLines!.find((l) => l.phase === "opening");
       expect(assertDefined(openingLine).text.length).toBeGreaterThan(0);
@@ -140,7 +140,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       };
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-dynasty", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-dynasty", world);
 
       const dynastyLine = result.pbpLines!.find((l) => l.tags?.includes("dynasty"));
       expect(assertDefined(dynastyLine).phase).toBe("opening");
@@ -158,7 +158,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       } as DramaContext;
       const result = makeMinimalBoutResult({ dramaticContext: dramaCtx });
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-drama", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-drama", world);
 
       const dramaLine = result.pbpLines!.find((l) => l.tags?.includes("drama"));
       expect(assertDefined(dramaLine).phase).toBe("opening");
@@ -170,7 +170,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-nodrama", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-nodrama", world);
 
       const dramaLine = result.pbpLines!.find((l) => l.tags?.includes("drama"));
       expect(dramaLine).toBeUndefined();
@@ -184,7 +184,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 14, "seed-salt-drama", world);
+      generateBoutNarrative(result, east, west, "hatsu", 14, "seed-salt-drama", world);
 
       const ritualLines = result.pbpLines!.filter((l) => l.phase === "ritual");
       expect(ritualLines.length).toBeGreaterThan(0);
@@ -196,7 +196,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-salt-under", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-salt-under", world);
 
       // Understated voice: salt is skipped unless RNG passes < 0.5
       // Just verify no crash and ritual lines exist (shikiri at minimum)
@@ -225,7 +225,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-clinch-derive",
         world
@@ -258,7 +258,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         ],
       });
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "seed-clinch-once", world);
+      generateBoutNarrative(result, east, west, "hatsu", 7, "seed-clinch-once", world);
 
       const clinchLines = result.pbpLines!.filter((l) => l.phase === "clinch");
       expect(clinchLines.length).toBe(1);
@@ -285,7 +285,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-momentum-derive",
         world
@@ -314,7 +314,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-momentum-small",
         world
@@ -351,7 +351,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-tactical-speed",
         world
@@ -386,7 +386,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-tactical-rear",
         world
@@ -415,7 +415,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-tactical-trick",
         world
@@ -439,7 +439,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-tactical-henka",
         world
@@ -459,7 +459,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-finish", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-finish", world);
 
       const finishLine = result.pbpLines!.find((l) => l.phase === "finish");
       expect(typeof finishLine).toBe("object");
@@ -479,7 +479,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         ],
       });
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "seed-edge", world);
+      generateBoutNarrative(result, east, west, "hatsu", 7, "seed-edge", world);
 
       const edgeLine = result.pbpLines!.find((l) => l.phase === "edge_crisis");
       expect(typeof edgeLine).toBe("object");
@@ -493,7 +493,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-ceremony", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-ceremony", world);
 
       const ceremonyLine = result.pbpLines!.find((l) => l.phase === "ceremony");
       expect(assertDefined(ceremonyLine).text).toMatch(/\[\[rikishi:/);
@@ -509,7 +509,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         14,
         "seed-ceremony-drama",
         world
@@ -529,7 +529,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         1,
         "seed-ceremony-fusensho",
         world
@@ -547,7 +547,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({ awardFact: "kinboshi" });
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-kinboshi", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-kinboshi", world);
 
       const awardLine = result.pbpLines!.find(
         (l) => l.phase === "award" && l.tags?.includes("kinboshi")
@@ -561,7 +561,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult({ awardFact: "ginboshi" });
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-ginboshi", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-ginboshi", world);
 
       const awardLine = result.pbpLines!.find(
         (l) => l.phase === "award" && l.tags?.includes("ginboshi")
@@ -577,7 +577,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 14, "seed-closing-d", world);
+      generateBoutNarrative(result, east, west, "hatsu", 14, "seed-closing-d", world);
 
       const closingLine = result.pbpLines!.find((l) => l.phase === "closing");
       expect(typeof closingLine).toBe("object");
@@ -589,7 +589,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-closing-n", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-closing-n", world);
 
       const closingLine = result.pbpLines!.find((l) => l.phase === "closing");
       expect(closingLine).toBeUndefined();
@@ -603,7 +603,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 14, "seed-voice", world);
+      generateBoutNarrative(result, east, west, "hatsu", 14, "seed-voice", world);
 
       // Day 14 + elite → dramatic
       for (const line of result.pbpLines!) {
@@ -619,7 +619,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-missing", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-missing", world);
 
       const hasMissing = result.pbpLines!.some((l) => l.text.includes("[MISSING:"));
       expect(hasMissing).toBe(false);
@@ -633,7 +633,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-no-narr", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-no-narr", world);
 
       expect(result).not.toHaveProperty("narrative");
     });
@@ -644,7 +644,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const world = makeWorld(east, west);
       const result = makeMinimalBoutResult();
 
-      generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-no-pbp", world);
+      generateBoutNarrative(result, east, west, "hatsu", 1, "seed-no-pbp", world);
 
       expect(result).not.toHaveProperty("pbp");
     });
@@ -663,7 +663,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result1,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-determinism",
         world
@@ -672,7 +672,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         result2,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         7,
         "seed-determinism",
         world

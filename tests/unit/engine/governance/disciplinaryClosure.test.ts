@@ -37,7 +37,7 @@ describe("disciplinary closure trigger", () => {
     const next = resolveImpacts(world, [
       reportScandal(world, "heya-bad", "critical", "abuse_cover_up"),
     ]);
-    const rulings = (next.economy.governanceLog ?? []) as GovernanceRuling[];
+    const rulings = (next.economy.governanceLog ?? []);
     const last = rulings[rulings.length - 1];
     expect(typeof last).toBe("object");
     // Real outcome classes: "stable_closure" or "custody" — not a warning.

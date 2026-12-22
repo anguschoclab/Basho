@@ -37,7 +37,7 @@ function makeWorldForPublish(
       prizes: { yushoAmount: 0, specialPrizes: 0 },
     },
   ];
-  return world as WorldState;
+  return world;
 }
 
 describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {

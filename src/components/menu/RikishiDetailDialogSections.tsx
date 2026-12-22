@@ -30,7 +30,7 @@ import {
 
 /** Primary-colored header band with rank watermark + sekitori badge. */
 export function DossierHeader({ rikishi }: { rikishi: UIRikishi }) {
-  const rankInfo = RANK_HIERARCHY[rikishi.rank as keyof typeof RANK_HIERARCHY];
+  const rankInfo = RANK_HIERARCHY[rikishi.rank];
   const isSekitori = !!rankInfo?.isSekitori;
 
   return (

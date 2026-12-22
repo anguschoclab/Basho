@@ -13,7 +13,7 @@ function worldWithHeya(
     oyakataId: "o1",
     runwayBand,
     rikishiIds: ["r1"],
-  }) as Heya;
+  });
   heya.welfareState = {
     welfareRisk,
     activeDiet,

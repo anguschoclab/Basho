@@ -16,7 +16,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { WorldState, ActiveModifiers, StyleDriftMults } from "@/engine/types/world";
 import type { IchimonName } from "@/engine/types/economy";
 import type { TrainingProfile, IndividualFocus } from "@/engine/types/training";
-import type { CombatArchetype } from "@/engine/types/combat";
+import type {  } from "@/engine/types/combat";
 import {
   INTENSITY_MULTIPLIERS,
   RECOVERY_MULTIPLIERS,
@@ -291,7 +291,7 @@ export function calculateGrowthWithModifiers(
     adaptabilityMult *
     BASE_GROWTH_VALUE;
 
-  const archetype = rikishi.combatProfile?.archetype as CombatArchetype;
+  const archetype = rikishi.combatProfile?.archetype;
   const affinity = archetype ? ARCHETYPE_AFFINITY[archetype] : null;
 
   const growth: Record<TrainingAttribute, number> = {
@@ -315,7 +315,7 @@ export function calculateGrowthWithModifiers(
   const applyCapped = (stat: keyof RikishiStats, rawMult: number, currentVal: number) => {
     const ceiling = resolveCeiling(stat);
     const drMult = diminishingReturnsMult(currentVal, ceiling);
-    const affinityMult = (affinity?.[stat] as number | undefined) ?? 1.0;
+    const affinityMult = (affinity?.[stat]) ?? 1.0;
     return totalMult * rawMult * drMult * affinityMult;
   };
 
@@ -444,7 +444,7 @@ export function calculateAgeDecay(
     const effectivePeak = cfg.peakAge + peakOffset;
     if (age <= effectivePeak) return;
     // Convert annual decline into weekly delta applied to the current stat value.
-    const current = (rikishi.stats?.[key] as number) ?? 50;
+    const current = (rikishi.stats?.[key]) ?? 50;
     const yearly = current * cfg.declinePerYear;
     out[key] = -yearly / 52;
   });

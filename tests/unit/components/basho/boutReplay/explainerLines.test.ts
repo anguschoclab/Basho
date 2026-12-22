@@ -37,7 +37,7 @@ function resultWithLines(pbpLines: PbpLine[], extra: Partial<BoutResult> = {}): 
     log: [],
     pbpLines,
     ...extra,
-  } as BoutResult;
+  };
 }
 
 describe("getNarrationPbp", () => {

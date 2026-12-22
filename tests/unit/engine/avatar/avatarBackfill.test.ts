@@ -89,8 +89,8 @@ describe("ensureAvatarIdentities", () => {
 
     ensureAvatarIdentities(world);
 
-    expect(heya.youthAcademy!.prospects[0].avatarConfig?.seed).toBe("pros-bf-1");
-    expect(heya.youthAcademy!.staff[0].avatarConfig?.seed).toBe("astaff-bf-1");
+    expect(heya.youthAcademy.prospects[0].avatarConfig?.seed).toBe("pros-bf-1");
+    expect(heya.youthAcademy.staff[0].avatarConfig?.seed).toBe("astaff-bf-1");
   });
 
   it("is deterministic — same entity id produces the same identity", () => {
@@ -137,10 +137,10 @@ describe("ensureAvatarIdentities", () => {
 
     ensureAvatarIdentities(world);
 
-    expect(heya.youthAcademy!.prospects[0].avatarConfig).toEqual(
+    expect(heya.youthAcademy.prospects[0].avatarConfig).toEqual(
       generateAvatarIdentity({ seed: "pros-mn", nationality: "Mongolia", role: "prospect" })
     );
-    expect(heya.youthAcademy!.prospects[1].avatarConfig).toEqual(
+    expect(heya.youthAcademy.prospects[1].avatarConfig).toEqual(
       generateAvatarIdentity({ seed: "pros-ao", nationality: "Japan", role: "prospect" })
     );
   });

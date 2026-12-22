@@ -180,7 +180,7 @@ function mockUseGame(world: WorldState | null) {
   };
   vi.spyOn(GameContext, "useGame").mockReturnValue(
     mockGameContext({
-      state: gameState as GameState,
+      state: gameState,
       hasAutosave: () => false,
       loadFromAutosave: vi.fn(),
     })

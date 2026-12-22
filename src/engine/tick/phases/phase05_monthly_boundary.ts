@@ -177,7 +177,7 @@ function processHeyaMonth(world: WorldState, heya: Heya, id: string, builder: Im
   // food, rank overhead, and staff wages) — the old partial measure
   // (overhead + maintenance only) understated burn and overstated runway.
   const canonical = calculateHeyaWeeklyFinances(
-    { ...heya, funds: heyaUpdates.funds ?? heya.funds ?? 0 } as Heya,
+    { ...heya, funds: heyaUpdates.funds ?? heya.funds ?? 0 },
     world
   );
   heyaUpdates.runwayBand = runwayMonthsToBand(canonical.runwayMonths);

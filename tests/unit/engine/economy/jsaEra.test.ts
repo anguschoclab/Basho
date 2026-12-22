@@ -33,7 +33,7 @@ const econ = (cash = 0): RikishiEconomics =>
     totalEarnings: cash,
     currentBashoEarnings: 0,
     popularity: 50,
-  }) as RikishiEconomics;
+  });
 
 describe("jsaSekitoriSalary — monthly salary by era", () => {
   const cases: Array<[string, number, number]> = [

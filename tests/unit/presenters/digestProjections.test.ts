@@ -31,7 +31,7 @@ function makeEvent(overrides: Partial<EngineEvent> & { id: string; type: string 
     data: {},
     tags: [],
     ...rest,
-  } as EngineEvent;
+  };
 }
 
 function makeDelta(overrides: Partial<WeeklyTrainingDelta> = {}): WeeklyTrainingDelta {

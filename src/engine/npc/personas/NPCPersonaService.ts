@@ -159,7 +159,7 @@ export function getManagerPersona(world: WorldState, heyaId: string): NPCPersona
       welfareDiscipline: DEFAULT_WELFARE_DISCIPLINE,
       riskAppetite: DEFAULT_RISK_APPETITE,
       perception,
-      mood: "content" as OyakataMood,
+      mood: "content",
     };
   }
 
@@ -200,6 +200,6 @@ export function getManagerPersona(world: WorldState, heyaId: string): NPCPersona
     welfareDiscipline,
     riskAppetite,
     perception,
-    mood: (oyakata.mood ?? "content") as OyakataMood,
+    mood: (oyakata.mood ?? "content"),
   };
 }

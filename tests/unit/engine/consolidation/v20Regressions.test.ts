@@ -319,7 +319,7 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
       ...pool,
       candidates,
       pools,
-    } as import("@/engine/types/world").RecruitmentState["talentPool"];
+    };
 
     // Non-vacuous: the NPC fill on its own must consume c-open (the bid
     // pipeline removes won candidates from the `candidates` record).

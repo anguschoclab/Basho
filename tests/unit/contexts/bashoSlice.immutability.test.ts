@@ -83,7 +83,7 @@ describe("P3.4: bashoSlice immutability", () => {
     const originalDay = state.world?.competition.basho?.day;
     const originalMatches = state.world?.competition.basho?.matches;
 
-    bashoSlice(state, { type: "ADVANCE_DAY" } as GameAction);
+    bashoSlice(state, { type: "ADVANCE_DAY" });
 
     expect(state.world?.competition.basho?.day).toBe(originalDay);
     expect(state.world?.competition.basho?.matches).toBe(originalMatches);
@@ -93,7 +93,7 @@ describe("P3.4: bashoSlice immutability", () => {
     const state = makeState(5);
     const originalMatches = state.world?.competition.basho?.matches;
 
-    bashoSlice(state, { type: "SIMULATE_BOUT", boutIndex: 0 } as GameAction);
+    bashoSlice(state, { type: "SIMULATE_BOUT", boutIndex: 0 });
 
     expect(state.world?.competition.basho?.matches).toBe(originalMatches);
   });

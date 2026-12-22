@@ -239,7 +239,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
-    } as WorldState["competition"];
+    };
 
     const preserved = Object.fromEntries(
       Object.entries(world.competition.boutTactics ?? {}).filter(([id]) => id === "future1")
@@ -261,7 +261,7 @@ describe("apply-time replacement — deletion-by-omission negative pin", () => {
     world.competition = {
       ...(world.competition ?? {}),
       boutTactics: { consumed1: "aggressive", future1: "defensive" },
-    } as WorldState["competition"];
+    };
 
     const noopImpact = createImpactBuilder("noop").updateCompetition({ yokozunaVacancyStreak: 1 }).build();
     const filterImpact = createImpactBuilder("filter")

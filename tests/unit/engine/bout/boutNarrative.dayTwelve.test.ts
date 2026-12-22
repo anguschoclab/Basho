@@ -49,7 +49,7 @@ function interviewQuestionLine(
       east,
       west,
       world,
-      { ...result, pbpLines: [] } as BoutResult,
+      { ...result, pbpLines: [] },
       day,
       `seed-d12-int-${i}`
     );
@@ -70,7 +70,7 @@ function snap(
     year: 2026,
     month: 9,
     bashoName: "aki",
-    rank: "maegashira" as Rank,
+    rank: "maegashira",
     division: "makuuchi",
     rankNumber: 5,
     side: "east",
@@ -83,7 +83,7 @@ function snap(
     weight: 150,
     momentum: 0,
     ...overrides,
-  } as CareerSnapshot;
+  };
 }
 
 /** Standings basho with leader + both combatants, division-scoped. */
@@ -105,12 +105,12 @@ function standingsWorld(
     id: "kyushu-2026",
     day: 12,
     standings: new Map(standings),
-  }) as BashoState;
+  });
   const world = makeBoutWorld(east, west, {
     competition: {
       basho: basho,
     },
-  }) as FullWorld;
+  });
   world.rikishi.set(leader.id, leader);
   return world;
 }
@@ -170,7 +170,7 @@ describe("P2 — demotion_watch", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult(),
       12
     );
@@ -192,7 +192,7 @@ describe("P2 — demotion_watch", () => {
       rankNumber: 16,
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.rikishi.set(floor.id, floor);
     const result = narrate(east, west, world, makeBoutResult(), 12);
     expect(tagged(result, "demotion_watch")).toEqual([]);
@@ -217,7 +217,7 @@ describe("P3 — playoff_rematch + playoff_win recording", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult(),
       12
     );
@@ -239,7 +239,7 @@ describe("P3 — playoff_rematch + playoff_win recording", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult(),
       12
     );
@@ -249,8 +249,8 @@ describe("P3 — playoff_rematch + playoff_win recording", () => {
   it("records playoff_win careerHighlights on the winner via resolvePlayoffs", () => {
     const east = createRikishiFixture("p-east", { division: "makuuchi" });
     const west = createRikishiFixture("p-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
-    const basho = createBashoFixture({ bashoName: BASHO, day: 15 }) as BashoState;
+    const world = makeBoutWorld(east, west);
+    const basho = createBashoFixture({ bashoName: BASHO, day: 15 });
     const { winner } = resolvePlayoffs(world, basho, [east.id, west.id]);
     const loserId = winner === east.id ? west.id : east.id;
     const winnerRikishi = world.rikishi.get(winner)!;
@@ -276,7 +276,7 @@ describe("P4 — slapathon", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({ log: [...pushEntries("east", 3), ...pushEntries("west", 3)] }),
       12
     );
@@ -289,7 +289,7 @@ describe("P4 — slapathon", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({ log: [...pushEntries("east", 2), ...pushEntries("west", 2)] }),
       12
     );
@@ -306,7 +306,7 @@ describe("P5/P6 — valiant_loser + loser_near_miss", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({
         winner: "east",
         log: [
@@ -326,7 +326,7 @@ describe("P5/P6 — valiant_loser + loser_near_miss", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({ winner: "east", duration: 40 }),
       12
     );
@@ -339,7 +339,7 @@ describe("P5/P6 — valiant_loser + loser_near_miss", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({
         winner: "east",
         log: [{ phase: "edge_crisis", data: { side: "east", escaped: true } }],
@@ -370,12 +370,12 @@ describe("P7 — followup_delivered", () => {
           tachiaiWonButLost: 2,
         },
       },
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(
       east,
       west,
@@ -402,12 +402,12 @@ describe("P7 — followup_delivered", () => {
           tachiaiWonButLost: 2,
         },
       },
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(
       east,
       west,
@@ -430,7 +430,7 @@ describe("P8 — alternating_records", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult(),
       12
     );
@@ -445,7 +445,7 @@ describe("P8 — alternating_records", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult(),
       12
     );
@@ -472,12 +472,12 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
           edgeFailedConversions: 2,
         },
       },
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     // West (loser) pushed east to the edge but east escaped — 2 prior + 1 new = 3.
     const result = narrate(
       east,
@@ -498,7 +498,7 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({
         winner: "east",
         log: [{ phase: "edge_crisis", data: { side: "east", escaped: true } }],
@@ -521,9 +521,9 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
             ["east", { wins: 5, losses: 4 }],
             ["west", { wins: 5, losses: 4 }],
           ]),
-        }) as BashoState,
+        }),
       },
-    }) as FullWorld;
+    });
     const match: MatchSchedule = {
       boutId: "b-1",
       day: 10,
@@ -570,7 +570,7 @@ describe("P10 — road_back interview", () => {
       ],
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const q = interviewQuestionLine(east, west, world, makeBoutResult(), 12);
     expect(q.length).toBeGreaterThan(0);
     expect(q[0].toLowerCase()).toMatch(/sanyaku|dropped|lower division|back/);
@@ -586,12 +586,12 @@ describe("P11 — mid_basho_return_streak", () => {
     const basho = createBashoFixture({
       day: 12,
       reenteredOnDay: { "r-east": 9 },
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }), 12);
     const lines = tagged(result, "mid_basho_return");
     expect(lines.length).toBeGreaterThan(0);
@@ -615,7 +615,7 @@ describe("P12 — replay mechanics variants", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({ excitementScore: 55, kimarite: "kakenage", duration: 10 }),
       12
     );
@@ -628,7 +628,7 @@ describe("P12 — replay mechanics variants", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({ excitementScore: 55, kimarite: "tsukiotoshi", duration: 10 }),
       12
     );
@@ -641,7 +641,7 @@ describe("P12 — replay mechanics variants", () => {
     const result = narrate(
       east,
       west,
-      makeBoutWorld(east, west) as FullWorld,
+      makeBoutWorld(east, west),
       makeBoutResult({
         excitementScore: 55,
         kimarite: "yorikiri",
@@ -734,7 +734,7 @@ describe("P15 — win_streak interview", () => {
       currentWinStreak: 6,
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const q = interviewQuestionLine(east, west, world, makeBoutResult(), 12);
     expect(q.length).toBeGreaterThan(0);
     expect(q[0].toLowerCase()).toMatch(/consecutive|streak|in a row|winning/);

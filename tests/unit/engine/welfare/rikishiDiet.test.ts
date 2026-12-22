@@ -90,7 +90,7 @@ describe("expected-injury floor", () => {
       activeRikishiIds: new Set(ids),
     });
 
-    const { delta } = calculateWeeklyWelfareDelta(world, heya, heya.welfareState!);
+    const { delta } = calculateWeeklyWelfareDelta(world, heya, heya.welfareState);
     expect(delta).toBeLessThanOrEqual(0);
   });
 
@@ -123,7 +123,7 @@ describe("expected-injury floor", () => {
       activeRikishiIds: new Set(ids),
     });
 
-    const { delta } = calculateWeeklyWelfareDelta(world, heya, heya.welfareState!);
+    const { delta } = calculateWeeklyWelfareDelta(world, heya, heya.welfareState);
     expect(delta).toBeGreaterThan(0);
   });
 });

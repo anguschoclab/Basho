@@ -11,7 +11,7 @@ function makeMovement(overrides: Partial<MovementEvent> = {}): MovementEvent {
     description: "Promoted: makuuchi:Maegashira 10 → makuuchi:Maegashira 7",
     kind: "promotion",
     ...overrides,
-  } as MovementEvent;
+  };
 }
 
 describe("banzuke movement narrative (4.1)", () => {

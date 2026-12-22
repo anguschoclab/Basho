@@ -262,9 +262,9 @@ export function fillVacanciesForNPCWithBidding(
   const first = targetHeyaIds[0];
   const second = targetHeyaIds[1];
   for (const hid of targetHeyaIds) {
-    rivalHeyaMap.set(hid as Id, (hid === first ? second : first) as Id | undefined);
+    rivalHeyaMap.set(hid, (hid === first ? second : first));
   }
-  const balanceMap = recruitmentBalanceMultipliers(world, targetHeyaIds as Id[]);
+  const balanceMap = recruitmentBalanceMultipliers(world, targetHeyaIds);
   // §5.4: heya whose single foreign slot is already consumed (roster or a
   // signed-pending foreign candidate) may not bid on slot-consuming recruits.
   const foreignOccupied = new Map<Id, boolean>();
@@ -283,10 +283,10 @@ export function fillVacanciesForNPCWithBidding(
     const oyakata = world.oyakata.get(heya.oyakataId);
     if (!oyakata) continue;
 
-    const bidPolicy = world.recruitment.npcBidPolicies?.[heyaId as Id];
+    const bidPolicy = world.recruitment.npcBidPolicies?.[heyaId];
     if (!opts?.systemBackfill && bidPolicy && !bidPolicy.shouldBid) continue;
-    const rivalHeyaId = rivalHeyaMap.get(heyaId as Id);
-    const balanceMult = balanceMap.get(heyaId as Id) ?? 1;
+    const rivalHeyaId = rivalHeyaMap.get(heyaId);
+    const balanceMult = balanceMap.get(heyaId) ?? 1;
     const slotOccupied = foreignOccupied.get(heyaId) ?? false;
     const slotAggression = foreignSlotBidAggression(oyakata, {
       heyaHadForeigner: heya.hadForeigner,

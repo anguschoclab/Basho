@@ -39,7 +39,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     activeRikishiIds: new Set(["east", "west"]),
     competition: { basho },
     ...overrides,
-  } as Partial<WorldState>);
+  });
 }
 
 function makeMatch(): MatchSchedule {
@@ -70,7 +70,7 @@ function makeResult(winner: "east" | "west", overrides: Partial<BoutResult> = {}
     inBoutInjury: null,
     isTimeout: false,
     ...overrides,
-  } as BoutResult;
+  };
 }
 
 describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
@@ -87,8 +87,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     });
 
     const impact = applyBoutResult(world, makeMatch(), result);
-    const tc = impact.worldFields?.transientContext as
-      { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
+    const tc = impact.worldFields?.transientContext;
 
     // The override for west should be consumed/cleared
     expect(tc?.dailyInjuryRiskOverrides?.["west"]).toBeUndefined();
@@ -103,8 +102,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const result = makeResult("east");
 
     const impact = applyBoutResult(world, makeMatch(), result);
-    const tc = impact.worldFields?.transientContext as
-      { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
+    const tc = impact.worldFields?.transientContext;
     expect(typeof tc?.dailyInjuryRiskOverrides).toBe("object");
     expect(tc?.dailyInjuryRiskOverrides?.["west"]).toBeUndefined();
   });
@@ -118,8 +116,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const result = makeResult("east");
 
     const impact = applyBoutResult(world, makeMatch(), result);
-    const tc = impact.worldFields?.transientContext as
-      { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
+    const tc = impact.worldFields?.transientContext;
     expect(tc?.dailyInjuryRiskOverrides?.["r3"]).toBe(1.5);
     expect(tc?.dailyInjuryRiskOverrides?.["west"]).toBeUndefined();
   });
@@ -130,8 +127,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
 
     const impact = applyBoutResult(world, makeMatch(), result);
     // Should not crash; transientContext may or may not be in the impact
-    const tc = impact.worldFields?.transientContext as
-      { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
+    const tc = impact.worldFields?.transientContext;
     // No override was set, so nothing to clear
     expect(tc?.dailyInjuryRiskOverrides ?? {}).toEqual({});
   });
@@ -147,8 +143,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const result = makeResult("east");
 
     const impact = applyBoutResult(world, makeMatch(), result);
-    const tc = impact.worldFields?.transientContext as
-      { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
+    const tc = impact.worldFields?.transientContext;
     // Winner's override should now be cleared from the impact
     expect(tc?.dailyInjuryRiskOverrides?.["east"]).toBeUndefined();
   });

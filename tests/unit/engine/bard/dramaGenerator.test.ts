@@ -39,7 +39,7 @@ describe("dramaGenerator", () => {
       });
       // Run multiple times to hit different eventType branches
       for (let i = 0; i < 20; i++) {
-        const w = { ...world, week: i + 1 } as WorldState;
+        const w = { ...world, week: i + 1 };
         const result = processDramaTick(w);
         expect(result).toBeTruthy();
       }
@@ -55,7 +55,7 @@ describe("dramaGenerator", () => {
       });
       // Run multiple times to hit scandal branch which iterates activeRikishiIds
       for (let i = 0; i < 20; i++) {
-        const w = { ...world, week: i + 1 } as WorldState;
+        const w = { ...world, week: i + 1 };
         const result = processDramaTick(w);
         expect(result).toBeTruthy();
       }

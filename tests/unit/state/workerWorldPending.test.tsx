@@ -46,7 +46,7 @@ function resetStore() {
 }
 
 function makeState(world: WorldState | null, uiWorldRevision = 0): GameState {
-  return { ...initialGameState, world, uiWorldRevision } as GameState;
+  return { ...initialGameState, world, uiWorldRevision };
 }
 
 function pendingFacet(): boolean {

@@ -9,9 +9,6 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import type {
   TrainingIntensity,
-  TrainingFocus,
-  StyleBias,
-  RecoveryEmphasis,
 } from "@/engine/types/training";
 import type { DietRegimen } from "@/engine/types/economy";
 import { getPlayerHeya } from "@/engine/core/queries";
@@ -351,9 +348,9 @@ function setTrainingIntensity(
     heyaId,
     activeProfile: {
       intensity: intensity as TrainingIntensity,
-      focus: (cp?.focus ?? "neutral") as TrainingFocus,
-      styleBias: (cp?.styleBias ?? "neutral") as StyleBias,
-      recovery: (cp?.recovery ?? "normal") as RecoveryEmphasis,
+      focus: (cp?.focus ?? "neutral"),
+      styleBias: (cp?.styleBias ?? "neutral"),
+      recovery: (cp?.recovery ?? "normal"),
     },
     focusSlots: current?.focusSlots ?? [],
   });
@@ -508,7 +505,7 @@ function applyDegeikoInviteOutcome(
   if (optionId === "accept") {
     const state = world.training?.heyaStates?.get(invite.fromHeyaId);
     builder.updateTrainingState(invite.fromHeyaId, {
-      ...(state ?? { heyaId: invite.fromHeyaId, activeProfile: {} as never, focusSlots: [] }),
+      ...(state ?? { heyaId: invite.fromHeyaId, activeProfile: {}, focusSlots: [] }),
       pendingDegeiko: {
         targetHeyaId: hostHeyaId,
         week: world.week,

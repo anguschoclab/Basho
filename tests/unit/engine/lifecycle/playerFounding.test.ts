@@ -90,7 +90,7 @@ describe("foundPlayerStable — effects", () => {
     // The old stable paid the seed and took a JSA caretaker.
     const old = next.heyas.get("player_h")!;
     expect(old.funds).toBe(FOUNDING_SEED_FUNDS);
-    const trustee = next.oyakata.get(old.oyakataId!);
+    const trustee = next.oyakata.get(old.oyakataId);
     expect(trustee?.isCaretaker).toBe(true);
     expect(old.oyakataId).not.toBe("player_o");
 

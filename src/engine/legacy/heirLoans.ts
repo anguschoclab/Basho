@@ -78,7 +78,7 @@ function computeHighestRank(rikishi: Rikishi | RetiredRikishiSummary): Rank {
   let best: Rank = rikishi.rank;
   let bestTier = RANK_HIERARCHY[best]?.tier ?? 99;
   for (const snap of rikishi.careerHistory ?? []) {
-    const tier = RANK_HIERARCHY[snap.rank as Rank]?.tier ?? 99;
+    const tier = RANK_HIERARCHY[snap.rank]?.tier ?? 99;
     if (tier < bestTier) {
       best = snap.rank;
       bestTier = tier;

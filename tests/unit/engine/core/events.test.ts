@@ -53,7 +53,7 @@ describe("events.test.ts - Core Bus", () => {
       const world = createWorldFixture();
 
       const event = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Test Event",
         summary: "This is a test event.",
@@ -73,7 +73,7 @@ describe("events.test.ts - Core Bus", () => {
       const world = createWorldFixture();
 
       const event1 = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Duplicate Me",
         summary: "A test.",
@@ -82,7 +82,7 @@ describe("events.test.ts - Core Bus", () => {
       });
 
       const event2 = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Duplicate Me Again",
         summary: "Another test.",
@@ -98,7 +98,7 @@ describe("events.test.ts - Core Bus", () => {
       const world = createWorldFixture();
 
       const event1 = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Auto",
         summary: "A",
@@ -107,7 +107,7 @@ describe("events.test.ts - Core Bus", () => {
       });
 
       const event2 = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Auto", // Same title, same type, same heya, same week = same default dedupe key
         summary: "B",
@@ -124,7 +124,7 @@ describe("events.test.ts - Core Bus", () => {
       world.dayIndexGlobal = 1;
 
       const originalEvent = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Target Event",
         summary: "First occurrence",
@@ -136,7 +136,7 @@ describe("events.test.ts - Core Bus", () => {
       world.narrative.events.log = [];
 
       const duplicateEvent = logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "Target Event",
         summary: "Second occurrence",
@@ -156,7 +156,7 @@ describe("events.test.ts - Core Bus", () => {
 
       // Older event
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "T1",
         summary: "S1",
@@ -167,7 +167,7 @@ describe("events.test.ts - Core Bus", () => {
 
       // Newer event
       logEngineEvent(world, {
-        type: "BASHO_STATUS" as EngineEventType,
+        type: "BASHO_STATUS",
         category: "basho",
         title: "T2",
         summary: "S2",
@@ -177,7 +177,7 @@ describe("events.test.ts - Core Bus", () => {
 
       // Same time event
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "T3",
         summary: "S3",
@@ -195,7 +195,7 @@ describe("events.test.ts - Core Bus", () => {
     it("filters by category", () => {
       const world = createWorldFixture();
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "injury",
         title: "T1",
         summary: "S1",
@@ -203,7 +203,7 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "career",
         title: "T2",
         summary: "S2",
@@ -219,7 +219,7 @@ describe("events.test.ts - Core Bus", () => {
     it("filters by minImportance", () => {
       const world = createWorldFixture();
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "injury",
         importance: "minor",
         title: "T1",
@@ -228,7 +228,7 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
       logEngineEvent(world, {
-        type: "GOVERNANCE_RULING" as EngineEventType,
+        type: "GOVERNANCE_RULING",
         category: "injury",
         importance: "headline",
         title: "T2",
@@ -386,7 +386,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
       events.log.push(
         {
           id: "durable-career",
-          type: "LIFECYCLE_EVENT" as EngineEventType,
+          type: "LIFECYCLE_EVENT",
           category: "career",
           importance: "minor",
           year: 2026,
@@ -401,7 +401,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
         },
         {
           id: "durable-headline",
-          type: "FINANCIAL_ALERT" as EngineEventType,
+          type: "FINANCIAL_ALERT",
           category: "economy",
           importance: "headline",
           year: 2026,
@@ -419,7 +419,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
       const noiseCount = MAX_LIVE_EVENT_LOG + EVENT_LOG_TRIM_SLACK + 10;
       for (let i = 0; i < noiseCount; i++) {
         logEngineEvent(world, {
-          type: "TRAINING_UPDATE" as EngineEventType,
+          type: "TRAINING_UPDATE",
           category: "training",
           title: `noise-${i}`,
           summary: "n",

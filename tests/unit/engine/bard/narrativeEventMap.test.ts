@@ -87,7 +87,7 @@ describe("narrativeEventMap", () => {
     it("importance values are valid EventImportance strings", () => {
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        expect(VALID_IMPORTANCES).toContain(entry!.importance);
+        expect(VALID_IMPORTANCES).toContain(entry.importance);
       }
     });
   });
@@ -104,7 +104,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "title");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.titlePath, ctx);
+        const res = BardEngine.resolve(rng, entry.titlePath, ctx);
         expect(res.text.length).toBeGreaterThan(0);
       }
     });
@@ -113,7 +113,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "summary");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.summaryPath, ctx);
+        const res = BardEngine.resolve(rng, entry.summaryPath, ctx);
         expect(res.text.length).toBeGreaterThan(0);
       }
     });
@@ -122,7 +122,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "title-missing");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.titlePath, ctx);
+        const res = BardEngine.resolve(rng, entry.titlePath, ctx);
         expect(res.text).not.toContain("[MISSING:");
       }
     });
@@ -131,7 +131,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "summary-missing");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.summaryPath, ctx);
+        const res = BardEngine.resolve(rng, entry.summaryPath, ctx);
         expect(res.text).not.toContain("[MISSING:");
       }
     });
@@ -140,7 +140,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "title-leak");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.titlePath, ctx);
+        const res = BardEngine.resolve(rng, entry.titlePath, ctx);
         expect(res.text).not.toContain("%");
         expect(res.text).not.toContain("{{");
       }
@@ -150,7 +150,7 @@ describe("narrativeEventMap", () => {
       const rng = rngFromSeed("test-map", "narrative", "summary-leak");
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        const res = BardEngine.resolve(rng, entry!.summaryPath, ctx);
+        const res = BardEngine.resolve(rng, entry.summaryPath, ctx);
         expect(res.text).not.toContain("%");
         expect(res.text).not.toContain("{{");
       }

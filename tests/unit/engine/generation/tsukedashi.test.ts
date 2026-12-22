@@ -22,7 +22,7 @@ describe("tsukedashi expiry gate", () => {
     const world = baseWorld();
     const cand = createCandidate("c1", {
       tsukedashi: "makushita",
-    } as Partial<TalentCandidate>);
+    });
     (cand as TalentCandidate & { tsukedashiExpiryYear?: number }).tsukedashiExpiryYear = 2025;
     expect(isCandidateSignable(world, cand, "h1")).toBe(false);
   });

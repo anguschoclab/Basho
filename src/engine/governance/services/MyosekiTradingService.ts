@@ -67,7 +67,7 @@ export function returnLeasedMyoseki(
     `tx_${myosekiId}_return_${stock.holderId}_${stock.ownerId}_${world.year ?? 0}_${world.week ?? 0}_0`
   );
   const tx: MyosekiTransaction = {
-    id: rng.uuid("MT") as Id,
+    id: rng.uuid("MT"),
     date: `${world.year}-W${world.week || 1}`,
     myosekiId,
     type: "return",

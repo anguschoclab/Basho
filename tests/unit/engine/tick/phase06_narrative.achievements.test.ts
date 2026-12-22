@@ -33,7 +33,7 @@ function ev(
     title: `${type} title`,
     summary: `${type} summary`,
     data: opts.dataRikishiId ? { rikishiId: opts.dataRikishiId } : {},
-  } as EngineEvent;
+  };
 }
 
 function filler(i: number): EngineEvent {
@@ -129,7 +129,7 @@ describe("deriveRecentAchievements — roster-scoped paths", () => {
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
         ...lastBasho,
-      } as BashoResult,
+      },
     ];
     return world;
   }

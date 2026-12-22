@@ -95,12 +95,12 @@ export function resolveContainerPath(world: WorldState, path: string): unknown {
 export function withContainerPath(world: WorldState, path: string, value: unknown): WorldState {
   const parts = path.split(".");
   if (parts.length === 1) {
-    return { ...world, [parts[0]]: value } as WorldState;
+    return { ...world, [parts[0]]: value };
   }
   const [head, ...rest] = parts;
   const parent = (world as unknown as Record<string, unknown>)[head];
   const inner = withContainerPath((parent ?? {}) as WorldState, rest.join("."), value);
-  return { ...world, [head]: inner } as WorldState;
+  return { ...world, [head]: inner };
 }
 
 export function applyEntityUpdates(

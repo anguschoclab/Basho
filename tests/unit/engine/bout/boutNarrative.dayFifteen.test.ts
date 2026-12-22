@@ -36,14 +36,14 @@ const tagged = (r: BoutResult, tag: PbpTag) =>
 function sanshoEvent(rikishiId: string, condition: string, prize?: string): EngineEvent {
   return {
     id: `ev-sansho-${rikishiId}-${condition}`,
-    type: "SANSHO_CONDITIONAL" as EngineEvent["type"],
+    type: "SANSHO_CONDITIONAL",
     year: 2026,
     week: 46,
     day: 15,
     phase: "basho" as EngineEvent["phase"],
-    category: "banzuke_committee" as EngineEvent["category"],
+    category: "banzuke_committee",
     importance: "minor",
-    scope: "rikishi" as EngineEvent["scope"],
+    scope: "rikishi",
     rikishiId,
     title: "Sansho conditional",
     summary: "test",
@@ -64,7 +64,7 @@ function worldWithSansho(east: Rikishi, west: Rikishi, events: EngineEvent[]): W
       [east.id, { wins: 8, losses: 6 }],
       [west.id, { wins: 8, losses: 6 }],
     ]),
-  }) as BashoState;
+  });
   return makeBoutWorld(east, west, {
     currentBasho: basho,
     events: { version: "1.0.0", log: events, dedupe: {} },
@@ -122,7 +122,7 @@ describe("AA3 — title-decider beat (must win to force playoff)", () => {
     const basho = createBashoFixture({
       day: 15,
       standings: new Map(standings.map(([id, wins]) => [id, { wins, losses: 14 - wins }])),
-    }) as BashoState;
+    });
     return makeBoutWorld(east, west, { currentBasho: basho });
   }
 
@@ -208,7 +208,7 @@ describe("AA3 — title-decider beat (must win to force playoff)", () => {
         [west.id, { wins: 8, losses: 6 }],
         [leader.id, { wins: 13, losses: 1 }],
       ]),
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     world.rikishi.set(leader.id, leader);
     const r = narrate(east, west, world, makeBoutResult(), 14);
@@ -224,7 +224,7 @@ describe("AA5 — clean-call edge extension", () => {
         [east.id, { wins: 8, losses: 6 }],
         [west.id, { wins: 8, losses: 6 }],
       ]),
-    }) as BashoState;
+    });
     return makeBoutWorld(east, west, { currentBasho: basho });
   }
 
@@ -285,7 +285,7 @@ describe("AA8 — yokozuna showdown recall", () => {
         [east.id, { wins: 13, losses: 1 }],
         [west.id, { wins: 13, losses: 1 }],
       ]),
-    }) as BashoState;
+    });
     return makeBoutWorld(east, west, { currentBasho: basho });
   }
 
@@ -356,7 +356,7 @@ describe("AA17 — interview additions", () => {
         [east.id, { wins: 7, losses: 7 }],
         [west.id, { wins: 7, losses: 7 }],
       ]),
-    }) as BashoState;
+    });
     return makeBoutWorld(east, west, {
       currentBasho: basho,
       events: { version: "1.0.0", log: events, dedupe: {} },
@@ -447,7 +447,7 @@ describe("AA17 — interview additions", () => {
         [west.id, { wins: 7, losses: 7 }],
         [leader.id, { wins: 14, losses: 0 }],
       ]),
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     world.rikishi.set(leader.id, leader);
     let asked = 0;
@@ -489,7 +489,7 @@ describe("AA17 — interview additions", () => {
         [west.id, { wins: 9, losses: 5 }],
         [leader.id, { wins: 14, losses: 0 }],
       ]),
-    }) as BashoState;
+    });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     world.rikishi.set(leader.id, leader);
     let asked = 0;
@@ -516,7 +516,7 @@ describe("AA2 — double-digit oldest variant", () => {
       currentBashoLosses: 5,
     });
     const west = createRikishiFixture("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const basho = createBashoFixture({ day: 14 }) as BashoState;
+    const basho = createBashoFixture({ day: 14 });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
     const lines = tagged(r, "double_digit");
@@ -533,7 +533,7 @@ describe("AA2 — double-digit oldest variant", () => {
       currentBashoLosses: 5,
     });
     const west = createRikishiFixture("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const basho = createBashoFixture({ day: 14 }) as BashoState;
+    const basho = createBashoFixture({ day: 14 });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
     const lines = tagged(r, "double_digit");

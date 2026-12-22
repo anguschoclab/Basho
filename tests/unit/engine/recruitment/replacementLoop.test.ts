@@ -23,7 +23,7 @@ function buildStabilityWorld(): WorldState {
 
   // Player heya first, then 5 NPC heyas
   for (let i = 0; i < HEYA_COUNT; i++) {
-    const heyaId = `heya-${i}` as Id;
+    const heyaId = `heya-${i}`;
     const ids: string[] = [];
     // Distribute target across 5 NPC heyas (player excluded from auto-fill)
     const perHeya = i === 0 ? 0 : POPULATION_TARGET / (HEYA_COUNT - 1);
@@ -35,7 +35,7 @@ function buildStabilityWorld(): WorldState {
       activeIds.add(rId);
     }
     const heya = createHeyaFixture(heyaId, {
-      oyakataId: `oyakata-${heyaId}` as Id,
+      oyakataId: `oyakata-${heyaId}`,
       rikishiIds: ids,
       rosterTarget: 30,
     });
@@ -51,24 +51,24 @@ function buildStabilityWorld(): WorldState {
 
   for (let i = 0; i < 300; i++) {
     const cId = `cand-hs-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
     });
     hiddenHs.push(cId);
   }
   for (let i = 0; i < 300; i++) {
     const cId = `cand-uni-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
     });
     hiddenUni.push(cId);
   }
   for (let i = 0; i < 300; i++) {
     const cId = `cand-for-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
     });
     hiddenFor.push(cId);
@@ -87,7 +87,7 @@ function buildStabilityWorld(): WorldState {
     cyclePhase: "pre_basho",
     week: 1,
     dayIndexGlobal: 0,
-    playerHeyaId: "heya-0" as Id,
+    playerHeyaId: "heya-0",
     heyas,
     rikishi,
     activeRikishiIds: activeIds,

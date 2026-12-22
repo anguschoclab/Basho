@@ -76,7 +76,7 @@ describe("phase01_daily_welfare", () => {
     const update = getRikishiUpdate(world, rikishi.id);
 
     expect(assertDefined(update).weight).toBeCloseTo(140 - WEIGHT_LOSS_STARVATION, 5);
-    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_STARVATION, 5);
+    expect(assertDefined(update).stats.mental).toBeCloseTo(50 - MENTAL_LOSS_STARVATION, 5);
   });
 
   it("applies heavy_bulk diet: increases weight, reduces mental", () => {
@@ -84,7 +84,7 @@ describe("phase01_daily_welfare", () => {
     const update = getRikishiUpdate(world, rikishi.id);
 
     expect(assertDefined(update).weight).toBeCloseTo(140 + WEIGHT_GAIN_HIGH_CALORIE, 5);
-    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_POOR, 5);
+    expect(assertDefined(update).stats.mental).toBeCloseTo(50 - MENTAL_LOSS_POOR, 5);
   });
 
   it("applies premium diet: increases weight, increases mental, recovers fatigue", () => {
@@ -92,7 +92,7 @@ describe("phase01_daily_welfare", () => {
     const update = getRikishiUpdate(world, rikishi.id);
 
     expect(assertDefined(update).weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
-    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 + MENTAL_GAIN_GOOD, 5);
+    expect(assertDefined(update).stats.mental).toBeCloseTo(50 + MENTAL_GAIN_GOOD, 5);
     // Premium recovers 1 fatigue + base recovery of 0.3
     expect(assertDefined(update).fatigue).toBeLessThan(10);
   });

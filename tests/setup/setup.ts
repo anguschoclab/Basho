@@ -44,7 +44,7 @@ beforeAll(() => {
 beforeAll(() => {
   if (!hasDOM) return;
   if (!window.matchMedia) {
-    window.matchMedia = ((query: string) => ({
+    window.matchMedia = (query: string) => ({
       matches: false,
       media: query,
       onchange: null,
@@ -53,7 +53,7 @@ beforeAll(() => {
       addEventListener: () => {},
       removeEventListener: () => {},
       dispatchEvent: () => false,
-    })) as unknown as typeof window.matchMedia;
+    });
   }
 });
 
@@ -70,7 +70,7 @@ beforeAll(() => {
       observe() {}
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver;
+    };
   }
 });
 
@@ -108,7 +108,7 @@ function createInMemoryLocalStorage(): Storage {
     },
     key(index: number) {
       const keys = Array.from(store.keys());
-      return index >= 0 && index < keys.length ? (keys[index] as string) : null;
+      return index >= 0 && index < keys.length ? (keys[index]) : null;
     },
     removeItem(key: string) {
       store.delete(key);
@@ -121,8 +121,8 @@ function createInMemoryLocalStorage(): Storage {
 
 function ensureLocalStorage(): Storage {
   const existing = Reflect.get(globalThis, "localStorage");
-  if (existing && typeof (existing as Storage).getItem === "function") {
-    return existing as Storage;
+  if (existing && typeof (existing).getItem === "function") {
+    return existing;
   }
   const polyfill = createInMemoryLocalStorage();
   // Replace Node 26's native lazy getter (non-configurable at the global level

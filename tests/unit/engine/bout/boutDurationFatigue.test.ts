@@ -57,7 +57,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
         ]),
         isActive: true,
       }),
-    } as WorldState["competition"],
+    },
   });
 }
 

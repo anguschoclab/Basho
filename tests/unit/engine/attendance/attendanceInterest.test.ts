@@ -76,7 +76,7 @@ describe("public interest drift", () => {
     });
     const heya = createHeyaFixture("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);
-    const basho = completedBasho(world as ReturnType<typeof makeWorldWithStars>, 0.4);
+    const basho = completedBasho(world, 0.4);
     const next = computeConcludedLeagueAttendance(world, basho);
     expect(next.publicInterest).toBeLessThan(50);
   });

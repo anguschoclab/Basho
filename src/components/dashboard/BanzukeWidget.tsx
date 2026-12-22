@@ -99,7 +99,7 @@ const BanzukeList = React.memo(({ topRanked }: { topRanked: BanzukeEntry[] }) =>
           shikona={entry.shikona}
           rank={entry.rank}
           rankNumber={entry.rankNumber}
-          side={entry.side as "east" | "west"}
+          side={entry.side}
           record={entry.record}
           isPlayer={isPlayer}
           i={i}

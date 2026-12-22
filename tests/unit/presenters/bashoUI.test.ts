@@ -81,7 +81,7 @@ describe("Basho UI Presenters", () => {
       mockMap.set("r_123", createRikishiFixture("r_123", { shikona: "Hakuho" }));
 
       const world: Partial<WorldState> = {
-        rikishi: mockMap as IdMapRuntime<Rikishi>,
+        rikishi: mockMap,
       };
 
       const result = projectBashoSummary(

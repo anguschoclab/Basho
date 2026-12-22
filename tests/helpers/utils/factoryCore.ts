@@ -56,7 +56,7 @@ function baseStats(): RikishiStats {
       mochikyukinPoints: 0,
       specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
     },
-  } as RikishiStats;
+  };
 }
 
 /**
@@ -424,7 +424,7 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
     records: { allTime: emptyBoards(), active: emptyBoards() },
     globalKimariteStats: {},
     ...nested,
-  } as WorldState["history"];
+  };
 }
 
 function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
@@ -463,7 +463,7 @@ function narrativeFromOverrides(overrides: MockWorldOverrides): WorldState["narr
   const nested = {
     events: { version: "1.0.0" as const, log: [], dedupe: {} },
     ...(overrides.narrative ?? {}),
-  } as WorldState["narrative"];
+  };
   if (overrides.events !== undefined) nested.events = overrides.events;
   if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
   if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
@@ -484,7 +484,7 @@ function decisionsFromOverrides(overrides: MockWorldOverrides): WorldState["deci
     nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
   if (overrides.pendingDegeikoInvites !== undefined)
     nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
-  return nested as WorldState["decisions"];
+  return nested;
 }
 
 /**
@@ -610,7 +610,7 @@ export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldSta
     competition: competitionFromOverrides(overrides),
     narrative: narrativeFromOverrides(overrides),
     decisions: decisionsFromOverrides(overrides),
-  } as WorldState;
+  };
 }
 
 
@@ -799,7 +799,7 @@ export function createStaff(
     competenceBands: { primary: "strong" },
     heyaId: "heya_default",
     ...overrides,
-  } as Staff;
+  };
 }
 
 export function createCandidate(
@@ -841,7 +841,7 @@ export function createCandidate(
     talentSeed: 50,
     temperament: { discipline: 50, volatility: 30 },
     ...overrides,
-  } as TalentCandidate;
+  };
 }
 
 // ── Verbatim-relocated utils singles ────────────────────────────────────
@@ -984,14 +984,14 @@ export function mockHeyaBrandIdentity(
       "waves",
       "mountain",
       "rising_sun",
-    ]) as HeyaBrandIdentity["crestMotif"],
+    ]),
     crestStyle: rng.pick([
       "circular",
       "shield",
       "diamond",
       "oval",
       "square",
-    ]) as HeyaBrandIdentity["crestStyle"],
+    ]),
     traditionLevel: 0.5 + rng.next() * 0.5, // 0.5-1.0
     createdAt: { year: DEFAULT_START_YEAR, basho: "hatsu" },
     ...overrides,
@@ -1023,7 +1023,7 @@ export function mockKeshoMawashi(overrides: Partial<KeshoMawashi> = {}): KeshoMa
     },
     description: overrides.description || "An elegant ceremonial apron",
     ...overrides,
-  } as KeshoMawashi;
+  };
 }
 
 export function mockYokozunaTsuna(overrides: Partial<YokozunaTsuna> = {}): YokozunaTsuna {
@@ -1036,7 +1036,7 @@ export function mockYokozunaTsuna(overrides: Partial<YokozunaTsuna> = {}): Yokoz
     displayedOnProfile: overrides.displayedOnProfile ?? true,
     isRetired: overrides.isRetired ?? false,
     ...overrides,
-  } as YokozunaTsuna;
+  };
 }
 
 export function mockHeyaWithBrand(
@@ -1076,7 +1076,7 @@ export function mockRikishiWithKesho(
     tier,
   });
 
-  return rikishi as Rikishi & { keshoMawashi: KeshoMawashi };
+  return rikishi;
 }
 
 export function makeMockWorldWithBrands(
@@ -1095,7 +1095,7 @@ export function makeMockWorldWithBrands(
   return {
     ...world,
     heyaBrandIdentities,
-  } as WorldState & { heyaBrandIdentities: Map<Id, HeyaBrandIdentity> };
+  };
 }
 
 export function mockPerceptionSnapshot(

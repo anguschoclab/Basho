@@ -20,13 +20,13 @@ describe("foreign pipeline — open-slot pursuit", () => {
     heyaOverrides?: Parameters<typeof createHeyaFixture>[1];
     candidates: TalentCandidate[];
   }) {
-    const oyakata = createOyakataFixture("oy-1" as Id, {
+    const oyakata = createOyakataFixture("oy-1", {
       heyaId: HEYA,
       age: 50,
       ...opts.oyakataOverrides,
     });
     const heya = createHeyaFixture(HEYA, {
-      oyakataId: "oy-1" as Id,
+      oyakataId: "oy-1",
       rikishiIds: [],
       ...opts.heyaOverrides,
     });
@@ -41,7 +41,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
       .map((c) => c.candidateId);
     return createWorldFixture({
       heyas: new Map([[HEYA, heya]]),
-      oyakata: new Map([["oy-1" as Id, oyakata]]),
+      oyakata: new Map([["oy-1", oyakata]]),
       rikishi: new Map(),
       week: 1,
       recruitment: { talentPool: pool },
@@ -50,8 +50,8 @@ describe("foreign pipeline — open-slot pursuit", () => {
   }
 
   function foreigner(id: string, talentSeed: number): TalentCandidate {
-    return createCandidate(id as Id, {
-      candidateId: id as Id,
+    return createCandidate(id, {
+      candidateId: id,
       nationality: "Mongolia",
       talentSeed,
       availabilityState: "available",
@@ -59,8 +59,8 @@ describe("foreign pipeline — open-slot pursuit", () => {
   }
 
   function domestic(id: string, talentSeed: number): TalentCandidate {
-    return createCandidate(id as Id, {
-      candidateId: id as Id,
+    return createCandidate(id, {
+      candidateId: id,
       nationality: "Japan",
       talentSeed,
       availabilityState: "available",
@@ -104,7 +104,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   });
 
   it("pipeline bonus raises an established channel's aggression above the base", () => {
-    const o = createOyakataFixture("oy-x" as Id, { age: 50 });
+    const o = createOyakataFixture("oy-x", { age: 50 });
     const base = foreignSlotBidAggression(o);
     const pipelined = foreignSlotBidAggression(o, { heyaHadForeigner: true });
     expect(pipelined).toBeGreaterThan(base);

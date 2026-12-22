@@ -47,7 +47,7 @@ function makeMockCtx() {
     },
     set lineCap(_v: CanvasLineCap) {},
     get lineCap() {
-      return "butt" as CanvasLineCap;
+      return "butt";
     },
     set font(_v: string) {},
     get font() {
@@ -55,11 +55,11 @@ function makeMockCtx() {
     },
     set textAlign(_v: CanvasTextAlign) {},
     get textAlign() {
-      return "start" as CanvasTextAlign;
+      return "start";
     },
     set textBaseline(_v: CanvasTextBaseline) {},
     get textBaseline() {
-      return "alphabetic" as CanvasTextBaseline;
+      return "alphabetic";
     },
     set globalAlpha(_v: number) {},
     get globalAlpha() {

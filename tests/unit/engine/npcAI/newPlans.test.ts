@@ -40,7 +40,7 @@ function basePerception(
     alignmentScore: 50,
     styleBias: "neutral",
     ...over,
-  } as PerceptionSnapshot;
+  };
 }
 
 function buildCtx(overrides: Partial<AIContext> = {}, perceptionOverrides = {}): AIContext {

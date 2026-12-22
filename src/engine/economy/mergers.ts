@@ -259,7 +259,7 @@ function transferRosterAcrossMerger(
       update.grandfatheredForeignCount = (target.grandfatheredForeignCount ?? 0) + excess;
     }
   }
-  builder.updateHeya(target.id, update as never);
+  builder.updateHeya(target.id, update);
   return transferredRikishiIds;
 }
 

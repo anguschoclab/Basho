@@ -931,7 +931,7 @@ function beatDivisionSplit(p: PbpPipeline): void {
       BardEngine.resolve(preBoutRng, "pre_bout.division_split", {
         SHIKONA: r.shikona,
         LOWER_DIVISION: W9_DIVISION_LABELS[bestDivision] ?? bestDivision,
-        CURRENT_DIVISION: W9_DIVISION_LABELS[r.division as Division] ?? r.division,
+        CURRENT_DIVISION: W9_DIVISION_LABELS[r.division] ?? r.division,
         rikishiId: r.id,
       }).text,
       "pre_bout",

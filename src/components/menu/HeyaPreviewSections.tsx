@@ -107,7 +107,7 @@ function RosterRow({
   onSelect: (rikishi: UIRikishi) => void;
 }) {
   const r = entry;
-  const rankInfo = RANK_HIERARCHY[r.rikishi.rank as keyof typeof RANK_HIERARCHY];
+  const rankInfo = RANK_HIERARCHY[r.rikishi.rank];
   const isSekitori = !!rankInfo?.isSekitori;
   const rankLabel = rankInfo?.nameJa ?? String(r.rikishi.rank ?? "");
 

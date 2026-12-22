@@ -55,7 +55,7 @@ function interviewQuestionLine(
       east,
       west,
       world,
-      { ...result, pbpLines: [] } as BoutResult,
+      { ...result, pbpLines: [] },
       day,
       `seed-d11-int-${i}`
     );
@@ -123,7 +123,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
   it("fires first_breakthrough (not domination) when a 0-5 underdog finally wins", () => {
     const east = createRikishiFixture("r-east", { division: "makuuchi" });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.narrative.rivalriesState = rivalryOf(east.id, west.id, 0, 5, 5);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
@@ -136,7 +136,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
   it("fires chipped_away (not domination) when a 1-5 trailer wins", () => {
     const east = createRikishiFixture("r-east", { division: "makuuchi" });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.narrative.rivalriesState = rivalryOf(east.id, west.id, 1, 5, 6);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
@@ -149,7 +149,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
   it("still fires domination when the 5-0 leader extends to 6-0", () => {
     const east = createRikishiFixture("r-east", { division: "makuuchi" });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.narrative.rivalriesState = rivalryOf(east.id, west.id, 5, 0, 5);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
@@ -161,7 +161,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
   it("fires giant_killer_h2h when a maegashira leads a yokozuna/ozeki 2-1", () => {
     const east = createRikishiFixture("r-east", { rank: "maegashira", division: "makuuchi" });
     const west = createRikishiFixture("r-west", { rank: "yokozuna", division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.narrative.rivalriesState = rivalryOf(east.id, west.id, 2, 1, 3);
     const result = narrate(east, west, world);
     expect(tagged(result, "upset").some((t) => /2.*1/.test(t))).toBe(true);
@@ -186,7 +186,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     ];
     const east = createRikishiFixture("r-east", { division: "makuuchi", history });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.narrative.rivalriesState = rivalryOf(east.id, west.id, 5, 8, 13);
     const result = narrate(east, west, world);
     const lines = tagged(result, "rivalry");
@@ -215,12 +215,12 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
           lastHenkaDay: 10,
         },
       },
-    }) as BashoState;
+    });
     const worldYest = makeBoutWorld(east, west, {
       competition: {
         basho: bashoYesterday,
       },
-    }) as FullWorld;
+    });
     expect(
       tagged(narrate(east, west, worldYest, makeBoutResult(), 11), "post_henka_scrutiny").length
     ).toBeGreaterThan(0);
@@ -245,9 +245,9 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
             ["east", { wins: 5, losses: 4 }],
             ["west", { wins: 5, losses: 4 }],
           ]),
-        }) as BashoState,
+        }),
       },
-    }) as FullWorld;
+    });
     const match: MatchSchedule = {
       boutId: "b-1",
       day: 10,
@@ -300,7 +300,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       currentBashoLosses: 3,
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     world.history.records.allTime.oldestMakuuchiKachiKoshi = [
       {
         rikishiId: "kyokutenho",
@@ -325,7 +325,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       currentBashoLosses: 3,
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east42, west) as FullWorld;
+    const world = makeBoutWorld(east42, west);
     world.history.records.allTime.oldestMakuuchiKachiKoshi = [];
     const lines = tagged(narrate(east42, west, world), "oldest_kachi_record");
     expect(lines.length).toBeGreaterThan(0);
@@ -340,7 +340,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       currentBashoLosses: 3,
     });
     expect(
-      tagged(narrate(east9, west, makeBoutWorld(east9, west) as FullWorld), "oldest_kachi_record")
+      tagged(narrate(east9, west, makeBoutWorld(east9, west)), "oldest_kachi_record")
     ).toEqual([]);
 
     // Under age 38
@@ -352,7 +352,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       currentBashoLosses: 3,
     });
     expect(
-      tagged(narrate(east30, west, makeBoutWorld(east30, west) as FullWorld), "oldest_kachi_record")
+      tagged(narrate(east30, west, makeBoutWorld(east30, west)), "oldest_kachi_record")
     ).toEqual([]);
   });
 
@@ -366,7 +366,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       careerHistory: [snap(8, 7), snap(8, 7)],
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const worldOld = makeBoutWorld(eastOld, west) as FullWorld;
+    const worldOld = makeBoutWorld(eastOld, west);
     const qOld = interviewQuestionLine(eastOld, west, worldOld, makeBoutResult(), 11);
     expect(qOld.length).toBeGreaterThan(0);
     expect(qOld[0]).toContain("42");
@@ -379,7 +379,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
       currentBashoLosses: 3,
       careerHistory: [snap(8, 7), snap(8, 7)],
     });
-    const worldFast = makeBoutWorld(eastFast, west) as FullWorld;
+    const worldFast = makeBoutWorld(eastFast, west);
     const qFast = interviewQuestionLine(eastFast, west, worldFast, makeBoutResult(), 11);
     expect(qFast.length).toBeGreaterThan(0);
     expect(qFast[0].toLowerCase()).toMatch(
@@ -394,7 +394,7 @@ describe("O4 — battle_for_kachi, kachi_drought, make_koshi_staved_off, kachi_d
   it("fires battle_for_kachi for 7-3 vs 7-3 and skips 7-7 vs 7-7", () => {
     const east = createRikishiFixture("r-east", { currentBashoWins: 7, currentBashoLosses: 3 });
     const west = createRikishiFixture("r-west", { currentBashoWins: 7, currentBashoLosses: 3 });
-    const r = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const r = narrate(east, west, makeBoutWorld(east, west));
     expect(
       tagged(r, "kachi_koshi").some((t) =>
         /battle for kachi-koshi|winner gets kachi-koshi|one win away/i.test(t)
@@ -403,7 +403,7 @@ describe("O4 — battle_for_kachi, kachi_drought, make_koshi_staved_off, kachi_d
 
     const e77 = createRikishiFixture("r-east", { currentBashoWins: 7, currentBashoLosses: 7 });
     const w77 = createRikishiFixture("r-west", { currentBashoWins: 7, currentBashoLosses: 7 });
-    const r77 = narrate(e77, w77, makeBoutWorld(e77, w77) as FullWorld, makeBoutResult(), 15);
+    const r77 = narrate(e77, w77, makeBoutWorld(e77, w77), makeBoutResult(), 15);
     expect(
       tagged(r77, "kachi_koshi").some((t) =>
         /battle for kachi-koshi|winner gets kachi-koshi/i.test(t)
@@ -418,7 +418,7 @@ describe("O4 — battle_for_kachi, kachi_drought, make_koshi_staved_off, kachi_d
       careerHistory: [snap(10, 5), snap(6, 9), snap(7, 8)],
     });
     const west = createRikishiFixture("r-west");
-    const r = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const r = narrate(east, west, makeBoutWorld(east, west));
     expect(tagged(r, "kachi_drought").length).toBe(2); // pre-bout + post-bout broken
     expect(tagged(r, "kachi_drought")[0]).toContain("3");
   });
@@ -426,14 +426,14 @@ describe("O4 — battle_for_kachi, kachi_drought, make_koshi_staved_off, kachi_d
   it("fires make_koshi_staved_off, kachi_denied, and pride_win_after_mk cleanly", () => {
     const east37 = createRikishiFixture("r-east", { currentBashoWins: 3, currentBashoLosses: 7 });
     const west73 = createRikishiFixture("r-west", { currentBashoWins: 7, currentBashoLosses: 3 });
-    const res1 = narrate(east37, west73, makeBoutWorld(east37, west73) as FullWorld);
+    const res1 = narrate(east37, west73, makeBoutWorld(east37, west73));
     expect(tagged(res1, "make_koshi_staved_off").length).toBe(1);
     expect(tagged(res1, "kachi_denied").length).toBe(1);
     expect(tagged(res1, "pride_win")).toEqual([]);
 
     const east28 = createRikishiFixture("r-east", { currentBashoWins: 2, currentBashoLosses: 8 });
     const west55 = createRikishiFixture("r-west", { currentBashoWins: 5, currentBashoLosses: 5 });
-    const res2 = narrate(east28, west55, makeBoutWorld(east28, west55) as FullWorld);
+    const res2 = narrate(east28, west55, makeBoutWorld(east28, west55));
     expect(tagged(res2, "pride_win").length).toBe(1);
     expect(tagged(res2, "make_koshi_staved_off")).toEqual([]);
   });
@@ -449,7 +449,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
       currentLossStreak: 6,
     });
     const west = createRikishiFixture("r-west", { currentBashoWins: 4, currentBashoLosses: 6 });
-    const r = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const r = narrate(east, west, makeBoutWorld(east, west));
     expect(tagged(r, "losing_skid").length).toBe(1);
     expect(tagged(r, "skid_snapped").length).toBe(1);
   });
@@ -457,7 +457,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
   it("fires battle_of_giants for 195cm vs 191cm (when heightDiff < threshold)", () => {
     const east = createRikishiFixture("r-east", { height: 195, weight: 155 });
     const west = createRikishiFixture("r-west", { height: 191, weight: 152 });
-    const r = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const r = narrate(east, west, makeBoutWorld(east, west));
     expect(tagged(r, "battle_of_giants").length).toBe(1);
     expect(tagged(r, "battle_of_giants")[0]).toContain("195");
     expect(tagged(r, "battle_of_giants")[0]).toContain("191");
@@ -466,7 +466,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
   it("fires prefecture_showdown_local in host region and prefecture_showdown outside, plus win beat", () => {
     const east = createRikishiFixture("r-east", { origin: "Kumamoto" });
     const west = createRikishiFixture("r-west", { origin: "Kumamoto" });
-    const rKyushu = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const rKyushu = narrate(east, west, makeBoutWorld(east, west));
     const preKyushu = tagged(rKyushu, "prefecture_showdown");
     expect(preKyushu.length).toBe(2); // pre-bout + post-bout win
     expect(preKyushu[0]).toContain("Kumamoto");
@@ -477,7 +477,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
     const rAway = narrate(
       eastHokkaido,
       westHokkaido,
-      makeBoutWorld(eastHokkaido, westHokkaido) as FullWorld
+      makeBoutWorld(eastHokkaido, westHokkaido)
     );
     expect(tagged(rAway, "prefecture_showdown").length).toBe(2);
     expect(tagged(rAway, "prefecture_showdown")[0]).toContain("Hokkaido");
@@ -500,7 +500,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
       },
     });
     const west = createRikishiFixture("r-west", { age: 29 });
-    const r = narrate(east, west, makeBoutWorld(east, west) as FullWorld);
+    const r = narrate(east, west, makeBoutWorld(east, west));
     expect(tagged(r, "kinboshi").some((t) => /22|kinboshi|yokozuna/i.test(t))).toBe(true);
   });
 
@@ -508,12 +508,12 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
     const sib = createRikishiFixture("sib-1", { division: "makuuchi", isKyujo: true });
     const east = createRikishiFixture("r-east", { division: "makuuchi", siblingIds: ["sib-1"] });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const basho = createBashoFixture({ day: 11, standings: new Map() }) as BashoState;
+    const basho = createBashoFixture({ day: 11, standings: new Map() });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     world.rikishi.set(sib.id, sib);
     const r = narrate(east, west, world);
     expect(tagged(r, "sibling_kyujo").length).toBe(1);
@@ -530,12 +530,12 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
     const basho10 = createBashoFixture({
       day: 10,
       reenteredOnDay: { "r-east": 10 },
-    }) as BashoState;
+    });
     const w10 = makeBoutWorld(east, west, {
       competition: {
         basho: basho10,
       },
-    }) as FullWorld;
+    });
     const r10 = narrate(east, west, w10, makeBoutResult(), 10);
     expect(tagged(r10, "mid_basho_return").length).toBe(2); // pre-bout + return_win
     expect(r10.pbpLines?.some((l) => /1 basho/i.test(l.text))).toBe(false);
@@ -544,12 +544,12 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
     const basho11 = createBashoFixture({
       day: 11,
       reenteredOnDay: { "r-east": 10 },
-    }) as BashoState;
+    });
     const w11 = makeBoutWorld(east11, west, {
       competition: {
         basho: basho11,
       },
-    }) as FullWorld;
+    });
     const r11 = narrate(east11, west, w11, makeBoutResult(), 11);
     expect(
       tagged(r11, "mid_basho_return").some((t) => /back-to-back|two wins in two days/i.test(t))
@@ -568,12 +568,12 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
         weeksRemaining: 3,
       },
     });
-    const basho = createBashoFixture({ day: 11 }) as BashoState;
+    const basho = createBashoFixture({ day: 11 });
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
       },
-    }) as FullWorld;
+    });
     const { result } = resolveBout(
       { id: "b-fus", day: 11, rikishiEastId: east.id, rikishiWestId: west.id },
       east,
@@ -602,7 +602,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       funds: Math.max(PHYSIO_SESSION_COST, TREATMENT_COST_PER_WEEK) * 5,
       rikishiIds: ["r1"],
     });
-    const basho = createBashoFixture({ day: 10 }) as BashoState;
+    const basho = createBashoFixture({ day: 10 });
     const world = makeBoutWorld(r1, createRikishiFixture("r2"), {
       cyclePhase: "active_basho",
       competition: {
@@ -610,7 +610,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       },
       heyas: new Map([["h1", heya]]),
       activeRikishiIds: new Set(["r1"]),
-    }) as FullWorld;
+    });
 
     const impWeek = phase01_week_health(world);
     expect((impWeek.competitionUpdates?.basho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
@@ -634,7 +634,7 @@ describe("O7 — thrust_to_belt, plan_b_grip, morozashi_escape & rank_pride", ()
       },
     });
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -669,7 +669,7 @@ describe("O7 — thrust_to_belt, plan_b_grip, morozashi_escape & rank_pride", ()
   it("fires morozashi_escape when loser gained morozashi yet winner prevailed", () => {
     const east = createRikishiFixture("r-east");
     const west = createRikishiFixture("r-west");
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(
       east,
       west,
@@ -708,7 +708,7 @@ describe("O7 — thrust_to_belt, plan_b_grip, morozashi_escape & rank_pride", ()
       currentBashoWins: 9,
       currentBashoLosses: 1,
     });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const lines = tagged(result, "rank_pride");
     expect(lines.length).toBe(1);

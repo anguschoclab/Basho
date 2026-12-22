@@ -60,7 +60,7 @@ describe("serialization determinism", () => {
 
     const resaved: SaveGame = {
       ...parsed,
-      world: SerializationService.serializeWorld(loaded!),
+      world: SerializationService.serializeWorld(loaded),
     };
     const resavedJson = stringifySave(resaved);
     expect(resavedJson).toBe(originalJson);
@@ -92,7 +92,7 @@ describe("scenario round-trips — critical resume state", () => {
     };
     const original = stringifySave(save);
     const parsed = parseSave(original) as SaveGame;
-    const loaded = SerializationService.deserializeWorld(parsed.world)!;
+    const loaded = SerializationService.deserializeWorld(parsed.world);
     const resaved = stringifySave({
       ...parsed,
       world: SerializationService.serializeWorld(loaded),

@@ -20,7 +20,7 @@ function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
   const world = createWorldFixture();
   world.transientContext = {
     boundaries: { monthBoundary: true, yearBoundary: false },
-  } as WorldState["transientContext"];
+  };
   world.calendar = { ...world.calendar, month: JUNGYO_MONTH } as WorldState["calendar"];
   world.rikishi.clear();
   world.activeRikishiIds = new Set();

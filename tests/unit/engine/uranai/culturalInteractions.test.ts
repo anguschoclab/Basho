@@ -40,7 +40,7 @@ function withIdentity(
     birthDate,
     sex: "male",
   });
-  world.personIdentities!.set(r.personId, identity);
+  world.personIdentities.set(r.personId, identity);
 }
 
 function pairWorld(): { world: WorldState; a: Rikishi; b: Rikishi } {

@@ -21,7 +21,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 
 const oyakata = (quirks: string[], age = 50): Oyakata =>
-  createOyakataFixture("oy1", { quirks, age } as Partial<Oyakata>);
+  createOyakataFixture("oy1", { quirks, age });
 
 describe("quirk-driven bid suppression", () => {
   it("a Domestic-Only Traditionalist never bids on foreign talent", () => {
@@ -55,7 +55,7 @@ describe("stall-attrition pressure on foreign-slot consumers", () => {
           losses: 5,
         })
       ),
-    } as Partial<Rikishi>);
+    });
 
   it("a stalled foreign rikishi retires while an identical native continues", () => {
     const foreign = stalledForeign();

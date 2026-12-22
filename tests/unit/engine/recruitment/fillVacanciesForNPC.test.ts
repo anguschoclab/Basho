@@ -21,7 +21,7 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
     let gemId: Id | undefined;
     let gemCandidate: TalentCandidate | undefined;
     for (let i = 1; i <= 20; i++) {
-      const cId = `gem-c${i}` as Id;
+      const cId = `gem-c${i}`;
       const candidate = createCandidate(cId, {
         candidateId: cId,
         talentSeed: 95,
@@ -44,8 +44,8 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
     const visibleIds: string[] = [gemId];
     for (let i = 1; i <= 10; i++) {
       const dId = `decoy-d${i}`;
-      candidates[dId] = createCandidate(dId as Id, {
-        candidateId: dId as Id,
+      candidates[dId] = createCandidate(dId, {
+        candidateId: dId,
         talentSeed: 20,
         availabilityState: "available",
       });

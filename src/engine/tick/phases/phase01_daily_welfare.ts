@@ -104,7 +104,7 @@ export function phase01_daily_welfare(world: WorldState): StateImpact {
     // extra `{ ...r }` inside tickCondition was discarded work per rikishi.
     next.condition = computeNextCondition(
       next,
-      world.cyclePhase as Parameters<typeof computeNextCondition>[1]
+      world.cyclePhase
     );
 
     // Minimal-patch write (D6 write-volume extinction): the mutation surface of

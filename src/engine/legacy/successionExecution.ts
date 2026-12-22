@@ -115,7 +115,7 @@ export function buildSuccessorOyakata(
     highestRank: successorRikishi.rank,
     age: world.year - successorRikishi.birthYear,
     yearsInCharge: 0,
-    archetype: "traditionalist" as OyakataArchetype,
+    archetype: "traditionalist",
     traits,
     tenure: {
       startedYear: world.year,
@@ -129,7 +129,7 @@ export function buildSuccessorOyakata(
       majorScandals: 0,
       forcedMergers: 0,
     },
-    successionReadiness: "stable" as SuccessionReadiness,
+    successionReadiness: "stable",
     avatarConfig: successorRikishi.avatarConfig,
     formerRikishiId: successorRikishiId,
     personId: successorRikishi.personId,
@@ -323,7 +323,7 @@ export function triggerSuccession(
     if (adjusted !== brand) {
       const nextBrands = new Map(world.heyaBrandIdentities as Map<Id, typeof brand>);
       nextBrands.set(brand.id, adjusted);
-      builder.updateWorldField("heyaBrandIdentities", nextBrands as never);
+      builder.updateWorldField("heyaBrandIdentities", nextBrands);
     }
   }
 

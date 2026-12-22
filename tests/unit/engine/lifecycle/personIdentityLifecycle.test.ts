@@ -44,7 +44,7 @@ describe("person identity lifecycle continuity", () => {
     const next = resolveImpacts(world, [impact]);
     const hired = Array.from(next.staff.values())[0];
     expect(hired?.personId).toBeTruthy();
-    expect(typeof next.personIdentities?.get(hired!.personId!)).toBe("object");
+    expect(typeof next.personIdentities?.get(hired.personId!)).toBe("object");
   });
 
   it("keeps personId on archived retired career summaries", () => {

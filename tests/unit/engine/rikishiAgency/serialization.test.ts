@@ -42,7 +42,7 @@ describe("agency state persistence", () => {
         grantedCount: 1,
         lastRequestWeek: 9,
       },
-    } as Partial<Rikishi>);
+    });
     world.rikishi.set("r1", r);
     const s = SerializationService.serializeWorld(world);
     const back = SerializationService.deserializeWorld(s);

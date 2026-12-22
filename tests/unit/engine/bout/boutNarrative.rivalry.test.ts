@@ -43,7 +43,7 @@ function makeWorld(
       [west.id, west],
     ]),
     rivalriesState,
-  }) as WorldState;
+  });
 }
 
 function makePair(overrides: Partial<RivalriesState["pairs"][string]> = {}): RivalriesState {
@@ -65,7 +65,7 @@ function makePair(overrides: Partial<RivalriesState["pairs"][string]> = {}): Riv
         triggers: {},
         sameHeya: false,
         ...overrides,
-      } as RivalriesState["pairs"][string],
+      },
     },
   };
 }
@@ -85,7 +85,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-1", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-rivalry-1", world);
 
     const openings = getOpeningLines(result);
     const firstMeetingLine = openings.find(
@@ -105,7 +105,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-dom", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-rivalry-dom", world);
 
     const openings = getOpeningLines(result);
     const domLine = openings.find(
@@ -129,7 +129,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-dead", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-rivalry-dead", world);
 
     const openings = getOpeningLines(result);
     const deadlockLine = openings.find(
@@ -162,7 +162,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
       loserRikishiId: "r-east",
     });
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-flip", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-rivalry-flip", world);
 
     const openings = getOpeningLines(result);
     const domLine = openings.find(
@@ -198,7 +198,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
       result,
       east,
       west,
-      "hatsu" as BashoName,
+      "hatsu",
       1,
       "seed-rivalry-recent",
       world
@@ -226,7 +226,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
       result,
       east,
       west,
-      "hatsu" as BashoName,
+      "hatsu",
       1,
       "seed-rivalry-no-recent",
       world
@@ -253,7 +253,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         1,
         "seed-rivalry-none",
         world
@@ -304,7 +304,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
       result,
       east,
       west,
-      "hatsu" as BashoName,
+      "hatsu",
       1,
       "seed-rivalry-missing-pair",
       world
@@ -328,7 +328,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     const world = makeWorld(east, west, state);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-phase", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-rivalry-phase", world);
 
     const rivalryLines = (result.pbpLines ?? []).filter(
       (l) => l.phase === "opening" && (l.tags?.includes("rivalry") ?? false)
@@ -357,7 +357,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
       result,
       east,
       west,
-      "hatsu" as BashoName,
+      "hatsu",
       1,
       "seed-rivalry-missing",
       world
@@ -377,8 +377,8 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     const result1 = makeMinimalBoutResult();
     const result2 = makeMinimalBoutResult();
 
-    generateBoutNarrative(result1, east, west, "hatsu" as BashoName, 1, "seed-determinism", world1);
-    generateBoutNarrative(result2, east, west, "hatsu" as BashoName, 1, "seed-determinism", world2);
+    generateBoutNarrative(result1, east, west, "hatsu", 1, "seed-determinism", world1);
+    generateBoutNarrative(result2, east, west, "hatsu", 1, "seed-determinism", world2);
 
     const lines1 = (result1.pbpLines ?? []).map((l) => l.text);
     const lines2 = (result2.pbpLines ?? []).map((l) => l.text);

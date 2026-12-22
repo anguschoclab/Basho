@@ -16,7 +16,7 @@ import {
 import { getSekitoriInHeya } from "@/presenters/reads";
 import { getAllHeyas } from "@/presenters/reads";
 import type { Heya } from "@/engine/types/heya";
-import type { StatureBand, StableSelectionMode } from "@/engine/types/narrative";
+import type { StableSelectionMode } from "@/engine/types/narrative";
 
 export function useMainMenuState() {
   const game = useGame();
@@ -76,7 +76,7 @@ export function useMainMenuState() {
         rebuilding: [],
         fragile: [],
         new: [],
-      } as Record<StatureBand, Heya[]>;
+      };
     }
     return selectStablesByStature(state.world);
   }, [state?.world]);

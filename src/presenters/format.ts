@@ -178,7 +178,7 @@ export interface MetaTrendPoint {
 export function formatMetaTrends(world: WorldState): MetaTrendPoint[] {
   if (!world.history.ledger || world.history.ledger.length === 0) return [];
 
-  const tone: EraTone = (world.meta?.tone as EraTone) ?? "classic";
+  const tone: EraTone = (world.meta?.tone) ?? "classic";
   const drift = world.meta?.drift ?? {};
   const stats = world.history.globalKimariteStats ?? {};
 

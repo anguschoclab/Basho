@@ -186,7 +186,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
     const toggled: WorldState = {
       ...base,
       settings: { ...(base.settings ?? {}), enableStyleDrift: true },
-    } as WorldState;
+    };
     act(() => {
       result.current.updateWorld(toggled);
       result.current.syncWorld();

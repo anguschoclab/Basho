@@ -16,7 +16,7 @@ import type { WorldState } from "@/engine/types/world";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
-import type { Oyakata, OyakataArchetype, SuccessionReadiness } from "@/engine/types/oyakata";
+import type { Oyakata } from "@/engine/types/oyakata";
 import { getHeya } from "@/engine/core/queries";
 import { foundStable } from "@/engine/generation/HeyaFactory";
 import { generateFullRikishi } from "@/engine/generation/CandidateBuilder";
@@ -73,7 +73,7 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
     world,
     master.id,
     `${master.shikona ?? master.name}-beya`,
-    rng as SeededRNG,
+    rng,
     { parentHeyaId: parentId }
   );
   if (!result) return false;
@@ -143,7 +143,7 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
     shikona: "Trustee",
     age: 45,
     yearsInCharge: 0,
-    archetype: "traditionalist" as OyakataArchetype,
+    archetype: "traditionalist",
     traits: { ambition: 30, patience: 50, risk: 20, tradition: 80, compassion: 50 },
     isCaretaker: true,
     tenure: {
@@ -158,7 +158,7 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
       majorScandals: 0,
       forcedMergers: 0,
     },
-    successionReadiness: "stable" as SuccessionReadiness,
+    successionReadiness: "stable",
   };
   builder.addOyakata(trustee);
 

@@ -106,14 +106,14 @@ export function processWeeklyMediaBoundary(world: WorldState): StateImpact {
   const nextHeat: Record<string, number> = {};
   for (const id in state.mediaHeat) {
     if (!Object.prototype.hasOwnProperty.call(state.mediaHeat, id)) continue;
-    const nv = decayHeat(state.mediaHeat[id] as number);
+    const nv = decayHeat(state.mediaHeat[id]);
     if (nv > 0) nextHeat[id] = nv;
   }
 
   const nextPressure: Record<string, number> = {};
   for (const id in state.heyaPressure) {
     if (!Object.prototype.hasOwnProperty.call(state.heyaPressure, id)) continue;
-    const nv = decayPressure(state.heyaPressure[id] as number);
+    const nv = decayPressure(state.heyaPressure[id]);
     if (nv > 0) nextPressure[id] = nv;
   }
 

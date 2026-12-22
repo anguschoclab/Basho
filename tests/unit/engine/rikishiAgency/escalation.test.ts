@@ -41,7 +41,7 @@ function volatileRikishi(discipline: number): Rikishi {
       deniedCount: 3,
       grantedCount: 0,
     },
-  } as Partial<Rikishi>);
+  });
 }
 
 describe("incident escalation", () => {
@@ -77,7 +77,7 @@ describe("incident escalation", () => {
         heyaId: "h-npc",
         motivation: 80,
         behavior: { discipline: 70, mediaSavvy: 50, stress: 10 },
-      } as Partial<Rikishi>)
+      })
     );
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     expect(next.heyas.get("h-npc")!.scandalScore ?? 0).toBe(0);
@@ -144,7 +144,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
             deniedCount: 3,
             grantedCount: 0,
           },
-        } as Partial<Rikishi>)
+        })
       );
     }
     return world;

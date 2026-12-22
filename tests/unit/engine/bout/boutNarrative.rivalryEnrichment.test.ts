@@ -52,7 +52,7 @@ function makeRivalryPair(overrides: Partial<RivalryPairState> = {}): RivalryPair
     lastKimarite: "yorikiri",
     lastWinnerId: "r1",
     ...overrides,
-  } as RivalryPairState;
+  };
 }
 
 function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "r2"): WorldState {

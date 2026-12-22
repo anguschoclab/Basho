@@ -611,7 +611,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     const heya = heyaWithFunds(50_000_000);
     const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
     const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
-    const updatedHeya = impact.entities?.heyaUpdates?.get("h1") as { funds?: number } | undefined;
+    const updatedHeya = impact.entities?.heyaUpdates?.get("h1");
     expect(updatedHeya?.funds).toBe(50_000_000 - 400_000);
   });
 

@@ -94,7 +94,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
   it("stamps lastHenkaDay for a failed henka (the trick was still shown)", () => {
     const east = createRikishiFixture("e4");
     const west = createRikishiFixture("w4");
-    const basho = createBashoFixture({ day: 11, boutMetrics: {} }) as BashoState;
+    const basho = createBashoFixture({ day: 11, boutMetrics: {} });
     const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],
@@ -121,7 +121,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
   it("stamps lastHenkaDay for a backfired henka", () => {
     const east = createRikishiFixture("e5");
     const west = createRikishiFixture("w5");
-    const basho = createBashoFixture({ day: 11, boutMetrics: {} }) as BashoState;
+    const basho = createBashoFixture({ day: 11, boutMetrics: {} });
     const world = createWorldFixture({
       rikishi: new Map([
         [east.id, east],

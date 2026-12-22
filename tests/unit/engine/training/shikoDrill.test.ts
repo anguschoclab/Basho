@@ -15,16 +15,16 @@ describe("Shiko drill — constants", () => {
 
   it("shiko has low fatigue cost (lower than butsukari)", () => {
     const shikoFatigue = assertDefined(DRILL_EFFECTS.shiko).fatigue;
-    const butsukariFatigue = DRILL_EFFECTS.butsukari!.fatigue;
+    const butsukariFatigue = DRILL_EFFECTS.butsukari.fatigue;
     expect(shikoFatigue).toBeLessThan(butsukariFatigue);
   });
 
   it("shiko fatigue is non-negative (not a recovery drill)", () => {
-    expect(DRILL_EFFECTS.shiko!.fatigue).toBeGreaterThanOrEqual(0);
+    expect(DRILL_EFFECTS.shiko.fatigue).toBeGreaterThanOrEqual(0);
   });
 
   it("shiko has no power bonus (specialized drill)", () => {
-    expect(DRILL_EFFECTS.shiko!.power ?? 0).toBe(0);
+    expect(DRILL_EFFECTS.shiko.power ?? 0).toBe(0);
   });
 
   it("DRILL_METADATA includes shiko with label and description", () => {
@@ -53,8 +53,8 @@ describe("Shiko drill — type integration", () => {
     let shikoWeekFatigue = 0;
     let butsukariWeekFatigue = 0;
     for (let i = 0; i < 6; i++) {
-      shikoWeekFatigue += DRILL_EFFECTS.shiko!.fatigue;
-      butsukariWeekFatigue += DRILL_EFFECTS.butsukari!.fatigue;
+      shikoWeekFatigue += DRILL_EFFECTS.shiko.fatigue;
+      butsukariWeekFatigue += DRILL_EFFECTS.butsukari.fatigue;
     }
     expect(shikoWeekFatigue).toBeLessThan(butsukariWeekFatigue);
   });
@@ -75,7 +75,7 @@ describe("Shiko drill — type integration", () => {
       balanceTotal += effects.balance || 0;
     });
 
-    const expectedBalance = (DRILL_EFFECTS.shiko!.balance ?? 0) * 6;
+    const expectedBalance = (DRILL_EFFECTS.shiko.balance ?? 0) * 6;
     expect(balanceTotal).toBeCloseTo(expectedBalance, 5);
   });
 });

@@ -15,7 +15,7 @@ function narrate(eastOverrides = {}, westOverrides = {}, seed = "seed-fam") {
   const west = createRikishiFixture("r-w", { heyaId: "heya-2", ...westOverrides });
   const world = makeBoutWorld(east, west);
   const result = makeBoutResult();
-  generateBoutNarrative(result, east, west, "hatsu" as BashoName, 5, seed, world);
+  generateBoutNarrative(result, east, west, "hatsu", 5, seed, world);
   return result.pbpLines ?? [];
 }
 

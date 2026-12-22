@@ -24,7 +24,7 @@ describe("ImpactResolver", () => {
       week: 1,
       dayIndexGlobal: 0,
       cyclePhase: "interim",
-      calendar: { month: 1, currentWeek: 1, currentDay: 1 } as WorldState["calendar"],
+      calendar: { month: 1, currentWeek: 1, currentDay: 1 },
     });
   });
 

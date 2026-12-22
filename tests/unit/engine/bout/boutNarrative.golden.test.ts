@@ -57,7 +57,7 @@ function makeResult(overrides: Partial<BoutResult> = {}): BoutResult {
     inBoutInjury: null,
     isTimeout: false,
     ...overrides,
-  } as BoutResult;
+  };
 }
 
 function makeWorld(
@@ -69,7 +69,7 @@ function makeWorld(
       [east.id, east],
       [west.id, west],
     ]),
-  }) as WorldState;
+  });
 }
 
 function narrate(

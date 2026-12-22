@@ -56,7 +56,7 @@ function makeTestWorld(
         createHeyaFixture(west.heyaId, { id: west.heyaId, name: "West Heya", rikishiIds: [west.id] }),
       ],
     ]),
-  }) as WorldState;
+  });
 }
 
 describe("applyBoutResult mentor-mentee narrative", () => {

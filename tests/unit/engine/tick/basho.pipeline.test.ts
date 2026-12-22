@@ -266,7 +266,7 @@ describe("P1.2: Basho pipeline — already-played bouts are not re-simulated", (
 
   it("advanceOneDay does not re-simulate bouts that already have results", () => {
     const world = makeBashoWorld(1);
-    const matches = world.competition.basho!.matches!;
+    const matches = world.competition.basho!.matches;
     matches[0].result = mockBoutResult;
 
     // All bouts already have results — the batch call must be a no-op

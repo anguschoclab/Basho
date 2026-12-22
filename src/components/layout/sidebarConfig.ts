@@ -107,7 +107,7 @@ export function getMenuGroups(
           icon: Coins,
           locked: !tutorialCompleted,
           badge: fundsCritical ? "!" : fundsLow ? "Low" : undefined,
-          badgeKind: (fundsCritical ? "critical" : "warn") as "critical" | "warn",
+          badgeKind: (fundsCritical ? "critical" : "warn"),
         },
         { title: "Facilities", url: "/office/facilities", icon: Building2 },
         { title: "Sponsors", url: "/office/sponsors", icon: HandshakeIcon },

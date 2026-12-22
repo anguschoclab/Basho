@@ -68,7 +68,7 @@ export function massScore(weightKg: number | undefined): number {
 function weightedMean(stats: Partial<RikishiStats> | undefined): number {
   let acc = 0;
   for (const k of TRAINABLE_STAT_KEYS)
-    acc += ((stats?.[k] as number | undefined) ?? 0) * CA_STAT_WEIGHTS[k];
+    acc += ((stats?.[k]) ?? 0) * CA_STAT_WEIGHTS[k];
   return acc + massScore(stats?.weight) * MASS_CA_SHARE; // 0–100 scale
 }
 
@@ -92,7 +92,7 @@ export function potentialAbility(r: Rikishi): number {
   // potential.stats.weight is a 0 placeholder — the real PA frame lives on
   // potential.weightKg; inject it so PA prices in the adult physique the
   // same way CA prices the current one.
-  const paStats = { ...r.potential.stats, weight: r.potential.weightKg } as RikishiStats;
+  const paStats = { ...r.potential.stats, weight: r.potential.weightKg };
   const raw = weightedMean(paStats) * (r.potential.ceilingFraction ?? 1) * 2;
   return Math.round(clamp200(Math.max(raw, currentAbility(r))));
 }

@@ -155,7 +155,7 @@ export function tickWeekEventChains(world: WorldState): StateImpact {
       // Orphaned instance — drop it without a dynamic-key delete.
       activeChains = Object.fromEntries(
         Object.entries(activeChains).filter(([k]) => k !== instanceId)
-      ) as Record<string, ActiveChain>;
+      );
       continue;
     }
     const decisionId = chainDecisionId(instanceId);

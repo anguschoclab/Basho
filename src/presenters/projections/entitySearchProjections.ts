@@ -251,15 +251,15 @@ function rikishiBuckets(
                 })
               : undefined,
           })
-        : toHit(entry as Rikishi, world, playerHeyaId, {
+        : toHit(entry, world, playerHeyaId, {
             isRetired: true,
-            rankLabel: `Retired · ${rankLabelFor(entry as Rikishi)}`,
-            avatar: (entry as Rikishi).avatarConfig
+            rankLabel: `Retired · ${rankLabelFor(entry)}`,
+            avatar: (entry).avatarConfig
               ? resolveAvatar({
                   id: entry.id,
-                  stored: (entry as Rikishi).avatarConfig,
-                  nationality: (entry as Rikishi).nationality,
-                  ...rikishiStageInput(entry as Rikishi, world.year ?? 0),
+                  stored: (entry).avatarConfig,
+                  nationality: (entry).nationality,
+                  ...rikishiStageInput(entry, world.year ?? 0),
                 })
               : undefined,
           });

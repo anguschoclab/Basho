@@ -30,8 +30,8 @@ describe("boutTestHelpers", () => {
       expect(result.kimarite).toBe("yorikiri");
       expect(result.duration).toBe(8.5);
       expect(result.log).toHaveLength(2);
-      expect(result.log![0].phase).toBe("tachiai");
-      expect(result.log![1].phase).toBe("finish");
+      expect(result.log[0].phase).toBe("tachiai");
+      expect(result.log[1].phase).toBe("finish");
     });
 
     it("applies overrides correctly", () => {
@@ -55,7 +55,7 @@ describe("boutTestHelpers", () => {
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
-        generateBoutNarrative(result, east, west, "hatsu" as BashoName, 5, "test-seed", world);
+        generateBoutNarrative(result, east, west, "hatsu", 5, "test-seed", world);
       }).not.toThrow();
     });
   });
@@ -84,7 +84,7 @@ describe("boutTestHelpers", () => {
       const world = makeBoutWorld(east, west);
       const result = makeMinimalBoutResult();
       expect(() => {
-        generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+        generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
       }).not.toThrow();
     });
   });

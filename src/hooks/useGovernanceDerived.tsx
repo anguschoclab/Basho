@@ -31,7 +31,7 @@ function buildHistoryRows(history: NonNullable<Heya["governanceHistory"]>) {
           )}
         </div>
       ),
-      sub: ruling.date as string | undefined,
+      sub: ruling.date,
       value: ruling.effects?.fineAmount ? formatFinePenalty(ruling.effects.fineAmount) : undefined,
       tone: "destructive" as const,
       trailing: (

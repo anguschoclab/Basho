@@ -88,7 +88,7 @@ describe("boutNarrative.yusho integration (D.9-D.12)", () => {
       standings,
       day: 12,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 12, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 12, "test-seed", world);
     expect(hasPbpLineWithTag(result, "yusho_race")).toBe(true);
   });
 
@@ -103,7 +103,7 @@ describe("boutNarrative.yusho integration (D.9-D.12)", () => {
       standings,
       day: 13,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 13, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 13, "test-seed", world);
     expect(Array.isArray(result.pbpLines)).toBe(true);
   });
 
@@ -118,7 +118,7 @@ describe("boutNarrative.yusho integration (D.9-D.12)", () => {
       standings,
       day: 13,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 13, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 13, "test-seed", world);
     expect(hasPbpLineWithTag(result, "yusho_race")).toBe(true);
   });
 
@@ -133,7 +133,7 @@ describe("boutNarrative.yusho integration (D.9-D.12)", () => {
       standings,
       day: 13,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 13, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 13, "test-seed", world);
     expect(hasPbpLineWithTag(result, "yusho_race")).toBe(true);
   });
 });

@@ -26,7 +26,7 @@ function mkScout(): Staff {
     priorAffiliations: [],
     successorEligible: false,
     skill: 7,
-  } as Staff;
+  };
 }
 
 function mk() {

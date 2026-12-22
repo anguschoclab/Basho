@@ -109,7 +109,7 @@ export function buildBanzukeRows(
     const rankLabel = isSanyaku ? baseLabel : `${baseLabel} #${rankNumber}`;
 
     // Calculate Japanese title
-    const side = (sample?.side ?? "east") as "east" | "west";
+    const side = (sample?.side ?? "east");
     const rankTitleJa = RANK_HIERARCHY[rank as Rank]
       ? getRankTitleJa(toRankPosition({ rank: rank as Rank, side, rankNumber }))
       : `${baseLabel}${side === "east" ? "東" : "西"}`;

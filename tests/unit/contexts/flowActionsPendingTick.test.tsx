@@ -73,7 +73,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     useGameStore.setState({ worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
     const { result, dispatch } = renderFlowActions();
 
-    invoke(result.current as ReturnType<typeof useFlowActions>);
+    invoke(result.current);
 
     expect(dispatch, `${label} should dispatch when idle`).toHaveBeenCalledTimes(1);
     // Exact-args evidence: the dispatched action carries the expected type —

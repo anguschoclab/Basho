@@ -29,7 +29,7 @@ function buildStallWorld(): WorldState {
   > = {};
 
   for (let i = 0; i <= NPC_HEYAS; i++) {
-    const heyaId = `heya-${i}` as Id;
+    const heyaId = `heya-${i}`;
     const ids: string[] = [];
     const count = i === 0 ? 0 : ROSTER_PER_HEYA;
     for (let j = 0; j < count; j++) {
@@ -39,7 +39,7 @@ function buildStallWorld(): WorldState {
       activeIds.add(rId);
     }
     const heya = createHeyaFixture(heyaId, {
-      oyakataId: `oyakata-${heyaId}` as Id,
+      oyakataId: `oyakata-${heyaId}`,
       rikishiIds: ids,
       rosterTarget: HEYA_TARGET,
     });
@@ -58,8 +58,8 @@ function buildStallWorld(): WorldState {
   const visible: string[] = [];
   for (let i = 0; i < 300; i++) {
     const cId = `cand-${i}`;
-    candidates[cId] = createCandidate(cId as Id, {
-      candidateId: cId as Id,
+    candidates[cId] = createCandidate(cId, {
+      candidateId: cId,
       availabilityState: "available",
     });
     visible.push(cId);
@@ -74,7 +74,7 @@ function buildStallWorld(): WorldState {
     cyclePhase: "interim",
     week: 10,
     dayIndexGlobal: 70,
-    playerHeyaId: "heya-0" as Id,
+    playerHeyaId: "heya-0",
     heyas,
     rikishi,
     activeRikishiIds: activeIds,
@@ -136,7 +136,7 @@ describe("backfill intake vs. organic bid policies", () => {
     // Found a new NPC stable — empty roster, non-sanctioned, own small target.
     const newId = "heya-new" as Id;
     const newHeya = createHeyaFixture(newId, {
-      oyakataId: "oyakata-new" as Id,
+      oyakataId: "oyakata-new",
       rikishiIds: [],
       rosterTarget: 10,
     });

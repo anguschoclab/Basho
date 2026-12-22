@@ -106,7 +106,7 @@ describe("resolveKoenkaiDemand", () => {
     const sp = impact.entities?.sponsorUpdates?.get("s2") as { satisfaction?: number };
     expect(sp?.satisfaction).toBe(40 + KOENKAI_DEMANDS.gala.declineSatisfaction);
     // funds untouched on decline
-    const heyaUp = impact.entities?.heyaUpdates?.get("h1") as { funds?: number } | undefined;
+    const heyaUp = impact.entities?.heyaUpdates?.get("h1");
     expect(heyaUp?.funds ?? 5_000_000).toBe(5_000_000);
   });
 });

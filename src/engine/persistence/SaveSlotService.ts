@@ -62,7 +62,7 @@ export const SaveSlotService = {
         const parsed = parseSave(raw);
         if (!this.isValidSave(parsed)) continue;
 
-        const save = parsed as SaveGame;
+        const save = parsed;
         // Slot identity comes from the storage key, not the embedded
         // saveSlotName — rotated autosave backups are byte-copies of the
         // primary and still carry `saveSlotName: "autosave"`; loading by the

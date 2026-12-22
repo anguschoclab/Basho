@@ -60,7 +60,7 @@ export function getOyakataStyleProfile(world: WorldState, oyakata: Oyakata): Oya
       return {
         philosophy: "style_purist",
         preferredArchetypes: styleBias === "yotsu" ? ["yotsu"] : ["oshi", "tsuppari"],
-        preferredStyle: styleBias as Style,
+        preferredStyle: styleBias,
         statWeights: { power: 0.7, speed: 0.4, technique: 0.9, size: 0.5, potential: 0.6 },
         description: `Exclusively recruits ${styleBias} wrestlers. Refuses to train other styles.`,
       };
@@ -77,7 +77,7 @@ export function getOyakataStyleProfile(world: WorldState, oyakata: Oyakata): Oya
             : metaStyle === "yotsu"
               ? ["yotsu"]
               : ["hybrid"],
-        preferredStyle: metaStyle as Style,
+        preferredStyle: metaStyle,
         statWeights: { power: 0.6, speed: 0.6, technique: 0.6, size: 0.5, potential: 0.8 },
         description: `Adapts recruitment to the current dominant style. Currently favoring ${metaStyle}.`,
       };

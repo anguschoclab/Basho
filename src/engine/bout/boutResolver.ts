@@ -19,7 +19,7 @@
 
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { BashoState, BoutResult, BashoName } from "@/engine/types/basho";
+import type { BashoState, BoutResult  } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Side } from "@/engine/types/banzuke";
 // We import the B+ spatial physics runner
@@ -271,8 +271,8 @@ export function resolveBout(
   const meta = world?.meta;
   const { result: physicsResult } = resolveBoutPhysics(
     ctxFinal,
-    eastBout as Rikishi,
-    westBout as Rikishi,
+    eastBout,
+    westBout,
     basho,
     meta
   );
@@ -281,8 +281,8 @@ export function resolveBout(
   const { result: officiatedResult } = applyOfficiating(
     bout,
     physicsResult,
-    eastBout as Rikishi,
-    westBout as Rikishi,
+    eastBout,
+    westBout,
     basho,
     eastTactic,
     westTactic,
@@ -311,8 +311,8 @@ export function resolveBout(
     result: officiatedResult,
     east,
     west,
-    eastBout: eastBout as Rikishi,
-    westBout: westBout as Rikishi,
+    eastBout: eastBout,
+    westBout: westBout,
     basho,
     eastTactic,
     westTactic,
@@ -347,7 +347,7 @@ export function resolveBout(
     result,
     east,
     west,
-    (basho.bashoName ?? basho.name) as BashoName | undefined,
+    (basho.bashoName ?? basho.name),
     bout.day,
     `${result.boutId}-pbp`,
     world ||

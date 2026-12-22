@@ -14,7 +14,7 @@ import { type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Heya } from "@/engine/types/heya";
 import type { CommitteeDecision } from "@/engine/committee/committee";
-import { resolveBanzukeTie, type BanzukeCandidate } from "@/engine/banzuke/banzukeHelpers";
+import { resolveBanzukeTie  } from "@/engine/banzuke/banzukeHelpers";
 import type { WorldState } from "@/engine/types/world";
 import { type OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
 import { bestTierAllowed } from "@/engine/banzuke/promotionLogic";
@@ -87,7 +87,7 @@ export function scoreBanzukeCandidates(
   const comparator = (a: ScoredCandidate, b: ScoredCandidate): number =>
     a.desiredKey !== b.desiredKey
       ? a.desiredKey - b.desiredKey
-      : resolveBanzukeTie(a as BanzukeCandidate, b as BanzukeCandidate, world, perfById);
+      : resolveBanzukeTie(a, b, world, perfById);
 
   const sorted = currentBanzuke
     .map((e) => {

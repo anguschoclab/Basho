@@ -29,7 +29,7 @@ function FinanceTooltipContent({
   const pt = payload[0].payload;
   return (
     <div className="bg-background border border-border rounded px-2 py-1 text-[10px] font-bold shadow">
-      <span className="opacity-60">{label}</span> {formatYen(payload[0].value as number)}{" "}
+      <span className="opacity-60">{label}</span> {formatYen(payload[0].value)}{" "}
       {pt.projected && (
         <span className="ml-1 text-muted-foreground">projected — recurring weekly model</span>
       )}

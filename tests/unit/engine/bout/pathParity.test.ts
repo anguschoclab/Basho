@@ -25,7 +25,7 @@ function worldWithMatch(): {
     day: 3,
     eastRikishiId: east.id,
     westRikishiId: west.id,
-  } as MatchSchedule;
+  };
   const world = createWorldFixture({
     cyclePhase: "active_basho",
     currentBasho: createBashoFixture({ day: 3, matches: [match] }),

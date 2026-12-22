@@ -289,7 +289,7 @@ export function calculateDirectionalBoard(args: {
     date: args.date,
     solarYear,
     solarMonthBranch: solarMonth.branch,
-    natalStar: { number: natal.number, element: natal.element as FiveElement },
+    natalStar: { number: natal.number, element: natal.element },
     annual,
     monthly,
     combined,

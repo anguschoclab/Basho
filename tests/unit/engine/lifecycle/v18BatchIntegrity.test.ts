@@ -103,7 +103,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h2", sanctionedHeya("h2")],
       ]),
       records,
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     const { impact } = processAllRetirements(world);
@@ -144,7 +144,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     const { impact } = processAllRetirements(world);
@@ -182,7 +182,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     const { impact } = processAllRetirements(world);

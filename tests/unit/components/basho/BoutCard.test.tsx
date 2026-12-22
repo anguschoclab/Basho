@@ -37,7 +37,7 @@ function makeMatch(overrides: Partial<MatchRowData> = {}): MatchRowData {
     isPlayerBout: true,
     h2hCommentary: "",
     ...overrides,
-  } as MatchRowData;
+  };
 }
 
 afterEach(() => cleanup());

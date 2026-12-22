@@ -212,7 +212,7 @@ describe("KimariteSelectionEngine edge cases", () => {
         escaped: false,
       },
       prev: "push_battle",
-      savedPush: pushPhase(60, 40).state as PushBattleState,
+      savedPush: pushPhase(60, 40).state,
     };
 
     const attempt = KimariteSelectionEngine.evaluate(

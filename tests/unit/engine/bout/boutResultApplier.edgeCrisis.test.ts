@@ -57,7 +57,7 @@ function makeBoutWorld(log: BoutLogEntry[]): { world: WorldState; match: MatchSc
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as BoutResult;
+  };
 
   return { world, match, result };
 }
@@ -67,7 +67,7 @@ function edgeCrisisEntry(side: "east" | "west", escaped: boolean): BoutLogEntry 
     phase: "edge_crisis",
     clock: 40,
     data: { side, escaped },
-  } as BoutLogEntry;
+  };
 }
 
 function metricsOf(world: WorldState, id: string) {

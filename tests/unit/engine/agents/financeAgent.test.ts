@@ -15,7 +15,7 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     yearsInCharge: 10,
     ...overrides,
-  } as Oyakata;
+  };
 }
 
 function makeCtx(overrides: Partial<FinanceAgentContext> = {}): FinanceAgentContext {

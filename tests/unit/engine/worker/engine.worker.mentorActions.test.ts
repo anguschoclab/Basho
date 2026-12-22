@@ -99,7 +99,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
+    return call ? ((call[0] as { world: WorldState }).world) : undefined;
   }
 
   it("ASSIGN_MENTOR applies lineage.assignMentor impact to world", async () => {

@@ -351,7 +351,7 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
         yusho: "r1",
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
-      } as BashoResult);
+      });
     }
 
     const bounded = boundHistoryArrays(world);
@@ -374,7 +374,7 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
         yusho: "r1",
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
-      } as BashoResult);
+      });
     }
 
     const bounded = boundHistoryArrays(world);
@@ -396,7 +396,7 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
         yusho: "r1",
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
-      } as BashoResult);
+      });
     }
 
     expect(() => {

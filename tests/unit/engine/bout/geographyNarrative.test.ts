@@ -87,7 +87,7 @@ describe("expandable geography narrative templates", () => {
       personIdentities: new Map([["p-hawaii", hawaiiPerson("p-hawaii")]]),
     });
     const result = makeBoutResult();
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "geo-narrative-pre", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "geo-narrative-pre", world);
     const lines = (result.pbpLines ?? []).filter((l) => l.tags?.includes("homeland"));
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.some((l) => l.text.includes("Hawaii") || l.text.includes("Honolulu"))).toBe(true);
@@ -114,7 +114,7 @@ describe("expandable geography narrative templates", () => {
       winnerRikishiId: east.id,
       loserRikishiId: west.id,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "geo-narrative-post", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "geo-narrative-post", world);
     const lines = (result.pbpLines ?? []).filter(
       (l) => l.phase === "post_bout" && l.tags?.includes("homeland")
     );

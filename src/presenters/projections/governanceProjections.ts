@@ -100,7 +100,7 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
   const politicalCapital = heya.politicalCapital ?? 0;
   const scandal = heya.scandalScore ?? 0;
 
-  const scandalBand = toScandalBand(scandal) as ScandalBand;
+  const scandalBand = toScandalBand(scandal);
   const scandalTone: StatItem["tone"] =
     scandalBand === "clean"
       ? "success"

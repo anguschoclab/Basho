@@ -29,7 +29,7 @@ function makeSnap(year: number, bashoName: string, totalEarningsAtBasho?: number
     weight: 140,
     momentum: 0,
     ...(totalEarningsAtBasho !== undefined ? { totalEarningsAtBasho } : {}),
-  } as CareerSnapshot;
+  };
 }
 
 describe("useEarningsProgressionData", () => {

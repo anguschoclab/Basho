@@ -22,7 +22,7 @@ function makeState(overrides: Partial<WelfareState> = {}): WelfareState {
     activeDiet: "maintenance",
     morale: 50,
     ...overrides,
-  } as WelfareState;
+  };
 }
 
 describe("welfare transitions — impact purity", () => {
@@ -36,8 +36,7 @@ describe("welfare transitions — impact purity", () => {
     transitionToSanctioned(world, heya, state, builder, pressure, []);
 
     expect(heya.funds).toBe(20_000_000); // input untouched
-    const update = builder.build().entities?.heyaUpdates?.get("h1") as
-      { funds?: number } | undefined;
+    const update = builder.build().entities?.heyaUpdates?.get("h1");
     expect(update?.funds).toBeLessThan(20_000_000);
   });
 

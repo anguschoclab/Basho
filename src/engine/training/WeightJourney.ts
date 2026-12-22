@@ -143,7 +143,7 @@ export function applyWeightJourneyTick(
   updates.stats = {
     ...(rikishi.stats || {}),
     weight: Math.min(journey.targetKg, finiteOr(rikishi.stats?.weight, startWeight) + weeklyGain),
-  } as Rikishi["stats"];
+  };
 
   // Breakthrough check
   if (journeyUpdate.progressKg >= journey.targetKg - startWeight) {
@@ -152,7 +152,7 @@ export function applyWeightJourneyTick(
       ...updates.stats,
       power: finiteOr(rikishi.stats?.power, 50) + WEIGHT_JOURNEY_POWER_BOOST,
       balance: finiteOr(rikishi.stats?.balance, 50) + WEIGHT_JOURNEY_BALANCE_BOOST,
-    } as Rikishi["stats"];
+    };
     builder.logEvent(
       "NARRATIVE_CRISIS_TRIGGERED",
       "narrative",
@@ -208,7 +208,7 @@ export function applyPhysicalMaturationTick(
   const devSpeed = potential.developmentSpeed ?? 1.0;
   const peakOffset = potential.peakAgeOffset ?? 0;
   const updates: Partial<Rikishi> = {};
-  const stats = { ...(rikishi.stats || {}) } as Rikishi["stats"];
+  const stats = { ...(rikishi.stats || {}) };
   const nutritionFacility = heya?.facilities?.nutrition ?? DEFAULT_FACILITY_LEVEL;
   const nutritionMult =
     NUTRITION_MULTIPLIERS.BASE +

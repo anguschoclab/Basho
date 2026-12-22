@@ -24,7 +24,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
-    bashoName: "hatsu" as BashoName,
+    bashoName: "hatsu",
     day,
     matches,
     standings: new Map([
@@ -231,14 +231,14 @@ describe("bashoSlice - indexing and bout result handling", () => {
       type: "SIMULATE_BOUT",
       boutIndex: 1,
       boutId: "b2",
-    } as GameAction);
+    });
     // Keyboard 'N' then forwards whatever currentBoutIndex says — under the
     // buggy code it's boutIndex+1=2 → todays[2] is out of bounds → dead key;
     // under unplayed-domain it resolves todays[2] === undefined either way.
     const next = bashoSlice(clicked, {
       type: "SIMULATE_BOUT",
       boutIndex: clicked.currentBoutIndex,
-    } as GameAction);
+    });
     const basho = next.world!.competition.basho!;
     // b1 is now the first unplayed bout and must be the one resolved.
     expect(typeof basho.matches.find((m) => m.boutId === "b1")?.result).toBe("object");

@@ -16,13 +16,13 @@ import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
  */
 function mkWorld(boostedIds: string[]) {
   const world = createWorldFixture();
-  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h as Id, {}));
+  const heyas = ["h1", "h2", "h3", "h4"].map((h) => createHeyaFixture(h, {}));
   for (const h of heyas) world.heyas.set(h.id, h);
   const rikishi = new Map<Id, Rikishi>();
   // Makuuchi field with distinct banzuke slots; boosted rikishi at 95 stats.
   // Rikishi spread across heyas — heya-mates can't be paired.
   for (let i = 0; i < 14; i++) {
-    const id = `r${i}` as Id;
+    const id = `r${i}`;
     const isBoosted = boostedIds.includes(id);
     const r = createRikishiFixture(id, {
       heyaId: heyas[i % 4].id,
@@ -41,7 +41,7 @@ function mkWorld(boostedIds: string[]) {
               balance: 95,
               stamina: 85,
               mental: 85,
-            } as Rikishi["stats"],
+            },
           }
         : {
             stats: {
@@ -51,7 +51,7 @@ function mkWorld(boostedIds: string[]) {
               balance: 30,
               stamina: 30,
               mental: 30,
-            } as Rikishi["stats"],
+            },
           }),
     });
     rikishi.set(id, r);

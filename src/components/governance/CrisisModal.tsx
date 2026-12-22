@@ -35,7 +35,7 @@ export function CrisisModal() {
       sendCommand({
         type: "RESOLVE_CRISIS",
         crisisId: crisis.id,
-        choice: choiceId as "standard" | "lenient" | "harsh" | "cover_up",
+        choice: choiceId,
       });
       setIsOpen(false);
       return;
@@ -58,7 +58,7 @@ export function CrisisModal() {
     sendCommand({
       type: "RESOLVE_CRISIS",
       crisisId: crisis.id,
-      choice: choiceId as "standard" | "lenient" | "harsh" | "cover_up",
+      choice: choiceId,
     });
   };
 

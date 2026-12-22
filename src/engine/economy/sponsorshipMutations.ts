@@ -330,7 +330,7 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
           targetType: "heya",
           targetId: heya.id,
           role: "koenkai_member",
-          strength: KOENKAI_MEMBER_STRENGTH as 1 | 2 | 3 | 4 | 5,
+          strength: KOENKAI_MEMBER_STRENGTH,
           // Contract time is week-based everywhere in the sponsor system —
           // writing the day index here put these memberships ~7x further in
           // the "past" than every organically recruited one.

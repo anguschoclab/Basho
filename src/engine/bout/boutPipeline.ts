@@ -89,7 +89,7 @@ export function resolveAndApplyBout(
     currentWorld
   );
 
-  const boutImpact = applyBoutResult(currentWorld, match as MatchSchedule, result, rivalryAccumulator);
+  const boutImpact = applyBoutResult(currentWorld, match, result, rivalryAccumulator);
   const nextWorld = resolveImpacts(currentWorld, [resolveImpact, boutImpact]);
 
   return {

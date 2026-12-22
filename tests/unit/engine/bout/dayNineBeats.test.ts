@@ -89,9 +89,9 @@ function applyFixture(east: Rikishi, west: Rikishi): { world: FullWorld; match: 
           [east.id, { wins: 4, losses: 4 }],
           [west.id, { wins: 4, losses: 4 }],
         ]),
-      }) as BashoState,
+      }),
     },
-  }) as FullWorld;
+  });
   const match: MatchSchedule = {
     boutId: "b-1",
     day: 9,
@@ -102,7 +102,7 @@ function applyFixture(east: Rikishi, west: Rikishi): { world: FullWorld; match: 
 }
 
 function metricsOf(impact: ReturnType<typeof applyBoutResult>, id: string) {
-  const basho = impact.competitionUpdates?.basho as BashoState | undefined;
+  const basho = impact.competitionUpdates?.basho;
   return basho?.boutMetrics?.[id] as
     | {
         preferredGripBouts?: number;
@@ -122,7 +122,7 @@ function narrate(
   result: BoutResult = makeBoutResult(),
   seed = "seed-w9"
 ): BoutResult {
-  generateBoutNarrative(result, east, west, "kyushu" as BashoName, 9, seed, world);
+  generateBoutNarrative(result, east, west, "kyushu", 9, seed, world);
   return result;
 }
 
@@ -318,9 +318,9 @@ describe("pre_bout.signature_grip", () => {
     });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: basho as BashoState,
+        basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world);
     expect(tagged(result, "signature_grip").length).toBeGreaterThan(0);
   });
@@ -334,9 +334,9 @@ describe("pre_bout.signature_grip", () => {
     });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: basho as BashoState,
+        basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world);
     expect(tagged(result, "signature_grip")).toEqual([]);
   });
@@ -346,9 +346,9 @@ describe("pre_bout.signature_grip", () => {
     const west = gripResultRikishi("r-west", "none");
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: createBashoFixture({ day: 9 }) as BashoState,
+        basho: createBashoFixture({ day: 9 }),
       },
-    }) as FullWorld;
+    });
     expect(tagged(narrate(east, west, world), "signature_grip")).toEqual([]);
 
     const eastNone = gripResultRikishi("r-east", "none");
@@ -358,9 +358,9 @@ describe("pre_bout.signature_grip", () => {
     });
     const world2 = makeBoutWorld(eastNone, west, {
       competition: {
-        basho: basho as BashoState,
+        basho: basho,
       },
-    }) as FullWorld;
+    });
     expect(tagged(narrate(eastNone, west, world2), "signature_grip")).toEqual([]);
   });
 });
@@ -375,9 +375,9 @@ describe("post_bout.signature_grip", () => {
     });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: basho as BashoState,
+        basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = makeBoutResult({ gripSecured: { east: true } });
     narrate(east, west, world, result);
     expect(tagged(result, "signature_grip").length).toBeGreaterThan(0);
@@ -395,7 +395,7 @@ describe("pre_bout.division_split", () => {
       },
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     expect(tagged(result, "division_split").length).toBeGreaterThan(0);
   });
@@ -410,7 +410,7 @@ describe("pre_bout.division_split", () => {
       },
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     expect(tagged(narrate(east, west, world), "division_split")).toEqual([]);
   });
 });
@@ -421,7 +421,7 @@ describe("pre_bout.meeting_milestone", () => {
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       rivalriesState: pair(29),
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world);
     const lines = tagged(result, "meeting_milestone");
     expect(lines.length).toBeGreaterThan(0);
@@ -433,7 +433,7 @@ describe("pre_bout.meeting_milestone", () => {
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       rivalriesState: pair(28),
-    }) as FullWorld;
+    });
     expect(tagged(narrate(east, west, world), "meeting_milestone")).toEqual([]);
   });
 });
@@ -477,7 +477,7 @@ describe("pre_bout.first_top_division", () => {
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       rivalriesState: pair(3, 2, 1),
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world);
     expect(tagged(result, "first_top_division").length).toBeGreaterThan(0);
   });
@@ -501,7 +501,7 @@ describe("pre_bout.first_top_division", () => {
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       rivalriesState: pair(4, 3, 1),
-    }) as FullWorld;
+    });
     expect(tagged(narrate(east, west, world), "first_top_division")).toEqual([]);
   });
 });
@@ -516,7 +516,7 @@ describe("pre_bout sanyaku arcs", () => {
       currentBashoLosses: 7,
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     expect(tagged(narrate(east, west, world), "shin_sanyaku").length).toBeGreaterThan(0);
   });
 
@@ -535,7 +535,7 @@ describe("pre_bout sanyaku arcs", () => {
         ],
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     const result = narrate(east, west, world);
     expect(tagged(result, "sanyaku_return").length).toBeGreaterThan(0);
   });
@@ -555,7 +555,7 @@ describe("pre_bout sanyaku arcs", () => {
         ],
     });
     const west = createRikishiFixture("r-west", { division: "makuuchi" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     expect(tagged(narrate(east, west, world), "sanyaku_return")).toEqual([]);
   });
 });
@@ -580,9 +580,9 @@ describe("post_bout.sanyaku_streak", () => {
     });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: basho as BashoState,
+        basho: basho,
       },
-    }) as FullWorld;
+    });
     const result = narrate(east, west, world);
     const lines = tagged(result, "sanyaku_streak");
     expect(lines.length).toBeGreaterThan(0);
@@ -592,7 +592,7 @@ describe("post_bout.sanyaku_streak", () => {
   it("is silent when the loser is not sanyaku", () => {
     const east = createRikishiFixture("r-east", { division: "makuuchi", rank: "maegashira" });
     const west = createRikishiFixture("r-west", { division: "makuuchi", rank: "maegashira" });
-    const world = makeBoutWorld(east, west) as FullWorld;
+    const world = makeBoutWorld(east, west);
     expect(tagged(narrate(east, west, world), "sanyaku_streak")).toEqual([]);
   });
 });

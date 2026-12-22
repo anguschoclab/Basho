@@ -47,7 +47,7 @@ function snap(
     year: 2026,
     month: 9,
     bashoName: "aki",
-    rank: "maegashira" as Rank,
+    rank: "maegashira",
     division: "makuuchi",
     rankNumber: 5,
     side: "east",
@@ -60,7 +60,7 @@ function snap(
     weight: 150,
     momentum: 0,
     ...overrides,
-  } as CareerSnapshot;
+  };
 }
 
 function log(bashoId: string, day: number, win: boolean, opponentId = "opp"): MatchResultLog {
@@ -76,8 +76,8 @@ function worldWithBasho(east: Rikishi, west: Rikishi, extras: Rikishi[] = [], da
       [east.id, { wins: east.currentBashoWins ?? 0, losses: east.currentBashoLosses ?? 0 }],
       [west.id, { wins: west.currentBashoWins ?? 0, losses: west.currentBashoLosses ?? 0 }],
     ]),
-  }) as BashoState;
-  const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+  });
+  const world = makeBoutWorld(east, west, { currentBasho: basho });
   for (const r of extras) world.rikishi.set(r.id, r);
   return world;
 }

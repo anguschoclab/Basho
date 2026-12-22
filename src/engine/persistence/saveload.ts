@@ -26,7 +26,7 @@ export function saveGame(world: WorldState, slotName: string, _timestampISO?: st
     const existingRaw = storage.getItem(key);
     const existingParsed = existingRaw ? parseSave(existingRaw) : null;
     const existing = SaveSlotService.isValidSave(existingParsed)
-      ? (existingParsed as SaveGame)
+      ? (existingParsed)
       : undefined;
 
     const save = createSaveGame(world, slotName, existing, _timestampISO);
@@ -57,7 +57,7 @@ export function loadGame(slotNameOrKey: string): WorldState | null {
     // (current version) or throws (every other version) — there is no
     // migration outcome to persist back, and the old persist-back block
     // was unreachable residue of the removed migration maze.
-    const { save: migratedSave } = MigrationService.migrateSave(parsed as SaveGame);
+    const { save: migratedSave } = MigrationService.migrateSave(parsed);
     return SerializationService.deserializeWorld(migratedSave.world);
   } catch (e) {
     error("Failed to load game", "SaveLoad", e);
@@ -174,7 +174,7 @@ export async function importSave(file: File): Promise<WorldState | null> {
     const text = await file.text();
     const parsed = parseSave(text);
     if (!SaveSlotService.isValidSave(parsed)) throw new Error("Invalid save file structure");
-    const { save: migratedSave } = MigrationService.migrateSave(parsed as SaveGame);
+    const { save: migratedSave } = MigrationService.migrateSave(parsed);
     return SerializationService.deserializeWorld(migratedSave.world);
   } catch (e) {
     error("Failed to import save", "SaveLoad", e);

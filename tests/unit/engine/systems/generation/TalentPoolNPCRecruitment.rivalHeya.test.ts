@@ -12,12 +12,12 @@ function makeWorldForBidding(
   const heyas = new Map();
   const oyakata = new Map();
   for (const hid of heyaIds) {
-    const oyakataId = `oyakata_${hid}` as Id;
-    heyas.set(hid, createHeyaFixture(hid as Id, { oyakataId, rikishiIds: [] }));
+    const oyakataId = `oyakata_${hid}`;
+    heyas.set(hid, createHeyaFixture(hid, { oyakataId, rikishiIds: [] }));
     oyakata.set(
       oyakataId,
       createOyakataFixture(oyakataId, {
-        heyaId: hid as Id,
+        heyaId: hid,
         temperament: oyakataOverrides[hid]?.temperament,
       })
     );
@@ -25,8 +25,8 @@ function makeWorldForBidding(
 
   const tp = createTalentPoolFixture({});
   for (const cid of candidateIds) {
-    const candidate = createCandidate(cid as Id, {
-      candidateId: cid as Id,
+    const candidate = createCandidate(cid, {
+      candidateId: cid,
       availabilityState: "available",
       competingSuitors: [],
     });
@@ -149,7 +149,7 @@ describe("fillVacanciesForNPCWithBidding — rival heya precompute", () => {
     // Verify each heya got exactly one rikishi
     const assignedHeyas = new Set(added.map((r) => r.heyaId));
     for (const hid of heyaIds) {
-      expect(assignedHeyas.has(hid as Id)).toBe(true);
+      expect(assignedHeyas.has(hid)).toBe(true);
     }
   });
 });

@@ -70,17 +70,17 @@ describe("applyHometownBonus — bout-clone mental boost", () => {
     const home = applyHometownBonus(base, "home");
     const region = applyHometownBonus(base, "region");
 
-    expect(home.stats!.mental).toBeGreaterThan(base.stats!.mental!);
-    expect(region.stats!.mental).toBeGreaterThan(base.stats!.mental!);
-    expect(home.stats!.mental!).toBeGreaterThan(region.stats!.mental!);
+    expect(home.stats.mental).toBeGreaterThan(base.stats.mental);
+    expect(region.stats.mental).toBeGreaterThan(base.stats.mental);
+    expect(home.stats.mental).toBeGreaterThan(region.stats.mental);
     // Original rikishi object is untouched — bonus is bout-clone only.
-    expect(base.stats!.mental).toBe(60);
+    expect(base.stats.mental).toBe(60);
   });
 
   it("null tier is a no-op", () => {
     const base = createRikishiFixture("r-2", { stats: { mental: 60 } });
     const out = applyHometownBonus(base, null);
-    expect(out.stats!.mental).toBe(60);
+    expect(out.stats.mental).toBe(60);
   });
 });
 
@@ -92,7 +92,7 @@ describe("hometown narrative — region tier", () => {
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
-    generateBoutNarrative(result, east, west, "kyushu" as BashoName, 5, "seed-hr-1", world);
+    generateBoutNarrative(result, east, west, "kyushu", 5, "seed-hr-1", world);
 
     const hometownLines = preBoutLines(result).filter((l) => l.tags?.includes("hometown"));
     expect(hometownLines.length).toBeGreaterThan(0);
@@ -106,7 +106,7 @@ describe("hometown narrative — region tier", () => {
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
-    generateBoutNarrative(result, east, west, "kyushu" as BashoName, 5, "seed-hr-2", world);
+    generateBoutNarrative(result, east, west, "kyushu", 5, "seed-hr-2", world);
 
     const hometownLines = preBoutLines(result).filter((l) => l.tags?.includes("hometown"));
     expect(hometownLines.length).toBeGreaterThan(0);
@@ -119,7 +119,7 @@ describe("hometown narrative — region tier", () => {
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
 
-    generateBoutNarrative(result, east, west, "nagoya" as BashoName, 5, "seed-hr-3", world);
+    generateBoutNarrative(result, east, west, "nagoya", 5, "seed-hr-3", world);
 
     const hometownLines = preBoutLines(result).filter((l) => l.tags?.includes("hometown"));
     expect(hometownLines.length).toBeGreaterThan(0);
@@ -136,7 +136,7 @@ describe("hometown narrative — region tier", () => {
       loserRikishiId: loser.id,
     });
 
-    generateBoutNarrative(result, winner, loser, "kyushu" as BashoName, 5, "seed-hr-4", world);
+    generateBoutNarrative(result, winner, loser, "kyushu", 5, "seed-hr-4", world);
 
     const hometownLines = postBoutLines(result).filter((l) => l.tags?.includes("hometown"));
     expect(hometownLines.length).toBeGreaterThan(0);
@@ -153,7 +153,7 @@ describe("hometown narrative — region tier", () => {
       loserRikishiId: west.id,
     });
 
-    generateBoutNarrative(result, east, west, "kyushu" as BashoName, 5, "seed-hr-5", world);
+    generateBoutNarrative(result, east, west, "kyushu", 5, "seed-hr-5", world);
 
     const hometownLines = (result.pbpLines ?? []).filter((l) => l.tags?.includes("hometown"));
     expect(hometownLines).toHaveLength(0);

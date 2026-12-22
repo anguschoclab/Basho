@@ -5,7 +5,7 @@ import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 function jonokuchiEntry(id: string = "r1"): BanzukeEntry {
   return {
     rikishiId: id,
-    position: { rank: "jonokuchi", rankNumber: 1, side: "east" } as BanzukeEntry["position"],
+    position: { rank: "jonokuchi", rankNumber: 1, side: "east" },
     division: "jonokuchi",
   };
 }

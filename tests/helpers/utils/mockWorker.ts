@@ -35,5 +35,5 @@ export interface WorkerGlobalSurface {
 export function mockWorkerGlobal(): WorkerGlobalSurface {
   // SEAM: node/jsdom globalThis → worker global surface. Structurally
   // unrelated by design; tests assign the handler surface they exercise.
-  return globalThis as unknown as WorkerGlobalSurface;
+  return globalThis;
 }

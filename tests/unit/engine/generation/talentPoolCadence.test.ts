@@ -45,8 +45,8 @@ function poolWithStamp(
     // A single young recruit keeps the pipeline non-empty (self-heal must not
     // fire) without interacting with withdrawal bands (age 14 in 2026).
     const id = "cand-seed-1";
-    tp.candidates[id] = createCandidate(id as Id, {
-      candidateId: id as Id,
+    tp.candidates[id] = createCandidate(id, {
+      candidateId: id,
       birthYear: 2012,
       availabilityState: "available",
     });

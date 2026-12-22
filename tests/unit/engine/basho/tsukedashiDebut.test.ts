@@ -40,8 +40,8 @@ function worldWithRikishi(list: Rikishi[]): WorldState {
 }
 
 function tdCandidate(id: string, tier: "makushita" | "sandanme"): TalentCandidate {
-  return createCandidate(id as Id, {
-    candidateId: id as Id,
+  return createCandidate(id, {
+    candidateId: id,
     tsukedashi: tier,
     availabilityState: "available",
   });
@@ -56,21 +56,21 @@ function pendingTdRikishi(id: string): Rikishi {
     heyaId: "h1",
     isMaezumo: true,
     maezumoCompleted: true,
-  } as Partial<Rikishi>);
+  });
 }
 
 describe("tsukedashi debut gate", () => {
   it("a TD signee materializes as a credential holder awaiting debut (isMaezumo + maezumoCompleted)", () => {
     const world = createWorldFixture({ seed: "td-debut" });
-    const heya = createHeyaFixture("h1" as Id, { rikishiIds: [] });
-    world.heyas.set("h1" as Id, heya);
+    const heya = createHeyaFixture("h1", { rikishiIds: [] });
+    world.heyas.set("h1", heya);
     const candidate = tdCandidate("cand-td", "makushita");
     const pools = createTalentPoolFixture({ candidates: { "cand-td": candidate } }).pools;
 
     const res = materializeCandidateToRikishiInternal(
       world,
-      "cand-td" as Id,
-      "h1" as Id,
+      "cand-td",
+      "h1",
       { "cand-td": candidate },
       pools
     );

@@ -37,7 +37,7 @@ function makeEntry(
     rikishiId: id,
     position: { rank, rankNumber, side } as RankPosition,
     division,
-  } as BanzukeEntry;
+  };
 }
 
 function perf(
@@ -117,7 +117,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 20; i++) {
       const id = `m${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "maegashira", i, side as "east" | "west"));
+      entries.push(makeEntry(id, "maegashira", i, side));
       // Mix of performances
       const wins = [11, 8, 5, 7, 10, 9, 6, 4, 12, 8, 7, 5, 9, 11, 6, 8, 10, 3, 7, 8][i - 1];
       const losses = 15 - wins;
@@ -131,7 +131,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 14; i++) {
       const id = `j${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "juryo", i, side as "east" | "west", "juryo"));
+      entries.push(makeEntry(id, "juryo", i, side, "juryo"));
       perfById.set(id, perf(id, 8, 7));
     }
 
@@ -139,7 +139,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 20; i++) {
       const id = `ms${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "makushita", i, side as "east" | "west", "makushita"));
+      entries.push(makeEntry(id, "makushita", i, side, "makushita"));
       perfById.set(id, perf(id, 5, 2));
     }
 
@@ -147,7 +147,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 15; i++) {
       const id = `sd${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "sandanme", i, side as "east" | "west", "sandanme"));
+      entries.push(makeEntry(id, "sandanme", i, side, "sandanme"));
       perfById.set(id, perf(id, 4, 3));
     }
 
@@ -155,7 +155,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 15; i++) {
       const id = `jd${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "jonidan", i, side as "east" | "west", "jonidan"));
+      entries.push(makeEntry(id, "jonidan", i, side, "jonidan"));
       perfById.set(id, perf(id, 4, 3));
     }
 
@@ -163,7 +163,7 @@ describe("slotAssignmentCharacterization — diverse field", () => {
     for (let i = 1; i <= 10; i++) {
       const id = `jk${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "jonokuchi", i, side as "east" | "west", "jonokuchi"));
+      entries.push(makeEntry(id, "jonokuchi", i, side, "jonokuchi"));
       if (i === 1) {
         perfById.set(id, perf(id, 7, 0, { yusho: true })); // jonokuchi yusho → tier 8
       } else if (i === 2) {
@@ -301,7 +301,7 @@ describe("slotAssignmentCharacterization — fallback", () => {
     for (let i = 1; i <= 42; i++) {
       const id = `m${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "maegashira", i, side as "east" | "west"));
+      entries.push(makeEntry(id, "maegashira", i, side));
       perfById.set(id, perf(id, 8, 7));
     }
 
@@ -538,7 +538,7 @@ describe("slotAssignmentCharacterization — more candidates than slots", () => 
     for (let i = 1; i <= 50; i++) {
       const id = `m${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "maegashira", i, side as "east" | "west"));
+      entries.push(makeEntry(id, "maegashira", i, side));
       perfById.set(id, perf(id, 7, 8)); // all make-koshi, stay maegashira
     }
 
@@ -646,7 +646,7 @@ describe("slotAssignmentCharacterization — uniform eligibleBestTier", () => {
     for (let i = 1; i <= 42; i++) {
       const id = `m${i}`;
       const side = i % 2 === 0 ? "west" : "east";
-      entries.push(makeEntry(id, "maegashira", i, side as "east" | "west"));
+      entries.push(makeEntry(id, "maegashira", i, side));
       perfById.set(id, perf(id, 8, 7)); // all 8-7, eligibleBestTier=5 (default)
     }
 

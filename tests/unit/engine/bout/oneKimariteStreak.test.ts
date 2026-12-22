@@ -33,7 +33,7 @@ function narrate(kimariteUsed: Record<string, number> | undefined, seed = "seed-
   });
   const world = makeBoutWorld(east, west, { currentBasho: basho });
   const result = makeBoutResult();
-  generateBoutNarrative(result, east, west, "hatsu" as BashoName, 8, seed, world);
+  generateBoutNarrative(result, east, west, "hatsu", 8, seed, world);
   return result;
 }
 

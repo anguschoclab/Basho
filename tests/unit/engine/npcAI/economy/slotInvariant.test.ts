@@ -333,7 +333,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
       c.competingSuitors = [
         { heyaId: HEYA, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
       ];
-      world.recruitment.talentPool!.candidates[c.candidateId] = c;
+      world.recruitment.talentPool.candidates[c.candidateId] = c;
     }
 
     const impact = finalizeSignedCandidates(world);

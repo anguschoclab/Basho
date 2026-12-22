@@ -6,7 +6,7 @@
  * Kachi-nokori = threshold - currentWins, clamped to 0.
  */
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { Rank } from "@/engine/types/banzuke";
+import type {  } from "@/engine/types/banzuke";
 import { kachiKoshiThreshold, isKachiKoshi, isMakeKoshi } from "@/engine/banzuke/banzukeHelpers";
 
 /**
@@ -16,7 +16,7 @@ import { kachiKoshiThreshold, isKachiKoshi, isMakeKoshi } from "@/engine/banzuke
 export function computeKachiNokori(r: Rikishi): number | null {
   if (r.isRetired) return null;
   if (!r.rank) return null;
-  const threshold = kachiKoshiThreshold(r.rank as Rank);
+  const threshold = kachiKoshiThreshold(r.rank);
   const wins = r.currentBashoWins ?? 0;
   return Math.max(0, threshold - wins);
 }
@@ -48,9 +48,9 @@ export function projectCohortStats(rikishi: Rikishi[]): CohortStats {
 
     const wins = r.currentBashoWins ?? 0;
     const losses = r.currentBashoLosses ?? 0;
-    if (isKachiKoshi(wins, losses, r.rank as Rank)) {
+    if (isKachiKoshi(wins, losses, r.rank)) {
       kachiKoshi++;
-    } else if (isMakeKoshi(wins, losses, r.rank as Rank)) {
+    } else if (isMakeKoshi(wins, losses, r.rank)) {
       makeKoshi++;
     }
   }

@@ -19,7 +19,7 @@ function promoteToMakuuchi(rikishiId: string): BanzukeEntry {
     rikishiId,
     division: "makuuchi",
     position: { rank: "maegashira", rankNumber: 16, side: "west" },
-  } as BanzukeEntry;
+  };
 }
 
 function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEntry[]) {

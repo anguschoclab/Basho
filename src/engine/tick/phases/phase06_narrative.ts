@@ -213,8 +213,8 @@ export function deriveRecentAchievements(world: WorldState): {
   if (retirementEvent) {
     list.push("retirement");
     const rid =
-      (retirementEvent.data?.rikishiId as string | undefined) ??
-      (retirementEvent.rikishiId as string | undefined);
+      (retirementEvent.data?.rikishiId) ??
+      (retirementEvent.rikishiId);
     if (rid) subjects.retirement = rid;
   }
   const deliberationEvent = scanRecentEvents(recentEvents, {
@@ -224,8 +224,8 @@ export function deriveRecentAchievements(world: WorldState): {
   if (deliberationEvent) {
     list.push("yokozuna_promotion");
     const rid =
-      (deliberationEvent.data?.rikishiId as string | undefined) ??
-      (deliberationEvent.rikishiId as string | undefined);
+      (deliberationEvent.data?.rikishiId) ??
+      (deliberationEvent.rikishiId);
     if (rid) subjects.yokozuna_promotion = rid;
   }
   return { list, subjects };

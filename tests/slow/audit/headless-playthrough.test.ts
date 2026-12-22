@@ -183,7 +183,7 @@ function buildPlaythroughWorld(): WorldState {
         targetType: "heya" as const,
         targetId: "h1",
         role: "kensho" as const,
-        strength: 3 as 1 | 2 | 3 | 4 | 5,
+        strength: 3,
         startedAtTick: 0,
         endsAtTick: 30,
       },

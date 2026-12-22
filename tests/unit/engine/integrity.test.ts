@@ -16,7 +16,7 @@ import type { BanzukeEntry, RankPosition } from "@/engine/types/banzuke";
 describe("determinism at calibrated touch-points", () => {
   const entry: BanzukeEntry = {
     rikishiId: "r1",
-    position: { rank: "maegashira", rankNumber: 8, side: "east" } as RankPosition,
+    position: { rank: "maegashira", rankNumber: 8, side: "east" },
     division: "makuuchi",
   };
   const perf = { rikishiId: "r1", wins: 9, losses: 6, absences: 0 };

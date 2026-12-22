@@ -138,8 +138,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         populated: Object.values(pools).some(
           (p) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         ),
-        uiDay: (w?.dayIndexGlobal ?? 0) as number,
-        wkDay: (ww?.dayIndexGlobal ?? 0) as number,
+        uiDay: (w?.dayIndexGlobal ?? 0),
+        wkDay: (ww?.dayIndexGlobal ?? 0),
         // advanceOneDay's senshuraku early-return freezes the worker world at
         // currentBasho.day > 15 — further ticks no-op until the player ends
         // the basho. The day-14 pool refresh lands before that wall, so a
@@ -658,7 +658,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     if (!actions) return null;
     actions.updateWorld(patched);
     actions.syncWorld();
-    return { cid, name: cand.name as string, preRev };
+    return { cid, name: cand.name, preRev };
   }, fx.candidateId);
   expect(foreignGraft, "foreign graft candidate exists").toBeTruthy();
   const fCid = (foreignGraft as { cid: string }).cid;

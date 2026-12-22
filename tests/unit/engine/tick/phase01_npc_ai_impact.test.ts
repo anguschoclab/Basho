@@ -109,7 +109,7 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
     world.economy.governanceLog = [makeRuling("r1", "h1"), makeRuling("r2", "h1")];
 
     const impact = phase01_week_npc_ai(world);
-    const log = (impact.economyUpdates?.governanceLog ?? []) as GovernanceRuling[];
+    const log = (impact.economyUpdates?.governanceLog ?? []);
     const byId = new Map(log.map((r) => [r.id, r]));
     expect(byId.get("r1")?.actorChoice).toBe("deny");
     expect(byId.get("r2")?.actorChoice).toBe("deny");

@@ -16,7 +16,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   const heyas = new Map();
   const oyakata = new Map();
   const hid = "pursuer" as Id;
-  const oid = `oyakata_${hid}` as Id;
+  const oid = `oyakata_${hid}`;
   heyas.set(hid, createHeyaFixture(hid, { oyakataId: oid, rikishiIds: [] }));
   // Believer quirk: aggression >1 = deliberate foreign pursuit, on a fresh
   // stable that has never fielded a foreigner.
@@ -28,8 +28,8 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   const tp = createTalentPoolFixture({});
   // Two strong domestics — their bids outrank any foreign pursuit bid.
   for (const cid of ["dom-1", "dom-2"]) {
-    const c = createCandidate(cid as Id, {
-      candidateId: cid as Id,
+    const c = createCandidate(cid, {
+      candidateId: cid,
       nationality: "Japan",
       talentSeed: 98,
       reputationSeed: 98,
@@ -38,8 +38,8 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
     tp.pools.high_school.candidatesVisible.push(cid);
   }
   // One weak foreigner — loses every head-to-head on bid amount.
-  const gaijin = createCandidate("gaijin" as Id, {
-    candidateId: "gaijin" as Id,
+  const gaijin = createCandidate("gaijin", {
+    candidateId: "gaijin",
     nationality: "Mongolia",
     talentSeed: 20,
     reputationSeed: 20,

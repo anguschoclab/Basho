@@ -120,7 +120,7 @@ describe("NPC cultural agent", () => {
     expect(
       resolved.narrative.culture?.heyas["h-npc"]?.activeEffects?.["p-1"]?.trainingMultiplier
     ).toBeGreaterThanOrEqual(0.99);
-    const feed = projectNPCAgentActivity(resolved as WorldState);
+    const feed = projectNPCAgentActivity(resolved);
     expect(
       feed.decisions.some(
         (d) => d.category === "culture" && d.decision.includes("Cultural observance")

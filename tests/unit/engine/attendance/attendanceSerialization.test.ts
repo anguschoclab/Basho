@@ -22,8 +22,8 @@ function worldWithAttendance() {
     ...createBashoFixture({ bashoName: "hatsu", day: 1 }),
     attendance: initializeBashoAttendance(world, "hatsu"),
   };
-  basho = appendAttendanceDay(world, basho) as typeof basho;
-  basho = appendAttendanceDay(world, { ...basho, day: 2 }) as typeof basho;
+  basho = appendAttendanceDay(world, basho);
+  basho = appendAttendanceDay(world, { ...basho, day: 2 });
   return {
     world: {
       ...world,

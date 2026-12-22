@@ -487,7 +487,7 @@ const ATTIRE_PALETTES_LOOKUP: Record<AvatarStage["attire"], { base: string; acce
   Object.fromEntries(
     Object.entries(AVATAR_ATTIRE_COLORS).map(([k, v]) => [
       k,
-      { base: v.base as string, accent: v.accent as string },
+      { base: v.base, accent: v.accent },
     ])
   ) as Record<AvatarStage["attire"], { base: string; accent: string }>;
 

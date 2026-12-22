@@ -116,7 +116,7 @@ describe("renewSponsorContract — hints optimization", () => {
         sponsorPool: {
           sponsors: new Map([["s1", sponsor]]),
           koenkais: new Map(),
-        } as SponsorPool,
+        },
       },
       week: 10,
     });

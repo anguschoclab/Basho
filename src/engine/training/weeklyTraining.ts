@@ -358,7 +358,7 @@ function applyStatBounds(
 
   // Apply Growth (net of age decay)
   // We cap at getEffectiveCeiling to ensure age-based decline is enforceable
-  const newStats = { ...(rikishi.stats || {}) } as RikishiStats;
+  const newStats = { ...(rikishi.stats || {}) };
 
   newStats.power = Math.min(
     getEffectiveCeiling(rikishi, "power", world),
@@ -530,7 +530,7 @@ function applyArchetypeEvolution(
 ) {
   const age = rikishi.age ?? world.year - rikishi.birthYear;
   const currentArchetype = rikishi.combatProfile?.archetype;
-  const effectiveStats = (updates.stats ?? rikishi.stats) as RikishiStats;
+  const effectiveStats = (updates.stats ?? rikishi.stats);
   if (!currentArchetype || age < 30) return;
 
   const speedRatio = (effectiveStats.speed ?? 50) / Math.max(1, effectiveStats.power ?? 50);

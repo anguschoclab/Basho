@@ -300,7 +300,7 @@ describe("char — double-fusenpai records losses, no winner", () => {
       winnerRikishiId: "",
       loserRikishiId: "",
       kimarite: "fusensho",
-    } as Parameters<typeof makeBoutResult>[0]);
+    });
     const impact = applyBoutResult(world, match, result);
     const st = impact.metadata?.updatedStandings as Map<
       string,

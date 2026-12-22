@@ -30,7 +30,7 @@ function worldWithInductee(): WorldState {
       category: "champion",
       inductionYear: 2026,
       stats: { highestRank: "yokozuna", careerWins: 500, careerLosses: 200 },
-    } as HoFInductee,
+    },
   ];
   return createWorldFixture({
     year: 2026,
@@ -44,7 +44,7 @@ function worldWithInductee(): WorldState {
       lastProcessedYear: 2026,
       inductees,
       inducted: { "ind1::champion": true },
-    } as HallOfFameState,
+    },
     history: [],
   });
 }

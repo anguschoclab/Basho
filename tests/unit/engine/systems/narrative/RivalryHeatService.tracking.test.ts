@@ -19,7 +19,7 @@ function makePair(overrides: Partial<RivalryPairState> = {}): RivalryPairState {
     triggers: {},
     sameHeya: false,
     ...overrides,
-  } as RivalryPairState;
+  };
 }
 
 describe("RivalryHeatService — lastKimarite and lastWinnerId tracking", () => {

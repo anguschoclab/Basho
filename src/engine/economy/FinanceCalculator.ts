@@ -200,7 +200,7 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
     const r = getRikishi(world, rId);
     if (!r) continue;
     const subsidy =
-      JSA_PER_WRESTLER_SUBSIDY_MONTHLY[r.rank as keyof typeof JSA_PER_WRESTLER_SUBSIDY_MONTHLY] ||
+      JSA_PER_WRESTLER_SUBSIDY_MONTHLY[r.rank] ||
       0;
     monthlyJsaSubsidy += subsidy;
   }

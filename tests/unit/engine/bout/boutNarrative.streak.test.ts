@@ -41,7 +41,7 @@ function makeWorld(
       [east.id, east],
       [west.id, west],
     ]),
-  }) as WorldState;
+  });
 }
 
 function getOpeningLines(result: BoutResult): string[] {
@@ -81,7 +81,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-5", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-5", world);
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
@@ -95,7 +95,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-8", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-8", world);
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
@@ -108,7 +108,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-12", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-12", world);
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
@@ -121,7 +121,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-4", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-4", world);
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
@@ -134,7 +134,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-both", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-both", world);
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
@@ -155,7 +155,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
         result,
         east,
         west,
-        "hatsu" as BashoName,
+        "hatsu",
         1,
         "seed-streak-undef",
         world
@@ -173,7 +173,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
     const world = makeWorld(east, west);
     const result = makeMinimalBoutResult();
 
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-streak-tags", world);
+    generateBoutNarrative(result, east, west, "hatsu", 1, "seed-streak-tags", world);
 
     const streakLines = (result.pbpLines ?? []).filter(
       (l) => l.phase === "opening" && (l.tags?.includes("dominant") ?? false)
@@ -191,7 +191,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
       result,
       east,
       west,
-      "hatsu" as BashoName,
+      "hatsu",
       1,
       "seed-streak-missing",
       world
@@ -232,7 +232,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
         ["west", west],
       ]),
       currentBasho: basho,
-    }) as WorldState;
+    });
 
     const result: BoutResult = mockBoutResult({
       boutId: "test-bout",
@@ -261,7 +261,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       east: { currentWinStreak: 3, currentBashoWins: 5 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLine = result.pbpLines?.find((l) => l.tags?.includes("streak"));
     expect(typeof streakLine).toBe("object");
   });
@@ -271,7 +271,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       east: { currentWinStreak: 1, currentBashoWins: 5 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLines = result.pbpLines?.filter((l) => l.tags?.includes("streak"));
     const streakContinued = streakLines?.find(
       (l) => l.text?.includes("streak") || l.text?.includes("winning")
@@ -284,7 +284,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       west: { currentWinStreak: 3, currentBashoWins: 4 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const streakLines = result.pbpLines?.filter((l) => l.tags?.includes("streak"));
     expect(streakLines?.length).toBeGreaterThan(0);
   });
@@ -294,7 +294,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       west: { currentLossStreak: 3, currentBashoWins: 0, currentBashoLosses: 3 },
       day: 7,
     });
-    generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
+    generateBoutNarrative(result, east, west, "hatsu", 7, "test-seed", world);
     const winlessLines = result.pbpLines?.filter((l) => l.tags?.includes("winless"));
     expect(winlessLines?.length).toBeGreaterThan(0);
   });

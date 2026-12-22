@@ -11,7 +11,7 @@ import { CornerAdvicePanel } from "@/components/basho/CornerAdvicePanel";
 import { UpcomingTorikumiCard } from "@/components/basho/UpcomingTorikumiCard";
 import { BashoStandingsEvolution } from "@/components/basho/BashoStandingsEvolution";
 import { BASHO_CALENDAR, getDayName } from "@/presenters/uiDigest";
-import type { BashoName } from "@/engine/types/basho";
+import type {  } from "@/engine/types/basho";
 import { getRikishiMap } from "@/presenters/reads";
 import { NakabiHighlightCard } from "@/components/basho/NakabiHighlightCard";
 import { OfficialsPanel } from "@/components/officials/OfficialsPanel";
@@ -55,7 +55,7 @@ export default function BashoPage() {
 
   const { bashoName, day, matches, standings, completedBouts, dayProgress, seasonalFlavor } =
     bashoDigest;
-  const bashoInfo = BASHO_CALENDAR[bashoName as keyof typeof BASHO_CALENDAR];
+  const bashoInfo = BASHO_CALENDAR[bashoName];
   const dayInfo = getDayName(day);
   const remainingBouts = matches.length - completedBouts;
 
@@ -150,7 +150,7 @@ export default function BashoPage() {
       {/* Modals */}
       <BashoModals
         world={world}
-        bashoName={bashoName as BashoName}
+        bashoName={bashoName}
         day={day}
         officialsProjection={s.officialsProjection}
         selectedBout={s.selectedBout}

@@ -56,7 +56,7 @@ function makePerception(rikishiId: Id): RikishiPerception {
     experienceBand: "veteran",
     weightBand: "powerful",
     heightBand: "tall",
-  } as RikishiPerception;
+  };
 }
 
 function makeWorld(rikishiList: Rikishi[]): WorldState {

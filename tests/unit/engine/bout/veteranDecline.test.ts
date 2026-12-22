@@ -61,7 +61,7 @@ function runNarrative(
   const result = makeBoutResult(winner);
   const world = makeWorld();
 
-  generateBoutNarrative(result, east, west, "hatsu" as BashoName, 10, "test-vet-decline", world);
+  generateBoutNarrative(result, east, west, "hatsu", 10, "test-vet-decline", world);
 
   return result.pbpLines ?? [];
 }

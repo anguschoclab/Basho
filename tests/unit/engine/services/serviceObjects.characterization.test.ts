@@ -225,7 +225,7 @@ describe("YokozunaService — golden master", () => {
       ["yokozuna-already", { rank: "yokozuna", currentBashoWins: 14 }],
     ];
     for (const [label, ov] of cases) {
-      const r = legacyRikishi(`r-${label}`, ov as Parameters<typeof createRikishiFixture>[1]);
+      const r = legacyRikishi(`r-${label}`, ov);
       expect([label, YokozunaService.evaluateCandidate(world, r)]).toMatchSnapshot();
     }
   });

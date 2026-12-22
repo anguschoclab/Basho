@@ -28,7 +28,7 @@ function shinDeshi(id: string, heyaId: string, overrides: Partial<Rikishi> = {})
     isMaezumo: true,
     maezumoCompleted: false,
     ...overrides,
-  } as Partial<Rikishi>);
+  });
 }
 
 function jk(id: string, rankNumber: number, side: "east" | "west" = "east"): Rikishi {
@@ -65,7 +65,7 @@ describe("maezumo preliminary — enrollment", () => {
       shinDeshi("sd-a", "h2"),
       shinDeshi("done", "h1", { maezumoCompleted: true }),
       shinDeshi("gone", "h1", { isRetired: true }),
-      createRikishiFixture("maezumo-x-0", { isMaezumo: true, heyaId: "" } as Partial<Rikishi>),
+      createRikishiFixture("maezumo-x-0", { isMaezumo: true, heyaId: "" }),
       jk("jk-1", 1),
     ]);
     expect(initMaezumoState(world)?.entrantIds).toEqual(["sd-a", "sd-b"]);

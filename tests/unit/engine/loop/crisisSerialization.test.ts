@@ -20,7 +20,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     cyclePhase: "interim",
     week: 3,
     ...overrides,
-  }) as WorldState;
+  });
 }
 
 describe("world-stored crises are serializable", () => {

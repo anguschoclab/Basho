@@ -125,7 +125,7 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
     overlay.narrative = {
       ...(overlay.narrative ?? {}),
       ...impact.narrativeUpdates,
-    } as import("@/engine/types/world").NarrativeState;
+    };
   }
 }
 
@@ -143,7 +143,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   // media rulings re-resolved weekly; myoseki purchases reverted while funds
   // stayed debited). `mergeAbsorb` folds each merged impact's world fields
   // back into `overlay` so the next producer's snapshot composes on top.
-  const overlay = { ...world } as WorldState;
+  const overlay = { ...world };
   const mergeAbsorb = (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact): void => {
     b.merge(impact);
     if (impact.worldFields) Object.assign(overlay, impact.worldFields);

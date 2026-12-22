@@ -23,7 +23,7 @@ function makePair(overrides: Partial<RivalryPairState> = {}): RivalryPairState {
     triggers: {},
     sameHeya: false,
     ...overrides,
-  } as RivalryPairState;
+  };
 }
 
 describe("RivalryHeatService.deriveTone", () => {

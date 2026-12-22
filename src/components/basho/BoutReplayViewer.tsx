@@ -106,7 +106,7 @@ export function BoutReplayViewer({
       overlayExtra={<div className="absolute bottom-3 right-3">{viewToggle}</div>}
     >
       <canvas
-        ref={canvasRef as React.RefObject<HTMLCanvasElement>}
+        ref={canvasRef}
         className="w-full block"
         style={{ aspectRatio: "8/5" }}
       />

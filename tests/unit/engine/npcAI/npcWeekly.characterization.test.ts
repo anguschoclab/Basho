@@ -121,7 +121,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
   });
 
   it("furious oyakata → punishing override", () => {
-    const oya = mockOyakata("oya-fury", { mood: "furious" } as Partial<Oyakata>);
+    const oya = mockOyakata("oya-fury", { mood: "furious" });
     const world = worldWithHeya([], {}, oya);
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });

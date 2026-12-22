@@ -34,7 +34,7 @@ function makeMarket(): MyosekiMarket {
       },
     },
     history: [],
-  } as MyosekiMarket;
+  };
 }
 
 function makeWorldWithMarket(market?: MyosekiMarket) {

@@ -45,7 +45,7 @@ function makeWorldForPhase(
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
-    bashoName: "hatsu" as BashoName,
+    bashoName: "hatsu",
     day: 1,
     matches,
     standings: new Map([

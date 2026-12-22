@@ -102,7 +102,7 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
   let targetHeyaId = world.playerHeyaId;
   if (world.economy.governanceLog) {
     // Update the ruling with the player's choice via ImpactBuilder
-    const ruling = world.economy.governanceLog[eventIndex] as GovernanceRuling;
+    const ruling = world.economy.governanceLog[eventIndex];
     if (world.playerHeyaId && ruling.heyaId && ruling.heyaId !== world.playerHeyaId) {
       return builder.build();
     }
@@ -131,7 +131,7 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
     const roster = getHeya(world, targetHeyaId)?.rikishiIds ?? [];
     for (const id of roster) {
       if (!Object.prototype.hasOwnProperty.call(mediaHeat, id)) continue;
-      updatedMediaHeat[id] = Math.max(0, (mediaHeat[id] as number) - 5);
+      updatedMediaHeat[id] = Math.max(0, (mediaHeat[id]) - 5);
     }
     updatedHeyaPressure[targetHeyaId] = Math.max(0, (updatedHeyaPressure[targetHeyaId] ?? 0) - 5);
   } else if (choice === "deny" && targetHeyaId) {
@@ -175,7 +175,7 @@ export function handleMediaEventForHeya(
   // to the acting heya — never touch player or foreign rulings).
   const eventIndex = world.economy.governanceLog?.findIndex((r) => r.id === eventId);
   if (eventIndex !== undefined && eventIndex >= 0 && world.economy.governanceLog) {
-    const ruling = world.economy.governanceLog[eventIndex] as GovernanceRuling;
+    const ruling = world.economy.governanceLog[eventIndex];
     if (ruling.heyaId === heyaId) {
       const updatedRuling: GovernanceRuling = {
         ...ruling,

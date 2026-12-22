@@ -130,7 +130,7 @@ describe("RivalryService — golden master", () => {
     const state: RivalriesState = {
       version: "1.0.0",
       pairs: { [key]: hot, other: cold },
-    } as RivalriesState;
+    };
     expect({
       empty: impactDigest(RivalryService.applyWeeklyDecay(baseWorld())),
       populated: impactDigest(RivalryService.applyWeeklyDecay(baseWorld(state))),

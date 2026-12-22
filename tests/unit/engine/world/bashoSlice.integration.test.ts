@@ -49,7 +49,7 @@ function makeWorld(
     id: "test-basho",
     year: 2026,
     bashoNumber: 1,
-    bashoName: "hatsu" as BashoName,
+    bashoName: "hatsu",
     day,
     matches,
     standings: new Map([

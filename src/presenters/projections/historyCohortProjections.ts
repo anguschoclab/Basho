@@ -5,7 +5,7 @@
  * using CohortTracking.getCohortSummary.
  */
 import type { WorldState } from "@/engine/types/world";
-import type { Rikishi } from "@/engine/types/rikishi";
+import type {  } from "@/engine/types/rikishi";
 import { getAllRikishi, isRetiredRikishiSummaryEntry } from "@/presenters/reads";
 import { getCohortSummary, getCohortMembers } from "@/engine/generation/CohortTracking";
 
@@ -29,9 +29,9 @@ export function selectCohortSummaries(world: WorldState): CohortDTO[] {
   // world.historicalRikishi (with recruitmentCohortId intact) until year-end
   // summarization; getAllRikishi is active-only (S8-3). Summaries carry no
   // cohort id, so only the full-record form is merged.
-  const allRikishi = getAllRikishi(world) as Rikishi[];
+  const allRikishi = getAllRikishi(world);
   for (const entry of world.historicalRikishi?.values() ?? []) {
-    if (!isRetiredRikishiSummaryEntry(entry)) allRikishi.push(entry as Rikishi);
+    if (!isRetiredRikishiSummaryEntry(entry)) allRikishi.push(entry);
   }
   const cohortIds = new Set<string>();
 

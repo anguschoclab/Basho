@@ -174,7 +174,7 @@ describe("FinanceCalculator — income components", () => {
         ["s2", sponsor2],
       ]),
       koenkais: new Map([["k1", koenkai]]),
-    } as Partial<SponsorPool>);
+    });
 
     const heya = createHeyaFixture("h1", {
       funds: 50_000_000,
@@ -218,7 +218,7 @@ describe("FinanceCalculator — income components", () => {
         ["s-inactive", inactiveSponsor],
       ]),
       koenkais: new Map([["k1", koenkai]]),
-    } as Partial<SponsorPool>);
+    });
 
     const withKoenkai = calculateHeyaWeeklyFinances(heya, world);
     // Only the active T2 sponsor pays — the inactive T5 contributes nothing
@@ -233,7 +233,7 @@ describe("FinanceCalculator — income components", () => {
     orphanWorld.economy.sponsorPool = createSponsorPool({
       sponsors: new Map([["s-active", activeSponsor]]),
       koenkais: new Map(),
-    } as Partial<SponsorPool>);
+    });
     const orphaned = calculateHeyaWeeklyFinances(heya, orphanWorld);
     expect(orphaned.revenue).toBeCloseTo(
       JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY,

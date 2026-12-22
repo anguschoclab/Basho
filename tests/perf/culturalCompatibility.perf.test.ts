@@ -175,7 +175,7 @@ describe("cultural compatibility performance", () => {
     for (let batch = 0; batch < 3; batch += 1) {
       const busted = Array.from(
         { length: 20 },
-        () => ({ ...world, personIdentities: new Map(world.personIdentities) }) as typeof world
+        () => ({ ...world, personIdentities: new Map(world.personIdentities) })
       );
       const started = performance.now();
       for (const bustedWorld of busted) {

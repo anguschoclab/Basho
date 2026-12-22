@@ -37,8 +37,8 @@ describe("in-bout counter activation (2.2)", () => {
     west.combatProfile = makeCombatProfile("belt");
 
     // Verify counterFamily is set
-    expect(east.combatProfile!.counterFamily).toBe("push");
-    expect(west.combatProfile!.counterFamily).toBe("belt");
+    expect(east.combatProfile.counterFamily).toBe("push");
+    expect(west.combatProfile.counterFamily).toBe("belt");
   });
 
   it("tickBeltBattle logs counter_tactic when defender counterFamily is belt", () => {
@@ -49,8 +49,8 @@ describe("in-bout counter activation (2.2)", () => {
     east.combatProfile = makeCombatProfile("push");
     west.combatProfile = makeCombatProfile("belt");
 
-    expect(east.combatProfile!.counterFamily).toBe("push");
-    expect(west.combatProfile!.counterFamily).toBe("belt");
+    expect(east.combatProfile.counterFamily).toBe("push");
+    expect(west.combatProfile.counterFamily).toBe("belt");
   });
 
   it("no counter when both have same counterFamily", () => {
@@ -61,8 +61,8 @@ describe("in-bout counter activation (2.2)", () => {
     west.combatProfile = makeCombatProfile("push");
 
     // Both have push counterFamily — neither gets a counter bonus
-    expect(east.combatProfile!.counterFamily).toBe("push");
-    expect(west.combatProfile!.counterFamily).toBe("push");
+    expect(east.combatProfile.counterFamily).toBe("push");
+    expect(west.combatProfile.counterFamily).toBe("push");
   });
 
   it("counter_tactic phase exists in BoutLogEntry type", () => {

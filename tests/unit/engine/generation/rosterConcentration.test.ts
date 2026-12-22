@@ -52,7 +52,7 @@ describe("genesis roster concentration", () => {
     const topSizes: number[] = [];
     const bottomSizes: number[] = [];
     for (const h of world.heyas.values()) {
-      const idx = BAND_ORDER.indexOf(h.statureBand as (typeof BAND_ORDER)[number]);
+      const idx = BAND_ORDER.indexOf(h.statureBand);
       const size = (h.rikishiIds ?? []).length;
       if (idx >= 0 && idx <= 1) topSizes.push(size);
       else if (idx >= 4) bottomSizes.push(size);

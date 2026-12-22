@@ -351,7 +351,7 @@ describe("unified factory core — createTalentPoolFixture", () => {
   });
 
   it("accepts candidate injections through the overrides channel", () => {
-    const tp = createTalentPoolFixture({ candidates: { c1: { candidateId: "c1" } } as never });
+    const tp = createTalentPoolFixture({ candidates: { c1: { candidateId: "c1" } } });
     expect(tp.candidates.c1).toEqual({ candidateId: "c1" });
   });
 });

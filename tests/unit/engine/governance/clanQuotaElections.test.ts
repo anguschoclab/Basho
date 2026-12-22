@@ -61,7 +61,7 @@ function clanWorld(
         holderId: `oya-${clan}-0`,
         status: "held",
         ichimon: clan,
-      } as MyosekiStock;
+      };
     }
   }
   world.economy.myosekiMarket = { stocks, history: [] };

@@ -92,7 +92,7 @@ describe("applyBashoTenure", () => {
         id: "r1",
         heyaId: "h1",
         division: "makuuchi",
-      } as Partial<Rikishi>)
+      })
     );
     // 2-13: a clear losing basho for a sekitori entrant.
     const basho = bashoWith({ r1: { wins: 2, losses: 13, heyaId: "h1" } });
@@ -149,7 +149,7 @@ function sanyakuPromotionEvent(rikishiId: string): MovementEvent {
     kind: "promotion",
     description: "Promoted: maegashira → komusubi",
     isSanyakuPromotion: true,
-  } as MovementEvent;
+  };
 }
 
 function publishRanks(
