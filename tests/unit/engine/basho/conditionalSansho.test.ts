@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { KimariteId } from "@/engine/types/combat";
 
@@ -77,7 +76,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     world.rikishi.set(candidate.id, candidate);
     world.rikishi.set(leader.id, leader);
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     basho.matches = [
       ...winsFor("yoko-1", 12),
       // Varied kimarite so a day-15 win cashes the Gino-sho — the committee
@@ -112,7 +111,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     world.rikishi.set(strong.id, strong);
     world.rikishi.set(yushoLeader.id, yushoLeader);
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     basho.matches = [
       ...winsFor("yoko-1", 13),
       ...winsFor("strong-1", 11),
@@ -154,7 +153,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
       "tsukidashi",
       "okuridashi",
     ];
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     basho.matches = [
       ...winsFor("yoko-1", 12),
       ...kimarites.map((k, i) => resolvedBout(`b-c-${i}`, i + 1, "cand-1", `jobber-${i}`, k)),
@@ -188,7 +187,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     world.rikishi.set(candidate.id, candidate);
     world.rikishi.set(leader.id, leader);
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     basho.matches = [
       ...winsFor("yoko-1", 12),
       ...winsFor("cand-1", 7),
@@ -207,11 +206,11 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
-    const bashoD14 = MockFactory.createBasho({ day: 14 });
+    const bashoD14 = makeMockBasho({ day: 14 });
     bashoD14.matches = [...winsFor("cand-1", 7), pendingBout("b-d14", 14, "cand-1", "x")];
     expect(eventPayloads(announceConditionalSansho(world, bashoD14)).length).toBe(0);
 
-    const bashoResolved = MockFactory.createBasho({ day: 15 });
+    const bashoResolved = makeMockBasho({ day: 15 });
     bashoResolved.matches = [
       ...winsFor("cand-1", 8),
       resolvedBout("b-d15-done", 15, "cand-1", "x"),

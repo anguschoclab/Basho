@@ -18,10 +18,9 @@ import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { makePushBattleState, makeEngineStateV2, mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -83,7 +82,7 @@ function gripResultRikishi(id: string, pref: "migi" | "hidari" | "none"): Rikish
 function applyFixture(east: Rikishi, west: Rikishi): { world: FullWorld; match: MatchSchedule } {
   const world = makeBoutWorld(east, west, {
     competition: {
-      basho: MockFactory.createBasho({
+      basho: makeMockBasho({
         id: "basho-1",
         day: 9,
         bashoName: "kyushu" as BashoName,
@@ -314,7 +313,7 @@ describe("pre_bout.signature_grip", () => {
   it("fires when a preferrer wins most secured-grip bouts", () => {
     const east = gripResultRikishi("r-east", "hidari");
     const west = gripResultRikishi("r-west", "none");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 4, 5) },
     });
@@ -330,7 +329,7 @@ describe("pre_bout.signature_grip", () => {
   it("is silent when the secured win rate is weak", () => {
     const east = gripResultRikishi("r-east", "hidari");
     const west = gripResultRikishi("r-west", "none");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 1, 5) },
     });
@@ -348,13 +347,13 @@ describe("pre_bout.signature_grip", () => {
     const west = gripResultRikishi("r-west", "none");
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: MockFactory.createBasho({ day: 9 }) as BashoState,
+        basho: makeMockBasho({ day: 9 }) as BashoState,
       },
     }) as FullWorld;
     expect(tagged(narrate(east, west, world), "signature_grip")).toEqual([]);
 
     const eastNone = gripResultRikishi("r-east", "none");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 4, 5) },
     });
@@ -371,7 +370,7 @@ describe("post_bout.signature_grip", () => {
   it("fires when the winner secured his preferred grip again", () => {
     const east = gripResultRikishi("r-east", "hidari");
     const west = gripResultRikishi("r-west", "none");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 4, 5) },
     });
@@ -566,7 +565,7 @@ describe("post_bout.sanyaku_streak", () => {
   it("fires when the winner beats a sanyaku opponent again", () => {
     const east = mockRikishi("r-east", { division: "makuuchi", rank: "maegashira" });
     const west = mockRikishi("r-west", { division: "makuuchi", rank: "ozeki" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 9,
       boutMetrics: {
         "r-east": {

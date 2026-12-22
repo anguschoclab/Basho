@@ -3,8 +3,7 @@ import { selectKeyBouts } from "@/presenters/projections/recapProjections";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult, BoutResult, KeyBoutEntry, MatchSchedule } from "@/engine/types/basho";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
 

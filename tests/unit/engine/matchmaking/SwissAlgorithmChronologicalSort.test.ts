@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 describe("sortChronologically — partition ordering", () => {
   it("regular pairings come before elite pairings", () => {
@@ -12,7 +11,7 @@ describe("sortChronologically — partition ordering", () => {
     const m5 = mockRikishi("m5-1", { id: "m5-1", rank: "maegashira", rankNumber: 5 });
     const m6 = mockRikishi("m6-1", { id: "m6-1", rank: "maegashira", rankNumber: 6 });
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, ozeki, m1, m2, m5, m6], {
       seed: "test-chron-sort",
       division: "makuuchi",
@@ -39,7 +38,7 @@ describe("sortChronologically — partition ordering", () => {
   });
 
   it("empty pool produces empty pairings", () => {
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildSwissTorikumi(basho, [], {
       seed: "test-empty",
       division: "makuuchi",
@@ -53,7 +52,7 @@ describe("sortChronologically — partition ordering", () => {
     const sekiwake = mockRikishi("sek-1", { id: "sek-1", rank: "sekiwake" });
     const komusubi = mockRikishi("kom-1", { id: "kom-1", rank: "komusubi" });
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, ozeki, sekiwake, komusubi], {
       seed: "test-all-elite",
       division: "makuuchi",
@@ -83,7 +82,7 @@ describe("sortChronologically — partition ordering", () => {
     const m13 = mockRikishi("m13-1", { id: "m13-1", rank: "maegashira", rankNumber: 13 });
     const m14 = mockRikishi("m14-1", { id: "m14-1", rank: "maegashira", rankNumber: 14 });
 
-    const basho = MockFactory.createBasho({ day: 15 });
+    const basho = makeMockBasho({ day: 15 });
     const pairings = buildSwissTorikumi(basho, [yokozuna, m10, m11, m12, m13, m14], {
       seed: "test-mixed-partition",
       division: "makuuchi",

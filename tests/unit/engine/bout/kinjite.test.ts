@@ -8,8 +8,7 @@ import {
 } from "@/engine/bout/kinjite";
 import { KINJITE_MAX_SUSPICION, KINJITE_SUSPICION_BASE } from "@/constants/engine/bout";
 import { SeededRNG } from "@/engine/core/rng";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, KinjiteFoul } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { ShimpanPanel } from "@/engine/types/gyoji";

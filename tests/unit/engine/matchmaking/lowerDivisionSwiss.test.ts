@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
@@ -43,7 +42,7 @@ describe("buildLowerDivisionSwiss — pool filtering", () => {
     const retired = mk("mk-5", { isRetired: true });
     const makuuchi = mockRikishi("mk-6", { id: "mk-6", division: "makuuchi" });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(
       basho,
       [active1, active2, kyujo, injured, retired, makuuchi],
@@ -62,7 +61,7 @@ describe("buildLowerDivisionSwiss — pool filtering", () => {
     const active2 = mk("mk-2", { rankNumber: 2 });
     const withdrawn = mk("mk-3", { injured: true, isKyujo: true });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [active1, active2, withdrawn], OPTS);
 
     expect(pairings).toHaveLength(1);
@@ -79,7 +78,7 @@ describe("buildLowerDivisionSwiss — phase dispatch", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [r1, r2], OPTS);
 
     expect(pairings).toHaveLength(1);
@@ -92,7 +91,7 @@ describe("buildLowerDivisionSwiss — phase dispatch", () => {
     const b1 = mk("b1", { rankNumber: 3 });
     const b2 = mk("b2", { rankNumber: 4 });
 
-    const basho = MockFactory.createBasho({ day: 4 });
+    const basho = makeMockBasho({ day: 4 });
     setStandings(basho, {
       a1: { wins: 2, losses: 1 },
       a2: { wins: 2, losses: 1 },
@@ -117,7 +116,7 @@ describe("buildLowerDivisionSwiss — drama labels", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 13 });
+    const basho = makeMockBasho({ day: 13 });
     setStandings(basho, {
       "mk-1": { wins: 3, losses: 3 },
       "mk-2": { wins: 3, losses: 3 },
@@ -134,7 +133,7 @@ describe("buildLowerDivisionSwiss — drama labels", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 5 });
+    const basho = makeMockBasho({ day: 5 });
     setStandings(basho, {
       "mk-1": { wins: 4, losses: 0 },
       "mk-2": { wins: 4, losses: 0 },
@@ -150,7 +149,7 @@ describe("buildLowerDivisionSwiss — drama labels", () => {
     const r1 = mk("mk-1", { rankNumber: 10 });
     const r2 = mk("mk-2", { rankNumber: 11 });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [r1, r2], OPTS);
 
     expect(pairings).toHaveLength(1);
@@ -193,7 +192,7 @@ describe("buildLowerDivisionSwiss — rivalry heat option", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [r1, r2], {
       ...OPTS,
       rivalriesState: hotPair("mk-1", "mk-2"),
@@ -207,7 +206,7 @@ describe("buildLowerDivisionSwiss — rivalry heat option", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [r1, r2], OPTS);
 
     expect(pairings).toHaveLength(1);
@@ -218,7 +217,7 @@ describe("buildLowerDivisionSwiss — rivalry heat option", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildLowerDivisionSwiss(basho, [r1, r2], {
       ...OPTS,
       rivalriesState: hotPair("mk-1", "mk-2", 20),

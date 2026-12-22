@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -26,7 +25,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
   it("H.1: isKyujo produces a fusensho, not a real bout", () => {
     const east = mockRikishi("east", { injured: false, isKyujo: true });
     const west = mockRikishi("west", { injured: false, isKyujo: false });
-    const { result } = resolveBout(ctx(east, west), east, west, MockFactory.createBasho());
+    const { result } = resolveBout(ctx(east, west), east, west, makeMockBasho());
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(west.id);
   });
@@ -34,7 +33,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
   it("H.2: isRetired produces a fusensho", () => {
     const east = mockRikishi("east", { isRetired: false });
     const west = mockRikishi("west", { isRetired: true });
-    const { result } = resolveBout(ctx(east, west), east, west, MockFactory.createBasho());
+    const { result } = resolveBout(ctx(east, west), east, west, makeMockBasho());
     expect(result.kimarite).toBe("fusensho");
     expect(result.winnerRikishiId).toBe(east.id);
   });
@@ -42,7 +41,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
   it('H.3: walkover kimarite is "fusensho" (never a real technique)', () => {
     const east = mockRikishi("east", { isKyujo: true });
     const west = mockRikishi("west");
-    const { result } = resolveBout(ctx(east, west), east, west, MockFactory.createBasho());
+    const { result } = resolveBout(ctx(east, west), east, west, makeMockBasho());
     expect(result.kimarite).toBe("fusensho");
     expect(result.kimariteName).toBe("Fusenshō");
   });
@@ -52,7 +51,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
     const west = mockRikishi("west");
     const world = makeMockWorld({
       cyclePhase: "active_basho",
-      currentBasho: MockFactory.createBasho({ day: 2 }),
+      currentBasho: makeMockBasho({ day: 2 }),
     });
     world.rikishi.set(east.id, east);
     world.rikishi.set(west.id, west);

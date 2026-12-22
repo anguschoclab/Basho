@@ -17,9 +17,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import type { InjuryBodyArea } from "@/engine/health/BodyDefinitions";
@@ -258,7 +257,7 @@ function siblingWorld(
   sibling: Rikishi,
   standings: [string, { wins: number; losses: number }][]
 ): FullWorld {
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     day: 10,
     standings: new Map(standings),
   }) as BashoState;
@@ -318,7 +317,7 @@ describe("post_bout.phase_two", () => {
   it("fires when the loser repeatedly loses after winning the tachiai", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 10,
       boutMetrics: {
         "r-west": {
@@ -350,7 +349,7 @@ describe("post_bout.phase_two", () => {
   it("is silent below the threshold", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 10,
       boutMetrics: {
         "r-west": {
@@ -380,7 +379,7 @@ describe("post_bout.phase_two", () => {
 function applyFixture(east: Rikishi, west: Rikishi) {
   const world = makeBoutWorld(east, west, {
     competition: {
-      basho: MockFactory.createBasho({
+      basho: makeMockBasho({
         id: "basho-1",
         day: 10,
         bashoName: BASHO,
@@ -466,7 +465,7 @@ describe("interview.questions — day-10 contexts", () => {
       currentBashoLosses: 1,
     });
     const west = mockRikishi("r-west", { division: "makuuchi", rank: "yokozuna" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 10,
       boutMetrics: {
         "r-east": {

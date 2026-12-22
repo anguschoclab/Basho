@@ -11,9 +11,8 @@ import { treatInjury } from "@/engine/health/HealthActions";
 import { TREATMENT_COST_PER_WEEK } from "@/constants/engine/health";
 import { buyPhysioSession, PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -203,7 +202,7 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
   it("fires post_henka_scrutiny when lastHenkaDay === day - 1 and is silent otherwise", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
-    const bashoYesterday = MockFactory.createBasho({
+    const bashoYesterday = makeMockBasho({
       day: 11,
       boutMetrics: {
         "r-east": {
@@ -238,7 +237,7 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
     const west = mockRikishi("west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: MockFactory.createBasho({
+        basho: makeMockBasho({
           id: "b1",
           day: 10,
           bashoName: BASHO,
@@ -509,7 +508,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
     const sib = mockRikishi("sib-1", { division: "makuuchi", isKyujo: true });
     const east = mockRikishi("r-east", { division: "makuuchi", siblingIds: ["sib-1"] });
     const west = mockRikishi("r-west", { division: "makuuchi" });
-    const basho = MockFactory.createBasho({ day: 11, standings: new Map() }) as BashoState;
+    const basho = makeMockBasho({ day: 11, standings: new Map() }) as BashoState;
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
@@ -528,7 +527,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
   it("fires mid_basho_return (not missing-1-basho) and return_win / back_to_back beats", () => {
     const east = mockRikishi("r-east", { recentlyReturnedFromInjury: true, currentWinStreak: 0 });
     const west = mockRikishi("r-west");
-    const basho10 = MockFactory.createBasho({
+    const basho10 = makeMockBasho({
       day: 10,
       reenteredOnDay: { "r-east": 10 },
     }) as BashoState;
@@ -542,7 +541,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
     expect(r10.pbpLines?.some((l) => /1 basho/i.test(l.text))).toBe(false);
 
     const east11 = mockRikishi("r-east", { currentWinStreak: 1 });
-    const basho11 = MockFactory.createBasho({
+    const basho11 = makeMockBasho({
       day: 11,
       reenteredOnDay: { "r-east": 10 },
     }) as BashoState;
@@ -569,7 +568,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
         weeksRemaining: 3,
       },
     });
-    const basho = MockFactory.createBasho({ day: 11 }) as BashoState;
+    const basho = makeMockBasho({ day: 11 }) as BashoState;
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: basho,
@@ -603,7 +602,7 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       funds: Math.max(PHYSIO_SESSION_COST, TREATMENT_COST_PER_WEEK) * 5,
       rikishiIds: ["r1"],
     });
-    const basho = MockFactory.createBasho({ day: 10 }) as BashoState;
+    const basho = makeMockBasho({ day: 10 }) as BashoState;
     const world = makeBoutWorld(r1, mockRikishi("r2"), {
       cyclePhase: "active_basho",
       competition: {

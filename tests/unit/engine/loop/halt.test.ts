@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { ActiveCrisis } from "@/engine/types/crises";
 

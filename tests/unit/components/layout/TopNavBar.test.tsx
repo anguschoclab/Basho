@@ -6,8 +6,7 @@ import { useAutosaveIndicator } from "@/hooks/useAutosaveIndicator";
 import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { GlobalCupState } from "@/engine/types/globalCup";
 import type { HolidayConfig } from "@/engine/calendar/holiday";
@@ -254,7 +253,7 @@ describe("TopNavBar", () => {
         ...(basho
           ? {
               competition: {
-                basho: basho ? MockFactory.createBasho({ day: basho.day }) : undefined,
+                basho: basho ? makeMockBasho({ day: basho.day }) : undefined,
               },
             }
           : {}),
@@ -276,7 +275,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: MockFactory.createBasho({ day: 7 }),
+          basho: makeMockBasho({ day: 7 }),
         },
       }),
     });
@@ -407,7 +406,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: MockFactory.createBasho({ day: 7 }),
+          basho: makeMockBasho({ day: 7 }),
         },
       }),
     });
@@ -489,7 +488,7 @@ describe("TopNavBar", () => {
         ...(phase === "active_basho"
           ? {
               competition: {
-                basho: MockFactory.createBasho({ day: 1 }),
+                basho: makeMockBasho({ day: 1 }),
               },
             }
           : {}),
@@ -517,7 +516,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: MockFactory.createBasho({ day: 1 }),
+          basho: makeMockBasho({ day: 1 }),
         },
       }),
     });

@@ -8,8 +8,7 @@ import {
 } from "@/engine/basho/maezumoPrelims";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BanzukeEntry } from "@/engine/types/banzuke";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";

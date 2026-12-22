@@ -18,8 +18,7 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi, buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { pairKey } from "@/engine/matchmaking/swissShared";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Division, Rank } from "@/engine/types/banzuke";
@@ -103,7 +102,7 @@ describe("swiss invariants — sekitori (buildSwissTorikumi)", () => {
       const pool = makePool("makuuchi", 12, { rank: "maegashira" });
       pool[0] = mockRikishi("makuuchi-r0", { id: "makuuchi-r0", rank: "yokozuna", division: "makuuchi", heyaId: "heya-0" });
       pool[1] = mockRikishi("makuuchi-r1", { id: "makuuchi-r1", rank: "ozeki", division: "makuuchi", heyaId: "heya-1" });
-      const basho = MockFactory.createBasho({ day });
+      const basho = makeMockBasho({ day });
       setStandings(basho, pool, (i) => Math.max(0, Math.min(day - 1, (i * 3 + day) % (day + 1))));
       const pairings = buildSwissTorikumi(basho, pool, { seed: `inv-m-${day}`, day });
       checkInvariants(pairings, pool, basho, `makuuchi d${day}`);
@@ -113,7 +112,7 @@ describe("swiss invariants — sekitori (buildSwissTorikumi)", () => {
   it("day 8: heya-collided pool never pairs stablemates even at coverage cost", () => {
     // Half the pool in one heya — pairing coverage must yield to the bar.
     const pool = makePool("makuuchi", 10, { heyaModulo: 2, rank: "maegashira" });
-    const basho = MockFactory.createBasho({ day: 8 });
+    const basho = makeMockBasho({ day: 8 });
     setStandings(basho, pool, () => 4);
     const pairings = buildSwissTorikumi(basho, pool, { seed: "inv-collide", day: 8 });
     checkInvariants(pairings, pool, basho, "makuuchi heya-collide");
@@ -126,7 +125,7 @@ describe("swiss invariants — lower divisions (buildLowerDivisionSwiss)", () =>
     for (const division of ["makushita", "jonidan"] as const) {
       it(`day ${day} ${division}: hard bars hold`, () => {
         const pool = makePool(division, 12);
-        const basho = MockFactory.createBasho({ day });
+        const basho = makeMockBasho({ day });
         setStandings(basho, pool, (i) => Math.max(0, Math.min(3, (i + day) % 4)));
         const pairings = buildLowerDivisionSwiss(basho, pool, {
           seed: `inv-l-${division}-${day}`,
@@ -142,14 +141,14 @@ describe("swiss invariants — lower divisions (buildLowerDivisionSwiss)", () =>
     const juryo = makePool("juryo", 8);
     const callups = makePool("makushita", 3);
     const pool = [...juryo, ...callups];
-    const basho = MockFactory.createBasho({ day: 2 });
+    const basho = makeMockBasho({ day: 2 });
     const pairings = buildLowerDivisionSwiss(basho, pool, { seed: "inv-x", day: 2 });
     checkInvariants(pairings, pool, basho, "juryo-crossover");
   });
 
   it("rematch bar: pairs already faced in basho.matches are never re-paired", () => {
     const pool = makePool("makushita", 4);
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 3,
       matches: [
         { boutId: "b1", day: 1, eastRikishiId: "makushita-r0", westRikishiId: "makushita-r1" },

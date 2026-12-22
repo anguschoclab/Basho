@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi, scorePairing } from "@/engine/matchmaking/index";
 import { applyDramaBudget } from "@/engine/matchmaking/DramaMatchmaker";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 function buildFullUpperDeck() {
   const y1 = mockRikishi("y1", {
@@ -78,7 +77,7 @@ function findOpponentId(
 describe("Yokozuna joi back-loading", () => {
   it("pairs yokozuna with M3-M4 before M1-M2 on Days 1-3", () => {
     const { y1, m1, m2, m3, m4 } = buildFullUpperDeck();
-    const basho = MockFactory.createBasho({ day: 1 });
+    const basho = makeMockBasho({ day: 1 });
     const pairings = buildSwissTorikumi(basho, [y1, m1, m2, m3, m4], {
       seed: "backload-d1",
       division: "makuuchi",
@@ -92,7 +91,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("ramps yokozuna up to M1-M2 on Days 4-7 and falls back to Komusubi/Sekiwake", () => {
     const { y1, s1, k1, m1, m2, m3, m4 } = buildFullUpperDeck();
-    const basho = MockFactory.createBasho({ day: 5 });
+    const basho = makeMockBasho({ day: 5 });
     const pairingsDay5 = buildSwissTorikumi(basho, [y1, s1, k1, m1, m2, m3, m4], {
       seed: "backload-d5",
       division: "makuuchi",
@@ -100,7 +99,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(findOpponentId(pairingsDay5, "y1")).toBe("m1");
 
     // Once M1-M4 are already faced, Days 4-7 fall back to Komusubi/Sekiwake
-    const bashoWithFaced = MockFactory.createBasho({
+    const bashoWithFaced = makeMockBasho({
       day: 6,
       matches: [
         { boutId: "b1", day: 1, eastRikishiId: "y1", westRikishiId: "m4" },
@@ -119,7 +118,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("defers Yokozuna-vs-Yokozuna and Yokozuna-vs-Ozeki on Days 8-10 while pairing Yokozuna vs S/K", () => {
     const { all } = buildFullUpperDeck();
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 8,
       standings: new Map([
         ["y1", { wins: 7, losses: 0 }],
@@ -157,7 +156,7 @@ describe("Yokozuna joi back-loading", () => {
     const { y1, y2, o1, s1, k1, m1 } = buildFullUpperDeck();
     const pool = [y1, y2, o1, o2, s1, k1, m1];
 
-    const bashoD12 = MockFactory.createBasho({
+    const bashoD12 = makeMockBasho({
       day: 12,
       standings: new Map([
         ["y1", { wins: 11, losses: 0 }],
@@ -178,7 +177,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(["o1", "o2"]).toContain(findOpponentId(pairingsD12, "y2"));
 
     // Day 14 still reserves the top 2 unfaced yokozuna for Day 15 kore_yori_sanyaku
-    const bashoD14 = MockFactory.createBasho({
+    const bashoD14 = makeMockBasho({
       day: 14,
       matches: [
         { boutId: "b-y1-o1", day: 11, eastRikishiId: "y1", westRikishiId: "o1" },
@@ -193,7 +192,7 @@ describe("Yokozuna joi back-loading", () => {
     expect(findOpponentId(pairingsD14, "y1")).not.toBe("y2");
 
     // Day 15 pairs y1 vs y2 in kore_yori_sanyaku
-    const bashoD15 = MockFactory.createBasho({
+    const bashoD15 = makeMockBasho({
       day: 15,
       matches: bashoD14.matches,
       standings: new Map(bashoD12.standings),
@@ -211,7 +210,7 @@ describe("Yokozuna joi back-loading", () => {
 
   it("scorePairing emits joi_jin_scheduling and yokozuna_joi_backload without reading stale basho.day", () => {
     const { y1, m1, m4, o1 } = buildFullUpperDeck();
-    const bashoDay1 = MockFactory.createBasho({ day: 1 });
+    const bashoDay1 = makeMockBasho({ day: 1 });
 
     const d2M4 = scorePairing({ basho: bashoDay1, a: y1, b: m4, day: 2 });
     const d2M1 = scorePairing({ basho: bashoDay1, a: y1, b: m1, day: 2 });

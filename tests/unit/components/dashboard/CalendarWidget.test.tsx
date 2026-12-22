@@ -7,7 +7,8 @@ import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockWorld as baseMakeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld as baseMakeMockWorld } from "@tests/unit/engine/utils";
+import { createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

@@ -6,9 +6,8 @@ import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -102,7 +101,7 @@ function standingsWorld(
       ([id, w, l]) => [id, { wins: w, losses: l }] as [string, { wins: number; losses: number }]
     ),
   ];
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     id: "kyushu-2026",
     day: 12,
     standings: new Map(standings),
@@ -251,7 +250,7 @@ describe("P3 — playoff_rematch + playoff_win recording", () => {
     const east = mockRikishi("p-east", { division: "makuuchi" });
     const west = mockRikishi("p-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    const basho = MockFactory.createBasho({ bashoName: BASHO, day: 15 }) as BashoState;
+    const basho = makeMockBasho({ bashoName: BASHO, day: 15 }) as BashoState;
     const { winner } = resolvePlayoffs(world, basho, [east.id, west.id]);
     const loserId = winner === east.id ? west.id : east.id;
     const winnerRikishi = world.rikishi.get(winner)!;
@@ -358,7 +357,7 @@ describe("P7 — followup_delivered", () => {
   it("fires when a repeat phase-two offender wins tachiai AND the bout", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 12,
       boutMetrics: {
         "r-east": {
@@ -390,7 +389,7 @@ describe("P7 — followup_delivered", () => {
   it("stays silent when the tachiai winner lost the bout", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 12,
       boutMetrics: {
         "r-west": {
@@ -460,7 +459,7 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
   it("fires edge_letdown when the loser's failed conversions reach the threshold", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 12,
       boutMetrics: {
         "r-west": {
@@ -514,7 +513,7 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
     const west = mockRikishi("west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
       competition: {
-        basho: MockFactory.createBasho({
+        basho: makeMockBasho({
           id: "b1",
           day: 10,
           bashoName: BASHO,
@@ -584,7 +583,7 @@ describe("P11 — mid_basho_return_streak", () => {
   it("fires the ≥3-wins variant on day reentered+2 or later", () => {
     const east = mockRikishi("r-east", { currentWinStreak: 2 });
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 12,
       reenteredOnDay: { "r-east": 9 },
     }) as BashoState;

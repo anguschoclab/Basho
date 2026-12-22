@@ -7,9 +7,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -60,7 +59,7 @@ function sanshoEvent(rikishiId: string, condition: string, prize?: string): Engi
 }
 
 function worldWithSansho(east: Rikishi, west: Rikishi, events: EngineEvent[]): WorldState {
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     day: 15,
     standings: new Map([
       [east.id, { wins: 8, losses: 6 }],
@@ -121,7 +120,7 @@ describe("AA1 — day-15 sanshō stakes", () => {
 
 describe("AA3 — title-decider beat (must win to force playoff)", () => {
   function deciderWorld(east: Rikishi, west: Rikishi, standings: [string, number][]) {
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       standings: new Map(standings.map(([id, wins]) => [id, { wins, losses: 14 - wins }])),
     }) as BashoState;
@@ -203,7 +202,7 @@ describe("AA3 — title-decider beat (must win to force playoff)", () => {
     const east = mockRikishi("e-contender", { rank: "sekiwake", division: "makuuchi" });
     const west = mockRikishi("w-scrub", { rank: "maegashira", division: "makuuchi" });
     const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 14,
       standings: new Map([
         [east.id, { wins: 12, losses: 2 }],
@@ -220,7 +219,7 @@ describe("AA3 — title-decider beat (must win to force playoff)", () => {
 
 describe("AA5 — clean-call edge extension", () => {
   function edgeWorld(east: Rikishi, west: Rikishi) {
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       standings: new Map([
         [east.id, { wins: 8, losses: 6 }],
@@ -281,7 +280,7 @@ describe("AA5 — clean-call edge extension", () => {
 
 describe("AA8 — yokozuna showdown recall", () => {
   function showdownWorld(east: Rikishi, west: Rikishi, day = 15) {
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day,
       standings: new Map([
         [east.id, { wins: 13, losses: 1 }],
@@ -352,7 +351,7 @@ describe("AA17 — interview additions", () => {
   const SEEDS = Array.from({ length: 12 }, (_, i) => `iv-${i}`);
 
   function ivWorld(east: Rikishi, west: Rikishi, events: EngineEvent[] = []) {
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       standings: new Map([
         [east.id, { wins: 7, losses: 7 }],
@@ -442,7 +441,7 @@ describe("AA17 — interview additions", () => {
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
     // A distant leader keeps closing_days from intercepting the cascade.
     const leader = mockRikishi("far-leader", { rank: "yokozuna", division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       standings: new Map([
         [east.id, { wins: 6, losses: 8 }],
@@ -482,7 +481,7 @@ describe("AA17 — interview additions", () => {
     });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
     const leader = mockRikishi("far-leader", { rank: "yokozuna", division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       standings: new Map([
         [east.id, { wins: 6, losses: 8 }],
@@ -518,7 +517,7 @@ describe("AA2 — double-digit oldest variant", () => {
       currentBashoLosses: 5,
     });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const basho = MockFactory.createBasho({ day: 14 }) as BashoState;
+    const basho = makeMockBasho({ day: 14 }) as BashoState;
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
     const lines = tagged(r, "double_digit");
@@ -535,7 +534,7 @@ describe("AA2 — double-digit oldest variant", () => {
       currentBashoLosses: 5,
     });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const basho = MockFactory.createBasho({ day: 14 }) as BashoState;
+    const basho = makeMockBasho({ day: 14 }) as BashoState;
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
     const lines = tagged(r, "double_digit");

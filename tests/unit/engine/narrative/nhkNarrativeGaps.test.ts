@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative, generateKyujoNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { distributePrizes } from "@/engine/lifecycle/PrizeDistribution";
 import { withdrawRikishi } from "@/engine/health/HealthActions";

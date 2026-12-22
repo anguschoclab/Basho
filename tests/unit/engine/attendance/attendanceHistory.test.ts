@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -56,7 +55,7 @@ describe("basho attendance summary aggregation", () => {
     const sales = Array.from({ length: 15 }, (_, i) => 9000 + i * 100);
     const days = sales.map((sold, i) => dayEntry(i + 1, sold));
     const basho = {
-      ...MockFactory.createBasho({ bashoName: "hatsu", day: 15 }),
+      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK)!;
@@ -73,7 +72,7 @@ describe("basho attendance summary aggregation", () => {
     const attendance = initializeBashoAttendance(world, "hatsu");
     const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, 10000));
     const basho = {
-      ...MockFactory.createBasho({ bashoName: "hatsu", day: 15 }),
+      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK)!;
@@ -81,7 +80,7 @@ describe("basho attendance summary aggregation", () => {
   });
 
   it("returns undefined when the basho carries no attendance", () => {
-    const basho = MockFactory.createBasho({ bashoName: "hatsu", day: 15 });
+    const basho = makeMockBasho({ bashoName: "hatsu", day: 15 });
     expect(buildAttendanceSummary(basho, 0)).toBeUndefined();
   });
 });
@@ -91,7 +90,7 @@ describe("defensive completion", () => {
     const world = worldWithYokozuna();
     const attendance = initializeBashoAttendance(world, "hatsu");
     const partial = {
-      ...MockFactory.createBasho({ bashoName: "hatsu", day: 15 }),
+      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days: [dayEntry(1, 10816), dayEntry(2, 10816)] },
     };
     const filled = fillMissingAttendanceDays(world, partial);
@@ -107,7 +106,7 @@ describe("defensive completion", () => {
     const attendance = initializeBashoAttendance(world, "hatsu");
     const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, 10000));
     const basho = {
-      ...MockFactory.createBasho({ bashoName: "hatsu", day: 15 }),
+      ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
       attendance: { ...attendance, days },
     };
     const filled = fillMissingAttendanceDays(world, basho);

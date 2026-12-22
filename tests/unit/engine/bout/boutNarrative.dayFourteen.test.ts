@@ -7,9 +7,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -113,7 +112,7 @@ function standingsWorld(
       ([id, w, l]) => [id, { wins: w, losses: l }] as [string, { wins: number; losses: number }]
     ),
   ];
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     id: "kyushu-2026",
     bashoName: "kyushu",
     day: 14,
@@ -352,7 +351,7 @@ describe("Z8 — versatile_kimarite", () => {
   it("fires when the winner has finished with many distinct techniques this basho", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -376,7 +375,7 @@ describe("Z8 — versatile_kimarite", () => {
   it("stays silent below the distinct-technique threshold", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -417,7 +416,7 @@ describe("Z10 — sibling_lead interview question", () => {
       [east.id, { wins: 11, losses: 2 }],
       [west.id, { wins: 8, losses: 5 }],
     ];
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,
@@ -459,7 +458,7 @@ describe("Z12 — spoiler_strike 'again' variant", () => {
     // west is a contender (within window of the 12-2 leader)
     const west = mockRikishi("r-west", { currentBashoWins: 10, currentBashoLosses: 3 });
     const leader = mockRikishi("leader", { division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       id: "kyushu-2026",
       bashoName: "kyushu",
       day: 14,

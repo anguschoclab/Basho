@@ -449,3 +449,16 @@ overrides (`{mediaState, ...economyOverride}`); the unified shallow spread
 replaces wholesale. 41 MF-side files pass economy overrides — empirically
 only the mediaState-dependent subset cared (3 files), because most keys
 (governanceLog, factions) are orthogonal.
+
+## Basho consumer migration COMPLETE — 173 files, zero restorations
+
+The near-identical basho pair (differed only in id default) converged onto
+createBashoFixture with the production-aligned profile (day+currentDay both
+set, kinboshiThisBasho ledger present). Key design decision: the unified id
+default adopts the utils legacy "test-basho" — production is agnostic
+(random uuid) and bout rng streams seed from basho.id (boutPhaseLoop.ts:314),
+so majority-legacy continuity minimized the restoration surface. Validated
+empirically: 173/173 files green across canary+light+mid+heavy cohorts with
+ZERO explicit restorations — the first migration program with a completely
+clean informative-failure sweep. The structural-presence additions
+(currentDay, kinboshiThisBasho) caused zero drift in any tested path.
