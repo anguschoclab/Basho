@@ -15,7 +15,13 @@ export const BOUT_DURATION_CLOSENESS_DIVISOR = 12;
 export const BOUT_DURATION_DOMINATION_DIVISOR = 10;
 
 /** Heat spike thresholds */
-export const HEAT_SPIKE_THRESHOLDS = [25, 50, 75];
+// Census tier eliminated 2026-12-22: measured spike-noise review showed
+// threshold-25 crossings are transient fluctuations of shallow pairings —
+// 62% of pairs sit at 0-9 heat, 81.5% never pass 2 meetings, and most
+// crossings decay back within weeks, so the event carried no durable-state
+// information while producing ~90% of spike volume (~12k of ~13k/year).
+// See docs/audit/rivalry-heat-spike-review.md.
+export const HEAT_SPIKE_THRESHOLDS = [50, 75];
 
 /** Closeness decay per week */
 export const CLOSENESS_DECAY_RATE = 0.25;

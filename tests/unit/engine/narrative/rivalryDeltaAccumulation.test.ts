@@ -109,8 +109,107 @@ describe("rivalry delta accumulation (D12)", () => {
     // the contract is that IF the pair heats past a threshold, the event is
     // present in the SAME bout's impact rather than deferred to the flush.
     const updatedHeat = acc.pairs[key]?.heat ?? 20;
-    const crossed = [25, 50, 75].some((t) => 20 <= t && updatedHeat > t);
+    const crossed = [50, 75].some((t) => 20 <= t && updatedHeat > t);
     expect(events.some((e) => e.type === "RIVALRY_HEAT_SPIKE")).toBe(crossed);
+  });
+
+  it("spike events are never headline importance — tiered notable/major by heat (noise-defect repair)", () => {
+    const key = "r-east|r-west";
+    const baseSeed = {
+      key,
+      aId: "r-east",
+      bId: "r-west",
+      meetings: 3,
+      lastMetWeek: 0,
+      aWins: 1,
+      bWins: 2,
+      sameHeya: false,
+    };
+    // notable case: a plain bout from heat 44 gains 8-19 and lands in the
+    // (50, 75) band — a genuine but not rarefied crossing.
+    const world = baseWorld();
+    (world.narrative as { rivalriesState?: unknown }).rivalriesState = {
+      version: "1.0.0",
+      pairs: { [key]: { ...baseSeed, heat: 44 } },
+    };
+    const acc = createRivalryAccumulator();
+    const impact = onBoutResolved(world, { result: boutResult(), day: 5 }, acc);
+    const events = (impact as { events?: Array<{ type?: string; importance?: string }> }).events ?? [];
+    const heatAfter = acc.pairs[key]?.heat ?? 0;
+    expect(heatAfter).toBeGreaterThan(50);
+    expect(heatAfter).toBeLessThanOrEqual(75);
+    const spike = events.find((e) => e.type === "RIVALRY_HEAT_SPIKE");
+    if (!spike) throw new Error("expected a threshold-crossing spike when crossing 50");
+    expect(spike.importance).not.toBe("headline");
+    expect(spike.importance).toBe("notable");
+
+    // major case: crossing past 75 — genuinely rarefied heat — may be major,
+    // still never headline.
+    const hotWorld = baseWorld();
+    (hotWorld.narrative as { rivalriesState?: unknown }).rivalriesState = {
+      version: "1.0.0",
+      pairs: { [key]: { ...baseSeed, heat: 70 } },
+    };
+    const acc2 = createRivalryAccumulator();
+    const hotImpact = onBoutResolved(hotWorld, { result: boutResult(), day: 5 }, acc2);
+    const hotEvents = (hotImpact as { events?: Array<{ type?: string; importance?: string }> }).events ?? [];
+    const hotSpike = hotEvents.find((e) => e.type === "RIVALRY_HEAT_SPIKE");
+    if ((acc2.pairs[key]?.heat ?? 0) > 75) {
+      if (!hotSpike) throw new Error("expected a threshold-crossing spike when crossing 75");
+      expect(hotSpike.importance).toBe("major");
+    }
+    if (hotSpike) expect(hotSpike.importance).not.toBe("headline");
+  });
+
+  it("threshold-25 crossings no longer fire spike events — census-tier elimination", () => {
+    // Measured noise defect (docs/audit/rivalry-heat-spike-review.md): t25
+    // crossings are transient fluctuations of shallow pairings — 62% of pairs
+    // sit at 0-9 heat and most crossings decay back within weeks, so the
+    // event carries no durable-state information while producing ~90% of
+    // spike volume. A crossing of 25 alone must not fire; crossing 50 must.
+    const world = baseWorld();
+    const key = "r-east|r-west";
+    const seededPair = {
+      key,
+      aId: "r-east",
+      bId: "r-west",
+      heat: 20,
+      meetings: 3,
+      lastMetWeek: 0,
+      aWins: 1,
+      bWins: 2,
+      sameHeya: false,
+    };
+    (world.narrative as { rivalriesState?: unknown }).rivalriesState = {
+      version: "1.0.0",
+      pairs: { [key]: seededPair },
+    };
+    // A plain bout from heat 20 — base+repeat+closeness+spice gains 8-19
+    // with no situational bonuses, landing robustly in the (25, 50] band —
+    // must produce NO spike event even though 25 is crossed.
+    const acc = createRivalryAccumulator();
+    const impact = onBoutResolved(world, { result: boutResult(), day: 5 }, acc);
+    const events = (impact as { events?: Array<{ type?: string }> }).events ?? [];
+    const newHeat = acc.pairs[key]?.heat ?? 20;
+    expect(newHeat).toBeGreaterThan(25);
+    expect(newHeat).toBeLessThanOrEqual(50);
+    expect(events.some((e) => e.type === "RIVALRY_HEAT_SPIKE")).toBe(false);
+
+    // Crossing 50 still fires — the genuinely-hot tiers retain meaning.
+    const hotWorld = baseWorld();
+    (hotWorld.narrative as { rivalriesState?: unknown }).rivalriesState = {
+      version: "1.0.0",
+      pairs: { [key]: { ...seededPair, heat: 44 } },
+    };
+    const acc2 = createRivalryAccumulator();
+    const hotImpact = onBoutResolved(
+      hotWorld,
+      { result: boutResult({ isTitleStakes: true, upset: true, isKinboshi: true }), day: 5 },
+      acc2
+    );
+    const hotEvents = (hotImpact as { events?: Array<{ type?: string }> }).events ?? [];
+    expect(acc2.pairs[key]?.heat ?? 0).toBeGreaterThan(50);
+    expect(hotEvents.some((e) => e.type === "RIVALRY_HEAT_SPIKE")).toBe(true);
   });
 
   it("heya pairs read-your-writes: two same-heya bouts accumulate heat twice (T-D12-C)", () => {

@@ -95,7 +95,16 @@ export function onBoutResolved(
           heat: newHeat,
           threshold: thresholdCrossed,
         },
-        { importance: "headline" }
+        // Tiered importance converging on the EventBus producer's scheme —
+        // never headline. Per-bout threshold crossings are structurally
+        // frequent (census-shaped at the lower tiers: any sustained pairing
+        // crosses 25 within a few meetings), and headline importance would
+        // both invert player-facing prominence AND capture event-log
+        // durability — headline events never roll off the live-log cap, so
+        // high-volume noise would accumulate permanently (measured ~13k
+        // spikes/year ≈ 5 MiB/year of dead save weight). See
+        // docs/audit/rivalry-heat-spike-review.md.
+        { importance: newHeat > 75 ? "major" : "notable" }
       );
     }
   }
