@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi, makeMockHeya, makeMockWorld, makeMockBasho, mockOyakata } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya, makeMockWorld, makeMockBasho, mockOyakata, mockTalentPoolState } from "@tests/unit/engine/utils";
 
 /**
  * Characterization pins for the two legacy rikishi facades.
@@ -366,5 +366,29 @@ describe("legacy facade characterization — MockFactory.createOyakata", () => {
     const o = MockFactory.createOyakata("x", { traits: { ambition: 80 } as never });
     // shallow spread: the traits object is replaced wholesale
     expect(o.traits).toEqual({ ambition: 80 });
+  });
+});
+
+describe("legacy facade characterization — talent pool pair", () => {
+  it("pins MockFactory.createTalentPool exact divergent defaults", () => {
+    const tp = MockFactory.createTalentPool();
+    expect(tp.pools.high_school.refreshCadence).toBe("basho");
+    expect(tp.pools.high_school.poolId).toBe("pool-hs");
+    expect(tp.pools.high_school.populationCap).toBe(20);
+    expect(tp.pools.high_school.hiddenReserveCap).toBe(50);
+    expect(tp.pools.university.populationCap).toBe(10);
+    expect(tp.pools.foreign.populationCap).toBe(5);
+    expect(tp.pools.high_school.lastRefreshWeek).toBe(0);
+    expect(tp.lastYearlyRefreshYear).toBe(2026);
+  });
+
+  it("pins utils.mockTalentPoolState exact divergent defaults and positional channel", () => {
+    const tp = mockTalentPoolState();
+    expect(tp.pools.high_school.refreshCadence).toBe("monthly");
+    expect(tp.pools.high_school.poolId).toBe("hs");
+    expect(tp.pools.high_school.populationCap).toBe(20);
+    expect(tp.pools.university.populationCap).toBe(20);
+    expect(tp.pools.high_school.lastRefreshWeek).toBe(1);
+    expect(tp.lastYearlyRefreshYear).toBe(2025);
   });
 });

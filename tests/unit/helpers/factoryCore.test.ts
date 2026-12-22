@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, createOyakataFixture, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Contract tests for the canonical unified factory core.
@@ -322,5 +322,37 @@ describe("unified factory core — createOyakataFixture", () => {
     expect(o.age).toBe(65);
     expect(o.archetype).toBe("innovator");
     expect(o.heyaId).toBe("custom");
+  });
+});
+
+describe("unified factory core — createTalentPoolFixture", () => {
+  it("adopts the production createDefaultPoolState structural profile", () => {
+    const tp = createTalentPoolFixture();
+    // production TalentPoolStateService: yearly cadence, poolType-named ids,
+    // large TALENT_POOL_CAPS — both legacy facades diverged everywhere
+    expect(tp.pools.high_school.refreshCadence).toBe("yearly");
+    expect(tp.pools.high_school.poolId).toBe("high_school");
+    expect(tp.pools.high_school.populationCap).toBe(450);
+    expect(tp.pools.high_school.hiddenReserveCap).toBe(400);
+    expect(tp.pools.university.populationCap).toBe(300);
+    expect(tp.pools.university.hiddenReserveCap).toBe(250);
+    expect(tp.pools.foreign.populationCap).toBe(200);
+    expect(tp.pools.foreign.hiddenReserveCap).toBe(150);
+    expect(tp.pools.high_school.scarcityBand).toBe("normal");
+    expect(tp.lastYearlyRefreshYear).toBe(2026);
+    expect(tp.candidates).toEqual({});
+    expect(tp.version).toBe("1.0.0");
+  });
+
+  it("accepts nested pool overrides without dropping sibling defaults", () => {
+    const tp = createTalentPoolFixture({ pools: { high_school: { populationCap: 5 } } });
+    expect(tp.pools.high_school.populationCap).toBe(5);
+    expect(tp.pools.high_school.hiddenReserveCap).toBe(400);
+    expect(tp.pools.university.populationCap).toBe(300);
+  });
+
+  it("accepts candidate injections through the overrides channel", () => {
+    const tp = createTalentPoolFixture({ candidates: { c1: { candidateId: "c1" } } as never });
+    expect(tp.candidates.c1).toEqual({ candidateId: "c1" });
   });
 });
