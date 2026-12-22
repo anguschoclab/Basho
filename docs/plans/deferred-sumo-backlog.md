@@ -350,9 +350,19 @@ Work remaining (measurement-first — do not jump to a rewrite):
      write, and skipping a renewal lets the effect expire, so writes can
      only be skipped when the rebuilt object is byte-content-identical
      (same-day repeats with clamped/zero socialResponse — the first
-     write of the day already performed that day's renewal). Safe subset:
-     whole-object deepContentEqual skip per pid — exact-duplicates only.
-     Anything deeper re-opens foreign design intent (the zero-delta gate
+     write of the day already performed that day's renewal). The candidate
+     safe subset was whole-object deepContentEqual skip per pid —
+     **MEASURED AND FORECLOSED 2026-12-22: exact duplicates are 0.7% of
+     pid writes (12/1,765 in the standard fixture week)** — socialResponse
+     genuinely accumulates or expiresOn genuinely rolls on essentially
+     every write. The culture channel is NOT meaningfully convertible:
+     its no-op mass is structural statics (personId/date leaves) inherent
+     to wholesale-merge record semantics, not producer waste. The only
+     real fix would be culture-channel merge-semantics surgery
+     (leaf-recursive application) — deep resolver work on a foreign-owned
+     system, requiring coordination. Recommendation: accept the culture
+     channel as-is; the write-volume arc ends here. Anything deeper
+     re-opens foreign design intent (the zero-delta gate
      in 1f893cd36 was deliberate),
      merged cross-producer 12.7k at 75.5% (same uranai/dramaGenerator
      mergeImpacts surface). The three lane-clear candidates are
