@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
 import { computeBashoPosture } from "@/engine/tick/phases/phase01_basho_npc_tactics";
 import { accumulatePromotionTenure } from "@/engine/legacy/tenure";
@@ -13,7 +12,7 @@ describe("v22 P3 regression pins", () => {
   it("V22-29 playoff never advances or crowns a missing rikishi", () => {
     const present = mockRikishi("present", { rank: "maegashira", rankNumber: 1 });
     const world = makeMockWorld({ rikishi: new Map([["present", present]]) });
-    const basho = MockFactory.createBasho();
+    const basho = makeMockBasho();
 
     for (const candidates of [
       ["missing", "present"],
@@ -28,7 +27,7 @@ describe("v22 P3 regression pins", () => {
     const juryoLeader = mockRikishi("juryo-leader", { division: "juryo" });
     const makuuchiLeader = mockRikishi("makuuchi-leader", { division: "makuuchi" });
     const makuuchiEntrant = mockRikishi("makuuchi-entrant", { division: "makuuchi" });
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 13,
       standings: new Map([
         ["juryo-leader", standing(14)],

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -20,7 +19,7 @@ function worldWithLiveBasho(withAttendance: boolean) {
     competition: { attendanceState: createInitialLeagueAttendanceState() },
     cyclePhase: "active_basho",
   });
-  let basho = MockFactory.createBasho({ bashoName: "hatsu", day: 1 });
+  let basho = makeMockBasho({ bashoName: "hatsu", day: 1 });
   if (withAttendance) {
     basho = {
       ...basho,

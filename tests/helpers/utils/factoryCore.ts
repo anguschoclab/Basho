@@ -256,12 +256,17 @@ export function emptyMediaState(): MediaState {
  *
  * Legacy divergence being converged: utils.makeMockBasho defaulted id to
  * "test-basho", MockFactory.createBasho to "basho_default"; both omitted
- * currentDay and kinboshiThisBasho. Tests depending on the utils id write
- * `id: "test-basho"` explicitly when migrating.
+ * currentDay and kinboshiThisBasho. The unified default adopts the utils
+ * legacy id: production is agnostic (random uuid) and the utils-side
+ * population is both larger (106 vs 72 files) and far heavier in
+ * bout-physics consumers, whose rng stream is seeded from basho.id
+ * (boutPhaseLoop.ts:314) — majority-legacy continuity minimizes the
+ * restoration surface. MF-side tests depending on "basho_default" write
+ * the id explicitly when migrating.
  */
 export function createBashoFixture(overrides: FixtureOverrides<BashoState> = {}): BashoState {
   const base: BashoState = {
-    id: "basho_default",
+    id: "test-basho",
     year: DEFAULT_START_YEAR,
     bashoNumber: 1,
     bashoName: "hatsu",

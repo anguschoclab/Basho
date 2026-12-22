@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -108,7 +107,7 @@ describe("daily finalization semantics", () => {
 
   it("no-ops cleanly when the basho carries no attendance state (exhibitions)", () => {
     const world = worldWithYokozuna();
-    const bare = MockFactory.createBasho({ bashoName: "hatsu", day: 1, isExhibition: true });
+    const bare = makeMockBasho({ bashoName: "hatsu", day: 1, isExhibition: true });
     const next = appendAttendanceDay(world, bare);
     expect(next.attendance).toBeUndefined();
   });

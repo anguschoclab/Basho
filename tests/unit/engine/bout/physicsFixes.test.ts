@@ -9,8 +9,7 @@
  *  5. mid-fight kimarite argmax always favored the better technician
  */
 import { describe, it, expect, vi } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";

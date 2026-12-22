@@ -3,8 +3,8 @@ import { bashoSlice } from "@/state/game/bashoSlice";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { mockBoutResult } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import * as gameHelpers from "@/state/game/gameHelpers";
 import * as worldEngine from "@/engine/core/world";
 

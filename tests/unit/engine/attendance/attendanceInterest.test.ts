@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -54,7 +53,7 @@ function completedBasho(world: ReturnType<typeof makeWorldWithStars>, sellThroug
   const attendance = initializeBashoAttendance(world, "hatsu");
   const days = Array.from({ length: 15 }, (_, i) => dayEntry(i + 1, sellThrough));
   return {
-    ...MockFactory.createBasho({ bashoName: "hatsu", day: 15 }),
+    ...makeMockBasho({ bashoName: "hatsu", day: 15 }),
     attendance: { ...attendance, days },
   };
 }

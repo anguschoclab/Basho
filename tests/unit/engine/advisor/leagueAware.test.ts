@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -47,7 +47,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.competition.basho = MockFactory.createBasho({
+    world.competition.basho = makeMockBasho({
       day: 10,
       standings: new Map([
         ["r-r", { wins: 10, losses: 0 }],
@@ -97,7 +97,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.competition.basho = MockFactory.createBasho({
+    world.competition.basho = makeMockBasho({
       day: 5,
       standings: new Map(),
       matches: [

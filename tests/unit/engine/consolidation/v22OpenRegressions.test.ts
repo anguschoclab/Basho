@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -197,7 +197,7 @@ describe("V22-26 — lower-division kachi-koshi priority fires on the eighth bou
   it("prioritizes a 3-3 pairing on day 13", () => {
     const east = lowerDivisionRikishi("mk-1", 1);
     const west = lowerDivisionRikishi("mk-2", 2);
-    const basho = MockFactory.createBasho({ day: 13 });
+    const basho = makeMockBasho({ day: 13 });
     basho.standings.set(east.id, { wins: 3, losses: 3 });
     basho.standings.set(west.id, { wins: 3, losses: 3 });
 
@@ -215,7 +215,7 @@ describe("V22-26 — lower-division kachi-koshi priority fires on the eighth bou
   it("does not mislabel day-7 leaders as the 3-3 decider", () => {
     const east = lowerDivisionRikishi("mk-1", 1);
     const west = lowerDivisionRikishi("mk-2", 2);
-    const basho = MockFactory.createBasho({ day: 7 });
+    const basho = makeMockBasho({ day: 7 });
     basho.standings.set(east.id, { wins: 3, losses: 0 });
     basho.standings.set(west.id, { wins: 3, losses: 0 });
 
@@ -421,7 +421,7 @@ describe("V22-45 — fast advance keeps basho-day micro effects", () => {
       cyclePhase: "active_basho",
       rikishi: new Map([[rikishi.id, rikishi]]),
       calendar: { month: 1, currentWeek: 1, currentDay: 1 },
-      currentBasho: MockFactory.createBasho({
+      currentBasho: makeMockBasho({
         id: "basho-fast",
         year: 2026,
         bashoNumber: 1,

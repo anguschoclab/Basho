@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";

@@ -4,8 +4,7 @@
  * hatakikomi finish — "the tricky move backfired, down on his hands").
  */
 import { describe, it, expect } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";

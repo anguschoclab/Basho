@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pairWinBuckets } from "@/engine/matchmaking/swissCore";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**

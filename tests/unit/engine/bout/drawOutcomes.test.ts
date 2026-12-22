@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";

@@ -13,15 +13,14 @@ vi.mock("@/state/game/useGame", () => ({
 }));
 
 import { YushoRaceWidget } from "@/components/dashboard/YushoRaceWidget";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorldWithBasho(rikishi: Rikishi[], wins: number[]): WorldState {
   const world = makeMockWorld();
-  world.competition.basho = MockFactory.createBasho({
+  world.competition.basho = makeMockBasho({
     standings: toKeyedMap(
       rikishi,
       (r) => r.id,
@@ -61,7 +60,7 @@ describe("YushoRaceWidget", () => {
 
   it("renders EmptyState when no contenders", () => {
     const world = makeMockWorld();
-    world.competition.basho = MockFactory.createBasho({ standings: new Map() });
+    world.competition.basho = makeMockBasho({ standings: new Map() });
     mockUseGame.mockReturnValue({ state: { world } });
 
     render(

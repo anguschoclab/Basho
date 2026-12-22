@@ -13,8 +13,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function m(id: string, num: number, side: "east" | "west") {
@@ -34,7 +33,7 @@ describe("even-day west priority", () => {
     const m5e = m("m5e", 5, "east");
     const m8e = m("m8e", 8, "east");
     const m8w = m("m8w", 8, "west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day,
       standings: new Map([
         ["m5e", { wins: 5, losses: day - 1 - 5 }],
@@ -69,7 +68,7 @@ describe("bubble pairing — days 13–15 (verification)", () => {
     const bubbleB = m("bb", 11, "west");
     const winner1 = m("w1", 1, "east");
     const winner2 = m("w2", 2, "west");
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 14,
       standings: new Map([
         ["ba", { wins: 7, losses: 6 }],

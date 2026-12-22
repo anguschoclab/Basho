@@ -11,9 +11,8 @@
  */
 import { describe, it, expect } from "vitest";
 import { getRikishiBashoStats } from "@/engine/core/world";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockBasho } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 describe("getRikishiBashoStats", () => {

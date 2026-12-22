@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -48,7 +48,7 @@ describe("V20-E1 — cross-division standings leak", () => {
       ["m-w1", { wins: 11, losses: 3 }],
       ["m-o1", { wins: 9, losses: 5 }],
     ]);
-    const basho = MockFactory.createBasho({ day: 15, standings });
+    const basho = makeMockBasho({ day: 15, standings });
     return { world, basho, mE, mW, jLeader };
   };
 
@@ -98,7 +98,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
       const builder = createImpactBuilder("test");
       applyNewRanks(
         world,
-        MockFactory.createBasho(),
+        makeMockBasho(),
         {
           newBanzuke: [
             {
@@ -144,7 +144,7 @@ describe("V20-E5 — maezumo exclusion", () => {
     world.rikishi.set(filler.id, filler);
     world.rikishi.set(opp.id, opp);
     world.activeRikishiIds = new Set([filler.id, opp.id]);
-    world.competition.basho = MockFactory.createBasho({ standings: new Map() });
+    world.competition.basho = makeMockBasho({ standings: new Map() });
 
     const impact = applyBoutResult(
       world,
@@ -204,7 +204,7 @@ describe("V20-E7 — eighth-bout flag is day-gated", () => {
     // Only these four rikishi exist — sd-donor is the sole possible callup.
     world.rikishi = new Map([...world.rikishi].filter(([id]) => ids.includes(id)));
     world.activeRikishiIds = new Set(ids);
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 3,
       standings: new Map(ids.map((id) => [id, { wins: 0, losses: 0 }])),
       matches: [

@@ -30,8 +30,7 @@ import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -88,7 +87,7 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
     const filler: Rikishi[] = [];
     for (let i = 3; i <= 10; i++) filler.push(mk(`mk-f${i}`, { rankNumber: i }));
 
-    const basho = MockFactory.createBasho({ day: 5 });
+    const basho = makeMockBasho({ day: 5 });
     setStandings(basho, {
       "mk-a": { wins: 4, losses: 0 },
       "mk-b": { wins: 4, losses: 0 },
@@ -132,7 +131,7 @@ describe("(c) planPrimaryMetricOrdinal yokozuna_push — juryo leader counts und
     });
     world.rikishi.set(makuuchiLeader.id, makuuchiLeader);
 
-    const basho = MockFactory.createBasho({ day: 10 });
+    const basho = makeMockBasho({ day: 10 });
     basho.standings.set("jr-lead", { wins: 7, losses: 0 });
     basho.standings.set("mk-lead", { wins: 10, losses: 0 });
     world.competition = { ...world.competition, basho };
@@ -244,7 +243,7 @@ describe("(b) makuuchi phaseContenders — division-correct step-up (insurance p
         })
       );
     }
-    const basho = MockFactory.createBasho({ day: 13 });
+    const basho = makeMockBasho({ day: 13 });
     // Lone leader at 11-1; everyone else at 9-3 or worse — the broken-open
     // race the step-up rule exists for.
     setStandings(basho, {

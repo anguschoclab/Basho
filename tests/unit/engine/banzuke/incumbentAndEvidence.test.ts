@@ -22,8 +22,7 @@ import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 function entry(
   id: string,
@@ -195,7 +194,7 @@ describe("buildPerformanceList — crossover evidence wiring", () => {
     world.competition.banzuke = undefined;
     world.activeRikishiIds = new Set(["j1", "msA"]);
 
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       bashoName: "hatsu",
       matches: [
         {

@@ -8,12 +8,11 @@ import {
   makeMinimalBoutResult,
   makeBoutWorld,
 } from "@tests/helpers/boutTestHelpers";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { beforeEach } from "vitest";
 import type { BashoName } from "@/engine/types/basho";
-import { makeMockBasho } from "@tests/unit/engine/utils";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("boutTestHelpers", () => {

@@ -3,9 +3,8 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 import type { SerializedBashoState } from "@/engine/types/save";
 import type { BashoState, AwardLogEntry, MatchSchedule } from "@/engine/types/basho";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockBasho } from "@tests/unit/engine/utils";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 const baseBasho = (): BashoState =>

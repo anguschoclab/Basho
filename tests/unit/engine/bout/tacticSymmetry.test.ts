@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics, type BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
@@ -40,7 +39,7 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 }
 
 function makeBasho(): BashoState {
-  return MockFactory.createBasho({ id: "sym-basho", day: 3 });
+  return makeMockBasho({ id: "sym-basho", day: 3 });
 }
 
 function baseCtx(overrides: Partial<TacticCtx> = {}): TacticCtx {

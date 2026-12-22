@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { makeMockBasho, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { RivalriesState, RivalryTone } from "@/constants/engine/rivalry";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";

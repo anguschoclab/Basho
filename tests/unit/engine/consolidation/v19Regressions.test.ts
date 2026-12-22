@@ -6,8 +6,7 @@
  * Item ids reference docs/audit/bug-registry-v17.md / _v18-findings-consolidated.md.
  */
 import { describe, it, expect, vi } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { computeTargetBasho } from "@/engine/simulation/AutoSimService";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { scoreDrama } from "@/engine/matchmaking/DramaMatchmaker";
@@ -52,7 +51,7 @@ describe("S7-23b — juryo crossover honors caller's day", () => {
     const w = mockRikishi("j-w1", { division: "juryo", rankNumber: 2, side: "west" });
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
-    const basho = MockFactory.createBasho({ day: 2 });
+    const basho = makeMockBasho({ day: 2 });
 
     const { scheduled } = scheduleDivisionDay({
       world,
@@ -294,7 +293,7 @@ describe("char — double-fusenpai records losses, no winner", () => {
     const world = makeMockWorld();
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
-    const basho = MockFactory.createBasho({ standings: new Map() });
+    const basho = makeMockBasho({ standings: new Map() });
     world.competition.basho = basho;
     const match = { boutId: "b1", day: 1, eastRikishiId: "e1", westRikishiId: "w1" };
     const result = makeBoutResult({

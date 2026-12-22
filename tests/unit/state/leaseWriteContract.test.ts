@@ -14,13 +14,12 @@ import { gameReducer } from "@/state/game/gameReducer";
 import * as actions from "@/state/game/gameActions";
 import type { GameAction, GameState } from "@/state/game/gameTypes";
 import { initialGameState } from "@/state/game/gameTypes";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function bashoWorld(): WorldState {
   const world = makeMockWorld({ cyclePhase: "active_basho" });
-  const basho = MockFactory.createBasho();
+  const basho = makeMockBasho();
   return { ...world, competition: { ...world.competition, basho } };
 }
 

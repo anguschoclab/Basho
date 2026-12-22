@@ -11,12 +11,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { planDivisionCallups } from "@/engine/calendar/callups";
-import { mockBoutResult, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 const LOWER_DIVISIONS = ["makushita", "sandanme", "jonidan", "jonokuchi"] as const;
 

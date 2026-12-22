@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("bout cultural execution", () => {

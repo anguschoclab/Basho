@@ -7,8 +7,7 @@
  * origin_first milestone.
  */
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
@@ -24,7 +23,7 @@ function promoteToMakuuchi(rikishiId: string): BanzukeEntry {
 }
 
 function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEntry[]) {
-  const lastBasho = MockFactory.createBasho({ bashoName: "hatsu" });
+  const lastBasho = makeMockBasho({ bashoName: "hatsu" });
   const builder = createImpactBuilder("test");
   applyNewRanks(
       world,

@@ -17,7 +17,7 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { SaveGame } from "@/engine/types/save";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 
@@ -102,7 +102,7 @@ describe("scenario round-trips — critical resume state", () => {
   }
 
   it("mid-basho save — schedule, results, standings, and metrics round-trip to identical bytes", () => {
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 7,
       schedule: [
         [

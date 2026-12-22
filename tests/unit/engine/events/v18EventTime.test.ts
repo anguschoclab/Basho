@@ -20,13 +20,12 @@
 import { describe, it, expect } from "vitest";
 import { logEngineEvent } from "@/engine/events/events";
 import { formatEventTime } from "@/engine/utils/formatters";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("V18-E1 — events during active_basho carry basho day and bashoNumber", () => {
   it("stamps basho-day (1-15) and bashoNumber, not calendar month-day", () => {
-    const basho = MockFactory.createBasho({ day: 5, bashoNumber: 3 });
+    const basho = makeMockBasho({ day: 5, bashoNumber: 3 });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: basho,

@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickDaily";
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
 import { phase01_monthly_market, phase05_monthly_boundary, phase06_yearly_boundary } from "@/engine/tick/phases";
 import { logger } from "@/engine/utils/Logger";

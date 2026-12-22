@@ -16,8 +16,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { simulateBoutForToday } from "@/engine/core/world";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
@@ -137,7 +136,7 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
         }),
       ],
     ]),
-    currentBasho: MockFactory.createBasho({
+    currentBasho: makeMockBasho({
       day: 1,
       matches,
       standings: new Map([

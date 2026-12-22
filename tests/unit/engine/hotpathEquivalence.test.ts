@@ -21,7 +21,7 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
@@ -315,7 +315,7 @@ describe("buildSwissTorikumi hot-streak pullup (perf-audit A2)", () => {
         })
       );
     }
-    const basho = MockFactory.createBasho({ day: 10 });
+    const basho = makeMockBasho({ day: 10 });
     basho.standings.set("hot-1", { wins: 10, losses: 0 });
     const pool = [hot, sanyakuTop, sanyakuLow, ...fillers];
     const pairings = buildSwissTorikumi(basho, pool, {
@@ -545,7 +545,7 @@ describe("projectCornerAdvice match selection (perf-audit B4)", () => {
     const p1 = mockRikishi("p1", { id: "p1", heyaId: "h1" });
     const o1 = mockRikishi("o1", { id: "o1", heyaId: "h2" });
     const other = mockRikishi("other", { id: "other", heyaId: "h2" });
-    const basho = MockFactory.createBasho({ day: 5 });
+    const basho = makeMockBasho({ day: 5 });
     basho.matches = [
       { boutId: "m1", day: 5, eastRikishiId: "p1", westRikishiId: "o1" } as MatchSchedule,
       { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" } as MatchSchedule,

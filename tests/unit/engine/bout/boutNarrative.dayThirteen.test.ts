@@ -7,9 +7,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -67,7 +66,7 @@ function standingsWorld(
       ([id, w, l]) => [id, { wins: w, losses: l }] as [string, { wins: number; losses: number }]
     ),
   ];
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     id: "kyushu-2026",
     bashoName: "kyushu",
     day: 13,

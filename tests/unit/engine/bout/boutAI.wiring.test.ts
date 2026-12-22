@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -83,7 +83,7 @@ function makeFixture(opts: FixtureOptions = {}): {
   const matches: MatchSchedule[] = [
     { boutId: "npc-bout", day, eastRikishiId: "east", westRikishiId: "west" },
   ];
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     id: "basho-1",
     day,
     matches,
@@ -240,7 +240,7 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
         },
       });
       const day = 5;
-      const basho = MockFactory.createBasho({
+      const basho = makeMockBasho({
         id: bashoId,
         day,
         matches: [{ boutId: "npc-bout", day, eastRikishiId: "east", westRikishiId: "west" }],

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { endBasho } from "@/engine/core/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 // Mock post-basho resolution to avoid complex setup
 vi.mock("@/engine/core/SimulationRunner", () => ({

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -20,7 +20,7 @@ function worldWithAttendance() {
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
   let basho: ReturnType<typeof MockFactory.createBasho> = {
-    ...MockFactory.createBasho({ bashoName: "hatsu", day: 1 }),
+    ...makeMockBasho({ bashoName: "hatsu", day: 1 }),
     attendance: initializeBashoAttendance(world, "hatsu"),
   };
   basho = appendAttendanceDay(world, basho) as typeof basho;

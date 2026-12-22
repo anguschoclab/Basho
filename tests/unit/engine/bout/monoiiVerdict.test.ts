@@ -3,7 +3,7 @@ import { applyMonoiiVerdict, flipResultWinner } from "@/engine/bout/resolution/m
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -59,7 +59,7 @@ function verdictParams(
     west,
     eastBout: east,
     westBout: west,
-    basho: MockFactory.createBasho({ day: result.day }),
+    basho: makeMockBasho({ day: result.day }),
     world,
     builder: createImpactBuilder("test-verdict"),
   };
@@ -150,7 +150,7 @@ describe("applyMonoiiVerdict", () => {
     const west = mockRikishi("r-west");
     const world = makeMockWorld({
       cyclePhase: "active_basho",
-      currentBasho: MockFactory.createBasho({ day: 5 }),
+      currentBasho: makeMockBasho({ day: 5 }),
     });
     world.rikishi.set(east.id, east);
     world.rikishi.set(west.id, west);

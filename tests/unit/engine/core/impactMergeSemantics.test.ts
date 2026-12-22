@@ -31,8 +31,7 @@ import { logger } from "@/engine/utils/Logger";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 describe("impact merge semantics — Wave 6 contract pins", () => {
   it("entity updates compose — disjoint top-level fields compose", () => {
@@ -431,11 +430,11 @@ describe("batch union for segment channels — deep merge of plain-object values
     // Both writers carry a basho object with a Map-valued standings field.
     // Deep union recurses into the basho plain object but must REPLACE the
     // nested Map — naive object-spread recursion would corrupt it into {}.
-    const b1 = MockFactory.createBasho({
+    const b1 = makeMockBasho({
       day: 5,
       standings: new Map([["r1", { wins: 1, losses: 0 }]]),
     });
-    const b2 = MockFactory.createBasho({
+    const b2 = makeMockBasho({
       day: 6,
       standings: new Map([["r2", { wins: 2, losses: 0 }]]),
     });

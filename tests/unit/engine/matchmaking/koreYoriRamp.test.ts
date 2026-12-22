@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------
@@ -50,7 +49,7 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
       heyaId: "heya-p",
     });
 
-    const basho = MockFactory.createBasho({ day: 13 });
+    const basho = makeMockBasho({ day: 13 });
     setStandings(basho, {
       // Runaway: nobody within one win — the committee feeds the leader to
       // the strongest available opposition rather than a win-bucket peer.
@@ -84,7 +83,7 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
       heyaId: "heya-d",
     });
 
-    const basho = MockFactory.createBasho({ day: 14 });
+    const basho = makeMockBasho({ day: 14 });
     setStandings(basho, {
       // Divergent records — win-bucket Swiss alone would never pair yoko1
       // (10-3) with yoko2 (7-6); only the kore-yori elite block does.
@@ -125,7 +124,7 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
       heyaId: "heya-d",
     });
 
-    const basho = MockFactory.createBasho({ day: 12 });
+    const basho = makeMockBasho({ day: 12 });
     setStandings(basho, {
       yoko1: { wins: 10, losses: 1 },
       yoko2: { wins: 5, losses: 6 },

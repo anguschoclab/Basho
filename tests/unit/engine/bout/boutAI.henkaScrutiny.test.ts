@@ -2,8 +2,7 @@
  * W O — Post-henka scrutiny in NPC tactic selection & repeat-henka defense physics.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
@@ -89,7 +88,7 @@ describe("resolveTachiaiV2 — repeat-henka defense bonus", () => {
     };
 
     const freshWins = countHenkaWins(undefined);
-    const repeatBasho = MockFactory.createBasho({
+    const repeatBasho = makeMockBasho({
       day: 11,
       boutMetrics: {
         e1: {

@@ -30,8 +30,7 @@ import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -58,7 +57,7 @@ function activeBashoWorld(): WorldState {
       ["h-player", mockHeya("h-player", { rikishiIds: ["east"] })],
       ["h-npc", mockHeya("h-npc", { rikishiIds: ["west"] })],
     ]),
-    currentBasho: MockFactory.createBasho({
+    currentBasho: makeMockBasho({
       day: 1,
       matches,
       standings: new Map([

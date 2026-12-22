@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyGyojiOfficiation, boutImportanceForBout } from "@/engine/bout/resolution/gyoji";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 /**
@@ -90,7 +89,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
     applyGyojiOfficiation(
       world,
       result,
-      MockFactory.createBasho({ day: 3 }),
+      makeMockBasho({ day: 3 }),
       builder,
       rikishi("yokozuna"),
       rikishi("maegashira")
@@ -113,7 +112,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
     applyGyojiOfficiation(
       world,
       result,
-      MockFactory.createBasho({ day: 5 }),
+      makeMockBasho({ day: 5 }),
       builder,
       rikishi("ozeki"),
       rikishi("maegashira")

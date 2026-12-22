@@ -7,9 +7,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BashoState, BoutResult } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -70,7 +69,7 @@ function log(bashoId: string, day: number, win: boolean, opponentId = "opp"): Ma
 
 /** World carrying the current basho (id matches log() bashoIds) + optional extras. */
 function worldWithBasho(east: Rikishi, west: Rikishi, extras: Rikishi[] = [], day = 11): FullWorld {
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     id: "kyushu-2026",
     day,
     standings: new Map([

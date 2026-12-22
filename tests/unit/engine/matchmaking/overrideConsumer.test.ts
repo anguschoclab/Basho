@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { scheduleDivisionDay, scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { toKeyedMap } from "@/engine/utils/index";
@@ -62,7 +61,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
     ],
   ]);
 
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     day: 1,
     matches: [],
     standings: toKeyedMap(
@@ -159,7 +158,7 @@ describe("matchmakingOverride consumer", () => {
           }),
         ],
       ]),
-      currentBasho: MockFactory.createBasho({
+      currentBasho: makeMockBasho({
         day: 1,
         matches: [],
         standings: toKeyedMap(
@@ -248,7 +247,7 @@ function buildJuryoRequesterWorld(): WorldState {
     },
   };
 
-  const basho = MockFactory.createBasho({
+  const basho = makeMockBasho({
     day: 1,
     matches: [],
     standings: toKeyedMap(

@@ -27,8 +27,7 @@
 import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function sekitoriJuryo(i: number): Rikishi {
@@ -77,7 +76,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
 
   it("schedules the top makushita callup into an actual juryo bout", () => {
     const { world, callupId } = crossoverWorld();
-    const basho = MockFactory.createBasho({ day: 2 });
+    const basho = makeMockBasho({ day: 2 });
 
     const { scheduled } = scheduleDivisionDay({
       world,
@@ -95,7 +94,7 @@ describe("V18-S1 — juryo crossover schedules the makushita callup", () => {
 
   it("leaves no healthy juryo rikishi unpaired on a crossover day", () => {
     const { world, juryoIds } = crossoverWorld();
-    const basho = MockFactory.createBasho({ day: 2 });
+    const basho = makeMockBasho({ day: 2 });
 
     const { scheduled } = scheduleDivisionDay({
       world,
@@ -119,7 +118,7 @@ describe("V18-S2 — lower-division Swiss must not silently pair same-heya", () 
     // Two rikishi, same heya, same record — the only possible pairing is
     // same-heya, so phase2's tryPair rejects it and the last-resort loop
     // force-pairs them with avoidSameHeya disabled.
-    const basho = MockFactory.createBasho({ day: 4 });
+    const basho = makeMockBasho({ day: 4 });
     basho.standings.set("mk-x1", { wins: 2, losses: 0 });
     basho.standings.set("mk-x2", { wins: 2, losses: 0 });
     const a = mockRikishi("mk-x1", {

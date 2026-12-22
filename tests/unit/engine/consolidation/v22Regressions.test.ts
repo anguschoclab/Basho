@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
 import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -106,7 +106,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
     const world = makeMockWorld({ currentBashoName: "hatsu" });
     world.rikishi.set("komu", komu);
     world.rikishi.set("m-lead", leader);
-    world.competition.basho = MockFactory.createBasho({
+    world.competition.basho = makeMockBasho({
       day: 15,
       bashoName: "hatsu",
       standings: new Map([

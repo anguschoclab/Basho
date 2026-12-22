@@ -5,13 +5,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { scorePairing } from "@/engine/matchmaking/MatchmakingPhases";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 function fixture(aOverrides = {}, bOverrides = {}) {
   const a = mockRikishi("r-a", { heyaId: "heya-1", ...aOverrides });
   const b = mockRikishi("r-b", { heyaId: "heya-2", ...bOverrides });
-  const basho = MockFactory.createBasho({ id: "basho-1", day: 3 });
+  const basho = makeMockBasho({ id: "basho-1", day: 3 });
   return { a, b, basho };
 }
 

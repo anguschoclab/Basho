@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { NPC_FALLBACK_MONTHLY_BURN_ESTIMATE } from "@/constants/engine/economic";
 
 describe("LeaguePerception", () => {
@@ -27,7 +26,7 @@ describe("LeaguePerception", () => {
 
   it("calculates the yusho race leaders correctly during an active basho", () => {
     const world = makeMockWorld({ cyclePhase: "active_basho" });
-    const basho = MockFactory.createBasho();
+    const basho = makeMockBasho();
     basho.day = 13;
     world.competition.basho = basho;
 

@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
@@ -47,7 +47,7 @@ function runPublish(
     ...rikishiOverrides,
   });
   const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-  const lastBasho = MockFactory.createBasho({ bashoName: "hatsu", matches: [] });
+  const lastBasho = makeMockBasho({ bashoName: "hatsu", matches: [] });
   const builder = createImpactBuilder("test");
   buildPerformanceList(world, lastBasho, [["r1", standings]], builder);
   const next = resolveImpacts(world, [builder.build()]);
@@ -80,7 +80,7 @@ describe("consecutiveBashoFought — basho-publish update", () => {
       consecutiveBashoFought: 44,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const lastBasho = MockFactory.createBasho({ bashoName: "hatsu", matches: [] });
+    const lastBasho = makeMockBasho({ bashoName: "hatsu", matches: [] });
     const builder = createImpactBuilder("test");
     buildPerformanceList(world, lastBasho, [], builder);
     const next = resolveImpacts(world, [builder.build()]);

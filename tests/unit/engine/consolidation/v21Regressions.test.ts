@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
@@ -136,7 +136,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
       // no extra makuuchi stats enter the pool.
       { boutId: "d15-pend", day: 15, eastRikishiId: "pend-e", westRikishiId: "pend-w" },
     ];
-    const basho = MockFactory.createBasho({
+    const basho = makeMockBasho({
       day: 15,
       matches,
       standings: new Map([
@@ -335,7 +335,7 @@ describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout
     // Single clear makuuchi winner (no top playoff); juryo tied at the top →
     // division playoff path → our stub returns winner=j-kuji with the last
     // bout won by j-loser.
-    world.competition.basho = MockFactory.createBasho({
+    world.competition.basho = makeMockBasho({
       day: 15,
       standings: new Map([
         ["m-lead", { wins: 13, losses: 2 }],

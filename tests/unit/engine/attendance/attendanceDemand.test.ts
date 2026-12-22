@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -97,7 +96,7 @@ describe("attendance demand inputs", () => {
 
   it("weekday days produce lower demand than weekend days at equal baselines", () => {
     const world = worldWithStars([{ id: "y1", rank: "yokozuna", marketability: 70 }], 40);
-    const base = MockFactory.createBasho({ bashoName: "hatsu" });
+    const base = makeMockBasho({ bashoName: "hatsu" });
     const attendance = initializeBashoAttendance(world, "hatsu");
     // Day 3 (Tuesday) vs day 7 (Saturday) in a moderate/weak market where the
     // weekday penalty is not damped by boom demand.

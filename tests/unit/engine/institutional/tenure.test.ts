@@ -22,14 +22,14 @@ import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BanzukeEntry, MovementEvent, Division, Rank } from "@/engine/types/banzuke";
-import { mockOyakata, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -159,7 +159,7 @@ function publishRanks(
   entries: BanzukeEntry[],
   events: Map<string, MovementEvent> = new Map()
 ) {
-  const lastBasho = MockFactory.createBasho({ bashoName: "hatsu" });
+  const lastBasho = makeMockBasho({ bashoName: "hatsu" });
   const builder = createImpactBuilder("test");
   applyNewRanks(
     world,

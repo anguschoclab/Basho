@@ -32,8 +32,8 @@ vi.mock("@/engine/bout/kimarite/kimariteStrategies", async (importOriginal) => {
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { makeEngineStateV2, makePhysicalBody, makePushBattleState, makeBeltBattleState, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeEngineStateV2, makePhysicalBody, makePushBattleState, makeBeltBattleState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";

@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout, absentRikishi } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -52,7 +51,7 @@ function boutCtx(east: Rikishi, west: Rikishi): BoutContext {
 }
 
 describe("resolveBout — fusensho gate uses canonical absence", () => {
-  const basho = MockFactory.createBasho();
+  const basho = makeMockBasho();
 
   it("injured rikishi still fights — real kimarite, not fusensho", () => {
     const east = mockRikishi("east", { injured: true, injuryWeeksRemaining: 2 });
@@ -94,7 +93,7 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       competition: {
-        basho: MockFactory.createBasho({ day }),
+        basho: makeMockBasho({ day }),
       },
     });
     for (const r of rikishi) world.rikishi.set(r.id, r);

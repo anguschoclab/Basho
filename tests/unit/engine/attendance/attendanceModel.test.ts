@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -31,7 +30,7 @@ function honbashoWithAttendance(
   world: ReturnType<typeof worldWithElites>,
   bashoName: BashoState["bashoName"] = "hatsu"
 ): BashoState {
-  const basho = MockFactory.createBasho({ bashoName, day: 1 });
+  const basho = makeMockBasho({ bashoName, day: 1 });
   return { ...basho, attendance: initializeBashoAttendance(world, bashoName) };
 }
 

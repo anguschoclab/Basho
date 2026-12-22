@@ -6,8 +6,7 @@
  * no mocks of KIMARITE_STRATEGIES here.
  */
 import { describe, it, expect } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 
 describe("east/west position invariance", () => {

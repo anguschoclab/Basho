@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngFromSeed } from "@/engine/core/rng";
 import { assertDefined } from "@tests/helpers/assertions";

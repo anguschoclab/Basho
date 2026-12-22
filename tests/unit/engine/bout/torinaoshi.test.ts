@@ -3,7 +3,7 @@ import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -63,7 +63,7 @@ function params(
     west,
     eastBout: east,
     westBout: west,
-    basho: MockFactory.createBasho({ id: "basho-t", day: result.day }),
+    basho: makeMockBasho({ id: "basho-t", day: result.day }),
     world,
     builder: createImpactBuilder("test-torinaoshi"),
   };
@@ -125,7 +125,7 @@ describe("torinaoshi — rematch actually re-fights", () => {
     const west = mockRikishi("r-west");
     const world = makeMockWorld({
       cyclePhase: "active_basho",
-      currentBasho: MockFactory.createBasho({ day: 5 }),
+      currentBasho: makeMockBasho({ day: 5 }),
     });
     world.rikishi.set(east.id, east);
     world.rikishi.set(west.id, west);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { evaluatePlanOutcome, computePlanBaseline } from "@/engine/npc/planOutcomes";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { AIPlan } from "@/engine/npc/types";
@@ -61,7 +61,7 @@ function makeWorld(opts: WorldOpts = {}): WorldState {
     rikishiIds: [...rikishi.keys()],
     ...opts.heyaOverrides,
   });
-  const basho = opts.standings ? MockFactory.createBasho({ standings: opts.standings }) : undefined;
+  const basho = opts.standings ? makeMockBasho({ standings: opts.standings }) : undefined;
   return makeMockWorld({
     rikishi,
     heyas: new Map([["heya-a", heya]]),
