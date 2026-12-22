@@ -1,7 +1,7 @@
+import { scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { SeededRNG } from "@/engine/core/rng";
 import { generateToshiyoriName } from "@/engine/shikona/toshiyoriNames";
-import { scriptedRng } from "@tests/unit/engine/utils";
 
 describe("generateToshiyoriName", () => {
   it("returns a non-empty string", () => {

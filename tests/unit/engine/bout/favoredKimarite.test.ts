@@ -5,12 +5,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { PushBattleState, EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Division } from "@/engine/types/banzuke";
 import { initPhysicalBody } from "@/engine/bout/boutSpatial";
-import { scriptedRng } from "@tests/unit/engine/utils";
 
 const DIVISION: Division = "makuuchi";
 const META = { tone: "classic", drift: {} };

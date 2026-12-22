@@ -25,8 +25,7 @@
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { rollKimariteAttempt } from "@/engine/bout/physics/battleShared";
-import { scriptedRng, makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePushBattleState, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type { PhysicalBody } from "@/engine/types/combat-spatial";
 import type { KimariteAttempt } from "@/engine/types/combat-spatial";
 

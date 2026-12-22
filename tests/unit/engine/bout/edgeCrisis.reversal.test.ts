@@ -24,8 +24,7 @@ import {
   classifyEdgeExitKimarite,
   classifyBeltFallKimarite,
 } from "@/engine/bout/boutSpatial";
-import { makeEngineStateV2, makePhysicalBody, makePushBattleState, makeBeltBattleState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";

@@ -2,13 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createWorldFixture as makeMockWorld, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, createCandidate, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 import { logger } from "@/engine/utils/Logger";
-import { scriptedRng } from "@tests/unit/engine/utils";
 
 function buildWorldWithHiddenPool(opts: {
   activeCount: number;

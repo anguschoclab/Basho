@@ -4,8 +4,7 @@ import * as RegistryService from "@/engine/lifecycle/RegistryService";
 import * as NPCStrategyService from "@/engine/npc/strategy/NPCStrategyService";
 import { SeededRNG } from "@/engine/core/rng";
 import { EventBus } from "@/engine/events/events";
-import { mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, mockBashoResult } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createCandidate, mockBashoResult, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/helpers/utils/factoryCore";
 import type { EngineEvent } from "@/engine/types/events";
 
 function makeEventBusReturn(): EngineEvent {

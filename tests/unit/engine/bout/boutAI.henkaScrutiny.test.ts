@@ -2,13 +2,12 @@
  * W O — Post-henka scrutiny in NPC tactic selection & repeat-henka defense physics.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
 import type { BashoState, BoutLogEntry } from "@/engine/types/basho";
-import { scriptedRng } from "@tests/unit/engine/utils";
 
 /** Deterministic rng stub: roll 0.99 → HENKA for every style. */
 const henkaRng = () => scriptedRng([0.99]);

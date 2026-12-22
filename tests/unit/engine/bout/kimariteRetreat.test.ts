@@ -22,8 +22,7 @@ import { describe, it, expect } from "vitest";
 import { KIMARITE_STRATEGIES } from "@/engine/bout/kimarite/kimariteStrategies";
 import { classifyPushExitKimarite } from "@/engine/bout/terminalKimarite";
 import { SeededRNG } from "@/engine/core/rng";
-import { makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import type { SpatialBoutContext } from "@/engine/types/combat-spatial";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 

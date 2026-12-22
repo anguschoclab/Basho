@@ -3,9 +3,8 @@ import { consolidateOyakataMemory } from "@/engine/npc/handlers";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
-import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),

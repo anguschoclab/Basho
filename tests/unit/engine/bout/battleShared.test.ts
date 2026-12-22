@@ -9,8 +9,7 @@ import { accumulateBoutFatigue, integrateLateralClampDecaySync } from "@/engine/
 import { boutFatigueIncrement } from "@/engine/bout/boutUtils";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
-import { makePhysicalBody, makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 
 function makeState(): EngineStateV2 {
   const body = () => makePhysicalBody({ mass: 150 });

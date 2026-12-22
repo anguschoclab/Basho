@@ -6,11 +6,10 @@
  * and the spontaneous-henka chance gets a bounded bump.
  */
 import { describe, it, expect } from "vitest";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { spontaneousHenkaChance } from "@/engine/bout/physics/tachiai";
 import type { SeededRNG } from "@/engine/core/rng";
-import { scriptedRng } from "@tests/unit/engine/utils";
 
 /** Deterministic rng stub: roll 0.99 → HENKA for every style. */
 const henkaRng = () => scriptedRng([0.99]);

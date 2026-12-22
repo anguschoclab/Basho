@@ -3,10 +3,9 @@ import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { AIPlan } from "@/engine/npc/types";
-import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),

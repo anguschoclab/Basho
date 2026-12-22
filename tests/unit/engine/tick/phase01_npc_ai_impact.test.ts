@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { assertDefined } from "@tests/helpers/assertions";
-import { makeMediaState } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, makeMediaState } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MediaState } from "@/engine/types/media";

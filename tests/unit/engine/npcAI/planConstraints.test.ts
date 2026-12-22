@@ -1,7 +1,7 @@
+import { mockPerceptionSnapshot } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { applyPlanConstraints, type CoordinationInput } from "@/engine/npc/TacticalCoordinator";
 import type { AIPlan } from "@/engine/npc/types";
-import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import type { RunwayBand } from "@/engine/types/narrative";
 
 describe("applyPlanConstraints", () => {

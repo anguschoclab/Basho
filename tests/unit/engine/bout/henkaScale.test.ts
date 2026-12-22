@@ -22,8 +22,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { SeededRNG } from "@/engine/core/rng";
-import { makeEngineStateV2 } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho, makeEngineStateV2 } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutLogEntry } from "@/engine/types/basho";
 

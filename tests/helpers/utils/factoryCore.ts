@@ -8,7 +8,12 @@ import type { CareerSnapshot } from "@/engine/types/history";
 import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
 import type { Koenkai, Sponsor, SponsorPool, SponsorRelationship } from "@/engine/types/sponsors";
 import type { Staff } from "@/engine/types/staff";
-import type { TalentCandidate } from "@/engine/types/talent";
+import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
+import type { RetiredRikishiSummary } from "@/engine/types/history";
+import type { EngineStateV2, PhysicalBody, PushBattleState, BeltBattleState, EdgeCrisisState, HandGrip } from "@/engine/types/combat-spatial";
+import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
+import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
+import { SeededRNG } from "@/engine/core/rng";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -610,6 +615,53 @@ export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldSta
 
 
 
+// ── Talent pool builder ────────────────────────────────────────────────────
+
+/**
+ * Construct a production-shaped TalentPoolWorldState — the unified
+ * convergence of the hidden dual pair (MockFactory.createTalentPool /
+ * utils.mockTalentPoolState), BOTH of which diverged from production in
+ * every structural field. Production truth (createDefaultPoolState in
+ * generation/TalentPoolStateService.ts): refreshCadence "yearly" (MF said
+ * "basho", utils "monthly"), poolId identical to poolType, and the large
+ * TALENT_POOL_CAPS capacities. lastRefreshWeek defaults 0 (production reads
+ * world.week — tests with a live week write it explicitly). The utils
+ * positional (candidates, pools) channel converges into the overrides
+ * channel: candidates inject via `candidates: {...}`, pool membership via
+ * nested pool overrides. mergeFixture algebra throughout.
+ */
+export function createTalentPoolFixture(
+  overrides: FixtureOverrides<TalentPoolWorldState> = {}
+): TalentPoolWorldState {
+  const mkPool = (
+    poolType: TalentPoolType,
+    populationCap: number,
+    hiddenReserveCap: number
+  ): TalentPoolWorldState["pools"][TalentPoolType] => ({
+    poolId: poolType,
+    poolType,
+    refreshCadence: "yearly",
+    populationCap,
+    hiddenReserveCap,
+    candidatesVisible: [],
+    candidatesHidden: [],
+    lastRefreshWeek: 0,
+    scarcityBand: "normal",
+    qualityBand: "normal",
+  });
+  const base: TalentPoolWorldState = {
+    version: "1.0.0",
+    lastYearlyRefreshYear: DEFAULT_START_YEAR,
+    candidates: {},
+    pools: {
+      high_school: mkPool("high_school", 450, 400),
+      university: mkPool("university", 300, 250),
+      foreign: mkPool("foreign", 200, 150),
+    },
+  };
+  return mergeFixture<TalentPoolWorldState>(base, overrides);
+}
+
 // ── Verbatim-relocated MockFactory singles ──────────────────────────────
 
 export function createSponsor(
@@ -876,4 +928,424 @@ export function mockCareerSnapshot(
     momentum: 0,
   };
   return mergeFixture<CareerSnapshot>(base, overrides);
+}
+
+
+
+// ── Verbatim-relocated utils family ─────────────────────────────────────
+// Internal legacy-factory references rebind to the unified core fixtures
+// (createRikishiFixture/createHeyaFixture/createWorldFixture) — the legacy
+// facades must not become core dependencies. Behavioral continuity verified
+// by the consumer-migration runs.
+
+export function mockRetiredSummary(
+  id: string,
+  overrides: FixtureOverrides<RetiredRikishiSummary> = {}
+): RetiredRikishiSummary {
+  const base = {
+    id,
+    shikona: `Retired ${id}`,
+    birthYear: 1970,
+    heyaId: "h1",
+    careerWins: 300,
+    careerLosses: 200,
+    yushoCount: 1,
+    junYushoCount: 2,
+    sanshoCount: 3,
+    kinboshiCount: 1,
+    totalEarnings: 1000000,
+    peakRank: "maegashira",
+    peakRankYear: 2000,
+    peakDivision: "makuuchi",
+    retirementYear: 2010,
+    retirementReason: "age",
+    isRetired: true,
+    isSummary: true,
+    yearlyAggregates: [],
+  } as RetiredRikishiSummary;
+  return mergeFixture<RetiredRikishiSummary>(base, overrides);
+}
+
+export function mockHeyaBrandIdentity(
+  id: string,
+  overrides: Partial<HeyaBrandIdentity> = {}
+): HeyaBrandIdentity {
+  const rng = new SeededRNG(id);
+
+  return {
+    id: `brand-${id}`,
+    heyaId: id,
+    primaryColor: rng.pick(["#1a365d", "#744210", "#276749", "#742a2a", "#2d3748"]),
+    secondaryColor: rng.pick(["#2c5282", "#975a16", "#2f855a", "#9b2c2c", "#4a5568"]),
+    accentColor: rng.pick(["#d69e2e", "#ecc94b", "#f6ad55", "#fc8181", "#90cdf4"]),
+    crestMotif: rng.pick([
+      "sakura",
+      "pine",
+      "waves",
+      "mountain",
+      "rising_sun",
+    ]) as HeyaBrandIdentity["crestMotif"],
+    crestStyle: rng.pick([
+      "circular",
+      "shield",
+      "diamond",
+      "oval",
+      "square",
+    ]) as HeyaBrandIdentity["crestStyle"],
+    traditionLevel: 0.5 + rng.next() * 0.5, // 0.5-1.0
+    createdAt: { year: DEFAULT_START_YEAR, basho: "hatsu" },
+    ...overrides,
+  };
+}
+
+export function mockKeshoMawashi(overrides: Partial<KeshoMawashi> = {}): KeshoMawashi {
+  const rikishiId = overrides.rikishiId || "test-rikishi";
+  return {
+    id: `mawashi-${rikishiId}`,
+    rikishiId,
+    heyaBrandId: "brand-test",
+    createdAt: overrides.createdAt || { year: DEFAULT_START_YEAR, basho: "hatsu" },
+    tier: (overrides.tier as KeshoMawashi["tier"]) || "juryo",
+    origin: (overrides.origin as KeshoMawashi["origin"]) || "traditional",
+    basePattern: (overrides.basePattern as KeshoMawashi["basePattern"]) || "striped",
+    primaryColor: overrides.primaryColor || "#1a365d",
+    secondaryColor: overrides.secondaryColor || "#2c5282",
+    accentColor: overrides.accentColor || "#d69e2e",
+    goldThreadDensity: overrides.goldThreadDensity ?? 0.3,
+    borderStyle: "simple",
+    embroideryStyle: "satin",
+    mainSymbol: overrides.mainSymbol || {
+      type: "motif",
+      value: "dragon",
+      position: "center",
+      size: "large",
+      prominence: 0.8,
+    },
+    description: overrides.description || "An elegant ceremonial apron",
+    ...overrides,
+  } as KeshoMawashi;
+}
+
+export function mockYokozunaTsuna(overrides: Partial<YokozunaTsuna> = {}): YokozunaTsuna {
+  return {
+    rikishiId: overrides.rikishiId || "test-rikishi",
+    conferredAt: overrides.conferredAt || { year: DEFAULT_START_YEAR, basho: "hatsu" },
+    style: (overrides.style as YokozunaTsuna["style"]) || "traditional",
+    ropeColor: (overrides.ropeColor as YokozunaTsuna["ropeColor"]) || "gold_accented",
+    paperTassels: overrides.paperTassels ?? 5,
+    displayedOnProfile: overrides.displayedOnProfile ?? true,
+    isRetired: overrides.isRetired ?? false,
+    ...overrides,
+  } as YokozunaTsuna;
+}
+
+export function mockHeyaWithBrand(
+  id: string,
+  overrides: Partial<Heya> = {}
+): { heya: Heya; brand: HeyaBrandIdentity } {
+  const brand = mockHeyaBrandIdentity(id);
+  const heya = createHeyaFixture(id, {
+    brandIdentityId: brand.id,
+    ...overrides,
+  });
+
+  return { heya, brand };
+}
+
+export function mockRikishiWithKesho(
+  id: string,
+  tier: KeshoMawashi["tier"] = "juryo",
+  overrides: Partial<Rikishi> = {}
+): Rikishi {
+  const rikishi = createRikishiFixture(id, {
+    rank:
+      tier === "yokozuna"
+        ? "yokozuna"
+        : tier === "sanyaku"
+          ? "sekiwake"
+          : tier === "makuuchi"
+            ? "maegashira"
+            : "juryo",
+    rankNumber: 1,
+    division: tier === "juryo" ? "juryo" : "makuuchi",
+    ...overrides,
+  });
+
+  (rikishi as Rikishi & { keshoMawashi: KeshoMawashi }).keshoMawashi = mockKeshoMawashi({
+    rikishiId: id,
+    tier,
+  });
+
+  return rikishi as Rikishi & { keshoMawashi: KeshoMawashi };
+}
+
+export function makeMockWorldWithBrands(
+  heyaCount: number = 5,
+  overrides: Partial<WorldState> = {}
+): WorldState & { heyaBrandIdentities: Map<Id, HeyaBrandIdentity> } {
+  const world = createWorldFixture(overrides);
+  const heyaBrandIdentities = new Map<Id, HeyaBrandIdentity>();
+
+  for (let i = 0; i < heyaCount; i++) {
+    const { heya, brand } = mockHeyaWithBrand(`heya-${i + 1}`);
+    world.heyas.set(heya.id, heya);
+    heyaBrandIdentities.set(brand.id, brand);
+  }
+
+  return {
+    ...world,
+    heyaBrandIdentities,
+  } as WorldState & { heyaBrandIdentities: Map<Id, HeyaBrandIdentity> };
+}
+
+export function mockPerceptionSnapshot(
+  overrides: Partial<PerceptionSnapshot> = {}
+): PerceptionSnapshot {
+  return {
+    heyaId: "h1",
+    heyaName: "Test Heya",
+    generatedAtWeek: 1,
+    generatedAtYear: 2025,
+    statureBand: "established",
+    prestigeBand: "respected",
+    runwayBand: "comfortable",
+    koenkaiBand: "moderate",
+    welfareRiskBand: "safe",
+    complianceState: "compliant",
+    governancePressureBand: "none",
+    stableMediaHeatBand: "cold",
+    rivalryPressureBand: "dormant",
+    rosterStrengthBand: "competitive",
+    rosterSize: 5,
+    moraleBand: "neutral",
+    rikishiPerceptions: [],
+    alignmentScore: 100,
+    styleBias: "neutral",
+    ...overrides,
+  };
+}
+
+export function mockRikishiPerception(
+  overrides: Partial<RikishiPerception> = {}
+): RikishiPerception {
+  return {
+    rikishiId: "r1",
+    shikona: "Test Rikishi",
+    rank: "maegashira",
+    style: "oshi",
+    healthBand: "good",
+    mediaHeatBand: "cold",
+    momentum: "steady",
+    ageBand: "prime",
+    experienceBand: "veteran",
+    weightBand: "solid",
+    heightBand: "average",
+    ...overrides,
+  };
+}
+
+export function mockTalentPoolState(
+  candidates: Record<string, TalentCandidate> = {},
+  pools: Partial<
+    Record<TalentPoolType, { candidatesVisible: string[]; candidatesHidden: string[] }>
+  > = {}
+): TalentPoolWorldState {
+  const makePool = (
+    poolId: string,
+    poolType: TalentPoolType
+  ): TalentPoolWorldState["pools"][TalentPoolType] => ({
+    poolId,
+    poolType,
+    refreshCadence: "monthly",
+    populationCap: 20,
+    hiddenReserveCap: 50,
+    candidatesVisible: pools[poolType]?.candidatesVisible ?? [],
+    candidatesHidden: pools[poolType]?.candidatesHidden ?? [],
+    lastRefreshWeek: 1,
+    scarcityBand: "normal",
+    qualityBand: "normal",
+  });
+  return {
+    version: "1.0.0",
+    lastYearlyRefreshYear: 2025,
+    candidates,
+    pools: {
+      high_school: makePool("hs", "high_school"),
+      university: makePool("uni", "university"),
+      foreign: makePool("foreign", "foreign"),
+    },
+  };
+}
+
+export function scriptedRng(values: number[], opts: { intValues?: number[] } = {}): SeededRNG {
+  if (values.length === 0) throw new Error("scriptedRng requires at least one value");
+  let idx = 0;
+  const next = (): number => {
+    const v = values[Math.min(idx, values.length - 1)];
+    idx += 1;
+    return v;
+  };
+  // When intValues is supplied, int() is scripted directly on its own cursor —
+  // the axis name-picker/index-selection tests script. Otherwise int() keeps
+  // the faithful production derivation from next().
+  let intIdx = 0;
+  const intScripted = opts.intValues
+    ? (): number => {
+        const vals = opts.intValues as number[];
+        const v = vals[Math.min(intIdx, vals.length - 1)];
+        intIdx += 1;
+        return v;
+      }
+    : undefined;
+  let uuidCounter = 0;
+  const double = {
+    seed: "scripted",
+    next,
+    int: intScripted ?? ((min: number, max: number): number =>
+      Math.floor(next() * (max - min + 1)) + min),
+    bool: (p: number = 0.5): boolean => next() < p,
+    pick: <T>(arr: T[]): T => arr[Math.floor(next() * arr.length)],
+    shuffle: <T>(arr: T[]): T[] => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    },
+    uuid: (prefix: string): string => {
+      uuidCounter += 1;
+      return `${prefix}-scripted-${uuidCounter}`;
+    },
+  };
+  return double as unknown as SeededRNG;
+}
+
+export function makePhysicalBody(
+  overrides: Partial<PhysicalBody> = {}
+): PhysicalBody {
+  return {
+    x: 0,
+    z: 0,
+    facingAngle: 0,
+    mass: 130,
+    cogHeight: 1.0,
+    cogOffset: 0,
+    forwardLean: 0,
+    stepPhase: 0,
+    stepParity: 0,
+    stepLastX: null,
+    footSpread: 0.5,
+    leadingFootX: 0,
+    velocityX: 0,
+    velocityZ: 0,
+    isFalling: false,
+    boutFatigue: 0,
+    ...overrides,
+  };
+}
+
+export function makeEngineStateV2(
+  overrides: FixtureOverrides<EngineStateV2> = {}
+): EngineStateV2 {
+  const base: EngineStateV2 = {
+    tick: 0,
+    phase: { tag: "approach" },
+    east: makePhysicalBody(),
+    west: makePhysicalBody(),
+    grappleState: {
+      east: { rightHand: "outside", leftHand: "outside", depth: "standard" },
+      west: { rightHand: "outside", leftHand: "outside", depth: "standard" },
+      gripAdvantage: "neutral",
+    },
+    tachiaiWinner: "east",
+    momentumScore: 0,
+    prevDominantSide: null,
+    inBoutInjury: null,
+  };
+  return mergeFixture<EngineStateV2>(base, overrides);
+}
+
+export function makePushBattleState(
+  overrides: Partial<PushBattleState> = {}
+): PushBattleState {
+  return {
+    contestLine: 0,
+    eastForce: 0,
+    westForce: 0,
+    eastLeadFoot: 0,
+    westLeadFoot: 0,
+    eastMomentum: 0,
+    westMomentum: 0,
+    eastLateral: 0,
+    westLateral: 0,
+    eastLateralMomentum: 0,
+    westLateralMomentum: 0,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
+    ...overrides,
+  };
+}
+
+export function makeBeltBattleState(
+  overrides: Partial<BeltBattleState> = {}
+): BeltBattleState {
+  const freshGrip = (): HandGrip => ({
+    armReach: 0.08,
+    isInside: false,
+    leverArm: 0.24,
+    gripStrength: 1,
+    isBlocked: false,
+  });
+  return {
+    eastLeft: freshGrip(),
+    eastRight: freshGrip(),
+    westLeft: freshGrip(),
+    westRight: freshGrip(),
+    eastGripClass: "outside",
+    westGripClass: "outside",
+    eastDepth: "standard",
+    westDepth: "standard",
+    torqueEast: 0,
+    torqueWest: 0,
+    eastAngularAuthority: 0,
+    westAngularAuthority: 0,
+    ...overrides,
+  };
+}
+
+export function makeEdgeCrisisState(
+  overrides: Partial<EdgeCrisisState> = {}
+): EdgeCrisisState {
+  return {
+    side: "west",
+    tawaraToePosition: 0,
+    escapeAngle: 0,
+    escapeForceAvailable: 50,
+    opponentPressureX: 50,
+    opponentPressureZ: 0,
+    ticksInCrisis: 0,
+    escaped: false,
+    ...overrides,
+  };
+}
+
+export function makeMediaState(
+  overrides: Partial<import("@/engine/types/media").MediaState> = {}
+): import("@/engine/types/media").MediaState {
+  return {
+    version: "1",
+    headlineSeq: 0,
+    headlines: [],
+    mediaHeat: {},
+    heyaPressure: {},
+    bashoStreaks: {},
+    streakHeadlinesFired: {},
+    promoWatchFired: {},
+    retirementWatchFired: {},
+    titleRaceDayFired: {},
+    injuryWithdrawalFired: {},
+    mediaHeatHistory: {},
+    absenceAnnouncements: [],
+    ...overrides,
+  };
 }
