@@ -107,7 +107,18 @@ export function phase01_daily_welfare(world: WorldState): StateImpact {
       world.cyclePhase as Parameters<typeof computeNextCondition>[1]
     );
 
-    builder.updateRikishi(id, next);
+    // Minimal-patch write (D6 write-volume extinction): the mutation surface of
+    // this loop is exactly these five keys. Writing the full `next` clone cost
+    // ~188 deep-merge leaves per rikishi per day at 98.9% no-op — measured 27%
+    // of the steady offseason week in probe-minimal-patch-upside.ts, with the
+    // 4-week byte-identical equivalence gate as proof of semantic equality.
+    builder.updateRikishi(id, {
+      descriptor: next.descriptor,
+      weight: next.weight,
+      stats: next.stats,
+      fatigue: next.fatigue,
+      condition: next.condition,
+    });
   }
 
   return builder.build();

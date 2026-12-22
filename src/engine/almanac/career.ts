@@ -10,6 +10,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName } from "@/engine/types/basho";
 import type { Division, Rank } from "@/engine/types/banzuke";
+import { isKachiKoshi as isKachiKoshiCanonical } from "@/engine/banzuke/banzukeHelpers";
 import {
   isSekitoriDivision,
   getDivisionOfRank,
@@ -259,7 +260,7 @@ function simulateRankProgression(
   rankNumber: number | undefined,
   _rng: () => number
 ): { newRank: Rank; newDivision: Division; newRankNumber?: number } {
-  const isKachiKoshi = wins > losses;
+  const isKachiKoshi = isKachiKoshiCanonical(wins, losses, currentRank);
   const margin = wins - losses;
 
   const rankOrder = RANKS_ASCENDING;

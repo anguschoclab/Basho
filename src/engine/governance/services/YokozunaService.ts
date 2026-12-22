@@ -6,6 +6,7 @@
  */
 
 import { WorldState } from "@/engine/types/world";
+import { isKachiKoshi as isKachiKoshiCanonical } from "@/engine/banzuke/banzukeHelpers";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Id } from "@/engine/types/common";
 import type { BashoPerformance } from "@/engine/types/banzuke";
@@ -259,7 +260,7 @@ function evaluateOneYokozuna(
   const wins = rikishi.currentBashoWins ?? 0;
   const losses = rikishi.currentBashoLosses ?? 0;
   const isMakeKoshi = losses > wins;
-  const isKachiKoshi = wins > losses;
+  const isKachiKoshi = isKachiKoshiCanonical(wins, losses, "yokozuna");
   const absentFinalDay = rikishi.absentFinalDay === true;
   const consecutiveMK = rikishi.consecutiveMakeKoshi ?? 0;
   const kihakuScore = rikishi.kihakuIsenScore ?? 50;

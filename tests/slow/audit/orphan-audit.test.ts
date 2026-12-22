@@ -12,6 +12,7 @@ import { join } from "path";
 import { exec } from "child_process";
 import { promisify } from "util";
 import { toKeyedMap } from "@/engine/utils/index";
+import { parseTrackerCsv } from "../../../scripts/audit/orphanTracker";
 
 const execAsync = promisify(exec);
 
@@ -260,6 +261,21 @@ describe("Audit runner — tracker id stability", () => {
       const probeName = "__idProbeOrphanFn_" + Date.now() + "__";
       try {
         cleanFixtures();
+        // The citation-carrying population: entries already indexed in the
+        // committed tracker. Only these ids must never shift — GENUINE_ORPHANS
+        // reasons cite them. Entries detected but NOT yet indexed carry
+        // provisional ids allocated in sorted file|symbol order above the
+        // prior maximum; inserting the probe among them legitimately renumbers
+        // that provisional tail, which harms nothing because nothing cites
+        // provisional ids. (Verified 2026-12-22: the previous unfiltered
+        // assertion failed deterministically on exactly one unindexed orphan
+        // — objectMerge.ts:mergeEntityPatch, absent from the stale committed
+        // tracker — not on any reuse-mechanism defect.)
+        const indexedKeys = new Set(
+          parseTrackerCsv(readFileSync(TRACKER_PATH, "utf-8")).map(
+            (row) => `${row.file}:${row.symbol}`
+          )
+        );
         const run1 = await runAudit();
         mkdirSync(probeDir, { recursive: true });
         writeFileSync(
@@ -275,12 +291,14 @@ describe("Audit runner — tracker id stability", () => {
         );
         const shifted: string[] = [];
         for (const e of run2.entries) {
-          const prev = ids1.get(`${e.file}:${e.symbol}`);
-          if (prev !== undefined && prev !== e.id) shifted.push(`${e.file}:${e.symbol}`);
+          const key = `${e.file}:${e.symbol}`;
+          if (!indexedKeys.has(key)) continue;
+          const prev = ids1.get(key);
+          if (prev !== undefined && prev !== e.id) shifted.push(key);
         }
         expect(
           shifted,
-          `Entries whose ids shifted after probe insertion: ${shifted.join(", ")}`
+          `Tracker-indexed entries whose ids shifted after probe insertion: ${shifted.join(", ")}`
         ).toEqual([]);
         expect(
           run2.entries.some((e) => e.symbol === probeName),

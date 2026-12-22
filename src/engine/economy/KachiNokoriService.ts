@@ -12,6 +12,7 @@
  */
 
 import type { Rikishi } from "@/engine/types/rikishi";
+import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
 
 /** Minimum wins for kachi-nokori to be positive (kachikoshi threshold for sekitori) */
 export const KACHI_NOKORI_THRESHOLD = 8;
@@ -65,7 +66,7 @@ export function buildPostBashoPayload(
     wins,
     losses,
     kachiNokori: calculateKachiNokori(wins),
-    isKachikoshi: wins > losses,
+    isKachikoshi: isKachiKoshi(wins, losses, rikishi.rank),
     isMakekoshi: wins < losses,
   };
 }

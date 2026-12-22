@@ -22,9 +22,11 @@ import { daysUntilNextCultureBreakpoint } from "@/engine/uranai/datePreparation"
  * RATIOS — machine speed cancels because both measurements scale together
  * (same pattern as the perf gate's S3/S2 normalization, fd811b9b2, and
  * scheduleCallups.perf's fast/legacy ratio). Measured discrimination margins
- * on the dev machine: chart derivations ~480x, observance subject lists
+ * on the dev machine: pair-score reuse ~15x, observance subject lists
  * ~11.5x, solar-term astronomy ~37x — so ratio thresholds sit far inside
- * both the noise margin and the regression-detection margin. Uniform-cost
+ * both the noise margin and the regression-detection margin. Every guard
+ * in this file is sabotage-verified: with the respective cache neutralized
+ * in production code, the test fails; reverted, it passes. Uniform-cost
  * regressions that cancel in the ratio belong to the hardware-normalized
  * pipeline perf gate, not to these reuse-invariant guards.
  */
@@ -39,31 +41,56 @@ function bestOf(trials: number, body: () => void): number {
   return best;
 }
 describe("cultural compatibility performance", () => {
-  it("reuses immutable per-person chart derivations across repeated pairings", () => {
-    const people = Array.from({ length: 40 }, (_, i) =>
+  function makePeople(tag: string) {
+    return Array.from({ length: 40 }, (_, i) =>
       createPersonIdentity({
-        id: `perf-person-${i}`,
+        id: `${tag}-${i}`,
         seed: "compat-perf",
         birthYear: 1975 + (i % 30),
         birthDate: { year: 1975 + (i % 30), month: (i % 12) + 1, day: (i % 27) + 1 },
       })
     );
+  }
 
-    // Warm the hot path once so the measurement is not dominated by JIT or
-    // module initialization.
+  /** First-pass cost over all 1,560 distinct ordered pairs of 40 people —
+   * every pair a pair-cache miss, with per-person derivations hitting the
+   * profile cache after each person's first appearance. Fresh people per
+   * trial keep the pairs first-time across trials. JIT warmup uses
+   * sacrificial people so no measured pair is pre-cached. */
+  function distinctPairsCostPerPair(tag: string): number {
+    const sacrificial = makePeople(`${tag}-sac`);
     let checksum = 0;
-    for (let i = 0; i < people.length; i += 1) {
-      checksum += scoreAishoCompatibility(people[i], people[(i + 1) % people.length]).score;
+    for (let i = 0; i < 200; i += 1) {
+      checksum += scoreAishoCompatibility(sacrificial[i % 40], sacrificial[(i + 1) % 40], {
+        includeBloodTypeFolklore: true,
+      }).score;
     }
+    let best = Number.POSITIVE_INFINITY;
+    for (let trial = 0; trial < 3; trial += 1) {
+      const fresh = makePeople(`${tag}-t${trial}`);
+      const started = performance.now();
+      for (let i = 0; i < 40; i += 1) {
+        for (let j = 0; j < 40; j += 1) {
+          if (i === j) continue;
+          checksum += scoreAishoCompatibility(fresh[i], fresh[j], {
+            includeBloodTypeFolklore: true,
+          }).score;
+        }
+      }
+      best = Math.min(best, performance.now() - started);
+    }
+    expect(Number.isFinite(checksum)).toBe(true);
+    return best / (40 * 39);
+  }
 
-    // Warm path: repeated pairings of the SAME person objects must hit the
-    // per-person derivation cache. Cold reference: pre-created fresh pairs,
-    // each scored exactly once — pure uncached scoring cost with identity
-    // creation excluded (creation would dominate and mask the scoring
-    // regression this test guards). Cold batches cannot repeat — the first
-    // scoring pass warms the cache for those objects — so each batch is
-    // measured in a single pass. Measured warm/cold discrimination is ~84x,
-    // so the 10x threshold has wide margins in both directions.
+  it("reuses pair scores across repeated identical pairings", () => {
+    const people = makePeople("pair-cache");
+    let checksum = 0;
+    // Warm path: the same pairings scored repeatedly must hit the pair-score
+    // cache. Cold reference: first-pass distinct pairings of fixed people —
+    // exactly what repeated scoring degenerates to when the pair cache
+    // breaks. Measured discrimination is ~15x, so the 5x threshold has solid
+    // margins in both directions.
     const warmMs = bestOf(5, () => {
       for (let i = 0; i < 5_000; i += 1) {
         const result = scoreAishoCompatibility(
@@ -75,34 +102,24 @@ describe("cultural compatibility performance", () => {
       }
     });
     const warmPerIter = warmMs / 5_000;
-
-    let coldPerIter = Number.POSITIVE_INFINITY;
-    for (let batch = 0; batch < 3; batch += 1) {
-      const pairs = Array.from({ length: 200 }, (_, i) => {
-        const a = createPersonIdentity({
-          id: `cold-${batch}-${i}-a`,
-          seed: "compat-perf",
-          birthYear: 1975 + (i % 30),
-          birthDate: { year: 1975 + (i % 30), month: (i % 12) + 1, day: (i % 27) + 1 },
-        });
-        const b = createPersonIdentity({
-          id: `cold-${batch}-${i}-b`,
-          seed: "compat-perf",
-          birthYear: 1978 + (i % 30),
-          birthDate: { year: 1978 + (i % 30), month: ((i + 5) % 12) + 1, day: ((i + 3) % 27) + 1 },
-        });
-        return [a, b] as const;
-      });
-      const started = performance.now();
-      for (const [a, b] of pairs) {
-        checksum += scoreAishoCompatibility(a, b, { includeBloodTypeFolklore: true }).score;
-      }
-      coldPerIter = Math.min(coldPerIter, (performance.now() - started) / 200);
-    }
+    const coldPerIter = distinctPairsCostPerPair("pair-cold");
 
     expect(Number.isFinite(checksum)).toBe(true);
-    expect(warmPerIter * 10).toBeLessThan(coldPerIter);
+    expect(warmPerIter * 5).toBeLessThan(coldPerIter);
   });
+
+  // NOTE — deliberately absent: a "per-person chart derivation reuse" guard
+  // was written and then REMOVED (2026-12-22) because it cannot honestly
+  // discriminate its regression. Measured with cache sabotage: breaking the
+  // person-keyed profile cache raises distinct-pairing scoring cost only
+  // ~1.5x (0.00073 → 0.00110 ms/pair best-of-5), because the deep date-keyed
+  // calendar caches (eto/nine-star/western/sukuyo) carry the heavy computation
+  // regardless — the profile cache is a thin composition layer on top. A 1.5x
+  // ratio signal is below the noise floor of wall-clock measurement on shared
+  // CI runners, so any threshold either false-fails on noise or passes over
+  // the regression. Do not re-add a wall-clock guard for this invariant; if
+  // it ever needs protection, use count-based instrumentation (derivation
+  // call counts), not timing.
 
   it("accumulates many incremental heya-culture rows without quadratic record copying", () => {
     const effect = {

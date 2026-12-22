@@ -253,6 +253,24 @@ function summarizeEventData(type: string, data: NarrativeContext): string {
 }
 
 /**
+ * Measurement-only observer hook for write-volume attribution (D6 step 3).
+ * When set, invoked synchronously once per impact with the exact pre-resolution
+ * state, immediately before `_applyImpact` runs. Cost when unset is one null
+ * check per impact. Observers must be pure inspection — never mutate the
+ * impact or the pre-state, and never trigger nested resolution. Set only by
+ * measurement harnesses (scripts/measure/probe-write-volume.ts); a throwing
+ * observer fails the tick loudly by design, since it only ever runs in
+ * measurement processes.
+ */
+export type ImpactObserver = (preState: WorldState, impact: StateImpact) => void;
+let impactObserver: ImpactObserver | null = null;
+
+/** Install (or clear, with null) the measurement-only impact observer. */
+export function setImpactObserver(observer: ImpactObserver | null): void {
+  impactObserver = observer;
+}
+
+/**
  * Resolves an array of StateImpact objects against a base WorldState.
  * Sequentially applies immutable patches, returning a new WorldState reference
  * if any impacts were applied.
@@ -268,6 +286,7 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
   for (const impact of impacts) {
     try {
       const prev = result;
+      if (impactObserver) impactObserver(result, impact);
       result = _applyImpact(result, impact);
       result = reconcileOyakataLineage(prev, result, impact);
       if (impactAffectsRosterQueries(impact)) clearQueryCaches();
