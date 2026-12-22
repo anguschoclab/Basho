@@ -482,7 +482,7 @@ Scope: decide accept-vs-tune first. If tuning: intake/backfill/retention
 knobs with paired multi-seed diagnostics; acceptance = population nearer
 target without rosterMax re-inflation or closure-rate regression.
 
-### D7 — Worldgen kyodai ❄ OPEN — P3 realism gap
+### D7 — Worldgen kyodai ✅ RESOLVED 2026-12-22
 
 Sibling pairs currently mint only through intake/materialization
 (`TalentPoolMaterialization` → `mintFamilyBonds` + `queueRikishiFamilyNetwork`).
@@ -498,7 +498,23 @@ implement through the canonical family-network path so shared birthplace,
 shared parents, blood-type inheritance, and observer-safe identity surfaces
 remain consistent.
 
-### D10 — Attendance deep-collapse tail tuning 🔻 OPEN — P3 low-priority calibration
+**Resolution** (2026-12-22, commit 4544befc4): `GenesisKyodai.linkGenesisKyodai`
+retro-links pairs of already-generated roster members through the canonical
+sibling contract before person coverage and family networks build. Design:
+`GENESIS_KYODAI_PAIR_TARGET` 10 pairs; both brothers domestic; same origin
+prefecture required AND `birthplaceForOrigin`-resolvable ("Japan"-generic
+origins excluded — brothers would roll independent random birthplaces and
+post-coverage origin mirrors would diverge); birth-year gap in
+[1, SIBLING_MAX_AGE_GAP] (twins deferred); careers fully independent. Coherence
+repairs riding along: `ensureRikishiFamilyNetwork` derives `familyUnitKey` from
+`siblingPersonIds` at identity creation (Mendelian-coherent blood types; no-op
+for solos), and `ensureWorldFamilyNetworks` coverage extends to siblinged
+rikishi (symmetric graph edges). Verified: 6/6 contract tests; multi-seed fill
+10/10 across three seeds; torikumi integration — 2,307 bouts over a full hatsu
+autosim, zero sibling matchups with 5 same-division pairs in the binding
+population; determinism double-run byte-identical.
+
+### D10 — Attendance deep-collapse tail ✅ RESOLVED 2026-12-22 — no tuning warranted, input-depth reframe
 
 The attendance model is implemented and its healthy-era calibration targets
 were met in the v6 measurement: plausible sell-through, sellouts common but
@@ -512,6 +528,27 @@ Verified 2026-12-19: `scripts/sim/measure-attendance.ts` covers the
 healthy-era targets only; no scenario-seeded crisis-tail harness exists.
 Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
 the healthy-era calibration without paired measurements.
+
+**Resolution** (2026-12-22, commit d9cb949a5): the scenario-seeded harness now
+exists — `scripts/sim/measure-attendance-crisis.ts` doctors crisis inputs
+(interest / league-wide scandal / elite collapse) onto genesis worlds and
+measures the tail through full in-vivo basho simulation. Measured response
+surface (45 days per scenario, 3 seeds): healthy-control 95.2% sell-through
+(calibration intact); moderate-decline (interest 50, scandal 30) 56.5% —
+matching the register's in-vivo 60-65% observation, i.e. in-vivo "deep
+collapse" scenarios only ever reach moderate-decline INPUT depth;
+sustained-crisis-convergence (interest 44, scandal 70 — the analytic drift
+fixed point under sustained league-wide crisis) 39.6%, already deeper than
+the 48% reference tail; deep-crisis inputs (interest 20) 21.5%. Diagnosis:
+the demand coefficients need NO tuning — the model produces correct-to-deep
+collapse at every input depth, and disturbing them would break the healthy
+calibration for zero measurable benefit. The shallow-tail observation is an
+input-depth artifact: in-vivo crises never generate league-wide scandal-70 +
+elite-collapse inputs because scandal pressure is per-heya and mean interest
+cannot fall past the drift target's floors. The correct future scope — if the
+2011 texture is ever wanted — is league-wide crisis GENERATION in
+governance/scandal dynamics, which is its own workstream, not attendance
+tuning.
 
 ### D17 — Event-presentation coverage tail ✅ RESOLVED 2026-12-22
 
