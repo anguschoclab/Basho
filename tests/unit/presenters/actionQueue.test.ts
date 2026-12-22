@@ -1,4 +1,4 @@
-import { mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { buildActionQueue } from "@/presenters/projections/actionQueue";
 import type { WorldState } from "@/engine/types/world";
@@ -7,19 +7,13 @@ import type { TrainingSummary } from "@/presenters/projections/trainingProjectio
 import type { FinanceSummary } from "@/presenters/projections/financeProjections";
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
-    competition: {},
-    decisions: {},
+  return createWorldFixture({
     seed: "test",
     year: 1,
     week: 1,
     cyclePhase: "interim",
-    heyas: new Map(),
-    rikishi: new Map(),
-    oyakata: new Map(),
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     ...overrides,
-  } as WorldState;
+  });
 }
 
 function makeTraining(overrides: Partial<TrainingSummary> = {}): TrainingSummary {

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
-import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
+import { createMatchSchedule, createRikishiFixture, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 
 /**
  * WS3 — the chart must derive from the canonical flat `matches` array
@@ -28,23 +28,12 @@ vi.mock("recharts", () => ({
   }));
 
 function makeResult(winnerId: string, loserId: string): BoutResult {
-  return {
+  return mockBoutResult({
     boutId: `bout-${winnerId}-${loserId}`,
-    winner: "east",
     winnerRikishiId: winnerId,
     loserRikishiId: loserId,
-    kimarite: "yorikiri",
-    kimariteName: "Yorikiri",
-    stance: "belt-dominant",
-    tachiaiWinner: "east",
     duration: 5,
-    upset: false,
-    kenshoEnvelopes: 0,
-    momentumScore: 0,
-    inBoutInjury: null,
-    isTimeout: false,
-    log: [],
-  };
+  });
 }
 
 function makeMatch(
@@ -54,14 +43,11 @@ function makeMatch(
   opts: { resolved?: boolean; isMaezumoBout?: boolean } = {}
 ): MatchSchedule {
   const { resolved = true, isMaezumoBout } = opts;
-  return {
+  return createMatchSchedule(day, winnerId, loserId, {
     boutId: `m-d${day}-${winnerId}-${loserId}`,
-    day,
-    eastRikishiId: winnerId,
-    westRikishiId: loserId,
     result: resolved ? makeResult(winnerId, loserId) : undefined,
     ...(isMaezumoBout ? { isMaezumoBout: true } : {}),
-  };
+  });
 }
 
 function makeRikishiMap(ids: string[]) {
