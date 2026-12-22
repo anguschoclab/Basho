@@ -271,20 +271,36 @@ Work remaining (measurement-first — do not jump to a rewrite):
      correct structural lever there (in-flight in the rivalry lane at
      decision time).
    - Residual opportunities, in descending measured order, none of them
-     resolver-structural: (a) welfare residual 148k leaves/week at 96.6%
-     no-op — the descriptor object is reconstructed fresh every day but
-     content-identical almost always; a content-diff gate before writing
-     would capture most of the remainder (~3-5% of the week); (b)
-     `applyMentorshipBonuses` 141/299 and `applyWeeklySparring` 82/103
-     FULLY-redundant patches — producers emitting empty patches outright,
-     fixable with zero-delta write gates at the producer; (c) the
-     `phase01_daily_micro` fusion internally re-resolves sub-phase impacts
-     to thread state, then the pipeline resolves the fused impact again —
-     the heavy write-sets are merged twice; the fusion's premise (4
+     resolver-structural: (a) ✅ LANDED 2026-12-22 (d8fc1d843) welfare
+     residual — toRikishiDescriptor now returns `prev` when content-identical
+     (band math is pure in stat+hysteresis inputs; no in-place descriptor
+     mutation exists) and the welfare loop skips reference-unchanged patch
+     keys; (b) ✅ LANDED same commit — mentorship/sparring minimal-patch
+     conversions, both channels now 0.0% no-op (every emitted write real);
+     (c) the `phase01_daily_micro` fusion internally re-resolves sub-phase
+     impacts to thread state, then the pipeline resolves the fused impact
+     again — the heavy write-sets are merged twice; the fusion's premise (4
      resolutions → 1) does not survive contact with its implementation
      (still 4 resolutions, one of them doubled). Re-examining whether the
      threading resolutions can be key-scoped is a small producer-side
      project, not resolver work.
+
+     **Residuals (a)+(b) verification** (d8fc1d843): semantic equivalence
+     byte-identical — sha256 448a2efb… over 12,704,234 bytes of canonical
+     serialization, 4-week horizon, paired pre/post run
+     (scripts/measure/probe-training-patch-equivalence.ts survives as the
+     reusable harness). Write-volume probe before/after at the same fixture:
+     weekly leaf writes 344,757 → **81,287 (−76%)**; fully-redundant entity
+     patches 307 → 30; no-op share 94.6% → 77.3% — the remaining writes are
+     mostly real work. Across the full D6 arc: 1,591,676 → 81,287 leaves/week
+     (−94.9%). Post-conversion distribution, largest remaining producers:
+     applyWeeklyTraining 11.7k leaves/week at 80.5% no-op (same full-object
+     stats pattern — the next conversion candidate, needs its own paired
+     equivalence run), merged cross-producer 14k at 77.8%,
+     applyWeeklyOtotodeshiEffects 5.9k at 89.9%. Two tick-welfare unit tests
+     were converted to behavioral resolution assertions — they coupled to
+     the self-write implementation detail the conversion deliberately
+     removes.
 5. Re-run year-horizon determinism and the broader perf gate after any
    structural slice.
 
