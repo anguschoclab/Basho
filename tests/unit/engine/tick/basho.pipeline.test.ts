@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 import { makeMinimalBoutResult } from "@tests/helpers/boutTestHelpers";
@@ -22,8 +22,8 @@ import * as worldEngine from "@/engine/core/world";
 
 function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldState {
   const heya = makeMockHeya("heya-1", { rikishiIds: ["r-east", "r-west"] });
-  const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });
-  const west = mockRikishi("r-west", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });
+  const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna", currentBashoWins: 3, currentBashoLosses: 1 });
+  const west = mockRikishi("r-west", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna", currentBashoWins: 2, currentBashoLosses: 2 });
 
   const matches: MatchSchedule[] = [
     {
