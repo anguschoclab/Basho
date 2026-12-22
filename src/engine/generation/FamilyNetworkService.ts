@@ -387,9 +387,26 @@ export function queueRikishiIdentityAndFamilyNetwork(
       sex: "male",
       ...(identityOverrides?.birthPlace ? { birthPlace: { ...identityOverrides.birthPlace } } : {}),
       ...(identityOverrides?.bloodType ? { bloodType: identityOverrides.bloodType } : {}),
+      // Blood-type coherence: inheritance draws the family unit's latent
+      // parental alleles keyed by familyUnitKey, which must be the SHARED
+      // sibling-unit key whenever the rikishi carries siblingPersonIds —
+      // otherwise brothers minted at genesis inherit from parallel solo units
+      // while their parents resolve shared (incoherent family genetics). The
+      // explicit override still wins for the intake path, which computes
+      // pair-unit inheritance itself. For a siblingless rikishi the derived
+      // key is his own person id — byte-identical to createPersonIdentity's
+      // default, so solo minting is unchanged.
       ...(identityOverrides?.familyUnitKey
         ? { familyUnitKey: identityOverrides.familyUnitKey }
-        : {}),
+        : rikishi.siblingPersonIds?.length
+          ? {
+              familyUnitKey: Array.from(
+                new Set([rikishi.personId, ...rikishi.siblingPersonIds])
+              )
+                .sort()
+                .join("+"),
+            }
+          : {}),
     });
     builder.upsertPersonIdentity(subject);
   }
@@ -415,7 +432,11 @@ export function ensureWorldFamilyNetworks(world: WorldState): void {
     a.id.localeCompare(b.id)
   )) {
     const relevant =
-      rikishi.heyaId === world.playerHeyaId || RANK_HIERARCHY[rikishi.rank]?.isSekitori === true;
+      rikishi.heyaId === world.playerHeyaId ||
+      RANK_HIERARCHY[rikishi.rank]?.isSekitori === true ||
+      // Kyodai brothers always build: the sibling unit is the narrative
+      // texture, and the graph edges are symmetric only when both sides build.
+      (rikishi.siblingIds?.length ?? 0) > 0;
     if (!rikishi.isRetired && relevant) ensureRikishiFamilyNetwork(world, rikishi);
   }
 }

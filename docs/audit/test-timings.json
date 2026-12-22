@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 118525,
-      "fileCount": 1353,
-      "testCount": 12578,
+      "totalDurationMs": 118655,
+      "fileCount": 1354,
+      "testCount": 12584,
       "files": [
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
@@ -4884,6 +4884,11 @@
           "file": "tests/unit/engine/generation/familyNetwork.test.ts",
           "testCount": 3,
           "durationMs": 20
+        },
+        {
+          "file": "tests/unit/engine/generation/genesisKyodai.test.ts",
+          "testCount": 6,
+          "durationMs": 130
         },
         {
           "file": "tests/unit/engine/generation/worldFactoryGenesisPools.test.ts",

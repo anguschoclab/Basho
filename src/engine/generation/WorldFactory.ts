@@ -51,6 +51,7 @@ import { ensureCandidatePoolState } from "@/engine/generation/CandidatePoolServi
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { ensureWorldPersonCoverage } from "@/engine/generation/PersonIdentityService";
 import { ensureWorldFamilyNetworks } from "@/engine/generation/FamilyNetworkService";
+import { linkGenesisKyodai } from "@/engine/generation/GenesisKyodai";
 import { ensureAvatarIdentities } from "@/engine/generation/avatarGenerator";
 import { generateMyosekiMarket } from "@/engine/governance/myosekiMarket";
 import { reportWorldIdIntegrity } from "@/engine/core/idIntegrity";
@@ -211,6 +212,12 @@ export function generateInitialWorld(seed: string): WorldState {
   // The returned impact must be resolved into the world — ensureRivalriesState
   // is a pure accessor, so a discarded impact leaves the seeds unapplied.
   world = resolveImpacts(world, [RivalryService.seedInitialRivalries(world)]);
+
+  // D7 — seed established-career kyodai pairs into the genesis roster BEFORE
+  // identities and family networks build, so the canonical shared-unit
+  // machinery (shared parents, Mendelian blood types, one canonical home)
+  // produces coherent families exactly as for intake-minted pairs.
+  linkGenesisKyodai(world); // @world-builder
 
   // Canonical persistent birthdays/belief profiles for every generated human.
   ensureWorldPersonCoverage(world);

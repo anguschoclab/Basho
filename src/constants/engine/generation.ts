@@ -823,6 +823,13 @@ export const SIBLING_CHANCE = 0.04;
 /** Maximum birth-year gap between siblings */
 export const SIBLING_MAX_AGE_GAP = 4;
 
+/** Genesis worldgen seeds this many established-career brother pairs (kyodai)
+ * into the initial roster — real ozumo carries roughly a dozen concurrent
+ * sibling pairs across the divisions at any time, and the torikumi sibling
+ * constraint plus shared-parent family graph are dead texture without them.
+ * Intake-minted pairs (SIBLING_CHANCE) then accrete on top in play. */
+export const GENESIS_KYODAI_PAIR_TARGET = 10;
+
 /** Per-candidate chance a same-school rikishi in another heya becomes a keiko partner */
 export const PRACTICE_PARTNER_CHANCE = 0.2;
 
