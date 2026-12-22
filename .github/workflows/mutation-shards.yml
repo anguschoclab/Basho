@@ -1,0 +1,114 @@
+name: Mutation Testing (scheduled shard rotation)
+
+# Phase 5D rollout, stage 2: scheduled rotating observe-only shards. Never
+# fails on mutation results — artifacts + printed gate verdicts are the
+# output. Stage 3 (incremental PR gate) comes only after false-positive cost
+# is measured here. Pilot signal: sortUtils 33/33 killed, 100% score after
+# the spike-identified gap was remediated — signal exceeds noise (run
+# 51036129818).
+#
+# Cost model (docs/audit/mutation-testing-spike.md): leaf module ~2min,
+# narrow engine module ~3min at concurrency 2. Shard sizes are 13-83 modules,
+# so FIRST-RUN bootstrap per shard is potentially hours; incremental mode +
+# the per-shard cache amortizes steady-state runs to only-changed modules.
+# The cache key includes the shard so each shard bootstraps independently.
+
+on:
+  schedule:
+    # Weekly, Sunday 03:17 UTC — off-hash minute, low CI contention.
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      shard_override:
+        description: "Shard to run instead of the rotation (worker|tick|bout|economy|presenter). Empty = rotation."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  shard-rotation:
+    runs-on: ubuntu-latest
+    # 360 is the GitHub-hosted runner ceiling, not a budget: worst shard
+    # bootstrap (presenter, 83 modules) is unknowable until measured. A
+    # timeout costs nothing in observe mode — the artifact still uploads.
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Resolve rotating shard
+        id: shard
+        env:
+          SHARD_OVERRIDE: ${{ inputs.shard_override }}
+        run: |
+          if [ -n "$SHARD_OVERRIDE" ]; then
+            SHARD="$SHARD_OVERRIDE"
+          else
+            # Deterministic rotation: ISO week number modulo shard count.
+            # Rotation order matches KNOWN_SHARDS in mutationShards.ts.
+            SHARDS=(worker tick bout economy presenter)
+            WEEK=$(date +%V)
+            SHARD="${SHARDS[$((10#$WEEK % 5))]}"
+          fi
+          echo "shard=$SHARD" >> "$GITHUB_OUTPUT"
+          echo "Rotating shard this run: $SHARD"
+
+      - name: Restore incremental mutation cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/mutation/mutation-incremental.json
+          key: mutation-incremental-${{ steps.shard.outputs.shard }}-${{ github.sha }}
+          restore-keys: |
+            mutation-incremental-${{ steps.shard.outputs.shard }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Scope stryker to shard membership
+        env:
+          SHARD: ${{ steps.shard.outputs.shard }}
+        run: |
+          bun scripts/audit/run-mutation-shard.ts "$SHARD" --print-only | grep "^  src" | sed 's/^  //' > /tmp/shard-members.txt
+          wc -l /tmp/shard-members.txt
+          node -e "
+            const fs = require('fs');
+            const members = fs.readFileSync('/tmp/shard-members.txt', 'utf8').trim().split('\n');
+            const mutateList = members.map((m) => '\"' + m + '\"').join(',');
+            const src = fs.readFileSync('stryker.config.mjs', 'utf8');
+            fs.writeFileSync('stryker.config.mjs', src.replace(/mutate: \[.*?\],/, 'mutate: [' + mutateList + '],'));
+          "
+
+      - name: Run mutation shard
+        run: bunx stryker run || echo "stryker exited $? — observe-only shard continues"
+
+      - name: Gate verdict (observe-only — never fails)
+        env:
+          SHARD: ${{ steps.shard.outputs.shard }}
+        run: |
+          # Whole-shard diff: in observe mode every in-scope line is
+          # "changed" so all survivors surface in the verdict output.
+          python3 - <<'PYEOF'
+          import json
+          entries = []
+          for line in open("/tmp/shard-members.txt"):
+              f = line.strip()
+              if not f:
+                  continue
+              try:
+                  n = sum(1 for _ in open(f))
+              except OSError:
+                  continue
+              entries.append({"file": f, "changedLines": list(range(1, n + 1))})
+          json.dump(entries, open("/tmp/observe-diff.json", "w"))
+          PYEOF
+          bun scripts/audit/check-mutation-gate.ts --report reports/mutation/mutation-report.json --diff /tmp/observe-diff.json || echo "gate verdict nonzero (expected in observe mode) — inspect the artifact"
+
+      - name: Upload mutation reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-shard-${{ steps.shard.outputs.shard }}-${{ github.run_id }}
+          path: reports/mutation/
+          retention-days: 14
