@@ -107,8 +107,10 @@ function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">): CommandRe
     // section never renders — the projection scans world.narrative.events.log for
     // data.eventId === "holiday_return" / data.status === "holiday_return".
     if (result) {
+      // Structured references, not baked text — the projection resolves
+      // display strings render-side (D4 narrative relocation phase 1).
       const incidents = result.digest.categories.flatMap((c) =>
-        c.items.map((item) => ({ type: c.id, description: item }))
+        c.items.map((item) => ({ type: c.id, eventId: item.eventId }))
       );
       const holidayEventImpact = logEventImpact(
         "MANAGEMENT_DECISION",

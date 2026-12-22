@@ -29,6 +29,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { resolveEventText } from "@/presenters/eventText";
 
 /**
  * Props for the EventDetailDialog component.
@@ -82,6 +83,7 @@ const categoryIconMap: Record<string, React.ReactNode> = {
  */
 export function EventDetailDialog({ event, isOpen, onClose }: EventDetailDialogProps) {
   if (!event) return null;
+  const { title, summary } = resolveEventText(event);
 
   const importance = importanceMap[event.importance] || importanceMap.minor;
   const targetRoute = getEventRoute(event);
@@ -119,7 +121,7 @@ export function EventDetailDialog({ event, isOpen, onClose }: EventDetailDialogP
             </div>
 
             <DialogTitle className="text-2xl font-bold tracking-tight text-foreground leading-tight">
-              <MentionText text={event.title} />
+              <MentionText text={title} />
             </DialogTitle>
           </DialogHeader>
 
@@ -134,7 +136,7 @@ export function EventDetailDialog({ event, isOpen, onClose }: EventDetailDialogP
                 {event.category}
               </div>
               <DialogDescription className="text-muted-foreground text-base leading-relaxed">
-                <MentionText text={event.summary} />
+                <MentionText text={summary} />
               </DialogDescription>
             </div>
           </div>

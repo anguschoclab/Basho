@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { scanRecentEvents } from "@/presenters/selectors";
+import { resolveEventText } from "@/presenters/eventText";
 
 const CAT_ICON: Record<string, LucideIcon> = {
   match: Swords,
@@ -142,17 +143,20 @@ export function NewsWidget() {
           />
         ) : (
           <div className="space-y-0.5 pr-3">
-            {recentEvents.map((e) => (
-              <NewsEventRow
-                key={e.id}
-                category={e.category}
-                title={e.title}
-                summary={e.summary}
-                week={e.week}
-                outlet={(e.data as { outlet?: string })?.outlet}
-                isPlayer={e.heyaId === world?.playerHeyaId}
-              />
-            ))}
+            {recentEvents.map((e) => {
+              const { title, summary } = resolveEventText(e);
+              return (
+                <NewsEventRow
+                  key={e.id}
+                  category={e.category}
+                  title={title}
+                  summary={summary}
+                  week={e.week}
+                  outlet={(e.data as { outlet?: string })?.outlet}
+                  isPlayer={e.heyaId === world?.playerHeyaId}
+                />
+              );
+            })}
           </div>
         )}
       </ScrollArea>

@@ -108,7 +108,16 @@ export interface AIContext {
 export interface OyakataObservation {
   tick: number;
   type: "perception" | "incident" | "alignment" | "plan_change";
-  summary: string;
+  /** Hand-written observation text — present on perception/alignment/
+   *  plan_change observations. Incident observations carry the structured
+   *  event reference instead (D4 narrative relocation: event text resolution
+   *  does not run worker-side, and this memory is never displayed). */
+  summary?: string;
+  /** Structured source-event type for incident observations. */
+  eventType?: string;
+  /** Structured source-event payload for incident observations — the
+   *  apply-time-enriched data, sufficient for render-side resolution. */
+  eventData?: Record<string, unknown>;
   importance: number;
 }
 

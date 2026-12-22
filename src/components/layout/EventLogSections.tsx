@@ -14,6 +14,7 @@ import { formatEventTime } from "@/presenters/uiDigest";
 import { getCategoryMeta } from "@/components/layout/eventLogHelpers";
 import { MentionText } from "@/components/shared/MentionText";
 import { activationKeyHandler } from "@/lib/a11y";
+import { resolveEventText } from "@/presenters/eventText";
 
 const FILTER_OPTIONS = [
   { value: "all", label: "All" },
@@ -83,13 +84,14 @@ function EventRow({
 }) {
   const meta = getCategoryMeta(e.category);
   const Icon = meta.icon;
+  const { title, summary } = resolveEventText(e);
 
   return (
     <div
       onClick={() => onClick(e)}
       onKeyDown={activationKeyHandler(() => onClick(e))}
       role="button"
-      aria-label={e.title}
+      aria-label={title}
       tabIndex={0}
       className={cn(
         "w-full text-left p-2.5 rounded-md transition-all mb-1 cursor-pointer border border-transparent hover:border-border",
@@ -111,14 +113,14 @@ function EventRow({
                   aria-label="Unread event"
                 />
               )}
-              <MentionText text={e.title} />
+              <MentionText text={title} />
             </span>
             <span className="text-[10px] text-muted-foreground shrink-0 font-medium">
               {formatEventTime(e)}
             </span>
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2">
-            <MentionText text={e.summary} />
+            <MentionText text={summary} />
           </p>
 
           {/* Status Badges */}

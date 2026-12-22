@@ -399,20 +399,26 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
     const world = createWorldFixture({ week: 10 });
     const oyakata = createOyakataFixture("oy1", { heyaId: "h1" });
     let evSeq = 0;
-    const mkEvent = (summary: string) =>
+    // D4 phase 1: incidents dedupe on structured content (type + data), not
+    // resolved summary text — the memory layer is engine-internal and event
+    // text resolution no longer runs worker-side.
+    const dupData = { incident: "scandal", reason: "dup" };
+    const uniqData = { incident: "scandal", reason: "uniq" };
+    const mkEvent = (data: NonNullable<import("@/engine/types/events").EngineEvent["data"]>) =>
       mockEngineEvent({
-        id: `ev-${summary}-${evSeq++}`,
+        id: `ev-${evSeq++}`,
         heyaId: "h1",
         week: 10,
         year: world.year,
         category: "discipline",
-        summary,
+        type: "GOVERNANCE_RULING",
+        data,
         importance: "minor",
       });
     world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
-      log: [mkEvent("dup"), mkEvent("dup"), mkEvent("uniq")],
+      log: [mkEvent(dupData), mkEvent(dupData), mkEvent(uniqData)],
     };
     const perception: PerceptionSnapshot = {
       heyaId: "h1",
@@ -440,19 +446,33 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
     const incidents = memory.observations.filter(
       (o: { type: string; tick: number }) => o.type === "incident" && o.tick === 10
     );
-    const summaries = incidents.map((o: { summary: string }) => o.summary).sort();
-    expect(summaries).toEqual(["dup", "uniq"]);
+    const payloads = incidents
+      .map((o: { eventData?: Record<string, unknown> }) => JSON.stringify(o.eventData))
+      .sort();
+    expect(payloads).toEqual([JSON.stringify(dupData), JSON.stringify(uniqData)]);
 
-    // An older-tick observation with the same summary must not suppress.
+    // An older-tick observation with the same structured content must not suppress.
     const oyakata2 = createOyakataFixture("oy2", { heyaId: "h1" });
     (oyakata2 as { memory?: { observations: unknown[] } }).memory = {
-      observations: [{ type: "incident", summary: "dup", importance: 6, tick: 3 }],
+      observations: [
+        {
+          type: "incident",
+          eventType: "GOVERNANCE_RULING",
+          eventData: dupData,
+          importance: 6,
+          tick: 3,
+        },
+      ],
     };
     const memory2 = consolidateOyakataMemoryPure(world, oyakata2, perception);
     const tick10 = memory2.observations.filter(
       (o: { type: string; tick: number }) => o.type === "incident" && o.tick === 10
     );
-    expect(tick10.map((o: { summary: string }) => o.summary).sort()).toEqual(["dup", "uniq"]);
+    expect(
+      tick10
+        .map((o: { eventData?: Record<string, unknown> }) => JSON.stringify(o.eventData))
+        .sort()
+    ).toEqual([JSON.stringify(dupData), JSON.stringify(uniqData)]);
   });
 });
 

@@ -77,7 +77,14 @@ export interface HolidayDigest {
 export interface HolidayDigestCategory {
   id: string;
   title: string;
-  items: string[];
+  items: HolidayDigestItem[];
+}
+
+/** A digest entry — a structured reference to the source event in the log.
+ *  Display text resolves render-side via resolveEventText (D4 narrative
+ *  relocation: event text is never resolved worker-side). */
+export interface HolidayDigestItem {
+  eventId: string;
 }
 
 // ============================================================================
@@ -304,39 +311,39 @@ export function buildHolidayDigest(
   const startWeek = Math.max(0, Math.floor(startDay / 7));
   const holidayEvents = allEvents.filter((e) => e.week >= startWeek);
 
-  const stableItems: string[] = [];
-  const bashoItems: string[] = [];
-  const econItems: string[] = [];
-  const govItems: string[] = [];
-  const historyItems: string[] = [];
+  const stableItems: HolidayDigestItem[] = [];
+  const bashoItems: HolidayDigestItem[] = [];
+  const econItems: HolidayDigestItem[] = [];
+  const govItems: HolidayDigestItem[] = [];
+  const historyItems: HolidayDigestItem[] = [];
 
   for (const e of holidayEvents) {
     if (
       stableItems.length < 8 &&
       (e.category === "welfare" || e.category === "training" || e.type.includes("STAFF"))
     ) {
-      stableItems.push(e.title);
+      stableItems.push({ eventId: e.id });
     }
     if (
       bashoItems.length < 5 &&
       (e.category === "basho" || e.type.includes("BASHO") || e.type.includes("YUSHO"))
     ) {
-      bashoItems.push(e.title);
+      bashoItems.push({ eventId: e.id });
     }
     if (econItems.length < 5 && (e.category === "economy" || e.category === "sponsor")) {
-      econItems.push(e.title);
+      econItems.push({ eventId: e.id });
     }
     if (
       govItems.length < 5 &&
       (e.category === "discipline" || e.type.includes("GOVERNANCE") || e.type.includes("SCANDAL"))
     ) {
-      govItems.push(e.title);
+      govItems.push({ eventId: e.id });
     }
     if (
       historyItems.length < 5 &&
       (e.category === "career" || e.type.includes("RETIREMENT") || e.type.includes("DEBUT"))
     ) {
-      historyItems.push(e.title);
+      historyItems.push({ eventId: e.id });
     }
   }
 

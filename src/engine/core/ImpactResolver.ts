@@ -2,8 +2,8 @@ import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { logEngineEvent } from "@/engine/events/events";
-import { presentEvent, defaultImportanceFor } from "@/engine/events/eventPresentation";
-import { enrichEventContext } from "@/engine/events/domains/context";
+import { defaultImportanceFor } from "@/engine/events/eventImportance";
+import { enrichEventDataForStorage } from "@/engine/events/domains/context";
 import { error } from "@/engine/utils/Logger";
 import {
   applyEntityUpdates,
@@ -224,34 +224,6 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   return result;
 }
 
-/** "BOUT_RESOLVED" -> "Bout Resolved" */
-function humanizeEventType(type: string): string {
-  return type
-    .toLowerCase()
-    .split("_")
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
-}
-
-/**
- * Builds a factual one-line summary from whichever context fields the producer
- * populated. Never fabricates entities — falls back to the event type itself.
- */
-function summarizeEventData(type: string, data: NarrativeContext): string {
-  const winner = typeof data.winner === "string" && data.winner ? data.winner : undefined;
-  const loser = typeof data.loser === "string" && data.loser ? data.loser : undefined;
-  const kimarite = typeof data.kimarite === "string" && data.kimarite ? data.kimarite : undefined;
-  if (winner && loser) {
-    return kimarite
-      ? `${winner} defeated ${loser} by ${kimarite}.`
-      : `${winner} defeated ${loser}.`;
-  }
-  const shikona = typeof data.shikona === "string" && data.shikona ? data.shikona : undefined;
-  const label = humanizeEventType(type);
-  return shikona ? `${label}: ${shikona}.` : `${label}.`;
-}
-
 /**
  * Measurement-only observer hook for write-volume attribution (D6 step 3).
  * When set, invoked synchronously once per impact with the exact pre-resolution
@@ -325,10 +297,6 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
             summary?: string;
             description?: string;
           };
-          // Presentation fallback chain: producer-supplied text wins, then
-          // producer description, then the central type+status-aware
-          // presentation policy, then the entity-aware generic — never the
-          // bare humanized type when the policy or entities can speak.
           // Envelope ids (eventDef.rikishiId/heyaId) are merged into the
           // context — many producers set them on the envelope, not in data.
           const policyContext = {
@@ -336,28 +304,29 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
             rikishiId: (data.rikishiId) ?? eventDef.rikishiId,
             heyaId: (data.heyaId) ?? eventDef.heyaId,
           } as NarrativeContext;
-          const presented = presentEvent(result, eventDef.type, policyContext);
-          const title =
-            data.title || presented?.title || humanizeEventType(eventDef.type);
-          // The generic fallback resolves envelope ids to entity names before
-          // rendering — "Record Broken: Wakamatsu." rather than the bare
-          // type-only sentence the pre-policy resolver emitted.
-          const enriched = enrichEventContext(result, policyContext);
-          const summary =
-            data.summary ||
-            data.description ||
-            presented?.summary ||
-            summarizeEventData(eventDef.type, enriched);
+          // Render-time resolution contract (D4 Phase 1): central presentation
+          // no longer runs here — text is a pure function of the structured
+          // payload, resolved lazily in the presenter layer. What this apply
+          // step owes the render path is the complete input snapshot: entity
+          // names resolved against the post-impact world, stored in the event
+          // data so resolution never reads live state. Producer-authored prose
+          // (data.title/data.summary) still freezes — it is content, not
+          // presentation — everything else ships structured-only.
+          const storedData = enrichEventDataForStorage(result, policyContext);
+          const authoredTitle = typeof data.title === "string" && data.title ? data.title : undefined;
+          const authoredSummary =
+            (typeof data.summary === "string" && data.summary ? data.summary : undefined) ??
+            (typeof data.description === "string" && data.description ? data.description : undefined);
           logEngineEvent(result, {
             type: eventDef.type,
             category: eventDef.category,
             heyaId: eventDef.heyaId,
             rikishiId: eventDef.rikishiId,
-            data: eventDef.data,
+            data: storedData,
             importance: eventDef.importance || defaultImportanceFor(result, eventDef.type, policyContext),
             causalEventId: eventDef.causalEventId,
-            title,
-            summary,
+            ...(authoredTitle !== undefined ? { title: authoredTitle } : {}),
+            ...(authoredSummary !== undefined ? { summary: authoredSummary } : {}),
           });
         }
       }

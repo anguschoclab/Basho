@@ -24,6 +24,7 @@ import {
   Newspaper,
 } from "lucide-react";
 import { activationKeyHandler } from "@/lib/a11y";
+import { resolveDigestItemText } from "@/presenters/eventText";
 
 const KIND_ICON: Record<string, React.ElementType> = {
   training: TrendingUp,
@@ -106,17 +107,20 @@ const DigestSectionView = React.memo(
           {title}
         </div>
         <div className="space-y-1">
-          {items.slice(0, DIGEST_WIDGET_MAX_ITEMS).map((item) => (
-            <DigestItemRow
-              key={item.id}
-              kind={item.kind}
-              title={item.title}
-              detail={item.detail}
-              rikishiId={item.rikishiId}
-              heyaId={item.heyaId}
-              onNavigate={onNavigate}
-            />
-          ))}
+          {items.slice(0, DIGEST_WIDGET_MAX_ITEMS).map((item) => {
+            const text = resolveDigestItemText(item);
+            return (
+              <DigestItemRow
+                key={item.id}
+                kind={item.kind}
+                title={text.title}
+                detail={text.detail}
+                rikishiId={item.rikishiId}
+                heyaId={item.heyaId}
+                onNavigate={onNavigate}
+              />
+            );
+          })}
           {items.length > DIGEST_WIDGET_MAX_ITEMS && (
             <p className="text-[10px] text-muted-foreground pl-5">
               +{items.length - DIGEST_WIDGET_MAX_ITEMS} more

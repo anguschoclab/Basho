@@ -113,10 +113,12 @@ function twinWorlds(seedA: string, seedB: string): [WorldState, WorldState] {
   return [build(seedA), build(seedB)];
 }
 
-type Ev = { title: string; summary: string } | undefined;
+type Ev = { title?: string; summary?: string } | undefined;
 
 function texts(events: Ev[]): string[] {
-  return events.map((e) => `${e?.title} | ${e?.summary}`);
+  // ?? "" — an absent field must render empty (not the string "undefined") so
+  // the produced-text guard below keeps its teeth.
+  return events.map((e) => `${e?.title ?? ""} | ${e?.summary ?? ""}`);
 }
 
 function assertSeedsDiverge(streamA: Ev[], streamB: Ev[], domain: string) {

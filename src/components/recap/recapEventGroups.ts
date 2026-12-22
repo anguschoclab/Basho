@@ -11,6 +11,7 @@ import type { EngineEvent } from "@/engine/types/events";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { getHeya } from "@/presenters/reads";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
+import { resolveEventText } from "@/presenters/eventText";
 
 /** Committee deliberation events — surfaced in the recap regardless of phase/category. */
 function isCommitteeEvent(e: EngineEvent): boolean {
@@ -115,7 +116,7 @@ export function getPrestigeChanges(world: WorldState): Array<{
         const oyakata = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
         changes.push({
           heya,
-          change: e.summary,
+          change: resolveEventText(e).summary,
           oyakataAvatar: oyakata
             ? resolveAvatar({
                 id: oyakata.id,
@@ -135,21 +136,21 @@ export function getPrestigeChanges(world: WorldState): Array<{
 export function toNarrativeGroupedEvents(groupedEvents: ReturnType<typeof groupEventsByNarrative>) {
   return {
     promotions: groupedEvents.promotions.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
       type: e.type,
     })),
     retirements: groupedEvents.retirements.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
     })),
     governance: groupedEvents.governance.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
     })),
     ydcAccountability: groupedEvents.ydcAccountability.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
       status: (e.data?.status as string) ?? "—",
       chairmanName: e.data?.chairmanName as string | undefined,
       references: e.data?.references as string[] | undefined,
@@ -157,13 +158,13 @@ export function toNarrativeGroupedEvents(groupedEvents: ReturnType<typeof groupE
       privateSentiment: e.data?.privateSentiment as string | undefined,
     })),
     pressConference: groupedEvents.pressConference.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
       narrative: e.data?.narrative as { text: string; id: string }[] | undefined,
     })),
     committee: groupedEvents.committee.map((e) => ({
-      title: e.title,
-      summary: e.summary,
+      title: resolveEventText(e).title,
+      summary: resolveEventText(e).summary,
       status: (e.data?.status as string) ?? "committee_deliberation",
       votesFor: e.data?.votesFor as number | undefined,
       votesAgainst: e.data?.votesAgainst as number | undefined,

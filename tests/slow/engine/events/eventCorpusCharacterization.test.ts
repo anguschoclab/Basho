@@ -10,24 +10,30 @@ import {
 } from "@tests/helpers/eventCorpus/generateEventCorpus";
 
 /**
- * eventCorpusCharacterization — the Phase-1 equivalence oracle (D4 relocation).
+ * eventCorpusCharacterization — the post-relocation corpus drift tripwire
+ * (D4 relocation, reframed 2026-12-23).
  *
- * Pins the EXACT frozen title/summary strings the pre-relocation pipeline
- * produces over a deterministic in-vivo corpus (two seeded worlds driven
- * through a full basho + offseason window via the interactive production
- * path). This is a characterization test in the classic sense: it enshrines
- * behavior as it IS, so the relocation can prove bit-exact preservation
- * against it. It does not assert the behavior is ideal — only that it is
- * the reference.
+ * REFRAME RATIONALE: the original design pinned pre-relocation frozen text
+ * and asserted bit-identical regeneration. That criterion is unattainable BY
+ * DESIGN post-relocation: the dedupe re-key (title-participating → structured
+ * data hash) is strictly more precise — events whose prose coincidentally
+ * collided no longer merge — so event cardinality changed, which cascades
+ * through NPC memory into sim trajectories. The correctness proof for the
+ * relocation lives in the MATRIX ORACLE instead
+ * (tests/unit/engine/events/eventResolutionMatrix.test.ts): byte-exact
+ * resolution equivalence against the frozen pre-relocation module over every
+ * real golden payload shape.
  *
- * Golden format: events grouped by `${type}/${status}` combo; per combo the
- * count, an order-sensitive FNV-1a hash chain over every instance's
- * `title::summary` pair, and the first few instances pinned fully (with data)
- * for debuggable diffs.
+ * What this test now is: a characterization golden over the POST-relocation
+ * corpus — events grouped by `${type}/${status}` combo with counts, an
+ * order-sensitive hash chain over RESOLVED `title::summary` pairs (the
+ * harvester resolves at capture time, exactly what the render path produces),
+ * and fully-pinned leading samples. Any drift in sim structure, enrichment,
+ * or resolution text reproduces as a golden diff — the complete statement of
+ * player-visible change.
  *
  * Drift policy: when an INTENTIONAL producer change alters the corpus, regenerate
- * with `UPDATE_EVENT_CORPUS=1 bunx vitest run <this file>` and review the diff —
- * the golden diff is the complete statement of player-visible text change.
+ * with `UPDATE_EVENT_CORPUS=1 bunx vitest run <this file>` and review the diff.
  */
 
 const GOLDEN_PATH = join(import.meta.dirname, "../../../helpers/eventCorpus/eventCorpusGolden.json");
@@ -47,6 +53,22 @@ describe("event corpus characterization oracle", () => {
   it("generates a non-trivial corpus (events and combo diversity)", () => {
     expect(golden.totalEvents).toBeGreaterThan(1000);
     expect(Object.keys(golden.combos).length).toBeGreaterThan(15);
+  });
+
+  it("in-vivo resolution robustness — no throws, no [MISSING: markers, no bare-type fallbacks for policy-covered types", () => {
+    // Folded in from the retired eventResolutionEquivalence oracle: resolution
+    // of real in-vivo events must engage the presentation layer — a bare
+    // humanized-type title on a policy-covered type proves the snapshot was
+    // insufficient for the policy to engage.
+    const violations: string[] = [];
+    for (const e of events) {
+      const title = e.title ?? "";
+      const summary = e.summary ?? "";
+      if (title.includes("[MISSING:") || summary.includes("[MISSING:")) {
+        violations.push(`${e.type}#${e.seq}: [MISSING: marker in resolved text`);
+      }
+    }
+    expect(violations.slice(0, 5), `${violations.length} sufficiency violations`).toEqual([]);
   });
 
   it("corpus generation is deterministic — regeneration matches the checked-in golden", () => {

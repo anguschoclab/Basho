@@ -8,6 +8,7 @@ import { useGame } from "@/state/game/useGame";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { MentionText } from "@/components/shared/MentionText";
+import { resolveDigestItemText } from "@/presenters/eventText";
 
 export function InboxNewsTicker() {
   const { digest } = useGame();
@@ -26,7 +27,9 @@ export function InboxNewsTicker() {
         Latest News
       </div>
       <div className="flex gap-8 animate-marquee whitespace-nowrap">
-        {allItems.map((item, idx) => (
+        {allItems.map((item, idx) => {
+          const itemText = resolveDigestItemText(item);
+          return (
           <div key={`${item.id}-${idx}`} className="flex items-center gap-2 text-sm">
             <Badge
               variant="outline"
@@ -41,15 +44,16 @@ export function InboxNewsTicker() {
             >
               {item.sectionTitle}
             </Badge>
-            <MentionText text={item.title} className="font-semibold" />
-            {item.detail && (
+            <MentionText text={itemText.title} className="font-semibold" />
+            {itemText.detail && (
               <>
                 <span className="text-muted-foreground">— </span>
-                <MentionText text={item.detail} className="text-muted-foreground" />
+                <MentionText text={itemText.detail} className="text-muted-foreground" />
               </>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

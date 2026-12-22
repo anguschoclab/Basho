@@ -46,7 +46,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable?.items).toContain("Welfare Check");
+    expect(stable?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes training events in stable category", () => {
@@ -62,7 +62,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable?.items).toContain("Training Update");
+    expect(stable?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes legacy events with type containing STAFF in stable category", () => {
@@ -78,7 +78,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable?.items).toContain("Staff Hired");
+    expect(stable?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes basho category events in basho category", () => {
@@ -94,7 +94,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(basho?.items).toContain("Basho Update");
+    expect(basho?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes legacy events with type containing YUSHO in basho category", () => {
@@ -110,7 +110,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(basho?.items).toContain("Yusho Award");
+    expect(basho?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes economy category events in economy category", () => {
@@ -126,7 +126,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const econ = digest.categories.find((c) => c.id === "economy");
-    expect(econ?.items).toContain("Financial Alert");
+    expect(econ?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes sponsor category events in economy category", () => {
@@ -142,7 +142,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const econ = digest.categories.find((c) => c.id === "economy");
-    expect(econ?.items).toContain("Sponsor Deal");
+    expect(econ?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes discipline category events in governance category", () => {
@@ -158,7 +158,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const gov = digest.categories.find((c) => c.id === "governance");
-    expect(gov?.items).toContain("Governance Ruling");
+    expect(gov?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("includes career category events in history category", () => {
@@ -174,7 +174,7 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const history = digest.categories.find((c) => c.id === "history");
-    expect(history?.items).toContain("Retirement");
+    expect(history?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("allows the same event to appear in multiple categories", () => {
@@ -193,9 +193,9 @@ describe("buildHolidayDigest", () => {
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(stable?.items).toContain("Multi-category");
-    expect(basho?.items).toContain("Multi-category");
-    expect(basho?.items).toContain("Multi-category");
+    expect(stable?.items.map((i) => i.eventId)).toContain("e1");
+    expect(basho?.items.map((i) => i.eventId)).toContain("e1");
+    expect(basho?.items.map((i) => i.eventId)).toContain("e1");
   });
 
   it("limits stable category to 8 items", () => {
@@ -251,8 +251,9 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, startDay, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable?.items).toContain("New Event");
-    expect(stable?.items).not.toContain("Old Event");
+    const ids = stable?.items.map((i) => i.eventId) ?? [];
+    expect(ids).toContain("e2");
+    expect(ids).not.toContain("e1");
   });
 
   it("includes gate message in headline when gate is triggered", () => {

@@ -34,10 +34,24 @@ describe("hand-written event text producer inventory", () => {
 
   it("the complete inventory of data.title/data.summary producers is pinned exactly", () => {
     const entries = scanHandWrittenEventText();
-    // PRE-RELOCATION INVENTORY (pinned 2026-12-22). Every entry must be
-    // dispositioned in Phase 1 implementation: converted to structured context,
-    // or accepted as authored producer content with the pin moved to the
-    // accepted list. This list must never grow silently.
+    // PRE-RELOCATION INVENTORY (pinned 2026-12-22), DISPOSITIONED 2026-12-23:
+    // every entry below is ACCEPTED as authored producer content (disposition b)
+    // after per-file review. None is a factual restatement the central policy
+    // could regenerate — they are BardEngine-resolved narrative prose
+    // (npc/execution, phase06_narrative, culturalActions), committee/decision
+    // rationales (PrizeDistribution, LoopDecisionEngine, CrisisService), or
+    // dramatic-event prose with no central-policy equivalent (weeklyTraining
+    // prodigy_burnout, WorldCircuitService, scoutMissions, physioPurchase).
+    // Producer-authored content is correct-by-design under the phase-1
+    // contract: data.title/data.summary freeze at apply time as CONTENT and
+    // resolution prefers them. Conversion of the factual-interpolation
+    // minority (scoutMissions/physioPurchase/BanzukePublisher) is optional
+    // future cleanup with zero bundle-weight benefit — the relocation weight
+    // was the central presentation module, already moved.
+    //
+    // This list must never grow silently: any NEW hand-writer is a review
+    // event — either convert it to structured context or consciously accept
+    // it here.
     const PINNED: HandWriterEntry[] = [
     { file: "engine/achievements/AchievementService.ts", keys: ["data.title"] },
     { file: "engine/banzuke/BanzukePublisher.ts", keys: ["data.summary", "data.title"] },

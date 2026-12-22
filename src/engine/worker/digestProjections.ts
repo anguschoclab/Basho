@@ -36,8 +36,14 @@ export type DigestKind =
 export interface DigestItem {
   id: string;
   kind: DigestKind;
-  title: string;
+  /** Hand-written display title — present only on digest-native items.
+   *  Event-sourced items carry `event` instead and resolve render-side
+   *  (D4 narrative relocation: text resolution cannot run worker-side). */
+  title?: string;
   detail?: string;
+  /** Structured source event for event-derived items — render-side
+   *  resolution input for resolveEventText. */
+  event?: import("@/engine/types/events").EngineEvent;
   rikishiId?: Id;
   heyaId?: Id;
 }
@@ -125,8 +131,7 @@ export function buildEventSections(world: WorldState): DigestSection[] {
             : e.category === "training"
               ? "training"
               : "generic",
-    title: e.title,
-    detail: e.summary,
+    event: e,
     rikishiId: e.rikishiId,
     heyaId: e.heyaId,
   });

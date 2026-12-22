@@ -81,8 +81,10 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
     expect(typeof result).toBe("object");
 
     let finalWorld: WorldState = result.reports[result.reports.length - 1];
+    // D4 phase 1 structured contract: incidents carry source-event references,
+    // not baked title strings — the projection resolves text render-side.
     const incidents = result.digest.categories.flatMap((c) =>
-      c.items.map((item) => ({ type: c.id, description: item }))
+      c.items.map((item) => ({ type: c.id, eventId: item.eventId }))
     );
     const holidayEventImpact = logEventImpact(
       "MANAGEMENT_DECISION",
@@ -106,6 +108,12 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
     expect(digest?.target).toBe("nextDay");
     expect(digest?.daysAdvanced).toBe(result.daysAdvanced);
     expect(digest?.summary).toBe(result.digest.headline);
+    // Render-side resolution: every incident referencing a live event resolves
+    // to non-empty display text (references rotated out of the log are skipped).
+    for (const inc of digest?.incidents ?? []) {
+      expect(typeof inc.description).toBe("string");
+      expect(inc.description.length).toBeGreaterThan(0);
+    }
   });
 });
 

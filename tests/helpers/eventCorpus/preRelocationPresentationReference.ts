@@ -1,4 +1,18 @@
 /**
+ * preRelocationPresentationReference.ts
+ * =======================================================
+ * FROZEN REFERENCE COPY — the pre-relocation eventPresentation.ts exactly as
+ * it existed at HEAD before the D4 Phase-1 relocation (world-reading variant).
+ *
+ * PROVENANCE: git show HEAD:src/engine/events/eventPresentation.ts, copied
+ * verbatim except removal of a vacuous empty type-import line. DO NOT EDIT —
+ * this file is the bit-exactness reference for the matrix oracle in
+ * tests/unit/engine/events/eventResolutionMatrix.test.ts. If the relocation
+ * is correct, the render-side snapshot-resolution presenter produces output
+ * identical to this world-reading reference for every input.
+ */
+
+/**
  * eventPresentation.ts
  * =====================
  * Central presentation policy for impact-queued engine events.
@@ -22,7 +36,6 @@
 import type { WorldState } from "@/engine/types/world";
 import type { EventImportance, NarrativeContext } from "@/engine/types/events";
 import { enrichEventContext } from "@/engine/events/domains/context";
-import type {  } from "@/engine/types/common";
 
 export interface EventPresentation {
   title: string;

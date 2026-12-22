@@ -48,8 +48,8 @@ const engineEventCodec = obj<EngineEvent>()({
   scope: str,
   heyaId: optStr,
   rikishiId: optStr,
-  title: str,
-  summary: str,
+  title: optStr,
+  summary: optStr,
   data: jsonOpaque,
   tags: opt(arr(str)),
 });

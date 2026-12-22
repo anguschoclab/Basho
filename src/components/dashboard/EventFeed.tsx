@@ -24,6 +24,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { EngineEvent, EventImportance } from "@/engine/types/events";
 import { scanRecentEvents } from "@/presenters/selectors";
+import { resolveEventText } from "@/presenters/eventText";
 import { MentionText } from "@/components/shared/MentionText";
 import { EventDetailDialog } from "@/components/shared/EventDetailDialog";
 import { activationKeyHandler } from "@/lib/a11y";
@@ -63,12 +64,13 @@ const EventFeedItem = React.memo(
   ({ event, onSelect }: { event: EngineEvent; onSelect: (e: EngineEvent) => void }) => {
     const Icon = typeIcons[event.type] || typeIcons.default;
     const importanceClass = importanceStyles[event.importance] || importanceStyles.notable;
+    const { title, summary } = resolveEventText(event);
 
     return (
       <div
         className={`flex gap-3 p-2 rounded hover:bg-card/50 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${importanceClass}`}
         role="button"
-        aria-label={event.title}
+        aria-label={title}
         tabIndex={0}
         onClick={() => onSelect(event)}
         onKeyDown={activationKeyHandler(() => onSelect(event))}
@@ -76,11 +78,11 @@ const EventFeedItem = React.memo(
         <div className="mt-0.5 flex-shrink-0">{Icon}</div>
         <div className="flex-1 min-w-0">
           <MentionText
-            text={event.title}
+            text={title}
             className="text-sm font-medium text-muted-foreground truncate block"
           />
           <MentionText
-            text={event.summary}
+            text={summary}
             className="text-xs text-muted-foreground line-clamp-2"
           />
           <p className="text-xs text-muted-foreground mt-1">{formatEventTime(event)}</p>

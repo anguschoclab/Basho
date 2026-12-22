@@ -5,7 +5,7 @@
     "event-corpus-beta"
   ],
   "generatedAtNote": "Deterministic regeneration — content is a pure function of the seeds and engine code. Regenerate with UPDATE_EVENT_CORPUS=1.",
-  "totalEvents": 3647,
+  "totalEvents": 3732,
   "combos": {
     "AWARD_CONFERRED/kensho": {
       "count": 198,
@@ -14,7 +14,7 @@
         {
           "title": "Nishisho — Kensho",
           "summary": "Nishisho collected 23 kensho envelopes (¥1,610,000).",
-          "dataJson": "{\"envelopes\":23,\"kensho\":1610000,\"status\":\"kensho\"}",
+          "dataJson": "{\"_names\":{\"HY-2AE2FAC6\":\"Dewanoumi\",\"RK-B837E324\":\"Nishisho\"},\"envelopes\":23,\"heya\":\"Dewanoumi\",\"heyaId\":\"HY-2AE2FAC6\",\"heyaname\":\"Dewanoumi\",\"kensho\":1610000,\"oyakata\":\"Shibatayama\",\"oyakataId\":\"OY-F641C98D\",\"rikishiId\":\"RK-B837E324\",\"shikona\":\"Nishisho\",\"stableId\":\"HY-2AE2FAC6\",\"status\":\"kensho\"}",
           "heyaId": "HY-2AE2FAC6",
           "rikishiId": "RK-B837E324",
           "importance": "minor"
@@ -22,7 +22,7 @@
         {
           "title": "Tamakaze — Kensho",
           "summary": "Tamakaze collected 24 kensho envelopes (¥1,680,000).",
-          "dataJson": "{\"envelopes\":24,\"kensho\":1680000,\"status\":\"kensho\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-B735A2FA\":\"Tamakaze\"},\"envelopes\":24,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"kensho\":1680000,\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"rikishiId\":\"RK-B735A2FA\",\"shikona\":\"Tamakaze\",\"stableId\":\"HY-12B270F9\",\"status\":\"kensho\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-B735A2FA",
           "importance": "minor"
@@ -30,7 +30,7 @@
         {
           "title": "Teraryu — Kensho",
           "summary": "Teraryu collected 26 kensho envelopes (¥1,820,000).",
-          "dataJson": "{\"envelopes\":26,\"kensho\":1820000,\"status\":\"kensho\"}",
+          "dataJson": "{\"_names\":{\"HY-2FE5413C\":\"Fujishima\",\"RK-B835A48D\":\"Teraryu\"},\"envelopes\":26,\"heya\":\"Fujishima\",\"heyaId\":\"HY-2FE5413C\",\"heyaname\":\"Fujishima\",\"kensho\":1820000,\"oyakata\":\"Oshima\",\"oyakataId\":\"OY-ED3F7CCB\",\"rikishiId\":\"RK-B835A48D\",\"shikona\":\"Teraryu\",\"stableId\":\"HY-2FE5413C\",\"status\":\"kensho\"}",
           "heyaId": "HY-2FE5413C",
           "rikishiId": "RK-B835A48D",
           "importance": "minor"
@@ -38,7 +38,7 @@
         {
           "title": "Daikumo — Kensho",
           "summary": "Daikumo collected 22 kensho envelopes (¥1,540,000).",
-          "dataJson": "{\"envelopes\":22,\"kensho\":1540000,\"status\":\"kensho\"}",
+          "dataJson": "{\"_names\":{\"HY-15B275B2\":\"Oitekaze\",\"RK-B3359CAE\":\"Daikumo\"},\"envelopes\":22,\"heya\":\"Oitekaze\",\"heyaId\":\"HY-15B275B2\",\"heyaname\":\"Oitekaze\",\"kensho\":1540000,\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-994A8127\",\"rikishiId\":\"RK-B3359CAE\",\"shikona\":\"Daikumo\",\"stableId\":\"HY-15B275B2\",\"status\":\"kensho\"}",
           "heyaId": "HY-15B275B2",
           "rikishiId": "RK-B3359CAE",
           "importance": "minor"
@@ -52,7 +52,7 @@
         {
           "title": "Teraumi — called up",
           "summary": "Teraumi is called up to sandanme duty.",
-          "dataJson": "{\"callupId\":\"RK-E346052D\",\"callupShikona\":\"Teraumi\",\"day\":7,\"division\":\"sandanme\",\"rikishiId\":\"RK-E346052D\",\"role\":\"called_up\",\"shikona\":\"Teraumi\",\"status\":\"callup\"}",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-E346052D\":\"Teraumi\"},\"callupId\":\"RK-E346052D\",\"callupShikona\":\"Teraumi\",\"day\":7,\"division\":\"sandanme\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"rikishiId\":\"RK-E346052D\",\"role\":\"called_up\",\"shikona\":\"Teraumi\",\"stableId\":\"HY-10B26DD3\",\"status\":\"callup\"}",
           "heyaId": "HY-10B26DD3",
           "rikishiId": "RK-E346052D",
           "importance": "notable"
@@ -96,28 +96,28 @@
         {
           "title": "Takesakura def. Gosho",
           "summary": "Takesakura defeated Gosho by oshidashi.",
-          "dataJson": "{\"careerPhase\":\"peak\",\"day\":1,\"duration\":10,\"east\":\"Gosho\",\"eastRikishiId\":\"RK-03C5361B\",\"isKinboshi\":false,\"kimarite\":\"oshidashi\",\"loser\":\"Gosho\",\"loserId\":\"RK-03C5361B\",\"rikishiId\":\"RK-03C5361B\",\"shikona\":\"Gosho\",\"upset\":false,\"west\":\"Takesakura\",\"westRikishiId\":\"RK-00C53162\",\"winner\":\"Takesakura\",\"winnerId\":\"RK-00C53162\"}",
+          "dataJson": "{\"_names\":{\"RK-00C53162\":\"Takesakura\",\"RK-03C5361B\":\"Gosho\"},\"careerPhase\":\"peak\",\"day\":1,\"duration\":10,\"east\":\"Gosho\",\"eastRikishiId\":\"RK-03C5361B\",\"isKinboshi\":false,\"kimarite\":\"oshidashi\",\"loser\":\"Gosho\",\"loserId\":\"RK-03C5361B\",\"rikishiId\":\"RK-03C5361B\",\"shikona\":\"Gosho\",\"upset\":false,\"west\":\"Takesakura\",\"westRikishiId\":\"RK-00C53162\",\"winner\":\"Takesakura\",\"winnerId\":\"RK-00C53162\"}",
           "rikishiId": "RK-00C53162",
           "importance": "notable"
         },
         {
           "title": "Terasho def. Barutohana",
           "summary": "Terasho defeated Barutohana by uwatenage.",
-          "dataJson": "{\"careerPhase\":\"peak\",\"day\":1,\"duration\":20,\"east\":\"Barutohana\",\"eastRikishiId\":\"RK-15C313DA\",\"isKinboshi\":false,\"kimarite\":\"uwatenage\",\"loser\":\"Barutohana\",\"loserId\":\"RK-15C313DA\",\"rikishiId\":\"RK-15C313DA\",\"shikona\":\"Barutohana\",\"upset\":false,\"west\":\"Terasho\",\"westRikishiId\":\"RK-02C53488\",\"winner\":\"Terasho\",\"winnerId\":\"RK-02C53488\"}",
+          "dataJson": "{\"_names\":{\"RK-02C53488\":\"Terasho\",\"RK-15C313DA\":\"Barutohana\"},\"careerPhase\":\"peak\",\"day\":1,\"duration\":20,\"east\":\"Barutohana\",\"eastRikishiId\":\"RK-15C313DA\",\"isKinboshi\":false,\"kimarite\":\"uwatenage\",\"loser\":\"Barutohana\",\"loserId\":\"RK-15C313DA\",\"rikishiId\":\"RK-15C313DA\",\"shikona\":\"Barutohana\",\"upset\":false,\"west\":\"Terasho\",\"westRikishiId\":\"RK-02C53488\",\"winner\":\"Terasho\",\"winnerId\":\"RK-02C53488\"}",
           "rikishiId": "RK-02C53488",
           "importance": "notable"
         },
         {
           "title": "Tsukiuni def. Kotosora",
           "summary": "Tsukiuni defeated Kotosora by sukuinage.",
-          "dataJson": "{\"careerPhase\":\"peak\",\"day\":1,\"duration\":6,\"east\":\"Kotosora\",\"eastRikishiId\":\"RK-13C310B4\",\"isKinboshi\":false,\"kimarite\":\"sukuinage\",\"loser\":\"Kotosora\",\"loserId\":\"RK-13C310B4\",\"rikishiId\":\"RK-13C310B4\",\"shikona\":\"Kotosora\",\"upset\":false,\"west\":\"Tsukiuni\",\"westRikishiId\":\"RK-16C3156D\",\"winner\":\"Tsukiuni\",\"winnerId\":\"RK-16C3156D\"}",
+          "dataJson": "{\"_names\":{\"RK-13C310B4\":\"Kotosora\",\"RK-16C3156D\":\"Tsukiuni\"},\"careerPhase\":\"peak\",\"day\":1,\"duration\":6,\"east\":\"Kotosora\",\"eastRikishiId\":\"RK-13C310B4\",\"isKinboshi\":false,\"kimarite\":\"sukuinage\",\"loser\":\"Kotosora\",\"loserId\":\"RK-13C310B4\",\"rikishiId\":\"RK-13C310B4\",\"shikona\":\"Kotosora\",\"upset\":false,\"west\":\"Tsukiuni\",\"westRikishiId\":\"RK-16C3156D\",\"winner\":\"Tsukiuni\",\"winnerId\":\"RK-16C3156D\"}",
           "rikishiId": "RK-16C3156D",
           "importance": "notable"
         },
         {
           "title": "Upset — Asaknoshin def. Barutoryu",
           "summary": "Asaknoshin defeated Barutoryu by shitatehineri — an upset.",
-          "dataJson": "{\"careerPhase\":\"peak\",\"day\":1,\"duration\":78,\"east\":\"Asaknoshin\",\"eastRikishiId\":\"RK-11C30D8E\",\"isKinboshi\":false,\"kimarite\":\"shitatehineri\",\"loser\":\"Barutoryu\",\"loserId\":\"RK-14C31247\",\"rikishiId\":\"RK-11C30D8E\",\"shikona\":\"Asaknoshin\",\"upset\":true,\"west\":\"Barutoryu\",\"westRikishiId\":\"RK-14C31247\",\"winner\":\"Asaknoshin\",\"winnerId\":\"RK-11C30D8E\"}",
+          "dataJson": "{\"_names\":{\"RK-11C30D8E\":\"Asaknoshin\",\"RK-14C31247\":\"Barutoryu\"},\"careerPhase\":\"peak\",\"day\":1,\"duration\":78,\"east\":\"Asaknoshin\",\"eastRikishiId\":\"RK-11C30D8E\",\"isKinboshi\":false,\"kimarite\":\"shitatehineri\",\"loser\":\"Barutoryu\",\"loserId\":\"RK-14C31247\",\"rikishiId\":\"RK-11C30D8E\",\"shikona\":\"Asaknoshin\",\"upset\":true,\"west\":\"Barutoryu\",\"westRikishiId\":\"RK-14C31247\",\"winner\":\"Asaknoshin\",\"winnerId\":\"RK-11C30D8E\"}",
           "rikishiId": "RK-11C30D8E",
           "importance": "major"
         }
@@ -130,7 +130,7 @@
         {
           "title": "Kaiyama observes a birthday",
           "summary": "Kaiyama's birthday falls on 2026-01-02. The stable marks it as a cultural observance, not a competitive omen.",
-          "dataJson": "{\"actionKey\":\"auto:birthday:person:rikishi:RK-BEC22742:2026\",\"date\":\"2026-01-02\",\"heyaId\":\"HY-10B26DD3\",\"observance\":\"birthday\",\"personId\":\"person:rikishi:RK-BEC22742\",\"summary\":\"Kaiyama's birthday falls on 2026-01-02. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Kaiyama observes a birthday\"}",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-BEC22742\":\"Kaiyama\"},\"actionKey\":\"auto:birthday:person:rikishi:RK-BEC22742:2026\",\"date\":\"2026-01-02\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"observance\":\"birthday\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"personId\":\"person:rikishi:RK-BEC22742\",\"rikishiId\":\"RK-BEC22742\",\"shikona\":\"Kaiyama\",\"stableId\":\"HY-10B26DD3\",\"summary\":\"Kaiyama's birthday falls on 2026-01-02. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Kaiyama observes a birthday\"}",
           "heyaId": "HY-10B26DD3",
           "rikishiId": "RK-BEC22742",
           "importance": "minor"
@@ -138,14 +138,14 @@
         {
           "title": "Nine Star Ki: 2 black earth",
           "summary": "Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture — Tokyo → Fukuoka: west (caution); Tokyo → Nagoya: west (caution); Tokyo → Osaka: west (caution). Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.",
-          "dataJson": "{\"action\":\"consultation\",\"cost\":30000,\"heya\":\"Oshima\",\"heyaId\":\"HY-BFEAA11A\",\"personId\":\"person:rikishi:RK-B7426EED\",\"readingDetail\":\"Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture — Tokyo → Fukuoka: west (caution); Tokyo → Nagoya: west (caution); Tokyo → Osaka: west (caution). Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.\",\"readingHeadline\":\"Nine Star Ki: 2 black earth\",\"sentiment\":\"neutral\",\"summary\":\"Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture — Tokyo → Fukuoka: west (caution); Tokyo → Nagoya: west (caution); Tokyo → Osaka: west (caution). Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.\",\"title\":\"Nine Star Ki: 2 black earth\",\"tradition\":\"nineStarKi\"}",
+          "dataJson": "{\"_names\":{\"HY-BFEAA11A\":\"Oshima\"},\"action\":\"consultation\",\"cost\":30000,\"heya\":\"Oshima\",\"heyaId\":\"HY-BFEAA11A\",\"heyaname\":\"Oshima\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-F54E93ED\",\"personId\":\"person:rikishi:RK-B7426EED\",\"readingDetail\":\"Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture — Tokyo → Fukuoka: west (caution); Tokyo → Nagoya: west (caution); Tokyo → Osaka: west (caution). Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.\",\"readingHeadline\":\"Nine Star Ki: 2 black earth\",\"sentiment\":\"neutral\",\"stableId\":\"HY-BFEAA11A\",\"summary\":\"Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture — Tokyo → Fukuoka: west (caution); Tokyo → Nagoya: west (caution); Tokyo → Osaka: west (caution). Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.\",\"title\":\"Nine Star Ki: 2 black earth\",\"tradition\":\"nineStarKi\"}",
           "heyaId": "HY-BFEAA11A",
           "importance": "minor"
         },
         {
           "title": "Terutake observes a birthday",
           "summary": "Terutake's birthday falls on 2026-01-23. The stable marks it as a cultural observance, not a competitive omen.",
-          "dataJson": "{\"actionKey\":\"auto:birthday:person:rikishi:RK-C9C8F458:2026\",\"date\":\"2026-01-23\",\"heyaId\":\"HY-10B26DD3\",\"observance\":\"birthday\",\"personId\":\"person:rikishi:RK-C9C8F458\",\"summary\":\"Terutake's birthday falls on 2026-01-23. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Terutake observes a birthday\"}",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-C9C8F458\":\"Terutake\"},\"actionKey\":\"auto:birthday:person:rikishi:RK-C9C8F458:2026\",\"date\":\"2026-01-23\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"observance\":\"birthday\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"personId\":\"person:rikishi:RK-C9C8F458\",\"rikishiId\":\"RK-C9C8F458\",\"shikona\":\"Terutake\",\"stableId\":\"HY-10B26DD3\",\"summary\":\"Terutake's birthday falls on 2026-01-23. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Terutake observes a birthday\"}",
           "heyaId": "HY-10B26DD3",
           "rikishiId": "RK-C9C8F458",
           "importance": "minor"
@@ -153,7 +153,7 @@
         {
           "title": "Hiromatsu observes a birthday",
           "summary": "Hiromatsu's birthday falls on 2026-01-28. The stable marks it as a cultural observance, not a competitive omen.",
-          "dataJson": "{\"actionKey\":\"auto:birthday:person:rikishi:RK-4EE1CA9D:2026\",\"date\":\"2026-01-28\",\"heyaId\":\"HY-10B26DD3\",\"observance\":\"birthday\",\"personId\":\"person:rikishi:RK-4EE1CA9D\",\"summary\":\"Hiromatsu's birthday falls on 2026-01-28. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Hiromatsu observes a birthday\"}",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-4EE1CA9D\":\"Hiromatsu\"},\"actionKey\":\"auto:birthday:person:rikishi:RK-4EE1CA9D:2026\",\"date\":\"2026-01-28\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"observance\":\"birthday\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"personId\":\"person:rikishi:RK-4EE1CA9D\",\"rikishiId\":\"RK-4EE1CA9D\",\"shikona\":\"Hiromatsu\",\"stableId\":\"HY-10B26DD3\",\"summary\":\"Hiromatsu's birthday falls on 2026-01-28. The stable marks it as a cultural observance, not a competitive omen.\",\"title\":\"Hiromatsu observes a birthday\"}",
           "heyaId": "HY-10B26DD3",
           "rikishiId": "RK-4EE1CA9D",
           "importance": "minor"
@@ -167,28 +167,28 @@
         {
           "title": "Youth Academy Established",
           "summary": "Sakaigawa has established a Youth Academy for developing young prospects.",
-          "dataJson": "{\"description\":\"Sakaigawa has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"title\":\"Youth Academy Established\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"description\":\"Sakaigawa has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\",\"title\":\"Youth Academy Established\"}",
           "heyaId": "HY-12B270F9",
           "importance": "headline"
         },
         {
           "title": "Youth Academy Established",
           "summary": "Tamanoi has established a Youth Academy for developing young prospects.",
-          "dataJson": "{\"description\":\"Tamanoi has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"title\":\"Youth Academy Established\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"description\":\"Tamanoi has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"stableId\":\"HY-13B2728C\",\"title\":\"Youth Academy Established\"}",
           "heyaId": "HY-13B2728C",
           "importance": "headline"
         },
         {
           "title": "Youth Academy Established",
           "summary": "Musashigawa has established a Youth Academy for developing young prospects.",
-          "dataJson": "{\"description\":\"Musashigawa has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"title\":\"Youth Academy Established\"}",
+          "dataJson": "{\"_names\":{\"HY-28E2F7A0\":\"Musashigawa\"},\"description\":\"Musashigawa has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"heya\":\"Musashigawa\",\"heyaId\":\"HY-28E2F7A0\",\"heyaname\":\"Musashigawa\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-F441C667\",\"stableId\":\"HY-28E2F7A0\",\"title\":\"Youth Academy Established\"}",
           "heyaId": "HY-28E2F7A0",
           "importance": "headline"
         },
         {
           "title": "Youth Academy Established",
           "summary": "Sadogatake has established a Youth Academy for developing young prospects.",
-          "dataJson": "{\"description\":\"Sadogatake has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"title\":\"Youth Academy Established\"}",
+          "dataJson": "{\"_names\":{\"HY-2FE302A5\":\"Sadogatake\"},\"description\":\"Sadogatake has established a Youth Academy for developing young prospects.\",\"eventId\":\"youth_academy_built\",\"heya\":\"Sadogatake\",\"heyaId\":\"HY-2FE302A5\",\"heyaname\":\"Sadogatake\",\"incident\":\"The academy can hold up to 3 prospects at a time.\",\"oyakata\":\"Kise\",\"oyakataId\":\"OY-F141C1AE\",\"stableId\":\"HY-2FE302A5\",\"title\":\"Youth Academy Established\"}",
           "heyaId": "HY-2FE302A5",
           "importance": "headline"
         }
@@ -201,48 +201,48 @@
         {
           "title": "Futagoyama — financial critical",
           "summary": "Emergency supporter drive raises stopgap funds.",
-          "dataJson": "{\"heyaId\":\"HY-2BE2FC59\",\"incident\":\"emergency_sponsor_drive\",\"money\":250000,\"reason\":\"Emergency supporter drive raises stopgap funds.\",\"status\":\"critical\"}",
+          "dataJson": "{\"_names\":{\"HY-2BE2FC59\":\"Futagoyama\"},\"heya\":\"Futagoyama\",\"heyaId\":\"HY-2BE2FC59\",\"heyaname\":\"Futagoyama\",\"incident\":\"emergency_sponsor_drive\",\"money\":250000,\"oyakata\":\"Oguruma\",\"oyakataId\":\"OY-F541C7FA\",\"reason\":\"Emergency supporter drive raises stopgap funds.\",\"stableId\":\"HY-2BE2FC59\",\"status\":\"critical\"}",
           "heyaId": "HY-2BE2FC59",
           "importance": "notable"
         },
         {
           "title": "Kasugano — financial critical",
           "summary": "Association bridge grant covers the operating deficit.",
-          "dataJson": "{\"heyaId\":\"HY-29E2F933\",\"incident\":\"association_bridge_grant\",\"money\":2000000,\"reason\":\"Association bridge grant covers the operating deficit.\",\"status\":\"critical\"}",
+          "dataJson": "{\"_names\":{\"HY-29E2F933\":\"Kasugano\"},\"heya\":\"Kasugano\",\"heyaId\":\"HY-29E2F933\",\"heyaname\":\"Kasugano\",\"incident\":\"association_bridge_grant\",\"money\":2000000,\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-F341C4D4\",\"reason\":\"Association bridge grant covers the operating deficit.\",\"stableId\":\"HY-29E2F933\",\"status\":\"critical\"}",
           "heyaId": "HY-29E2F933",
           "importance": "notable"
         }
       ]
     },
     "GOVERNANCE_RULING/-": {
-      "count": 168,
-      "chain": "91aab565",
+      "count": 172,
+      "chain": "6d47c289",
       "samples": [
         {
           "title": "Takazan — ruling",
           "summary": "Takazan: curfew violation.",
-          "dataJson": "{\"incident\":\"curfew_violation\",\"rikishiId\":\"RK-482D0C46\",\"shikona\":\"Takazan\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-482D0C46\":\"Takazan\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"incident\":\"curfew_violation\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"rikishiId\":\"RK-482D0C46\",\"shikona\":\"Takazan\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "importance": "minor"
         },
         {
           "title": "Asamaru — ruling",
           "summary": "Asamaru: oversleeping.",
-          "dataJson": "{\"bashoName\":\"hatsu\",\"day\":1,\"incident\":\"oversleeping\",\"rikishiId\":\"RK-4C318FC0\",\"shikona\":\"Asamaru\",\"year\":2026}",
+          "dataJson": "{\"_names\":{\"HY-2FE5413C\":\"Fujishima\",\"RK-4C318FC0\":\"Asamaru\"},\"bashoName\":\"hatsu\",\"day\":1,\"heya\":\"Fujishima\",\"heyaId\":\"HY-2FE5413C\",\"heyaname\":\"Fujishima\",\"incident\":\"oversleeping\",\"oyakata\":\"Oshima\",\"oyakataId\":\"OY-ED3F7CCB\",\"rikishiId\":\"RK-4C318FC0\",\"shikona\":\"Asamaru\",\"stableId\":\"HY-2FE5413C\",\"year\":2026}",
           "heyaId": "HY-2FE5413C",
           "importance": "minor"
         },
         {
           "title": "Asanami — ruling",
           "summary": "Asanami: oversleeping.",
-          "dataJson": "{\"bashoName\":\"hatsu\",\"day\":2,\"incident\":\"oversleeping\",\"rikishiId\":\"RK-A43107E3\",\"shikona\":\"Asanami\",\"year\":2026}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-A43107E3\":\"Asanami\"},\"bashoName\":\"hatsu\",\"day\":2,\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"incident\":\"oversleeping\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-A43107E3\",\"shikona\":\"Asanami\",\"stableId\":\"HY-11B26F66\",\"year\":2026}",
           "heyaId": "HY-11B26F66",
           "importance": "minor"
         },
         {
           "title": "Nishikitake — ruling",
           "summary": "Nishikitake: oversleeping.",
-          "dataJson": "{\"bashoName\":\"hatsu\",\"day\":2,\"incident\":\"oversleeping\",\"rikishiId\":\"RK-4BDF874D\",\"shikona\":\"Nishikitake\",\"year\":2026}",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\",\"RK-4BDF874D\":\"Nishikitake\"},\"bashoName\":\"hatsu\",\"day\":2,\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"incident\":\"oversleeping\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"rikishiId\":\"RK-4BDF874D\",\"shikona\":\"Nishikitake\",\"stableId\":\"HY-14B2741F\",\"year\":2026}",
           "heyaId": "HY-14B2741F",
           "importance": "minor"
         }
@@ -255,21 +255,21 @@
         {
           "title": "Kasugano — ruling",
           "summary": "Kasugano: Forbidden technique (hansoku) disqualification.",
-          "dataJson": "{\"delta\":5,\"incident\":\"scandal_reported\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"status\":\"minor\"}",
+          "dataJson": "{\"_names\":{\"HY-29E2F933\":\"Kasugano\"},\"delta\":5,\"heya\":\"Kasugano\",\"heyaId\":\"HY-29E2F933\",\"heyaname\":\"Kasugano\",\"incident\":\"scandal_reported\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-F341C4D4\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"stableId\":\"HY-29E2F933\",\"status\":\"minor\"}",
           "heyaId": "HY-29E2F933",
           "importance": "minor"
         },
         {
           "title": "Nishonoseki — ruling",
           "summary": "Nishonoseki: Forbidden technique (hansoku) disqualification.",
-          "dataJson": "{\"delta\":5,\"incident\":\"scandal_reported\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"status\":\"minor\"}",
+          "dataJson": "{\"_names\":{\"HY-DA696EEB\":\"Nishonoseki\"},\"delta\":5,\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-DA696EEB\",\"heyaname\":\"Nishonoseki\",\"incident\":\"scandal_reported\",\"oyakata\":\"Kokonoe\",\"oyakataId\":\"OY-0AB8044E\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"stableId\":\"HY-DA696EEB\",\"status\":\"minor\"}",
           "heyaId": "HY-DA696EEB",
           "importance": "minor"
         },
         {
           "title": "Isegahama — ruling",
           "summary": "Isegahama: Forbidden technique (hansoku) disqualification.",
-          "dataJson": "{\"delta\":5,\"incident\":\"scandal_reported\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"status\":\"minor\"}",
+          "dataJson": "{\"_names\":{\"HY-DE697537\":\"Isegahama\"},\"delta\":5,\"heya\":\"Isegahama\",\"heyaId\":\"HY-DE697537\",\"heyaname\":\"Isegahama\",\"incident\":\"scandal_reported\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-0EB80A9A\",\"reason\":\"Forbidden technique (hansoku) disqualification\",\"score\":5,\"stableId\":\"HY-DE697537\",\"status\":\"minor\"}",
           "heyaId": "HY-DE697537",
           "importance": "minor"
         }
@@ -282,7 +282,7 @@
         {
           "title": "Takashima — Injury Worsens",
           "summary": "Takashima's injury has been aggravated.",
-          "dataJson": "{\"reason\":\"Competed while injured\",\"rikishiId\":\"RK-4D3E5D46\",\"score\":3,\"severity\":\"moderate\",\"shikona\":\"Takashima\",\"status\":\"injury_aggravated\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\",\"RK-4D3E5D46\":\"Takashima\"},\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"reason\":\"Competed while injured\",\"rikishiId\":\"RK-4D3E5D46\",\"score\":3,\"severity\":\"moderate\",\"shikona\":\"Takashima\",\"stableId\":\"HY-13B2728C\",\"status\":\"injury_aggravated\"}",
           "heyaId": "HY-13B2728C",
           "rikishiId": "RK-4D3E5D46",
           "importance": "notable"
@@ -290,7 +290,7 @@
         {
           "title": "Hakuryu — Injury Worsens",
           "summary": "Hakuryu's injury has been aggravated.",
-          "dataJson": "{\"reason\":\"Competed while injured\",\"rikishiId\":\"RK-E7AC517E\",\"score\":3,\"severity\":\"minor\",\"shikona\":\"Hakuryu\",\"status\":\"injury_aggravated\"}",
+          "dataJson": "{\"_names\":{\"HY-AC0649FB\":\"Tokitsukaze\",\"RK-E7AC517E\":\"Hakuryu\"},\"heya\":\"Tokitsukaze\",\"heyaId\":\"HY-AC0649FB\",\"heyaname\":\"Tokitsukaze\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-CCB67CDC\",\"reason\":\"Competed while injured\",\"rikishiId\":\"RK-E7AC517E\",\"score\":3,\"severity\":\"minor\",\"shikona\":\"Hakuryu\",\"stableId\":\"HY-AC0649FB\",\"status\":\"injury_aggravated\"}",
           "heyaId": "HY-AC0649FB",
           "rikishiId": "RK-E7AC517E",
           "importance": "minor"
@@ -304,7 +304,7 @@
         {
           "title": "Nishiryu — Injury",
           "summary": "Nishiryu has suffered an injury — out for roughly 2 weeks.",
-          "dataJson": "{\"reason\":\"Bout impact\",\"rikishiId\":\"RK-224C96F9\",\"score\":2,\"severity\":\"moderate\",\"shikona\":\"Nishiryu\",\"status\":\"injury_bout\"}",
+          "dataJson": "{\"_names\":{\"HY-33E308F1\":\"Tagonoura\",\"RK-224C96F9\":\"Nishiryu\"},\"heya\":\"Tagonoura\",\"heyaId\":\"HY-33E308F1\",\"heyaname\":\"Tagonoura\",\"oyakata\":\"Futagoyama\",\"oyakataId\":\"OY-ED41BB62\",\"reason\":\"Bout impact\",\"rikishiId\":\"RK-224C96F9\",\"score\":2,\"severity\":\"moderate\",\"shikona\":\"Nishiryu\",\"stableId\":\"HY-33E308F1\",\"status\":\"injury_bout\"}",
           "heyaId": "HY-33E308F1",
           "rikishiId": "RK-224C96F9",
           "importance": "notable"
@@ -312,7 +312,7 @@
         {
           "title": "Nishikisakura — Injury",
           "summary": "Nishikisakura has suffered an injury — out for roughly 2 weeks.",
-          "dataJson": "{\"reason\":\"Bout impact\",\"rikishiId\":\"RK-FDC52CA9\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Nishikisakura\",\"status\":\"injury_bout\"}",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\",\"RK-FDC52CA9\":\"Nishikisakura\"},\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"reason\":\"Bout impact\",\"rikishiId\":\"RK-FDC52CA9\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Nishikisakura\",\"stableId\":\"HY-14B2741F\",\"status\":\"injury_bout\"}",
           "heyaId": "HY-14B2741F",
           "rikishiId": "RK-FDC52CA9",
           "importance": "minor"
@@ -320,7 +320,7 @@
         {
           "title": "Moriuni — Injury",
           "summary": "Moriuni has suffered an injury — out for roughly 2 weeks.",
-          "dataJson": "{\"reason\":\"Bout impact\",\"rikishiId\":\"RK-D0C8FF5D\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Moriuni\",\"status\":\"injury_bout\"}",
+          "dataJson": "{\"_names\":{\"HY-2DE53E16\":\"Onoe\",\"RK-D0C8FF5D\":\"Moriuni\"},\"heya\":\"Onoe\",\"heyaId\":\"HY-2DE53E16\",\"heyaname\":\"Onoe\",\"oyakata\":\"Tamanoi\",\"oyakataId\":\"OY-F33F863D\",\"reason\":\"Bout impact\",\"rikishiId\":\"RK-D0C8FF5D\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Moriuni\",\"stableId\":\"HY-2DE53E16\",\"status\":\"injury_bout\"}",
           "heyaId": "HY-2DE53E16",
           "rikishiId": "RK-D0C8FF5D",
           "importance": "minor"
@@ -328,7 +328,7 @@
         {
           "title": "Komizu — Injury",
           "summary": "Komizu has suffered an injury — out for roughly 2 weeks.",
-          "dataJson": "{\"reason\":\"Bout impact\",\"rikishiId\":\"RK-266CF0F0\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Komizu\",\"status\":\"injury_bout\"}",
+          "dataJson": "{\"_names\":{\"HY-3BE792B7\":\"Nishiiwa\",\"RK-266CF0F0\":\"Komizu\"},\"heya\":\"Nishiiwa\",\"heyaId\":\"HY-3BE792B7\",\"heyaname\":\"Nishiiwa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-ED3D3E34\",\"reason\":\"Bout impact\",\"rikishiId\":\"RK-266CF0F0\",\"score\":2,\"severity\":\"minor\",\"shikona\":\"Komizu\",\"stableId\":\"HY-3BE792B7\",\"status\":\"injury_bout\"}",
           "heyaId": "HY-3BE792B7",
           "rikishiId": "RK-266CF0F0",
           "importance": "minor"
@@ -342,7 +342,7 @@
         {
           "title": "Asasho — Mentor Assigned",
           "summary": "Asasho is now training under Tetsufuji's guidance.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"mentorId\":\"RK-A8334CC6\",\"rikishiId\":\"RK-B544AA5E\",\"status\":\"mentor_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-A8334CC6\":\"Tetsufuji\",\"RK-B544AA5E\":\"Asasho\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"mentorId\":\"RK-A8334CC6\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-B544AA5E\",\"shikona\":\"Asasho\",\"stableId\":\"HY-11B26F66\",\"status\":\"mentor_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-B544AA5E",
           "importance": "minor"
@@ -350,7 +350,7 @@
         {
           "title": "Asahana — Mentor Assigned",
           "summary": "Asahana is now training under Tetsufuji's guidance.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"mentorId\":\"RK-A8334CC6\",\"rikishiId\":\"RK-DA34ADE1\",\"status\":\"mentor_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-A8334CC6\":\"Tetsufuji\",\"RK-DA34ADE1\":\"Asahana\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"mentorId\":\"RK-A8334CC6\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-DA34ADE1\",\"shikona\":\"Asahana\",\"stableId\":\"HY-11B26F66\",\"status\":\"mentor_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-DA34ADE1",
           "importance": "minor"
@@ -358,7 +358,7 @@
         {
           "title": "Asaume — Mentor Assigned",
           "summary": "Asaume is now training under Tetsufuji's guidance.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"mentorId\":\"RK-A8334CC6\",\"rikishiId\":\"RK-DB392CA2\",\"status\":\"mentor_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-A8334CC6\":\"Tetsufuji\",\"RK-DB392CA2\":\"Asaume\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"mentorId\":\"RK-A8334CC6\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-DB392CA2\",\"shikona\":\"Asaume\",\"stableId\":\"HY-11B26F66\",\"status\":\"mentor_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-DB392CA2",
           "importance": "minor"
@@ -366,7 +366,7 @@
         {
           "title": "Mitakehana — Mentor Assigned",
           "summary": "Mitakehana is now training under Tetsufuji's guidance.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"mentorId\":\"RK-A8334CC6\",\"rikishiId\":\"RK-CA481C69\",\"status\":\"mentor_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-A8334CC6\":\"Tetsufuji\",\"RK-CA481C69\":\"Mitakehana\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"mentorId\":\"RK-A8334CC6\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-CA481C69\",\"shikona\":\"Mitakehana\",\"stableId\":\"HY-11B26F66\",\"status\":\"mentor_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-CA481C69",
           "importance": "minor"
@@ -380,7 +380,7 @@
         {
           "title": "Wakakumo — Recovery",
           "summary": "Wakakumo has recovered and returns to full training.",
-          "dataJson": "{\"heyaId\":\"HY-2BE2FC59\",\"rikishiId\":\"RK-A6310B09\",\"shikona\":\"Wakakumo\",\"status\":\"recovery\"}",
+          "dataJson": "{\"_names\":{\"HY-2BE2FC59\":\"Futagoyama\",\"RK-A6310B09\":\"Wakakumo\"},\"heya\":\"Futagoyama\",\"heyaId\":\"HY-2BE2FC59\",\"heyaname\":\"Futagoyama\",\"oyakata\":\"Oguruma\",\"oyakataId\":\"OY-F541C7FA\",\"rikishiId\":\"RK-A6310B09\",\"shikona\":\"Wakakumo\",\"stableId\":\"HY-2BE2FC59\",\"status\":\"recovery\"}",
           "heyaId": "HY-2BE2FC59",
           "rikishiId": "RK-A6310B09",
           "importance": "minor"
@@ -388,7 +388,7 @@
         {
           "title": "Kiyoume — Recovery",
           "summary": "Kiyoume has recovered and returns to full training.",
-          "dataJson": "{\"heyaId\":\"HY-2DE53E16\",\"rikishiId\":\"RK-DC45FA28\",\"shikona\":\"Kiyoume\",\"status\":\"recovery\"}",
+          "dataJson": "{\"_names\":{\"HY-2DE53E16\":\"Onoe\",\"RK-DC45FA28\":\"Kiyoume\"},\"heya\":\"Onoe\",\"heyaId\":\"HY-2DE53E16\",\"heyaname\":\"Onoe\",\"oyakata\":\"Tamanoi\",\"oyakataId\":\"OY-F33F863D\",\"rikishiId\":\"RK-DC45FA28\",\"shikona\":\"Kiyoume\",\"stableId\":\"HY-2DE53E16\",\"status\":\"recovery\"}",
           "heyaId": "HY-2DE53E16",
           "rikishiId": "RK-DC45FA28",
           "importance": "minor"
@@ -396,7 +396,7 @@
         {
           "title": "Teraishi — Recovery",
           "summary": "Teraishi has recovered and returns to full training.",
-          "dataJson": "{\"heyaId\":\"HY-2CE53C83\",\"rikishiId\":\"RK-BFC228D5\",\"shikona\":\"Teraishi\",\"status\":\"recovery\"}",
+          "dataJson": "{\"_names\":{\"HY-2CE53C83\":\"Yamahibiki\",\"RK-BFC228D5\":\"Teraishi\"},\"heya\":\"Yamahibiki\",\"heyaId\":\"HY-2CE53C83\",\"heyaname\":\"Yamahibiki\",\"oyakata\":\"Arashio\",\"oyakataId\":\"OY-F03F8184\",\"rikishiId\":\"RK-BFC228D5\",\"shikona\":\"Teraishi\",\"stableId\":\"HY-2CE53C83\",\"status\":\"recovery\"}",
           "heyaId": "HY-2CE53C83",
           "rikishiId": "RK-BFC228D5",
           "importance": "minor"
@@ -404,7 +404,7 @@
         {
           "title": "Ohozan — Recovery",
           "summary": "Ohozan has recovered and returns to full training.",
-          "dataJson": "{\"heyaId\":\"HY-32E3075E\",\"rikishiId\":\"RK-BDC225AF\",\"shikona\":\"Ohozan\",\"status\":\"recovery\"}",
+          "dataJson": "{\"_names\":{\"HY-32E3075E\":\"Naruto\",\"RK-BDC225AF\":\"Ohozan\"},\"heya\":\"Naruto\",\"heyaId\":\"HY-32E3075E\",\"heyaname\":\"Naruto\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-EE41BCF5\",\"rikishiId\":\"RK-BDC225AF\",\"shikona\":\"Ohozan\",\"stableId\":\"HY-32E3075E\",\"status\":\"recovery\"}",
           "heyaId": "HY-32E3075E",
           "rikishiId": "RK-BDC225AF",
           "importance": "minor"
@@ -412,13 +412,13 @@
       ]
     },
     "LIFECYCLE_EVENT/request_denied": {
-      "count": 139,
-      "chain": "72ff57d6",
+      "count": 145,
+      "chain": "863d2c6b",
       "samples": [
         {
           "title": "Endomaru — Request Denied",
           "summary": "Endomaru's request for a training-intensity change was denied.",
-          "dataJson": "{\"heyaId\":\"HY-12B270F9\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-542F5DC1\",\"status\":\"request_denied\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-542F5DC1\":\"Endomaru\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-542F5DC1\",\"shikona\":\"Endomaru\",\"stableId\":\"HY-12B270F9\",\"status\":\"request_denied\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-542F5DC1",
           "importance": "minor"
@@ -426,7 +426,7 @@
         {
           "title": "Goeinami — Request Denied",
           "summary": "Goeinami's request for a training-intensity change was denied.",
-          "dataJson": "{\"heyaId\":\"HY-12B270F9\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-4C3C1D1C\",\"status\":\"request_denied\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-4C3C1D1C\":\"Goeinami\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-4C3C1D1C\",\"shikona\":\"Goeinami\",\"stableId\":\"HY-12B270F9\",\"status\":\"request_denied\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-4C3C1D1C",
           "importance": "minor"
@@ -434,7 +434,7 @@
         {
           "title": "Goeishima — Request Denied",
           "summary": "Goeishima's request for a training-intensity change was denied.",
-          "dataJson": "{\"heyaId\":\"HY-12B270F9\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-E036F5EA\",\"status\":\"request_denied\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-E036F5EA\":\"Goeishima\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-E036F5EA\",\"shikona\":\"Goeishima\",\"stableId\":\"HY-12B270F9\",\"status\":\"request_denied\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-E036F5EA",
           "importance": "minor"
@@ -442,7 +442,7 @@
         {
           "title": "Gotora — Request Denied",
           "summary": "Gotora's request for a training-intensity change was denied.",
-          "dataJson": "{\"heyaId\":\"HY-12B270F9\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-BBC22289\",\"status\":\"request_denied\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-BBC22289\":\"Gotora\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"requestType\":\"request_intensity\",\"rikishiId\":\"RK-BBC22289\",\"shikona\":\"Gotora\",\"stableId\":\"HY-12B270F9\",\"status\":\"request_denied\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-BBC22289",
           "importance": "minor"
@@ -450,13 +450,13 @@
       ]
     },
     "LIFECYCLE_EVENT/request_granted": {
-      "count": 337,
-      "chain": "9d9e8fb0",
+      "count": 390,
+      "chain": "c17e28b1",
       "samples": [
         {
           "title": "Asasho — Request Granted",
           "summary": "Asasho's request for a mentor was granted.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-B544AA5E\",\"status\":\"request_granted\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-B544AA5E\":\"Asasho\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-B544AA5E\",\"shikona\":\"Asasho\",\"stableId\":\"HY-11B26F66\",\"status\":\"request_granted\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-B544AA5E",
           "importance": "minor"
@@ -464,7 +464,7 @@
         {
           "title": "Asaume — Request Granted",
           "summary": "Asaume's request for a mentor was granted.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-DB392CA2\",\"status\":\"request_granted\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-DB392CA2\":\"Asaume\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-DB392CA2\",\"shikona\":\"Asaume\",\"stableId\":\"HY-11B26F66\",\"status\":\"request_granted\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-DB392CA2",
           "importance": "minor"
@@ -472,7 +472,7 @@
         {
           "title": "Mitakehana — Request Granted",
           "summary": "Mitakehana's request for a mentor was granted.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-CA481C69\",\"status\":\"request_granted\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-CA481C69\":\"Mitakehana\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-CA481C69\",\"shikona\":\"Mitakehana\",\"stableId\":\"HY-11B26F66\",\"status\":\"request_granted\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-CA481C69",
           "importance": "minor"
@@ -480,7 +480,7 @@
         {
           "title": "Terafuji — Request Granted",
           "summary": "Terafuji's request for a mentor was granted.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-36CBDE86\",\"status\":\"request_granted\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-36CBDE86\":\"Terafuji\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"requestType\":\"mentor_request\",\"rikishiId\":\"RK-36CBDE86\",\"shikona\":\"Terafuji\",\"stableId\":\"HY-11B26F66\",\"status\":\"request_granted\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-36CBDE86",
           "importance": "minor"
@@ -494,7 +494,7 @@
         {
           "title": "Sparring pairing — Teratake & Kiriume",
           "summary": "Teratake and Kiriume are now regular sparring partners.",
-          "dataJson": "{\"aId\":\"RK-3D1C1243\",\"bId\":\"RK-CDC6BC0D\",\"heyaId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-3D1C1243\":\"Teratake\",\"RK-CDC6BC0D\":\"Kiriume\"},\"aId\":\"RK-3D1C1243\",\"bId\":\"RK-CDC6BC0D\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-3D1C1243\",\"shikona\":\"Teratake\",\"stableId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-3D1C1243",
           "importance": "minor"
@@ -502,7 +502,7 @@
         {
           "title": "Sparring pairing — Asanami & Seisora",
           "summary": "Asanami and Seisora are now regular sparring partners.",
-          "dataJson": "{\"aId\":\"RK-A43107E3\",\"bId\":\"RK-01C7718C\",\"heyaId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-01C7718C\":\"Seisora\",\"RK-A43107E3\":\"Asanami\"},\"aId\":\"RK-A43107E3\",\"bId\":\"RK-01C7718C\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-A43107E3\",\"shikona\":\"Asanami\",\"stableId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-A43107E3",
           "importance": "minor"
@@ -510,7 +510,7 @@
         {
           "title": "Sparring pairing — Tetsufuji & Asatora",
           "summary": "Tetsufuji and Asatora are now regular sparring partners.",
-          "dataJson": "{\"aId\":\"RK-A8334CC6\",\"bId\":\"RK-23E709F4\",\"heyaId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-23E709F4\":\"Asatora\",\"RK-A8334CC6\":\"Tetsufuji\"},\"aId\":\"RK-A8334CC6\",\"bId\":\"RK-23E709F4\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-A8334CC6\",\"shikona\":\"Tetsufuji\",\"stableId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-A8334CC6",
           "importance": "minor"
@@ -518,7 +518,7 @@
         {
           "title": "Sparring pairing — Asataki & Hakuume",
           "summary": "Asataki and Hakuume are now regular sparring partners.",
-          "dataJson": "{\"aId\":\"RK-223D0730\",\"bId\":\"RK-BB7258AD\",\"heyaId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-223D0730\":\"Asataki\",\"RK-BB7258AD\":\"Hakuume\"},\"aId\":\"RK-223D0730\",\"bId\":\"RK-BB7258AD\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-223D0730\",\"shikona\":\"Asataki\",\"stableId\":\"HY-11B26F66\",\"status\":\"sparring_pair_assigned\"}",
           "heyaId": "HY-11B26F66",
           "rikishiId": "RK-223D0730",
           "importance": "minor"
@@ -532,28 +532,28 @@
         {
           "title": "Takasago — training direction",
           "summary": "Takasago sets a balanced / technique training direction.",
-          "dataJson": "{\"archetype\":\"gambler\",\"focus\":\"technique\",\"intensity\":\"balanced\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Scouting Worker] Ambitious manager seeking talent | [Finance Agent] Balanced financial approach | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 12,150,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 37.521026556939816; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"scouting\":\"active\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"intensity\":\"balanced\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Scouting Worker] Ambitious manager seeking talent | [Finance Agent] Balanced financial approach | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 12,150,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 37.521026556939816; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"scouting\":\"active\",\"stableId\":\"HY-11B26F66\"}",
           "heyaId": "HY-11B26F66",
           "importance": "minor"
         },
         {
           "title": "Sakaigawa — training direction",
           "summary": "Sakaigawa sets a balanced / technique training direction.",
-          "dataJson": "{\"archetype\":\"nurturer\",\"focus\":\"technique\",\"intensity\":\"balanced\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Scouting Worker] Sleeper Scout personality — active scouting | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamakaze is in a main yakudoshi year — arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"scouting\":\"active\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"intensity\":\"balanced\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Scouting Worker] Sleeper Scout personality — active scouting | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamakaze is in a main yakudoshi year — arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"scouting\":\"active\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "importance": "minor"
         },
         {
           "title": "Tamanoi — training direction",
           "summary": "Tamanoi sets a balanced / technique training direction.",
-          "dataJson": "{\"archetype\":\"nurturer\",\"focus\":\"technique\",\"intensity\":\"balanced\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Scouting Worker] Standard scouting activity | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 5, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamasei is in a main yakudoshi year — arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"scouting\":\"passive\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"intensity\":\"balanced\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Scouting Worker] Standard scouting activity | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 5, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamasei is in a main yakudoshi year — arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"scouting\":\"passive\",\"stableId\":\"HY-13B2728C\"}",
           "heyaId": "HY-13B2728C",
           "importance": "minor"
         },
         {
           "title": "Nishonoseki — training direction",
           "summary": "Nishonoseki sets a balanced / technique training direction.",
-          "dataJson": "{\"archetype\":\"gambler\",\"focus\":\"technique\",\"intensity\":\"balanced\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Scouting Worker] Sleeper Scout personality — active scouting | [Finance Agent] High risk appetite with comfortable runway enables aggression | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 11,250,000 reserve target | [Finance Agent] Final strategy: aggressive risk level | [Finance Agent] Current runway: 11.3 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 26.917322258797014; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"scouting\":\"active\"}",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"intensity\":\"balanced\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Experimental Training cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Scouting Worker] Sleeper Scout personality — active scouting | [Finance Agent] High risk appetite with comfortable runway enables aggression | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 11,250,000 reserve target | [Finance Agent] Final strategy: aggressive risk level | [Finance Agent] Current runway: 11.3 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 26.917322258797014; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"scouting\":\"active\",\"stableId\":\"HY-14B2741F\"}",
           "heyaId": "HY-14B2741F",
           "importance": "minor"
         }
@@ -566,7 +566,7 @@
         {
           "title": "Kasugano — press response",
           "summary": "Kasugano chooses to ignore in front of the press.",
-          "dataJson": "{\"confidence\":0.95,\"eventId\":\"GR-5A78B946\",\"heyaId\":\"HY-29E2F933\",\"response\":\"ignore\"}",
+          "dataJson": "{\"_names\":{\"HY-29E2F933\":\"Kasugano\"},\"confidence\":0.95,\"eventId\":\"GR-5A78B946\",\"heya\":\"Kasugano\",\"heyaId\":\"HY-29E2F933\",\"heyaname\":\"Kasugano\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-F341C4D4\",\"response\":\"ignore\",\"stableId\":\"HY-29E2F933\"}",
           "heyaId": "HY-29E2F933",
           "importance": "minor"
         }
@@ -574,33 +574,33 @@
     },
     "MEDIA_RESPONSE/meta_shift": {
       "count": 175,
-      "chain": "7d39d895",
+      "chain": "9ec38d18",
       "samples": [
         {
           "title": "Hakumine — media narrative shifts",
           "summary": "Hakumine Silences the Critics with a Stunning Victory Over Terataki",
-          "dataJson": "{\"day\":1,\"incident\":\"Hakumine Silences the Critics with a Stunning Victory Over Terataki\",\"score\":42,\"shikona\":\"Hakumine\",\"status\":\"meta_shift\",\"winner\":\"Hakumine\",\"winnerRikishiId\":\"RK-B437DCD8\"}",
+          "dataJson": "{\"_names\":{\"RK-B437DCD8\":\"Hakumine\"},\"day\":1,\"incident\":\"Hakumine Silences the Critics with a Stunning Victory Over Terataki\",\"rikishiId\":\"RK-B437DCD8\",\"score\":42,\"shikona\":\"Hakumine\",\"status\":\"meta_shift\",\"winner\":\"Hakumine\",\"winnerRikishiId\":\"RK-B437DCD8\"}",
           "rikishiId": "RK-B437DCD8",
           "importance": "minor"
         },
         {
           "title": "Onotake — media narrative shifts",
           "summary": "Nobody Predicted This! Onotake Topples Nishikimizu",
-          "dataJson": "{\"day\":1,\"incident\":\"Nobody Predicted This! Onotake Topples Nishikimizu\",\"score\":42,\"shikona\":\"Onotake\",\"status\":\"meta_shift\",\"winner\":\"Onotake\",\"winnerRikishiId\":\"RK-B637DFFE\"}",
+          "dataJson": "{\"_names\":{\"RK-B637DFFE\":\"Onotake\"},\"day\":1,\"incident\":\"Nobody Predicted This! Onotake Topples Nishikimizu\",\"rikishiId\":\"RK-B637DFFE\",\"score\":42,\"shikona\":\"Onotake\",\"status\":\"meta_shift\",\"winner\":\"Onotake\",\"winnerRikishiId\":\"RK-B637DFFE\"}",
           "rikishiId": "RK-B637DFFE",
           "importance": "minor"
         },
         {
           "title": "Sosei — media narrative shifts",
           "summary": "Sosei Shocks the Arena Against Tochihana",
-          "dataJson": "{\"day\":1,\"incident\":\"Sosei Shocks the Arena Against Tochihana\",\"score\":42,\"shikona\":\"Sosei\",\"status\":\"meta_shift\",\"winner\":\"Sosei\",\"winnerRikishiId\":\"RK-B037D68C\"}",
+          "dataJson": "{\"_names\":{\"RK-B037D68C\":\"Sosei\"},\"day\":1,\"incident\":\"Sosei Shocks the Arena Against Tochihana\",\"rikishiId\":\"RK-B037D68C\",\"score\":42,\"shikona\":\"Sosei\",\"status\":\"meta_shift\",\"winner\":\"Sosei\",\"winnerRikishiId\":\"RK-B037D68C\"}",
           "rikishiId": "RK-B037D68C",
           "importance": "minor"
         },
         {
           "title": "Tochinishiki — media narrative shifts",
           "summary": "The Unthinkable Happens! Tochinishiki Takes Down Hokutora",
-          "dataJson": "{\"day\":1,\"incident\":\"The Unthinkable Happens! Tochinishiki Takes Down Hokutora\",\"score\":42,\"shikona\":\"Tochinishiki\",\"status\":\"meta_shift\",\"winner\":\"Tochinishiki\",\"winnerRikishiId\":\"RK-3E3AF4AD\"}",
+          "dataJson": "{\"_names\":{\"RK-3E3AF4AD\":\"Tochinishiki\"},\"day\":1,\"incident\":\"The Unthinkable Happens! Tochinishiki Takes Down Hokutora\",\"rikishiId\":\"RK-3E3AF4AD\",\"score\":42,\"shikona\":\"Tochinishiki\",\"status\":\"meta_shift\",\"winner\":\"Tochinishiki\",\"winnerRikishiId\":\"RK-3E3AF4AD\"}",
           "rikishiId": "RK-3E3AF4AD",
           "importance": "minor"
         }
@@ -613,7 +613,7 @@
         {
           "title": "Tamashima — medical report",
           "summary": "Tamashima's medical report: serious severity, conservative posture.",
-          "dataJson": "{\"bashoDay\":2,\"heyaId\":\"HY-2EE53FA9\",\"posture\":\"conservative\",\"rikishiId\":\"RK-2A3F525F\",\"severity\":\"serious\"}",
+          "dataJson": "{\"_names\":{\"HY-2EE53FA9\":\"Kataonami\",\"RK-2A3F525F\":\"Tamashima\"},\"bashoDay\":2,\"heya\":\"Kataonami\",\"heyaId\":\"HY-2EE53FA9\",\"heyaname\":\"Kataonami\",\"oyakata\":\"Oguruma\",\"oyakataId\":\"OY-F23F84AA\",\"posture\":\"conservative\",\"rikishiId\":\"RK-2A3F525F\",\"severity\":\"serious\",\"shikona\":\"Tamashima\",\"stableId\":\"HY-2EE53FA9\"}",
           "heyaId": "HY-2EE53FA9",
           "rikishiId": "RK-2A3F525F",
           "importance": "minor"
@@ -621,7 +621,7 @@
         {
           "title": "Goeiarashi — medical report",
           "summary": "Goeiarashi's medical report: moderate severity, conservative posture.",
-          "dataJson": "{\"bashoDay\":3,\"heyaId\":\"HY-12B270F9\",\"posture\":\"conservative\",\"rikishiId\":\"RK-B4359E41\",\"severity\":\"moderate\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"RK-B4359E41\":\"Goeiarashi\"},\"bashoDay\":3,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"posture\":\"conservative\",\"rikishiId\":\"RK-B4359E41\",\"severity\":\"moderate\",\"shikona\":\"Goeiarashi\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "rikishiId": "RK-B4359E41",
           "importance": "minor"
@@ -629,7 +629,7 @@
         {
           "title": "Takashima — medical report",
           "summary": "Takashima's medical report: moderate severity, conservative posture.",
-          "dataJson": "{\"bashoDay\":5,\"heyaId\":\"HY-13B2728C\",\"posture\":\"conservative\",\"rikishiId\":\"RK-4D3E5D46\",\"severity\":\"moderate\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\",\"RK-4D3E5D46\":\"Takashima\"},\"bashoDay\":5,\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"posture\":\"conservative\",\"rikishiId\":\"RK-4D3E5D46\",\"severity\":\"moderate\",\"shikona\":\"Takashima\",\"stableId\":\"HY-13B2728C\"}",
           "heyaId": "HY-13B2728C",
           "rikishiId": "RK-4D3E5D46",
           "importance": "minor"
@@ -637,7 +637,7 @@
         {
           "title": "Musashisakura — medical report",
           "summary": "Musashisakura's medical report: moderate severity, conservative posture.",
-          "dataJson": "{\"bashoDay\":3,\"heyaId\":\"HY-AB064868\",\"posture\":\"conservative\",\"rikishiId\":\"RK-4EAC4788\",\"severity\":\"moderate\"}",
+          "dataJson": "{\"_names\":{\"HY-AB064868\":\"Fujishima\",\"RK-4EAC4788\":\"Musashisakura\"},\"bashoDay\":3,\"heya\":\"Fujishima\",\"heyaId\":\"HY-AB064868\",\"heyaname\":\"Fujishima\",\"oyakata\":\"Hakkaku\",\"oyakataId\":\"OY-CDB67E6F\",\"posture\":\"conservative\",\"rikishiId\":\"RK-4EAC4788\",\"severity\":\"moderate\",\"shikona\":\"Musashisakura\",\"stableId\":\"HY-AB064868\"}",
           "heyaId": "HY-AB064868",
           "rikishiId": "RK-4EAC4788",
           "importance": "minor"
@@ -645,35 +645,35 @@
       ]
     },
     "NARRATIVE_CRISIS_TRIGGERED/-": {
-      "count": 11,
-      "chain": "1efca5f",
+      "count": 18,
+      "chain": "5a035443",
       "samples": [
         {
           "title": "Injured Rikishi Encourages Stablemate",
           "summary": "Terukumo, though injured, encourages Teruwaka from the sidelines.",
-          "dataJson": "{\"description\":\"Terukumo, though injured, encourages Teruwaka from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Terukumo\",\"heyaId\":\"HY-10B26DD3\",\"rikishiId\":\"RK-431C1BB5\",\"shikona\":\"Teruwaka\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-431C1BB5\":\"Teruwaka\"},\"description\":\"Terukumo, though injured, encourages Teruwaka from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Terukumo\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"rikishiId\":\"RK-431C1BB5\",\"shikona\":\"Teruwaka\",\"stableId\":\"HY-10B26DD3\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
+          "rikishiId": "RK-431C1BB5",
+          "importance": "minor"
+        },
+        {
+          "title": "Injured Rikishi Encourages Stablemate",
+          "summary": "Teruomi, though injured, encourages Teruwaka from the sidelines.",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-431C1BB5\":\"Teruwaka\"},\"description\":\"Teruomi, though injured, encourages Teruwaka from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Teruomi\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"rikishiId\":\"RK-431C1BB5\",\"shikona\":\"Teruwaka\",\"stableId\":\"HY-10B26DD3\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
+          "rikishiId": "RK-431C1BB5",
+          "importance": "minor"
+        },
+        {
+          "title": "Injured Rikishi Encourages Stablemate",
+          "summary": "Tobimaru, though injured, encourages Teruwaka from the sidelines.",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"RK-431C1BB5\":\"Teruwaka\"},\"description\":\"Tobimaru, though injured, encourages Teruwaka from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Tobimaru\",\"heya\":\"Isegahama\",\"heyaId\":\"HY-10B26DD3\",\"heyaname\":\"Isegahama\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-964A7C6E\",\"rikishiId\":\"RK-431C1BB5\",\"shikona\":\"Teruwaka\",\"stableId\":\"HY-10B26DD3\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
           "rikishiId": "RK-431C1BB5",
           "importance": "minor"
         },
         {
           "title": "Injured Rikishi Encourages Stablemate",
           "summary": "Kofuji, though injured, encourages Teratake from the sidelines.",
-          "dataJson": "{\"description\":\"Kofuji, though injured, encourages Teratake from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Kofuji\",\"heyaId\":\"HY-11B26F66\",\"rikishiId\":\"RK-3D1C1243\",\"shikona\":\"Teratake\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-3D1C1243\":\"Teratake\"},\"description\":\"Kofuji, though injured, encourages Teratake from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Kofuji\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-3D1C1243\",\"shikona\":\"Teratake\",\"stableId\":\"HY-11B26F66\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
           "rikishiId": "RK-3D1C1243",
-          "importance": "minor"
-        },
-        {
-          "title": "Injured Rikishi Encourages Stablemate",
-          "summary": "Goeiarashi, though injured, encourages Goeisho from the sidelines.",
-          "dataJson": "{\"description\":\"Goeiarashi, though injured, encourages Goeisho from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Goeiarashi\",\"heyaId\":\"HY-12B270F9\",\"rikishiId\":\"RK-A3310650\",\"shikona\":\"Goeisho\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
-          "rikishiId": "RK-A3310650",
-          "importance": "minor"
-        },
-        {
-          "title": "Injured Rikishi Encourages Stablemate",
-          "summary": "Takashima, though injured, encourages Teraho from the sidelines.",
-          "dataJson": "{\"description\":\"Takashima, though injured, encourages Teraho from the sidelines.\",\"eventId\":\"injured_encouragement\",\"fromShikona\":\"Takashima\",\"heyaId\":\"HY-13B2728C\",\"rikishiId\":\"RK-A63349A0\",\"shikona\":\"Teraho\",\"title\":\"Injured Rikishi Encourages Stablemate\"}",
-          "rikishiId": "RK-A63349A0",
           "importance": "minor"
         }
       ]
@@ -685,63 +685,63 @@
         {
           "title": "The Buzz Around [[rikishi:RK-3D1C1243:Teratake]]",
           "summary": "The press turns its attention to [[rikishi:RK-3D1C1243:Teratake]] as the story of the week.",
-          "dataJson": "{\"HEYA\":\"Takasago\",\"SHIKONA\":\"Teratake\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"rikishiId\":\"RK-3D1C1243\",\"shikona\":\"Teratake\",\"summary\":\"The press turns its attention to [[rikishi:RK-3D1C1243:Teratake]] as the story of the week.\",\"title\":\"The Buzz Around [[rikishi:RK-3D1C1243:Teratake]]\"}",
+          "dataJson": "{\"HEYA\":\"Takasago\",\"SHIKONA\":\"Teratake\",\"_names\":{\"HY-11B26F66\":\"Takasago\",\"RK-3D1C1243\":\"Teratake\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"rikishiId\":\"RK-3D1C1243\",\"shikona\":\"Teratake\",\"stableId\":\"HY-11B26F66\",\"summary\":\"The press turns its attention to [[rikishi:RK-3D1C1243:Teratake]] as the story of the week.\",\"title\":\"The Buzz Around [[rikishi:RK-3D1C1243:Teratake]]\"}",
           "heyaId": "HY-11B26F66",
           "importance": "notable"
         },
         {
           "title": "The Buzz Around [[rikishi:RK-BA37E64A:Nishikimaru]]",
           "summary": "The press turns its attention to [[rikishi:RK-BA37E64A:Nishikimaru]] as the story of the week.",
-          "dataJson": "{\"HEYA\":\"Nishonoseki\",\"SHIKONA\":\"Nishikimaru\",\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"rikishiId\":\"RK-BA37E64A\",\"shikona\":\"Nishikimaru\",\"summary\":\"The press turns its attention to [[rikishi:RK-BA37E64A:Nishikimaru]] as the story of the week.\",\"title\":\"The Buzz Around [[rikishi:RK-BA37E64A:Nishikimaru]]\"}",
+          "dataJson": "{\"HEYA\":\"Nishonoseki\",\"SHIKONA\":\"Nishikimaru\",\"_names\":{\"HY-14B2741F\":\"Nishonoseki\",\"RK-BA37E64A\":\"Nishikimaru\"},\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"rikishiId\":\"RK-BA37E64A\",\"shikona\":\"Nishikimaru\",\"stableId\":\"HY-14B2741F\",\"summary\":\"The press turns its attention to [[rikishi:RK-BA37E64A:Nishikimaru]] as the story of the week.\",\"title\":\"The Buzz Around [[rikishi:RK-BA37E64A:Nishikimaru]]\"}",
           "heyaId": "HY-14B2741F",
           "importance": "notable"
         },
         {
           "title": "The Buzz Around [[rikishi:RK-B3359CAE:Daikumo]]",
           "summary": "[[rikishi:RK-B3359CAE:Daikumo]] is the subject of this week's media feature at [[stable:HY-15B275B2:Oitekaze]].",
-          "dataJson": "{\"HEYA\":\"Oitekaze\",\"SHIKONA\":\"Daikumo\",\"heya\":\"Oitekaze\",\"heyaId\":\"HY-15B275B2\",\"rikishiId\":\"RK-B3359CAE\",\"shikona\":\"Daikumo\",\"summary\":\"[[rikishi:RK-B3359CAE:Daikumo]] is the subject of this week's media feature at [[stable:HY-15B275B2:Oitekaze]].\",\"title\":\"The Buzz Around [[rikishi:RK-B3359CAE:Daikumo]]\"}",
+          "dataJson": "{\"HEYA\":\"Oitekaze\",\"SHIKONA\":\"Daikumo\",\"_names\":{\"HY-15B275B2\":\"Oitekaze\",\"RK-B3359CAE\":\"Daikumo\"},\"heya\":\"Oitekaze\",\"heyaId\":\"HY-15B275B2\",\"heyaname\":\"Oitekaze\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-994A8127\",\"rikishiId\":\"RK-B3359CAE\",\"shikona\":\"Daikumo\",\"stableId\":\"HY-15B275B2\",\"summary\":\"[[rikishi:RK-B3359CAE:Daikumo]] is the subject of this week's media feature at [[stable:HY-15B275B2:Oitekaze]].\",\"title\":\"The Buzz Around [[rikishi:RK-B3359CAE:Daikumo]]\"}",
           "heyaId": "HY-15B275B2",
           "importance": "notable"
         },
         {
           "title": "Sports Hochi Sunday Column: Inside the World of [[rikishi:RK-441C1D48:Takanomatsu]]",
           "summary": "[[rikishi:RK-441C1D48:Takanomatsu]] is the subject of this week's media feature at [[stable:HY-17B278D8:Takadagawa]].",
-          "dataJson": "{\"HEYA\":\"Takadagawa\",\"SHIKONA\":\"Takanomatsu\",\"heya\":\"Takadagawa\",\"heyaId\":\"HY-17B278D8\",\"rikishiId\":\"RK-441C1D48\",\"shikona\":\"Takanomatsu\",\"summary\":\"[[rikishi:RK-441C1D48:Takanomatsu]] is the subject of this week's media feature at [[stable:HY-17B278D8:Takadagawa]].\",\"title\":\"Sports Hochi Sunday Column: Inside the World of [[rikishi:RK-441C1D48:Takanomatsu]]\"}",
+          "dataJson": "{\"HEYA\":\"Takadagawa\",\"SHIKONA\":\"Takanomatsu\",\"_names\":{\"HY-17B278D8\":\"Takadagawa\",\"RK-441C1D48\":\"Takanomatsu\"},\"heya\":\"Takadagawa\",\"heyaId\":\"HY-17B278D8\",\"heyaname\":\"Takadagawa\",\"oyakata\":\"Oguruma\",\"oyakataId\":\"OY-8F4A7169\",\"rikishiId\":\"RK-441C1D48\",\"shikona\":\"Takanomatsu\",\"stableId\":\"HY-17B278D8\",\"summary\":\"[[rikishi:RK-441C1D48:Takanomatsu]] is the subject of this week's media feature at [[stable:HY-17B278D8:Takadagawa]].\",\"title\":\"Sports Hochi Sunday Column: Inside the World of [[rikishi:RK-441C1D48:Takanomatsu]]\"}",
           "heyaId": "HY-17B278D8",
           "importance": "notable"
         }
       ]
     },
     "NPC_MANAGER_DECISION/-": {
-      "count": 28,
-      "chain": "4351ca77",
+      "count": 43,
+      "chain": "3029efc9",
       "samples": [
         {
           "title": "Takasago — front office",
           "summary": "Takasago: Issued a public statement.",
-          "dataJson": "{\"category\":\"media\",\"decision\":\"Issued a public statement\",\"domain\":\"narrative\",\"executed\":true,\"heyaId\":\"HY-11B26F66\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"category\":\"media\",\"decision\":\"Issued a public statement\",\"domain\":\"narrative\",\"executed\":true,\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"stableId\":\"HY-11B26F66\"}",
           "heyaId": "HY-11B26F66",
           "importance": "minor"
         },
         {
           "title": "Sakaigawa — front office",
           "summary": "Sakaigawa: Hired new staff.",
-          "dataJson": "{\"category\":\"strategy\",\"decision\":\"Hired new staff\",\"domain\":\"staff\",\"executed\":true,\"heyaId\":\"HY-12B270F9\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"category\":\"strategy\",\"decision\":\"Hired new staff\",\"domain\":\"staff\",\"executed\":true,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\"}",
+          "heyaId": "HY-12B270F9",
+          "importance": "minor"
+        },
+        {
+          "title": "Sakaigawa — front office",
+          "summary": "Sakaigawa: Invested in the youth academy.",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"category\":\"recruitment\",\"decision\":\"Invested in the youth academy\",\"domain\":\"academy\",\"executed\":true,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "importance": "minor"
         },
         {
           "title": "Tamanoi — front office",
           "summary": "Tamanoi: Hired new staff.",
-          "dataJson": "{\"category\":\"strategy\",\"decision\":\"Hired new staff\",\"domain\":\"staff\",\"executed\":true,\"heyaId\":\"HY-13B2728C\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"category\":\"strategy\",\"decision\":\"Hired new staff\",\"domain\":\"staff\",\"executed\":true,\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"stableId\":\"HY-13B2728C\"}",
           "heyaId": "HY-13B2728C",
-          "importance": "minor"
-        },
-        {
-          "title": "Nishonoseki — front office",
-          "summary": "Nishonoseki: Issued a public statement.",
-          "dataJson": "{\"category\":\"media\",\"decision\":\"Issued a public statement\",\"domain\":\"narrative\",\"executed\":true,\"heyaId\":\"HY-14B2741F\"}",
-          "heyaId": "HY-14B2741F",
           "importance": "minor"
         }
       ]
@@ -801,28 +801,28 @@
         {
           "title": "Takasago shifts to rivalry_suppression",
           "summary": "Takasago shifts toward rivalry_suppression. Selected rivalry_suppression (score 85, runner-up 50). | A key rivalry demands focus and aggression.",
-          "dataJson": "{\"heyaId\":\"HY-11B26F66\",\"planId\":\"rivalry_suppression\",\"reasoning\":\"Selected rivalry_suppression (score 85, runner-up 50). | A key rivalry demands focus and aggression.\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"planId\":\"rivalry_suppression\",\"reasoning\":\"Selected rivalry_suppression (score 85, runner-up 50). | A key rivalry demands focus and aggression.\",\"stableId\":\"HY-11B26F66\"}",
           "heyaId": "HY-11B26F66",
           "importance": "minor"
         },
         {
           "title": "Sakaigawa shifts to talent_pipeline",
           "summary": "Sakaigawa shifts toward talent_pipeline. Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.",
-          "dataJson": "{\"heyaId\":\"HY-12B270F9\",\"planId\":\"talent_pipeline\",\"reasoning\":\"Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"planId\":\"talent_pipeline\",\"reasoning\":\"Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "importance": "minor"
         },
         {
           "title": "Tamanoi shifts to talent_pipeline",
           "summary": "Tamanoi shifts toward talent_pipeline. Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.",
-          "dataJson": "{\"heyaId\":\"HY-13B2728C\",\"planId\":\"talent_pipeline\",\"reasoning\":\"Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"planId\":\"talent_pipeline\",\"reasoning\":\"Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline.\",\"stableId\":\"HY-13B2728C\"}",
           "heyaId": "HY-13B2728C",
           "importance": "minor"
         },
         {
           "title": "Nishonoseki shifts to rivalry_suppression",
           "summary": "Nishonoseki shifts toward rivalry_suppression. Selected rivalry_suppression (score 85, runner-up 60). | A key rivalry demands focus and aggression.",
-          "dataJson": "{\"heyaId\":\"HY-14B2741F\",\"planId\":\"rivalry_suppression\",\"reasoning\":\"Selected rivalry_suppression (score 85, runner-up 60). | A key rivalry demands focus and aggression.\"}",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\"},\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"planId\":\"rivalry_suppression\",\"reasoning\":\"Selected rivalry_suppression (score 85, runner-up 60). | A key rivalry demands focus and aggression.\",\"stableId\":\"HY-14B2741F\"}",
           "heyaId": "HY-14B2741F",
           "importance": "minor"
         }

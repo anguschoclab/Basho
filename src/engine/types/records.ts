@@ -85,10 +85,19 @@ export interface RivalryEntry {
   description: string;
 }
 
+/** Structured reference to a scandal event — the type + apply-time-enriched
+ *  data payload, sufficient for render-side resolution via resolveEventText.
+ *  Never resolved text (D4 narrative relocation: the chronicle is built
+ *  in-engine where text resolution no longer runs). */
+export interface ScandalReference {
+  type: string;
+  data: Record<string, unknown>;
+}
+
 /** Defines the structure for chronicle report. */
 export interface ChronicleReport {
   topChampions: ChampionEntry[];
-  biggestScandals: string[];
+  biggestScandals: ScandalReference[];
   greatestRivalries: RivalryEntry[];
   eraLabels: string[];
   highlights: string[];

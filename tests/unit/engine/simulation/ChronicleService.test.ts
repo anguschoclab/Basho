@@ -2,25 +2,33 @@ import { describe, it, expect } from "vitest";
 import { ChronicleService } from "@/engine/simulation/ChronicleService";
 import { createRikishiFixture, createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
+import { resolveEventText } from "@/presenters/eventText";
 
 describe("ChronicleService.finalizeReport", () => {
-  it("populates biggestScandals from discipline scandal events", () => {
+  it("populates biggestScandals as structured references from discipline scandal events", () => {
+    // D4 phase 1 structured contract: scandal entries carry the source event's
+    // type + data payload — never resolved text. Resolution (where a diagnostic
+    // print site wants prose) happens through resolveEventText outside the
+    // engine bundle.
     const world = createWorldFixture({ year: 2025 });
     world.narrative.events.log = [
       mockEngineEvent({
         year: 2025,
+        type: "GOVERNANCE_RULING",
         category: "discipline",
         title: "Heiya scandal erupts",
-        data: { incident: "scandal_reported", status: "major" },
+        data: { incident: "scandal_reported", status: "major", heyaName: "Heiya" },
       }),
       mockEngineEvent({
         year: 2025,
+        type: "GOVERNANCE_RULING",
         category: "discipline",
         title: "Minor warning",
         data: { incident: "scandal_reported", status: "minor" },
       }),
       mockEngineEvent({
         year: 2025,
+        type: "MEDIA_RESPONSE",
         category: "media",
         title: "Press coverage",
         data: {},
@@ -34,7 +42,40 @@ describe("ChronicleService.finalizeReport", () => {
       2020
     );
 
-    expect(report.biggestScandals).toEqual(["Heiya scandal erupts"]);
+    // Only the major/critical discipline scandal is captured — as structured
+    // reference, not text.
+    expect(report.biggestScandals).toHaveLength(1);
+    expect(report.biggestScandals[0].type).toBe("GOVERNANCE_RULING");
+    expect(report.biggestScandals[0].data).toMatchObject({
+      incident: "scandal_reported",
+      status: "major",
+    });
+  });
+
+  it("structured scandal references resolve to display text through resolveEventText", () => {
+    const world = createWorldFixture({ year: 2025 });
+    world.narrative.events.log = [
+      mockEngineEvent({
+        year: 2025,
+        type: "GOVERNANCE_RULING",
+        category: "discipline",
+        data: { incident: "scandal_reported", status: "critical" },
+      }),
+    ];
+
+    const report = ChronicleService.finalizeReport(
+      world,
+      ChronicleService.createEmptyReport(),
+      new Map(),
+      2020
+    );
+
+    const ref = report.biggestScandals[0];
+    const resolved = resolveEventText({
+      type: ref.type,
+      data: ref.data,
+    } as Parameters<typeof resolveEventText>[0]);
+    expect(resolved.title.length).toBeGreaterThan(0);
   });
 
   it("populates greatestRivalries from h2h records, deduping pairs", () => {

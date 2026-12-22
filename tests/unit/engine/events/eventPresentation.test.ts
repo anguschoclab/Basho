@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { presentEvent, defaultImportanceFor } from "@/engine/events/eventPresentation";
+import { presentEvent } from "@/presenters/eventPresentation";
+import { defaultImportanceFor } from "@/engine/events/eventImportance";
+import { enrichEventDataForStorage } from "@/engine/events/domains/context";
+import { resolveEventText } from "@/presenters/eventText";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
@@ -138,10 +141,10 @@ describe("presentEvent — LIFECYCLE_EVENT statuses", () => {
   for (const c of cases) {
     it(`status "${c.status}" produces entity-aware narrative, never bare type text`, () => {
       const world = worldWithEntities();
-      const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+      const presented = presentEvent("LIFECYCLE_EVENT", enrichEventDataForStorage(world, {
         status: c.status,
         ...c.data,
-      });
+      }));
       expect(presented).not.toBeNull();
       expect(presented!.title.length).toBeGreaterThan(0);
       expect(presented!.summary.length).toBeGreaterThan(0);
@@ -157,11 +160,11 @@ describe("presentEvent — LIFECYCLE_EVENT statuses", () => {
   it("requestType machine keys are humanized (request_rest / seek_transfer never render raw)", () => {
     const world = worldWithEntities();
     for (const rt of ["request_rest", "seek_transfer", "mentor_request", "request_intensity", "retirement_consideration", "tactic_dispute"]) {
-      const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+      const presented = presentEvent("LIFECYCLE_EVENT", enrichEventDataForStorage(world, {
         status: "request_granted",
         rikishiId: "r-junior",
         requestType: rt,
-      });
+      }));
       expect(presented).not.toBeNull();
       expect(presented!.summary).not.toContain(rt);
     }
@@ -171,13 +174,13 @@ describe("presentEvent — LIFECYCLE_EVENT statuses", () => {
 describe("presentEvent — AWARD_CONFERRED", () => {
   it("kensho award mentions envelopes and the winner resolved from rikishiId", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "AWARD_CONFERRED", {
+    const presented = presentEvent("AWARD_CONFERRED", enrichEventDataForStorage(world, {
       status: "kensho",
       kensho: 600000,
       envelopes: 10,
       rikishiId: "r-winner",
       heyaId: "h-player",
-    });
+    }));
     expect(presented).not.toBeNull();
     expect(presented!.summary).toMatch(/Asanoyama/);
     expect(presented!.summary).toMatch(/10/);
@@ -186,12 +189,12 @@ describe("presentEvent — AWARD_CONFERRED", () => {
 
   it("special prize mentions the prize kind", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "AWARD_CONFERRED", {
+    const presented = presentEvent("AWARD_CONFERRED", enrichEventDataForStorage(world, {
       status: "special_prize",
       money: 2000000,
       regimen: "Shukun-sho",
       rikishiId: "r-winner",
-    });
+    }));
     expect(presented).not.toBeNull();
     expect(presented!.summary).toMatch(/Asanoyama/);
   });
@@ -200,11 +203,11 @@ describe("presentEvent — AWARD_CONFERRED", () => {
 describe("presentEvent — STRATEGY_SHIFT", () => {
   it("uses intensity and reasoning", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "STRATEGY_SHIFT", {
+    const presented = presentEvent("STRATEGY_SHIFT", enrichEventDataForStorage(world, {
       intensity: "punishing",
       reasoning: "Roster is young and needs hardening",
       heyaId: "h-npc",
-    });
+    }));
     expect(presented).not.toBeNull();
     expect(presented!.summary).toMatch(/punishing/i);
     expect(presented!.title).not.toBe("Strategy Shift");
@@ -214,10 +217,10 @@ describe("presentEvent — STRATEGY_SHIFT", () => {
 describe("presentEvent — unknown lifecycle status fallback", () => {
   it("unknown status with a resolvable rikishi yields entity-aware text — never null, never bare", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+    const presented = presentEvent("LIFECYCLE_EVENT", enrichEventDataForStorage(world, {
       status: "some_future_status",
       rikishiId: "r-junior",
-    });
+    }));
     expect(presented).not.toBeNull();
     expect(presented!.title).not.toBe("Lifecycle Event");
     expect(presented!.summary).not.toBe("Lifecycle Event.");
@@ -229,10 +232,10 @@ describe("presentEvent — unknown lifecycle status fallback", () => {
 
   it("unknown status with heya-only context uses the heya name rather than fabricating a rikishi", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+    const presented = presentEvent("LIFECYCLE_EVENT", enrichEventDataForStorage(world, {
       status: "some_future_status",
       heyaId: "h-npc",
-    });
+    }));
     expect(presented).not.toBeNull();
     expect(presented!.title + " " + presented!.summary).toContain("Nishonoseki");
     expect(presented!.title + " " + presented!.summary).not.toContain("Wakamatsu");
@@ -240,9 +243,9 @@ describe("presentEvent — unknown lifecycle status fallback", () => {
 
   it("unknown status with no resolvable entities returns null — the central fallback stays deterministic", () => {
     const world = worldWithEntities();
-    const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+    const presented = presentEvent("LIFECYCLE_EVENT", enrichEventDataForStorage(world, {
       status: "some_future_status",
-    });
+    }));
     expect(presented).toBeNull();
   });
 });
@@ -370,9 +373,12 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
     const next = resolveImpacts(world, [impact]);
 
     const ev = next.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
-    expect(assertDefined(ev).title).not.toBe("Lifecycle Event");
-    expect(assertDefined(ev).summary).not.toBe("Lifecycle Event.");
-    expect(assertDefined(ev).summary).toMatch(/Wakamatsu/);
+    // Post-relocation the player-facing text is render-resolved — the contract
+    // this test pins is unchanged: never bare type text, always entity-aware.
+    const text = resolveEventText(assertDefined(ev));
+    expect(text.title).not.toBe("Lifecycle Event");
+    expect(text.summary).not.toBe("Lifecycle Event.");
+    expect(text.summary).toMatch(/Wakamatsu/);
   });
 
   it("unspecified importance resolves via policy — NPC mentor assignment becomes minor", () => {
@@ -435,9 +441,11 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
 
     const ev = next.narrative.events.log.find((e) => e.type === "RECORD_BROKEN");
     // The central generic fallback must resolve entities from envelope ids —
-    // never a bare type-only sentence when the world can speak.
-    expect(assertDefined(ev).summary).toContain("Wakamatsu");
-    expect(assertDefined(ev).summary).not.toBe("Record Broken.");
+    // never a bare type-only sentence when the world can speak. Render-side
+    // resolution reads the apply-time-enriched snapshot names.
+    const text = resolveEventText(assertDefined(ev));
+    expect(text.summary).toContain("Wakamatsu");
+    expect(text.summary).not.toBe("Record Broken.");
   });
 
   it("severity in event data drives resolved importance — serious NPC injury_bout becomes major", () => {
@@ -513,12 +521,12 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
 describe("presentEvent — BOUT_RESOLVED", () => {
   it("title carries winner and loser, summary carries the kimarite fact", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BOUT_RESOLVED", {
+    const p = presentEvent("BOUT_RESOLVED", enrichEventDataForStorage(world, {
       winner: "Asanoyama",
       loser: "Wakamatsu",
       kimarite: "yorikiri",
       day: 3,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Asanoyama/);
     expect(p!.title).toMatch(/Wakamatsu/);
@@ -527,24 +535,24 @@ describe("presentEvent — BOUT_RESOLVED", () => {
 
   it("kinboshi is surfaced in the title — it is the bout's headline fact", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BOUT_RESOLVED", {
+    const p = presentEvent("BOUT_RESOLVED", enrichEventDataForStorage(world, {
       winner: "Wakamatsu",
       loser: "Asanoyama",
       kimarite: "hatakikomi",
       isKinboshi: true,
       upset: true,
-    });
+    }));
     expect(p!.title).toMatch(/kinboshi/i);
   });
 
   it("draws present factually, without a winner", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BOUT_RESOLVED", {
+    const p = presentEvent("BOUT_RESOLVED", enrichEventDataForStorage(world, {
       east: "Asanoyama",
       west: "Wakamatsu",
       isDraw: true,
       drawType: "matta",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/draw|matta/i);
   });
@@ -553,22 +561,22 @@ describe("presentEvent — BOUT_RESOLVED", () => {
 describe("presentEvent — GOVERNANCE_RULING", () => {
   it("uses the ruling reason text when present", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "GOVERNANCE_RULING", {
+    const p = presentEvent("GOVERNANCE_RULING", enrichEventDataForStorage(world, {
       status: "minor",
       reason: "Forbidden technique (hansoku) disqualification",
       heyaId: "h-npc",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/hansoku|forbidden technique/i);
   });
 
   it("resolves the rikishi for incident-shaped rulings", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "GOVERNANCE_RULING", {
+    const p = presentEvent("GOVERNANCE_RULING", enrichEventDataForStorage(world, {
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       incident: "oversleeping",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Wakamatsu/);
     expect(p!.summary).toMatch(/oversleeping/i);
@@ -578,21 +586,21 @@ describe("presentEvent — GOVERNANCE_RULING", () => {
 describe("presentEvent — MEDIA_RESPONSE", () => {
   it("meta_shift uses the incident headline and rikishi", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "MEDIA_RESPONSE", {
+    const p = presentEvent("MEDIA_RESPONSE", enrichEventDataForStorage(world, {
       status: "meta_shift",
       incident: "A Tactical Masterclass: Asanoyama Dismantles Wakamatsu",
       shikona: "Asanoyama",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Tactical Masterclass|Asanoyama/);
   });
 
   it("generic response shape presents the response posture", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "MEDIA_RESPONSE", {
+    const p = presentEvent("MEDIA_RESPONSE", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       response: "deflect",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Nishonoseki|deflect/i);
   });
@@ -601,18 +609,18 @@ describe("presentEvent — MEDIA_RESPONSE", () => {
 describe("presentEvent — BASHO_STATUS", () => {
   it("day_advanced carries the day number", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", { status: "day_advanced", day: 2 });
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, { status: "day_advanced", day: 2 }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/2/);
   });
 
   it("callup names the rikishi and division", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "callup",
       shikona: "Wakamatsu",
       division: "juryo",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Wakamatsu/);
     expect(p!.summary).toMatch(/juryo/i);
@@ -620,14 +628,14 @@ describe("presentEvent — BASHO_STATUS", () => {
 
   it("banzuke_movement — cross-division promotion names the rikishi and the new division", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "banzuke_movement",
       rikishiId: "r-junior",
       from: "makushita:Ms5E",
       to: "juryo:J10W",
       kind: "promotion",
       isSekitoriPromotion: true,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/promot/i);
@@ -636,13 +644,13 @@ describe("presentEvent — BASHO_STATUS", () => {
 
   it("banzuke_movement — same-division promotion names the rikishi and direction", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "banzuke_movement",
       rikishiId: "r-junior",
       from: "makuuchi:M10E",
       to: "makuuchi:M3E",
       kind: "promotion",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/promot/i);
@@ -651,13 +659,13 @@ describe("presentEvent — BASHO_STATUS", () => {
 
   it("banzuke_movement — demotion is direction-honest", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "banzuke_movement",
       rikishiId: "r-junior",
       from: "makuuchi:M3E",
       to: "makuuchi:M10W",
       kind: "demotion",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/demot/i);
@@ -666,12 +674,12 @@ describe("presentEvent — BASHO_STATUS", () => {
 
   it("kyujo_return names the rikishi and carries the absence length", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "kyujo_return",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       bashosMissed: 2,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/return|kyujo/i);
@@ -680,27 +688,27 @@ describe("presentEvent — BASHO_STATUS", () => {
 
   it("kyujo_return prefers the producer narrative as summary when present", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "kyujo_return",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       bashosMissed: 1,
       narrative: "Wakamatsu returns to the dohyo, injury finally healed.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toBe("Wakamatsu returns to the dohyo, injury finally healed.");
   });
 
   it("kachi_nokori carries the rikishi and the record facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "kachi_nokori",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       kachiNokori: 5,
       wins: 10,
       losses: 5,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.summary).toMatch(/10-5/);
@@ -711,13 +719,13 @@ describe("presentEvent — BASHO_STATUS", () => {
 describe("presentEvent — DEGEIKO_COMPLETED", () => {
   it("names both stables and the delegation size", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "DEGEIKO_COMPLETED", {
+    const p = presentEvent("DEGEIKO_COMPLETED", enrichEventDataForStorage(world, {
       heya: "Nishonoseki",
       heyaId: "h-npc",
       targetHeya: "Isegahama",
       targetHeyaId: "h-player",
       rikishiIds: ["r-junior", "r-mentor"],
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/Isegahama/);
@@ -728,12 +736,12 @@ describe("presentEvent — DEGEIKO_COMPLETED", () => {
 describe("presentEvent — POLITICAL_FAVOR_REDEEMED", () => {
   it("names the stable and carries the favor facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "POLITICAL_FAVOR_REDEEMED", {
+    const p = presentEvent("POLITICAL_FAVOR_REDEEMED", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       favorId: "matchmaking_avoid",
       cost: 15,
       incident: "Spent faction favor: Matchmaking Influence",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/Matchmaking Influence/);
@@ -743,11 +751,11 @@ describe("presentEvent — POLITICAL_FAVOR_REDEEMED", () => {
 describe("presentEvent — NPC_MANAGER_DECISION strategy shape", () => {
   it("the strategy/ambition declaration shape resolves to heya-aware text", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+    const p = presentEvent("NPC_MANAGER_DECISION", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       strategy: "rebuild",
       ambition: 0.7,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
     expect(p!.title + " " + p!.summary).toMatch(/rebuild/i);
@@ -757,12 +765,12 @@ describe("presentEvent — NPC_MANAGER_DECISION strategy shape", () => {
 describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
   it("gomenfuda_posted resolves the rikishi entity, never the bare type", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "gomenfuda_posted",
       rikishiId: "r-junior",
       heyaId: "h-npc",
       reason: "injury",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/gomenfuda/i);
@@ -770,11 +778,11 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 
   it("jsa_sanction_warning resolves the heya entity when no rikishi is threaded", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "jsa_sanction_warning",
       heyaId: "h-npc",
       withdrawalCount: 3,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Nishonoseki/);
     expect(p!.title).toMatch(/sanction/i);
@@ -782,12 +790,12 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 
   it("sekitori_presser names the promotee", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "sekitori_presser",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       incident: "Sekitori Promotion Press Conference",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).not.toBe("Basho Status");
@@ -795,12 +803,12 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 
   it("ozeki_promotion is entity-aware", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "ozeki_promotion",
       rikishiId: "r-junior",
       wins: 12,
       losses: 3,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/ozeki/i);
@@ -808,10 +816,10 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 
   it("an unknown future status with a resolvable entity still never renders bare", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "some_future_status",
       rikishiId: "r-junior",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/some future status/i);
@@ -819,7 +827,7 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 
   it("an unknown status with no resolvable entity returns null (no fabrication)", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", { status: "some_future_status" });
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, { status: "some_future_status" }));
     expect(p).toBeNull();
   });
 });
@@ -827,13 +835,13 @@ describe("presentEvent — BASHO_STATUS tail (D17 measured offenders)", () => {
 describe("presentEvent — TRAINING_UPDATE", () => {
   it("the milestone shape names the rikishi and the power facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "TRAINING_UPDATE", {
+    const p = presentEvent("TRAINING_UPDATE", enrichEventDataForStorage(world, {
       status: "technique",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       intensity: "intensive",
       score: 65,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).not.toBe("Training Update");
@@ -842,13 +850,13 @@ describe("presentEvent — TRAINING_UPDATE", () => {
 
   it("the cultural-friction debuff shape is entity-aware", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "TRAINING_UPDATE", {
+    const p = presentEvent("TRAINING_UPDATE", enrichEventDataForStorage(world, {
       status: "debuff",
       rikishiId: "r-junior",
       shikona: "Wakamatsu",
       incident: "cultural_friction",
       score: -5,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title + " " + p!.summary).toMatch(/cultural friction/i);
@@ -858,11 +866,11 @@ describe("presentEvent — TRAINING_UPDATE", () => {
 describe("presentEvent — KESHO_CREATED", () => {
   it("resolves the rikishi for the first-kesho title", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "KESHO_CREATED", {
+    const p = presentEvent("KESHO_CREATED", enrichEventDataForStorage(world, {
       rikishiId: "r-junior",
       heyaId: "h-npc",
       tier: "juryo",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title).toMatch(/kesho/i);
@@ -872,11 +880,11 @@ describe("presentEvent — KESHO_CREATED", () => {
 describe("presentEvent — SPARRING_RIVALRY_SEEDED", () => {
   it("names both partners", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "SPARRING_RIVALRY_SEEDED", {
+    const p = presentEvent("SPARRING_RIVALRY_SEEDED", enrichEventDataForStorage(world, {
       shikona: "Wakamatsu",
       rival: "Takanoryu",
       tone: "fierce",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Wakamatsu/);
     expect(p!.title + " " + p!.summary).toMatch(/Takanoryu/);
@@ -886,14 +894,14 @@ describe("presentEvent — SPARRING_RIVALRY_SEEDED", () => {
 describe("presentEvent — RECORD_BROKEN", () => {
   it("the annual-wins shape names the record holder and the facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "RECORD_BROKEN", {
+    const p = presentEvent("RECORD_BROKEN", enrichEventDataForStorage(world, {
       status: "annual_wins_record",
       incident: "Annual Wins Record",
       shikona: "Asanoyama",
       rikishiId: "r-winner",
       wins: 82,
       previousHolder: "Oginohana",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Asanoyama/);
     expect(p!.title + " " + p!.summary).toMatch(/82/);
@@ -901,10 +909,10 @@ describe("presentEvent — RECORD_BROKEN", () => {
 
   it("the generic all-time shape falls back to the incident text", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "RECORD_BROKEN", {
+    const p = presentEvent("RECORD_BROKEN", enrichEventDataForStorage(world, {
       rikishiName: "Wakamatsu",
       incident: "A new entry has been added to the All-Time Record books for Wakamatsu.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Record Broken");
     expect(p!.summary).toMatch(/All-Time Record/);
@@ -914,9 +922,9 @@ describe("presentEvent — RECORD_BROKEN", () => {
 describe("presentEvent — GLOBAL_CUP_START", () => {
   it("carries the cup facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "GLOBAL_CUP_START", {
+    const p = presentEvent("GLOBAL_CUP_START", enrichEventDataForStorage(world, {
       incident: "The Worlds Exhibition 2026 has begun! 8 elite wrestlers enter the dohyo.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Global Cup Start");
     expect(p!.summary).toMatch(/Worlds Exhibition/);
@@ -926,10 +934,10 @@ describe("presentEvent — GLOBAL_CUP_START", () => {
 describe("presentEvent — WORLD_META_EVOLUTION", () => {
   it("names the era and carries the narrative", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "WORLD_META_EVOLUTION", {
+    const p = presentEvent("WORLD_META_EVOLUTION", enrichEventDataForStorage(world, {
       status: "explosive",
       incident: "The 'Tsuppari Rush'. A high-impact meta where pushing overwhelms technical defenses.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("World Meta Evolution");
     expect(p!.summary).toMatch(/Tsuppari Rush/);
@@ -939,12 +947,12 @@ describe("presentEvent — WORLD_META_EVOLUTION", () => {
 describe("presentEvent — FINANCIAL_ALERT incident-only shape", () => {
   it("the insolvency shape (no reason key) still presents", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FINANCIAL_ALERT", {
+    const p = presentEvent("FINANCIAL_ALERT", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       heyaname: "Nishonoseki",
       incident: "insolvency",
       money: -500000,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/insolvency/i);
   });
@@ -953,7 +961,7 @@ describe("presentEvent — FINANCIAL_ALERT incident-only shape", () => {
 describe("presentEvent — OYAKATA_MOOD_SHIFT", () => {
   it("renders the mood fact without fabrication", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "OYAKATA_MOOD_SHIFT", { newMood: "furious" });
+    const p = presentEvent("OYAKATA_MOOD_SHIFT", enrichEventDataForStorage(world, { newMood: "furious" }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/furious/i);
   });
@@ -962,11 +970,11 @@ describe("presentEvent — OYAKATA_MOOD_SHIFT", () => {
 describe("presentEvent — RECRUIT_DISCOVERED window shapes", () => {
   it("window_opened is heya-aware", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "RECRUIT_DISCOVERED", {
+    const p = presentEvent("RECRUIT_DISCOVERED", enrichEventDataForStorage(world, {
       status: "window_opened",
       heyaId: "h-player",
       incident: "mid_interim",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Recruit Discovered");
     expect(p!.title + " " + p!.summary).toMatch(/window/i);
@@ -976,12 +984,12 @@ describe("presentEvent — RECRUIT_DISCOVERED window shapes", () => {
 describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
   it("CRISIS_RESPONSE resolves the heya and the crisis", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "CRISIS_RESPONSE", {
+    const p = presentEvent("CRISIS_RESPONSE", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       crisisId: "dojo_duel",
       choiceId: "accept",
       reputationChange: -2,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Nishonoseki/);
     expect(p!.title + " " + p!.summary).toMatch(/crisis|dojo duel/i);
@@ -989,11 +997,11 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("FACILITY_DEGRADED names the stable and the cause", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FACILITY_DEGRADED", {
+    const p = presentEvent("FACILITY_DEGRADED", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       heyaname: "Nishonoseki",
       reason: "insufficient_funds_for_maintenance",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Nishonoseki/);
     expect(p!.title + " " + p!.summary).toMatch(/maintenance|funds/i);
@@ -1001,11 +1009,11 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("PRE_BASHO_JOURNALISM carries the headline facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "PRE_BASHO_JOURNALISM", {
+    const p = presentEvent("PRE_BASHO_JOURNALISM", enrichEventDataForStorage(world, {
       headlines: ["Wakamatsu favored for the yusho", "Injury report: two sekitori doubtful"],
       year: 2026,
       week: 12,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Pre Basho Journalism");
     expect(p!.summary).toMatch(/Wakamatsu favored/);
@@ -1013,11 +1021,11 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("GLOBAL_CUP_FINALE names the champion", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "GLOBAL_CUP_FINALE", {
+    const p = presentEvent("GLOBAL_CUP_FINALE", enrichEventDataForStorage(world, {
       winnerId: "r-winner",
       winnerName: "Asanoyama",
       incident: "The Worlds Exhibition has concluded. Asanoyama has been crowned the Global Champion of 2026.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).toMatch(/Asanoyama/);
     expect(p!.title).not.toBe("Global Cup Finale");
@@ -1025,11 +1033,11 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("DEGEIKO_COMPLETED degrades to delegation facts when neither stable resolves", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "DEGEIKO_COMPLETED", {
+    const p = presentEvent("DEGEIKO_COMPLETED", enrichEventDataForStorage(world, {
       heyaId: "h-dissolved",
       targetHeyaId: "h-also-dissolved",
       rikishiIds: ["r-junior", "r-mentor", "r-partner"],
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Degeiko Completed");
     expect(p!.summary).toMatch(/3/);
@@ -1037,11 +1045,11 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("DEGEIKO_SCHEDULED degrades to delegation facts when neither stable resolves", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "DEGEIKO_SCHEDULED", {
+    const p = presentEvent("DEGEIKO_SCHEDULED", enrichEventDataForStorage(world, {
       heyaId: "h-dissolved",
       targetHeyaId: "h-also-dissolved",
       rikishiIds: ["r-junior"],
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Degeiko Scheduled");
     expect(p!.summary).toMatch(/1/);
@@ -1049,12 +1057,12 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("FINANCIAL_ALERT decision-only shape (weight-journey funding awareness) presents factually", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FINANCIAL_ALERT", {
+    const p = presentEvent("FINANCIAL_ALERT", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       decision: "weight_journey_funding_awareness",
       rikishiId: "r-junior",
       funds: 1200000,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Financial Alert");
     expect(p!.title + " " + p!.summary).toMatch(/weight journey/i);
@@ -1062,10 +1070,10 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("BASHO_STATUS entity-less status with self-contained incident still never renders bare", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "phase_transition",
       incident: "The Tatsunami faction participated in the bi-annual JSA board elections.",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title).not.toBe("Basho Status");
     expect(p!.summary).toMatch(/Tatsunami/);
@@ -1073,7 +1081,7 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 
   it("BASHO_STATUS entity-less status without incident still returns null (no fabrication)", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", { status: "phase_transition" });
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, { status: "phase_transition" }));
     expect(p).toBeNull();
   });
 });
@@ -1081,12 +1089,12 @@ describe("presentEvent — residual tail shapes (3-basho measurement)", () => {
 describe("presentEvent — MEDICAL_REPORT", () => {
   it("carries severity and posture with the rikishi resolved", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "MEDICAL_REPORT", {
+    const p = presentEvent("MEDICAL_REPORT", enrichEventDataForStorage(world, {
       rikishiId: "r-junior",
       heyaId: "h-npc",
       severity: "moderate",
       posture: "conservative",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Wakamatsu/);
     expect(p!.summary).toMatch(/moderate/i);
@@ -1096,11 +1104,11 @@ describe("presentEvent — MEDICAL_REPORT", () => {
 describe("presentEvent — WELFARE_COMPLIANCE", () => {
   it("names the heya, status, and reason", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "WELFARE_COMPLIANCE", {
+    const p = presentEvent("WELFARE_COMPLIANCE", enrichEventDataForStorage(world, {
       heyaname: "Nishonoseki",
       status: "watch",
       reason: "serious_injuries+2|misfortune",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/watch/i);
@@ -1110,11 +1118,11 @@ describe("presentEvent — WELFARE_COMPLIANCE", () => {
 describe("presentEvent — NPC_MANAGER_DECISION", () => {
   it("uses the decision text and resolves the heya", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+    const p = presentEvent("NPC_MANAGER_DECISION", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       decision: "Issued a public statement",
       category: "media",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/public statement/i);
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
@@ -1124,13 +1132,13 @@ describe("presentEvent — NPC_MANAGER_DECISION", () => {
 describe("presentEvent — DEGEIKO_SCHEDULED", () => {
   it("names both stables and the delegation size", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "DEGEIKO_SCHEDULED", {
+    const p = presentEvent("DEGEIKO_SCHEDULED", enrichEventDataForStorage(world, {
       heya: "Nishonoseki",
       heyaId: "h-npc",
       targetHeya: "Isegahama",
       targetHeyaId: "h-player",
       rikishiIds: ["r-junior", "r-mentor", "r-partner"],
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/Isegahama/);
@@ -1141,12 +1149,12 @@ describe("presentEvent — DEGEIKO_SCHEDULED", () => {
 describe("presentEvent — SANSHO_CONDITIONAL", () => {
   it("names the prize and rikishi", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "SANSHO_CONDITIONAL", {
+    const p = presentEvent("SANSHO_CONDITIONAL", enrichEventDataForStorage(world, {
       status: "sansho_conditional",
       prize: "Shukun-sho",
       shikona: "Asanoyama",
       condition: "secured",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/Shukun-sho/);
     expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
@@ -1156,12 +1164,12 @@ describe("presentEvent — SANSHO_CONDITIONAL", () => {
 describe("presentEvent — RETIREMENT_ANNOUNCED", () => {
   it("carries the career facts — rank, wins, age", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "RETIREMENT_ANNOUNCED", {
+    const p = presentEvent("RETIREMENT_ANNOUNCED", enrichEventDataForStorage(world, {
       rikishiId: "r-winner",
       rankAtRetirement: "yokozuna",
       careerWins: 409,
       age: 34,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
     expect(p!.summary).toMatch(/409/);
@@ -1172,11 +1180,11 @@ describe("presentEvent — RETIREMENT_ANNOUNCED", () => {
 describe("presentEvent — MANAGEMENT_DECISION", () => {
   it("presents the training direction factually", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "MANAGEMENT_DECISION", {
+    const p = presentEvent("MANAGEMENT_DECISION", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       intensity: "balanced",
       focus: "technique",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/balanced|technique/i);
@@ -1186,11 +1194,11 @@ describe("presentEvent — MANAGEMENT_DECISION", () => {
 describe("presentEvent — FACILITY_UPGRADED without producer text", () => {
   it("falls back to the incident or upgrade facts, never the bare type", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FACILITY_UPGRADED", {
+    const p = presentEvent("FACILITY_UPGRADED", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       facility: "training",
       level: 3,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/training|3/);
   });
@@ -1199,10 +1207,10 @@ describe("presentEvent — FACILITY_UPGRADED without producer text", () => {
 describe("presentEvent — RIVALRY_HEAT_SPIKE", () => {
   it("names both rikishi", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "RIVALRY_HEAT_SPIKE", {
+    const p = presentEvent("RIVALRY_HEAT_SPIKE", enrichEventDataForStorage(world, {
       winner: "Asanoyama",
       loser: "Wakamatsu",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
     expect(p!.title + " " + p!.summary).toMatch(/Wakamatsu/);
@@ -1221,8 +1229,9 @@ describe("integration — residual types never render bare through the resolver"
       .build();
     const next = resolveImpacts(world, [impact]);
     const ev = next.narrative.events.log.find((e) => e.type === "BOUT_RESOLVED");
-    expect(assertDefined(ev).title).not.toBe("Bout Resolved");
-    expect(assertDefined(ev).title).toMatch(/Asanoyama/);
+    const text = resolveEventText(assertDefined(ev));
+    expect(text.title).not.toBe("Bout Resolved");
+    expect(text.title).toMatch(/Asanoyama/);
   });
 
   it("DEGEIKO_SCHEDULED title is not the humanized type name", () => {
@@ -1238,19 +1247,19 @@ describe("integration — residual types never render bare through the resolver"
       .build();
     const next = resolveImpacts(world, [impact]);
     const ev = next.narrative.events.log.find((e) => e.type === "DEGEIKO_SCHEDULED");
-    expect(ev!.title).not.toBe("Degeiko Scheduled");
+    expect(resolveEventText(ev!).title).not.toBe("Degeiko Scheduled");
   });
 });
 
 describe("presentEvent — residual producer shapes (second pass)", () => {
   it("NPC_MANAGER_DECISION action shape uses the action and reasoning facts", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+    const p = presentEvent("NPC_MANAGER_DECISION", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       archetype: "gambler",
       action: "sponsor_recruited",
       sponsor: "House of Endo",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/sponsor recruited|House of Endo/i);
@@ -1258,12 +1267,12 @@ describe("presentEvent — residual producer shapes (second pass)", () => {
 
   it("FACILITY_UPGRADED axis shape carries the axis movement", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FACILITY_UPGRADED", {
+    const p = presentEvent("FACILITY_UPGRADED", enrichEventDataForStorage(world, {
       heyaname: "Nishonoseki",
       axis: "training",
       from: 44,
       to: 49,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/training/);
     expect(p!.summary).toMatch(/44/);
@@ -1272,12 +1281,12 @@ describe("presentEvent — residual producer shapes (second pass)", () => {
 
   it("FINANCIAL_ALERT uses the producer reason text", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "FINANCIAL_ALERT", {
+    const p = presentEvent("FINANCIAL_ALERT", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       status: "critical",
       reason: "Association bridge grant covers the operating deficit.",
       money: 2000000,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.summary).toMatch(/bridge grant/i);
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
@@ -1285,24 +1294,24 @@ describe("presentEvent — residual producer shapes (second pass)", () => {
 
   it("PHASE_TRANSITION names the transition and basho", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "PHASE_TRANSITION", {
+    const p = presentEvent("PHASE_TRANSITION", enrichEventDataForStorage(world, {
       from: "pre_basho",
       to: "active_basho",
       basho: "hatsu",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/hatsu/i);
   });
 
   it("BASHO_STATUS nakabi_checkpoint names the leader", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "nakabi_checkpoint",
       leaderShikona: "Asanoyama",
       leaderWins: 7,
       leaderLosses: 0,
       undefeatedCount: 36,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
     expect(p!.summary).toMatch(/7-0/);
@@ -1310,10 +1319,10 @@ describe("presentEvent — residual producer shapes (second pass)", () => {
 
   it("BASHO_STATUS meta_shift does not fall through bare", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "meta_shift",
       incident: "monthly_boundary",
-    });
+    }));
     expect(p).not.toBeNull();
   });
 });
@@ -1321,12 +1330,12 @@ describe("presentEvent — residual producer shapes (second pass)", () => {
 describe("presentEvent — third-pass residual shapes", () => {
   it("BASHO_STATUS exhibition_tour names the tour and scale", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "BASHO_STATUS", {
+    const p = presentEvent("BASHO_STATUS", enrichEventDataForStorage(world, {
       status: "exhibition_tour",
       month: 2,
       participantCount: 70,
       tourDays: 12,
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/tour/i);
     expect(p!.summary).toMatch(/70/);
@@ -1334,12 +1343,12 @@ describe("presentEvent — third-pass residual shapes", () => {
 
   it("NPC_MANAGER_DECISION recruitment-bid shape names candidate and stable", () => {
     const world = worldWithEntities();
-    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+    const p = presentEvent("NPC_MANAGER_DECISION", enrichEventDataForStorage(world, {
       heyaId: "h-npc",
       candidateName: "Kazeryu",
       bidAmount: 6500000,
       strategy: "recruitment_bidding",
-    });
+    }));
     expect(p).not.toBeNull();
     expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
     expect(p!.summary).toMatch(/Kazeryu/);
@@ -1392,7 +1401,7 @@ describe("bare-title regression guard", () => {
     "$type never falls back to the bare humanized-type title",
     ({ type, data }) => {
       const world = worldWithEntities();
-      const p = presentEvent(world, type, data);
+      const p = presentEvent(type, enrichEventDataForStorage(world, data as NarrativeContext));
       expect(p, `${type} returned null presentation`).not.toBeNull();
       expect(p!.title).not.toBe(humanize(type));
     },

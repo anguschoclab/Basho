@@ -264,10 +264,17 @@ export interface EngineEvent {
   rikishiId?: Id;
 
   // Content
-  /** Title of the event. */
-  title: string;
-  /** Summary description of the event. */
-  summary: string;
+  /**
+   * Producer-authored display title — present ONLY for events whose producer
+   * wrote prose into `data.title`/`data.summary` at log time (the authored-
+   * content tier). Centrally-resolved events carry no frozen text; display
+   * text is derived at render time by `resolveEventText` in the presenter
+   * layer from the structured payload (type + data incl. apply-time-enriched
+   * names), so simulation state never freezes presentation-policy output.
+   */
+  title?: string;
+  /** Summary description — same authored-content-only contract as `title`. */
+  summary?: string;
 
   // Data Payload
   /** Narrative context data for this event. */

@@ -78,7 +78,10 @@ export const ChronicleService = {
           e.data?.incident === "scandal_reported" &&
           (e.data?.status === "major" || e.data?.status === "critical")
       )
-      .map((e) => e.title)
+      .map((e) => ({
+        type: e.type,
+        data: (e.data ?? {}) as Record<string, unknown>,
+      }))
       .slice(-10);
 
     // Greatest rivalries — dedupe h2h pairs (A→B and B→A collapse into one

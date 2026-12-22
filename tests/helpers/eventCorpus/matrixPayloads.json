@@ -1,0 +1,740 @@
+{
+  "AWARD_CONFERRED/kensho": [
+    {
+      "envelopes": 23,
+      "kensho": 1610000,
+      "status": "kensho"
+    },
+    {
+      "envelopes": 24,
+      "kensho": 1680000,
+      "status": "kensho"
+    },
+    {
+      "envelopes": 26,
+      "kensho": 1820000,
+      "status": "kensho"
+    },
+    {
+      "envelopes": 22,
+      "kensho": 1540000,
+      "status": "kensho"
+    }
+  ],
+  "BASHO_STATUS/callup": [
+    {
+      "callupId": "RK-E346052D",
+      "callupShikona": "Teraumi",
+      "day": 7,
+      "division": "sandanme",
+      "rikishiId": "RK-E346052D",
+      "role": "called_up",
+      "shikona": "Teraumi",
+      "status": "callup"
+    }
+  ],
+  "BASHO_STATUS/day_advanced": [
+    {
+      "day": 2,
+      "status": "day_advanced"
+    },
+    {
+      "day": 3,
+      "status": "day_advanced"
+    },
+    {
+      "day": 4,
+      "status": "day_advanced"
+    },
+    {
+      "day": 5,
+      "status": "day_advanced"
+    }
+  ],
+  "BOUT_RESOLVED/-": [
+    {
+      "careerPhase": "peak",
+      "day": 1,
+      "duration": 10,
+      "east": "Gosho",
+      "eastRikishiId": "RK-03C5361B",
+      "isKinboshi": false,
+      "kimarite": "oshidashi",
+      "loser": "Gosho",
+      "loserId": "RK-03C5361B",
+      "rikishiId": "RK-03C5361B",
+      "shikona": "Gosho",
+      "upset": false,
+      "west": "Takesakura",
+      "westRikishiId": "RK-00C53162",
+      "winner": "Takesakura",
+      "winnerId": "RK-00C53162"
+    },
+    {
+      "careerPhase": "peak",
+      "day": 1,
+      "duration": 20,
+      "east": "Barutohana",
+      "eastRikishiId": "RK-15C313DA",
+      "isKinboshi": false,
+      "kimarite": "uwatenage",
+      "loser": "Barutohana",
+      "loserId": "RK-15C313DA",
+      "rikishiId": "RK-15C313DA",
+      "shikona": "Barutohana",
+      "upset": false,
+      "west": "Terasho",
+      "westRikishiId": "RK-02C53488",
+      "winner": "Terasho",
+      "winnerId": "RK-02C53488"
+    },
+    {
+      "careerPhase": "peak",
+      "day": 1,
+      "duration": 6,
+      "east": "Kotosora",
+      "eastRikishiId": "RK-13C310B4",
+      "isKinboshi": false,
+      "kimarite": "sukuinage",
+      "loser": "Kotosora",
+      "loserId": "RK-13C310B4",
+      "rikishiId": "RK-13C310B4",
+      "shikona": "Kotosora",
+      "upset": false,
+      "west": "Tsukiuni",
+      "westRikishiId": "RK-16C3156D",
+      "winner": "Tsukiuni",
+      "winnerId": "RK-16C3156D"
+    },
+    {
+      "careerPhase": "peak",
+      "day": 1,
+      "duration": 78,
+      "east": "Asaknoshin",
+      "eastRikishiId": "RK-11C30D8E",
+      "isKinboshi": false,
+      "kimarite": "shitatehineri",
+      "loser": "Barutoryu",
+      "loserId": "RK-14C31247",
+      "rikishiId": "RK-11C30D8E",
+      "shikona": "Asaknoshin",
+      "upset": true,
+      "west": "Barutoryu",
+      "westRikishiId": "RK-14C31247",
+      "winner": "Asaknoshin",
+      "winnerId": "RK-11C30D8E"
+    }
+  ],
+  "CULTURAL_ACTION/-": [
+    {
+      "actionKey": "auto:birthday:person:rikishi:RK-BEC22742:2026",
+      "date": "2026-01-02",
+      "heyaId": "HY-10B26DD3",
+      "observance": "birthday",
+      "personId": "person:rikishi:RK-BEC22742",
+      "summary": "Kaiyama's birthday falls on 2026-01-02. The stable marks it as a cultural observance, not a competitive omen.",
+      "title": "Kaiyama observes a birthday"
+    },
+    {
+      "action": "consultation",
+      "cost": 30000,
+      "heya": "Oshima",
+      "heyaId": "HY-BFEAA11A",
+      "personId": "person:rikishi:RK-B7426EED",
+      "readingDetail": "Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture \u2014 Tokyo \u2192 Fukuoka: west (caution); Tokyo \u2192 Nagoya: west (caution); Tokyo \u2192 Osaka: west (caution). Mandatory basho travel is never optional; h\u014digaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.",
+      "readingHeadline": "Nine Star Ki: 2 black earth",
+      "sentiment": "neutral",
+      "summary": "Annual board center 2, monthly board center 9. Favorable directions: none this period; caution directions: north, northeast, east, southeast, south, southwest, west, northwest. Regional travel texture \u2014 Tokyo \u2192 Fukuoka: west (caution); Tokyo \u2192 Nagoya: west (caution); Tokyo \u2192 Osaka: west (caution). Mandatory basho travel is never optional; h\u014digaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.",
+      "title": "Nine Star Ki: 2 black earth",
+      "tradition": "nineStarKi"
+    },
+    {
+      "actionKey": "auto:birthday:person:rikishi:RK-C9C8F458:2026",
+      "date": "2026-01-23",
+      "heyaId": "HY-10B26DD3",
+      "observance": "birthday",
+      "personId": "person:rikishi:RK-C9C8F458",
+      "summary": "Terutake's birthday falls on 2026-01-23. The stable marks it as a cultural observance, not a competitive omen.",
+      "title": "Terutake observes a birthday"
+    },
+    {
+      "actionKey": "auto:birthday:person:rikishi:RK-4EE1CA9D:2026",
+      "date": "2026-01-28",
+      "heyaId": "HY-10B26DD3",
+      "observance": "birthday",
+      "personId": "person:rikishi:RK-4EE1CA9D",
+      "summary": "Hiromatsu's birthday falls on 2026-01-28. The stable marks it as a cultural observance, not a competitive omen.",
+      "title": "Hiromatsu observes a birthday"
+    }
+  ],
+  "FACILITY_UPGRADED/-": [
+    {
+      "description": "Sakaigawa has established a Youth Academy for developing young prospects.",
+      "eventId": "youth_academy_built",
+      "incident": "The academy can hold up to 3 prospects at a time.",
+      "title": "Youth Academy Established"
+    },
+    {
+      "description": "Tamanoi has established a Youth Academy for developing young prospects.",
+      "eventId": "youth_academy_built",
+      "incident": "The academy can hold up to 3 prospects at a time.",
+      "title": "Youth Academy Established"
+    },
+    {
+      "description": "Musashigawa has established a Youth Academy for developing young prospects.",
+      "eventId": "youth_academy_built",
+      "incident": "The academy can hold up to 3 prospects at a time.",
+      "title": "Youth Academy Established"
+    },
+    {
+      "description": "Sadogatake has established a Youth Academy for developing young prospects.",
+      "eventId": "youth_academy_built",
+      "incident": "The academy can hold up to 3 prospects at a time.",
+      "title": "Youth Academy Established"
+    }
+  ],
+  "FINANCIAL_ALERT/critical": [
+    {
+      "heyaId": "HY-2BE2FC59",
+      "incident": "emergency_sponsor_drive",
+      "money": 250000,
+      "reason": "Emergency supporter drive raises stopgap funds.",
+      "status": "critical"
+    },
+    {
+      "heyaId": "HY-29E2F933",
+      "incident": "association_bridge_grant",
+      "money": 2000000,
+      "reason": "Association bridge grant covers the operating deficit.",
+      "status": "critical"
+    }
+  ],
+  "GOVERNANCE_RULING/-": [
+    {
+      "incident": "curfew_violation",
+      "rikishiId": "RK-482D0C46",
+      "shikona": "Takazan"
+    },
+    {
+      "bashoName": "hatsu",
+      "day": 1,
+      "incident": "oversleeping",
+      "rikishiId": "RK-4C318FC0",
+      "shikona": "Asamaru",
+      "year": 2026
+    },
+    {
+      "bashoName": "hatsu",
+      "day": 2,
+      "incident": "oversleeping",
+      "rikishiId": "RK-A43107E3",
+      "shikona": "Asanami",
+      "year": 2026
+    },
+    {
+      "bashoName": "hatsu",
+      "day": 2,
+      "incident": "oversleeping",
+      "rikishiId": "RK-4BDF874D",
+      "shikona": "Nishikitake",
+      "year": 2026
+    }
+  ],
+  "GOVERNANCE_RULING/minor": [
+    {
+      "delta": 5,
+      "incident": "scandal_reported",
+      "reason": "Forbidden technique (hansoku) disqualification",
+      "score": 5,
+      "status": "minor"
+    },
+    {
+      "delta": 5,
+      "incident": "scandal_reported",
+      "reason": "Forbidden technique (hansoku) disqualification",
+      "score": 5,
+      "status": "minor"
+    },
+    {
+      "delta": 5,
+      "incident": "scandal_reported",
+      "reason": "Forbidden technique (hansoku) disqualification",
+      "score": 5,
+      "status": "minor"
+    }
+  ],
+  "LIFECYCLE_EVENT/injury_aggravated": [
+    {
+      "reason": "Competed while injured",
+      "rikishiId": "RK-4D3E5D46",
+      "score": 3,
+      "severity": "moderate",
+      "shikona": "Takashima",
+      "status": "injury_aggravated"
+    },
+    {
+      "reason": "Competed while injured",
+      "rikishiId": "RK-E7AC517E",
+      "score": 3,
+      "severity": "minor",
+      "shikona": "Hakuryu",
+      "status": "injury_aggravated"
+    }
+  ],
+  "LIFECYCLE_EVENT/injury_bout": [
+    {
+      "reason": "Bout impact",
+      "rikishiId": "RK-224C96F9",
+      "score": 2,
+      "severity": "moderate",
+      "shikona": "Nishiryu",
+      "status": "injury_bout"
+    },
+    {
+      "reason": "Bout impact",
+      "rikishiId": "RK-FDC52CA9",
+      "score": 2,
+      "severity": "minor",
+      "shikona": "Nishikisakura",
+      "status": "injury_bout"
+    },
+    {
+      "reason": "Bout impact",
+      "rikishiId": "RK-D0C8FF5D",
+      "score": 2,
+      "severity": "minor",
+      "shikona": "Moriuni",
+      "status": "injury_bout"
+    },
+    {
+      "reason": "Bout impact",
+      "rikishiId": "RK-266CF0F0",
+      "score": 2,
+      "severity": "minor",
+      "shikona": "Komizu",
+      "status": "injury_bout"
+    }
+  ],
+  "LIFECYCLE_EVENT/mentor_assigned": [
+    {
+      "heyaId": "HY-11B26F66",
+      "mentorId": "RK-A8334CC6",
+      "rikishiId": "RK-B544AA5E",
+      "status": "mentor_assigned"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "mentorId": "RK-A8334CC6",
+      "rikishiId": "RK-DA34ADE1",
+      "status": "mentor_assigned"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "mentorId": "RK-A8334CC6",
+      "rikishiId": "RK-DB392CA2",
+      "status": "mentor_assigned"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "mentorId": "RK-A8334CC6",
+      "rikishiId": "RK-CA481C69",
+      "status": "mentor_assigned"
+    }
+  ],
+  "LIFECYCLE_EVENT/recovery": [
+    {
+      "heyaId": "HY-2BE2FC59",
+      "rikishiId": "RK-A6310B09",
+      "shikona": "Wakakumo",
+      "status": "recovery"
+    },
+    {
+      "heyaId": "HY-2DE53E16",
+      "rikishiId": "RK-DC45FA28",
+      "shikona": "Kiyoume",
+      "status": "recovery"
+    },
+    {
+      "heyaId": "HY-2CE53C83",
+      "rikishiId": "RK-BFC228D5",
+      "shikona": "Teraishi",
+      "status": "recovery"
+    },
+    {
+      "heyaId": "HY-32E3075E",
+      "rikishiId": "RK-BDC225AF",
+      "shikona": "Ohozan",
+      "status": "recovery"
+    }
+  ],
+  "LIFECYCLE_EVENT/request_denied": [
+    {
+      "heyaId": "HY-12B270F9",
+      "requestType": "request_intensity",
+      "rikishiId": "RK-542F5DC1",
+      "status": "request_denied"
+    },
+    {
+      "heyaId": "HY-12B270F9",
+      "requestType": "request_intensity",
+      "rikishiId": "RK-4C3C1D1C",
+      "status": "request_denied"
+    },
+    {
+      "heyaId": "HY-12B270F9",
+      "requestType": "request_intensity",
+      "rikishiId": "RK-E036F5EA",
+      "status": "request_denied"
+    },
+    {
+      "heyaId": "HY-12B270F9",
+      "requestType": "request_intensity",
+      "rikishiId": "RK-BBC22289",
+      "status": "request_denied"
+    }
+  ],
+  "LIFECYCLE_EVENT/request_granted": [
+    {
+      "heyaId": "HY-11B26F66",
+      "requestType": "mentor_request",
+      "rikishiId": "RK-B544AA5E",
+      "status": "request_granted"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "requestType": "mentor_request",
+      "rikishiId": "RK-DB392CA2",
+      "status": "request_granted"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "requestType": "mentor_request",
+      "rikishiId": "RK-CA481C69",
+      "status": "request_granted"
+    },
+    {
+      "heyaId": "HY-11B26F66",
+      "requestType": "mentor_request",
+      "rikishiId": "RK-36CBDE86",
+      "status": "request_granted"
+    }
+  ],
+  "LIFECYCLE_EVENT/sparring_pair_assigned": [
+    {
+      "aId": "RK-3D1C1243",
+      "bId": "RK-CDC6BC0D",
+      "heyaId": "HY-11B26F66",
+      "status": "sparring_pair_assigned"
+    },
+    {
+      "aId": "RK-A43107E3",
+      "bId": "RK-01C7718C",
+      "heyaId": "HY-11B26F66",
+      "status": "sparring_pair_assigned"
+    },
+    {
+      "aId": "RK-A8334CC6",
+      "bId": "RK-23E709F4",
+      "heyaId": "HY-11B26F66",
+      "status": "sparring_pair_assigned"
+    },
+    {
+      "aId": "RK-223D0730",
+      "bId": "RK-BB7258AD",
+      "heyaId": "HY-11B26F66",
+      "status": "sparring_pair_assigned"
+    }
+  ],
+  "MANAGEMENT_DECISION/-": [
+    {
+      "archetype": "gambler",
+      "focus": "technique",
+      "intensity": "balanced",
+      "protectedCount": 0,
+      "reasoningLog": "[Training Worker] Experimental Training cycle \u2014 maintaining steady upward trajectory. | [Focus Worker] Developing roster \u2014 building technique fundamentals | [Recovery Worker] Healthy roster \u2014 minimal recovery allocation | [Scouting Worker] Ambitious manager seeking talent | [Finance Agent] Balanced financial approach | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 12,150,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 37.521026556939816; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression",
+      "recovery": "low",
+      "scouting": "active"
+    },
+    {
+      "archetype": "nurturer",
+      "focus": "technique",
+      "intensity": "balanced",
+      "protectedCount": 0,
+      "reasoningLog": "[Training Worker] Experimental Training cycle \u2014 maintaining steady upward trajectory. | [Focus Worker] Developing roster \u2014 building technique fundamentals | [Recovery Worker] Elevated welfare concern \u2014 high recovery | [Scouting Worker] Sleeper Scout personality \u2014 active scouting | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamakaze is in a main yakudoshi year \u2014 arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline",
+      "recovery": "high",
+      "scouting": "active"
+    },
+    {
+      "archetype": "nurturer",
+      "focus": "technique",
+      "intensity": "balanced",
+      "protectedCount": 0,
+      "reasoningLog": "[Training Worker] Balanced Growth cycle \u2014 maintaining steady upward trajectory. | [Focus Worker] Developing roster \u2014 building technique fundamentals | [Recovery Worker] Elevated welfare concern \u2014 high recovery | [Scouting Worker] Standard scouting activity | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 11,700,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 10.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 5, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamasei is in a main yakudoshi year \u2014 arranging yakubarai | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline",
+      "recovery": "high",
+      "scouting": "passive"
+    },
+    {
+      "archetype": "gambler",
+      "focus": "technique",
+      "intensity": "balanced",
+      "protectedCount": 0,
+      "reasoningLog": "[Training Worker] Experimental Training cycle \u2014 maintaining steady upward trajectory. | [Focus Worker] Developing roster \u2014 building technique fundamentals | [Recovery Worker] Healthy roster \u2014 minimal recovery allocation | [Scouting Worker] Sleeper Scout personality \u2014 active scouting | [Finance Agent] High risk appetite with comfortable runway enables aggression | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 11,250,000 reserve target | [Finance Agent] Final strategy: aggressive risk level | [Finance Agent] Current runway: 11.3 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 3, Medium heat: 363, Low heat: 589 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 363 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] Publicity hawk generates media spotlight event | [Narrative Agent] Triggering media_spotlight with dramatic tone | [Culture Agent] Tradition 26.917322258797014; no sufficiently pressing cultural concern this week | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression",
+      "recovery": "low",
+      "scouting": "active"
+    }
+  ],
+  "MEDIA_RESPONSE/-": [
+    {
+      "confidence": 0.95,
+      "eventId": "GR-5A78B946",
+      "heyaId": "HY-29E2F933",
+      "response": "ignore"
+    }
+  ],
+  "MEDIA_RESPONSE/meta_shift": [
+    {
+      "day": 1,
+      "incident": "Hakumine Silences the Critics with a Stunning Victory Over Terataki",
+      "score": 42,
+      "shikona": "Hakumine",
+      "status": "meta_shift",
+      "winner": "Hakumine",
+      "winnerRikishiId": "RK-B437DCD8"
+    },
+    {
+      "day": 1,
+      "incident": "Nobody Predicted This! Onotake Topples Nishikimizu",
+      "score": 42,
+      "shikona": "Onotake",
+      "status": "meta_shift",
+      "winner": "Onotake",
+      "winnerRikishiId": "RK-B637DFFE"
+    },
+    {
+      "day": 1,
+      "incident": "Sosei Shocks the Arena Against Tochihana",
+      "score": 42,
+      "shikona": "Sosei",
+      "status": "meta_shift",
+      "winner": "Sosei",
+      "winnerRikishiId": "RK-B037D68C"
+    },
+    {
+      "day": 1,
+      "incident": "The Unthinkable Happens! Tochinishiki Takes Down Hokutora",
+      "score": 42,
+      "shikona": "Tochinishiki",
+      "status": "meta_shift",
+      "winner": "Tochinishiki",
+      "winnerRikishiId": "RK-3E3AF4AD"
+    }
+  ],
+  "MEDICAL_REPORT/-": [
+    {
+      "bashoDay": 2,
+      "heyaId": "HY-2EE53FA9",
+      "posture": "conservative",
+      "rikishiId": "RK-2A3F525F",
+      "severity": "serious"
+    },
+    {
+      "bashoDay": 3,
+      "heyaId": "HY-12B270F9",
+      "posture": "conservative",
+      "rikishiId": "RK-B4359E41",
+      "severity": "moderate"
+    },
+    {
+      "bashoDay": 5,
+      "heyaId": "HY-13B2728C",
+      "posture": "conservative",
+      "rikishiId": "RK-4D3E5D46",
+      "severity": "moderate"
+    },
+    {
+      "bashoDay": 3,
+      "heyaId": "HY-AB064868",
+      "posture": "conservative",
+      "rikishiId": "RK-4EAC4788",
+      "severity": "moderate"
+    }
+  ],
+  "NARRATIVE_CRISIS_TRIGGERED/-": [
+    {
+      "description": "Terukumo, though injured, encourages Teruwaka from the sidelines.",
+      "eventId": "injured_encouragement",
+      "fromShikona": "Terukumo",
+      "heyaId": "HY-10B26DD3",
+      "rikishiId": "RK-431C1BB5",
+      "shikona": "Teruwaka",
+      "title": "Injured Rikishi Encourages Stablemate"
+    },
+    {
+      "description": "Kofuji, though injured, encourages Teratake from the sidelines.",
+      "eventId": "injured_encouragement",
+      "fromShikona": "Kofuji",
+      "heyaId": "HY-11B26F66",
+      "rikishiId": "RK-3D1C1243",
+      "shikona": "Teratake",
+      "title": "Injured Rikishi Encourages Stablemate"
+    },
+    {
+      "description": "Goeiarashi, though injured, encourages Goeisho from the sidelines.",
+      "eventId": "injured_encouragement",
+      "fromShikona": "Goeiarashi",
+      "heyaId": "HY-12B270F9",
+      "rikishiId": "RK-A3310650",
+      "shikona": "Goeisho",
+      "title": "Injured Rikishi Encourages Stablemate"
+    },
+    {
+      "description": "Takashima, though injured, encourages Teraho from the sidelines.",
+      "eventId": "injured_encouragement",
+      "fromShikona": "Takashima",
+      "heyaId": "HY-13B2728C",
+      "rikishiId": "RK-A63349A0",
+      "shikona": "Teraho",
+      "title": "Injured Rikishi Encourages Stablemate"
+    }
+  ],
+  "NARRATIVE_STRATEGY_SHIFT/-": [
+    {
+      "HEYA": "Takasago",
+      "SHIKONA": "Teratake",
+      "heya": "Takasago",
+      "heyaId": "HY-11B26F66",
+      "rikishiId": "RK-3D1C1243",
+      "shikona": "Teratake",
+      "summary": "The press turns its attention to [[rikishi:RK-3D1C1243:Teratake]] as the story of the week.",
+      "title": "The Buzz Around [[rikishi:RK-3D1C1243:Teratake]]"
+    },
+    {
+      "HEYA": "Nishonoseki",
+      "SHIKONA": "Nishikimaru",
+      "heya": "Nishonoseki",
+      "heyaId": "HY-14B2741F",
+      "rikishiId": "RK-BA37E64A",
+      "shikona": "Nishikimaru",
+      "summary": "The press turns its attention to [[rikishi:RK-BA37E64A:Nishikimaru]] as the story of the week.",
+      "title": "The Buzz Around [[rikishi:RK-BA37E64A:Nishikimaru]]"
+    },
+    {
+      "HEYA": "Oitekaze",
+      "SHIKONA": "Daikumo",
+      "heya": "Oitekaze",
+      "heyaId": "HY-15B275B2",
+      "rikishiId": "RK-B3359CAE",
+      "shikona": "Daikumo",
+      "summary": "[[rikishi:RK-B3359CAE:Daikumo]] is the subject of this week's media feature at [[stable:HY-15B275B2:Oitekaze]].",
+      "title": "The Buzz Around [[rikishi:RK-B3359CAE:Daikumo]]"
+    },
+    {
+      "HEYA": "Takadagawa",
+      "SHIKONA": "Takanomatsu",
+      "heya": "Takadagawa",
+      "heyaId": "HY-17B278D8",
+      "rikishiId": "RK-441C1D48",
+      "shikona": "Takanomatsu",
+      "summary": "[[rikishi:RK-441C1D48:Takanomatsu]] is the subject of this week's media feature at [[stable:HY-17B278D8:Takadagawa]].",
+      "title": "Sports Hochi Sunday Column: Inside the World of [[rikishi:RK-441C1D48:Takanomatsu]]"
+    }
+  ],
+  "NPC_MANAGER_DECISION/-": [
+    {
+      "category": "media",
+      "decision": "Issued a public statement",
+      "domain": "narrative",
+      "executed": true,
+      "heyaId": "HY-11B26F66"
+    },
+    {
+      "category": "strategy",
+      "decision": "Hired new staff",
+      "domain": "staff",
+      "executed": true,
+      "heyaId": "HY-12B270F9"
+    },
+    {
+      "category": "strategy",
+      "decision": "Hired new staff",
+      "domain": "staff",
+      "executed": true,
+      "heyaId": "HY-13B2728C"
+    },
+    {
+      "category": "media",
+      "decision": "Issued a public statement",
+      "domain": "narrative",
+      "executed": true,
+      "heyaId": "HY-14B2741F"
+    }
+  ],
+  "PHASE_TRANSITION/-": [
+    {
+      "basho": "hatsu",
+      "from": "pre_basho",
+      "to": "active_basho"
+    },
+    {
+      "basho": "hatsu",
+      "from": "pre_basho",
+      "to": "active_basho"
+    }
+  ],
+  "RIVALRY_HEAT_SPIKE/-": [
+    {
+      "heat": 76.8,
+      "loser": "Kiseishi",
+      "rival": "Terakuni",
+      "shikona": "Kiseishi",
+      "threshold": 50,
+      "winner": "Terakuni"
+    },
+    {
+      "heat": 67.8,
+      "loser": "Kirimatsu",
+      "rival": "Kirimatsu",
+      "shikona": "Daikumo",
+      "threshold": 50,
+      "winner": "Daikumo"
+    },
+    {
+      "heat": 52.8,
+      "loser": "Teratake",
+      "rival": "Hakuiwa",
+      "shikona": "Teratake",
+      "threshold": 50,
+      "winner": "Hakuiwa"
+    },
+    {
+      "heat": 72.8,
+      "loser": "Wakakumo",
+      "rival": "Wakakumo",
+      "shikona": "Chiyoho",
+      "threshold": 50,
+      "winner": "Chiyoho"
+    }
+  ],
+  "STRATEGY_SHIFT/-": [
+    {
+      "heyaId": "HY-11B26F66",
+      "planId": "rivalry_suppression",
+      "reasoning": "Selected rivalry_suppression (score 85, runner-up 50). | A key rivalry demands focus and aggression."
+    },
+    {
+      "heyaId": "HY-12B270F9",
+      "planId": "talent_pipeline",
+      "reasoning": "Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline."
+    },
+    {
+      "heyaId": "HY-13B2728C",
+      "planId": "talent_pipeline",
+      "reasoning": "Selected talent_pipeline (score 80, runner-up 60). | Long-term strength comes from a homegrown talent pipeline."
+    },
+    {
+      "heyaId": "HY-14B2741F",
+      "planId": "rivalry_suppression",
+      "reasoning": "Selected rivalry_suppression (score 85, runner-up 60). | A key rivalry demands focus and aggression."
+    }
+  ]
+}

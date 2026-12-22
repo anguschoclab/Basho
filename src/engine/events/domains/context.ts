@@ -51,3 +51,46 @@ export function enrichEventContext(world: WorldState, ctx: NarrativeContext): Na
 
   return out;
 }
+
+/**
+ * Enrich an event's data payload for STORAGE (D4 Phase-1 render-time
+ * resolution contract). Central presentation no longer freezes text at apply
+ * time — resolution happens lazily in the presenter layer as a pure function
+ * of the structured payload. What the apply step owes that render path is the
+ * complete input snapshot, captured against the post-impact world:
+ *
+ *   1. the canonical enrichEventContext fills (shikona/heya/winner/loser/…),
+ *      exactly as presentation would have computed them at apply time;
+ *   2. `_names` — an id→displayName map covering every id-valued string in
+ *      the payload (depth-1 values and arrays of strings), so ad-hoc lookups
+ *      like mentorId/aId/bId resolve identically at render time without
+ *      world access.
+ *
+ * Bit-exactness obligation: resolution is deterministic pure formatting, so
+ * identical inputs reproduce the pre-relocation frozen text byte-for-byte —
+ * enforced by the corpus oracle in tests/slow/engine/events.
+ */
+export function enrichEventDataForStorage(world: WorldState, ctx: NarrativeContext): NarrativeContext {
+  const enriched = enrichEventContext(world, ctx);
+  const names: Record<string, string> = {};
+  const consider = (v: unknown): void => {
+    if (typeof v !== "string" || !v || names[v] !== undefined) return;
+    const r = world.rikishi.get(v);
+    if (r) {
+      names[v] = r.shikona || r.name || v;
+      return;
+    }
+    const h = world.heyas.get(v);
+    if (h) {
+      names[v] = h.name;
+    }
+  };
+  for (const v of Object.values(ctx)) {
+    if (typeof v === "string") consider(v);
+    else if (Array.isArray(v)) for (const item of v) consider(item);
+  }
+  if (Object.keys(names).length > 0) {
+    (enriched as Record<string, unknown>)._names = names;
+  }
+  return enriched;
+}

@@ -423,7 +423,10 @@ describe("events.test.ts - Helpers & Cleanup", () => {
           category: "training",
           title: `noise-${i}`,
           summary: "n",
-          data: {},
+          // Distinct payloads — post-relocation dedupe keys on structured
+          // content, so identical empty data is a true duplicate regardless
+          // of title text (the precision fix this suite adapts to).
+          data: { noiseIndex: i },
         });
       }
 
@@ -529,9 +532,9 @@ describe("events.test.ts - Helpers & Cleanup", () => {
       const events = queryEvents(world, { category: "discipline" });
       expect(events.length).toBe(1);
       expect(typeof events[0].title).toBe("string");
-      expect(events[0].title.length).toBeGreaterThan(0);
+      expect(events[0].title!.length).toBeGreaterThan(0);
       expect(typeof events[0].summary).toBe("string");
-      expect(events[0].summary.length).toBeGreaterThan(0);
+      expect(events[0].summary!.length).toBeGreaterThan(0);
     });
 
     it("governanceRuling enriches context with heya name and oyakata name", () => {

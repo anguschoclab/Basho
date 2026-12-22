@@ -12,6 +12,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { useGame } from "@/state/game/useGame";
 import { getPlayerHeya } from "@/presenters/reads";
 import type { CrisisOption } from "@/engine/types/crises";
+import { resolveDigestItemText } from "@/presenters/eventText";
 
 export interface DetectedCrisis {
   id: string;
@@ -52,10 +53,18 @@ export function useCrisisDetection() {
     return null;
   }, [welfareState]);
 
-  // Check for crisis in digest
+  // Check for crisis in digest — structured match on the carried event's
+  // type, not the resolved display text (D4 phase 1: item text no longer
+  // exists worker-side, and parsing prose for semantics was always fragile).
   const digestCrisis = digest?.sections
     ?.find((s) => s.id === "governance" || s.id === "media")
-    ?.items?.find((i) => i.kind === "generic" && i.title.toLowerCase().includes("crisis"));
+    ?.items?.find((i) => {
+      if (!i.event) {
+        return i.kind === "generic" && (i.title ?? "").toLowerCase().includes("crisis");
+      }
+      const t = i.event.type.toUpperCase();
+      return t.includes("CRISIS");
+    });
 
   // Combine both crisis sources
   const crisis = useMemo<DetectedCrisis | null>(() => {
@@ -70,10 +79,11 @@ export function useCrisisDetection() {
     }
     if (welfareCrisis) return { ...welfareCrisis, id: "welfare_crisis" };
     if (digestCrisis) {
+      const text = resolveDigestItemText(digestCrisis);
       return {
         id: "digest_crisis",
-        title: digestCrisis.title,
-        detail: digestCrisis.detail || "",
+        title: text.title,
+        detail: text.detail ?? "",
         type: "digest_crisis",
       };
     }

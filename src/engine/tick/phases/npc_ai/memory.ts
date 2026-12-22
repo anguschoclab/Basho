@@ -9,6 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { getMemory, addObservation } from "@/engine/npc/MemoryStore";
+import { stableStringify } from "@/engine/events/events";
 
 export function consolidateOyakataMemoryPure(
   world: WorldState,
@@ -51,9 +52,16 @@ export function consolidateOyakataMemoryPure(
   const log = world.narrative.events?.log;
   if (log && log.length > 0) {
     const tail = log.slice(-100);
-    const seenSummaries = new Set<string>();
+    // Dedupe on structured content (type + data payload) — the semantic
+    // analog of the old summary-text dedupe, which collapsed distinct events
+    // whose resolved prose happened to be identical.
+    const incidentKey = (type: string, data: unknown): string =>
+      `${type}|${stableStringify(data ?? {})}`;
+    const seenIncidents = new Set<string>();
     for (const o of memory.observations) {
-      if (o.tick === tick) seenSummaries.add(o.summary);
+      if (o.tick === tick && o.type === "incident") {
+        seenIncidents.add(incidentKey(o.eventType ?? "", o.eventData));
+      }
     }
     for (const e of tail) {
       if (e.heyaId !== oyakata.heyaId) continue;
@@ -61,13 +69,15 @@ export function consolidateOyakataMemoryPure(
       if (e.category !== "discipline" && e.category !== "rivalry" && e.category !== "welfare") {
         continue;
       }
-      if (seenSummaries.has(e.summary)) continue;
-      seenSummaries.add(e.summary);
+      const key = incidentKey(e.type, e.data);
+      if (seenIncidents.has(key)) continue;
+      seenIncidents.add(key);
       memory = addObservation(
         memory,
         {
           type: "incident",
-          summary: e.summary,
+          eventType: e.type,
+          eventData: (e.data ?? {}) as Record<string, unknown>,
           importance: e.importance === "major" ? 9 : 6,
         },
         tick

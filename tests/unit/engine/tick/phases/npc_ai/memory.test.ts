@@ -82,28 +82,47 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
     expect(result.observations.length).toBeLessThanOrEqual(10);
   });
 
-  it("records heya-scoped incidents once per unique summary", () => {
+  it("records heya-scoped incidents once per unique structured content (D4 phase 1)", () => {
+    // Post-relocation contract: incident observations carry the structured
+    // event reference (eventType + eventData), not resolved text — the NPC
+    // memory layer is engine-internal and text resolution cannot run
+    // worker-side. Dedupe keys on structured content: two events of the same
+    // type with identical data payloads are the same memory; distinct data
+    // payloads are distinct memories.
     const world = createWorldFixture({ week: 5 });
     const oyakata = makeOyakata();
-    const mkEvent = (summary: string) =>
+    const mkEvent = (id: string, data: NonNullable<import("@/engine/types/events").EngineEvent["data"]>) =>
       mockEngineEvent({
-        id: `e-${summary}`,
+        id,
         heyaId: "h1",
         week: 5,
         year: world.year,
         category: "discipline",
         type: "GOVERNANCE_RULING",
         importance: "major",
-        summary,
+        data,
       });
     world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
-      log: [mkEvent("Scandal ruling"), mkEvent("Scandal ruling"), mkEvent("Warning issued")],
+      log: [
+        mkEvent("e-scandal-1", { incident: "scandal", reason: "violence" }),
+        mkEvent("e-scandal-2", { incident: "scandal", reason: "violence" }),
+        mkEvent("e-warning-1", { incident: "warning", reason: "late_paperwork" }),
+      ],
     };
 
     const result = consolidateOyakataMemoryPure(world, oyakata, makePerception());
     const incidents = result.observations.filter((o) => o.type === "incident");
-    expect(incidents.map((o) => o.summary)).toEqual(["Scandal ruling", "Warning issued"]);
+    expect(incidents).toHaveLength(2);
+    for (const obs of incidents) {
+      expect(obs.eventType).toBe("GOVERNANCE_RULING");
+      expect(obs.eventData).toBeDefined();
+    }
+    const payloads = incidents.map((o) => JSON.stringify(o.eventData)).sort();
+    expect(payloads).toEqual([
+      JSON.stringify({ incident: "scandal", reason: "violence" }),
+      JSON.stringify({ incident: "warning", reason: "late_paperwork" }),
+    ]);
   });
 });

@@ -60,12 +60,58 @@ export interface LogEngineEventParams {
   scope?: EventScope;
   heyaId?: Id;
   rikishiId?: Id;
-  title: string;
-  summary: string;
+  /**
+   * Producer-authored display text — supplied only when the producer itself
+   * authored prose (the authored-content tier). Centrally-resolved events
+   * omit these entirely; render-time `resolveEventText` derives display text
+   * from the structured payload.
+   */
+  title?: string;
+  summary?: string;
   data: NarrativeContext;
   tags?: string[];
   causalEventId?: Id;
   dedupeKey?: string;
+}
+
+/**
+ * Deterministic serialization for dedupe-key hashing — object keys sorted
+ * recursively, undefined dropped (JSON semantics). Event data is JSON-safe
+ * by contract, so circular references cannot occur.
+ */
+export function stableStringify(value: unknown): string {
+  if (value === undefined) return "";
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "";
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  const keys = Object.keys(value as Record<string, unknown>).sort();
+  const parts: string[] = [];
+  for (const k of keys) {
+    const v = (value as Record<string, unknown>)[k];
+    if (v === undefined) continue;
+    parts.push(`${JSON.stringify(k)}:${stableStringify(v)}`);
+  }
+  return `{${parts.join(",")}}`;
+}
+
+/** FNV-1a 32-bit hash — small, deterministic across platforms. */
+function fnv1a(input: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
+/**
+ * Content hash for the dedupe base key. The key historically embedded the
+ * frozen title — an accidental content hash that was blind to distinct
+ * payloads rendering identical text (false merges) and coupled dedupe
+ * semantics to presentation. The structured payload is the honest
+ * discriminator: genuinely-duplicate events carry identical data.
+ */
+export function eventDataDedupeHash(data: NarrativeContext | undefined): string {
+  return fnv1a(stableStringify(data ?? {}));
 }
 
 /**
@@ -104,7 +150,7 @@ export function logEngineEvent(
 
   const baseDedupeKey =
     params.dedupeKey ??
-    `${year}|${week}|${params.type}|${params.scope ?? "world"}|${params.heyaId ?? ""}|${params.rikishiId ?? ""}|${params.title}`;
+    `${year}|${week}|${params.type}|${params.scope ?? "world"}|${params.heyaId ?? ""}|${params.rikishiId ?? ""}|${eventDataDedupeHash(params.data)}`;
 
   // Include day index to scope deduplication to current tick only
   const dayIndex = world.dayIndexGlobal ?? 0;
@@ -155,8 +201,9 @@ export function logEngineEvent(
     scope: params.scope ?? "world",
     heyaId: params.heyaId,
     rikishiId: params.rikishiId,
-    title: params.title,
-    summary: params.summary,
+    // Authored-content tier only — centrally-resolved events omit frozen text.
+    ...(params.title !== undefined ? { title: params.title } : {}),
+    ...(params.summary !== undefined ? { summary: params.summary } : {}),
     data: params.data,
     tags: params.tags ?? [],
   };

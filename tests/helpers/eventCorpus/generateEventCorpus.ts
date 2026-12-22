@@ -24,6 +24,7 @@ import { endBasho, publishBanzukeUpdate } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent } from "@/engine/types/events";
+import { resolveEventText } from "@/presenters/eventText";
 
 export const BASHO_FINAL_DAY = 15;
 
@@ -46,8 +47,11 @@ export interface CorpusEvent {
   importance: string;
   heyaId?: string;
   rikishiId?: string;
-  title: string;
-  summary: string;
+  /** Frozen text — present only on pre-relocation captures and hand-writer
+   *  events. Central-resolution events carry no frozen text by design (D4
+   *  phase 1); the committed golden pins the pre-relocation reference strings. */
+  title?: string;
+  summary?: string;
   /** The producer-supplied data payload exactly as stored on the event. */
   data: Record<string, unknown>;
 }
@@ -160,6 +164,12 @@ export function generateCorpusEvents(seed: string): CorpusEvent[] {
 
 function captureEvent(e: EngineEvent, seed: string, seq: number): CorpusEvent {
   const data = (e.data ?? {}) as Record<string, unknown>;
+  // Post-relocation the event carries no frozen central text — the corpus pins
+  // the RESOLVED player-facing text (what the render path produces), making
+  // the golden a drift tripwire over sim structure + enrichment + resolution
+  // combined. Bit-exactness correctness vs the pre-relocation pipeline is
+  // proven separately by the matrix oracle (eventResolutionMatrix.test.ts).
+  const resolved = resolveEventText(e);
   return {
     seq,
     seed,
@@ -170,8 +180,8 @@ function captureEvent(e: EngineEvent, seed: string, seq: number): CorpusEvent {
     importance: e.importance,
     heyaId: e.heyaId,
     rikishiId: e.rikishiId,
-    title: e.title,
-    summary: e.summary,
+    title: resolved.title,
+    summary: resolved.summary,
     data,
   };
 }
@@ -187,11 +197,11 @@ export function aggregateGolden(events: CorpusEvent[], seeds: readonly string[])
       combos.set(key, agg);
     }
     agg.count++;
-    agg.chain = chainFold(agg.chain, e.title, e.summary);
+    agg.chain = chainFold(agg.chain, e.title ?? "", e.summary ?? "");
     if (agg.samples.length < SAMPLES_PER_COMBO) {
       agg.samples.push({
-        title: e.title,
-        summary: e.summary,
+        title: e.title ?? "",
+        summary: e.summary ?? "",
         dataJson: stableJson(e.data),
         heyaId: e.heyaId,
         rikishiId: e.rikishiId,

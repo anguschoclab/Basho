@@ -47,7 +47,7 @@ function structuredEvent(): Omit<EngineEvent, "title" | "summary"> {
 }
 
 describe("structured event codec round-trip", () => {
-  it.fails("an events state whose log entries carry no frozen text round-trips exactly", () => {
+  it("an events state whose log entries carry no frozen text round-trips exactly", () => {
     const state = {
       version: "1.0.0",
       log: [structuredEvent() as unknown as EngineEvent],
@@ -62,7 +62,7 @@ describe("structured event codec round-trip", () => {
     expect(decoded).toEqual(state);
   });
 
-  it.fails("the persisted form contains no title/summary keys on log entries", () => {
+  it("the persisted form contains no title/summary keys on log entries", () => {
     const state = {
       version: "1.0.0",
       log: [structuredEvent() as unknown as EngineEvent],

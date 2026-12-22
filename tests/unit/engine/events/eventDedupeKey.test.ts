@@ -66,7 +66,7 @@ describe("event dedupe key semantics", () => {
     expect(world.narrative.events.log).toHaveLength(2);
   });
 
-  it.fails("distinct data rendering IDENTICAL title text does not merge (re-keyed semantics)", () => {
+  it("distinct data rendering IDENTICAL title text does not merge (re-keyed semantics)", () => {
     // The title-based key is blind to this case: two distinct events whose
     // presentation coincidentally produces the same string merge into one
     // today. Re-keying on the structured payload fixes the false merge.
