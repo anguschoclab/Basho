@@ -4,11 +4,14 @@ Canonical companion register to `docs/plans/megaplan.md` §3 and
 `docs/audit/bug-registry-v22.md`. This file is for deliberately deferred or
 newly discovered work that is **not** part of the live bug-fix queue.
 
-Last session-plan sweep: **2026-12-05**. Eight project-related plans in
-`~/.devin/plans/` were reviewed against the current codebase. Completion was
-checked, as applicable, against plan closeout notes, commit ancestry, current
-source/artifacts, and targeted regression runs; unfinished work is consolidated
-below. Horse-racing/stable-lords plans in the same directory belong to a
+Last session-plan sweep: **2026-12-22** — three active plans in
+`~/.devin/plans/` reviewed; two Basho plans verified complete against the
+codebase and a full two-day commit sweep, archived verbatim to
+`docs/plans/archive/` with residuals consolidated below (D18–D21); the
+third belongs to a movie-studio/talent repo and was intentionally ignored.
+Full disposition in the 2026-12-22 sweep section at the bottom of this
+file. Previous sweep 2026-12-05: eight project-related plans reviewed;
+horse-racing/stable-lords plans in the same directory belong to a
 different repo and were intentionally ignored.
 
 Item states re-verified and prioritized: **2026-12-19** at HEAD `d321e6a46`.
@@ -16,15 +19,15 @@ See the verification-tier section at the bottom for the current gate state —
 the slow/perf tiers are red right now, which is live-queue work and an
 operational prerequisite for measurement-driven sign-off of the P1 items.
 
-## Priority ordering (2026-12-19)
+## Priority ordering (2026-12-22)
 
 | Tier | Items | Why |
 | --- | --- | --- |
-| **P1** — next substantive work | D12 · D6 | ~~D13~~ resolved 2026-12-20 with calibration residuals; D12 is a measured superlinear sim cost with a defined structural fix's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
-| **P2** — cheap enabling work | ~~D14~~ · D4 | ~~D14 resolved 2026-12-22 — ledger corrected with dated evidence (4/7 rows closed), kachi-koshi canonicalized with edge-case disclosure, CLAUDE.md/audit annotations landed~~; D4's next step is a cheap re-measurement that either closes or properly scopes it. (D15 superseded 2026-12-20 — absorbed into the active consolidated test-quality plan.) |
-| **P3** — realism/calibration tail | D16 · D7 · D10 · ~~D17~~ | Calibration decisions and realism texture; ~~the measured event-presentation coverage tail~~ D17 resolved 2026-12-22 — 0 bare-type titles in 122,308 events over 3 autosim bashos. |
-| **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
-| **Watch only** | late-run NPC wealth accumulation · batch-harness compression | Monitor; no scheduled work. |
+| **P1** — next substantive work | D6 | D12/D13/D16/D7/D10/D14/D17 all resolved 2026-12-20→22. D6's producer-side write-volume arc is near-exhausted at −98.5% (leaf writes 1.59M → ~23k/week across the same-day conversion waves); what remains is the culture-channel structural-statics question (conversion foreclosed by measurement — exact duplicates 0.7%, mass is structural statics) and the memory-attribution endgame (retirement never removes entities; growth driver under active measurement). |
+| **P2** — cheap enabling work | D4 · D19 · D20 | D4's lever-2 landed (−12.6kB) but the ~134kB narrative-static-linking lever needs an architectural decision. D19 (type-erasure migration tail — 3 files/5 occurrences) and D20 (mutation stage-3 PR gate — mutator filtering + bout-shard pilot) are small, well-scoped finish-outs registered from the archived session plans. (D15 superseded — the consolidated test-quality plan itself completed and archived 2026-12-22.) |
+| **P3** — realism/calibration tail | D18 | Kimarite state-conditional finish selection — the one genuine mechanism workstream left by the calibration campaign's endgame analysis (kimedashi 0.3x/abisetaoshi 0.6x are mechanism-bound; needs bout-state modeling, not calibration). |
+| **Horizon** | D8 · D9 · D21 | Large expansions needing their own design workstreams, plus the consciously deferred unsafe-* lint evaluation — kept out of the actionable list so the register stays honest. |
+| **Watch only** | late-run NPC wealth accumulation · batch-harness compression · non-null assertion reduction | Monitor; no scheduled work. |
 
 ## Open deferred items (priority order)
 
@@ -834,6 +837,123 @@ autosim measurement window, so its in-vivo rendering is unverified (rare
 event by construction — needs a rikishi one win from kachi-koshi late in a
 basho).
 
+### D18 — Kimarite state-conditional finish selection 🔶 OPEN — P3 mechanism work, not calibration
+
+Registered 2026-12-22 from the archived bout-calibration session plan
+(`docs/plans/archive/plan-89d78f3df6232a2b.md`) and its endgame analysis
+(`docs/audit/d13-terminal-residuals.md`, 20-basho deep run, 43,358 bouts at
+`d408569ad`). The per-technique calibration campaign is closed — the leg
+family converged (susoharai 1.4x, omata 1.4x, tsumatori 1.2x, chongake
+1.1x, nimaigeri 0.9x, kimetaoshi 1.1x in-vivo) — but two techniques are
+**mechanism-bound residuals** that mult/window calibration mathematically
+cannot fix:
+
+- **kimedashi 0.3x** (0.168% vs 0.50% target, n=73 — statistically solid):
+  its honest physics (inside arm-lock, victim driven out at the rope) is
+  spatially identical to yorikiri's core habitat. Frequency-scaled
+  selection weights make the frequency gap (59x) decisive in every shared
+  window — 1071 windows → 119 selections (11%). Widening the window to
+  uwate grips is dishonest physics (tottari's territory); the exit-table
+  path would need a flat mult of ~15, an admitted frequency correction
+  rather than physics.
+- **abisetaoshi 0.6x** (0.157% vs 0.25%, n=68): the refined window (winner
+  forward-investment ≥ 0.65, victim back-arch ≤ 0.45) opens 811 times per
+  20 basho but converts to selection only 8.6% — it co-applies with the
+  yoritaoshi/kimetaoshi crush family in every one of those states. The
+  squeeze is selection, not conversion (88% healthy).
+
+**Scope (future mechanism work):** model arm-lock establishment / victim
+arch-collapse as bout *state* (grip depth, lock quality) rather than flat
+frequency weights — when the lock is genuinely established, kimedashi
+should win selection at high probability regardless of frequency scaling,
+which is how the physics actually works. This is a feature (state-conditional
+finish selection), not a constant tune. Until it exists, both techniques
+sit at 0.3–0.6x — an acceptable honest residual: present at the right
+order of magnitude, correctly classified, physics-gated windows; the
+deficit is frequency fidelity of two rare techniques, not wrong outcomes.
+
+Sub-notes inherited from the endgame analysis:
+
+- **Noise-floor population closed without repair**: uchimuso (n=2),
+  susotori (0.5x, n=7 — possibly mult-overcorrected), tsuridashi
+  (borderline n=32). Resolving them needs 60+ basho runs or sekitori-scoped
+  sampling — not justified against current program value. uchimuso's
+  window keys are documented in kimariteStrategies.ts if a future deep-run
+  program revisits it.
+- **Probe-attribution cosmetic artifact**: terminal attribution can exceed
+  the sekitori-scoped comparison total for omata/chongake (negative
+  window+other counts in the probe report) — cosmetic measurement artifact,
+  not an engine defect.
+- Methodology lessons for any revisit: 4-basho in-vivo probes are
+  noise-dominated under ~0.3% frequency (early-basho production runs ~2x
+  the 20-basho steady state); use 20-basho runs as calibration evidence;
+  in-vivo is always the arbiter, the synthetic probe diverges for
+  edge-population techniques.
+
+### D19 — Test type-erasure migration tail 🔶 OPEN — P2 cheap
+
+Registered 2026-12-22 from the archived test-honesty consolidated plan
+(`docs/plans/archive/plan-2b0769737ef2baa5.md`, Phase 1B). The type-erasure
+closeout converged to the sanctioned seam floor
+(`docs/audit/test-type-erasure-floor.md`), but three tracked migration
+targets were foreign-blocked at the time and never picked up after the
+foreign streams landed. Current baseline truth (regenerated 2026-12-22):
+
+- `tests/unit/components/game/boutCardComponents.test.tsx` — 3
+  `as unknown as` double assertions. Plan: canonical `makeMatchRowData`
+  fixture built on `makeUIRikishi` (plan phase 1B.3) — contract-test
+  required keys/east-west consistency/override behavior first, then
+  migrate; evaluate `BoutCard.test.tsx` consumption under the same fixture.
+- `tests/unit/components/economy/sponsorTierLabels.behavior.test.tsx` — 1
+  `assertionUnknown` (was 2). Plan: narrow the Recharts tooltip capture
+  seam to an explicit structural interface rather than universal unknown.
+- `tests/unit/electron/mainSecurity.test.ts` — 1 `as unknown as`. Plan:
+  inspect; likely an electron-ipc boundary seam — either narrow to a
+  structural interface or document into the floor registry if inherently
+  file-specific.
+
+Each migration preceded by consumer/characterization tests per the repo's
+strict test-first invariant; HEAD-pinned ratchet rebaseline
+(`scanTestQualitySource` procedure in AGENTS.md) after. When all three are
+dispositioned, update the floor doc — the "tracked migration targets"
+table should empty into either migrated or sanctioned-with-reason.
+
+### D20 — Mutation-testing stage-3 PR gate 🔶 OPEN — P2
+
+Registered 2026-12-22 from the archived test-honesty consolidated plan
+(Phase 5D). Stages 1–2 are live: observe-only pilot
+(`mutation-observe.yml`, manual dispatch) and scheduled rotating shards
+(`mutation-shards.yml`, weekly). Stage 3 — the incremental blocking PR
+gate — is intentionally unbuilt pending the false-positive cost
+measurement that has now landed (`docs/audit/mutation-testing-spike.md`,
+worker-shard validation run: 1,663 mutants, 60.0% score, 33m40s for 13
+modules). Measured design consequences that bind the implementation:
+
+1. **The worker shard is the wrong shard for PR gating** — its survivor
+   profile is dominated by wiring noise (29% of survivors are
+   StringLiteral/ObjectLiteral payload-assembly mutations, a systematic
+   noise class in this architecture). Gate shards should be algorithmic:
+   bout, economy-logic, tick pipeline phases.
+2. **Mutator-class filtering is mandatory** — blocking verdicts restricted
+   to ConditionalExpression/LogicalOperator/EqualityOperator/
+   ArithmeticOperator/BlockStatement; StringLiteral/ObjectLiteral stay
+   observe-only. The gate library (`scripts/audit/check-mutation-gate.ts`)
+   needs the allowlist added test-first.
+3. **Cost model**: whole-shard bootstrap is hours (tick ~2.4h, bout ~2.5h)
+   — survivable in weekly rotation, never per-PR. PR gating must use
+   Stryker mutation ranges on changed lines only (the designed 5D
+   mechanism), never whole files.
+4. **Survivor density ~40%** of covered mutants means even range-scoped
+   gating produces survivors on most algorithmic PRs initially — the
+   remediation-or-suppress policy (5E) is exercised immediately. Pilot on
+   ONE algorithmic shard (bout physics) with mutator filtering before any
+   expansion.
+
+Constraints from the original plan: full-SHA pinned actions, `actionlint`
+before committing workflow changes, never whole-repo mutation per PR,
+`actions/cache` for incremental state (main-branch scheduled runs refresh,
+PRs restore without polluting).
+
 ## Horizon expansions (deliberately out of the actionable backlog)
 
 ### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
@@ -887,6 +1007,29 @@ optional scope: further local/custom breadth (e.g. event-driven texture
 like the Tomioka Hachiman yokozuna name-carving, which belongs to the
 promotion surface rather than the calendar), still open-ended content work.
 
+### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22
+
+Registered 2026-12-22 from the archived test-honesty consolidated plan
+(Phase 6B residual). Type-aware linting was benchmarked per plan
+(`docs/audit/type-aware-lint-benchmark.md`): wave 1 landed (`0237d12c5` —
+1,260 unnecessary type assertions stripped across 386 files, typecheck 0,
+suite green); wave 2 (`no-unnecessary-type-assertion` on type-argument
+positions) was **disproven as a codemod** — ast-grep batch transform
+produced 120 type errors (Object.values element-type arity mismatch, glob
+module-types, non-generic callees, load-bearing false positives) and the
+rule is not recommended even post-resolution due to a structural
+false-positive class on unannotated positions.
+
+The `no-unsafe-assignment`/`no-unsafe-member-access`/`no-unsafe-call`/
+`no-unsafe-argument` family was then **consciously deferred**: 62
+human-review findings exist, but the ratchet-infrastructure cost exceeds
+the value over the strict-compiler surface the repo already enforces
+(native tsc `--build --force` in CI). This is a deferred *evaluation*, not
+a task — re-evaluate only if the strict-compiler coverage changes or a
+concrete defect class emerges that these rules would have caught. The 62
+findings themselves have not been triaged; if a future audit touches them,
+treat as human review, never codemod.
+
 ## Watch items (no scheduled work)
 
 - **Late-run NPC wealth accumulation**: post-repair 25-year validation shows
@@ -897,6 +1040,16 @@ promotion surface rather than the calendar), still open-ended content work.
 - **Batch-harness compression**: batch diagnostic runs measure about 10%
   cold on daily-driven channels versus faithful fixtures. Relevant when
   interpreting measurements, not a player-facing defect.
+- **Non-null assertion reduction**: ~1,969 `!` assertions in tests, ~91%
+  concentrated in `tests/unit/engine` — mostly `world.currentBasho!`-style
+  narrowing on logically-required fixture fields. The test-honesty plan
+  deliberately did NOT blanket-flip the rule; wholesale reduction was
+  designed to ride the canonical factory migration (populated fixtures +
+  `assertDefined`), which has now completed — so the reduction opportunity
+  is newly actionable but unscheduled. Measured warning from the closeout:
+  a cosmetic sweep independent of fixture semantics is churn without
+  information gain. Any pass should be incremental, `assertDefined`-led,
+  and ratcheted high-value directories first.
 - ~~**Rivalry heat-spike noise**~~ ✅ REVIEWED + REPAIRED 2026-12-22
   (commit 985675b94) — full measured review in
   `docs/audit/rivalry-heat-spike-review.md`. Confirmed and worse than
@@ -1143,6 +1296,31 @@ stable-lords repo, not Basho/sumo:
 - `plan-b8bf81c49e0580a0` — Gallop localStorage security documentation
 - `plan-b7cf011ba247ef81` — horse-scan performance batch
 - `plan-ea87b14930e7302c` — horse live-race snapshots/TODO tooling
+
+## 2026-12-22 session-plan sweep disposition
+
+Three active plans in `~/.devin/plans/` reviewed. Completion was verified
+against the codebase directly (constant/test/file presence, commit
+ancestry, scanner-baseline metrics) plus a full sweep of the 169 commits
+landed 2026-12-20→22 — not by trusting closeout notes. Both Basho plans
+verified complete with bounded residuals; archived verbatim to
+`docs/plans/archive/` (SHA-256 byte-verified) and the originals moved to
+`~/.devin/plans/archive/` per the two-destination convention.
+
+| Plan | Scope | Disposition |
+| --- | --- | --- |
+| `plan-89d78f3df6232a2b` | Hiwaza internal distribution, susotori overproduction, per-leg substrate, ratchet rebaseline, kimarite terminal-mult solve | **Complete, archived.** All four workstreams verified in code (`fallThresholdOffset`, T-A3/4/5 pins, `forwardLean` across physics files, exact terminal-mult values in `terminalKimarite.ts`, `ABISETAOSHI_VICTIM_BACK_ARCH_MAX 0.45`, inside-grip kimedashi keying). Campaign closed by `docs/audit/d13-terminal-residuals.md`. Residuals → **D18** (state-conditional finish selection) plus noise-floor/probe-artifact sub-notes. |
+| `plan-2b0769737ef2baa5` | Consolidated closeout of five workstream plans — test-suite type/assertion honesty (scanner, type erasure, factories, invocation/existence audits, mutation testing, static enforcement, docs) | **Complete, archived.** Every phase maps to landed commits: event edges `dd8aa5ede`, scanner `652ff5c08`, factory program endgame `631cfc0dc` (facades verified deleted) + alias sweep `1436f185b`, invocation `e827b5a04`, existence sweep classified at `toBeDefined` 27, mutation stages 1–2 (`429524526`/`594ce6296`/`ad515f4f7`/`dcf15536f`), enforcement `b8804b3a8` + type-aware wave 1 `0237d12c5`. Phase 4B item-4 (fixture-tested toBeDefined audit report) **closed as superseded with user confirmation** — the residual is classified in `docs/audit/tobedefined-residual-classification.md` and machine-pinned by the ratchet; the report would be ceremony without a decision to inform. Residuals → **D19** (type-erasure migration tail), **D20** (mutation stage-3 PR gate), **D21** (unsafe-* lint, consciously deferred), plus the non-null reduction watch item. |
+| `plan-c36c4707a4fabcce` | BUG-017 scandal-system harmonization — movie-studio/talent game | **Ignored — different repo.** Referenced files (`industryHandlers.ts`, `crises.ts`, `MarketingPromotionSystem`, `src/test/engine/systems/scandals/`) do not exist in this codebase; scandal emission here uses neither those modules nor that test layout. Left untouched in `~/.devin/plans/`. |
+
+Verification evidence anchors: `src/engine/bout/terminalKimarite.ts` mult
+values; `src/constants/engine/kimarite.ts:168`; `kimariteStrategies.ts:547-551`
+inside-grip keying; `docs/audit/test-quality-baseline.json` totals
+(`invocationAnyMatcher` 0, `toBeDefined` 27, `unknownDoubleAssertion` 10,
+`assertionUnknown` 1); absence of `tests/helpers/utils/MockFactory.ts` and
+`tests/unit/engine/utils.ts`; presence of `.github/workflows/mutation-*.yml`,
+`stryker.config.mjs`, `scripts/audit/run-mutation-shard.ts` +
+`check-mutation-gate.ts`.
 
 ## Earlier verified-complete plans (deleted 2026-11-29)
 
