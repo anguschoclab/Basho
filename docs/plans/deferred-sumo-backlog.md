@@ -326,7 +326,34 @@ Work remaining (measurement-first — do not jump to a rewrite):
      Remaining volume is dominated by channels NOT yet converted:
      the culture channel (21,179 leaves/week at 73.2% no-op — uranai/
      culturalActions territory, ACTIVE FOREIGN LANE as of 2026-12-22 —
-     conversion requires coordination, do not touch unilaterally),
+     conversion requires coordination, do not touch unilaterally).
+     **Culture-channel conversion analysis 2026-12-22** (measurement +
+     semantics read, for whoever executes — scratch probe since deleted):
+     producer attribution is NOT the D9 feature files — the volume is
+     interaction responses: merged 7,151 leaves (66.5% no-op),
+     applyWeeklySparring-labeled 6,061 (77.2%), applyMentorshipBonuses-
+     labeled 5,368 (75.5%), tickStaffWeek 2,479 (81.4%) — all flowing
+     through recordTrainingInteractionResponse/queueStaffServiceResponses
+     in uranai/interactionResponses.ts (lane-cold since Dec 5 but
+     semantically D9-adjacent — coordinate anyway); annualObservances is
+     trivial (120 leaves, 0%). Leaf composition: activeEffects per-pid
+     effect objects at ~86% leaf no-op. TWO structural constraints make
+     this conversion non-mechanical: (1) the culture channel merges
+     activeEffects at RECORD-VALUE WHOLESALE granularity —
+     mergeRecordWithRemovals replaces each pid's effect object whole, no
+     leaf recursion (resolver comment: "active-effect records supplied by
+     a producer are authoritative") — so partial-effect patches would
+     DESTROY unwritten fields; conversion granularity is the whole
+     per-pid object, and the static leaves (personId/date) are an
+     irreducible ~40-50% no-op floor on every write. (2) expiresOn
+     renewal is LOAD-BEARING — mergedEffect rolls expiresOn=now+7 each
+     write, and skipping a renewal lets the effect expire, so writes can
+     only be skipped when the rebuilt object is byte-content-identical
+     (same-day repeats with clamped/zero socialResponse — the first
+     write of the day already performed that day's renewal). Safe subset:
+     whole-object deepContentEqual skip per pid — exact-duplicates only.
+     Anything deeper re-opens foreign design intent (the zero-delta gate
+     in 1f893cd36 was deliberate),
      merged cross-producer 12.7k at 75.5% (same uranai/dramaGenerator
      mergeImpacts surface). The three lane-clear candidates are
      ✅ CONVERTED 2026-12-22 (second wave, same day): rikishi_agency
