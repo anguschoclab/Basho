@@ -457,22 +457,29 @@ export function applyWeeklySparring(world: WorldState): StateImpact {
       const weaker = aAvg < bAvg ? a : b;
 
       // Apply growth delta to weaker rikishi's stats
-      // Distribute delta proportionally across stats
-      const nextStats = { ...weaker.stats };
-
+      // Distribute delta proportionally across stats.
       // Distribute the (already-capped) delta across stats — previously each
       // stat got ceil(delta/len), multiplying the total bleed by up to 4×.
       const perStat = Math.floor(growthDelta / bleedStats.length);
       const remainder = growthDelta % bleedStats.length;
+      // Minimal patch: ceiling clamping turns most writes into self-writes
+      // (measured 82/103 fully-redundant patches in the write-volume probe)
+      // — emit only leaves that actually change, and skip the patch
+      // outright when none do. Nested minimal patches are safe end-to-end
+      // under deep-union composition (AGENTS.md).
+      const statsPatch: Partial<Record<(typeof bleedStats)[number], number>> = {};
       bleedStats.forEach((stat, idx) => {
-        const current = finiteOr(nextStats[stat], 50);
+        const current = finiteOr(weaker.stats?.[stat], 50);
         const bonus = perStat + (idx < remainder ? 1 : 0);
         // Personal ceiling, not the flat 99 cap — and growth stops AT it
         // rather than pulling an above-ceiling stat down (S7-37).
         const ceiling = getEffectiveCeiling(weaker, stat, world);
-        nextStats[stat] = current >= ceiling ? current : Math.min(ceiling, current + bonus);
+        const next = current >= ceiling ? current : Math.min(ceiling, current + bonus);
+        if (next !== current) statsPatch[stat] = next;
       });
-      builder.updateRikishi(weaker.id, { stats: nextStats });
+      if (Object.keys(statsPatch).length > 0) {
+        builder.updateRikishi(weaker.id, { stats: statsPatch });
+      }
 
       // Check for rivalry seeding after 12+ weeks
       if (newWeeksActive >= 12) {

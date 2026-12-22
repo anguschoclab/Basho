@@ -111,7 +111,7 @@ export function toRikishiDescriptor(
   r: Rikishi,
   prev?: RikishiDescriptor
 ): RikishiDescriptor {
-  return {
+  const next: RikishiDescriptor = {
     powerBand: NarrativeService.getStatBand(r.stats.power, prev?.powerBand),
     speedBand: NarrativeService.getStatBand(r.stats.speed, prev?.speedBand),
     balanceBand: NarrativeService.getStatBand(r.stats.balance, prev?.balanceBand),
@@ -130,6 +130,49 @@ export function toRikishiDescriptor(
     archetypeLabel: undefined, // Simplified legacy field
     injuryModifiers: r.injured ? [getInjuryModifier(r)] : [],
   };
+  // Reference preservation (D6 write-volume residual): the descriptor is
+  // recomputed daily but content-identical almost always. Returning `prev`
+  // when every field matches lets producers skip the write with a cheap
+  // reference check — deepMerge has no reference-equality short-circuit, so
+  // a content-identical fresh object still costs full recursion +
+  // re-allocation downstream. Band computation is a pure function of
+  // (stat, prevBand) hysteresis inputs, so identical content is guaranteed
+  // identical output; nothing mutates descriptors in place (verified by
+  // grep 2026-12-22).
+  if (prev && descriptorContentEqual(next, prev)) return prev;
+  return next;
+}
+
+function descriptorContentEqual(a: RikishiDescriptor, b: RikishiDescriptor): boolean {
+  // Strict array identity semantics: undefined ≠ [] — the freshly computed
+  // descriptor always carries a defined injuryModifiers array, so a prev
+  // lacking the key must NOT match (the original always-on reconstruction
+  // normalized such state to the defined array; preserving that exact
+  // behavior keeps the conversion byte-equivalent on legacy states too).
+  const aInjury = a.injuryModifiers;
+  const bInjury = b.injuryModifiers;
+  const injuryEqual =
+    aInjury === bInjury ||
+    (aInjury !== undefined &&
+      bInjury !== undefined &&
+      aInjury.length === bInjury.length &&
+      aInjury.every((modifier, index) => modifier === bInjury[index]));
+  return (
+    injuryEqual &&
+    a.powerBand === b.powerBand &&
+    a.speedBand === b.speedBand &&
+    a.balanceBand === b.balanceBand &&
+    a.techniqueBand === b.techniqueBand &&
+    a.conditionBand === b.conditionBand &&
+    a.fatigueBand === b.fatigueBand &&
+    a.momentumBand === b.momentumBand &&
+    a.potentialBand === b.potentialBand &&
+    a.ageBand === b.ageBand &&
+    a.experienceBand === b.experienceBand &&
+    a.weightBand === b.weightBand &&
+    a.heightBand === b.heightBand &&
+    a.archetypeLabel === b.archetypeLabel
+  );
 }
 
 function getInjuryModifier(r: Rikishi): string {

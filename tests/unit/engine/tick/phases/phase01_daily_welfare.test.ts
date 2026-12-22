@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { phase01_daily_welfare } from "@/engine/tick/phases/phase01_daily_welfare";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -99,9 +100,13 @@ describe("phase01_daily_welfare", () => {
 
   it("applies maintenance diet: no weight change", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance", { fatigue: 0 });
-    const update = getRikishiUpdate(world, rikishi.id);
-
-    expect(assertDefined(update).weight).toBe(140);
+    // Behavioral assertion via resolution: the producer now omits
+    // value-identical leaves from the patch entirely (D6 write-volume
+    // residual), so the correct contract is the RESOLVED state, not the
+    // presence of a self-writing patch key.
+    const impact = phase01_daily_welfare(world);
+    const updatedWorld = resolveImpacts(world, [impact]);
+    expect(updatedWorld.rikishi.get(rikishi.id)?.weight).toBe(140);
   });
 
   it("recovers base fatigue for non-injured rikishi", () => {
@@ -113,9 +118,11 @@ describe("phase01_daily_welfare", () => {
 
   it("does not recover fatigue for injured rikishi", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance", { fatigue: 10, injured: true });
-    const update = getRikishiUpdate(world, rikishi.id);
-
-    expect(assertDefined(update).fatigue).toBe(10);
+    // Behavioral assertion via resolution — see the maintenance-diet test
+    // above for why the patch key is correctly absent now.
+    const impact = phase01_daily_welfare(world);
+    const updatedWorld = resolveImpacts(world, [impact]);
+    expect(updatedWorld.rikishi.get(rikishi.id)?.fatigue).toBe(10);
   });
 
   it("syncs descriptor via toRikishiDescriptor", () => {

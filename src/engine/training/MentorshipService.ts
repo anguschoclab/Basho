@@ -250,24 +250,35 @@ export function applyMentorshipBonuses(world: WorldState): StateImpact {
     // Skip if no changes to apply
     if (techniqueBleed === 0 && adaptabilityPenalty === 0) continue;
 
-    // Queue rikishi update with clamped values
+    // Queue rikishi update with clamped values.
+    // Personal ceilings, not the global cap — a late-bloomer's mentor
+    // can't push them past their own talent arc (S7-37). Stats already
+    // above the ceiling are left alone (bleed stops, never reduces).
+    const techniqueCur = finiteOr(apprentice.stats?.technique, 50);
+    const techniqueCeiling = getEffectiveCeiling(apprentice, "technique", world);
+    const techniqueNext =
+      techniqueCur >= techniqueCeiling
+        ? techniqueCur
+        : Math.min(techniqueCeiling, techniqueCur + techniqueBleed);
+    const adaptabilityCur = finiteOr(apprentice.stats?.adaptability, 50);
+    const adaptabilityCeiling = getEffectiveCeiling(apprentice, "adaptability", world);
+    const adaptabilityNext =
+      adaptabilityCur >= adaptabilityCeiling
+        ? adaptabilityCur
+        : Math.min(adaptabilityCeiling, adaptabilityCur + adaptabilityPenalty);
+
+    // Minimal patch: ceiling clamping turns most writes into self-writes
+    // (measured 141/299 fully-redundant patches in the write-volume probe) —
+    // emit only leaves that actually change, and skip the patch outright
+    // when neither does. Nested minimal patches are safe end-to-end under
+    // deep-union composition (AGENTS.md).
+    const statsPatch: { technique?: number; adaptability?: number } = {};
+    if (techniqueNext !== techniqueCur) statsPatch.technique = techniqueNext;
+    if (adaptabilityNext !== adaptabilityCur) statsPatch.adaptability = adaptabilityNext;
+    if (statsPatch.technique === undefined && statsPatch.adaptability === undefined) continue;
+
     builder.updateRikishi(apprentice.id, {
-      stats: {
-        ...apprentice.stats,
-        // Personal ceilings, not the global cap — a late-bloomer's mentor
-        // can't push them past their own talent arc (S7-37). Stats already
-        // above the ceiling are left alone (bleed stops, never reduces).
-        technique: (() => {
-          const cur = finiteOr(apprentice.stats?.technique, 50);
-          const ceiling = getEffectiveCeiling(apprentice, "technique", world);
-          return cur >= ceiling ? cur : Math.min(ceiling, cur + techniqueBleed);
-        })(),
-        adaptability: (() => {
-          const cur = finiteOr(apprentice.stats?.adaptability, 50);
-          const ceiling = getEffectiveCeiling(apprentice, "adaptability", world);
-          return cur >= ceiling ? cur : Math.min(ceiling, cur + adaptabilityPenalty);
-        })(),
-      },
+      stats: statsPatch,
     });
   }
 

@@ -112,13 +112,28 @@ export function phase01_daily_welfare(world: WorldState): StateImpact {
     // ~188 deep-merge leaves per rikishi per day at 98.9% no-op — measured 27%
     // of the steady offseason week in probe-minimal-patch-upside.ts, with the
     // 4-week byte-identical equivalence gate as proof of semantic equality.
-    builder.updateRikishi(id, {
-      descriptor: next.descriptor,
-      weight: next.weight,
-      stats: next.stats,
-      fatigue: next.fatigue,
-      condition: next.condition,
-    });
+    //
+    // Reference gates (D6 residual, 2026-12-22): `next` is a shallow clone, so
+    // any key this loop did not reassign still carries the SAME reference as
+    // the base entity — and deepMerge has no reference-equality short-circuit,
+    // meaning an unchanged object key written here costs full recursion +
+    // re-allocation for nothing. toRikishiDescriptor now returns `prev` when
+    // content-identical, so the descriptor gate captures its daily no-op
+    // reconstruction too. Skipping an unchanged key is semantics-preserving:
+    // the merge would have produced the identical leaf values.
+    const patch: {
+      descriptor?: typeof next.descriptor;
+      weight?: number;
+      stats?: typeof next.stats;
+      fatigue?: number;
+      condition?: number;
+    } = {};
+    if (next.descriptor !== r.descriptor) patch.descriptor = next.descriptor;
+    if (next.weight !== r.weight) patch.weight = next.weight;
+    if (next.stats !== r.stats) patch.stats = next.stats;
+    if (next.fatigue !== r.fatigue) patch.fatigue = next.fatigue;
+    if (next.condition !== r.condition) patch.condition = next.condition;
+    if (Object.keys(patch).length > 0) builder.updateRikishi(id, patch);
   }
 
   return builder.build();
