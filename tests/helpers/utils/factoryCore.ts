@@ -2,7 +2,13 @@ import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import type { MediaState } from "@/engine/types/media";
-import type { BashoResult, BashoState } from "@/engine/types/basho";
+import type { BashoResult, BashoState, BoutResult, MatchSchedule } from "@/engine/types/basho";
+import type { EngineEvent } from "@/engine/types/events";
+import type { CareerSnapshot } from "@/engine/types/history";
+import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
+import type { Koenkai, Sponsor, SponsorPool, SponsorRelationship } from "@/engine/types/sponsors";
+import type { Staff } from "@/engine/types/staff";
+import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -600,4 +606,274 @@ export function createWorldFixture(overrides: MockWorldOverrides = {}): WorldSta
     narrative: narrativeFromOverrides(overrides),
     decisions: decisionsFromOverrides(overrides),
   } as WorldState;
+}
+
+
+
+// ── Verbatim-relocated MockFactory singles ──────────────────────────────
+
+export function createSponsor(
+  idOrOverrides: Id | Partial<Sponsor>,
+  overridesOpt: Partial<Sponsor> = {}
+): Sponsor {
+  let id: Id;
+  let overrides: Partial<Sponsor>;
+  if (typeof idOrOverrides === "string") {
+    id = idOrOverrides;
+    overrides = overridesOpt;
+  } else {
+    overrides = idOrOverrides || {};
+    id = overrides.sponsorId || "default_sponsor";
+  }
+  return {
+    sponsorId: id,
+    displayName: `Sponsor ${id}`,
+    category: "local_business",
+    tier: "T2",
+    originRegionId: "kanto",
+    industryTag: "food",
+    toneTag: "traditional",
+    prestigeAffinity: 50,
+    loyalty: 50,
+    scandalTolerance: 50,
+    riskAppetite: 50,
+    visibilityPreference: 1,
+    active: true,
+    satisfaction: 60,
+    createdAtTick: 0,
+    lastSeenTick: 0,
+    relationships: [],
+    ...overrides,
+  };
+}
+
+export function createSponsorRelationship(
+  id: Id,
+  overrides: FixtureOverrides<SponsorRelationship> = {}
+): SponsorRelationship {
+  const base: SponsorRelationship = {
+    relId: id,
+    sponsorId: `sponsor_${id}`,
+    targetType: "heya",
+    targetId: `heya_${id}`,
+    role: "koenkai_member",
+    strength: 3,
+    startedAtTick: 0,
+  };
+  return mergeFixture<SponsorRelationship>(base, overrides);
+}
+
+export function createKoenkai(id: Id, overrides: FixtureOverrides<Koenkai> = {}): Koenkai {
+  const base: Koenkai = {
+    koenkaiId: id,
+    heyaId: `heya_${id}`,
+    strengthBand: "moderate",
+    members: [],
+    createdAtTick: 0,
+    lastChangedTick: 0,
+  };
+  return mergeFixture<Koenkai>(base, overrides);
+}
+
+export function createSponsorPool(overrides: FixtureOverrides<SponsorPool> = {}): SponsorPool {
+  const base: SponsorPool = {
+    sponsors: new Map(),
+    koenkais: new Map(),
+  };
+  return mergeFixture<SponsorPool>(base, overrides);
+}
+
+export function createProspect(id: Id, overrides: FixtureOverrides<YouthProspect> = {}): YouthProspect {
+  const base: YouthProspect = {
+    id,
+    shikona: `Prospect ${id}`,
+    age: 16,
+    region: "Japan",
+    potential: 60,
+    currentAbility: 30,
+    developmentPoints: 0,
+    enrolledAtYear: 2026,
+    enrolledAtWeek: 1,
+    developmentHistory: [],
+  };
+  return mergeFixture<YouthProspect>(base, overrides);
+}
+
+export function createAcademyStaff(id: Id, overrides: FixtureOverrides<AcademyStaff> = {}): AcademyStaff {
+  const base: AcademyStaff = {
+    id,
+    role: "head_coach",
+    name: `Coach ${id}`,
+    quality: 50,
+    hiredAtYear: 2026,
+  };
+  return mergeFixture<AcademyStaff>(base, overrides);
+}
+
+export function createMatchSchedule(
+  day: number,
+  eastRikishiId: Id,
+  westRikishiId: Id,
+  overrides: FixtureOverrides<MatchSchedule> = {}
+): MatchSchedule {
+  const base: MatchSchedule = {
+    boutId: `bout-d${day}-${eastRikishiId}-${westRikishiId}`,
+    day,
+    eastRikishiId,
+    westRikishiId,
+    result: null,
+  };
+  return mergeFixture<MatchSchedule>(base, overrides);
+}
+
+export function createStaff(
+  id: Id,
+  overrides: Partial<Staff> = {}
+): Staff {
+  return {
+    id,
+    name: `Staff ${id}`,
+    role: "technique_coach",
+    age: 38,
+    careerPhase: "established",
+    reputationBand: "respected",
+    loyaltyBand: "stable",
+    fatigue: 0,
+    morale: 60,
+    scandalExposure: 0,
+    yearsAtBeya: 3,
+    priorAffiliations: [],
+    successorEligible: false,
+    competenceBands: { primary: "strong" },
+    heyaId: "heya_default",
+    ...overrides,
+  } as Staff;
+}
+
+export function createCandidate(
+  id: Id,
+  overrides: Partial<TalentCandidate> = {}
+): TalentCandidate {
+  return {
+    candidateId: id,
+    personId: `person-${id}`,
+    poolType: "high_school",
+    name: `Candidate ${id}`,
+    birthYear: 2006,
+    originRegion: "Tokyo",
+    nationality: "Japan",
+    visibilityBand: "public",
+    reputationSeed: 50,
+    tags: [],
+    combatProfile: {
+      archetype: "oshi",
+      familyPreferences: { push: 10, belt: 0, trick: 0, speed: 0 },
+      preferredGrip: "none",
+      preferredGripDepth: "standard",
+      statModifiers: {},
+      counterFamily: "push",
+      archetypeBehavior: {
+        tachiaiSpeedBonus: 0,
+        lateralMovementBonus: 0,
+        edgeEscapeBonus: 0,
+        beltTorqueBonus: 0,
+        pushVelocityBonus: 0,
+      },
+    },
+    availabilityState: "available",
+    competingSuitors: [],
+    archetype: "oshi",
+    style: "oshi",
+    heightPotentialCm: 180,
+    weightPotentialKg: 130,
+    talentSeed: 50,
+    temperament: { discipline: 50, volatility: 30 },
+    ...overrides,
+  } as TalentCandidate;
+}
+
+// ── Verbatim-relocated utils singles ────────────────────────────────────
+
+export function mockEngineEvent(
+  overrides: FixtureOverrides<EngineEvent> = {}
+): EngineEvent {
+  const base: EngineEvent = {
+    id: "event-1",
+    type: "BASHO_STATUS",
+    year: 2025,
+    week: 1,
+    phase: "weekly",
+    category: "discipline",
+    importance: "minor",
+    scope: "heya",
+    title: "Mock event",
+    summary: "Mock event summary",
+    data: {},
+  };
+  return mergeFixture<EngineEvent>(base, overrides);
+}
+
+export function mockBashoResult(
+  overrides: FixtureOverrides<BashoResult> = {}
+): BashoResult {
+  const base: BashoResult = {
+    id: "basho-result-2025-1",
+    year: 2025,
+    bashoNumber: 1,
+    bashoName: "hatsu",
+    yusho: "none",
+    junYusho: [],
+    prizes: { yushoAmount: 0, specialPrizes: 0 },
+  };
+  return mergeFixture<BashoResult>(base, overrides);
+}
+
+export function mockBoutResult(
+  overrides: FixtureOverrides<BoutResult> = {}
+): BoutResult {
+  const winner = overrides.winner ?? "east";
+  const base: BoutResult = {
+    boutId: "bout-1",
+    day: 1,
+    winner,
+    winnerRikishiId: winner === "east" ? "east-1" : "west-1",
+    loserRikishiId: winner === "east" ? "west-1" : "east-1",
+    kimarite: "yorikiri",
+    kimariteName: "yorikiri",
+    stance: "no-grip",
+    tachiaiWinner: winner,
+    duration: 12,
+    upset: false,
+    kenshoEnvelopes: 0,
+    momentumScore: 0,
+    inBoutInjury: null,
+    isTimeout: false,
+    log: [],
+  };
+  return mergeFixture<BoutResult>(base, overrides);
+}
+
+export function mockCareerSnapshot(
+  overrides: FixtureOverrides<CareerSnapshot> = {}
+): CareerSnapshot {
+  const base: CareerSnapshot = {
+    id: "snapshot-1",
+    bashoId: "basho-2025-1",
+    year: 2025,
+    month: 1,
+    bashoName: "hatsu",
+    rank: "jonidan",
+    division: "jonidan",
+    rankNumber: 1,
+    side: "east",
+    wins: 3,
+    losses: 4,
+    absences: 0,
+    isYusho: false,
+    isJunYusho: false,
+    specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+    weight: 140,
+    momentum: 0,
+  };
+  return mergeFixture<CareerSnapshot>(base, overrides);
 }
