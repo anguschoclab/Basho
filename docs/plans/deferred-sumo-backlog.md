@@ -171,9 +171,16 @@ attribution and the residual structural item:
   (7,886 at yr1) have NO caps. Steady-state projection: active-population
   accumulation is ~linear at ~35-40MB serialized/year — a 25-year sim ends
   near ~900MB-1GB serialized, matching the 1.1GB RSS observation; the ledger
-  is proven. (Empirical trajectory confirmation across sim-years 2-6 was in
-  flight at write time under heavy machine contention; yr2+ data appends
-  here when the probe completes.) Consumer audit for any future capping
+  is proven. **Trajectory confirmation (probe yr2, landed after initial
+  write)**: histEntries +28,563/year LINEAR (29,039→57,602 — matches ~25k
+  bouts/year × participant-log structure); h2h marginal growth decelerating
+  (+24,180 then +19,141 — rematches hit existing records, sublinear as
+  predicted); pairs decelerating (+7,874 then +2,232 — pair saturation);
+  serialized +17.8MB in year 2. Caveat on the steady-state projection: the
+  measured years carry ZERO retirements (young genesis world — careers end
+  at measurement years 5-15), so generation-stacking has not yet begun in
+  the probe window; when it does, per-year marginal growth INCREASES above
+  the linear floor as intact career logs pile up in the permanent map. Consumer audit for any future capping
   design: per-rikishi history consumers read per-basho slices
   (stakes.ts filters by bashoId) or cached aggregates (kimariteWins); HOF/
   prestige consume the CAPPED world-level ledger, not per-rikishi logs — so
