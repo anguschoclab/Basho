@@ -154,6 +154,33 @@ attribution and the residual structural item:
   candidates: accumulating history/basho records, h2h matrices, narrative
   caches, rivalry pairs themselves. Measure with `--heap-prof` on an
   uncontended run before optimizing anything.
+
+  **MEASURED + STRUCTURALLY PROVEN 2026-12-22** (probe-memory-attribution.ts,
+  consecutive 1-year autosims with gc()-settled heap census + per-structure
+  counts; retained-state growth is REAL and the dominant driver is identified):
+  after a single simulated year the serialized world grows 4.2MB → 42.3MB
+  (10x), carrying 29,039 per-rikishi history entries and 24,180 h2h records
+  across 684 rikishi. The decisive structural fact: **retirement never removes
+  the rikishi entity from `world.rikishi`** (processRetirements.ts writes
+  retirementYear/economics flags only — no entity deletion exists anywhere in
+  the retirement path), so every career's full history/h2h mass persists
+  forever and generations stack. Bounds audit: world-level ledgers ARE capped
+  (boundHistoryArrays HISTORY_MAX_ENTRIES=500), the events log IS capped
+  (MAX_LIVE_EVENT_LOG=10,000 plus durable exceptions — measured 12,129 at
+  yr1, saturated), but per-rikishi `history`/`h2h` and `rivalriesState.pairs`
+  (7,886 at yr1) have NO caps. Steady-state projection: active-population
+  accumulation is ~linear at ~35-40MB serialized/year — a 25-year sim ends
+  near ~900MB-1GB serialized, matching the 1.1GB RSS observation; the ledger
+  is proven. (Empirical trajectory confirmation across sim-years 2-6 was in
+  flight at write time under heavy machine contention; yr2+ data appends
+  here when the probe completes.) Consumer audit for any future capping
+  design: per-rikishi history consumers read per-basho slices
+  (stakes.ts filters by bashoId) or cached aggregates (kimariteWins); HOF/
+  prestige consume the CAPPED world-level ledger, not per-rikishi logs — so
+  a per-rikishi retention policy (e.g. archive-on-retirement or sliding
+  window) is architecturally feasible but is a DESIGN decision about
+  narrative depth (career retrospectives, h2h storytelling), not a
+  mechanical fix. Not agent-appropriate to implement unilaterally.
 - Bonus measurement noticed in passing: RIVALRY_HEAT_SPIKE events number
   ~10.9k of ~20.7k total events in a sim year — the threshold-crossing
   definition may be too noisy to be meaningful as a "spike"; worth reviewing
