@@ -194,6 +194,14 @@ export interface BoutResult {
   log: BoutLogEntry[];
   /** Play-by-play lines for detailed bout description. */
   pbpLines?: PbpLine[];
+  /**
+   * D4 relocation: frozen bout-time narrative inputs. Everything render-side
+   * regeneration needs (standings/rivalry/metrics/records mutate post-bout)
+   * to reproduce pbpLines bit-identically at render time. Captured at
+   * resolution time in resolveBout; Phase 3 makes regeneration the only
+   * generation path and strips pbpLines from the persisted contract.
+   */
+  narrativeSnapshot?: import("@/engine/bout/narrativeSnapshot").BoutNarrativeSnapshot;
   /** Optional drama context copied from the match schedule for narrative enhancement. */
   dramaticContext?: DramaContext;
   /** Whether this bout required a mono-ii (judge consultation). */

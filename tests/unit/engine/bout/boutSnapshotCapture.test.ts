@@ -20,21 +20,8 @@ import type { BashoState, BoutResult } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { WorldState } from "@/engine/types/world";
 
-/**
- * Implementation stand-ins — the capture/resolution modules do not exist yet.
- * At implementation time these two lines are replaced by the real imports
- * (`@/engine/bout/narrativeSnapshot` / `@/presenters/boutNarrativeResolution`)
- * and the it.fails markers flip to plain `it`. Until then the stand-ins throw,
- * holding the tests red for the right reason.
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function captureNarrativeSnapshot(..._args: unknown[]): unknown {
-  throw new Error("captureNarrativeSnapshot not implemented — D4 Phase 2");
-}
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function resolveBoutNarrativeFromSnapshot(..._args: unknown[]): unknown {
-  throw new Error("resolveBoutNarrativeFromSnapshot not implemented — D4 Phase 2");
-}
+import { captureNarrativeSnapshot } from "@/engine/bout/narrativeSnapshot";
+import { resolveBoutNarrativeFromSnapshot } from "@/presenters/boutNarrativeResolution";
 
 function advanceToActiveBasho(seed: string): WorldState {
   let world = generateInitialWorld(seed);
@@ -47,7 +34,7 @@ function advanceToActiveBasho(seed: string): WorldState {
 describe("boutSnapshotCapture — regeneration from snapshot is bit-identical", () => {
   beforeEach(() => BardEngine.resetCache());
 
-  it.fails("captured snapshot regenerates the exact pbpLines of live generation", async () => {
+  it("captured snapshot regenerates the exact pbpLines of live generation", async () => {
     const world = advanceToActiveBasho("snapshot-contract-alpha");
     const basho = world.competition.basho as BashoState;
     const roster = [...world.rikishi.values()].filter((r) => !r.isRetired && !r.injured);
@@ -74,7 +61,7 @@ describe("boutSnapshotCapture — regeneration from snapshot is bit-identical", 
     expect(regenerated.pbpLines).toEqual(baseline);
   });
 
-  it.fails("snapshot capture is deterministic — same inputs, byte-identical snapshot", async () => {
+  it("snapshot capture is deterministic — same inputs, byte-identical snapshot", async () => {
     const world = advanceToActiveBasho("snapshot-contract-beta");
     const basho = world.competition.basho as BashoState;
     const roster = [...world.rikishi.values()].filter((r) => !r.isRetired && !r.injured);
@@ -91,7 +78,7 @@ describe("boutSnapshotCapture — regeneration from snapshot is bit-identical", 
     expect(a).toBe(b);
   });
 
-  it.fails("post-bout world mutation cannot drift regeneration — snapshot freezes bout-time inputs", async () => {
+  it("post-bout world mutation cannot drift regeneration — snapshot freezes bout-time inputs", async () => {
     // The relocation's raison d'être: rivalry heat, standings, and records
     // mutate after the bout. Regeneration must use bout-time values.
     const world = advanceToActiveBasho("snapshot-contract-gamma");
@@ -119,5 +106,59 @@ describe("boutSnapshotCapture — regeneration from snapshot is bit-identical", 
     const regenerated: BoutResult = { ...result, pbpLines: undefined };
     resolveBoutNarrativeFromSnapshot(regenerated, snapshot);
     expect(regenerated.pbpLines).toEqual(baseline);
+  });
+
+  it("mass in-vivo lane — 30 diverse bouts regenerate byte-identically", () => {
+    /**
+     * The contract's real teeth: one constructed pairing proves the mechanism,
+     * but branch coverage demands volume — different days, divisions, stakes
+     * states fire different beats, and any capture gap surfaces as a byte
+     * divergence here.
+     */
+    const world = advanceToActiveBasho("snapshot-contract-mass");
+    const basho = world.competition.basho as BashoState;
+    const roster = [...world.rikishi.values()].filter((r) => !r.isRetired && !r.injured);
+
+    let total = 0;
+    let nonEmpty = 0;
+    const divergences: string[] = [];
+    for (let n = 0; n < 30; n++) {
+      const east = roster[(n * 7) % roster.length];
+      const west = roster[(n * 7 + 13) % roster.length];
+      if (!east || !west || east.id === west.id) continue;
+      // Same-division pairings only — production torikumi never crosses
+      // divisions except sanctioned callups; mass noise adds nothing here.
+      if (east.division !== west.division) continue;
+      const day = 1 + (n % 15);
+      const bout = {
+        id: `mass-contract-${n}`,
+        rikishiEastId: east.id,
+        rikishiWestId: west.id,
+        day,
+      } as BoutContext;
+      const { result } = resolveBout(bout, east, west, basho, undefined, world);
+      const baseline = result.pbpLines ?? [];
+      total++;
+      if (baseline.length === 0) continue;
+      nonEmpty++;
+
+      const snapshot = captureNarrativeSnapshot(result, east, west, basho, world);
+      const regen: BoutResult = { ...result, pbpLines: undefined };
+      resolveBoutNarrativeFromSnapshot(regen, snapshot);
+      if (JSON.stringify(regen.pbpLines ?? []) !== JSON.stringify(baseline)) {
+        const rl = regen.pbpLines ?? [];
+        for (let i = 0; i < Math.max(baseline.length, rl.length); i++) {
+          if (JSON.stringify(baseline[i]) !== JSON.stringify(rl[i])) {
+            divergences.push(
+              `bout ${n} (${east.shikona} v ${west.shikona}, day ${day}) line ${i}:\n  base:  ${baseline[i]?.text}\n  regen: ${rl[i]?.text}\n  counts base=${baseline.length} regen=${rl.length}`
+            );
+            break;
+          }
+        }
+      }
+    }
+
+    expect(nonEmpty, `mass lane vacuous — only ${nonEmpty}/${total} bouts produced narrative`).toBeGreaterThan(10);
+    expect(divergences, `regeneration diverged:\n${divergences.slice(0, 3).join("\n")}`).toEqual([]);
   });
 });

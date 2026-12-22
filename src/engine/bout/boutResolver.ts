@@ -357,6 +357,17 @@ export function resolveBout(
       } as unknown as WorldState)
   );
 
+  // D4 relocation: narrative-snapshot capture is intentionally NOT wired here
+  // yet — measurement (scripts/measure/scratch-snapshot-profile.ts) put the
+  // full snapshot at ~22KB/bout (~14MB/basho serialized), strictly worse than
+  // the frozen-text status quo (~4-5KB/bout). The capture/resolution machinery
+  // is implemented and oracle-verified; the persistence-architecture decision
+  // (ephemeral vs hoisted vs status-quo) is with the user. Wiring is the
+  // two-line enablement below, held pending that call.
+  // if (world) {
+  //   result.narrativeSnapshot = captureNarrativeSnapshot(result, east, west, basho, world);
+  // }
+
   if (!world) {
     result.debug = { ...(result.debug ?? {}), culturalNeutral: true };
   }
