@@ -12,7 +12,7 @@
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import type { BoutResult } from "@/engine/types/basho";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");
 await BardEngine.loadDomains();
@@ -22,14 +22,13 @@ const world = generateInitialWorld("foul-eyeball");
 const east = mockRikishi("r-east", {
   shikona: "Oshoma",
   rank: "maegashira",
-  aggression: 90,
-  technique: 35,
+  stats: { aggression: 90, technique: 35 },
   division: "makuuchi",
 });
 const west = mockRikishi("r-west", {
   shikona: "Kotoshoho",
   rank: "maegashira",
-  technique: 55,
+  stats: { technique: 55 },
   division: "makuuchi",
 });
 const basho = makeMockBasho({ day: 8 });

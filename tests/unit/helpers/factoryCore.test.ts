@@ -7,10 +7,9 @@ import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBash
  * The unified default profile is the deliberate per-field choice documented
  * in docs/audit/test-factory-architecture-decision.md — neither legacy
  * facade matched it exactly, so these contracts pin the TARGET state that
- * consumer-migration waves move tests onto. The legacy facades
- * (MockFactory.createRikishi, utils.mockRikishi) remain behavior-preserved
- * adapters with their own characterization pins in
- * factoryCharacterization.test.ts until the program completes.
+ * consumer-migration waves moved tests onto. The legacy facades
+ * (MockFactory, engine/utils) and their characterization pins were deleted
+ * at program completion; the factoryDiscipline ratchet bans reintroduction.
  */
 describe("unified factory core — createRikishiFixture", () => {
   it("pins the unified default profile exactly", () => {

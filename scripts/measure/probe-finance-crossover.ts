@@ -8,7 +8,7 @@
  * money, kensho) is event-driven and NOT in calculateHeyaWeeklyFinances.
  */
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { makeMockHeya, makeMockWorld, mockRikishi } from "../../tests/unit/engine/utils";
+import {createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createRikishiFixture as mockRikishi} from "@tests/helpers/utils/factoryCore";
 import { toIdMap } from "@/engine/utils/index";
 
 const RANKS_LOWER = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];

@@ -13,24 +13,22 @@ describe("testFactoryCensus fixture classification", () => {
   it("distinguishes canonical helper definitions from true file-local factories", () => {
     const canonical = censusFactorySource(
       `
-      export const MockFactory = {
-        createRikishi(id: string): Rikishi { return {} as Rikishi; },
-        createHeya(id: string): Heya { return {} as Heya; },
-      };
+      export function createRikishiFixture(id: string): Rikishi { return {} as Rikishi; }
+      export function createHeyaFixture(id: string): Heya { return {} as Heya; }
       `,
-      "tests/helpers/utils/MockFactory.ts",
+      "tests/helpers/utils/factoryCore.ts",
     );
     expect(canonical.isCanonicalInfrastructure).toBe(true);
     expect(canonical.localFactories).toEqual([]);
 
-    const engineUtils = censusFactorySource(
+    const overrides = censusFactorySource(
       `
-      export function ${MCK}Rikishi(id: string, overrides = {}) { return {}; }
+      export function mergeFixture<T>(base: T, overrides: unknown): T { return base; }
       `,
-      "tests/unit/engine/utils.ts",
+      "tests/helpers/utils/fixtureOverrides.ts",
     );
-    expect(engineUtils.isCanonicalInfrastructure).toBe(true);
-    expect(engineUtils.localFactories).toEqual([]);
+    expect(overrides.isCanonicalInfrastructure).toBe(true);
+    expect(overrides.localFactories).toEqual([]);
 
     const local = censusFactorySource(
       `
@@ -155,12 +153,12 @@ describe("testFactoryCensus repository integration", () => {
     const { censusTestFiles } = await import("../../../scripts/audit/lib/testFactoryCensus");
     const report = censusTestFiles();
 
-    const mockFactory = report.files["tests/helpers/utils/MockFactory.ts"];
-    expect(mockFactory?.isCanonicalInfrastructure).toBe(true);
-    expect(mockFactory?.localFactories).toEqual([]);
+    const core = report.files["tests/helpers/utils/factoryCore.ts"];
+    expect(core?.isCanonicalInfrastructure).toBe(true);
+    expect(core?.localFactories).toEqual([]);
 
-    const engineUtils = report.files["tests/unit/engine/utils.ts"];
-    expect(engineUtils?.isCanonicalInfrastructure).toBe(true);
+    const overrides = report.files["tests/helpers/utils/fixtureOverrides.ts"];
+    expect(overrides?.isCanonicalInfrastructure).toBe(true);
   });
 
   it("produces deterministic sorted file keys with stable totals", async () => {

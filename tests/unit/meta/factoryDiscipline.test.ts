@@ -10,7 +10,7 @@ const TESTS_DIR = join(SRC, "..", "tests");
  *
  * ~130 test files grew their own local makeWorld/makeRikishi/makeHeya-style
  * factories alongside the canonical builders (src/tests/helpers/utils/
- * MockFactory.ts and src/tests/unit/engine/utils.ts). Local factories with
+ * factoryCore.ts). Local factories with
  * genuinely custom signatures are legitimate; bare duplicates are drift.
  *
  * This gate is grandfathered: the files below may keep their local factories
@@ -120,7 +120,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/tick/pipelineRunner.legacyRemoval.test.ts",
   "unit/engine/tick/pipelineRunner.snapshot.test.ts",
   "unit/engine/training/TrainingService.test.ts",
-  "unit/engine/utils.ts",
   "unit/engine/worker/AcademyCommands.test.ts",
   "unit/engine/world/bashoSlice.integration.test.ts",
   "unit/engine/world/simulateBoutForToday.test.ts",
@@ -221,7 +220,7 @@ describe("factory discipline — no new local entity factories", () => {
     expect(
       violations,
       "New local entity factories detected — use MockFactory " +
-        "(src/tests/helpers/utils/MockFactory.ts) or engine/utils.ts factories, " +
+        "fixtures in tests/helpers/utils/factoryCore.ts, " +
         "or document why the local factory is needed:\n" +
         violations.join("\n")
     ).toEqual([]);
@@ -254,9 +253,7 @@ describe("factory discipline — no new local entity factories", () => {
  * facades) and census scanner-fixture strings.
  */
 const FACADE_SUNSET_KEEP_SET = new Set([
-  "unit/helpers/factoryCharacterization.test.ts",
-  // synthetic scanner-fixture strings only (no real imports) — the census
-  // rewrite onto factoryCore-canonical infrastructure lands with deletion
+  // synthetic scanner-fixture strings only (no real imports)
   "unit/meta/testFactoryCensus.test.ts",
 ]);
 

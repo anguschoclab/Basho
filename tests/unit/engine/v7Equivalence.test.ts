@@ -368,7 +368,6 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
 
   it("east winning streak resolves pre_bout.h2h_winning_streak", async () => {
     const { generateBoutNarrative } = await import("@/engine/bout/boutNarrative");
-    const { mockRikishi, makeMockWorld } = await import("@tests/unit/engine/utils");
     const paths = spyResolve();
     const east = mockRikishi("e", {
       shikona: "East",
@@ -389,7 +388,6 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
 
   it("east losing streak resolves pre_bout.h2h_losing_streak", async () => {
     const { generateBoutNarrative } = await import("@/engine/bout/boutNarrative");
-    const { mockRikishi, makeMockWorld } = await import("@tests/unit/engine/utils");
     const paths = spyResolve();
     const east = mockRikishi("e", {
       shikona: "East",

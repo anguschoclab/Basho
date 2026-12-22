@@ -91,12 +91,6 @@ const CANONICAL_INFRASTRUCTURE_FILES = new Set([
   // the unified migration target — THE canonical factory infrastructure
   "tests/helpers/utils/factoryCore.ts",
   "tests/helpers/utils/fixtureOverrides.ts",
-  // sunset legacy facades — zero remaining consumers, pending deletion
-  // (docs/audit/test-factory-architecture-decision.md); retained here so the
-  // census does not misclassify their internals as local factories while
-  // they await the deletion wave
-  "tests/helpers/utils/MockFactory.ts",
-  "tests/unit/engine/utils.ts",
 ]);
 
 function inferEntityType(name: string): string {

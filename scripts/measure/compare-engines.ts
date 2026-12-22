@@ -9,7 +9,7 @@
  */
 
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type {
   CombatArchetype,
@@ -48,15 +48,17 @@ function makeVariedRikishi(rng: SeededRNG, id: string) {
   const rikishi = mockRikishi(id, {
     style: rng.pick([...STYLES]),
     height: rng.int(165, 195),
-    power: rng.int(30, 70),
-    speed: rng.int(30, 70),
-    balance: rng.int(30, 70),
-    technique: rng.int(30, 70),
-    aggression: rng.int(30, 70),
-    mental: rng.int(30, 70),
-    experience: rng.int(30, 70),
-    stamina: rng.int(60, 100),
-    adaptability: rng.int(30, 70),
+    stats: {
+      power: rng.int(30, 70),
+      speed: rng.int(30, 70),
+      balance: rng.int(30, 70),
+      technique: rng.int(30, 70),
+      aggression: rng.int(30, 70),
+      mental: rng.int(30, 70),
+      experience: rng.int(30, 70),
+      stamina: rng.int(60, 100),
+      adaptability: rng.int(30, 70),
+    },
     combatProfile: {
       archetype,
       familyPreferences: {

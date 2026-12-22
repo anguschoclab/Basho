@@ -9,7 +9,7 @@
  * judging/bout-outcome effect — stats must be untouched by the response layer.
  */
 import { describe, expect, it } from "vitest";
-import { makeMockHeya, makeMockWorld, mockRikishi } from "../utils";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";

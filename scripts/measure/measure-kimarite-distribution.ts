@@ -17,7 +17,7 @@
  */
 
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import {
   KIMARITE_FREQUENCY_TARGETS,
@@ -66,14 +66,16 @@ function buildPool(seed: string): Rikishi[] {
           : rng.int(15, 45);
     const base = mockRikishi(`m${i}`, {
       style: rng.pick(STYLES),
-      power: rng.int(30, 95),
-      speed: rng.int(30, 95),
-      technique: rng.int(30, 95),
-      balance: rng.int(30, 95),
-      stamina: rng.int(40, 100),
-      aggression: rng.int(20, 90),
+      stats: {
+        power: rng.int(30, 95),
+        speed: rng.int(30, 95),
+        technique: rng.int(30, 95),
+        balance: rng.int(30, 95),
+        stamina: rng.int(40, 100),
+        aggression: rng.int(20, 90),
+        experience: rng.int(10, 95),
+      },
       weight,
-      experience: rng.int(10, 95),
     });
     // The physics read `stats.weight` first (stat() helper), so set both.
     base.weight = weight;

@@ -149,8 +149,8 @@ describe("testQualityScanner repository scope", () => {
   const scan = scanTestQualityFiles();
 
   it("scans every TS/TSX file owned by tests, including non-test helpers", () => {
-    expect(scan.files["tests/unit/engine/utils.ts"]).toBeDefined();
-    expect(scan.files["tests/helpers/utils/MockFactory.ts"]).toBeDefined();
+    expect(scan.files["tests/helpers/utils/factoryCore.ts"]).toBeDefined();
+    expect(scan.files["tests/helpers/utils/fixtureOverrides.ts"]).toBeDefined();
     expect(scan.files["tests/setup/setup.ts"]).toBeDefined();
     expect(scan.files["tests/e2e/helpers.ts"]).toBeDefined();
     expect(Object.keys(scan.files).some((file) => file.includes("node_modules"))).toBe(false);
