@@ -9,8 +9,7 @@ import {
 } from "@/engine/governance/services/GomenfudaService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Gomenfuda reputation penalty", () => {

@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { buildHolidayDigest, type HolidayGateTriggered } from "@/engine/calendar/holiday";
-import { mockEngineEvent } from "@tests/unit/engine/utils";
-import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture as makeMockWorld, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { EngineEvent, EngineEventType } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";

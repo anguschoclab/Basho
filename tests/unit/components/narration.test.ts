@@ -1,9 +1,9 @@
+import { mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { getNarrationLines } from "@/components/basho/boutReplay/boutCanvas/narration";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
-import { mockBoutResult } from "@tests/unit/engine/utils";
 
 
 describe("getNarrationLines", () => {

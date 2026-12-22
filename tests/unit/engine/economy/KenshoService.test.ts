@@ -7,8 +7,7 @@ import {
 import { rngFromSeed } from "@/engine/core/rng";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
-import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createSponsor } from "@tests/helpers/utils/factoryCore";
 
 function makeBanners(count: number): import("@/engine/types/sponsors").KenshoBannerSlot[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -67,9 +66,9 @@ describe("KenshoService", () => {
     it("assigns banners with expected tiers based on importance caps", () => {
       const sponsors = new Map<string, Sponsor>();
       for (let i = 0; i < 5; i++) {
-        sponsors.set(`s-t5-${i}`, MockFactory.createSponsor(`s-t5-${i}`, { tier: "T5", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T5-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
-        sponsors.set(`s-t4-${i}`, MockFactory.createSponsor(`s-t4-${i}`, { tier: "T4", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T4-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
-        sponsors.set(`s-t3-${i}`, MockFactory.createSponsor(`s-t3-${i}`, { tier: "T3", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T3-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
+        sponsors.set(`s-t5-${i}`, createSponsor(`s-t5-${i}`, { tier: "T5", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T5-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
+        sponsors.set(`s-t4-${i}`, createSponsor(`s-t4-${i}`, { tier: "T4", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T4-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
+        sponsors.set(`s-t3-${i}`, createSponsor(`s-t3-${i}`, { tier: "T3", active: true, prestigeAffinity: 50, loyalty: 50, displayName: `T3-${i}`, category: "national_brand", riskAppetite: 50, visibilityPreference: 1 }));
       }
       const sponsorPool: SponsorPool = { sponsors, koenkais: new Map() };
 
@@ -151,11 +150,11 @@ describe("KenshoService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s1",
-          MockFactory.createSponsor("s1", { active: false, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "Inactive", visibilityPreference: 1 }),
+          createSponsor("s1", { active: false, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "Inactive", visibilityPreference: 1 }),
         ],
         [
           "s2",
-          MockFactory.createSponsor("s2", { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "Active", visibilityPreference: 1 }),
+          createSponsor("s2", { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "Active", visibilityPreference: 1 }),
         ],
       ]);
       const pool = { sponsors, koenkais: new Map() };
@@ -170,7 +169,7 @@ describe("KenshoService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s1",
-          MockFactory.createSponsor("s1", { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "T5-Sponsor", visibilityPreference: 1 }),
+          createSponsor("s1", { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: "T5-Sponsor", visibilityPreference: 1 }),
         ],
       ]);
       const pool = { sponsors, koenkais: new Map() };
@@ -183,7 +182,7 @@ describe("KenshoService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s1",
-          MockFactory.createSponsor("s1", { active: true, tier: "T4", prestigeAffinity: 50, loyalty: 50, displayName: "T4-Sponsor", visibilityPreference: 1 }),
+          createSponsor("s1", { active: true, tier: "T4", prestigeAffinity: 50, loyalty: 50, displayName: "T4-Sponsor", visibilityPreference: 1 }),
         ],
       ]);
       const pool = { sponsors, koenkais: new Map() };
@@ -196,7 +195,7 @@ describe("KenshoService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s1",
-          MockFactory.createSponsor("s1", { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: "Quiet-Sponsor", visibilityPreference: 0 }),
+          createSponsor("s1", { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: "Quiet-Sponsor", visibilityPreference: 0 }),
         ],
       ]);
       const pool = { sponsors, koenkais: new Map() };
@@ -209,7 +208,7 @@ describe("KenshoService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s1",
-          MockFactory.createSponsor("s1", { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: "Classic-Sponsor", visibilityPreference: 1 }),
+          createSponsor("s1", { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: "Classic-Sponsor", visibilityPreference: 1 }),
         ],
       ]);
       const pool = { sponsors, koenkais: new Map() };
@@ -222,10 +221,10 @@ describe("KenshoService", () => {
       // 2 T5, 2 T4, 2 T3 — request more than caps allow
       const sponsors = new Map<string, Sponsor>();
       for (let i = 0; i < 2; i++) {
-        sponsors.set(`t5-${i}`, MockFactory.createSponsor(`t5-${i}`, { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: `T5-${i}`, visibilityPreference: 1 }));
-        sponsors.set(`t4-${i}`, MockFactory.createSponsor(`t4-${i}`, { active: true, tier: "T4", prestigeAffinity: 50, loyalty: 50, displayName: `T4-${i}`, visibilityPreference: 1 }));
-        sponsors.set(`t3-${i}`, MockFactory.createSponsor(`t3-${i}`, { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: `T3-${i}`, visibilityPreference: 1 }));
-        sponsors.set(`t2-${i}`, MockFactory.createSponsor(`t2-${i}`, { active: true, tier: "T2", prestigeAffinity: 50, loyalty: 50, displayName: `T2-${i}`, visibilityPreference: 1 }));
+        sponsors.set(`t5-${i}`, createSponsor(`t5-${i}`, { active: true, tier: "T5", prestigeAffinity: 50, loyalty: 50, displayName: `T5-${i}`, visibilityPreference: 1 }));
+        sponsors.set(`t4-${i}`, createSponsor(`t4-${i}`, { active: true, tier: "T4", prestigeAffinity: 50, loyalty: 50, displayName: `T4-${i}`, visibilityPreference: 1 }));
+        sponsors.set(`t3-${i}`, createSponsor(`t3-${i}`, { active: true, tier: "T3", prestigeAffinity: 50, loyalty: 50, displayName: `T3-${i}`, visibilityPreference: 1 }));
+        sponsors.set(`t2-${i}`, createSponsor(`t2-${i}`, { active: true, tier: "T2", prestigeAffinity: 50, loyalty: 50, displayName: `T2-${i}`, visibilityPreference: 1 }));
       }
       const pool = { sponsors, koenkais: new Map() };
       const rng = rngFromSeed("test-fill", "kensho", "fill");

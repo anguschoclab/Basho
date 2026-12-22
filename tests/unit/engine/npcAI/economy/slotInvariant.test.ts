@@ -17,7 +17,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { executeMerger } from "@/engine/economy/mergers";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld, createOyakataFixture as mockOyakata, createCandidate } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -81,7 +81,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
     let foreignCand: TalentCandidate | undefined;
     for (let i = 0; i < 50 && !foreignCand; i++) {
       const cId = `fc${i}`;
-      const c = MockFactory.createCandidate(cId, {
+      const c = createCandidate(cId, {
         candidateId: cId,
         nationality: "Georgia",
         originRegion: "Georgia",
@@ -92,7 +92,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
       if (perceivedTalentSeed(world, HEYA, c) >= 95) foreignCand = c;
     }
     if (!foreignCand) throw new Error("fixture: no high-perceived foreign candidate found");
-    const nativeCand = MockFactory.createCandidate("nc1", {
+    const nativeCand = createCandidate("nc1", {
       candidateId: "nc1",
       nationality: "Japan",
       talentSeed: 50,
@@ -111,7 +111,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
 
   it("a dual-citizen foreign candidate CAN be signed with the slot occupied (§5.3)", () => {
     const world = worldWithOccupiedForeignSlot();
-    const dualCand = MockFactory.createCandidate("dc1", {
+    const dualCand = createCandidate("dc1", {
       candidateId: "dc1",
       nationality: "Mongolia",
       originRegion: "Mongolia",
@@ -131,7 +131,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = MockFactory.createTalentPool();
-    const foreignCand = MockFactory.createCandidate("fc2", {
+    const foreignCand = createCandidate("fc2", {
       candidateId: "fc2",
       nationality: "Georgia",
       originRegion: "Georgia",
@@ -156,7 +156,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
       addCandidate(
         world,
         "foreign",
-        MockFactory.createCandidate(`fc-batch${i}`, {
+        createCandidate(`fc-batch${i}`, {
           candidateId: `fc-batch${i}`,
           nationality: "Georgia",
           originRegion: "Georgia",
@@ -266,7 +266,7 @@ describe("offer path — slot semantics", () => {
   it("offerCandidate never blocks a dual-citizen candidate even with the slot occupied (§5.3)", async () => {
     const { offerCandidate } = await import("@/engine/generation/TalentPoolOffers");
     const world = worldWithOccupiedForeignSlot();
-    const dual = MockFactory.createCandidate("dc-offer", {
+    const dual = createCandidate("dc-offer", {
       candidateId: "dc-offer",
       nationality: "Mongolia",
       originRegion: "Mongolia",
@@ -283,7 +283,7 @@ describe("offer path — slot semantics", () => {
   it("suitor resolution never signs a slot-consuming foreigner to an occupied heya", async () => {
     const { tickWeekCandidatePool } = await import("@/engine/generation/CandidatePoolService");
     const world = worldWithOccupiedForeignSlot();
-    const foreignCand = MockFactory.createCandidate("fc-suitors", {
+    const foreignCand = createCandidate("fc-suitors", {
       candidateId: "fc-suitors",
       nationality: "Georgia",
       originRegion: "Georgia",
@@ -324,7 +324,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
     seedHeyaAndOyakata(world, []);
     world.recruitment.talentPool = MockFactory.createTalentPool();
     for (let i = 0; i < 2; i++) {
-      const c = MockFactory.createCandidate(`fc-final${i}`, {
+      const c = createCandidate(`fc-final${i}`, {
         candidateId: `fc-final${i}`,
         nationality: "Kazakhstan",
         originRegion: "Kazakhstan",
@@ -362,7 +362,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     );
     world.recruitment.talentPool = MockFactory.createTalentPool();
 
-    const foreignCand = MockFactory.createCandidate("fc3", {
+    const foreignCand = createCandidate("fc3", {
       candidateId: "fc3",
       nationality: "Georgia",
       originRegion: "Georgia",
@@ -391,7 +391,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
       addCandidate(
         world,
         "foreign",
-        MockFactory.createCandidate(`fc-fill${i}`, {
+        createCandidate(`fc-fill${i}`, {
           candidateId: `fc-fill${i}`,
           nationality: "Mongolia",
           originRegion: "Mongolia",
@@ -431,7 +431,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     addCandidate(
       world,
       "foreign",
-      MockFactory.createCandidate("fc-desync", {
+      createCandidate("fc-desync", {
         candidateId: "fc-desync",
         nationality: "Georgia",
         originRegion: "Georgia",

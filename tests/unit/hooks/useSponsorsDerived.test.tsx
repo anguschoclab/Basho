@@ -14,8 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useSponsorsDerived } from "@/hooks/useSponsorsDerived";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createKoenkai, createSponsor, createSponsorRelationship } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorRelationship, Koenkai } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
 
@@ -26,7 +25,7 @@ function rel(
   sponsorId: string,
   overrides: Partial<SponsorRelationship> = {}
 ): SponsorRelationship {
-  return MockFactory.createSponsorRelationship(`rel_${sponsorId}`, {
+  return createSponsorRelationship(`rel_${sponsorId}`, {
     sponsorId,
     targetType: "heya",
     targetId: PLAYER_HEYA,
@@ -37,7 +36,7 @@ function rel(
 }
 
 function sponsor(id: string, relationships: SponsorRelationship[], overrides: Partial<Sponsor> = {}): Sponsor {
-  return MockFactory.createSponsor(id, { relationships, ...overrides });
+  return createSponsor(id, { relationships, ...overrides });
 }
 
 function worldWith(
@@ -92,7 +91,7 @@ describe("useSponsorsDerived — active/ended classification", () => {
     const world = worldWith([
       sponsor("s1", [
         rel("s1", { endsAtTick: WEEK - 5 }),
-        MockFactory.createSponsorRelationship("rel_s1_second", {
+        createSponsorRelationship("rel_s1_second", {
           sponsorId: "s1",
           targetType: "heya",
           targetId: PLAYER_HEYA,
@@ -161,7 +160,7 @@ describe("useSponsorsDerived — canonical kōenkai keying", () => {
   it("finds the kōenkai through heya.koenkaiId, not by the heya id itself", () => {
     // The koenkais map is keyed by koenkaiId (KN-* keyspace at worldgen) —
     // a HY-* heya id structurally cannot be a key. Build the canonical shape.
-    const koenkai = MockFactory.createKoenkai("KN-TEST1", {
+    const koenkai = createKoenkai("KN-TEST1", {
       heyaId: PLAYER_HEYA,
       members: [rel("s1")],
     });
@@ -171,7 +170,7 @@ describe("useSponsorsDerived — canonical kōenkai keying", () => {
   });
 
   it("does not surface a junk kōenkai entry that happens to be keyed by the heya id", () => {
-    const canonical = MockFactory.createKoenkai("KN-REAL", {
+    const canonical = createKoenkai("KN-REAL", {
       heyaId: PLAYER_HEYA,
       members: [rel("s1")],
     });
@@ -185,7 +184,7 @@ describe("useSponsorsDerived — canonical kōenkai keying", () => {
           sponsors: new Map(),
           koenkais: new Map([
             // Non-canonical junk entry — keyed by heya id, must be ignored.
-            [PLAYER_HEYA, MockFactory.createKoenkai("KN-JUNK", { heyaId: PLAYER_HEYA })],
+            [PLAYER_HEYA, createKoenkai("KN-JUNK", { heyaId: PLAYER_HEYA })],
             ["KN-REAL", canonical],
           ]),
         },

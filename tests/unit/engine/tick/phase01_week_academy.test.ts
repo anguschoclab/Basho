@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createProspect } from "@tests/helpers/utils/factoryCore";
 import { phase01_week_academy } from "@/engine/tick/phases/phase01_week_academy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { YouthProspect } from "@/engine/types/academy";
@@ -21,7 +20,7 @@ function heyaWithAcademy(id: string, prospects: YouthProspect[]) {
 
 describe("phase01_week_academy — NPC auto-graduation", () => {
   it("promotes a ceilinged NPC prospect (parity: academy grads were zero)", () => {
-    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-npc", [ceilinged]);
     const world = makeMockWorld({
       seed: "academy-autograd",
@@ -40,7 +39,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
   it("promotes an aged-out NPC prospect even below potential", () => {
     // Enrolled at 16 in 2026; by 2030 effective age is 20 — the ageout trigger.
-    const agedOut = MockFactory.createProspect("p1", {
+    const agedOut = createProspect("p1", {
       currentAbility: 30,
       potential: 60,
       age: 16,
@@ -59,7 +58,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   });
 
   it("keeps an underdeveloped young prospect in the academy", () => {
-    const young = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
+    const young = createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
     const heya = heyaWithAcademy("h-npc", [young]);
     const world = makeMockWorld({
       seed: "academy-young",
@@ -75,7 +74,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   });
 
   it("never auto-graduates the player heya — manual control is the player's decision", () => {
-    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-player", [ceilinged]);
     const world = makeMockWorld({
       seed: "academy-player",
@@ -93,7 +92,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     // Un-gated graduation injected ~40-70/yr demand-insensitively and
     // displaced the vacancy recruitment loop — academies must substitute
     // for intake in thin stables, not inflate full ones.
-    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = mockHeya("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
@@ -122,7 +121,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   it("washes out an aging-out prospect when the stable has no headroom", () => {
     // Enrolled at 16 in 2026; effective age 20 by 2030 — no roster room,
     // so he leaves the sport instead of debuting.
-    const agingOut = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
+    const agingOut = createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
     const heya = mockHeya("h-npc", {
       rikishiIds: ["x1", "x2"],
       rosterTarget: 2,
@@ -150,7 +149,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   });
 
   it("graduates into a thin stable below target — academy substitutes for vacancy intake", () => {
-    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = mockHeya("h-npc", {
       rikishiIds: ["x1"],
       rosterTarget: 13,

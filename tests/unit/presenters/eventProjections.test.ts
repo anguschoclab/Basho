@@ -3,8 +3,7 @@ import {
   projectBashoResults,
   projectPressConferenceData,
 } from "@/presenters/projections/eventProjections";
-import { mockBashoResult, mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult, MatchSchedule, BoutResult } from "@/engine/types/basho";
 
 vi.mock("@/presenters/rikishi/index", () => ({

@@ -7,8 +7,7 @@ import {
 } from "@/engine/npc/decision/LoopDecisionEngine";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld, createBashoFixture as makeMockBasho, createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 
 describe("kyujo_decision detection", () => {
   it("fires during active_basho with injured player rikishi scheduled today", () => {
@@ -21,7 +20,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -72,7 +71,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -99,7 +98,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -125,7 +124,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r3", "r4")],
+      matches: [createMatchSchedule(5, "r3", "r4")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -151,7 +150,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -187,7 +186,7 @@ describe("kyujo_decision detection", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r2", "r1")],
+      matches: [createMatchSchedule(5, "r2", "r1")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -340,7 +339,7 @@ describe("kyujo_decision autonomous resolution", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -367,7 +366,7 @@ describe("kyujo_decision autonomous resolution", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -406,8 +405,8 @@ describe("kyujo_decision — additional edge cases", () => {
     const basho = makeMockBasho({
       day: 5,
       matches: [
-        MockFactory.createMatchSchedule(5, "r1", "r3"),
-        MockFactory.createMatchSchedule(5, "r2", "r4"),
+        createMatchSchedule(5, "r1", "r3"),
+        createMatchSchedule(5, "r2", "r4"),
       ],
     });
     const world = makeMockWorld({
@@ -441,7 +440,7 @@ describe("kyujo_decision — additional edge cases", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
@@ -468,7 +467,7 @@ describe("kyujo_decision — additional edge cases", () => {
     const heya = mockHeya("h1", { rikishiIds: ["r1"] });
     const basho = makeMockBasho({
       day: 5,
-      matches: [MockFactory.createMatchSchedule(5, "r1", "r2")],
+      matches: [createMatchSchedule(5, "r1", "r2")],
     });
     const world = makeMockWorld({
       cyclePhase: "active_basho",
