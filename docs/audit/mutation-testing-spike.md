@@ -164,3 +164,63 @@ deliberately: a `ConditionalExpression` suppression at that line would mask
 the non-equivalent `false` mutant sharing the same mutator+line, trading a
 cosmetic zero for a real blind spot. Accepted residual, documented here —
 the gate's observe-only rollout carries it as known-equivalent inventory.
+
+## Worker-shard validation run — false-positive cost measurement (2026-12-22, run 51042136533)
+
+First shard-scale measurement: worker shard (13 modules), 33m40s wall —
+2.6min/module, matching the spike's ~3min engine-module model. 1,663 mutants:
+818 killed, **546 survived, 296 no-coverage**, 2 timeout, 1 runtime error.
+Mutation score 60.0%.
+
+### Survivor structure (mutator distribution)
+
+| Mutator | Count | Structural verdict |
+| ------- | ----- | ------------------ |
+| ConditionalExpression | 169 | mixed — guard-clause negative paths are genuine gaps; payload ternaries are noise |
+| StringLiteral | 106 | **systematic noise** — payload/log string exactness is deliberately unpinned (bard owns wording) |
+| ObjectLiteral | 54 | same noise class |
+| LogicalOperator | 54 | genuine — gate-clause boundary coverage |
+| ArrowFunction | 48 | mixed — noop-callback positions |
+| BooleanLiteral/EqualityOperator/BlockStatement/other | 115 | mostly genuine branch-coverage signal |
+
+### The measurement that matters for stage 3
+
+**29% of survivors (160/546) are structural noise** — StringLiteral +
+ObjectLiteral mutations in payload assembly. The worker shard is
+wiring-shaped code: command handlers gate, delegate to services, and
+assemble payloads. Wiring correctness is integration-tested end-to-end, so
+per-branch mutants survive systematically even where coverage is adequate
+for the layer's actual risk. Evidence examples: `economy.ts` myoseki gate
+mutants survive because negative-path tests are thin — but the impact side
+re-validates with invariant throws, so worst case is a loud crash not
+corruption (defense-in-depth dampens severity); `engine.worker.ts:73`
+rejection-reason ternary survives because exact message-payload shape is
+marginal behavioral surface.
+
+**No-coverage is 17.8%** (296/1663) — worker command modules have large
+genuinely untested surfaces, concentrated in recruitment (73 nocov),
+meta (66), heya (48).
+
+### Stage-3 design consequences (measured, not speculative)
+
+1. **The worker shard is the wrong shard for PR gating.** Its survivor
+   profile is dominated by wiring noise; gating PRs on it would tax every
+   payload-touching change. Gate shards should be algorithmic — bout,
+   economy-logic (src/engine/economy not worker/commands/economy.ts),
+   tick pipeline phases — where survivors represent behavioral divergence.
+2. **Mutator-class filtering is mandatory for gate-blocking verdicts.**
+   StringLiteral/ObjectLiteral survivors must not block — they are
+   noise in this architecture by design. The gate library needs a
+   mutator-allowlist for blocking (ConditionalExpression, LogicalOperator,
+   EqualityOperator, ArithmeticOperator, BlockStatement) with the rest
+   observe-only.
+3. **Cost model validated**: bootstrap per shard is hours for the big
+   shards (tick ~2.4h, bout ~2.5h, presenter ~3.4h at 2.6min/module) —
+   survivable in observe-only weekly rotation with incremental cache;
+   NOT survivable per-PR. PR gating must use mutation ranges on changed
+   lines only (the designed 5D mechanism), never whole files.
+4. Survivor density (~40% of covered mutants) means even range-scoped PR
+   gating will produce survivors on most algorithmic PRs initially — the
+   remediation-or-suppress policy (5E) will be exercised immediately.
+   Recommend stage 3 pilot on ONE algorithmic shard (bout physics) with
+   mutator filtering before any expansion.
