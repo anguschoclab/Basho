@@ -114,7 +114,7 @@ Quote evidence verbatim (`expected 0.48 to be greater than 0.48`, `1291/1291 pas
 
 ## This repo's quick reference
 
-- Tests: `bun run test` (vitest, jsdom). Mock factories: `tests/helpers/utils/MockFactory.ts` (primary) and `tests/unit/engine/utils.ts` (`mockRikishi`, `makeMockBasho`).
+- Tests: `bun run test` (vitest, jsdom). Test fixtures: `tests/helpers/utils/factoryCore.ts` is the canonical core (`createRikishiFixture`, `createBashoFixture`, …).
 - Canonical command path: worker (`src/engine/worker/engine.worker.ts` + `types.ts`), dispatched via `useGameStore(s => s.sendCommand)`. Reducer slices are legacy/UI-state + the synchronous bout path.
 - Mutations go through `ImpactBuilder` (`src/engine/core/ImpactBuilder.ts`) + `resolveImpacts`. RNG: `rngForWorld` / `rngFromSeed` / `RNGRegistry` (`src/engine/core/rng.ts`) — never `Math.random`.
 - Autonomous runs (`runAutoSim`, `runHoliday`) set `world._autonomousSim`; behavior there can diverge from interactive play — verify both modes when a change touches the tick/decision loop.

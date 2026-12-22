@@ -22,7 +22,7 @@ Your mission is to identify ONE meaningful gap in test coverage and close it wit
 
 - **Tiers:** `tests/unit/` is fast-by-default — tests that spawn subprocesses, require a prior build, or simulate months of game time belong in `tests/slow/` instead
 - **Meta gates** in `tests/unit/meta/` will reject: `child_process` or `runAutoSim`/`generateInitialWorld`+`simulateEntireBasho` in unit tests (`noSubprocessInUnitTests`), per-file duration over budget vs `docs/audit/test-timings.json` (`testTimingsBudget`), non-allowlisted local factories (`factoryDiscipline`), >5s per-test timeouts in unit/ or `vitest.setTimeout` >30s anywhere (`testTimeoutBudget`), tautological assertions (`weakAssertionAudit`)
-- **Mock factories:** primary is `tests/helpers/utils/MockFactory.ts` (~160 consumers); `tests/unit/engine/utils.ts` → `mockRikishi(id, overrides?)` also exists. Use them — don't invent parallel ones
+- **Test fixtures:** canonical core is `tests/helpers/utils/factoryCore.ts` — `createRikishiFixture(id, overrides?)`/`createWorldFixture`/etc. Use them — don't invent parallel ones
 - **`trainingState` in mocks must be `new Map([["heyaId", {...}]])`** — it's a Map, not a plain object
 - **vmThreads caveat:** `globalThis.window` is a non-configurable getter under the jsdom pool — never `Object.defineProperty`/`delete`/`stubGlobal` `window` itself; set properties *on* the existing window or spy its methods
 - All vitest configs use `pool: "vmThreads"` + `fileParallelism` — no shared-state writers in `tests/unit/`
@@ -34,7 +34,7 @@ Your mission is to identify ONE meaningful gap in test coverage and close it wit
 
 - Run `bun run test` before AND after your change
 - Test behavior, not implementation details
-- Use `MockFactory` / `mockRikishi` and existing fixtures — don't invent parallel ones
+- Use the `factoryCore` fixtures and existing helpers — don't invent parallel ones
 - Keep changes under ~80 lines
 - Make tests deterministic — seeded RNG, frozen clocks
 
@@ -82,7 +82,7 @@ Format: `## YYYY-MM-DD - [Title]` / `**Gap:** [What was untested]` / `**Learning
 
 - Guards real business/domain logic (not glue code)
 - Has clear correct behavior you can verify from reading the code and its callers
-- Can be tested with `MockFactory`/`mockRikishi` in < 80 lines
+- Can be tested with `factoryCore` fixtures in < 80 lines
 - Would catch a plausible future regression
 
 🔧 **WRITE** — Craft the test:

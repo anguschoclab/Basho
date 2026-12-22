@@ -179,9 +179,10 @@ One canonical construction core plus a compatibility facade — see
 evidence. Rules for new tests:
 
 - Construct entities with `tests/helpers/utils/factoryCore.ts`
-  (`makeRikishi`, `makeHeya`, `makeWorld`, `makeBasho`, …) or the
-  `tests/unit/engine/utils.ts` facade. Do not hand-roll entity literals —
-  `factoryDiscipline` fails new local factories outside the allowlist.
+  (`createRikishiFixture`, `createHeyaFixture`, `createWorldFixture`,
+  `createBashoFixture`, …) — the canonical core. Do not hand-roll entity
+  literals — `factoryDiscipline` fails new local factories outside the
+  allowlist, and its ratchet bans the deleted legacy facades.
 - Override through `mergeFixture` (`tests/helpers/utils/fixtureOverrides.ts`)
   semantics: plain objects deep-merge; arrays/Maps/Sets/class instances
   replace wholesale; explicit `undefined` clears; bases are never mutated.

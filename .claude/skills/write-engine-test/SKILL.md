@@ -1,6 +1,6 @@
 ---
 name: write-engine-test
-description: Write a test that survives this repo's meta-gates and lands in the right tier. Use whenever adding tests — decides unit/ vs slow/ vs perf/ placement, enforces MockFactory discipline, the trainingState-Map gotcha, the vmThreads window caveat, timeout/timings budgets, and the no-tautological-assertion rule. A test written the naive way here will fail meta gates even when its assertions pass.
+description: Write a test that survives this repo's meta-gates and lands in the right tier. Use whenever adding tests — decides unit/ vs slow/ vs perf/ placement, enforces fixture-factory discipline, the trainingState-Map gotcha, the vmThreads window caveat, timeout/timings budgets, and the no-tautological-assertion rule. A test written the naive way here will fail meta gates even when its assertions pass.
 ---
 
 # Writing Tests for This Repo
@@ -18,7 +18,7 @@ description: Write a test that survives this repo's meta-gates and lands in the 
 ## 2. Meta-gates your test must pass (`tests/unit/meta/`)
 
 - `noSubprocessInUnitTests` — no `child_process`, no `runAutoSim`/`generateInitialWorld`+`simulateEntireBasho` pairing in unit/.
-- `factoryDiscipline` — only allowlisted factories. Use `tests/helpers/utils/MockFactory.ts` (primary construction core, ~399 consumers) or the `tests/unit/engine/utils.ts` facade (~604 consumers across `mockRikishi`/`makeMockWorld`/`makeMockBasho`). Don't hand-roll entity literals. Override through `mergeFixture` semantics: plain objects deep-merge, arrays/Maps/Sets/instances replace wholesale, explicit `undefined` clears — write minimal patches. The full architecture decision: `docs/audit/test-factory-architecture-decision.md`.
+- `factoryDiscipline` — only allowlisted factories. Use `tests/helpers/utils/factoryCore.ts` — the canonical construction core (`createRikishiFixture`/`createHeyaFixture`/`createWorldFixture`/`createBashoFixture`/`createOyakataFixture`/`createTalentPoolFixture` plus the relocated singles). The legacy `MockFactory.ts`/`engine/utils.ts` facades are DELETED; reintroducing them fails the ratchet. Don't hand-roll entity literals. Override through `mergeFixture` semantics: plain objects deep-merge, arrays/Maps/Sets/instances replace wholesale, explicit `undefined` clears — write minimal patches. The full architecture decision: `docs/audit/test-factory-architecture-decision.md`.
 - `testTimingsBudget` — per-file duration budget vs `docs/audit/test-timings.json`. After legit suite reorgs, regenerate: `bun run test:timings -- fast` (suites: `fast`|`slow`|`perf`|`all`).
 - `testTimeoutBudget` — no >5s per-test timeouts in unit/; no `vitest.setTimeout` >30s anywhere. A slow test is a misplaced test — move it, don't raise its timeout.
 - `weakAssertionAudit` — assertions must observe real outcomes.

@@ -488,3 +488,47 @@ converged behavior, 21 core-valid contracts retained.
 Process lesson recorded: never run concurrent git add/commit shells — the
 shared index races (mid commit 97f40e6bc swept the verified heavy cohort;
 content all-green, message undercounted). Commits serialized since.
+
+## Deletion wave COMPLETE — facades deleted (2026-12-22, 631cfc0dc)
+
+The foreign basho.pipeline.test.ts workstream landed; the file was migrated
+(63886ce2e — its nakabi-leader premise had ridden the legacy 3-1
+currentBashoWins default as an accidental tiebreak tie; now explicit and
+discriminating at 3-1 vs 2-2). Consumer reach-zero confirmed and the three
+files deleted: engine/utils.ts, helpers/utils/MockFactory.ts,
+factoryCharacterization.test.ts (2172 lines).
+
+The deletion compile-net validated the program's core thesis — regex
+censuses are structurally blind to real escape classes that only the
+compiler surfaces:
+
+1. **dynamic await-import consumers** — v7Equivalence.test.ts statically
+   imported core fixtures at module scope yet dynamically imported the
+   legacy facade inside test bodies (`await import("@tests/unit/engine/utils")`).
+2. **relative-path imports** — culturalInteractions.test.ts (`"../utils"`)
+   and probe-finance-crossover.ts (`"../../tests/unit/engine/utils"`) —
+   invisible to alias-based module-string censuses.
+3. **scripts/ consumers outside the tests/ scan root** — 4 measure/sim
+   scripts, including live flat-stat hoisting-channel usage (`aggression: 90`
+   flat in overrides) migrated to explicit nested `stats:`.
+4. **type-position coupling** — 26 files with `ReturnType<typeof
+   MockFactory.createX>` type references but zero runtime calls (7c40a572f).
+
+Anti-backsliding: factoryDiscipline now carries a ratchet banning
+legacy-facade imports outside the sunset keep-set; the census canonical
+infrastructure set is finalized onto factoryCore.ts + fixtureOverrides.ts;
+scanner-scope expectations repointed; quality + timings baselines
+regenerated HEAD-pinned.
+
+Incident disclosure: a foreign git operation (index.lock contention +
+worktree revert during the D17 events landing) silently reverted one batch
+of uncommitted migration work (typepos migration, ratchet, census, docs).
+Detected by re-verification before the deletion commit; all pieces were
+rebuilt from the scripted codemods and committed individually with no
+batching — total recovery cost ~20 minutes. Lesson hardened: in a tree with
+parallel workstreams, uncommitted work is at risk; commit each verified
+piece immediately.
+
+Remaining endgame tail (non-blocking): the transitional alias sweep
+(`createRikishiFixture as mockRikishi` → canonical names) and local-factory
+allowlist shrinkage audit are deferred polish, tracked in the megaplan.

@@ -98,7 +98,7 @@ Format: `## YYYY-MM-DD - [Title]` / `**Data:** [Field/source]` / `**Learning:** 
 
 ✅ **VERIFY**:
 
-- Add a unit test for the selector/aggregation logic with known inputs → known outputs (use `tests/helpers/utils/MockFactory.ts`; see `.claude/agents/scout.md` for test conventions)
+- Add a unit test for the selector/aggregation logic with known inputs → known outputs (use the canonical fixtures in `tests/helpers/utils/factoryCore.ts` (`createRikishiFixture` etc.); see `.claude/agents/scout.md` for test conventions)
 - Run `bun run dev`, advance the simulation enough to generate data, and hand-check displayed numbers against raw state
 - Check the empty state on a fresh game
 - Run `bun run test`, `bun run lint:commit`, `bun run type-check`, `bun run build`
