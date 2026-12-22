@@ -656,7 +656,7 @@ at identity creation), and there is limited marriage/event-chain texture in
 its own workstream with contract tests first; do not bolt it onto the uranai
 release criteria.
 
-### D9 — Seasonal/shrine coverage breadth ❄ OPTIONAL EXPANSION
+### D9 — Seasonal/shrine coverage breadth 🔶 PARTIAL 2026-12-22 — national observances added, regional breadth remains optional
 
 Launch coverage exists (`seasonalObservances` — hatsumōde, setsubun,
 yakudoshi preparation, taian observance, birthdays, and the explicitly
@@ -665,6 +665,15 @@ rituals, ema/omamori/hamaya/goma/ofuda texture), but regional tradition
 breadth is intentionally bounded rather than exhaustive. More regional and
 local customs are optional content expansion. Fictional stable customs must
 remain clearly fictional and template/context-key validated.
+
+**Partial progress** (2026-12-22, commit db1ebcb06): ōmisoka (year-end,
+oharai purification), tanabata (July 7, ema votive wishes), and tōji (winter
+solstice through the solar-terms machinery, kito prayer) joined the cultural
+calendar, with the executionRequest ritual mapping extended so they do not
+fall through to the kito default. Verified presenter/player-facing only — no
+NPC coupling, zero simulation surface. Remaining optional scope: genuinely
+regional/local custom breadth, which needs cultural-accuracy review per item
+and is open-ended content work rather than a bounded task.
 
 ## Watch items (no scheduled work)
 
