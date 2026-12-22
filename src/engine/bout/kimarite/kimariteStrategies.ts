@@ -45,6 +45,8 @@ import {
   OKURI_RETREAT_VELOCITY_FLOOR,
   OSHITAOSHI_WINDOW_LEAN_BALANCE,
   HINERI_VICTIM_LEAN_BALANCE,
+  ABISETAOSHI_WINNER_FORWARD_LOAD,
+  ABISETAOSHI_VICTIM_BACK_ARCH_MAX,
   TSURIDASHI_WEIGHT_DOMINANCE,
 } from "@/constants/engine/kimarite";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
@@ -303,7 +305,16 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (w, _l, ctx, _st, wSide, lSide) =>
       hasBelt(ctx, wSide) &&
       w.stats.power >= KIMARITE_POWER_TIER_MID &&
-      balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE,
+      balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE &&
+      // JSA: the winner pours his ENTIRE body weight over the victim — a
+      // winner whose weight is neutral/backward cannot crush. The victim-
+      // posture side is already honest (census: 97.5% weight-back, the
+      // arched-backward/broken-hips state the definition names).
+      leadLegLoad(ctx, wSide) >= ABISETAOSHI_WINNER_FORWARD_LOAD &&
+      // JSA: the victim is arched backward like a bow — weight driven deep
+      // onto the trailing leg. Upright victims being walked out belong to
+      // the force-out finishes.
+      leadLegLoad(ctx, lSide) <= ABISETAOSHI_VICTIM_BACK_ARCH_MAX,
   },
 
   // =========================================================================

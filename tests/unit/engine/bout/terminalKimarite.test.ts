@@ -1,7 +1,10 @@
+import { makeBeltBattleState, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Kimarite } from "@/engine/types/kimarite";
 import { SeededRNG } from "@/engine/core/rng";
+import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
+import { classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
 import {
   pickTerminalKimarite,
   classifyPushExitKimarite,
@@ -92,19 +95,64 @@ describe("terminalKimarite", () => {
     expect(share(shitate, "shitatenage")).toBeGreaterThan(share(uwate, "shitatenage"));
   });
 
-  it("kimedashi terminal classification is suppressed under uwate grip and boosted under morozashi (T-KD3)", () => {
-    // kimedashi is the arm-LOCK force-out: the attacker immobilizes the
-    // victim's arms against their torso — a position requiring inside arm
-    // control (morozashi double-inside canonical, shitate inside viable).
-    // An overarm uwate grip attacks the belt/back, not the arms — the lock
-    // is geometrically unavailable. In-vivo attribution showed kimedashi at
-    // 2.3x target with half the volume terminal-classified flat regardless
-    // of grip — the grip-blind draw is the defect.
-    const uwate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "kd-u");
-    const shitate = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", {}), "kd-s");
-    const morozashi = drawN((r) => classifyBeltFallKimariteV2(r, "morozashi", {}), "kd-m");
+  it("belt-fall NEVER classifies kimedashi — the arm-lock force-OUT is definitionally an exit outcome (T-KD4)", () => {
+    // JSA classification is outcome-named: a victim driven OUT while arm-
+    // locked is kimedashi; a victim crushed DOWN inside is kimetaoshi. The
+    // belt-fall table handles inside-collapse outcomes — kimedashi has no
+    // outcome space there. Evidence: synthetic kimedashi 5.6x over target
+    // while kimetaoshi starved at 0.5x — the family's down-crushes were
+    // being misclassified as force-outs.
+    for (const grip of ["uwate", "shitate", "morozashi"] as const) {
+      const draws = drawN((r) => classifyBeltFallKimariteV2(r, grip, {}), `kd4-${grip}`, 4000);
+      expect(draws.get("kimedashi") ?? 0).toBe(0);
+    }
+    // Control: kimetaoshi — the crush-down variant — DOES produce in falls.
+    const moro = drawN((r) => classifyBeltFallKimariteV2(r, "morozashi", {}), "kd4-mc", 4000);
+    expect(moro.get("kimetaoshi") ?? 0).toBeGreaterThan(0);
+  });
+
+  it("belt-fall kimetaoshi is grip-keyed — the arm lock requires inside arm control (T-KD5)", () => {
+    // Same lock geometry as kimedashi: overarm uwate attacks belt/back, not
+    // arms. The crush-down variant inherits the arm-lock grip keying.
+    const uwate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "kd5-u", 4000);
+    const morozashi = drawN((r) => classifyBeltFallKimariteV2(r, "morozashi", {}), "kd5-m", 4000);
+    expect(share(uwate, "kimetaoshi")).toBeLessThan(share(morozashi, "kimetaoshi"));
+  });
+
+  it("belt-exit classification can produce kimedashi and grip-keys it (T-KD6)", () => {
+    // The legitimate production channel: victim driven OUT while arm-locked.
+    // Inside grips produce; overarm suppresses.
+    const uwate = drawN((r) => classifyBeltExitKimarite(r, "uwate"), "kd6-u", 4000);
+    const morozashi = drawN((r) => classifyBeltExitKimarite(r, "morozashi"), "kd6-m", 4000);
+    expect(morozashi.get("kimedashi") ?? 0).toBeGreaterThan(0);
     expect(share(uwate, "kimedashi")).toBeLessThan(share(morozashi, "kimedashi"));
-    expect(share(uwate, "kimedashi")).toBeLessThan(share(shitate, "kimedashi"));
+  });
+
+  it("edge-exit classification plumbs the WINNER's grip, not the victim's (T-KD7)", () => {
+    // Seam contract: the arm-lock keying must key on the attacker's grip.
+    // Asymmetric grip fixture — winner east morozashi / victim west uwate —
+    // isolates the side: keying the victim's grip inverts the result.
+    const drawWithGrips = (eastGrip: "morozashi" | "uwate", westGrip: "uwate" | "morozashi", label: string) => {
+      const counts = new Map<string, number>();
+      for (let i = 0; i < 4000; i++) {
+        const rng = new SeededRNG(`${label}-${i}`);
+        const eastBody = makePhysicalBody({ x: 2.4, leadingFootX: 2.4 });
+        const westBody = makePhysicalBody({ x: -4.5, leadingFootX: -4.5 });
+        const st = makeEngineStateV2({ tick: 5, east: eastBody, west: westBody });
+        const push = makePushBattleState();
+        const belt = makeBeltBattleState({ eastGripClass: eastGrip, westGripClass: westGrip });
+        st.phase = buildEdgeCrisis("west", push, belt, "belt_battle", st);
+        const id = classifyEdgeExitKimarite(st.phase.crisis, st, rng);
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+      return counts;
+    };
+    const winnerInside = drawWithGrips("morozashi", "uwate", "kd7-in");
+    const winnerOverarm = drawWithGrips("uwate", "morozashi", "kd7-out");
+    const shareOf = (m: Map<string, number>, id: string) =>
+      (m.get(id) ?? 0) / [...m.values()].reduce((a, b) => a + b, 0);
+    expect(winnerInside.get("kimedashi") ?? 0).toBeGreaterThan(0);
+    expect(shareOf(winnerOverarm, "kimedashi")).toBeLessThan(shareOf(winnerInside, "kimedashi"));
   });
 
   // D13 — desperation is split into two physically distinct inputs:

@@ -114,7 +114,7 @@ for (const [k, v] of Object.entries(kimariteFreq).sort((a, b) => b[1] - a[1]).sl
 // (in-vivo near target) or a genuine engine defect (in-vivo also off).
 console.log(`\n═══ harness-artifact classification (in-vivo vs target) ═══`);
 try {
-  const watch = ["kimedashi", "abisetaoshi", "tsuridashi", "susoharai", "tsumatori", "nimaigeri", "susotori", "uchimuso", "omata", "chongake"];
+  const watch = ["kimedashi", "kimetaoshi", "abisetaoshi", "tsuridashi", "susoharai", "tsumatori", "nimaigeri", "susotori", "uchimuso", "omata", "chongake"];
   for (const id of watch) {
     const target = KIMARITE_FREQUENCY_TARGETS[id];
     const count = kimariteFreq[id] ?? 0;

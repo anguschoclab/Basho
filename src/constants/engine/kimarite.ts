@@ -150,6 +150,23 @@ export const OSHITAOSHI_LEAN_GRADUATION_FULL_COG = 0.18;
  * genuinely committed, not merely perturbed. */
 export const HINERI_VICTIM_LEAN_BALANCE = 74;
 
+/** Abisetaoshi winner forward-investment floor — the JSA crush-down requires
+ * pouring one's ENTIRE body weight over the victim. Lead-leg load ≥ this is
+ * committed forward weight; neutral/backward weight cannot crush. Census of
+ * in-vivo window-opens: 62% pass — the volume correction the 2.1x overshoot
+ * needs. */
+export const ABISETAOSHI_WINNER_FORWARD_LOAD = 0.65;
+
+/** Abisetaoshi victim backward-arch ceiling — JSA: the victim is arched
+ * backward LIKE A BOW (or hips broken low). Lead-leg load below this is the
+ * deep bow-arch: weight driven onto the trailing leg, upper body arched back
+ * — the utchari-attempt/edge-resist failure posture. An upright victim being
+ * walked out is yorikiri/yoritaoshi territory, not a crush-down. Census: 60%
+ * of window-open victims pass. Engine note: belt victims structurally never
+ * lean forward pre-terminally, so the backward arch is the substrate's only
+ * deep-compromise representation. */
+export const ABISETAOSHI_VICTIM_BACK_ARCH_MAX = 0.3;
+
 /** D13 victim-lean gate scale correction. The balance() helper is
  * 100 - |cog| x 200 and bodies collapse at |cog| ~0.175-0.25 (footSpread/2),
  * i.e. balance ~50-65 at the fall. The legacy gates (<=0, or the kake ladder

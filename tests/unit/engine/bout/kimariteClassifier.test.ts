@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, scriptedRng } from "@tests/helpers/utils/factoryCore";
 import type {
   EngineStateV2,
   PushBattleState,
   BeltBattleState,
   PhysicalBody,
 } from "@/engine/types/combat-spatial";
-import { scriptedRng } from "@tests/unit/engine/utils";
 import type { SeededRNG } from "@/engine/core/rng";
 
 // First next() call is the mid-fight attempt gate (rate 0.15) — return a
@@ -926,6 +925,65 @@ describe("kimedashi — inside arm-control composition", () => {
     const w = mockRikishi("w", { stats: { power: 80 },});
     const l = mockRikishi("l");
     expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+
+
+describe("abisetaoshi — full-body-weight press composition", () => {
+  // JSA definition: the victim arched backward like a bow or hips broken low,
+  // and the winner pours his ENTIRE body weight over the victim to crush him
+  // down. In-vivo census of window-open states: victim weight-back is already
+  // near-universal (97.5% — the victim-posture physics is correctly matched),
+  // but 38% of opens have the winner's weight neutral/backward — physically
+  // incapable of pouring weight over. The winner forward-investment clause is
+  // the honest discriminator; in-vivo production was 2.1x over target.
+  const abisetaoshi = KIMARITE_STRATEGIES.find((s) => s.id === "abisetaoshi")!;
+
+  const pressWindow = {
+    eastGrip: "shitate" as const,  // belt contact
+    westCoGOffset: 0.15,           // victim balance 70 — posture broken
+    eastLeadLegLoad: 0.8,          // winner weight poured deep forward
+    westLeadLegLoad: 0.2,          // victim arched backward like a bow
+  };
+
+  it("abisetaoshi stays OPEN with the winner's weight poured forward (T-AB1)", () => {
+    const ctx = makeCtx({ ...pressWindow });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("abisetaoshi is CLOSED when the winner's weight is neutral — cannot pour weight he does not commit (T-AB2)", () => {
+    const ctx = makeCtx({ ...pressWindow, eastLeadLegLoad: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("abisetaoshi is CLOSED when the winner's weight is backward — leaning away cannot crush (T-AB3)", () => {
+    const ctx = makeCtx({ ...pressWindow, eastLeadLegLoad: 0.3 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("abisetaoshi is CLOSED when the victim is NOT arched backward — upright resistance is yorikiri/yoritaoshi territory (T-AB4)", () => {
+    const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("abisetaoshi stays OPEN at the boundary arch depth (T-AB5)", () => {
+    const ctx = makeCtx({ ...pressWindow, westLeadLegLoad: 0.29 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { stats: { power: 80 } });
+    const l = mockRikishi("l");
+    expect(abisetaoshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
   });
 });
 

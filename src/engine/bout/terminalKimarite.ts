@@ -66,6 +66,13 @@ const PUSH_EXIT_CANDIDATES: Candidate[] = [
  */
 const BELT_EXIT_CANDIDATES: Candidate[] = [
   ["yorikiri", 2.1],
+  // arm-lock force-out — its only legitimate terminal home. Weight analysis:
+  // the frequency-target scaling makes yorikiri dominate this table ~91%, so
+  // small mults never draw (0.25 -> 0.18% of exit draws). 0.5 yields ~0.37%
+  // of exit draws — rope-endgame arm-locks contribute ~0.1% of all bouts on
+  // top of the window-driven mid-fight production, totaling at target. The
+  // inside-grip keying carries the discrimination either way.
+  ["kimedashi", 0.5],
   ["yoritaoshi", 0.5],
   ["okuridashi", 0.5],
   ["okuritaoshi", 1.4],
@@ -144,8 +151,11 @@ const BELT_FALL_CANDIDATES: Candidate[] = [
   // lift/drop
   ["tsuriotoshi", 1],
   ["okuritsuriotoshi", 0.5],
-  // arm/lock finishes on the ground
-  ["kimedashi", 0.6],
+  // arm/lock finishes on the ground — kimetaoshi ONLY: kimedashi is the
+  // force-OUT variant of the same arm lock and definitionally belongs to the
+  // exit table (JSA classification is outcome-named; a victim falling inside
+  // is the crush-down). Evidence of the prior inversion: kimedashi 5.6x over
+  // target while kimetaoshi starved at 0.5x.
   ["kimetaoshi", 0.6],
   ["tsukaminage", 0.5],
   // leg techniques
@@ -222,10 +232,21 @@ export function classifyPushExitKimarite(rng: SeededRNG): KimariteId {
  */
 export function classifyBeltExitKimarite(
   rng: SeededRNG,
+  winnerGrip?: "uwate" | "shitate" | "morozashi" | "outside" | "none",
   extraMultipliers?: Map<string, number>
 ): KimariteId {
   bumpEndingDiag("belt_exit");
-  return pickTerminalKimarite(rng, BELT_EXIT_CANDIDATES, extraMultipliers);
+  // Arm-lock grip keying: kimedashi immobilizes the victim's arms — inside
+  // control positions only. Overarm/outside grips attack belt/back.
+  const merged = new Map<string, number>(extraMultipliers);
+  if (winnerGrip === "uwate" || winnerGrip === "outside" || winnerGrip === "none") {
+    merged.set("kimedashi", GRIP_UWATE_KIMEDASHI_MULT);
+  } else if (winnerGrip === "shitate") {
+    merged.set("kimedashi", GRIP_SHITATE_KIMEDASHI_MULT);
+  } else if (winnerGrip === "morozashi") {
+    merged.set("kimedashi", GRIP_MOROZASHI_KIMEDASHI_MULT);
+  }
+  return pickTerminalKimarite(rng, BELT_EXIT_CANDIDATES, merged.size > 0 ? merged : undefined);
 }
 
 /**
@@ -276,7 +297,7 @@ export function classifyBeltFallKimariteV2(
 ): KimariteId {
   const extra = new Map<string, number>();
   if (winnerGrip === "uwate") {
-    extra.set("kimedashi", GRIP_UWATE_KIMEDASHI_MULT);
+    extra.set("kimetaoshi", GRIP_UWATE_KIMEDASHI_MULT);
     extra.set("uwatenage", GRIP_UWATE_UWATENAGE_MULT);
     extra.set("sukuinage", GRIP_UWATE_SUKUINAGE_MULT);
     extra.set("uwatedashinage", GRIP_UWATE_DASHINAGE_MULT);
@@ -284,14 +305,14 @@ export function classifyBeltFallKimariteV2(
     extra.set("shitatedashinage", GRIP_UWATE_SHITATE_MULT);
     extra.set("shitatehineri", GRIP_UWATE_SHITATE_MULT);
   } else if (winnerGrip === "shitate") {
-    extra.set("kimedashi", GRIP_SHITATE_KIMEDASHI_MULT);
+    extra.set("kimetaoshi", GRIP_SHITATE_KIMEDASHI_MULT);
     extra.set("shitatenage", GRIP_SHITATE_SHITATENAGE_MULT);
     extra.set("shitatedashinage", GRIP_SHITATE_DASHINAGE_MULT);
     extra.set("shitatehineri", GRIP_SHITATE_HINERI_MULT);
     extra.set("uwatenage", GRIP_SHITATE_UWATE_MULT);
     extra.set("sukuinage", GRIP_SHITATE_UWATE_MULT);
   } else if (winnerGrip === "morozashi") {
-    extra.set("kimedashi", GRIP_MOROZASHI_KIMEDASHI_MULT);
+    extra.set("kimetaoshi", GRIP_MOROZASHI_KIMEDASHI_MULT);
     extra.set("uwatenage", GRIP_MOROZASHI_UWATENAGE_MULT);
     extra.set("shitatenage", GRIP_MOROZASHI_SHITATENAGE_MULT);
     extra.set("yoritaoshi", GRIP_MOROZASHI_YORITAOSHI_MULT);

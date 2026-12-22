@@ -182,6 +182,17 @@ export function classifyEdgeExitKimarite(
   const crisisSide = crisis.side;
   const defenderSide = crisisSide === "east" ? "west" : "east";
   const defenderBody = defenderSide === "east" ? st.east : st.west;
+  // Winner grip for arm-lock keying of the exit table: the winner is the
+  // non-crisis side (crisis.side is the victim failing their escape — see the
+  // forced-out terminal's winner computation); grip classes survive in the
+  // crisis's saved belt state.
+  const winnerSideForGrip = crisisSide === "east" ? "west" : "east";
+  const savedBelt = st.phase.tag === "edge_crisis" ? st.phase.savedBelt : undefined;
+  const winnerGrip = savedBelt
+    ? winnerSideForGrip === "east"
+      ? savedBelt.eastGripClass
+      : savedBelt.westGripClass
+    : undefined;
 
   // D13-residuals measurement-only: victim outward-velocity census at the
   // decisive exit — sizes the WS2 retreat-geometry thresholds for the okuri-
@@ -230,12 +241,12 @@ export function classifyEdgeExitKimarite(
       const boost = new Map<string, number>([
         ["tsuridashi", TSURIDASHI_EXIT_TABLE_BOOST],
       ]);
-      return classifyBeltExitKimarite(rng, boost);
+      return classifyBeltExitKimarite(rng, winnerGrip, boost);
     }
   }
 
   // Remaining exits → weighted draw over the contextually-plausible endings
   // (yorikiri-dominant for belt exits, oshidashi/tsukidashi for push exits),
   // weights proportional to real-world makuuchi shares.
-  return fromBelt ? classifyBeltExitKimarite(rng) : classifyPushExitKimarite(rng);
+  return fromBelt ? classifyBeltExitKimarite(rng, winnerGrip) : classifyPushExitKimarite(rng);
 }

@@ -13034,7 +13034,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 12,
+      "nonNullAssertion": 13,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -13042,7 +13042,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 86,
+      "expectCalls": 91,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -13686,7 +13686,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 17,
+      "expectCalls": 22,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

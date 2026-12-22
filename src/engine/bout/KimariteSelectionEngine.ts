@@ -9,6 +9,7 @@ import type { KimariteId } from "@/engine/types/combat";
 import { KIMARITE_STRATEGIES } from "@/engine/bout/kimarite/kimariteStrategies";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
+import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { SeededRNG } from "@/engine/core/rng";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
@@ -248,6 +249,30 @@ function evaluateSideAttempt(
   // absolute rates recover by dividing by the gate probability.
   bumpEndingDiag("eval_window_ticks");
   for (const s of applicable) bumpEndingDiag(`win_${s.id}`);
+
+  // D13 measurement-only: abisetaoshi crush-discriminator census — when the
+  // current bare window opens, bucket the physically-motivated candidate
+  // discriminators to measure their separation power before composing them:
+  // winner lead-leg load (forward weight investment = the press signature) and
+  // victim edge proximity (mid-ring crush vs edge force-out geography).
+  if (applicable.some((s) => s.id === "abisetaoshi")) {
+    const wLoad = side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad;
+    const wBucket =
+      wLoad < 0.5 ? "back" : wLoad < 0.65 ? "neutral" : wLoad < 0.8 ? "forward" : "deep";
+    bumpEndingDiag(`abisetaoshi_clause_wload_${wBucket}`);
+    const lFoot = side === "east" ? ctx.westLeadFoot : ctx.eastLeadFoot;
+    bumpEndingDiag(`abisetaoshi_clause_victimpos_${Math.abs(lFoot) >= TAWARA_RADIUS - 2.0 ? "edge" : "midring"}`);
+    const lLoad = side === "east" ? ctx.westLeadLegLoad : ctx.eastLeadLegLoad;
+    const lBucket =
+      lLoad < 0.3 ? "deepback" : lLoad < 0.5 ? "back" : lLoad < 0.65 ? "neutral" : "forward";
+    bumpEndingDiag(`abisetaoshi_clause_vload_${lBucket}`);
+    // Victim compromise depth — JSA: arched backward LIKE A BOW or hips broken
+    // LOW. Deep collapse vs marginal lean separation power census.
+    const lCog = Math.abs(side === "east" ? ctx.westCoGOffset : ctx.eastCoGOffset);
+    const bal = Math.max(0, 100 - lCog * 200);
+    const bBucket = bal < 40 ? "broken" : bal < 60 ? "deep" : "marginal";
+    bumpEndingDiag(`abisetaoshi_clause_vbal_${bBucket}`);
+  }
 
   const { weighted, totalWeight } = weightStrategies(
     applicable,
