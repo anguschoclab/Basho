@@ -1,3 +1,4 @@
+import { createMatchSchedule } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import React from "react";
 import { render, screen } from "@testing-library/react";
@@ -11,11 +12,8 @@ function makeMatch(
   west: string,
   result?: Partial<MatchSchedule["result"]>
 ): MatchSchedule {
-  return {
+  return createMatchSchedule(day, east, west, {
     boutId: `d${day}-${east}-${west}`,
-    day,
-    eastRikishiId: east,
-    westRikishiId: west,
     result: result
       ? makeBoutResult({
           winnerRikishiId: "r1",
@@ -25,7 +23,7 @@ function makeMatch(
           ...result,
         })
       : undefined,
-  };
+  });
 }
 
 describe("HoshitoriChart", () => {

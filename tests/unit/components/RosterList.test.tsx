@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { makeUIRikishi as canonicalMakeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { RosterList } from "@/components/rikishi/RosterList";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,7 +8,7 @@ import type { UIRikishi } from "@/presenters/rikishi/types";
 const STORAGE_KEY = "basho_sort_roster";
 
 function makeRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
-  return {
+  return canonicalMakeUIRikishi({
     id: "r1",
     shikona: "TestRikishi",
     realName: "Test Rikishi",
@@ -25,7 +26,6 @@ function makeRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
     origin: "Tokyo",
     height: 180,
     weight: 140,
-    record: "8-7",
     careerRecord: "10-5",
     careerWins: 10,
     careerLosses: 5,
@@ -56,10 +56,9 @@ function makeRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
       mental: "B",
       adaptability: "C+",
       balance: "B",
-      descriptor: "Balanced",
     },
     ...overrides,
-  } as UIRikishi;
+  });
 }
 
 function makeRoster(): UIRikishi[] {

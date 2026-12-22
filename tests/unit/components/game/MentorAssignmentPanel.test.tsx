@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -11,8 +12,7 @@ vi.mock("@tanstack/react-router", async () =>
 );
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return {
-    id,
+  return createRikishiFixture(id, {
     shikona: `Rikishi ${id}`,
     heyaId: "h1",
     rank: "maegashira",
@@ -42,7 +42,7 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
     currentBashoWins: 0,
     currentBashoLosses: 0,
     ...overrides,
-  } as Rikishi;
+  });
 }
 
 function renderPanel(props: Partial<React.ComponentProps<typeof MentorAssignmentPanel>> = {}) {

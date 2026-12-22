@@ -1,25 +1,23 @@
+import { createRikishiFixture, createMatchSchedule, mockBoutResult } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { determineSpecialPrizes } from "@/engine/banzuke/specialPrizes";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rank } from "@/engine/types/banzuke";
+import type { KimariteId } from "@/engine/types/combat";
 
 describe("determineSpecialPrizes", () => {
   const createRikishi = (id: string, rank: Rank): Rikishi =>
-    ({
-      id,
-      rank,
-      division: "makuuchi",
-    }) as Rikishi;
+    createRikishiFixture(id, { rank, division: "makuuchi" });
 
   const createMatch = (
     winner: string,
     loser: string,
-    kimarite: string = "yorikiri"
+    kimarite: KimariteId = "yorikiri"
   ): MatchSchedule =>
-    ({
-      result: { winnerRikishiId: winner, loserRikishiId: loser, kimarite },
-    }) as MatchSchedule;
+    createMatchSchedule(1, winner, loser, {
+      result: mockBoutResult({ winnerRikishiId: winner, loserRikishiId: loser, kimarite }),
+    });
 
   const winsFor = (winner: string, n: number, prefix = "opp"): MatchSchedule[] =>
     Array.from({ length: n }, (_, i) => createMatch(winner, `${prefix}${winner}${i}`));
@@ -163,10 +161,10 @@ describe("determineSpecialPrizes", () => {
 
     for (let i = 0; i < 10; i++) matches.push(createMatch("mae_kanto", `loserK${i}`));
 
-    matches.push(createMatch("mae_gino", "loserG1", "k1"));
-    matches.push(createMatch("mae_gino", "loserG2", "k2"));
-    matches.push(createMatch("mae_gino", "loserG3", "k3"));
-    for (let i = 0; i < 5; i++) matches.push(createMatch("mae_gino", `loserG_n${i}`, "k1"));
+    matches.push(createMatch("mae_gino", "loserG1", "oshidashi"));
+    matches.push(createMatch("mae_gino", "loserG2", "hatakikomi"));
+    matches.push(createMatch("mae_gino", "loserG3", "uwatenage"));
+    for (let i = 0; i < 5; i++) matches.push(createMatch("mae_gino", `loserG_n${i}`, "oshidashi"));
 
     const result = determineSpecialPrizes(matches, rikishiMap, "yokozuna");
     expect(result.shukunsho).toEqual(["mae_shukun"]);
