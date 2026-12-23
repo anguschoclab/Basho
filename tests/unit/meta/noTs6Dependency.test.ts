@@ -21,7 +21,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
+import { findFiles, REPO_ROOT } from "@tests/helpers/fsScan";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 
@@ -52,21 +52,16 @@ function forbiddenDepsPresent(): string[] {
 }
 
 function countImporters(specifier: string): number {
-  try {
-    const out = execFileSync(
-      "rg",
-      ["-l", `from ["']${specifier}["']`, "scripts", "tests", "src", "electron"],
-      { cwd: ROOT, encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] }
-    );
-    return out
-      .trim()
-      .split("\n")
-      .filter((f) => f && !f.endsWith("noTs6Dependency.test.ts")).length;
-  } catch (err: unknown) {
-    // rg exits 1 on no matches — that means zero importers.
-    if ((err as { status?: number }).status === 1) return 0;
-    throw err;
+  // In-process scan — the unit-suite speed guard forbids subprocesses here.
+  const pattern = new RegExp(`from\\s+["']${specifier.replace(/-/g, "\\-")}["']`);
+  let count = 0;
+  for (const root of ["scripts", "tests", "src", "electron"]) {
+    for (const file of findFiles(join(REPO_ROOT, root))) {
+      if (file.endsWith("noTs6Dependency.test.ts")) continue; // self-match guard
+      if (pattern.test(readFileSync(file, "utf-8"))) count++;
+    }
   }
+  return count;
 }
 
 describe("no-TS6 dependency invariant", () => {
