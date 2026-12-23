@@ -67,7 +67,7 @@ async function navTo(page: import("@playwright/test").Page, href: string) {
 
 /** Navigate to a rikishi profile via the top-bar entity search (in-app). */
 async function gotoRikishi(page: import("@playwright/test").Page, shikona: string) {
-  const search = page.getByPlaceholder(/Search wrestlers & stables/i);
+  const search = page.getByPlaceholder(/Search wrestlers/i);
   await expect(search).toBeVisible({ timeout: 15_000 });
   await search.fill(shikona);
   const option = page.locator('[id^="gs-opt-"]').filter({ hasText: shikona }).first();

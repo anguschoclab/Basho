@@ -307,3 +307,58 @@ describe("resolveBout — kimarite stats accumulation", () => {
     expect(impact.historyUpdates?.allTimeKimariteStats).toBeUndefined();
   });
 });
+
+// ---------------------------------------------------------------------------
+// Worldless standalone bouts — narrative fallback world
+// ---------------------------------------------------------------------------
+
+describe("resolveBout — worldless standalone narrative world", () => {
+  it("resolves a siblinged rikishi bout without a world, with narrative", () => {
+    // Exhibition/compare-mode bouts pass no world. Genesis kyodai carry
+    // siblingIds, and the narrative layer looks siblings up in world.rikishi —
+    // the malformed inline fallback (no collections) threw at stakes.ts
+    // findKyujoSibling and silently stalled the onboarding wizard.
+    const east = createRikishiFixture("r-east", {
+      injured: false,
+      siblingIds: ["rk-nonexistent-sibling"],
+    });
+    const west = createRikishiFixture("r-west", { injured: false });
+    const basho = createBashoFixture({ year: 2026, bashoName: "hatsu", day: 1 });
+    const ctx = makeBoutContext();
+
+    const { result } = resolveBout(ctx, east, west, basho);
+
+    expect(result.kimarite).not.toBe("fusensho");
+    expect(result.pbpLines?.length).toBeGreaterThan(0);
+    expect(result.debug?.culturalNeutral).toBe(true);
+  });
+
+  it("resolves a veteran kachi-koshi clinch with real ages and the oldest-record milestone", () => {
+    // Rikishi.age is optional and almost never populated, so narrative age
+    // math is world.year - birthYear. Without a concrete year the fallback
+    // produced NaN, the NaN < 38 guard failed open, and beatOldestKachiRecord
+    // crashed on world.history.records — even with no siblings involved.
+    // Both rikishi are 38 with 7 wins so either winner clinches kachi-koshi
+    // (threshold 8) at the same age — outcome-independent.
+    const east = createRikishiFixture("r-east", {
+      injured: false,
+      birthYear: 1988,
+      currentBashoWins: 7,
+    });
+    const west = createRikishiFixture("r-west", {
+      injured: false,
+      birthYear: 1988,
+      currentBashoWins: 7,
+    });
+    const basho = createBashoFixture({ year: 2026, bashoName: "hatsu", day: 1 });
+    const ctx = makeBoutContext();
+
+    const { result } = resolveBout(ctx, east, west, basho);
+
+    const lines = result.pbpLines ?? [];
+    const oldestLines = lines.filter((l) => l.tags?.includes("oldest_kachi_record"));
+    expect(oldestLines.length).toBeGreaterThan(0);
+    expect(lines.map((l) => l.text).join("\n")).not.toContain("NaN");
+    expect(result.debug?.culturalNeutral).toBe(true);
+  });
+});

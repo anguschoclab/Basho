@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 32,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 19952,
+    "expectCalls": 19961,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -4164,7 +4164,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 17,
+      "expectCalls": 18,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
@@ -12191,7 +12191,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 40,
+      "expectCalls": 46,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12375,7 +12375,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -32919,5 +32919,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-22T23:23:49.004Z"
+  "generatedAt": "2026-12-23T02:52:28.389Z"
 }

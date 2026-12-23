@@ -255,6 +255,27 @@ describe("ExhibitionBout — error paths", () => {
     expect(screen.queryByText("Live Bout Preview")).toBeNull();
   });
 
+  it("resolveBout throws → error surfaces to console for CI diagnosability", () => {
+    // The silent catch turned a resolution crash into a permanently stalled
+    // wizard with zero diagnostic output — five opaque smoke failures on
+    // origin/main. The catch must at least surface the error to the console
+    // (Playwright captures console output in traces).
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      vi.mocked(resolveBout).mockImplementation(() => {
+        throw new Error("physics failed");
+      });
+      mockUseGame.mockReturnValue(mockGameApi);
+      renderWithProvider(<ExhibitionBout onComplete={vi.fn()} />);
+      const surfaced = errorSpy.mock.calls
+        .flat()
+        .some((a) => typeof a === "string" && a.includes("[exhibition]"));
+      expect(surfaced).toBe(true);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
   it("resolveBout returns { result: null } → fallback renders", () => {
     vi.mocked(resolveBout).mockReturnValue(
       malformedInput<ReturnType<typeof resolveBout>>(

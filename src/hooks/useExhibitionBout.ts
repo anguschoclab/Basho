@@ -12,6 +12,7 @@ import type { BoutContext } from "@/presenters/types";
 import type { BashoState } from "@/engine/types/basho";
 import type { BoutResult } from "@/engine/types/basho";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
+import { error } from "@/presenters/utils";
 import type { MentorStep } from "@/components/onboarding/MentorOverlay";
 
 const MENTOR_SEQUENCE: MentorStep[] = ["stamina", "grip", "momentum", "basho_record"];
@@ -82,7 +83,10 @@ export function useExhibitionBout(onComplete: () => void) {
     try {
       const resolved = resolveBout(ctx, east, west, mockBasho);
       return resolved?.result ?? null;
-    } catch {
+    } catch (err) {
+      // Surface the failure — a silent catch here stalls the wizard on
+      // "Preparing exhibition bout..." with zero diagnostic output.
+      error("bout resolution failed", "exhibition", err);
       return null;
     }
   }, [pair, world]);

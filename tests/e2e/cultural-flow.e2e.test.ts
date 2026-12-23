@@ -44,7 +44,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   test.setTimeout(300000);
   await page.goto("/");
   await expect(page.locator("h1").first()).toContainText(/Basho/i, { timeout: 60000 });
-  await setWorldSeed(page, "culture-e2e-v2");
+  await setWorldSeed(page, "culture-e2e-v30");
   await createNewGame(page);
   await dismissOnboardingTour(page);
   console.log("[culture-e2e] game created");

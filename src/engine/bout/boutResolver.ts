@@ -38,6 +38,7 @@ import { assignGyojiAndResolveVerdict, recordGyojiAftermath } from "@/engine/bou
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { generateBoutNarrative, type PbpTag } from "@/engine/bout/boutNarrative";
+import { createStandaloneNarrativeWorld } from "@/engine/bout/standaloneWorld";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { SeededRNG, rngForWorld } from "@/engine/core/rng";
 import { isLowerBodyArea } from "@/engine/health/BodyDefinitions";
@@ -350,11 +351,7 @@ export function resolveBout(
     (basho.bashoName ?? basho.name),
     bout.day,
     `${result.boutId}-pbp`,
-    world ||
-      ({
-        competition: {},
-        narrative: { events: { version: "1.0.0", log: [], dedupe: {} } },
-      } as unknown as WorldState)
+    world ?? createStandaloneNarrativeWorld(basho.year)
   );
 
   // D4 relocation: narrative-snapshot capture is intentionally NOT wired here
