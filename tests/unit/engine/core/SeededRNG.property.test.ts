@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 
 /**
@@ -29,8 +29,8 @@ function stream(rng: SeededRNG, n: number): number[] {
 }
 
 describe("SeededRNG properties", () => {
-  it("next() always lands in [0, 1)", () => {
-    fc.assert(
+  it("next() always lands in [0, 1)", async () => {
+    await fc.assert(
       fc.property(seedArb, (seed) => {
         const rng = new SeededRNG(seed);
         for (let i = 0; i < 20; i++) {
@@ -43,8 +43,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("int(min, max) stays within [min, max] inclusive and returns integers", () => {
-    fc.assert(
+  it("int(min, max) stays within [min, max] inclusive and returns integers", async () => {
+    await fc.assert(
       fc.property(seedArb, rangeArb, (seed, [min, max]) => {
         const rng = new SeededRNG(seed);
         for (let i = 0; i < 10; i++) {
@@ -58,8 +58,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("int(n, n) always returns n", () => {
-    fc.assert(
+  it("int(n, n) always returns n", async () => {
+    await fc.assert(
       fc.property(seedArb, fc.integer({ min: -(2 ** 31), max: 2 ** 31 }), (seed, n) => {
         const rng = new SeededRNG(seed);
         expect(rng.int(n, n)).toBe(n);
@@ -68,8 +68,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("bool(0) is always false and bool(1) is always true", () => {
-    fc.assert(
+  it("bool(0) is always false and bool(1) is always true", async () => {
+    await fc.assert(
       fc.property(seedArb, (seed) => {
         const rng = new SeededRNG(seed);
         for (let i = 0; i < 10; i++) {
@@ -84,8 +84,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("same seed produces byte-identical streams across instances", () => {
-    fc.assert(
+  it("same seed produces byte-identical streams across instances", async () => {
+    await fc.assert(
       fc.property(seedArb, (seed) => {
         const a = stream(rngFromSeed(seed, "training", "drill"), 20);
         const b = stream(rngFromSeed(seed, "training", "drill"), 20);
@@ -95,8 +95,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("distinct subsystem/label namespaces produce distinct streams", () => {
-    fc.assert(
+  it("distinct subsystem/label namespaces produce distinct streams", async () => {
+    await fc.assert(
       fc.property(
         seedArb,
         fc
@@ -115,8 +115,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("pick always returns a member of the array", () => {
-    fc.assert(
+  it("pick always returns a member of the array", async () => {
+    await fc.assert(
       fc.property(seedArb, fc.array(fc.integer(), { minLength: 1, maxLength: 30 }), (seed, arr) => {
         const rng = new SeededRNG(seed);
         for (let i = 0; i < 10; i++) {
@@ -127,8 +127,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("shuffle preserves the exact multiset of elements", () => {
-    fc.assert(
+  it("shuffle preserves the exact multiset of elements", async () => {
+    await fc.assert(
       fc.property(seedArb, fc.array(fc.integer(), { maxLength: 50 }), (seed, arr) => {
         const rng = new SeededRNG(seed);
         const copy = [...arr];
@@ -140,8 +140,8 @@ describe("SeededRNG properties", () => {
     );
   });
 
-  it("uuid is prefixed correctly and unique within a stream", () => {
-    fc.assert(
+  it("uuid is prefixed correctly and unique within a stream", async () => {
+    await fc.assert(
       fc.property(seedArb, (seed) => {
         const rng = new SeededRNG(seed);
         const ids = new Set<string>();
