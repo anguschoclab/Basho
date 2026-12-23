@@ -8,6 +8,7 @@
 extend-exclude = [
   "docs/audit/archive/**",
   "docs/superpowers/plans/archive/**",
+  "docs/plans/archive/**",
   "docs/archive/**",
 ]
 
@@ -57,3 +58,4 @@ browseable = "browseable"  # accepted variant spelling in constitution doc
 unparseable = "unparseable"  # standard tech usage (parse -> parseable)
 aways = "aways"      # deliberate noun coinage "walk-aways"
 forin = "forin"      # for...in loop contraction in test filename
+raison = "raison"    # correct French in "raison d'être" (boutSnapshotCapture test comment)
