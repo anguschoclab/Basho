@@ -296,6 +296,10 @@ function sweepAndRepairLeftovers(
   const isOriginalPairing = (mp: MatchPairing) =>
     !mp.reasons?.includes("forced") && !mp.reasons?.includes("repaired");
 
+  // Rikishi ids are unique within the pool — the map lookup returns exactly
+  // the pool.find() hit, hoisted out of the stranded²×pairings repair loop.
+  const poolById = new Map(pool.map((r) => [r.id, r]));
+
   for (let s1 = 0; s1 < stranded.length; s1++) {
     const x1 = stranded[s1];
     if (claimed.has(x1.id)) continue;
@@ -311,8 +315,8 @@ function sweepAndRepairLeftovers(
       for (let pi = 0; pi < pairings.length && !repaired; pi++) {
         const existing = pairings[pi];
         if (!isOriginalPairing(existing)) continue;
-        const eastR = pool.find((r) => r.id === existing.eastId);
-        const westR = pool.find((r) => r.id === existing.westId);
+        const eastR = poolById.get(existing.eastId);
+        const westR = poolById.get(existing.westId);
         if (!eastR || !westR) continue;
         for (const [y, z] of [
           [eastR, westR],
