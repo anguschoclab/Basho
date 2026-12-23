@@ -9,7 +9,41 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import ts from "typescript";
+import {
+  withSourceFile,
+  forEachChild,
+  isCallExpression,
+  isIdentifier,
+  isPropertyAccessExpression,
+  isArrowFunction,
+  isFunctionExpression,
+  isStringLiteral,
+  type Node,
+  type SourceFile,
+} from "./ts7ast";
+
+// ─── TS7 node access helpers ────────────────────────────────────────────────
+// TS7 nodes are opaque typed objects; these accessors keep the extraction
+// logic readable without per-site structural casts. Guards in TS7 are not
+// null-safe (they read .kind unconditionally) — always null-check first.
+type MaybeNode = Node | undefined;
+
+function prop(node: MaybeNode, key: string): MaybeNode {
+  return node ? (node as unknown as Record<string, MaybeNode>)[key] : undefined;
+}
+function argsOf(node: MaybeNode): Node[] {
+  return (node as unknown as { arguments?: Node[] })?.arguments ?? [];
+}
+function textOf(node: MaybeNode): string {
+  return (node as unknown as { text?: string })?.text ?? "";
+}
+function nameNodeOf(node: MaybeNode): MaybeNode {
+  return prop(node, "name");
+}
+function exprOf(node: MaybeNode): MaybeNode {
+  return prop(node, "expression");
+}
+
 
 export type WeakForm = "negative-bare" | "cardinality-only";
 
@@ -62,7 +96,7 @@ interface TestEnclosure {
   end: number;
   name: string | null;
   parameterized: boolean;
-  body: ts.ConciseBody;
+  body: Node;
 }
 
 const INVOCATION_MATCHERS = new Set([
@@ -73,129 +107,154 @@ const INVOCATION_MATCHERS = new Set([
   "toHaveBeenLastCalledWith",
 ]);
 
-function isExpectCall(node: ts.Node): node is ts.CallExpression {
-  return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "expect";
+function isExpectCall(node: MaybeNode): boolean {
+  const expr = exprOf(node);
+  return !!node && isCallExpression(node) && !!expr && isIdentifier(expr) && textOf(expr) === "expect";
 }
 
 function parseMatcher(
-  node: ts.CallExpression,
-): { name: string; negative: boolean; expectCall: ts.CallExpression } | null {
-  if (!ts.isPropertyAccessExpression(node.expression)) return null;
-  const name = node.expression.name.text;
-  let target: ts.Expression = node.expression.expression;
+  node: Node,
+): { name: string; negative: boolean; expectCall: Node } | null {
+  const expr = exprOf(node);
+  if (!expr || !isPropertyAccessExpression(expr)) return null;
+  const name = textOf(nameNodeOf(expr));
+  let target = exprOf(expr);
   let negative = false;
-  if (ts.isPropertyAccessExpression(target) && target.name.text === "not") {
+  if (target && isPropertyAccessExpression(target) && textOf(nameNodeOf(target)) === "not") {
     negative = true;
-    target = target.expression;
+    target = exprOf(target);
   }
-  if (!isExpectCall(target)) return null;
+  if (!target || !isExpectCall(target)) return null;
   return { name, negative, expectCall: target };
 }
 
 /** Extract it/test enclosures with positions, names, and parameterized structure. */
-function collectTestEnclosures(sf: ts.SourceFile): TestEnclosure[] {
+function collectTestEnclosures(sf: SourceFile): TestEnclosure[] {
   const enclosures: TestEnclosure[] = [];
-  const walk = (node: ts.Node): void => {
-    if (ts.isCallExpression(node)) {
+  const walk = (node: Node): void => {
+    if (isCallExpression(node)) {
       let isTest = false;
       let parameterized = false;
-      const callee = node.expression;
-      if (ts.isIdentifier(callee) && (callee.text === "it" || callee.text === "test")) {
+      const callee = exprOf(node);
+      if (callee && isIdentifier(callee) && (textOf(callee) === "it" || textOf(callee) === "test")) {
         isTest = true;
       } else if (
-        ts.isPropertyAccessExpression(callee) &&
-        ts.isIdentifier(callee.expression) &&
-        (callee.expression.text === "it" || callee.expression.text === "test")
+        callee &&
+        isPropertyAccessExpression(callee) &&
+        !!exprOf(callee) &&
+        isIdentifier(exprOf(callee) as Node) &&
+        (textOf(exprOf(callee)) === "it" || textOf(exprOf(callee)) === "test")
       ) {
         // it.skip / it.only / it.todo — or it.each handled below
-        isTest = callee.name.text !== "each";
-        if (callee.name.text === "each") {
+        isTest = textOf(nameNodeOf(callee)) !== "each";
+        if (textOf(nameNodeOf(callee)) === "each") {
           // it.each(cases)("name", fn) — this node is the .each(...) head; the
           // outer call wrapping it carries name+fn, handled when walking up.
           isTest = false;
         }
       } else if (
-        ts.isCallExpression(callee) &&
-        ts.isPropertyAccessExpression(callee.expression) &&
-        ts.isIdentifier(callee.expression.expression) &&
-        (callee.expression.expression.text === "it" || callee.expression.expression.text === "test") &&
-        callee.expression.name.text === "each"
+        callee &&
+        isCallExpression(callee) &&
+        !!exprOf(callee) &&
+        isPropertyAccessExpression(exprOf(callee) as Node) &&
+        !!exprOf(exprOf(callee)) &&
+        isIdentifier(exprOf(exprOf(callee)) as Node) &&
+        (textOf(exprOf(exprOf(callee))) === "it" || textOf(exprOf(exprOf(callee))) === "test") &&
+        textOf(nameNodeOf(exprOf(callee))) === "each"
       ) {
         isTest = true;
         parameterized = true;
       }
       if (isTest) {
-        const nameArg = node.arguments[0];
-        const fnArg = node.arguments.find(
-          (a) => ts.isArrowFunction(a) || ts.isFunctionExpression(a),
+        const args = argsOf(node);
+        const nameArg = args[0];
+        const fnArg = args.find(
+          (a) => isArrowFunction(a) || isFunctionExpression(a),
         );
-        if (fnArg && (ts.isArrowFunction(fnArg) || ts.isFunctionExpression(fnArg))) {
+        if (fnArg && (isArrowFunction(fnArg) || isFunctionExpression(fnArg))) {
+          const body = prop(fnArg, "body") as Node;
           enclosures.push({
-            start: fnArg.body.getStart(sf),
-            end: fnArg.body.getEnd(),
-            name: nameArg && ts.isStringLiteral(nameArg) ? nameArg.text : null,
+            start: body.getStart(),
+            end: body.getEnd(),
+            name: nameArg && isStringLiteral(nameArg) ? textOf(nameArg) : null,
             parameterized,
-            body: fnArg.body,
+            body,
           });
         }
       }
     }
-    ts.forEachChild(node, walk);
+    forEachChild(node, (child) => {
+      walk(child);
+      return undefined;
+    });
   };
-  walk(sf);
+  walk(sf as unknown as Node);
   return enclosures;
 }
 
-function expectAnyCount(root: ts.Node): number {
+function expectAnyCount(root: Node): number {
   let found = 0;
-  const visit = (node: ts.Node): void => {
+  const visit = (node: Node): void => {
+    const expr = exprOf(node);
+    const inner = exprOf(expr);
     if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === "expect" &&
-      (node.expression.name.text === "any" || node.expression.name.text === "anything")
+      isCallExpression(node) &&
+      expr &&
+      isPropertyAccessExpression(expr) &&
+      inner &&
+      isIdentifier(inner) &&
+      textOf(inner) === "expect" &&
+      (textOf(nameNodeOf(expr)) === "any" || textOf(nameNodeOf(expr)) === "anything")
     ) {
       found++;
     }
-    ts.forEachChild(node, visit);
+    forEachChild(node, (child) => {
+      visit(child);
+      return undefined;
+    });
   };
   visit(root);
   return found;
 }
 
-/** Extract weak invocation assertions from one source string. */
-export function extractInvocationAssertions(source: string, fileName = "inline.test.ts"): InvocationExtraction {
-  const scriptKind = fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, scriptKind);
+/** Extract weak invocation assertions from one source string. Async — the TS7 worker protocol is async-only under Bun. */
+export async function extractInvocationAssertions(source: string, fileName = "inline.test.ts"): Promise<InvocationExtraction> {
+  return withSourceFile(fileName, source, (sf) => extractInvocationAssertionsAst(source, sf, fileName));
+}
+
+/** Synchronous extraction over an already-parsed source file. */
+export function extractInvocationAssertionsAst(_source: string, sf: SourceFile, fileName = "inline.test.ts"): InvocationExtraction {
   const normalizedFile = fileName.replaceAll("\\", "/");
   const enclosures = collectTestEnclosures(sf);
 
   interface RawMatcher {
-    node: ts.CallExpression;
+    node: Node;
     name: string;
     negative: boolean;
-    expectArg: ts.Expression | undefined;
+    expectArg: Node | undefined;
     pos: number;
   }
   const matchers: RawMatcher[] = [];
 
-  const walk = (node: ts.Node): void => {
-    if (ts.isCallExpression(node)) {
+  const walk = (node: Node): void => {
+    if (isCallExpression(node)) {
       const parsed = parseMatcher(node);
       if (parsed) {
         matchers.push({
           node,
           name: parsed.name,
           negative: parsed.negative,
-          expectArg: parsed.expectCall.arguments[0],
-          pos: node.getStart(sf),
+          expectArg: argsOf(parsed.expectCall)[0],
+          pos: node.getStart(),
         });
       }
     }
-    ts.forEachChild(node, walk);
+    forEachChild(node, (child) => {
+      walk(child);
+      return undefined;
+    });
   };
-  walk(sf);
+  walk(sf as unknown as Node);
 
   const enclosureFor = (pos: number): TestEnclosure | null => {
     let best: TestEnclosure | null = null;
@@ -221,7 +280,7 @@ export function extractInvocationAssertions(source: string, fileName = "inline.t
       !m.negative
     ) {
       let anyCount = 0;
-      for (const arg of m.node.arguments) anyCount += expectAnyCount(arg);
+      for (const arg of argsOf(m.node)) anyCount += expectAnyCount(arg);
       if (anyCount > 0) {
         anyMatcherOccurrences.push({
           file: normalizedFile,
@@ -268,7 +327,7 @@ export function extractInvocationAssertions(source: string, fileName = "inline.t
       form: isNegativeBare ? "negative-bare" : "cardinality-only",
       matcher: m.name,
       negative: m.negative,
-      calleeText: m.expectArg ? m.expectArg.getText(sf) : "",
+      calleeText: m.expectArg ? m.expectArg.getText() : "",
       testName: enc?.name ?? null,
       parameterized: enc?.parameterized ?? false,
       siblingMatchers: siblings,
@@ -314,7 +373,7 @@ export interface InvocationAuditReport {
 }
 
 /** Extract across every TS/TSX file owned by tests/. */
-export function auditInvocationAssertions(root = join(import.meta.dirname, "..", "..", "..")): InvocationAuditReport {
+export async function auditInvocationAssertions(root = join(import.meta.dirname, "..", "..", "..")): Promise<InvocationAuditReport> {
   const testsDir = join(root, "tests");
   const filePaths = collectTestOwnedFiles(testsDir).sort();
   const files: Record<string, InvocationExtraction> = {};
@@ -330,7 +389,7 @@ export function auditInvocationAssertions(root = join(import.meta.dirname, "..",
 
   for (const filePath of filePaths) {
     const rel = relative(root, filePath).replaceAll("\\", "/");
-    const extraction = extractInvocationAssertions(readFileSync(filePath, "utf8"), rel);
+    const extraction = await extractInvocationAssertions(readFileSync(filePath, "utf8"), rel);
     if (extraction.occurrences.length === 0 && extraction.anyMatcherOccurrences.length === 0) continue;
     files[rel] = extraction;
     for (const occ of extraction.occurrences) {

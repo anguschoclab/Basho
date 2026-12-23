@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "totals": {
-    "fileCount": 1434,
-    "localFactoryDefinitions": 226,
-    "filesWithLocalFactories": 175,
+    "fileCount": 1442,
+    "localFactoryDefinitions": 227,
+    "filesWithLocalFactories": 176,
     "mockFactoryConsumers": 0,
     "engineUtilsConsumers": 0,
     "bothConsumers": 0
@@ -443,6 +443,15 @@
     },
     "tests/slow/audit/knipGuard.test.ts": {
       "file": "tests/slow/audit/knipGuard.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/slow/audit/lintPositiveControl.test.ts": {
+      "file": "tests/slow/audit/lintPositiveControl.test.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": false,
@@ -945,6 +954,15 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/audit/jsdocAudit.test.ts": {
+      "file": "tests/unit/audit/jsdocAudit.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
     "tests/unit/audit/lineage-legacy-surface.test.ts": {
       "file": "tests/unit/audit/lineage-legacy-surface.test.ts",
       "isCanonicalInfrastructure": false,
@@ -1301,6 +1319,15 @@
     },
     "tests/unit/audit/trainingSegmentMigration.test.ts": {
       "file": "tests/unit/audit/trainingSegmentMigration.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/audit/ts7ast.test.ts": {
+      "file": "tests/unit/audit/ts7ast.test.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": false,
@@ -13704,6 +13731,15 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/hooks/use-mobile.test.tsx": {
+      "file": "tests/unit/hooks/use-mobile.test.tsx",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
     "tests/unit/hooks/useBashoPageState.endBasho.test.tsx": {
       "file": "tests/unit/hooks/useBashoPageState.endBasho.test.tsx",
       "isCanonicalInfrastructure": false,
@@ -13802,10 +13838,40 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/hooks/useMainMenuState.test.tsx": {
+      "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
     "tests/unit/hooks/useOpfsQuotaListener.test.tsx": {
       "file": "tests/unit/hooks/useOpfsQuotaListener.test.tsx",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/hooks/useRecapDerived.test.tsx": {
+      "file": "tests/unit/hooks/useRecapDerived.test.tsx",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [
+        {
+          "name": "retirementEvent",
+          "kind": "function-declaration",
+          "line": 19,
+          "exported": false,
+          "exactName": false,
+          "wrapper": true,
+          "hasOverridesParam": false,
+          "spreadsOverrides": false,
+          "entityType": "retirementEvent"
+        }
+      ],
       "mockFactoryImported": false,
       "mockFactoryCalls": 0,
       "engineUtilsImported": false,
@@ -14017,6 +14083,15 @@
       "engineUtilsImported": false,
       "engineUtilsFactoryCalls": 0
     },
+    "tests/unit/meta/lintConfigDrift.test.ts": {
+      "file": "tests/unit/meta/lintConfigDrift.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
     "tests/unit/meta/mutationGate.test.ts": {
       "file": "tests/unit/meta/mutationGate.test.ts",
       "isCanonicalInfrastructure": false,
@@ -14046,6 +14121,15 @@
     },
     "tests/unit/meta/noSubprocessInUnitTests.test.ts": {
       "file": "tests/unit/meta/noSubprocessInUnitTests.test.ts",
+      "isCanonicalInfrastructure": false,
+      "localFactories": [],
+      "mockFactoryImported": false,
+      "mockFactoryCalls": 0,
+      "engineUtilsImported": false,
+      "engineUtilsFactoryCalls": 0
+    },
+    "tests/unit/meta/noTs6Dependency.test.ts": {
+      "file": "tests/unit/meta/noTs6Dependency.test.ts",
       "isCanonicalInfrastructure": false,
       "localFactories": [],
       "mockFactoryImported": false,

@@ -40,7 +40,7 @@ function printDiff(diff: ReturnType<typeof compareQualityFileCounts>): void {
 }
 
 const update = process.argv.includes("--update");
-const current = scanTestQualityFiles(ROOT);
+const current = await scanTestQualityFiles(ROOT);
 
 if (update) {
   const stored: StoredBaseline = { ...current, generatedAt: new Date().toISOString() };

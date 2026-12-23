@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { extractInvocationAssertions } from "../../../scripts/audit/lib/invocationAssertions";
 
 describe("invocationAssertions extractor fixtures", () => {
-  it("reports file, line, matcher form, polarity, and callee expression", () => {
-    const report = extractInvocationAssertions(
+  it("reports file, line, matcher form, polarity, and callee expression", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("does not write on failure", () => {
+      it("does not write on failure", async () => {
         expect(writeSpy).not.toHaveBeenCalled();
       });
       `,
@@ -22,10 +22,10 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(occ.testName).toBe("does not write on failure");
   });
 
-  it("captures cardinality-only invocations distinctly from negative-bare", () => {
-    const report = extractInvocationAssertions(
+  it("captures cardinality-only invocations distinctly from negative-bare", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("writes exactly twice", () => {
+      it("writes exactly twice", async () => {
         expect(writeSpy).toHaveBeenCalledTimes(2);
       });
       `,
@@ -34,22 +34,22 @@ describe("invocationAssertions extractor fixtures", () => {
 
     expect(report.occurrences).toHaveLength(1);
     expect(report.occurrences[0].form).toBe("cardinality-only");
-    const negative = extractInvocationAssertions(
-      `it("x", () => { expect(s).not.toHaveBeenCalled(); });`,
+    const negative = await extractInvocationAssertions(
+      `it("x", async () => { expect(s).not.toHaveBeenCalled(); });`,
       "tests/unit/example.test.ts",
     );
     expect(negative.occurrences[0].form).toBe("negative-bare");
   });
 
-  it("extracts sibling assertions within the same logical test block only", () => {
-    const report = extractInvocationAssertions(
+  it("extracts sibling assertions within the same logical test block only", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("first test", () => {
+      it("first test", async () => {
         expect(writeSpy).not.toHaveBeenCalled();
         expect(state.funds).toBe(100);
         expect(otherSpy).toHaveBeenCalledWith("exact");
       });
-      it("second test", () => {
+      it("second test", async () => {
         expect(unrelatedSpy).toHaveBeenCalled();
       });
       `,
@@ -64,10 +64,10 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(names).not.toContain("toHaveBeenCalled");
   });
 
-  it("classifies companion evidence: exact-args, positive control, and wrong-target control", () => {
-    const withExactArgs = extractInvocationAssertions(
+  it("classifies companion evidence: exact-args, positive control, and wrong-target control", async () => {
+    const withExactArgs = await extractInvocationAssertions(
       `
-      it("writes exactly", () => {
+      it("writes exactly", async () => {
         expect(writeSpy).not.toHaveBeenCalled();
         expect(writeSpy).toHaveBeenCalledTimes(0);
         expect(readSpy).toHaveBeenCalledWith("exact-path");
@@ -78,9 +78,9 @@ describe("invocationAssertions extractor fixtures", () => {
     const occ = withExactArgs.occurrences[0];
     expect(occ.companions.positiveControl).toBe(true);
 
-    const wrongTarget = extractInvocationAssertions(
+    const wrongTarget = await extractInvocationAssertions(
       `
-      it("targets the right spy", () => {
+      it("targets the right spy", async () => {
         expect(femaleSpy).not.toHaveBeenCalled();
         expect(maleSpy).toHaveBeenCalled();
       });
@@ -89,9 +89,9 @@ describe("invocationAssertions extractor fixtures", () => {
     );
     expect(wrongTarget.occurrences[0].companions.positiveControl).toBe(true);
 
-    const alone = extractInvocationAssertions(
+    const alone = await extractInvocationAssertions(
       `
-      it("bare negative", () => {
+      it("bare negative", async () => {
         expect(writeSpy).not.toHaveBeenCalled();
       });
       `,
@@ -101,10 +101,10 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(alone.occurrences[0].companions.siblingAssertionCount).toBe(0);
   });
 
-  it("detects state-diff companion evidence from non-mock sibling assertions", () => {
-    const report = extractInvocationAssertions(
+  it("detects state-diff companion evidence from non-mock sibling assertions", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("state unchanged on rejection", () => {
+      it("state unchanged on rejection", async () => {
         const result = dispatch(bad);
         expect(result).toBe(false);
         expect(world.funds).toBe(before);
@@ -118,10 +118,10 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(occ.companions.stateEvidence).toBe(true);
   });
 
-  it("flags expect.any and expect.anything inside invocation assertion arguments", () => {
-    const report = extractInvocationAssertions(
+  it("flags expect.any and expect.anything inside invocation assertion arguments", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("weak seam", () => {
+      it("weak seam", async () => {
         expect(writeSpy).toHaveBeenCalledWith(expect.any(Object));
       });
       `,
@@ -133,8 +133,8 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(report.anyMatcherOccurrences[0].line).toBeGreaterThan(1);
   });
 
-  it("records parameterized test structure for it.each enclosures", () => {
-    const report = extractInvocationAssertions(
+  it("records parameterized test structure for it.each enclosures", async () => {
+    const report = await extractInvocationAssertions(
       `
       it.each(["a", "b"])("rejects %s", (bad) => {
         expect(writeSpy).not.toHaveBeenCalled();
@@ -147,10 +147,10 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(report.occurrences[0].testName).toContain("rejects");
   });
 
-  it("does not report argument-checked invocations as weak occurrences", () => {
-    const report = extractInvocationAssertions(
+  it("does not report argument-checked invocations as weak occurrences", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("strong seam", () => {
+      it("strong seam", async () => {
         expect(writeSpy).toHaveBeenCalledWith("exact", 42);
         expect(writeSpy).toHaveBeenCalledTimes(2);
       });
@@ -163,20 +163,20 @@ describe("invocationAssertions extractor fixtures", () => {
     expect(report.occurrences[0].matcher).toBe("toHaveBeenCalledTimes");
   });
 
-  it("produces deterministic ordering across runs", () => {
+  it("produces deterministic ordering across runs", async () => {
     const source = `
-      it("b", () => { expect(s2).not.toHaveBeenCalled(); });
-      it("a", () => { expect(s1).toHaveBeenCalledTimes(1); });
+      it("b", async () => { expect(s2).not.toHaveBeenCalled(); });
+      it("a", async () => { expect(s1).toHaveBeenCalledTimes(1); });
       `;
-    const first = extractInvocationAssertions(source, "tests/unit/example.test.ts");
-    const second = extractInvocationAssertions(source, "tests/unit/example.test.ts");
+    const first = await extractInvocationAssertions(source, "tests/unit/example.test.ts");
+    const second = await extractInvocationAssertions(source, "tests/unit/example.test.ts");
     expect(JSON.stringify(first)).toBe(JSON.stringify(second));
   });
 
-  it("detects negative-control companion evidence for positive cardinality assertions", () => {
-    const report = extractInvocationAssertions(
+  it("detects negative-control companion evidence for positive cardinality assertions", async () => {
+    const report = await extractInvocationAssertions(
       `
-      it("fires selectively", () => {
+      it("fires selectively", async () => {
         fire("Enter");
         expect(action).toHaveBeenCalledTimes(1);
         fire("Tab");
@@ -190,8 +190,8 @@ describe("invocationAssertions extractor fixtures", () => {
     const occ = report.occurrences.find((o) => o.form === "cardinality-only");
     expect(occ!.companions.negativeControl).toBe(true);
 
-    const bare = extractInvocationAssertions(
-      `it("x", () => { expect(s).toHaveBeenCalledTimes(1); });`,
+    const bare = await extractInvocationAssertions(
+      `it("x", async () => { expect(s).toHaveBeenCalledTimes(1); });`,
       "tests/unit/example.test.ts",
     );
     expect(bare.occurrences[0].companions.negativeControl).toBe(false);

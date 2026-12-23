@@ -4,13 +4,13 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 
 ## Totals
 
-- negative-bare: 100
-- cardinality-only: 180
+- negative-bare: 102
+- cardinality-only: 182
 - invocationAnyMatcher (expect.any/anything in With-assertions): 0
 - with positive invocation control in same test: 158
-- with state/return sibling evidence: 136
+- with state/return sibling evidence: 138
 - with exact-args sibling evidence: 89
-- isolated (zero sibling assertions — highest-risk): 23
+- isolated (zero sibling assertions — highest-risk): 25
 
 ## Isolated occurrences (no companion evidence in the same test)
 
@@ -38,6 +38,8 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 44 | cardinality-only | `spy` | / focuses the global search input |
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 53 | cardinality-only | `spy` | Cmd+K focuses the global search input |
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 62 | cardinality-only | `spy` | Ctrl+K focuses the global search input |
+| `tests/unit/hooks/useMainMenuState.test.tsx` | 76 | negative-bare | `createWorld` | does not auto-create when a worker world is already in transit |
+| `tests/unit/hooks/useMainMenuState.test.tsx` | 92 | cardinality-only | `createWorld` | creates exactly one world even as seed state updates trigger re-renders |
 | `tests/unit/hooks/useSaveSlotManager.continue.test.tsx` | 59 | cardinality-only | `onLoadSuccess` | calls onLoadSuccess when loadFromAutosave returns true |
 
 ## invocationAnyMatcher occurrences
@@ -73,6 +75,7 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/components/saveLoadDialogSignal.test.ts` | 0 | 4 | 0 |
 | `tests/unit/contexts/electronStorageProvider.test.ts` | 1 | 3 | 0 |
 | `tests/unit/contexts/flowActionsPendingTick.test.tsx` | 1 | 3 | 0 |
+| `tests/unit/hooks/useMainMenuState.test.tsx` | 2 | 2 | 2 |
 | `tests/unit/store/concurrentStress.test.ts` | 1 | 3 | 0 |
 | `tests/unit/components/RequireWorld.test.tsx` | 2 | 1 | 0 |
 | `tests/unit/electron/logger.test.ts` | 3 | 0 | 0 |

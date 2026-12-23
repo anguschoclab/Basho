@@ -19,11 +19,7 @@
  * Contract: tests/unit/audit/ts7ast.test.ts pins every exported facility.
  */
 import { API } from "@typescript/native/async";
-import {
-  SyntaxKind,
-  type Node,
-  type SourceFile,
-} from "@typescript/native/ast";
+import type { Node, SourceFile } from "@typescript/native/ast";
 
 // ---------------------------------------------------------------------------
 // Pure re-exports — guards and utilities are signature-compatible with TS6.
@@ -54,6 +50,9 @@ export {
   isExportAssignment,
   isNamedExports,
   isNamedImports,
+  isNamespaceImport,
+  isNamespaceExport,
+  canHaveModifiers,
   isClassDeclaration,
   isInterfaceDeclaration,
   isTypeAliasDeclaration,
@@ -74,11 +73,41 @@ export {
   isReturnStatement,
   isBlock,
   isSourceFile,
+  isCaseClause,
+  isDefaultClause,
+  isClassExpression,
+  isConstructorDeclaration,
+  isDoStatement,
+  isForInStatement,
+  isForOfStatement,
+  isForStatement,
+  isGetAccessorDeclaration,
+  isSetAccessorDeclaration,
+  isIfStatement,
+  isJsxExpression,
+  isLiteralTypeNode,
+  isModuleBlock,
+  isNewExpression,
+  isNumericLiteral,
+  isObjectBindingPattern,
+  isParenthesizedTypeNode,
+  isPropertyDeclaration,
+  isSatisfiesExpression,
+  isShorthandPropertyAssignment,
+  isSpreadAssignment,
+  isSwitchStatement,
+  isTemplateExpression,
+  isTypeLiteralNode,
+  isTypeReferenceNode,
+  isUnionTypeNode,
+  isWhileStatement,
   type Node,
   type SourceFile,
   type Modifier,
   type CommentRange,
   type JSDocTag,
+  type Identifier,
+  type Statement,
 } from "@typescript/native/ast";
 
 // ---------------------------------------------------------------------------
@@ -174,9 +203,19 @@ export async function withParsedFiles<T>(
 // ---------------------------------------------------------------------------
 
 /**
- * Visits the direct AST-node children of `node`, mirroring TS6 `forEachChild`:
- * tokens (kind <= LastToken) are skipped; the SyntaxList modifiers wrapper is
- * visited as a node so recursion reaches modifiers exactly as before.
+ * Visits the direct children of `node`, mirroring TS6 `forEachChild` traversal
+ * semantics. Two deliberate deviations from a naive kind filter, both required
+ * for behavioral parity:
+ *
+ *  1. Keyword type nodes MUST be visited: `any`/`never`/`unknown` type positions
+ *     are AST nodes whose kinds sit inside the token range (AnyKeyword = 132 <
+ *     LastToken = 166). Filtering by kind silently drops them — the quality
+ *     scanner's any-census depends on reaching them.
+ *  2. Punctuation/operator tokens ARE visited here where TS6 never reached
+ *     them. They are childless leaves that match no consumer's node-kind
+ *     logic, so the traversal result is identical — and the SyntaxList
+ *     modifiers wrapper means recursion reaches modifiers exactly as before.
+ *
  * Iteration stops early when the callback returns a truthy value, which is
  * then returned — same contract as TS6.
  */
@@ -185,7 +224,6 @@ export function forEachChild<T>(
   cbNode: (node: Node) => T | undefined
 ): T | undefined {
   for (const child of node.getChildren()) {
-    if (child.kind <= SyntaxKind.LastToken) continue;
     const result = cbNode(child);
     if (result) return result;
   }

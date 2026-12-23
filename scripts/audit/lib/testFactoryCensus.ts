@@ -10,7 +10,60 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import ts from "typescript";
+import {
+  withSourceFile,
+  forEachChild,
+  isArrayLiteralExpression,
+  isArrowFunction,
+  isAsExpression,
+  isBlock,
+  isCallExpression,
+  isFunctionDeclaration,
+  isFunctionExpression,
+  isIdentifier,
+  isImportDeclaration,
+  isMethodDeclaration,
+  isNamedImports,
+  isNewExpression,
+  isParenthesizedExpression,
+  isPropertyAccessExpression,
+  isReturnStatement,
+  isSpreadAssignment,
+  isStringLiteral,
+  isVariableDeclaration,
+  isVariableStatement,
+  SyntaxKind,
+  type Node,
+  type SourceFile,
+} from "./ts7ast";
+
+// TS7 node access helpers — see invocationAssertions.ts for the same pattern.
+// Guards are not null-safe; always null-check before calling.
+type MaybeNode = Node | undefined;
+function prop(node: MaybeNode, key: string): MaybeNode {
+  return node ? (node as unknown as Record<string, MaybeNode>)[key] : undefined;
+}
+function argsOf(node: MaybeNode): Node[] {
+  return (node as unknown as { arguments?: Node[] })?.arguments ?? [];
+}
+function paramsOf(node: MaybeNode): Node[] {
+  return (node as unknown as { parameters?: Node[] })?.parameters ?? [];
+}
+function textOf(node: MaybeNode): string {
+  return (node as unknown as { text?: string })?.text ?? "";
+}
+function exprOf(node: MaybeNode): MaybeNode {
+  return prop(node, "expression");
+}
+function nameNodeOf(node: MaybeNode): MaybeNode {
+  return prop(node, "name");
+}
+function bodyOf(node: MaybeNode): MaybeNode {
+  return prop(node, "body");
+}
+function modifiersOf(node: MaybeNode): readonly Node[] {
+  return (node as unknown as { modifiers?: readonly Node[] })?.modifiers ?? [];
+}
 
 export type FactoryKind =
   | "function-declaration"
@@ -99,68 +152,81 @@ function inferEntityType(name: string): string {
   return rest.length > 0 ? rest[0].toLowerCase() + rest.slice(1) : name;
 }
 
+function statementsOf(node: MaybeNode): Node[] {
+  return (node as unknown as { statements?: Node[] })?.statements ?? [];
+}
+
 /** True when the function body is a single return of a canonical factory call. */
-function isWrapperBody(body: ts.ConciseBody | undefined, sf: ts.SourceFile): boolean {
-  if (!body || !ts.isBlock(body)) return false;
-  if (body.statements.length !== 1) return false;
-  const statement = body.statements[0];
-  if (!ts.isReturnStatement(statement) || !statement.expression) return false;
-  let expr: ts.Expression = statement.expression;
+function isWrapperBody(body: MaybeNode): boolean {
+  if (!body || !isBlock(body)) return false;
+  if (statementsOf(body).length !== 1) return false;
+  const statement = statementsOf(body)[0];
+  if (!isReturnStatement(statement) || !exprOf(statement)) return false;
+  let expr = exprOf(statement) as Node;
   // Unwrap trivial parenthesized/as-wrapped returns
-  while (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr)) expr = expr.expression;
-  if (!ts.isCallExpression(expr)) return false;
-  const callee = expr.expression;
-  if (ts.isIdentifier(callee) && ENGINE_UTILS_FACTORIES.has(callee.text)) return true;
+  while (isParenthesizedExpression(expr) || isAsExpression(expr)) expr = exprOf(expr) as Node;
+  if (!isCallExpression(expr)) return false;
+  const callee = exprOf(expr);
+  if (callee && isIdentifier(callee) && ENGINE_UTILS_FACTORIES.has(textOf(callee))) return true;
   if (
-    ts.isPropertyAccessExpression(callee) &&
-    ts.isIdentifier(callee.expression) &&
-    callee.expression.text === "MockFactory"
+    callee &&
+    isPropertyAccessExpression(callee) &&
+    !!exprOf(callee) &&
+    isIdentifier(exprOf(callee) as Node) &&
+    textOf(exprOf(callee)) === "MockFactory"
   ) {
     return true;
   }
-  void sf;
   return false;
 }
 
 function overridesShape(
-  params: ts.NodeArray<ts.ParameterDeclaration>,
-  body: ts.ConciseBody | undefined,
-  sf: ts.SourceFile,
+  params: readonly Node[],
+  body: MaybeNode,
 ): { hasOverridesParam: boolean; spreadsOverrides: boolean } {
-  const hasOverridesParam = params.some((p) => ts.isIdentifier(p.name) && /overrides?/i.test(p.name.text));
+  const hasOverridesParam = params.some((p) => {
+    const n = nameNodeOf(p);
+    return !!n && isIdentifier(n) && /overrides?/i.test(textOf(n));
+  });
   let spreadsOverrides = false;
   if (body) {
-    const visit = (node: ts.Node): void => {
+    const visit = (node: Node): void => {
+      const expr = exprOf(node);
       if (
-        ts.isSpreadAssignment(node) &&
-        ts.isIdentifier(node.expression) &&
-        /overrides?/i.test(node.expression.text)
+        isSpreadAssignment(node) &&
+        expr &&
+        isIdentifier(expr) &&
+        /overrides?/i.test(textOf(expr))
       ) {
         spreadsOverrides = true;
       }
-      ts.forEachChild(node, visit);
+      forEachChild(node, (child) => {
+        visit(child);
+        return undefined;
+      });
     };
     visit(body);
   }
-  void sf;
   return { hasOverridesParam, spreadsOverrides };
 }
 
-/** Scan one TS/TSX source string and classify its factory-shaped definitions. */
-export function censusFactorySource(source: string, fileName = "inline.test.ts"): FileFactoryCensus {
-  const scriptKind = fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, scriptKind);
-  // parseDiagnostics is populated at runtime by createSourceFile but is not
-  // part of the public SourceFile type surface in modern TypeScript.
-  const parseDiagnostics = (sf as unknown as { parseDiagnostics: readonly ts.Diagnostic[] })
-    .parseDiagnostics;
-  if (parseDiagnostics.length > 0) {
-    const first = parseDiagnostics[0];
-    throw new Error(
-      `testFactoryCensus: unparseable input ${fileName}: ${ts.flattenDiagnosticMessageText(first.messageText, " ")}`,
-    );
-  }
+/** Scan one TS/TSX source string and classify its factory-shaped definitions. Async — TS7 worker protocol. */
+export async function censusFactorySource(source: string, fileName = "inline.test.ts"): Promise<FileFactoryCensus> {
+  return withSourceFile(fileName, source, (sf) => censusFactorySourceAst(sf, fileName));
+}
 
+/** Synchronous scan over an already-parsed source file. SEMANTIC CHANGE from
+ * the TS6 version: TS6 exposed parseDiagnostics and this scanner threw on
+ * unparseable input. TS7's quick-parse API has no diagnostic surface, and no
+ * reliable in-tree proxy exists — zero-width node detection misfires because
+ * valid TypeScript legitimately contains zero-width nodes (array-destructuring
+ * elisions are zero-width BindingElements) plus TS7 materializes spurious
+ * zero-width JSDoc-node artifacts. Investigated and rejected in the zero-TS6
+ * migration. Broken input now yields best-effort partial results instead of a
+ * hard error. This is safe in practice: every scanned file is a test file that
+ * must parse cleanly for vitest to execute it, so corruption fails loudly
+ * upstream long before the census runs. */
+export function censusFactorySourceAst(sf: SourceFile, fileName = "inline.test.ts"): FileFactoryCensus {
   const normalizedFile = fileName.replaceAll("\\", "/");
   const isCanonicalInfrastructure = CANONICAL_INFRASTRUCTURE_FILES.has(normalizedFile);
   const localFactories: LocalFactoryInfo[] = [];
@@ -171,17 +237,20 @@ export function censusFactorySource(source: string, fileName = "inline.test.ts")
   const importedEngineFactoryNames = new Set<string>();
 
   // Pass 1: imports (needed before call classification).
-  for (const statement of sf.statements) {
-    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
-    const specifier = statement.moduleSpecifier.text;
-    const clause = statement.importClause;
+  for (const statement of sf.statements as unknown as Node[]) {
+    const moduleSpecifier = prop(statement, "moduleSpecifier");
+    if (!isImportDeclaration(statement) || !moduleSpecifier || !isStringLiteral(moduleSpecifier)) continue;
+    const specifier = textOf(moduleSpecifier);
+    const clause = prop(statement, "importClause");
     if (!clause) continue;
+    const namedBindings = prop(clause, "namedBindings");
+    const elements = (namedBindings && isNamedImports(namedBindings))
+      ? ((namedBindings as unknown as { elements?: Node[] }).elements ?? [])
+      : [];
 
     if (/MockFactory$/.test(specifier)) {
-      if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
-        if (clause.namedBindings.elements.some((el) => el.name.text === "MockFactory")) {
-          mockFactoryImported = true;
-        }
+      if (elements.some((el) => textOf(nameNodeOf(el)) === "MockFactory")) {
+        mockFactoryImported = true;
       }
     }
     const isEngineUtilsPath =
@@ -189,12 +258,13 @@ export function censusFactorySource(source: string, fileName = "inline.test.ts")
       specifier === "./utils" ||
       specifier.endsWith("/utils") ||
       specifier === "../utils";
-    if (isEngineUtilsPath && clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
-      for (const el of clause.namedBindings.elements) {
+    if (isEngineUtilsPath) {
+      for (const el of elements) {
         // import { x as y } — the local binding is el.name, the original is el.propertyName
-        const original = el.propertyName?.text ?? el.name.text;
+        const propertyName = prop(el, "propertyName");
+        const original = propertyName ? textOf(propertyName) : textOf(nameNodeOf(el));
         if (ENGINE_UTILS_FACTORIES.has(original)) {
-          importedEngineFactoryNames.add(el.name.text);
+          importedEngineFactoryNames.add(textOf(nameNodeOf(el)));
           engineUtilsImported = true;
         }
       }
@@ -204,82 +274,87 @@ export function censusFactorySource(source: string, fileName = "inline.test.ts")
   const recordFactory = (
     name: string,
     kind: FactoryKind,
-    node: ts.Node,
+    node: Node,
     exported: boolean,
-    params: ts.NodeArray<ts.ParameterDeclaration>,
-    body: ts.ConciseBody | undefined,
+    params: readonly Node[],
+    body: MaybeNode,
   ): void => {
-    const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-    const shape = overridesShape(params, body, sf);
+    const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+    const shape = overridesShape(params, body);
     localFactories.push({
       name,
       kind,
       line,
       exported,
       exactName: FACTORY_NAMES.has(name),
-      wrapper: isWrapperBody(body, sf),
+      wrapper: isWrapperBody(body),
       hasOverridesParam: shape.hasOverridesParam,
       spreadsOverrides: shape.spreadsOverrides,
       entityType: inferEntityType(name),
     });
   };
 
-  const walk = (node: ts.Node): void => {
+  const walk = (node: Node): void => {
     if (!isCanonicalInfrastructure) {
-      if (ts.isFunctionDeclaration(node) && node.name) {
-        const name = node.name.text;
-        const exported = node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false;
-        if (FACTORY_NAMES.has(name)) {
-          recordFactory(name, "function-declaration", node, exported, node.parameters, node.body);
-        } else if (isWrapperBody(node.body, sf)) {
-          recordFactory(name, "function-declaration", node, exported, node.parameters, node.body);
+      const nodeName = nameNodeOf(node);
+      if (isFunctionDeclaration(node) && nodeName) {
+        const name = textOf(nodeName);
+        const exported = modifiersOf(node).some((m) => m.kind === SyntaxKind.ExportKeyword);
+        const body = bodyOf(node);
+        if (FACTORY_NAMES.has(name) || isWrapperBody(body)) {
+          recordFactory(name, "function-declaration", node, exported, paramsOf(node), body);
         }
       }
-      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-        const name = node.name.text;
-        const isArrow = ts.isArrowFunction(node.initializer);
-        const isFnExpr = ts.isFunctionExpression(node.initializer);
-        if ((isArrow || isFnExpr) && (FACTORY_NAMES.has(name) || isWrapperBody(
-          (node.initializer as ts.ArrowFunction | ts.FunctionExpression).body,
-          sf,
-        ))) {
-          const fn = node.initializer as ts.ArrowFunction | ts.FunctionExpression;
-          const exported = node.parent?.parent && ts.isVariableStatement(node.parent.parent)
-            ? node.parent.parent.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false
+      const initializer = prop(node, "initializer");
+      if (isVariableDeclaration(node) && nodeName && isIdentifier(nodeName) && initializer) {
+        const name = textOf(nodeName);
+        const isArrow = isArrowFunction(initializer);
+        const isFnExpr = isFunctionExpression(initializer);
+        if ((isArrow || isFnExpr) && (FACTORY_NAMES.has(name) || isWrapperBody(bodyOf(initializer)))) {
+          const parent = (node as unknown as { parent?: Node }).parent;
+          const grandparent = parent ? (parent as unknown as { parent?: Node }).parent : undefined;
+          const exported = grandparent && isVariableStatement(grandparent)
+            ? modifiersOf(grandparent).some((m) => m.kind === SyntaxKind.ExportKeyword)
             : false;
           recordFactory(
             name,
             isArrow ? "arrow-variable" : "function-expression-variable",
             node,
             exported,
-            fn.parameters,
-            fn.body,
+            paramsOf(initializer),
+            bodyOf(initializer),
           );
         }
       }
-      if (ts.isMethodDeclaration(node) && ts.isIdentifier(node.name) && FACTORY_NAMES.has(node.name.text)) {
-        recordFactory(node.name.text, "object-method", node, false, node.parameters, node.body);
+      if (isMethodDeclaration(node) && nodeName && isIdentifier(nodeName) && FACTORY_NAMES.has(textOf(nodeName))) {
+        recordFactory(textOf(nodeName), "object-method", node, false, paramsOf(node), bodyOf(node));
       }
     }
 
-    if (ts.isCallExpression(node)) {
-      const callee = node.expression;
+    if (isCallExpression(node)) {
+      const callee = exprOf(node);
+      const calleeExpr = exprOf(callee);
       if (
-        ts.isPropertyAccessExpression(callee) &&
-        ts.isIdentifier(callee.expression) &&
-        callee.expression.text === "MockFactory" &&
-        callee.name.text.startsWith("create")
+        callee &&
+        isPropertyAccessExpression(callee) &&
+        calleeExpr &&
+        isIdentifier(calleeExpr) &&
+        textOf(calleeExpr) === "MockFactory" &&
+        textOf(nameNodeOf(callee)).startsWith("create")
       ) {
         mockFactoryCalls++;
       }
-      if (ts.isIdentifier(callee) && importedEngineFactoryNames.has(callee.text)) {
+      if (callee && isIdentifier(callee) && importedEngineFactoryNames.has(textOf(callee))) {
         engineUtilsFactoryCalls++;
       }
     }
 
-    ts.forEachChild(node, walk);
+    forEachChild(node, (child) => {
+      walk(child);
+      return undefined;
+    });
   };
-  walk(sf);
+  walk(sf as unknown as Node);
 
   localFactories.sort((a, b) => a.line - b.line || a.name.localeCompare(b.name));
 
@@ -305,46 +380,54 @@ function collectTestOwnedFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** Extract the factoryDiscipline allowlist entries straight from the gate's AST. */
-export function extractFactoryDisciplineAllowlist(root: string): string[] {
+/** Extract the factoryDiscipline allowlist entries straight from the gate's AST. Async — TS7 worker protocol. */
+export async function extractFactoryDisciplineAllowlist(root: string): Promise<string[]> {
   const gatePath = join(root, "tests/unit/meta/factoryDiscipline.test.ts");
   const source = readFileSync(gatePath, "utf8");
-  const sf = ts.createSourceFile(gatePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const entries: string[] = [];
-  const walk = (node: ts.Node): void => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === "ALLOWED_LOCAL_FACTORIES" &&
-      node.initializer &&
-      ts.isNewExpression(node.initializer) &&
-      node.initializer.arguments?.length === 1
-    ) {
-      const arg = node.initializer.arguments[0];
-      if (ts.isArrayLiteralExpression(arg)) {
-        for (const el of arg.elements) {
-          if (ts.isStringLiteral(el)) entries.push(el.text);
+  return withSourceFile(gatePath, source, (sf) => {
+    const entries: string[] = [];
+    const walk = (node: Node): void => {
+      const nodeName = nameNodeOf(node);
+      const initializer = prop(node, "initializer");
+      const initArgs = argsOf(initializer);
+      if (
+        isVariableDeclaration(node) &&
+        nodeName &&
+        isIdentifier(nodeName) &&
+        textOf(nodeName) === "ALLOWED_LOCAL_FACTORIES" &&
+        initializer &&
+        isNewExpression(initializer) &&
+        initArgs.length === 1
+      ) {
+        const arg = initArgs[0];
+        if (isArrayLiteralExpression(arg)) {
+          for (const el of (arg as unknown as { elements?: Node[] }).elements ?? []) {
+            if (isStringLiteral(el)) entries.push(textOf(el));
+          }
         }
       }
-    }
-    ts.forEachChild(node, walk);
-  };
-  walk(sf);
-  return entries;
+      forEachChild(node, (child) => {
+        walk(child);
+        return undefined;
+      });
+    };
+    walk(sf as unknown as Node);
+    return entries;
+  });
 }
 
 /** Census every TS/TSX file owned by tests/ and cross-reference the allowlist. */
-export function censusTestFiles(root = join(import.meta.dirname, "..", "..", "..")): FactoryCensusReport {
+export async function censusTestFiles(root = join(import.meta.dirname, "..", "..", "..")): Promise<FactoryCensusReport> {
   const testsDir = join(root, "tests");
   const filePaths = collectTestOwnedFiles(testsDir).sort();
   const files: Record<string, FileFactoryCensus> = {};
 
   for (const filePath of filePaths) {
     const rel = relative(root, filePath).replaceAll("\\", "/");
-    files[rel] = censusFactorySource(readFileSync(filePath, "utf8"), rel);
+    files[rel] = await censusFactorySource(readFileSync(filePath, "utf8"), rel);
   }
 
-  const allowlistRaw = extractFactoryDisciplineAllowlist(root);
+  const allowlistRaw = await extractFactoryDisciplineAllowlist(root);
   const entries: AllowlistCensusEntry[] = allowlistRaw.sort().map((entry) => {
     const rel = `tests/${entry}`;
     const census = files[rel];

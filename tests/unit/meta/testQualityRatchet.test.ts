@@ -24,9 +24,9 @@ function loadBaseline(): StoredBaseline {
 }
 
 describe("test quality ratchet", () => {
-  it("exactly matches the committed test-owned-code quality baseline", () => {
+  it("exactly matches the committed test-owned-code quality baseline", async () => {
     const baseline = loadBaseline();
-    const current = scanTestQualityFiles();
+    const current = await scanTestQualityFiles();
     const diff = compareQualityFileCounts(baseline.files, current.files);
 
     const lines = [

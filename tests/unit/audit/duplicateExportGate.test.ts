@@ -38,9 +38,9 @@ describe("duplicate-export gate", () => {
   // (keeps the file under the 10s fast-suite budget). The explicit hook
   // timeout covers `bun run test:coverage`, where v8 instrumentation makes
   // the same scan take ~60s.
-  let collisions: ReturnType<typeof scanDuplicateExports>["collisions"];
-  beforeAll(() => {
-    collisions = scanDuplicateExports().collisions;
+  let collisions: Awaited<ReturnType<typeof scanDuplicateExports>>["collisions"];
+  beforeAll(async () => {
+    collisions = (await scanDuplicateExports()).collisions;
   }, 120_000);
 
   it("no exported name is defined in multiple production files without an allowlist entry", () => {
@@ -65,8 +65,8 @@ describe("duplicate-export gate", () => {
     expect(stale, `stale entries: ${stale.join(", ")} — remove resolved collisions`).toEqual([]);
   });
 
-  it("constants/engine has no duplicate exported const names", () => {
-    const dupes = scanConstDuplicates(process.cwd(), "src/constants/engine");
+  it("constants/engine has no duplicate exported const names", async () => {
+    const dupes = await scanConstDuplicates(process.cwd(), "src/constants/engine");
     const listing = [...dupes.entries()]
       .map(([name, files]) => `${name}: ${files.join(", ")}`)
       .join("\n");

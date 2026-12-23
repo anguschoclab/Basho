@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeAll } from "vitest";
 import {
   compareQualityFileCounts,
   scanTestQualityFiles,
@@ -34,8 +34,8 @@ function counts(overrides: Partial<QualityCounts> = {}): QualityCounts {
 }
 
 describe("testQualityScanner syntax census", () => {
-  it("classifies type assertions without double-counting unknown double assertions", () => {
-    const result = scanTestQualitySource(`
+  it("classifies type assertions without double-counting unknown double assertions", async () => {
+    const result = await scanTestQualitySource(`
       type Foo = { id: string };
       const x = {} as any;
       const y = {} as never;
@@ -49,8 +49,8 @@ describe("testQualityScanner syntax census", () => {
     expect(result.assertionUnknown).toBe(1);
   });
 
-  it("separates explicit any annotations by syntactic role", () => {
-    const result = scanTestQualitySource(`
+  it("separates explicit any annotations by syntactic role", async () => {
+    const result = await scanTestQualitySource(`
       const variable: any = null;
       function typed(param: any): any { return param; }
       type Bag = Record<string, any>;
@@ -64,8 +64,8 @@ describe("testQualityScanner syntax census", () => {
     expect(result.assertionAny).toBe(0);
   });
 
-  it("ignores source-looking text in comments and string literals", () => {
-    const result = scanTestQualitySource(`
+  it("ignores source-looking text in comments and string literals", async () => {
+    const result = await scanTestQualitySource(`
       // const hidden = {} as any; expect(mock).toHaveBeenCalled();
       /* another: x as never */
       const copy = "expect(mock).toBeDefined(); value as unknown as Foo";
@@ -78,8 +78,8 @@ describe("testQualityScanner syntax census", () => {
     expect(result.toBeDefined).toBe(0);
   });
 
-  it("classifies multiline invocation assertions by strength and polarity", () => {
-    const result = scanTestQualitySource(`
+  it("classifies multiline invocation assertions by strength and polarity", async () => {
+    const result = await scanTestQualitySource(`
       expect(fn).toHaveBeenCalled();
       expect(fn).not.toHaveBeenCalled();
       expect(fn).toHaveBeenCalledTimes(2);
@@ -98,8 +98,8 @@ describe("testQualityScanner syntax census", () => {
     expect(result.expectCalls).toBe(6);
   });
 
-  it("counts existence assertions, sole-assertion files, and simple redundant narrowing", () => {
-    const sole = scanTestQualitySource(`
+  it("counts existence assertions, sole-assertion files, and simple redundant narrowing", async () => {
+    const sole = await scanTestQualitySource(`
       expect(first).toBeDefined();
       expect(second).toBeDefined();
     `);
@@ -107,7 +107,7 @@ describe("testQualityScanner syntax census", () => {
     expect(sole.toBeDefined).toBe(2);
     expect(sole.soleToBeDefinedFile).toBe(1);
 
-    const narrowing = scanTestQualitySource(`
+    const narrowing = await scanTestQualitySource(`
       const value = maybeValue();
       expect(value).toBeDefined();
       value!.shikona;
@@ -118,8 +118,8 @@ describe("testQualityScanner syntax census", () => {
     expect(narrowing.soleToBeDefinedFile).toBe(0);
   });
 
-  it("counts ts-expect-error comments and requires a visible reason separately", () => {
-    const result = scanTestQualitySource(`
+  it("counts ts-expect-error comments and requires a visible reason separately", async () => {
+    const result = await scanTestQualitySource(`
       // @ts-expect-error intentional malformed fixture
       const malformed = {};
       // @ts-expect-error
@@ -130,12 +130,12 @@ describe("testQualityScanner syntax census", () => {
     expect(result.tsExpectErrorWithoutReason).toBe(1);
   });
 
-  it("counts local factory declarations using AST declarations rather than text", () => {
+  it("counts local factory declarations using AST declarations rather than text", async () => {
     // Build the fixture names dynamically so the factory-discipline text gate
     // does not mistake this scanner input for a real factory declaration.
     const makePrefix = "ma" + "ke";
     const createPrefix = "cre" + "ate";
-    const result = scanTestQualitySource(`
+    const result = await scanTestQualitySource(`
       function ${makePrefix}World() { return {}; }
       const ${createPrefix}Rikishi = () => ({});
       const copy = "function " + "${makePrefix}Heya" + "() {}";
@@ -146,9 +146,12 @@ describe("testQualityScanner syntax census", () => {
 });
 
 describe("testQualityScanner repository scope", () => {
-  const scan = scanTestQualityFiles();
+  let scan: Awaited<ReturnType<typeof scanTestQualityFiles>>;
+  beforeAll(async () => {
+    scan = await scanTestQualityFiles();
+  });
 
-  it("scans every TS/TSX file owned by tests, including non-test helpers", () => {
+  it("scans every TS/TSX file owned by tests, including non-test helpers", async () => {
     expect(scan.files["tests/helpers/utils/factoryCore.ts"]).toBeDefined();
     expect(scan.files["tests/helpers/utils/fixtureOverrides.ts"]).toBeDefined();
     expect(scan.files["tests/setup/setup.ts"]).toBeDefined();
@@ -156,7 +159,7 @@ describe("testQualityScanner repository scope", () => {
     expect(Object.keys(scan.files).some((file) => file.includes("node_modules"))).toBe(false);
   });
 
-  it("produces deterministic sorted file keys and totals equal to file sums", () => {
+  it("produces deterministic sorted file keys and totals equal to file sums", async () => {
     const keys = Object.keys(scan.files);
     expect(keys).toEqual([...keys].sort());
 
@@ -169,7 +172,7 @@ describe("testQualityScanner repository scope", () => {
 });
 
 describe("quality baseline comparison", () => {
-  it("passes exact matches", () => {
+  it("passes exact matches", async () => {
     const diff = compareQualityFileCounts(
       { "tests/unit/a.test.ts": counts({ assertionAny: 1 }) },
       { "tests/unit/a.test.ts": counts({ assertionAny: 1 }) },
@@ -181,7 +184,7 @@ describe("quality baseline comparison", () => {
     expect(diff.missingFiles).toEqual([]);
   });
 
-  it("reports increases, decreases, new files, and stale baseline entries", () => {
+  it("reports increases, decreases, new files, and stale baseline entries", async () => {
     const diff = compareQualityFileCounts(
       {
         "tests/unit/a.test.ts": counts({ assertionAny: 1 }),
@@ -201,7 +204,7 @@ describe("quality baseline comparison", () => {
     expect(diff.missingFiles).toEqual(["tests/unit/moved.test.ts"]);
   });
 
-  it("reports count decreases separately so the ratchet can demand regeneration", () => {
+  it("reports count decreases separately so the ratchet can demand regeneration", async () => {
     const diff = compareQualityFileCounts(
       { "tests/unit/a.test.ts": counts({ assertionAny: 2, positiveBareToHaveBeenCalled: 1 }) },
       { "tests/unit/a.test.ts": counts({ assertionAny: 1, positiveBareToHaveBeenCalled: 1 }) },
@@ -215,8 +218,8 @@ describe("quality baseline comparison", () => {
 });
 
 describe("testQualityScanner ts-expect-error comment extraction", () => {
-  it("ignores @ts-expect-error inside string literals, template literals, and fixture text", () => {
-    const result = scanTestQualitySource(`
+  it("ignores @ts-expect-error inside string literals, template literals, and fixture text", async () => {
+    const result = await scanTestQualitySource(`
       const copy = "// @ts-expect-error this is fixture text, not a comment";
       const template = \`
         // @ts-expect-error also fixture text inside a template
@@ -231,8 +234,8 @@ describe("testQualityScanner ts-expect-error comment extraction", () => {
     expect(result.tsExpectErrorWithoutReason).toBe(0);
   });
 
-  it("still counts real leading, trailing, and block @ts-expect-error comments with reason detection", () => {
-    const result = scanTestQualitySource(`
+  it("still counts real leading, trailing, and block @ts-expect-error comments with reason detection", async () => {
+    const result = await scanTestQualitySource(`
       // @ts-expect-error intentional malformed fixture
       const malformed = {};
       // @ts-expect-error
@@ -252,8 +255,8 @@ describe("testQualityScanner ts-expect-error comment extraction", () => {
 });
 
 describe("testQualityScanner invocationAnyMatcher census", () => {
-  it("counts expect.any and expect.anything nested anywhere in invocation assertion arguments", () => {
-    const result = scanTestQualitySource(`
+  it("counts expect.any and expect.anything nested anywhere in invocation assertion arguments", async () => {
+    const result = await scanTestQualitySource(`
       expect(fn).toHaveBeenCalledWith(expect.any(String));
       expect(fn).toHaveBeenCalledWith("exact", { nested: expect.anything() });
       expect(fn).toHaveBeenNthCalledWith(1, expect.objectContaining({ deep: [expect.any(Number)] }));
@@ -264,8 +267,8 @@ describe("testQualityScanner invocationAnyMatcher census", () => {
     expect(result.argumentCheckedInvocation).toBe(4);
   });
 
-  it("does not count ordinary asymmetric matchers or matchers outside invocation assertions", () => {
-    const result = scanTestQualitySource(`
+  it("does not count ordinary asymmetric matchers or matchers outside invocation assertions", async () => {
+    const result = await scanTestQualitySource(`
       expect(fn).toHaveBeenCalledWith(expect.objectContaining({ id: "x" }));
       expect(fn).toHaveBeenCalledWith(expect.arrayContaining(["y"]));
       expect(payload).toEqual({ when: expect.any(Number) });
@@ -276,7 +279,7 @@ describe("testQualityScanner invocationAnyMatcher census", () => {
     expect(result.argumentCheckedInvocation).toBe(2);
   });
 
-  it("keeps exact per-file comparison behavior stable when the metric exists", () => {
+  it("keeps exact per-file comparison behavior stable when the metric exists", async () => {
     const diff = compareQualityFileCounts(
       { "tests/unit/a.test.ts": counts({ invocationAnyMatcher: 1 }) },
       { "tests/unit/a.test.ts": counts({ invocationAnyMatcher: 1 }) },

@@ -8,7 +8,31 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import ts from "typescript";
+import {
+  withSourceFile,
+  forEachChild,
+  getLeadingCommentRanges,
+  getTrailingCommentRanges,
+  SyntaxKind,
+  isCallExpression,
+  isIdentifier,
+  isPropertyAccessExpression,
+  isAsExpression,
+  isNonNullExpression,
+  isParameterDeclaration,
+  isVariableDeclaration,
+  isPropertyDeclaration,
+  isPropertySignatureDeclaration,
+  isFunctionDeclaration,
+  isMethodDeclaration,
+  isArrowFunction,
+  isFunctionExpression,
+  isGetAccessorDeclaration,
+  isSetAccessorDeclaration,
+  type Node,
+  type SourceFile,
+  type CommentRange,
+} from "./ts7ast";
 
 export interface QualityCounts {
   assertionAny: number;
@@ -111,62 +135,73 @@ export function emptyQualityCounts(): QualityCounts {
 const LOCAL_FACTORY_RE =
   /^(?:makeWorld|makeRikishi|makeHeya|mockRikishi|mockHeya|makeMockWorld|makeMockHeya|makeMockRikishi|createMockWorld|createMockRikishi|createMockHeya|createWorld|createRikishi|createHeya|makeOyakata|mockOyakata|createOyakata|makeBasho|mockBasho|createBasho|makeCandidate|mockCandidate|createCandidate|makeProspect|mockProspect|createProspect|makeSponsor|mockSponsor|createSponsor|makeStable|mockStable|createStable|makeStaff|mockStaff|createStaff|makeGyoji|mockGyoji|createGyoji|makeMatch|makeBout)$/;
 
-function isExpectCall(node: ts.Node): node is ts.CallExpression {
-  return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "expect";
+function isExpectCall(node: Node): boolean {
+  const expr = (node as { expression?: Node }).expression;
+  return isCallExpression(node) && !!expr && isIdentifier(expr) && (expr as { text?: string }).text === "expect";
 }
 
 function invocationMatcher(
-  node: ts.CallExpression,
-): { name: string; negative: boolean; expectCall: ts.CallExpression } | null {
-  if (!ts.isPropertyAccessExpression(node.expression)) return null;
-  const name = node.expression.name.text;
-  let target: ts.Expression = node.expression.expression;
+  node: Node,
+): { name: string; negative: boolean; expectCall: Node } | null {
+  const expr = (node as { expression?: Node }).expression;
+  if (!expr || !isPropertyAccessExpression(expr)) return null;
+  const name = (expr as { name?: { text: string } }).name?.text ?? "";
+  let target = (expr as { expression?: Node }).expression as Node;
   let negative = false;
-  if (ts.isPropertyAccessExpression(target) && target.name.text === "not") {
+  if (target && isPropertyAccessExpression(target) && (target as { name?: { text: string } }).name?.text === "not") {
     negative = true;
-    target = target.expression;
+    target = (target as { expression?: Node }).expression as Node;
   }
-  if (!isExpectCall(target)) return null;
+  if (!target || !isExpectCall(target)) return null;
   return { name, negative, expectCall: target };
 }
 
 /** Count expect.any / expect.anything call expressions anywhere inside an argument subtree. */
-function countExpectAnyMatchers(root: ts.Node): number {
+function countExpectAnyMatchers(root: Node): number {
   let found = 0;
-  const visit = (node: ts.Node): void => {
+  const visit = (node: Node): void => {
+    const expr = (node as { expression?: Node }).expression;
     if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === "expect" &&
-      (node.expression.name.text === "any" || node.expression.name.text === "anything")
+      isCallExpression(node) &&
+      expr &&
+      isPropertyAccessExpression(expr) &&
+      isIdentifier((expr as { expression?: Node }).expression as Node) &&
+      ((expr as { expression?: { text?: string } }).expression?.text === "expect") &&
+      ((expr as { name?: { text: string } }).name?.text === "any" ||
+        (expr as { name?: { text: string } }).name?.text === "anything")
     ) {
       found++;
     }
-    ts.forEachChild(node, visit);
+    forEachChild(node, (child) => {
+      visit(child);
+      return undefined;
+    });
   };
   visit(root);
   return found;
 }
 
-function countTsExpectErrorComments(source: string, sf: ts.SourceFile, counts: QualityCounts): void {
+function countTsExpectErrorComments(source: string, sf: SourceFile, counts: QualityCounts): void {
   // AST-trivia extraction: the parser tokenizes strings/templates correctly
   // (unlike a raw regex or a naive scanner pass, which desyncs on template
   // substitutions), so @ts-expect-error text inside string literals or plain
   // template text is never counted, while real comments — including inside
   // template substitution expressions — are. Trailing trivia of one node and
   // leading trivia of the next share positions, so dedupe by range start.
-  const commentRanges = new Map<number, ts.CommentRange>();
-  const collect = (node: ts.Node): void => {
-    for (const range of ts.getLeadingCommentRanges(source, node.getFullStart()) ?? []) {
+  const commentRanges = new Map<number, CommentRange>();
+  const collect = (node: Node): void => {
+    for (const range of getLeadingCommentRanges(source, node.getFullStart()) ?? []) {
       commentRanges.set(range.pos, range);
     }
-    for (const range of ts.getTrailingCommentRanges(source, node.getEnd()) ?? []) {
+    for (const range of getTrailingCommentRanges(source, node.getEnd()) ?? []) {
       commentRanges.set(range.pos, range);
     }
-    ts.forEachChild(node, collect);
+    forEachChild(node, (child) => {
+      collect(child);
+      return undefined;
+    });
   };
-  collect(sf);
+  collect(sf as unknown as Node);
 
   for (const range of commentRanges.values()) {
     const comment = source.slice(range.pos, range.end);
@@ -185,34 +220,35 @@ function countTsExpectErrorComments(source: string, sf: ts.SourceFile, counts: Q
   }
 }
 
-function classifyAnyKeyword(node: ts.Node, counts: QualityCounts): void {
-  const parent = node.parent;
+function classifyAnyKeyword(node: Node, counts: QualityCounts): void {
+  const parent = (node as { parent?: Node }).parent;
   if (!parent) {
     counts.anyTypeReference++;
     return;
   }
-  if (ts.isAsExpression(parent) && parent.type === node) return; // counted as assertionAny
-  if (ts.isParameter(parent) && parent.type === node) {
+  const parentType = (parent as { type?: Node }).type;
+  if (isAsExpression(parent) && parentType === node) return; // counted as assertionAny
+  if (isParameterDeclaration(parent) && parentType === node) {
     counts.anyParameter++;
     return;
   }
   if (
-    (ts.isVariableDeclaration(parent) ||
-      ts.isPropertyDeclaration(parent) ||
-      ts.isPropertySignature(parent)) &&
-    parent.type === node
+    (isVariableDeclaration(parent) ||
+      isPropertyDeclaration(parent) ||
+      isPropertySignatureDeclaration(parent)) &&
+    parentType === node
   ) {
     counts.anyVariableOrProperty++;
     return;
   }
   if (
-    (ts.isFunctionDeclaration(parent) ||
-      ts.isMethodDeclaration(parent) ||
-      ts.isArrowFunction(parent) ||
-      ts.isFunctionExpression(parent) ||
-      ts.isGetAccessorDeclaration(parent) ||
-      ts.isSetAccessorDeclaration(parent)) &&
-    parent.type === node
+    (isFunctionDeclaration(parent) ||
+      isMethodDeclaration(parent) ||
+      isArrowFunction(parent) ||
+      isFunctionExpression(parent) ||
+      isGetAccessorDeclaration(parent) ||
+      isSetAccessorDeclaration(parent)) &&
+    parentType === node
   ) {
     counts.anyReturn++;
     return;
@@ -220,41 +256,54 @@ function classifyAnyKeyword(node: ts.Node, counts: QualityCounts): void {
   counts.anyTypeReference++;
 }
 
-/** Scan one TS/TSX source string and return exact syntax-level quality counts. */
-export function scanTestQualitySource(source: string, fileName = "inline.test.ts"): QualityCounts {
+/**
+ * Scan one TS/TSX source string and return exact syntax-level quality counts.
+ * Async — the TS7 worker protocol is async-only under Bun; the walk itself
+ * runs synchronously inside the lease scope.
+ */
+export async function scanTestQualitySource(source: string, fileName = "inline.test.ts"): Promise<QualityCounts> {
+  return withSourceFile(fileName, source, (sf) => scanTestQualityAst(source, sf));
+}
+
+/** Synchronous walk over an already-parsed source file — shared by the batch scanner. */
+export function scanTestQualityAst(source: string, sf: SourceFile): QualityCounts {
   const counts = emptyQualityCounts();
-  const scriptKind = fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, scriptKind);
   const narrowedExpressions = new Set<string>();
   const nonNullExpressions = new Set<string>();
 
-  const walk = (node: ts.Node): void => {
-    if (node.kind === ts.SyntaxKind.AnyKeyword) classifyAnyKeyword(node, counts);
+  const walk = (node: Node): void => {
+    if (node.kind === SyntaxKind.AnyKeyword) classifyAnyKeyword(node, counts);
 
-    if (ts.isAsExpression(node)) {
-      if (node.type.kind === ts.SyntaxKind.AnyKeyword) counts.assertionAny++;
-      if (node.type.kind === ts.SyntaxKind.NeverKeyword) counts.assertionNever++;
-      if (node.type.kind === ts.SyntaxKind.UnknownKeyword) {
+    if (isAsExpression(node)) {
+      const typeNode = (node as { type?: Node }).type;
+      const exprNode = (node as { expression?: Node }).expression;
+      if (typeNode?.kind === SyntaxKind.AnyKeyword) counts.assertionAny++;
+      if (typeNode?.kind === SyntaxKind.NeverKeyword) counts.assertionNever++;
+      if (typeNode?.kind === SyntaxKind.UnknownKeyword) {
+        const parent = (node as { parent?: Node }).parent;
         const isInnerHalfOfDouble =
-          ts.isAsExpression(node.parent) && node.parent.expression === node;
+          !!parent && isAsExpression(parent) && (parent as { expression?: Node }).expression === node;
         if (!isInnerHalfOfDouble) counts.assertionUnknown++;
       }
       if (
-        ts.isAsExpression(node.expression) &&
-        node.expression.type.kind === ts.SyntaxKind.UnknownKeyword
+        exprNode &&
+        isAsExpression(exprNode) &&
+        (exprNode as { type?: Node }).type?.kind === SyntaxKind.UnknownKeyword
       ) {
         counts.unknownDoubleAssertion++;
       }
     }
 
-    if (ts.isNonNullExpression(node)) {
+    if (isNonNullExpression(node)) {
       counts.nonNullAssertion++;
-      const expressionText = node.expression.getText(sf).replace(/\s+/g, "");
+      const inner = (node as { expression?: Node }).expression;
+      const expressionText = inner?.getText().replace(/\s+/g, "") ?? "";
       if (narrowedExpressions.has(expressionText)) nonNullExpressions.add(expressionText);
     }
 
-    if (ts.isCallExpression(node)) {
-      if (ts.isIdentifier(node.expression) && node.expression.text === "expect") counts.expectCalls++;
+    if (isCallExpression(node)) {
+      const callee = (node as { expression?: Node }).expression;
+      if (callee && isIdentifier(callee) && (callee as { text?: string }).text === "expect") counts.expectCalls++;
       const matcher = invocationMatcher(node);
       if (matcher) {
         if (matcher.name === "toHaveBeenCalled") {
@@ -268,35 +317,45 @@ export function scanTestQualitySource(source: string, fileName = "inline.test.ts
           matcher.name === "toHaveBeenLastCalledWith"
         ) {
           counts.argumentCheckedInvocation++;
-          for (const argument of node.arguments) {
+          for (const argument of (node as never as { arguments?: Node[] }).arguments ?? []) {
             counts.invocationAnyMatcher += countExpectAnyMatchers(argument);
           }
         } else if (matcher.name === "toBeDefined") {
           counts.toBeDefined++;
-          const argument = matcher.expectCall.arguments[0];
-          if (argument) narrowedExpressions.add(argument.getText(sf).replace(/\s+/g, ""));
+          const argument = (matcher.expectCall as never as { arguments?: Node[] }).arguments?.[0];
+          if (argument) narrowedExpressions.add(argument.getText().replace(/\s+/g, ""));
         }
       }
     }
 
-    if (ts.isFunctionDeclaration(node) && node.name && LOCAL_FACTORY_RE.test(node.name.text)) {
-      counts.localFactoryDefinitions++;
+    if (isFunctionDeclaration(node)) {
+      const fnName = (node as { name?: Node }).name;
+      if (fnName && LOCAL_FACTORY_RE.test((fnName as { text?: string }).text ?? "")) {
+        counts.localFactoryDefinitions++;
+      }
     }
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      LOCAL_FACTORY_RE.test(node.name.text) &&
-      node.initializer &&
-      (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
-    ) {
-      counts.localFactoryDefinitions++;
+    if (isVariableDeclaration(node)) {
+      const declName = (node as { name?: Node }).name;
+      const init = (node as { initializer?: Node }).initializer;
+      if (
+        declName &&
+        isIdentifier(declName) &&
+        LOCAL_FACTORY_RE.test((declName as { text?: string }).text ?? "") &&
+        init &&
+        (isArrowFunction(init) || isFunctionExpression(init))
+      ) {
+        counts.localFactoryDefinitions++;
+      }
     }
 
-    ts.forEachChild(node, walk);
+    forEachChild(node, (child) => {
+      walk(child);
+      return undefined;
+    });
   };
 
   countTsExpectErrorComments(source, sf, counts);
-  walk(sf);
+  walk(sf as unknown as Node);
   counts.toBeDefinedRedundantNarrowing = nonNullExpressions.size;
   counts.soleToBeDefinedFile =
     counts.expectCalls > 0 && counts.expectCalls === counts.toBeDefined ? 1 : 0;
@@ -319,7 +378,7 @@ function addCounts(total: QualityCounts, file: QualityCounts): void {
 }
 
 /** Scan every TS/TSX file owned by tests/, including helper/setup/fixture modules. */
-export function scanTestQualityFiles(root = join(import.meta.dirname, "..", "..", "..")): TestQualityScan {
+export async function scanTestQualityFiles(root = join(import.meta.dirname, "..", "..", "..")): Promise<TestQualityScan> {
   const testsDir = join(root, "tests");
   const files = collectTestOwnedFiles(testsDir).sort();
   const scanned: Record<string, QualityCounts> = {};
@@ -327,7 +386,8 @@ export function scanTestQualityFiles(root = join(import.meta.dirname, "..", ".."
 
   for (const file of files) {
     const rel = relative(root, file).replaceAll("\\", "/");
-    const counts = scanTestQualitySource(readFileSync(file, "utf8"), file);
+    const text = readFileSync(file, "utf8");
+    const counts = await withSourceFile(file, text, (sf) => scanTestQualityAst(text, sf));
     scanned[rel] = counts;
     addCounts(totals, counts);
   }

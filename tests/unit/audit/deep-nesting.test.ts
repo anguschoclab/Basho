@@ -19,7 +19,27 @@
  */
 
 import { describe, it, expect } from "vitest";
-import ts from "typescript";
+import {
+  withSourceFile,
+  SyntaxKind,
+  isIfStatement,
+  isSwitchStatement,
+  isForStatement,
+  isForInStatement,
+  isForOfStatement,
+  isWhileStatement,
+  isDoStatement,
+  isBinaryExpression,
+  isCallExpression,
+  isParenthesizedExpression,
+  isArrowFunction,
+  isFunctionExpression,
+  isJsxExpression,
+  isConditionalExpression,
+  forEachChild,
+  type Node,
+  type SourceFile,
+} from "../../../scripts/audit/lib/ts7ast";
 import { readdirSync, readFileSync, existsSync } from "fs";
 import { join, relative } from "path";
 
@@ -45,80 +65,82 @@ function findTsxFiles(dir: string): string[] {
 }
 
 /** Control-flow statements that can be flagged when deeply buried. */
-function isFlaggable(node: ts.Node): boolean {
+function isFlaggable(node: Node): boolean {
   return (
-    ts.isIfStatement(node) ||
-    ts.isSwitchStatement(node) ||
-    ts.isForStatement(node) ||
-    ts.isForInStatement(node) ||
-    ts.isForOfStatement(node) ||
-    ts.isWhileStatement(node) ||
-    ts.isDoStatement(node)
+    isIfStatement(node) ||
+    isSwitchStatement(node) ||
+    isForStatement(node) ||
+    isForInStatement(node) ||
+    isForOfStatement(node) ||
+    isWhileStatement(node) ||
+    isDoStatement(node)
   );
 }
 
-function isAndAndRender(node: ts.Node): boolean {
+function isAndAndRender(node: Node): boolean {
   return (
-    ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+    isBinaryExpression(node) &&
+    (node as unknown as { operatorToken: { kind: number } }).operatorToken.kind ===
+      SyntaxKind.AmpersandAmpersandToken
   );
 }
 
-function isIifeCall(node: ts.Node): boolean {
-  if (!ts.isCallExpression(node)) return false;
-  const callee = ts.isParenthesizedExpression(node.expression)
-    ? node.expression.expression
-    : node.expression;
-  return ts.isArrowFunction(callee) || ts.isFunctionExpression(callee);
+function isIifeCall(node: Node): boolean {
+  if (!isCallExpression(node)) return false;
+  const expr = (node as unknown as { expression: Node }).expression;
+  const callee = isParenthesizedExpression(expr)
+    ? (expr as unknown as { expression: Node }).expression
+    : expr;
+  return isArrowFunction(callee) || isFunctionExpression(callee);
 }
 
 /** Ancestor kinds that each add one level of "buried logic" depth. */
-function addsNestingDepth(node: ts.Node): boolean {
+function addsNestingDepth(node: Node): boolean {
   return (
-    ts.isArrowFunction(node) ||
-    ts.isFunctionExpression(node) ||
-    ts.isJsxExpression(node) ||
+    isArrowFunction(node) ||
+    isFunctionExpression(node) ||
+    isJsxExpression(node) ||
     isFlaggable(node) ||
-    ts.isConditionalExpression(node) ||
+    isConditionalExpression(node) ||
     isAndAndRender(node) ||
     isIifeCall(node)
   );
 }
 
-function nestingDepth(node: ts.Node): number {
+function nestingDepth(node: Node): number {
   let depth = 0;
-  let current = node.parent;
+  let current = (node as { parent?: Node }).parent;
   while (current) {
     if (addsNestingDepth(current)) depth++;
-    current = current.parent;
+    current = (current as { parent?: Node }).parent;
   }
   return depth;
 }
 
-function collectViolations(file: string): string[] {
-  const source = ts.createSourceFile(
-    file,
-    readFileSync(file, "utf-8"),
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX
-  );
-  const violations: string[] = [];
-  const visit = (node: ts.Node) => {
-    if (isFlaggable(node) && nestingDepth(node) >= 3) {
-      const { line } = source.getLineAndCharacterOfPosition(node.getStart());
-      violations.push(`${relative(SRC_DIR, file)}:${line + 1}`);
-    }
-    node.forEachChild(visit);
-  };
-  visit(source);
-  return violations;
+async function collectViolations(file: string): Promise<string[]> {
+  return withSourceFile(file, readFileSync(file, "utf-8"), (source: SourceFile) => {
+    const violations: string[] = [];
+    const visit = (node: Node): void => {
+      if (isFlaggable(node) && nestingDepth(node) >= 3) {
+        const { line } = source.getLineAndCharacterOfPosition(node.getStart());
+        violations.push(`${relative(SRC_DIR, file)}:${line + 1}`);
+      }
+      forEachChild(node, (child) => {
+        visit(child);
+        return undefined;
+      });
+    };
+    visit(source as unknown as Node);
+    return violations;
+  });
 }
 
 describe("Deep-nesting audit — no control flow buried 3+ levels in JSX", () => {
   const files = SCANNED_DIRS.flatMap((d) => findTsxFiles(join(SRC_DIR, d)));
 
-  it("no if/loop/switch/ternary nested 3+ deep in JSX callbacks or expressions", () => {
-    const violations = files.flatMap(collectViolations);
+  it("no if/loop/switch/ternary nested 3+ deep in JSX callbacks or expressions", async () => {
+    const violations: string[] = [];
+    for (const file of files) violations.push(...(await collectViolations(file)));
     expect(violations, `Deeply nested conditionals found:\n${violations.join("\n")}`).toEqual([]);
   });
 });

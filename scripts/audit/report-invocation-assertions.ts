@@ -68,7 +68,7 @@ function renderMarkdown(report: InvocationAuditReport): string {
   return `${lines.join("\n")}\n`;
 }
 
-const report = auditInvocationAssertions(ROOT);
+const report = await auditInvocationAssertions(ROOT);
 writeFileSync(join(ROOT, "docs/audit/invocation-assertion-audit.json"), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(join(ROOT, "docs/audit/invocation-assertion-audit.md"), renderMarkdown(report));
 console.log(

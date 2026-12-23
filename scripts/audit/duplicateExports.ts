@@ -7,9 +7,35 @@
  * locally in that file. Re-exports (`export { X } from`, or `export { X }`
  * where X was imported) are recorded separately so barrel/facade modules do
  * not produce false collisions.
+ *
+ * Migrated to the TS7 native AST adapter (ts7ast) — scanning is async because
+ * the TS7 worker protocol is async-only under Bun.
  */
 import { join, relative } from "node:path";
-import ts from "typescript";
+import { readFileSync } from "node:fs";
+import {
+  withSourceFile,
+  SyntaxKind,
+  canHaveModifiers,
+  getModifiers,
+  isVariableStatement,
+  isFunctionDeclaration,
+  isClassDeclaration,
+  isInterfaceDeclaration,
+  isTypeAliasDeclaration,
+  isEnumDeclaration,
+  isModuleDeclaration,
+  isIdentifier,
+  isImportDeclaration,
+  isNamedImports,
+  isNamespaceImport,
+  isExportDeclaration,
+  isNamespaceExport,
+  isNamedExports,
+  type Node,
+  type SourceFile,
+  type Identifier,
+} from "./lib/ts7ast";
 import { walkSources } from "./lib/sourceWalk";
 
 export interface ExportSite {
@@ -20,10 +46,10 @@ export interface ExportSite {
   kind: "value" | "type" | "reexport";
 }
 
-const VALUE_KINDS = new Set<ts.SyntaxKind>([
-  ts.SyntaxKind.FunctionDeclaration,
-  ts.SyntaxKind.ClassDeclaration,
-  ts.SyntaxKind.EnumDeclaration,
+const VALUE_KINDS = new Set<number>([
+  SyntaxKind.FunctionDeclaration,
+  SyntaxKind.ClassDeclaration,
+  SyntaxKind.EnumDeclaration,
 ]);
 
 const SKIP_DIRS = ["node_modules", "tests", "__tests__"];
@@ -39,129 +65,143 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function isExported(node: ts.Node): boolean {
-  const mods = ts.canHaveModifiers(node) ? (ts.getModifiers(node) ?? []) : [];
-  return mods.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+function isExported(node: Node): boolean {
+  const mods = canHaveModifiers(node) ? (getModifiers(node) ?? []) : [];
+  return mods.some((m) => m.kind === SyntaxKind.ExportKeyword);
 }
 
 /** Collect names of bindings declared locally at top level (for export-list disambiguation). */
-function localTopLevelNames(sf: ts.SourceFile): Set<string> {
+function localTopLevelNames(sf: SourceFile): Set<string> {
   const names = new Set<string>();
   for (const stmt of sf.statements) {
-    if (ts.isVariableStatement(stmt)) {
-      for (const d of stmt.declarationList.declarations) {
-        if (ts.isIdentifier(d.name)) names.add(d.name.text);
+    if (isVariableStatement(stmt)) {
+      for (const d of (stmt as unknown as { declarationList: { declarations: { name: Node }[] } }).declarationList.declarations) {
+        if (isIdentifier(d.name)) names.add((d.name as Identifier).text);
       }
     } else if (
-      ts.isFunctionDeclaration(stmt) ||
-      ts.isClassDeclaration(stmt) ||
-      ts.isInterfaceDeclaration(stmt) ||
-      ts.isTypeAliasDeclaration(stmt) ||
-      ts.isEnumDeclaration(stmt) ||
-      ts.isModuleDeclaration(stmt)
+      isFunctionDeclaration(stmt) ||
+      isClassDeclaration(stmt) ||
+      isInterfaceDeclaration(stmt) ||
+      isTypeAliasDeclaration(stmt) ||
+      isEnumDeclaration(stmt) ||
+      isModuleDeclaration(stmt)
     ) {
-      if (stmt.name && ts.isIdentifier(stmt.name)) names.add(stmt.name.text);
+      const name = (stmt as unknown as { name?: Node }).name;
+      if (name && isIdentifier(name)) names.add((name as Identifier).text);
     }
   }
   return names;
 }
 
-function importedNames(sf: ts.SourceFile): Set<string> {
+function importedNames(sf: SourceFile): Set<string> {
   const names = new Set<string>();
   for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt)) continue;
-    const c = stmt.importClause;
+    if (!isImportDeclaration(stmt)) continue;
+    const c = (stmt as unknown as { importClause?: { name?: Identifier; namedBindings?: Node } }).importClause;
     if (!c) continue;
     if (c.name) names.add(c.name.text);
     const b = c.namedBindings;
-    if (b && ts.isNamedImports(b)) {
-      for (const el of b.elements) names.add(el.name.text);
-    } else if (b && ts.isNamespaceImport(b)) {
-      names.add(b.name.text);
+    if (b && isNamedImports(b)) {
+      for (const el of (b as unknown as { elements: { name: Identifier }[] }).elements) names.add(el.name.text);
+    } else if (b && isNamespaceImport(b)) {
+      names.add((b as unknown as { name: Identifier }).name.text);
     }
   }
   return names;
 }
 
-function scanFile(root: string, file: string): ExportSite[] {
+async function scanFile(root: string, file: string): Promise<ExportSite[]> {
   const rel = relative(root, file);
-  const sf = ts.createSourceFile(file, ts.sys.readFile(file) ?? "", ts.ScriptTarget.Latest, true);
-  const out: ExportSite[] = [];
-  const locals = localTopLevelNames(sf);
-  const imports = importedNames(sf);
+  const text = readFileSync(file, "utf-8");
+  return withSourceFile(file, text, (sf) => {
+    const out: ExportSite[] = [];
+    const locals = localTopLevelNames(sf);
+    const imports = importedNames(sf);
 
-  const push = (name: string, kind: ExportSite["kind"]) => out.push({ file: rel, name, kind });
+    const push = (name: string, kind: ExportSite["kind"]) => out.push({ file: rel, name, kind });
 
-  for (const stmt of sf.statements) {
-    // export { a, b as c } [from '...']
-    if (ts.isExportDeclaration(stmt)) {
-      if (stmt.isTypeOnly && stmt.moduleSpecifier) continue; // type re-export
-      if (stmt.moduleSpecifier) {
-        // `export * as ns from` → ns is a value re-export binding; `export {X} from` → re-export
-        if (stmt.exportClause && ts.isNamespaceExport(stmt.exportClause)) {
-          push(stmt.exportClause.name.text, "reexport");
-        } else if (stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
-          for (const el of stmt.exportClause.elements) push(el.name.text, "reexport");
+    for (const stmt of sf.statements) {
+      // export { a, b as c } [from '...']
+      if (isExportDeclaration(stmt)) {
+        const decl = stmt as unknown as {
+          isTypeOnly?: boolean;
+          moduleSpecifier?: Node;
+          exportClause?: Node;
+        };
+        if (decl.isTypeOnly && decl.moduleSpecifier) continue; // type re-export
+        if (decl.moduleSpecifier) {
+          // `export * as ns from` → ns is a value re-export binding; `export {X} from` → re-export
+          if (decl.exportClause && isNamespaceExport(decl.exportClause)) {
+            push((decl.exportClause as unknown as { name: Identifier }).name.text, "reexport");
+          } else if (decl.exportClause && isNamedExports(decl.exportClause)) {
+            for (const el of (decl.exportClause as unknown as { elements: { name: Identifier }[] }).elements)
+              push(el.name.text, "reexport");
+          }
+          continue;
+        }
+        if (decl.exportClause && isNamedExports(decl.exportClause)) {
+          for (const el of (decl.exportClause as unknown as {
+            elements: { name: Identifier; propertyName?: Identifier }[];
+          }).elements) {
+            const local = el.propertyName?.text ?? el.name.text;
+            if (imports.has(local)) push(el.name.text, "reexport");
+            else if (locals.has(local)) {
+              // local binding exported via list — classify by declaration kind
+              push(el.name.text, classifyLocal(sf, local));
+            }
+          }
         }
         continue;
       }
-      if (stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
-        for (const el of stmt.exportClause.elements) {
-          const local = el.propertyName?.text ?? el.name.text;
-          if (imports.has(local)) push(el.name.text, "reexport");
-          else if (locals.has(local)) {
-            // local binding exported via list — classify by declaration kind
-            push(el.name.text, classifyLocal(sf, local));
-          }
+
+      if (!isExported(stmt)) continue;
+
+      // export default …
+      const mods = canHaveModifiers(stmt) ? (getModifiers(stmt) ?? []) : [];
+      const isDefault = mods.some((m) => m.kind === SyntaxKind.DefaultKeyword);
+      if (isDefault) {
+        const name = (stmt as unknown as { name?: Node }).name;
+        if (name && isIdentifier(name)) {
+          push((name as Identifier).text, stmtIsType(stmt) ? "type" : "value");
+        }
+        continue; // anonymous defaults / expression defaults are not name collisions
+      }
+
+      if (isVariableStatement(stmt)) {
+        for (const d of (stmt as unknown as { declarationList: { declarations: { name: Node }[] } }).declarationList.declarations) {
+          if (isIdentifier(d.name)) push((d.name as Identifier).text, "value");
+        }
+      } else if (isInterfaceDeclaration(stmt) || isTypeAliasDeclaration(stmt)) {
+        const name = (stmt as unknown as { name?: Identifier }).name;
+        if (name) push(name.text, "type");
+      } else if (
+        isFunctionDeclaration(stmt) ||
+        isClassDeclaration(stmt) ||
+        isEnumDeclaration(stmt) ||
+        isModuleDeclaration(stmt)
+      ) {
+        const name = (stmt as unknown as { name?: Identifier }).name;
+        if (name) {
+          push(name.text, VALUE_KINDS.has(stmt.kind) ? "value" : "type");
         }
       }
-      continue;
     }
-
-    if (!isExported(stmt)) continue;
-
-    // export default …
-    const mods = ts.canHaveModifiers(stmt) ? (ts.getModifiers(stmt) ?? []) : [];
-    const isDefault = mods.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
-    if (isDefault) {
-      if ("name" in stmt && stmt.name && ts.isIdentifier(stmt.name as ts.Node)) {
-        push((stmt.name as ts.Identifier).text, stmtIsType(stmt) ? "type" : "value");
-      }
-      continue; // anonymous defaults / expression defaults are not name collisions
-    }
-
-    if (ts.isVariableStatement(stmt)) {
-      for (const d of stmt.declarationList.declarations) {
-        if (ts.isIdentifier(d.name)) push(d.name.text, "value");
-      }
-    } else if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) {
-      if (stmt.name) push(stmt.name.text, "type");
-    } else if (
-      ts.isFunctionDeclaration(stmt) ||
-      ts.isClassDeclaration(stmt) ||
-      ts.isEnumDeclaration(stmt) ||
-      ts.isModuleDeclaration(stmt)
-    ) {
-      if (stmt.name) {
-        push(stmt.name.text, VALUE_KINDS.has(stmt.kind) ? "value" : "type");
-      }
-    }
-  }
-  return out;
+    return out;
+  });
 }
 
 /** Classify a local top-level binding as value or type. */
-function classifyLocal(sf: ts.SourceFile, name: string): "value" | "type" {
+function classifyLocal(sf: SourceFile, name: string): "value" | "type" {
   for (const stmt of sf.statements) {
-    if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) {
-      if (stmt.name.text === name) return "type";
+    if (isInterfaceDeclaration(stmt) || isTypeAliasDeclaration(stmt)) {
+      if ((stmt as unknown as { name: Identifier }).name.text === name) return "type";
     }
   }
   return "value";
 }
 
-function stmtIsType(stmt: ts.Node): boolean {
-  return ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt);
+function stmtIsType(stmt: Node): boolean {
+  return isInterfaceDeclaration(stmt) || isTypeAliasDeclaration(stmt);
 }
 
 export interface Collision {
@@ -171,13 +211,13 @@ export interface Collision {
   hasValueDef: boolean;
 }
 
-export function scanDuplicateExports(root: string = process.cwd()): {
+export async function scanDuplicateExports(root: string = process.cwd()): Promise<{
   collisions: Collision[];
   allExports: ExportSite[];
-} {
+}> {
   const srcDir = join(root, "src");
   const allExports: ExportSite[] = [];
-  for (const file of walk(srcDir)) allExports.push(...scanFile(root, file));
+  for (const file of walk(srcDir)) allExports.push(...(await scanFile(root, file)));
 
   const defs = new Map<string, ExportSite[]>();
   for (const site of allExports) {
@@ -202,21 +242,23 @@ export function scanDuplicateExports(root: string = process.cwd()): {
 }
 
 /** Const uniqueness within a subtree (e.g. constants/engine): same const name in 2+ files. */
-export function scanConstDuplicates(root: string, subtree: string): Map<string, string[]> {
+export async function scanConstDuplicates(root: string, subtree: string): Promise<Map<string, string[]>> {
   const dir = join(root, subtree);
   const decls = new Map<string, string[]>();
   for (const file of walk(dir)) {
-    const sf = ts.createSourceFile(file, ts.sys.readFile(file) ?? "", ts.ScriptTarget.Latest, true);
-    for (const stmt of sf.statements) {
-      if (!ts.isVariableStatement(stmt) || !isExported(stmt)) continue;
-      for (const d of stmt.declarationList.declarations) {
-        if (!ts.isIdentifier(d.name)) continue;
-        const rel = relative(root, file);
-        const list = decls.get(d.name.text) ?? [];
-        if (!list.includes(rel)) list.push(rel);
-        decls.set(d.name.text, list);
+    const text = readFileSync(file, "utf-8");
+    await withSourceFile(file, text, (sf) => {
+      for (const stmt of sf.statements) {
+        if (!isVariableStatement(stmt) || !isExported(stmt)) continue;
+        for (const d of (stmt as unknown as { declarationList: { declarations: { name: Node }[] } }).declarationList.declarations) {
+          if (!isIdentifier(d.name)) continue;
+          const rel = relative(root, file);
+          const list = decls.get((d.name as Identifier).text) ?? [];
+          if (!list.includes(rel)) list.push(rel);
+          decls.set((d.name as Identifier).text, list);
+        }
       }
-    }
+    });
   }
   const dupes = new Map<string, string[]>();
   for (const [name, files] of decls) if (files.length > 1) dupes.set(name, files);

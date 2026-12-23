@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "totals": {
-    "negativeBare": 100,
-    "cardinalityOnly": 180,
+    "negativeBare": 102,
+    "cardinalityOnly": 182,
     "invocationAnyMatcher": 0,
     "withPositiveControl": 158,
-    "withStateEvidence": 136,
+    "withStateEvidence": 138,
     "withExactArgs": 89,
-    "isolated": 23
+    "isolated": 25
   },
   "files": {
     "tests/unit/build/bootstrap-deferred.test.tsx": {
@@ -6513,6 +6513,102 @@
             "stateEvidence": false,
             "exactArgs": false,
             "siblingAssertionCount": 1
+          }
+        }
+      ],
+      "anyMatcherOccurrences": []
+    },
+    "tests/unit/hooks/useMainMenuState.test.tsx": {
+      "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+      "occurrences": [
+        {
+          "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+          "line": 65,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "createWorld",
+          "testName": "auto-generates a seed and creates a world when no world exists anywhere",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBeGreaterThan",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 3
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+          "line": 76,
+          "form": "negative-bare",
+          "matcher": "toHaveBeenCalled",
+          "negative": true,
+          "calleeText": "createWorld",
+          "testName": "does not auto-create when a worker world is already in transit",
+          "parameterized": false,
+          "siblingMatchers": [],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": false,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 0
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+          "line": 83,
+          "form": "negative-bare",
+          "matcher": "toHaveBeenCalled",
+          "negative": true,
+          "calleeText": "createWorld",
+          "testName": "syncs seed state to the world seed once the world arrives",
+          "parameterized": false,
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": false,
+            "stateEvidence": true,
+            "exactArgs": false,
+            "siblingAssertionCount": 1
+          }
+        },
+        {
+          "file": "tests/unit/hooks/useMainMenuState.test.tsx",
+          "line": 92,
+          "form": "cardinality-only",
+          "matcher": "toHaveBeenCalledTimes",
+          "negative": false,
+          "calleeText": "createWorld",
+          "testName": "creates exactly one world even as seed state updates trigger re-renders",
+          "parameterized": false,
+          "siblingMatchers": [],
+          "companions": {
+            "positiveControl": false,
+            "negativeControl": false,
+            "stateEvidence": false,
+            "exactArgs": false,
+            "siblingAssertionCount": 0
           }
         }
       ],

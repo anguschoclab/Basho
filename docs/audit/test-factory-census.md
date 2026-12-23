@@ -4,9 +4,9 @@ Generated from `scripts/audit/report-test-factory-census.ts` — exact AST-level
 
 ## Totals
 
-- files scanned: 1434
-- factory-shaped definitions (exact-name + wrappers): 226
-- files with local factories: 175
+- files scanned: 1442
+- factory-shaped definitions (exact-name + wrappers): 227
+- files with local factories: 176
 - MockFactory consumers: 0
 - engine/utils consumers: 0
 - consumers of both: 0
@@ -179,6 +179,7 @@ Generated from `scripts/audit/report-test-factory-census.ts` — exact AST-level
 | `tests/unit/engine/tick/pipelineRunner.snapshot.test.ts` | 1 | 0 | world | 0 | 0 |
 | `tests/unit/engine/worker/AcademyCommands.test.ts` | 1 | 0 | world | 0 | 0 |
 | `tests/unit/hooks/useKenshoData.test.tsx` | 1 | 0 | world | 0 | 0 |
+| `tests/unit/hooks/useRecapDerived.test.tsx` | 0 | 1 | retirementEvent | 0 | 0 |
 | `tests/unit/hooks/useTrainingProfile.test.tsx` | 1 | 0 | world | 0 | 0 |
 | `tests/unit/pages/CandidatePoolPage.test.tsx` | 1 | 0 | candidate | 0 | 0 |
 | `tests/unit/pages/Dashboard.succession.test.tsx` | 1 | 0 | world | 0 | 0 |

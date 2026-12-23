@@ -60,7 +60,7 @@ function renderMarkdown(report: FactoryCensusReport): string {
   return `${lines.join("\n")}\n`;
 }
 
-const report = censusTestFiles(ROOT);
+const report = await censusTestFiles(ROOT);
 writeFileSync(join(ROOT, "docs/audit/test-factory-census.json"), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(join(ROOT, "docs/audit/test-factory-census.md"), renderMarkdown(report));
 console.log(

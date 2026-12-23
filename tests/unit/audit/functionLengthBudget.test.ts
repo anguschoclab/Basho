@@ -72,7 +72,7 @@ function hasWaiver(file: string): boolean {
   return existsSync(abs) && readFileSync(abs, "utf8").includes(WAIVER);
 }
 
-const all = scanFunctions(30);
+const all = await scanFunctions(30);
 const byKey = new Map<string, Measurement>();
 for (const m of all) byKey.set(`${m.file}::${m.symbol}`, m);
 

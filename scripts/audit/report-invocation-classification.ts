@@ -25,7 +25,7 @@ const overlay: ClassificationOverlay = existsSync(OVERLAY_PATH)
   ? JSON.parse(readFileSync(OVERLAY_PATH, "utf8"))
   : { entries: {} };
 
-const audit = auditInvocationAssertions(ROOT);
+const audit = await auditInvocationAssertions(ROOT);
 const allOccurrences: InvocationOccurrence[] = Object.values(audit.files).flatMap((f) => f.occurrences);
 const merged = mergeClassification(allOccurrences, overlay);
 

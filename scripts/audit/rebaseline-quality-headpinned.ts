@@ -32,7 +32,7 @@ for (let i = 0; i < args.length; i++) {
 
 // Enumerate the file set exactly as the production scanner does, then scan
 // HEAD content per file.
-const worktreeScan = scanTestQualityFiles(ROOT);
+const worktreeScan = await scanTestQualityFiles(ROOT);
 const files: Record<string, QualityCounts> = {};
 const totals: Record<string, number> = {};
 let headPinned = 0;
@@ -61,7 +61,7 @@ for (const rel of Object.keys(worktreeScan.files).sort()) {
       missingInHead.push(rel);
       continue;
     }
-    files[rel] = scanTestQualitySource(headContent, rel);
+    files[rel] = await scanTestQualitySource(headContent, rel);
     headPinned++;
   }
   addCounts(totals, files[rel]);

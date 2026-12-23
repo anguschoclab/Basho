@@ -21,7 +21,34 @@
 import { mkdirSync, writeFileSync, readFileSync } from "fs";
 import { join, relative } from "path";
 import { fileURLToPath } from "url";
-import ts from "typescript";
+import {
+  withSourceFile,
+  forEachChild,
+  getModifiers,
+  SyntaxKind,
+  isVariableDeclaration,
+  isVariableStatement,
+  isIdentifier,
+  isPropertyAssignment,
+  isPropertySignatureDeclaration,
+  isBinaryExpression,
+  isFunctionDeclaration,
+  isFunctionExpression,
+  isArrowFunction,
+  isMethodDeclaration,
+  isClassDeclaration,
+  isClassExpression,
+  isGetAccessorDeclaration,
+  isSetAccessorDeclaration,
+  isConstructorDeclaration,
+  isObjectLiteralExpression,
+  isArrayLiteralExpression,
+  isSourceFile,
+  isBlock,
+  isModuleBlock,
+  type Node,
+  type SourceFile,
+} from "./lib/ts7ast";
 import { walkSources } from "./lib/sourceWalk";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -53,61 +80,61 @@ function walk(dir: string, out: string[] = []): string[] {
 
 // ─── Naming ──────────────────────────────────────────────────────────────────
 
-function nodeName(node: ts.Node, sf: ts.SourceFile): string {
+function nodeName(node: Node, sf: SourceFile): string {
   // VariableDeclaration parent → variable name
-  const parent = node.parent;
-  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
-    return parent.name.text;
+  // NOTE TS7 migration: guards are not null-safe — parent must be checked first.
+  const parent = (node as { parent?: Node }).parent;
+  if (parent && isVariableDeclaration(parent)) {
+    const name = (parent as { name?: Node }).name;
+    if (name && isIdentifier(name)) return (name as { text: string }).text;
   }
-  if (ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent)) {
-    return parent.name.getText(sf);
+  if (parent && (isPropertyAssignment(parent) || isPropertySignatureDeclaration(parent))) {
+    return ((parent as { name?: Node }).name as Node).getText();
   }
-  if (ts.isBinaryExpression(parent)) {
-    return parent.left.getText(sf);
+  if (parent && isBinaryExpression(parent)) {
+    return ((parent as { left?: Node }).left as Node).getText();
   }
-  const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+  const { line } = sf.getLineAndCharacterOfPosition(node.getStart());
   return `anonymous@${line + 1}`;
 }
 
-function hasExportModifier(node: ts.Node): boolean {
+function hasExportModifier(node: Node): boolean {
   // climbs to the declaration that might carry `export`
-  let n: ts.Node | undefined = node;
+  let n: Node | undefined = node;
   while (n) {
     if (
-      ts.isFunctionDeclaration(n) ||
-      ts.isVariableStatement(n) ||
-      ts.isClassDeclaration(n) ||
-      ts.isMethodDeclaration(n)
+      isFunctionDeclaration(n) ||
+      isVariableStatement(n) ||
+      isClassDeclaration(n) ||
+      isMethodDeclaration(n)
     ) {
-      return !!ts.getModifiers(n)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+      return !!getModifiers(n)?.some((m) => m.kind === SyntaxKind.ExportKeyword);
     }
-    n = n.parent;
-    if (ts.isSourceFile(n) || ts.isBlock(n) || ts.isModuleBlock(n)) break;
+    n = (n as { parent?: Node }).parent;
+    if (n && (isSourceFile(n) || isBlock(n) || isModuleBlock(n))) break;
   }
   return false;
 }
 
 // ─── Measurement ─────────────────────────────────────────────────────────────
 
-function measure(file: string, threshold: number): Measurement[] {
+async function measure(file: string, threshold: number): Promise<Measurement[]> {
   const text = readFileSync(file, "utf8");
-  const sf = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  );
+  return withSourceFile(file, text, (sf) => measureAst(file, sf, threshold));
+}
+
+/** Synchronous measurement over an already-parsed source file. */
+function measureAst(file: string, sf: SourceFile, threshold: number): Measurement[] {
   const rel = relative(ROOT, file).replaceAll("\\", "/");
   const results: Measurement[] = [];
 
-  const locOf = (node: ts.Node): { start: number; end: number; loc: number } => {
-    const start = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+  const locOf = (node: Node): { start: number; end: number; loc: number } => {
+    const start = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
     const end = sf.getLineAndCharacterOfPosition(node.getEnd()).line + 1;
     return { start, end, loc: end - start + 1 };
   };
 
-  const push = (node: ts.Node, kind: string, name: string) => {
+  const push = (node: Node, kind: string, name: string) => {
     const { start, end, loc } = locOf(node);
     if (loc < threshold) return;
     results.push({
@@ -121,49 +148,61 @@ function measure(file: string, threshold: number): Measurement[] {
     });
   };
 
-  const visit = (node: ts.Node): void => {
-    if (ts.isFunctionDeclaration(node)) {
-      if (node.body) {
-        const name = node.name?.text ?? `anonymous@${locOf(node).start}`;
+  const visit = (node: Node): void => {
+    if (isFunctionDeclaration(node)) {
+      const body = (node as { body?: Node }).body;
+      if (body) {
+        const fnName = (node as { name?: { text: string } }).name;
+        const name = fnName?.text ?? `anonymous@${locOf(node).start}`;
         push(node, "function", name);
       }
-    } else if (ts.isArrowFunction(node)) {
+    } else if (isArrowFunction(node)) {
       push(node, "arrow", nodeName(node, sf));
-    } else if (ts.isFunctionExpression(node)) {
-      push(node, "fn-expr", node.name?.text ?? nodeName(node, sf));
+    } else if (isFunctionExpression(node)) {
+      const fnName = (node as { name?: { text: string } }).name;
+      push(node, "fn-expr", fnName?.text ?? nodeName(node, sf));
     } else if (
-      ts.isMethodDeclaration(node) ||
-      ts.isGetAccessorDeclaration(node) ||
-      ts.isSetAccessorDeclaration(node) ||
-      ts.isConstructorDeclaration(node)
+      isMethodDeclaration(node) ||
+      isGetAccessorDeclaration(node) ||
+      isSetAccessorDeclaration(node) ||
+      isConstructorDeclaration(node)
     ) {
-      if (node.body) {
+      const body = (node as { body?: Node }).body;
+      if (body) {
+        const parent = (node as { parent?: Node }).parent;
         const cls =
-          ts.isClassDeclaration(node.parent) || ts.isClassExpression(node.parent)
-            ? (node.parent.name?.text ?? "<class>")
+          parent && (isClassDeclaration(parent) || isClassExpression(parent))
+            ? ((parent as { name?: { text: string } }).name?.text ?? "<class>")
             : "";
-        const raw = ts.isConstructorDeclaration(node) ? "constructor" : node.name.getText(sf);
+        const raw = isConstructorDeclaration(node)
+          ? "constructor"
+          : ((node as { name?: Node }).name as Node).getText();
         push(node, "method", cls ? `${cls}.${raw}` : raw);
       }
-    } else if (ts.isVariableDeclaration(node) && node.initializer) {
-      if (ts.isObjectLiteralExpression(node.initializer)) {
-        push(node.initializer, "const-obj", node.name.getText(sf));
-      } else if (ts.isArrayLiteralExpression(node.initializer)) {
-        push(node.initializer, "const-arr", node.name.getText(sf));
+    } else if (isVariableDeclaration(node)) {
+      const init = (node as { initializer?: Node }).initializer;
+      const declName = (node as { name?: Node }).name as Node;
+      if (init && isObjectLiteralExpression(init)) {
+        push(init, "const-obj", declName.getText());
+      } else if (init && isArrayLiteralExpression(init)) {
+        push(init, "const-arr", declName.getText());
       }
     }
-    ts.forEachChild(node, visit);
+    forEachChild(node, (child) => {
+      visit(child);
+      return undefined;
+    });
   };
-  visit(sf);
+  visit(sf as unknown as Node);
   return results;
 }
 
 // ─── Public API (importable by tests) ────────────────────────────────────────
 
-export function scanFunctions(threshold = 40): Measurement[] {
+export async function scanFunctions(threshold = 40): Promise<Measurement[]> {
   const files = walk(SRC);
   const all: Measurement[] = [];
-  for (const f of files) all.push(...measure(f, threshold));
+  for (const f of files) all.push(...(await measure(f, threshold)));
   all.sort((a, b) => b.loc - a.loc);
   return all;
 }
@@ -186,7 +225,7 @@ if (isMain) {
   const OUT = opt("--out") ?? DEFAULT_OUT;
   const JSON_OUT = opt("--json");
 
-  const all = scanFunctions(THRESHOLD);
+  const all = await scanFunctions(THRESHOLD);
   const escapeCsv = (s: string) =>
     s.includes(",") || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
   const csv = [
