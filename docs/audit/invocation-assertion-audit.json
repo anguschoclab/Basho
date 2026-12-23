@@ -4,10 +4,10 @@
     "negativeBare": 100,
     "cardinalityOnly": 180,
     "invocationAnyMatcher": 0,
-    "withPositiveControl": 157,
-    "withStateEvidence": 135,
+    "withPositiveControl": 158,
+    "withStateEvidence": 136,
     "withExactArgs": 89,
-    "isolated": 25
+    "isolated": 23
   },
   "files": {
     "tests/unit/build/bootstrap-deferred.test.tsx": {
@@ -297,7 +297,7 @@
         },
         {
           "file": "tests/unit/components/ExhibitionBout.test.tsx",
-          "line": 320,
+          "line": 341,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -379,20 +379,37 @@
       "occurrences": [
         {
           "file": "tests/unit/components/KeshoEditor.test.tsx",
-          "line": 58,
+          "line": 59,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
           "calleeText": "mockSetKeshoConfig",
           "testName": "clicking a preset applies its colors via the editor",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            },
+            {
+              "matcher": "toBe",
+              "negative": false
+            }
+          ],
           "companions": {
             "positiveControl": false,
             "negativeControl": false,
-            "stateEvidence": false,
+            "stateEvidence": true,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 4
           }
         }
       ],
@@ -1066,7 +1083,7 @@
       "occurrences": [
         {
           "file": "tests/unit/components/game/MatchDayViewer.test.tsx",
-          "line": 277,
+          "line": 276,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1089,7 +1106,7 @@
         },
         {
           "file": "tests/unit/components/game/MatchDayViewer.test.tsx",
-          "line": 333,
+          "line": 332,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1360,7 +1377,7 @@
       "occurrences": [
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 420,
+          "line": 419,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1387,7 +1404,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 441,
+          "line": 440,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1414,7 +1431,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 442,
+          "line": 441,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1441,7 +1458,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 453,
+          "line": 452,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1464,7 +1481,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 467,
+          "line": 466,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1487,7 +1504,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 542,
+          "line": 541,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -1514,7 +1531,7 @@
         },
         {
           "file": "tests/unit/components/layout/TopNavBar.test.tsx",
-          "line": 553,
+          "line": 552,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1946,7 +1963,7 @@
       "occurrences": [
         {
           "file": "tests/unit/components/training/rikishiIdentityLinks.test.tsx",
-          "line": 71,
+          "line": 72,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -1981,7 +1998,7 @@
         },
         {
           "file": "tests/unit/components/training/rikishiIdentityLinks.test.tsx",
-          "line": 72,
+          "line": 73,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -2998,7 +3015,7 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/consolidation/v21Regressions.test.ts",
-          "line": 355,
+          "line": 354,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3069,7 +3086,7 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 34,
+          "line": 35,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3100,7 +3117,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 62,
+          "line": 63,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3131,7 +3148,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 90,
+          "line": 91,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3162,7 +3179,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 120,
+          "line": 121,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3193,7 +3210,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 150,
+          "line": 151,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3224,7 +3241,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 170,
+          "line": 171,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -3255,7 +3272,7 @@
         },
         {
           "file": "tests/unit/engine/h2h.generateH2HCommentary.test.ts",
-          "line": 193,
+          "line": 194,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,
@@ -5302,13 +5319,18 @@
           "calleeText": "worldEngine.simulateBoutsForDay",
           "testName": "advanceOneDay during interim does NOT call phase01_basho_bouts",
           "parameterized": false,
-          "siblingMatchers": [],
+          "siblingMatchers": [
+            {
+              "matcher": "toHaveBeenCalled",
+              "negative": false
+            }
+          ],
           "companions": {
-            "positiveControl": false,
+            "positiveControl": true,
             "negativeControl": false,
             "stateEvidence": false,
             "exactArgs": false,
-            "siblingAssertionCount": 0
+            "siblingAssertionCount": 1
           }
         }
       ],
@@ -5389,7 +5411,7 @@
       "occurrences": [
         {
           "file": "tests/unit/engine/tick/phases/phase01_week_health.test.ts",
-          "line": 233,
+          "line": 232,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -7166,7 +7188,7 @@
       "occurrences": [
         {
           "file": "tests/unit/pages/RikishiPage.retired.test.tsx",
-          "line": 147,
+          "line": 146,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -7203,7 +7225,7 @@
       "occurrences": [
         {
           "file": "tests/unit/pages/StaffPage.test.tsx",
-          "line": 257,
+          "line": 256,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -7234,7 +7256,7 @@
         },
         {
           "file": "tests/unit/pages/StaffPage.test.tsx",
-          "line": 258,
+          "line": 257,
           "form": "negative-bare",
           "matcher": "toHaveBeenCalled",
           "negative": true,
@@ -7265,7 +7287,7 @@
         },
         {
           "file": "tests/unit/pages/StaffPage.test.tsx",
-          "line": 259,
+          "line": 258,
           "form": "cardinality-only",
           "matcher": "toHaveBeenCalledTimes",
           "negative": false,

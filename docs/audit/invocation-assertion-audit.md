@@ -7,10 +7,10 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 - negative-bare: 100
 - cardinality-only: 180
 - invocationAnyMatcher (expect.any/anything in With-assertions): 0
-- with positive invocation control in same test: 157
-- with state/return sibling evidence: 135
+- with positive invocation control in same test: 158
+- with state/return sibling evidence: 136
 - with exact-args sibling evidence: 89
-- isolated (zero sibling assertions — highest-risk): 25
+- isolated (zero sibling assertions — highest-risk): 23
 
 ## Isolated occurrences (no companion evidence in the same test)
 
@@ -22,7 +22,6 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/components/FactionStep.test.tsx` | 98 | cardinality-only | `defaultProps.onNext` | Next button calls onNext |
 | `tests/unit/components/game/boutCardComponents.test.tsx` | 75 | cardinality-only | `onConfirm` | clicking the confirm control fires onConfirm |
 | `tests/unit/components/game/MentorAssignmentPanel.test.tsx` | 131 | cardinality-only | `onRemoveMentor` | calls onRemoveMentor when remove is clicked |
-| `tests/unit/components/KeshoEditor.test.tsx` | 58 | cardinality-only | `mockSetKeshoConfig` | clicking a preset applies its colors via the editor |
 | `tests/unit/components/layout/HolidayDialog.test.tsx` | 69 | cardinality-only | `onCancel` | calls onCancel when cancel is clicked |
 | `tests/unit/components/layout/page-shell/ListCard.test.tsx` | 89 | cardinality-only | `onClick` | calls onClick handler when row is clicked |
 | `tests/unit/components/layout/page-shell/ListCard.test.tsx` | 99 | cardinality-only | `onClick` | calls onClick handler on Enter and Space keydown |
@@ -35,7 +34,6 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/electron/mainSecurity.test.ts` | 273 | cardinality-only | `event.preventDefault` | will-attach-webview prevents attachment |
 | `tests/unit/engine/generation/worldgenDeterminism.test.ts` | 26 | cardinality-only | `spy` | generateInitialWorld clears the lanes so a new same-seed world starts clean |
 | `tests/unit/engine/generation/worldgenDeterminism.test.ts` | 34 | cardinality-only | `spy` | deserializeWorld clears the lanes so a loaded world replays deterministically |
-| `tests/unit/engine/tick/basho.pipeline.test.ts` | 312 | negative-bare | `worldEngine.simulateBoutsForDay` | advanceOneDay during interim does NOT call phase01_basho_bouts |
 | `tests/unit/helpers/mockGameContext.test.ts` | 43 | cardinality-only | `advanceDay` | accepts method overrides and they win over the no-op defaults |
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 44 | cardinality-only | `spy` | / focuses the global search input |
 | `tests/unit/hooks/useKeyboardShortcuts.test.tsx` | 53 | cardinality-only | `spy` | Cmd+K focuses the global search input |
@@ -78,7 +76,7 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/store/concurrentStress.test.ts` | 1 | 3 | 0 |
 | `tests/unit/components/RequireWorld.test.tsx` | 2 | 1 | 0 |
 | `tests/unit/electron/logger.test.ts` | 3 | 0 | 0 |
-| `tests/unit/engine/tick/basho.pipeline.test.ts` | 1 | 2 | 1 |
+| `tests/unit/engine/tick/basho.pipeline.test.ts` | 1 | 2 | 0 |
 | `tests/unit/hooks/useOpfsQuotaListener.test.tsx` | 1 | 2 | 0 |
 | `tests/unit/hooks/useSaveSlotManager.continue.test.tsx` | 1 | 2 | 1 |
 | `tests/unit/pages/StaffPage.test.tsx` | 2 | 1 | 0 |
@@ -109,7 +107,7 @@ Generated from `scripts/audit/report-invocation-assertions.ts`. Every negative-b
 | `tests/unit/components/game/boutCardComponents.test.tsx` | 0 | 1 | 1 |
 | `tests/unit/components/game/MentorAssignmentPanel.test.tsx` | 0 | 1 | 1 |
 | `tests/unit/components/GamePanelsEmptyState.test.tsx` | 0 | 1 | 0 |
-| `tests/unit/components/KeshoEditor.test.tsx` | 0 | 1 | 1 |
+| `tests/unit/components/KeshoEditor.test.tsx` | 0 | 1 | 0 |
 | `tests/unit/components/layout/HolidayDialog.test.tsx` | 0 | 1 | 1 |
 | `tests/unit/components/menu/rikishiIdentityLinks.test.tsx` | 1 | 0 | 0 |
 | `tests/unit/components/menu/SaveSlotManagerSections.test.tsx` | 1 | 0 | 0 |
