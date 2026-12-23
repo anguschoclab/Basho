@@ -10,6 +10,7 @@ import type {
 } from "@/engine/types/basho";
 import type { PromotionEvent, DemotionEvent } from "@/engine/types/banzuke";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
+import { buildBoutDayContext } from "@/engine/bout/narrative/dayContext";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
@@ -152,6 +153,23 @@ function flushRivalryAccumulator(
   return resolveImpacts(world, [flushBuilder.build()]);
 }
 
+/**
+ * Sanshō committee's morning-of-senshuraku session — provisional table on
+ * days 1–14 plus "needs a win today" conditionals (WS-12 residual). Same
+ * announcement the interactive path emits in phase01_basho_bouts.
+ */
+function applySenshurakuSanshoAnnouncement(
+  workingWorld: WorldState,
+  activeBasho: BashoState,
+  day: number
+): WorldState {
+  if (day !== BASHO_DAYS) return workingWorld;
+  return resolveImpacts(workingWorld, [
+    announceConditionalSansho(workingWorld, activeBasho),
+  ]);
+}
+
+
 function simulateDay(
   workingWorld: WorldState,
   activeBasho: BashoState,
@@ -200,14 +218,7 @@ function simulateDay(
     }
   }
 
-  // Sanshō committee's morning-of-senshuraku session — provisional table on
-  // days 1–14 plus "needs a win today" conditionals (WS-12 residual). Same
-  // announcement the interactive path emits in phase01_basho_bouts.
-  if (day === BASHO_DAYS) {
-    workingWorld = resolveImpacts(workingWorld, [
-      announceConditionalSansho(workingWorld, activeBasho),
-    ]);
-  }
+  workingWorld = applySenshurakuSanshoAnnouncement(workingWorld, activeBasho, day);
 
   const dayMatches = activeBasho.matches.filter((m) => m.day === day && !m.result);
 
@@ -216,6 +227,12 @@ function simulateDay(
   // the interactive batch path: a rikishi pair fights at most once per day,
   // so the deferral is invisible to every mid-day reader.
   const rivalryAccumulator = createRivalryAccumulator();
+
+  // Per-day narrative scan context — built after the sansho committee's
+  // morning announcement (the sole writer of the indexed events) and shared
+  // across the day's bouts; fields derive from the immutable day-start
+  // snapshot so lazy evaluation cannot observe mid-day drift.
+  const boutDayContext = buildBoutDayContext(workingWorld);
 
   for (let boutIndex = 0; boutIndex < dayMatches.length; boutIndex++) {
     const match = dayMatches[boutIndex];
@@ -236,7 +253,8 @@ function simulateDay(
       match,
       undefined,
       `${seed}-d${day}-b${boutIndex}`,
-      rivalryAccumulator
+      rivalryAccumulator,
+      boutDayContext
     );
     workingWorld = nextWorld;
     activeBasho = workingWorld.competition.basho ?? activeBasho;

@@ -17,6 +17,7 @@ import { resetBashoMediaTracking, handleMediaEvent } from "@/engine/media/MediaS
 import { generateDayRecapHeadline } from "@/engine/media/MediaBoutService";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
+import { buildBoutDayContext } from "@/engine/bout/narrative/dayContext";
 import {
   createRivalryAccumulator,
   ensureRivalriesState,
@@ -273,6 +274,13 @@ export function simulateBoutsForDay(world: WorldState): {
   // deferral; heya pairs read-your-writes inside the accumulator.
   const rivalryAccumulator = createRivalryAccumulator();
 
+  // Per-day narrative scan context — built once against the day-start world
+  // and shared across every bout (the scans it replaces cannot observe
+  // mid-day drift: ranks are basho-frozen, sansho conditionals are written
+  // before the bout loop, and the stars-align health snapshot is a
+  // deliberate day-start freeze).
+  const boutDayContext = buildBoutDayContext(currentWorld);
+
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i];
     if (match.day !== day || match.result) continue;
@@ -294,7 +302,8 @@ export function simulateBoutsForDay(world: WorldState): {
       match,
       tactic,
       `d${day}-b${i}`,
-      rivalryAccumulator
+      rivalryAccumulator,
+      boutDayContext
     );
     currentWorld = appliedWorld;
     if (!result) continue;

@@ -4,6 +4,10 @@
  */
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import {
+  collectTrailingBashoEntries,
+  collectPreviousBashoEntries,
+} from "@/engine/bout/narrative/historyScans";
 import { BASHO_DAYS } from "@/constants/engine/calendar";
 import {
   BIRTHDAY_WINDOW_DAYS,
@@ -1043,16 +1047,14 @@ function beatPostHenkaScrutiny(p: PbpPipeline): void {
 }
 
 function beatSanshoStakes(p: PbpPipeline): void {
-  const { day, east, preBoutRng, push, west, world } = p;
+  const { day, east, preBoutRng, push, west } = p;
   // W AA — senshuraku morning sanshō committee: a rikishi with a named prize
   // riding on today (needs_win) or already provisioned (secured) gets the
   // "prize on the line" call. Events were logged into world.narrative.events before
   // the day's card resolved.
   if (day !== 15) return;
   for (const r of [east, west]) {
-    const ev = (world.narrative.events?.log ?? []).find(
-      (e) => e.data?.status === "sansho_conditional" && e.data?.rikishiId === r.id && e.day === day
-    );
+    const ev = (p.dayContext.sanshoConditionalByRikishi.get(r.id) ?? []).find((e) => e.day === day);
     if (!ev) continue;
     const condition = ev.data?.condition === "secured" ? "secured" : "needs_win";
     push(
@@ -1115,18 +1117,16 @@ function beatLosingSkid(p: PbpPipeline): void {
 }
 
 function beatDemotionWatch(p: PbpPipeline): void {
-  const { east, preBoutRng, push, west, world } = p;
+  const { east, preBoutRng, push, west } = p;
   // W P — "he'll be back in Juryo in January": a bottom-ranked makuuchi
   // maegashira with make-koshi already clinched is functionally headed down.
   // Narrative heuristic only — no real banzuke projection.
   for (const r of [east, west]) {
     if (r.division !== "makuuchi" || r.rank !== "maegashira") continue;
     if ((r.currentBashoLosses ?? 0) < kachiKoshiThreshold(r.rank)) continue;
-    let floor = 0;
-    for (const other of world.rikishi.values()) {
-      if (other.division !== "makuuchi" || other.rank !== "maegashira") continue;
-      if ((other.rankNumber ?? 0) > floor) floor = other.rankNumber ?? 0;
-    }
+    // Rank structure is basho-frozen — the floor is computed at most once
+    // per day in the shared BoutDayContext instead of per rikishi per bout.
+    const floor = p.dayContext.makuuchiMaegashiraFloor;
     if (floor === 0 || (r.rankNumber ?? 0) < floor - DEMOTION_WATCH_BOTTOM_SLOTS + 1) continue;
     push(
       BardEngine.resolve(preBoutRng, "pre_bout.demotion_watch", {
@@ -1166,7 +1166,7 @@ function beatWeekTwoSurge(p: PbpPipeline): void {
   if (!basho) return;
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
   for (const r of [east, west]) {
-    const bouts = (r.history ?? []).filter((h) => h.bashoId === bashoId);
+    const bouts = collectTrailingBashoEntries(r.history ?? [], bashoId);
     if (bouts.length === 0) continue;
     const earlyLosses = bouts.filter((h) => h.day <= WEEK_ONE_END_DAY && !h.win).length;
     const weekTwoWins = bouts.filter((h) => h.day > WEEK_ONE_END_DAY && h.win).length;
@@ -1185,7 +1185,6 @@ function beatWeekTwoSurge(p: PbpPipeline): void {
 }
 
 const OZEKI_BID_RANKS = new Set(["sekiwake", "komusubi"]);
-const TOP_DIVISION_STARS = new Set(["yokozuna", "ozeki", "sekiwake", "komusubi"]);
 
 function beatOzekiBid(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
@@ -1219,9 +1218,9 @@ function beatCollapseShadow(p: PbpPipeline): void {
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
   for (const r of [east, west]) {
     const history = r.history ?? [];
-    const prevBashoId = [...history].reverse().find((h) => h.bashoId !== bashoId)?.bashoId;
-    if (!prevBashoId) continue;
-    const prevBouts = history.filter((h) => h.bashoId === prevBashoId);
+    const prev = collectPreviousBashoEntries(history, bashoId);
+    if (!prev) continue;
+    const prevBouts = prev.entries;
     let trailing = 0;
     for (let i = prevBouts.length - 1; i >= 0 && !prevBouts[i].win; i--) trailing++;
     if (trailing < COLLAPSE_MIN_TRAILING_LOSSES) continue;
@@ -1260,16 +1259,12 @@ function beatStarsAlign(p: PbpPipeline): void {
   const { day, preBoutRng, push, world } = p;
   // W Q — "all the sport's big names apparently healthy": a day-1 note when no
   // sanyaku-or-higher rikishi is kyujo or carrying an injury.
+  // Reads the day-start health snapshot from the shared BoutDayContext — a
+  // sanyaku injured mid-day no longer flips the beat for later bouts of
+  // day 1, matching the "entering the day" narrative intent (and avoiding a
+  // full-roster scan per bout).
   if (day !== 1 || !world?.rikishi) return;
-  for (const r of world.rikishi.values()) {
-    if (
-      r.division === "makuuchi" &&
-      TOP_DIVISION_STARS.has(r.rank ?? "") &&
-      (r.isKyujo || r.injured)
-    ) {
-      return;
-    }
-  }
+  if (!p.dayContext.sanyakuAllHealthy) return;
   push(BardEngine.resolve(preBoutRng, "pre_bout.stars_align", {}).text, "pre_bout", [
     "stars_align",
     "tournament_context",

@@ -12,6 +12,7 @@
  */
 
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
+import { collectTrailingBashoEntries } from "@/engine/bout/narrative/historyScans";
 import { KINJITE_FOUL_LABELS } from "@/engine/bout/kinjite";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import {
@@ -928,19 +929,15 @@ function beatYushoDeciderOutcome(p: PbpPipeline): void {
 }
 
 function beatSanshoOutcome(p: PbpPipeline): void {
-  const { day, loserRikishi, postBoutRng, push, winnerRikishi, world } = p;
+  const { day, loserRikishi, postBoutRng, push, winnerRikishi } = p;
   // W AA — a needs_win holder's day-15 result cashes or kills the named prize.
   if (day !== 15) return;
   for (const [r, won] of [
     [winnerRikishi, true],
     [loserRikishi, false],
   ] as const) {
-    const ev = (world.narrative.events?.log ?? []).find(
-      (e) =>
-        e.data?.status === "sansho_conditional" &&
-        e.data?.rikishiId === r.id &&
-        e.data?.condition === "needs_win" &&
-        e.day === day
+    const ev = (p.dayContext.sanshoConditionalByRikishi.get(r.id) ?? []).find(
+      (e) => e.data?.condition === "needs_win" && e.day === day
     );
     if (!ev) continue;
     push(
@@ -1204,11 +1201,8 @@ function beatEliteScalpStreak(p: PbpPipeline): void {
   const basho = world?.competition.basho;
   if (!basho || !world?.rikishi) return;
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
-  const priorEliteWins = (winnerRikishi.history ?? []).filter(
-    (h) =>
-      h.bashoId === bashoId &&
-      h.win &&
-      ELITE_SCALP_RANKS.has(world.rikishi.get(h.opponentId)?.rank ?? "")
+  const priorEliteWins = collectTrailingBashoEntries(winnerRikishi.history ?? [], bashoId).filter(
+    (h) => h.win && ELITE_SCALP_RANKS.has(world.rikishi.get(h.opponentId)?.rank ?? "")
   ).length;
   if (priorEliteWins < 1) return;
   push(
@@ -1485,7 +1479,14 @@ function beatDoubleDigit(p: PbpPipeline): void {
   if (winnerWins + 1 !== 10) return;
   const history = winnerRikishi.careerHistory ?? [];
   const prev = history[history.length - 1];
-  const lastDoubleDigit = [...history].reverse().find((s) => s.wins >= 10);
+  // Backward-index iteration — exactly the reverse().find() result without
+  // copying the array. Const-bound so aliased-condition narrowing applies.
+  const lastDoubleDigit = (() => {
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].wins >= 10) return history[i];
+    }
+    return undefined;
+  })();
   const sinceVariant = prev != null && prev.wins < 10 && lastDoubleDigit != null;
   // W AA — "the oldest to post double digits": a 38+ veteran reaching ten.
   const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;

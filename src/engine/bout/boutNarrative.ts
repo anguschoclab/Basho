@@ -10,6 +10,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import { buildPipeline } from "@/engine/bout/narrative/pipeline";
+import type { BoutDayContext } from "@/engine/bout/narrative/dayContext";
 import { narratePrelude } from "@/engine/bout/narrative/prelude";
 import { narrateRecords, narrateStyle } from "@/engine/bout/narrative/context";
 import { narrateStakes } from "@/engine/bout/narrative/stakes";
@@ -42,9 +43,10 @@ export function generateBoutNarrative(
   bashoName: BashoName | undefined,
   day: number,
   seed: string,
-  world: WorldState
+  world: WorldState,
+  dayContext?: BoutDayContext
 ): void {
-  const p = buildPipeline(result, east, west, bashoName, day, seed, world);
+  const p = buildPipeline(result, east, west, bashoName, day, seed, world, dayContext);
 
   narratePrelude(p);
   narrateRecords(p);
