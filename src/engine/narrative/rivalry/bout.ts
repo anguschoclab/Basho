@@ -23,6 +23,33 @@ import {
   createFreshPair,
   type RivalryDeltaAccumulator,
 } from "@/engine/narrative/rivalry/state";
+import type { RivalriesState } from "@/constants/engine/rivalry";
+
+type HeyaRivalryPair = NonNullable<RivalriesState["heyaRivalryPairs"]>[string];
+
+/**
+ * Updated heya-rivalry pair entry after a bout — shared by the delta-accumulator
+ * and legacy full-copy write paths, which must produce identical updates and
+ * differ only in where they read existing state and write the result.
+ */
+function computeHeyaPairEntry(
+  existingH: HeyaRivalryPair | undefined,
+  hKey: string,
+  sortedA: string,
+  sortedB: string,
+  winnerHeyaId: string | undefined,
+  isTitleStakes: boolean
+): HeyaRivalryPair {
+  const base =
+    existingH ?? { id: hKey, heyaAId: sortedA, heyaBId: sortedB, heat: 0, aWins: 0, bWins: 0 };
+  const hHeatGain = isTitleStakes ? HEYA_HEAT_GAIN_TITLE_STAKES : HEYA_HEAT_GAIN_NORMAL;
+  return {
+    ...base,
+    heat: Math.min(100, base.heat + hHeatGain),
+    aWins: base.aWins + (winnerHeyaId === base.heyaAId ? 1 : 0),
+    bWins: base.bWins + (winnerHeyaId === base.heyaBId ? 1 : 0),
+  };
+}
 
 /**
  * Authoritative Bout Hook.
@@ -123,23 +150,15 @@ export function onBoutResolved(
       const [sortedA, sortedB] = heyaAId < heyaBId ? [heyaAId, heyaBId] : [heyaBId, heyaAId];
       // read-your-writes: prefer the accumulator's in-flight value so
       // multiple same-heya bouts in one day compose rather than overwrite.
-      const existingH = accumulator.heyaPairs[hKey] ??
-        (state.heyaRivalryPairs || {})[hKey] ?? {
-          id: hKey,
-          heyaAId: sortedA,
-          heyaBId: sortedB,
-          heat: 0,
-          aWins: 0,
-          bWins: 0,
-        };
-
-      const hHeatGain = result.isTitleStakes ? HEYA_HEAT_GAIN_TITLE_STAKES : HEYA_HEAT_GAIN_NORMAL;
-      accumulator.heyaPairs[hKey] = {
-        ...existingH,
-        heat: Math.min(100, existingH.heat + hHeatGain),
-        aWins: existingH.aWins + (result.winnerHeyaId === existingH.heyaAId ? 1 : 0),
-        bWins: existingH.bWins + (result.winnerHeyaId === existingH.heyaBId ? 1 : 0),
-      };
+      const existingH = accumulator.heyaPairs[hKey] ?? (state.heyaRivalryPairs || {})[hKey];
+      accumulator.heyaPairs[hKey] = computeHeyaPairEntry(
+        existingH,
+        hKey,
+        sortedA,
+        sortedB,
+        result.winnerHeyaId,
+        !!result.isTitleStakes
+      );
     }
     return builder.build();
   }
@@ -156,22 +175,14 @@ export function onBoutResolved(
   if (heyaAId && heyaBId && heyaAId !== heyaBId) {
     const hKey = makeRivalryKey(heyaAId, heyaBId);
     const [sortedA, sortedB] = heyaAId < heyaBId ? [heyaAId, heyaBId] : [heyaBId, heyaAId];
-    const existingH = updatedHeyaPairs[hKey] || {
-      id: hKey,
-      heyaAId: sortedA,
-      heyaBId: sortedB,
-      heat: 0,
-      aWins: 0,
-      bWins: 0,
-    };
-
-    const hHeatGain = result.isTitleStakes ? HEYA_HEAT_GAIN_TITLE_STAKES : HEYA_HEAT_GAIN_NORMAL;
-    updatedHeyaPairs[hKey] = {
-      ...existingH,
-      heat: Math.min(100, existingH.heat + hHeatGain),
-      aWins: existingH.aWins + (result.winnerHeyaId === existingH.heyaAId ? 1 : 0),
-      bWins: existingH.bWins + (result.winnerHeyaId === existingH.heyaBId ? 1 : 0),
-    };
+    updatedHeyaPairs[hKey] = computeHeyaPairEntry(
+      updatedHeyaPairs[hKey],
+      hKey,
+      sortedA,
+      sortedB,
+      result.winnerHeyaId,
+      !!result.isTitleStakes
+    );
   }
 
   builder.updateNarrative({

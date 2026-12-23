@@ -234,19 +234,7 @@ export function resolveBout(
   }
 
   // --- PHASE 3: RIVALRY CONNECTIVITY ---
-  let eastRivalry = { heat: 0, spite: 0 };
-  let westRivalry = { heat: 0, spite: 0 };
-
-  if (world) {
-    const rivalryState = RivalryService.ensureRivalriesState(world);
-    const rivalryKey = RivalryService.makeRivalryKey(east.id, west.id);
-    const pair = rivalryState.pairs[rivalryKey];
-
-    if (pair) {
-      eastRivalry = { heat: pair.heat, spite: pair.spite };
-      westRivalry = { heat: pair.heat, spite: pair.spite };
-    }
-  }
+  const { eastRivalry, westRivalry } = readBoutRivalryHeat(world, east, west);
 
   const { eastBout, westBout } = buildBoutClones(
     east,
@@ -370,6 +358,27 @@ export function resolveBout(
   }
 
   return { result, impact: builder.build() };
+}
+
+/**
+ * Read the pair's rivalry heat/spite for bout-clone modulation — zeroed for
+ * worldless standalone bouts and pairs with no prior meetings.
+ */
+function readBoutRivalryHeat(
+  world: WorldState | undefined,
+  east: Rikishi,
+  west: Rikishi
+): {
+  eastRivalry: { heat: number; spite: number };
+  westRivalry: { heat: number; spite: number };
+} {
+  const pair = world
+    ? RivalryService.ensureRivalriesState(world).pairs[
+        RivalryService.makeRivalryKey(east.id, west.id)
+      ]
+    : undefined;
+  const heatSpite = () => ({ heat: pair?.heat ?? 0, spite: pair?.spite ?? 0 });
+  return { eastRivalry: heatSpite(), westRivalry: heatSpite() };
 }
 
 /**

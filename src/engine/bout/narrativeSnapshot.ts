@@ -197,12 +197,18 @@ export function captureNarrativeSnapshot(
   const closureIds = new Set<string>();
   for (const r of [east, west]) {
     if (r.mentorId) closureIds.add(r.mentorId);
-    for (const sib of r.siblingIds ?? []) closureIds.add(sib);
-    for (const partner of r.practicePartners ?? []) closureIds.add(partner);
+    for (const sib of r.siblingIds ?? []) {
+      closureIds.add(sib);
+    }
+    for (const partner of r.practicePartners ?? []) {
+      closureIds.add(partner);
+    }
     for (const h of r.history ?? []) {
       if (h?.opponentId) closureIds.add(h.opponentId);
     }
-    for (const key of Object.keys(r.h2h ?? {})) closureIds.add(key);
+    for (const key of Object.keys(r.h2h ?? {})) {
+      closureIds.add(key);
+    }
   }
   const standingsMini: Record<string, unknown> = {};
   if (basho?.standings) {
