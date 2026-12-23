@@ -52,7 +52,7 @@ describe("ts7ast adapter contract", () => {
     await withSourceFile("probe.ts", BASIC_SRC, (sf) => {
       expect(isVariableStatement(sf.statements[0])).toBe(true);
       expect(isFunctionDeclaration(sf.statements[1])).toBe(true);
-      expect(isVariableStatement(sf.statements[4])).toBe(true);
+      expect(isVariableStatement(sf.statements[3])).toBe(true);
       expect(isCallExpression(sf.statements[0])).toBe(false);
     });
   });
@@ -90,10 +90,11 @@ describe("ts7ast adapter contract", () => {
   it("parent chains are intact from deep nodes to the source file", async () => {
     await withSourceFile("probe.ts", BASIC_SRC, (sf) => {
       const varStmt = sf.statements[0];
-      const decl = (varStmt as { declarationList: { declarations: { parent: unknown }[] } })
+      const decl = (varStmt as never as { declarationList: { declarations: { parent: unknown }[] } })
         .declarationList.declarations[0];
       expect(decl.parent).toBeDefined();
-      let node = decl as { parent?: { kind: number; parent?: unknown } };
+      let node: { kind?: number; parent?: { kind: number; parent?: unknown } | undefined } =
+        decl as never;
       let depth = 0;
       while (node.parent) {
         node = node.parent as typeof node;
@@ -142,10 +143,10 @@ describe("ts7ast adapter contract", () => {
     await withSourceFile("probe.ts", "const a = {} as any;\nconst b = x!;\n", (sf) => {
       const asDecl = (sf.statements[0] as never as { declarationList: { declarations: { initializer: unknown }[] } })
         .declarationList.declarations[0];
-      expect(isAsExpression(asDecl.initializer)).toBe(true);
+      expect(isAsExpression(asDecl.initializer as never)).toBe(true);
       const nnDecl = (sf.statements[1] as never as { declarationList: { declarations: { initializer: unknown }[] } })
         .declarationList.declarations[0];
-      expect(isNonNullExpression(nnDecl.initializer)).toBe(true);
+      expect(isNonNullExpression(nnDecl.initializer as never)).toBe(true);
     });
   });
 
@@ -153,31 +154,31 @@ describe("ts7ast adapter contract", () => {
     await withSourceFile("probe.ts", 'import { z } from "mod";', (sf) => {
       const imp = sf.statements[0];
       expect(isImportDeclaration(imp)).toBe(true);
-      const spec = (imp as { moduleSpecifier: unknown }).moduleSpecifier;
-      expect(isStringLiteral(spec)).toBe(true);
+      const spec = (imp as never as { moduleSpecifier: unknown }).moduleSpecifier;
+      expect(isStringLiteral(spec as never)).toBe(true);
     });
   });
 
   it("export declaration / named exports classification", async () => {
     await withSourceFile("probe.ts", "export { a, b as c };", (sf) => {
       expect(isExportDeclaration(sf.statements[0])).toBe(true);
-      const clause = (sf.statements[0] as { exportClause: unknown }).exportClause;
-      expect(isNamedExports(clause)).toBe(true);
+      const clause = (sf.statements[0] as never as { exportClause: unknown }).exportClause;
+      expect(isNamedExports(clause as never)).toBe(true);
     });
   });
 
   it("isParameterDeclaration renamed guard works", async () => {
     await withSourceFile("probe.ts", BASIC_SRC, (sf) => {
-      const fn = sf.statements[1] as { parameters: unknown[] };
+      const fn = sf.statements[1] as never as { parameters: unknown[] };
       expect(fn.parameters.length).toBe(2);
-      expect(isParameterDeclaration(fn.parameters[0])).toBe(true);
+      expect(isParameterDeclaration(fn.parameters[0] as never)).toBe(true);
     });
   });
 
   it("isPropertySignatureDeclaration renamed guard works", async () => {
     await withSourceFile("probe.ts", "interface I { a: number; }", (sf) => {
-      const members = (sf.statements[0] as { members: unknown[] }).members;
-      expect(isPropertySignatureDeclaration(members[0])).toBe(true);
+      const members = (sf.statements[0] as never as { members: unknown[] }).members;
+      expect(isPropertySignatureDeclaration(members[0] as never)).toBe(true);
     });
   });
 
@@ -208,7 +209,7 @@ function documented(alpha: number, beta: string): number { return alpha; }
     await withSourceFile("probe.ts", "const x = 1;", (sf) => {
       const decl = (sf.statements[0] as never as { declarationList: { declarations: { name: unknown }[] } })
         .declarationList.declarations[0];
-      expect(isIdentifier(decl.name)).toBe(true);
+      expect(isIdentifier(decl.name as never)).toBe(true);
     });
   });
 
