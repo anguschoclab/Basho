@@ -131,3 +131,48 @@ estimated (which included the non-relocatable chainRegistry 42.6kB) nor the
 ~70kB bout-only top-file figure. Individual module disposition (interview/
 ceremony may have non-bout consumers) is Phase-2/3 inventory work in the
 approved relocation program.
+
+## Resolution 2026-12-23 — program CLOSED: events landed, bout relocation declined (status quo)
+
+The relocation program executed through measurement-driven completion and is
+closed by user decision:
+
+**Landed:**
+- **Phase 0** — sunset re-baseline (cap 1.25MB→1.35MB) + full-surface census.
+- **Phase 1 — events surface** (`ab39a7e82`): eventPresentation fully excised
+  from the worker (22.2kB→0.0kB attribution; artifact 1,220,474→1,200,477,
+  −19,997 bytes net). Events ship structured-only across the worker boundary;
+  `data._names` enrichment at apply time; all text resolution render-side via
+  `resolveEventText`. Dedupe re-keyed onto structured-content hash (strictly
+  more precise — documented behavioral improvement). Verified by the
+  byte-for-byte matrix oracle (93/93 over frozen pre-relocation reference vs
+  snapshot resolution, 26 combos / ~90 real payload instances) plus the
+  reframed corpus-characterization drift tripwire.
+
+**Declined — bout narrative (user call, 2026-12-23):** the relocation premise
+inverted under measurement. Bit-exact input capture weighs ~22KB/bout
+(~14MB/basho serialized — composition: thin standings-scan closure 9.4KB,
+heya entities 2.9KB, events 2.3KB, standings 2KB) vs ~4–5KB/bout for the
+frozen text it replaces — persistence-oriented snapshots are never
+cost-positive even optimally slimmed, and participant history arrays are an
+unbounded time bomb. The alternatives were ephemeral narrative (exact for
+current basho; archived-bout context beats degrade or suppress — contextual
+lines are ~70% of text volume and the career page's notable-bout highlights
+are the casualty) vs status quo. User chose status quo: exact historical
+prose is part of the game's soul, frozen text costs nothing not already
+being paid, and post-re-baseline headroom (~150kB at ~3kB/day) is months
+of runway. Bout narrative stays in-worker; the 94.0kB surface remains.
+
+**Residual artifacts (zero runtime cost):** capture/resolution machinery
+(`src/engine/bout/narrativeSnapshot.ts`, `src/presenters/boutNarrativeResolution.ts`)
+remains committed but UNWIRED, oracle-verified (byte-identical mass in-vivo
+regeneration; JSON-round-trip invariant), as the documented implementation
+path if the calculus ever changes — e.g. save-path compression making
+duplication cheap, or ephemeral narrative becoming acceptable. The wiring is
+a documented 2-line enablement in boutResolver. The input schema + read-set
+teeth test (`narrativeInputReadSet.test.ts` — proxy instrumentation proving
+generation reads nothing outside the schema) remain as permanent guards.
+
+**Future bundle pressure** should pivot to non-narrative weight: the largest
+remaining composition groups are engine/npc (120.2kB), engine/bout(other)
+(117.6kB — physics/kimarite, not narrative), and engine/generation (93.1kB).
