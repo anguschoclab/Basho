@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1430
+    "fileCount": 1434
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 18,
+    "assertionNever": 20,
     "assertionUnknown": 1,
     "unknownDoubleAssertion": 14,
     "anyParameter": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 32,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 19961,
+    "expectCalls": 20018,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -10171,6 +10171,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/bard/BardEngine.lanes.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 2,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 6,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/bard/archive.deadcode.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -11850,6 +11873,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/bout/boutNarrative.scanBeats.characterization.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/bout/boutNarrative.stats.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -13342,6 +13388,52 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 19,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/bout/narrative/boutDayContext.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 18,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/bout/narrative/historyScans.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 23,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -32919,5 +33011,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-23T02:52:28.389Z"
+  "generatedAt": "2026-12-23T11:04:58.114Z"
 }

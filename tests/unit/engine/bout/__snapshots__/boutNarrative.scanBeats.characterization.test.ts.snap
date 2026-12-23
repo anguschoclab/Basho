@@ -1,0 +1,1171 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`collapse_shadow characterization > previous basho closed on a long skid, rebounding now 1`] = `
+[
+  {
+    "id": "test-bout-opening-0",
+    "phase": "opening",
+    "tags": [],
+    "text": "Day 6 begins under the suspended roof of the Ryogoku Kokugikan.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-1",
+    "phase": "opening",
+    "tags": [
+      "rivalry",
+    ],
+    "text": "These two are meeting for the very first time in the ring.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-2",
+    "phase": "opening",
+    "tags": [
+      "dominant",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] Extends Win Streak to 5",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-3",
+    "phase": "pre_bout",
+    "tags": [],
+    "text": "We have a battle of winning records today — Rikishi r-east (5 wins) meets Rikishi r-west (3 wins).",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-4",
+    "phase": "pre_bout",
+    "tags": [],
+    "text": "Tactical intrigue as hybrid meets hybrid in this matchup.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-5",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-6",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-7",
+    "phase": "pre_bout",
+    "tags": [
+      "tournament_context",
+    ],
+    "text": "Day 6 — the tournament is heating up and the contenders are separating from the pack.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-8",
+    "phase": "pre_bout",
+    "tags": [
+      "title_stakes",
+      "yusho_race",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] is still chasing his first career yusho — and the door is open this tournament.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-9",
+    "phase": "pre_bout",
+    "tags": [
+      "collapse_shadow",
+      "comeback",
+    ],
+    "text": "After ending last tournament on a 5-bout skid, [[rikishi:r-east:Rikishi r-east]] is answering every question this time around.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-entrance-10",
+    "phase": "entrance",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] steps onto the dohyo—greeted warmly.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-11",
+    "phase": "ritual",
+    "tags": [],
+    "text": "Salt flies across the clay — a moment of centering.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-12",
+    "phase": "ritual",
+    "tags": [],
+    "text": "They crouch at the shikiri-sen. The crowd holds its breath.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-tachiai-13",
+    "phase": "tachiai",
+    "tags": [],
+    "text": "The fan drops. A commanding tachi from both men.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-finish-14",
+    "phase": "finish",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] wins the race to the mawashi right off the tachiai and never lets [[rikishi:r-west:Rikishi r-west]] set his feet, walking him out chest to chest. Yorikiri.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ceremony-15",
+    "phase": "ceremony",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] returns to the center, offering the respectful bow.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-16",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] could find no answer. [[rikishi:r-east:Rikishi r-east]] controls the bout from start to finish.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-17",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] adds another white star, improving to 6-0.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-18",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] drops to 3-3.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-19",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "How do you feel picking up a victory in your makuuchi debut?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-20",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-21",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-22",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-23",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-24",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I'm pleased with the result. Yorikiri was the right technique today."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-25",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": "How do you stay motivated when you've achieved so much?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-26",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": ""I've been staying on the attack. That's been working for me."",
+    "voice": "formal",
+  },
+]
+`;
+
+exports[`demotion_watch characterization > bottom-ranked maegashira with make-koshi clinched 1`] = `
+[
+  {
+    "id": "test-bout-opening-0",
+    "phase": "opening",
+    "tags": [],
+    "text": "Day 12 begins under the suspended roof of the Ryogoku Kokugikan.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-1",
+    "phase": "opening",
+    "tags": [
+      "rivalry",
+    ],
+    "text": "These two are meeting for the very first time in the ring.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-2",
+    "phase": "opening",
+    "tags": [
+      "dominant",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] Extends Win Streak to 6",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-3",
+    "phase": "pre_bout",
+    "tags": [],
+    "text": "A chance for Rikishi r-west (6-5) to turn things around against the favored Rikishi r-east (4-8).",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-4",
+    "phase": "pre_bout",
+    "tags": [
+      "kachi_koshi",
+    ],
+    "text": "Rikishi r-west needs 2 more wins for kachi-koshi.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-5",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-6",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-7",
+    "phase": "pre_bout",
+    "tags": [
+      "tournament_context",
+    ],
+    "text": "Entering the home stretch on day 12 — expect plenty more twists and turns before we crown our champion.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-8",
+    "phase": "pre_bout",
+    "tags": [
+      "title_stakes",
+      "yusho_race",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] is still chasing his first career yusho — and the door is open this tournament.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-9",
+    "phase": "pre_bout",
+    "tags": [
+      "demotion_watch",
+      "make_koshi",
+    ],
+    "text": "With make-koshi confirmed and no ground left to give, [[rikishi:r-east:Rikishi r-east]] appears bound for Juryo.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-entrance-10",
+    "phase": "entrance",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] steps onto the dohyo—greeted warmly.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-11",
+    "phase": "ritual",
+    "tags": [],
+    "text": "Salt flies across the clay — a moment of centering.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-12",
+    "phase": "ritual",
+    "tags": [],
+    "text": "They crouch at the shikiri-sen. The crowd holds its breath.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-tachiai-13",
+    "phase": "tachiai",
+    "tags": [],
+    "text": "The fan drops. A commanding tachi from both men.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-finish-14",
+    "phase": "finish",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] wins the race to the mawashi right off the tachiai and never lets [[rikishi:r-west:Rikishi r-west]] set his feet, walking him out chest to chest. Yorikiri.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ceremony-15",
+    "phase": "ceremony",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] returns to the center, offering the respectful bow.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-16",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] could find no answer. [[rikishi:r-east:Rikishi r-east]] controls the bout from start to finish.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-17",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] adds another white star, improving to 5-8.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-18",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] drops to 6-6.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-19",
+    "phase": "post_bout",
+    "tags": [
+      "pride_win",
+    ],
+    "text": "There's no quit in [[rikishi:r-east:Rikishi r-east]] — already saddled with a losing record, he battles on to claim his 5th victory.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-20",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Only a few days left — what kind of sumo do you intend to show?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-21",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-22",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "With the tournament entering its final days, what will you focus on?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-23",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-24",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "With the tournament entering its final days, what will you focus on?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-25",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I'm pleased with the result. Yorikiri was the right technique today."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-26",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": "How do you stay motivated when you've achieved so much?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-27",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": ""I've been staying on the attack. That's been working for me."",
+    "voice": "formal",
+  },
+]
+`;
+
+exports[`elite_scalp_streak characterization > elite victim follows an earlier elite scalp this basho 1`] = `
+[
+  {
+    "id": "test-bout-opening-0",
+    "phase": "opening",
+    "tags": [],
+    "text": "Day 9 begins under the suspended roof of the Ryogoku Kokugikan.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-opening-1",
+    "phase": "opening",
+    "tags": [
+      "rivalry",
+    ],
+    "text": "These two are meeting for the very first time in the ring.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-opening-2",
+    "phase": "opening",
+    "tags": [
+      "dominant",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] Extends Win Streak to 7",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-3",
+    "phase": "pre_bout",
+    "tags": [],
+    "text": "We have a battle of winning records today — Rikishi r-east (5 wins) meets Rikishi r-west (7 wins).",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-4",
+    "phase": "pre_bout",
+    "tags": [
+      "kachi_koshi",
+    ],
+    "text": "Rikishi r-west needs 1 more win for kachi-koshi.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-5",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-6",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-7",
+    "phase": "pre_bout",
+    "tags": [
+      "tournament_context",
+    ],
+    "text": "Day 9 — the tournament is heating up and the contenders are separating from the pack.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-pre_bout-8",
+    "phase": "pre_bout",
+    "tags": [
+      "title_stakes",
+      "yusho_race",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] is still chasing his first career yusho — and the door is open this tournament.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-entrance-9",
+    "phase": "entrance",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] steps onto the dohyo—greeted warmly.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-ritual-10",
+    "phase": "ritual",
+    "tags": [],
+    "text": "Salt flies across the clay — a moment of centering.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-ritual-11",
+    "phase": "ritual",
+    "tags": [],
+    "text": "They crouch at the shikiri-sen. The crowd holds its breath.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-tachiai-12",
+    "phase": "tachiai",
+    "tags": [],
+    "text": "The fan drops. A commanding tachi from both men.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-finish-13",
+    "phase": "finish",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] wins the race to the mawashi right off the tachiai and never lets [[rikishi:r-west:Rikishi r-west]] set his feet, walking him out chest to chest. Yorikiri.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-ceremony-14",
+    "phase": "ceremony",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] lingers at the center, soaking in the roar of the crowd.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-closing-15",
+    "phase": "closing",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] accepts the win with stoic grace. A true warrior.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-post_bout-16",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] could find no answer. [[rikishi:r-east:Rikishi r-east]] controls the bout from start to finish.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-post_bout-17",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] adds another white star, improving to 6-3.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-post_bout-18",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] drops to 7-3.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-post_bout-19",
+    "phase": "post_bout",
+    "tags": [
+      "elite_scalp_streak",
+      "upset",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] topples another elite — consecutive victories over the sport's biggest names.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-post_bout-20",
+    "phase": "post_bout",
+    "tags": [
+      "kachi_koshi",
+      "kachi_denied",
+    ],
+    "text": "Not today: [[rikishi:r-east:Rikishi r-east]] spoils the celebration and keeps [[rikishi:r-west:Rikishi r-west]] one win short of kachi-koshi on day 9.",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-21",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "How do you feel picking up a victory in your makuuchi debut?",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-22",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-23",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-24",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-25",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-26",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I'm pleased with the result. Yorikiri was the right technique today."",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-27",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "How do you feel picking up a victory in your makuuchi debut?",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-28",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-29",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": "How do you stay motivated when you've achieved so much?",
+    "voice": "dramatic",
+  },
+  {
+    "id": "test-bout-interview-30",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": ""I've been staying on the attack. That's been working for me."",
+    "voice": "dramatic",
+  },
+]
+`;
+
+exports[`stars_align characterization > day 1 with all sanyaku healthy 1`] = `
+[
+  {
+    "id": "test-bout-opening-0",
+    "phase": "opening",
+    "tags": [],
+    "text": "Day 1 begins under the suspended roof of the Ryogoku Kokugikan.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-opening-1",
+    "phase": "opening",
+    "tags": [
+      "rivalry",
+    ],
+    "text": "These two are meeting for the very first time in the ring.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-pre_bout-2",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-pre_bout-3",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "A young [[rikishi:r-west:Rikishi r-west]] finds his footing in the professional ranks.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-pre_bout-4",
+    "phase": "pre_bout",
+    "tags": [
+      "tournament_context",
+    ],
+    "text": "Day one of the basho. Fifteen days of sumo ahead.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-pre_bout-5",
+    "phase": "pre_bout",
+    "tags": [
+      "title_stakes",
+      "yusho_race",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] is still chasing his first career yusho — and the door is open this tournament.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-pre_bout-6",
+    "phase": "pre_bout",
+    "tags": [
+      "stars_align",
+      "tournament_context",
+    ],
+    "text": "A rare basho with every star healthy and ready to go from day one.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-entrance-7",
+    "phase": "entrance",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] steps onto the dohyo—greeted warmly.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-ritual-8",
+    "phase": "ritual",
+    "tags": [],
+    "text": "They crouch at the shikiri-sen. The crowd holds its breath.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-tachiai-9",
+    "phase": "tachiai",
+    "tags": [],
+    "text": "The fan drops. A commanding tachi from both men.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-finish-10",
+    "phase": "finish",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] wins the race to the mawashi right off the tachiai and never lets [[rikishi:r-west:Rikishi r-west]] set his feet, walking him out chest to chest. Yorikiri.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-ceremony-11",
+    "phase": "ceremony",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] returns to the center, offering the respectful bow.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-post_bout-12",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] could find no answer. [[rikishi:r-east:Rikishi r-east]] controls the bout from start to finish.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-post_bout-13",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] adds another white star, improving to 1-0.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-post_bout-14",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] drops to 0-1.",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-15",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "How do you feel picking up a victory in your makuuchi debut?",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-16",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-17",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-18",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-19",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Were you nervous going up as a makuuchi fighter?",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-20",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I'm pleased with the result. Yorikiri was the right technique today."",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-21",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": "How do you stay motivated when you've achieved so much?",
+    "voice": "understated",
+  },
+  {
+    "id": "test-bout-interview-22",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": ""I've been staying on the attack. That's been working for me."",
+    "voice": "understated",
+  },
+]
+`;
+
+exports[`week_two_surge characterization > 0-3 start then second-week wins 1`] = `
+[
+  {
+    "id": "test-bout-opening-0",
+    "phase": "opening",
+    "tags": [],
+    "text": "Day 12 begins under the suspended roof of the Ryogoku Kokugikan.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-1",
+    "phase": "opening",
+    "tags": [
+      "rivalry",
+    ],
+    "text": "These two are meeting for the very first time in the ring.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-opening-2",
+    "phase": "opening",
+    "tags": [
+      "dominant",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] Extends Win Streak to 7",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-3",
+    "phase": "pre_bout",
+    "tags": [],
+    "text": "A chance for Rikishi r-west (7-4) to turn things around against the favored Rikishi r-east (5-6).",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-4",
+    "phase": "pre_bout",
+    "tags": [
+      "kachi_koshi",
+    ],
+    "text": "Rikishi r-west needs 1 more win for kachi-koshi.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-5",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-6",
+    "phase": "pre_bout",
+    "tags": [
+      "rookie",
+    ],
+    "text": "[[rikishi:r-west:Rikishi r-west]] takes the dohyo early in his career — 0 bouts in, the future stretches ahead.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-7",
+    "phase": "pre_bout",
+    "tags": [
+      "tournament_context",
+    ],
+    "text": "Entering the home stretch on day 12 — expect plenty more twists and turns before we crown our champion.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-8",
+    "phase": "pre_bout",
+    "tags": [
+      "title_stakes",
+      "yusho_race",
+    ],
+    "text": "[[rikishi:r-east:Rikishi r-east]] is still chasing his first career yusho — and the door is open this tournament.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-pre_bout-9",
+    "phase": "pre_bout",
+    "tags": [
+      "week_two_surge",
+      "comeback",
+    ],
+    "text": "After a disastrous opening week, [[rikishi:r-east:Rikishi r-east]] has won 4 in the second half of the basho.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-entrance-10",
+    "phase": "entrance",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] steps onto the dohyo—greeted warmly.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-11",
+    "phase": "ritual",
+    "tags": [],
+    "text": "Salt flies across the clay — a moment of centering.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ritual-12",
+    "phase": "ritual",
+    "tags": [],
+    "text": "They crouch at the shikiri-sen. The crowd holds its breath.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-tachiai-13",
+    "phase": "tachiai",
+    "tags": [],
+    "text": "The fan drops. A commanding tachi from both men.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-finish-14",
+    "phase": "finish",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] wins the race to the mawashi right off the tachiai and never lets [[rikishi:r-west:Rikishi r-west]] set his feet, walking him out chest to chest. Yorikiri.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-ceremony-15",
+    "phase": "ceremony",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] returns to the center, offering the respectful bow.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-16",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] could find no answer. [[rikishi:r-east:Rikishi r-east]] controls the bout from start to finish.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-17",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-east:Rikishi r-east]] adds another white star, improving to 6-6.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-18",
+    "phase": "post_bout",
+    "tags": [],
+    "text": "[[rikishi:r-west:Rikishi r-west]] drops to 7-5.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-post_bout-19",
+    "phase": "post_bout",
+    "tags": [
+      "kachi_koshi",
+      "kachi_denied",
+    ],
+    "text": "Not today: [[rikishi:r-east:Rikishi r-east]] spoils the celebration and keeps [[rikishi:r-west:Rikishi r-west]] one win short of kachi-koshi on day 12.",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-20",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "Only a few days left — what kind of sumo do you intend to show?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-21",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-22",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "With the tournament entering its final days, what will you focus on?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-23",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I stayed focused on my game plan and it worked out."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-24",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": "With the tournament entering its final days, what will you focus on?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-25",
+    "phase": "interview",
+    "tags": [
+      "interview",
+    ],
+    "text": ""I'm pleased with the result. Yorikiri was the right technique today."",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-26",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": "How do you stay motivated when you've achieved so much?",
+    "voice": "formal",
+  },
+  {
+    "id": "test-bout-interview-27",
+    "phase": "interview",
+    "tags": [
+      "interview",
+      "career_phase",
+    ],
+    "text": ""I've been staying on the attack. That's been working for me."",
+    "voice": "formal",
+  },
+]
+`;
