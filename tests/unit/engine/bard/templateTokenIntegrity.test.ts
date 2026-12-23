@@ -1,9 +1,106 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, basename } from "node:path";
-import ts from "typescript";
+import {
+  retainParsedFiles,
+  forEachChild,
+  isAsExpression,
+  isBinaryExpression,
+  isBlock,
+  isCallExpression,
+  isCaseClause,
+  isConditionalExpression,
+  isConstructorDeclaration,
+  isDefaultClause,
+  isElementAccessExpression,
+  isFunctionDeclaration,
+  isFunctionExpression,
+  isArrowFunction,
+  isGetAccessorDeclaration,
+  isIdentifier,
+  isLiteralTypeNode,
+  isMethodDeclaration,
+  isNoSubstitutionTemplateLiteral,
+  isNumericLiteral,
+  isObjectBindingPattern,
+  isObjectLiteralExpression,
+  isParameterDeclaration,
+  isParenthesizedExpression,
+  isParenthesizedTypeNode,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isPropertySignatureDeclaration,
+  isSatisfiesExpression,
+  isSetAccessorDeclaration,
+  isShorthandPropertyAssignment,
+  isSourceFile,
+  isSpreadAssignment,
+  isStringLiteral,
+  isTemplateExpression,
+  isTypeAliasDeclaration,
+  isTypeLiteralNode,
+  isTypeReferenceNode,
+  isUnionTypeNode,
+  isVariableDeclaration,
+  SyntaxKind,
+  type Node,
+  type SourceFile,
+} from "../../../../scripts/audit/lib/ts7ast";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
+
+// ─── TS7 node access helpers ────────────────────────────────────────────────
+// TS7 nodes are opaque typed objects; guards are not null-safe. These helpers
+// keep the extraction logic readable without per-site structural casts.
+type MaybeNode = Node | undefined;
+function prop(node: MaybeNode, key: string): MaybeNode {
+  return node ? (node as unknown as Record<string, MaybeNode>)[key] : undefined;
+}
+function nodesProp(node: MaybeNode, key: string): Node[] {
+  return ((node as unknown as Record<string, Node[] | undefined>)?.[key]) ?? [];
+}
+function argsOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "arguments");
+}
+function paramsOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "parameters");
+}
+function propsOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "properties");
+}
+function elementsOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "elements");
+}
+function membersOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "members");
+}
+function typesOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "types");
+}
+function spansOf(node: MaybeNode): Node[] {
+  return nodesProp(node, "templateSpans");
+}
+function textOf(node: MaybeNode): string {
+  return (node as unknown as { text?: string })?.text ?? "";
+}
+function exprOf(node: MaybeNode): MaybeNode {
+  return prop(node, "expression");
+}
+function nameNodeOf(node: MaybeNode): MaybeNode {
+  return prop(node, "name");
+}
+function initOf(node: MaybeNode): MaybeNode {
+  return prop(node, "initializer");
+}
+function typeNodeOf(node: MaybeNode): MaybeNode {
+  return prop(node, "type");
+}
+function parentOf(node: MaybeNode): MaybeNode {
+  return node ? (node as unknown as { parent?: Node }).parent : undefined;
+}
+function kindOf(node: MaybeNode, key: string): number {
+  return (prop(node, key) as unknown as { kind?: number })?.kind ?? 0;
+}
 
 /**
  * Exhaustive template-integrity sweep.
@@ -59,39 +156,55 @@ for (const file of readdirSync(DOMAINS_DIR).filter((f) => f.endsWith(".json"))) 
 // Source index (parsed once)
 // ---------------------------------------------------------------------------
 
-const sourceFiles: ts.SourceFile[] = [];
-
-function walkDir(dir: string): void {
+// TS7 parsing is async-only, so the engine-wide source index is built with a
+// top-level await — a vitest collection pattern already used elsewhere in this
+// repo's suite (tests/unit/engine/worker/). Everything downstream of the await
+// is the same synchronous extraction as the TS6 version.
+function collectEnginePaths(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== "__tests__") walkDir(full);
+      if (entry.name !== "__tests__") walkDir2(full, out);
     } else if (entry.name.endsWith(".ts") && !entry.name.includes(".test.")) {
-      sourceFiles.push(
-        ts.createSourceFile(full, readFileSync(full, "utf-8"), ts.ScriptTarget.Latest, true)
-      );
+      out.push(full);
     }
   }
+  return out;
 }
-walkDir(ENGINE_DIR);
+// alias kept separate so the recursion above reads identically to the TS6 original
+const walkDir2 = collectEnginePaths;
 
-function forEachNode(root: ts.Node, visit: (n: ts.Node) => void): void {
+const enginePaths = collectEnginePaths(ENGINE_DIR);
+const { sourceFiles } = await retainParsedFiles(
+  enginePaths.map((p) => ({ fileName: p, text: readFileSync(p, "utf-8") })),
+);
+
+function forEachNode(root: Node, visit: (n: Node) => void): void {
   visit(root);
-  ts.forEachChild(root, (c) => forEachNode(c, visit));
+  forEachChild(root, (c) => {
+    forEachNode(c, visit);
+    return undefined;
+  });
 }
 
 /** All string literals in `type X = "a" | "b"` alias declarations across sources. */
+const typeUnionLiteralsCache = new Map<string, string[]>();
 function typeUnionLiterals(alias: string): string[] {
+  const cached = typeUnionLiteralsCache.get(alias);
+  if (cached) return cached;
   const out: string[] = [];
   for (const sf of sourceFiles) {
-    forEachNode(sf, (n) => {
-      if (ts.isTypeAliasDeclaration(n) && n.name.text === alias) {
-        forEachNode(n.type, (t) => {
-          if (ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal)) out.push(t.literal.text);
+    forEachNode(sf as unknown as Node, (n) => {
+      if (isTypeAliasDeclaration(n) && textOf(nameNodeOf(n)) === alias) {
+        const tn = typeNodeOf(n);
+        if (tn) forEachNode(tn, (t) => {
+          const lit = prop(t, "literal");
+          if (isLiteralTypeNode(t) && lit && isStringLiteral(lit)) out.push(textOf(lit));
         });
       }
     });
   }
+  typeUnionLiteralsCache.set(alias, out);
   return out;
 }
 
@@ -100,41 +213,58 @@ function typeUnionLiterals(alias: string): string[] {
  * sources — covers named-args call conventions (e.g. `templatePath: "…"`) and
  * config-map entries (e.g. narrativeEventMap `titlePath`/`summaryPath`).
  */
+const propertyLiteralValuesCache = new Map<string, string[]>();
 function propertyLiteralValues(name: string): string[] {
+  const cached = propertyLiteralValuesCache.get(name);
+  if (cached) return cached;
   const out: string[] = [];
   for (const sf of sourceFiles) {
-    forEachNode(sf, (n) => {
+    forEachNode(sf as unknown as Node, (n) => {
+      const nn = nameNodeOf(n);
+      const init = initOf(n);
       if (
-        ts.isPropertyAssignment(n) &&
-        (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name)) &&
-        n.name.text === name &&
-        ts.isStringLiteral(n.initializer)
+        isPropertyAssignment(n) &&
+        nn &&
+        (isIdentifier(nn) || isStringLiteral(nn)) &&
+        textOf(nn) === name &&
+        init &&
+        isStringLiteral(init)
       ) {
-        out.push(n.initializer.text);
+        out.push(textOf(init));
       }
     });
   }
+  propertyLiteralValuesCache.set(name, out);
   return out;
 }
 
 /** Object literal bound to an identifier (module-level const or local decl). */
-function objectLiteralFor(name: string): ts.ObjectLiteralExpression | undefined {
+const objectLiteralForCache = new Map<string, MaybeNode>();
+function objectLiteralFor(name: string): MaybeNode {
+  if (objectLiteralForCache.has(name)) return objectLiteralForCache.get(name);
   for (const sf of sourceFiles) {
-    let found: ts.ObjectLiteralExpression | undefined;
-    forEachNode(sf, (n) => {
+    let found: MaybeNode;
+    forEachNode(sf as unknown as Node, (n) => {
+      const nn = nameNodeOf(n);
+      const init = initOf(n);
       if (
         !found &&
-        ts.isVariableDeclaration(n) &&
-        ts.isIdentifier(n.name) &&
-        n.name.text === name &&
-        n.initializer &&
-        ts.isObjectLiteralExpression(n.initializer)
+        isVariableDeclaration(n) &&
+        nn &&
+        isIdentifier(nn) &&
+        textOf(nn) === name &&
+        init &&
+        isObjectLiteralExpression(init)
       ) {
-        found = n.initializer;
+        found = init;
       }
     });
-    if (found) return found;
+    if (found) {
+      objectLiteralForCache.set(name, found);
+      return found;
+    }
   }
+  objectLiteralForCache.set(name, undefined);
   return undefined;
 }
 
@@ -168,54 +298,56 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function isFunctionLike(n: ts.Node): boolean {
+function isFunctionLike(n: Node): boolean {
   return (
-    ts.isFunctionDeclaration(n) ||
-    ts.isFunctionExpression(n) ||
-    ts.isArrowFunction(n) ||
-    ts.isMethodDeclaration(n) ||
-    ts.isConstructorDeclaration(n) ||
-    ts.isGetAccessorDeclaration(n) ||
-    ts.isSetAccessorDeclaration(n)
+    isFunctionDeclaration(n) ||
+    isFunctionExpression(n) ||
+    isArrowFunction(n) ||
+    isMethodDeclaration(n) ||
+    isConstructorDeclaration(n) ||
+    isGetAccessorDeclaration(n) ||
+    isSetAccessorDeclaration(n)
   );
 }
 
-function enclosingFunction(node: ts.Node): ts.Node | undefined {
-  let cur: ts.Node | undefined = node.parent;
+function enclosingFunction(node: Node): MaybeNode {
+  let cur = parentOf(node);
   while (cur) {
-    if (isFunctionLike(cur) || ts.isSourceFile(cur)) return cur;
-    cur = cur.parent;
+    if (isFunctionLike(cur) || isSourceFile(cur)) return cur;
+    cur = parentOf(cur);
   }
   return undefined;
 }
 
-function enclosingBlock(node: ts.Node): ts.Node | undefined {
-  let cur: ts.Node | undefined = node.parent;
+function enclosingBlock(node: Node): MaybeNode {
+  let cur = parentOf(node);
   while (cur) {
-    if (ts.isBlock(cur) || ts.isSourceFile(cur) || ts.isCaseClause(cur) || ts.isDefaultClause(cur))
+    if (isBlock(cur) || isSourceFile(cur) || isCaseClause(cur) || isDefaultClause(cur))
       return cur;
-    cur = cur.parent;
+    cur = parentOf(cur);
   }
   return undefined;
 }
 
-function isAncestor(ancestor: ts.Node, node: ts.Node): boolean {
-  let cur: ts.Node | undefined = node.parent;
+function isAncestor(ancestor: Node, node: Node): boolean {
+  let cur = parentOf(node);
   while (cur) {
     if (cur === ancestor) return true;
-    cur = cur.parent;
+    cur = parentOf(cur);
   }
   return false;
 }
 
 /** Union literals from a TypeNode ("a" | "b" | Alias). */
-function literalsFromTypeNode(t: ts.TypeNode | undefined): string[] {
+function literalsFromTypeNode(t: MaybeNode): string[] {
   if (!t) return [];
-  if (ts.isUnionTypeNode(t)) return t.types.flatMap(literalsFromTypeNode);
-  if (ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal)) return [t.literal.text];
-  if (ts.isParenthesizedTypeNode(t)) return literalsFromTypeNode(t.type);
-  if (ts.isTypeReferenceNode(t) && ts.isIdentifier(t.typeName)) {
-    return typeUnionLiterals(t.typeName.text);
+  if (isUnionTypeNode(t)) return typesOf(t).flatMap(literalsFromTypeNode);
+  const lit = prop(t, "literal");
+  if (isLiteralTypeNode(t) && lit && isStringLiteral(lit)) return [textOf(lit)];
+  if (isParenthesizedTypeNode(t)) return literalsFromTypeNode(typeNodeOf(t));
+  const typeName = prop(t, "typeName");
+  if (isTypeReferenceNode(t) && typeName && isIdentifier(typeName)) {
+    return typeUnionLiterals(textOf(typeName));
   }
   return [];
 }
@@ -226,27 +358,35 @@ function literalsFromTypeNode(t: ts.TypeNode | undefined): string[] {
  * `({ name }: { name: "a" | "b" })`, or a `const { name } = args` where
  * `args` is a param annotated `{ name: "a" | "b" }`.
  */
-function paramUnionLiterals(scope: ts.Node, name: string): string[] {
-  let fn = scope;
-  while (fn && !isFunctionLike(fn)) fn = fn.parent!;
+function paramUnionLiterals(scope: Node, name: string): string[] {
+  let fn: MaybeNode = scope;
+  while (fn && !isFunctionLike(fn)) fn = parentOf(fn);
   if (!fn || !isFunctionLike(fn)) return [];
-  for (const p of (fn as ts.FunctionLikeDeclaration).parameters) {
+  for (const p of paramsOf(fn)) {
+    const pName = nameNodeOf(p);
     // positional param
-    if (ts.isIdentifier(p.name) && p.name.text === name) {
-      const lits = literalsFromTypeNode(p.type);
+    if (pName && isIdentifier(pName) && textOf(pName) === name) {
+      const lits = literalsFromTypeNode(typeNodeOf(p));
       if (lits.length) return lits;
     }
     // destructured param: ({ name }: { name: union })
-    if (ts.isObjectBindingPattern(p.name)) {
-      const elem = p.name.elements.find((e) => ts.isIdentifier(e.name) && e.name.text === name);
-      if (elem && p.type && ts.isTypeLiteralNode(p.type)) {
-        const member = p.type.members.find(
-          (m) =>
-            ts.isPropertySignature(m) &&
-            (ts.isIdentifier(m.name) || ts.isStringLiteral(m.name)) &&
-            m.name.text === name
-        ) as ts.PropertySignature | undefined;
-        const lits = literalsFromTypeNode(member?.type);
+    if (pName && isObjectBindingPattern(pName)) {
+      const elem = elementsOf(pName).find((e) => {
+        const en = nameNodeOf(e);
+        return !!en && isIdentifier(en) && textOf(en) === name;
+      });
+      const pType = typeNodeOf(p);
+      if (elem && pType && isTypeLiteralNode(pType)) {
+        const member = membersOf(pType).find((m) => {
+          const mn = nameNodeOf(m);
+          return (
+            isPropertySignatureDeclaration(m) &&
+            !!mn &&
+            (isIdentifier(mn) || isStringLiteral(mn)) &&
+            textOf(mn) === name
+          );
+        });
+        const lits = literalsFromTypeNode(member ? typeNodeOf(member) : undefined);
         if (lits.length) return lits;
       }
     }
@@ -255,30 +395,79 @@ function paramUnionLiterals(scope: ts.Node, name: string): string[] {
 }
 
 /** All string literals inside a map object's property values (any depth). */
-function mapValueLiterals(obj: ts.ObjectLiteralExpression, memberName?: string): string[] {
+function mapValueLiterals(obj: Node, memberName?: string): string[] {
   const out: string[] = [];
-  for (const prop of obj.properties) {
-    if (!ts.isPropertyAssignment(prop)) continue;
+  for (const propNode of propsOf(obj)) {
+    if (!isPropertyAssignment(propNode)) continue;
+    const init = initOf(propNode);
     if (memberName !== undefined) {
       // collect `memberName: "lit"` inside nested entry objects
-      forEachNode(prop.initializer, (n) => {
+      if (init) forEachNode(init, (n) => {
+        const nn = nameNodeOf(n);
+        const nInit = initOf(n);
         if (
-          ts.isPropertyAssignment(n) &&
-          (ts.isIdentifier(n.name) || ts.isStringLiteral(n.name)) &&
-          n.name.text === memberName &&
-          ts.isStringLiteral(n.initializer)
+          isPropertyAssignment(n) &&
+          nn &&
+          (isIdentifier(nn) || isStringLiteral(nn)) &&
+          textOf(nn) === memberName &&
+          nInit &&
+          isStringLiteral(nInit)
         ) {
-          out.push(n.initializer.text);
+          out.push(textOf(nInit));
         }
       });
-    } else if (ts.isStringLiteral(prop.initializer)) {
-      out.push(prop.initializer.text);
+    } else if (init && isStringLiteral(init)) {
+      out.push(textOf(init));
     }
   }
   return out;
 }
 
-function identSpec(name: string, callNode: ts.Node, seen: Set<string>): PathSpec | undefined {
+interface ScopeBindings {
+  /** every VariableDeclaration of `name` in scope, unordered — position/block filters applied per query */
+  decls: Node[];
+  /** every assignment right-hand side to `name` directly in scope — position/scope filters applied per query */
+  assigns: { node: Node; right: Node }[];
+}
+const scopeBindingsCache = new WeakMap<Node, Map<string, ScopeBindings>>();
+
+/** All bindings of `name` anywhere under `scope` — position-independent, hence cacheable. */
+function collectScopeBindings(scope: Node, name: string): ScopeBindings {
+  let byName = scopeBindingsCache.get(scope);
+  if (!byName) {
+    byName = new Map();
+    scopeBindingsCache.set(scope, byName);
+  }
+  const cached = byName.get(name);
+  if (cached) return cached;
+  const bindings: ScopeBindings = { decls: [], assigns: [] };
+  forEachNode(scope, (n) => {
+    const nn = nameNodeOf(n);
+    if (
+      isVariableDeclaration(n) &&
+      nn &&
+      isIdentifier(nn) &&
+      textOf(nn) === name
+    ) {
+      bindings.decls.push(n);
+    }
+    const left = prop(n, "left");
+    if (
+      isBinaryExpression(n) &&
+      kindOf(n, "operatorToken") === SyntaxKind.EqualsToken &&
+      left &&
+      isIdentifier(left) &&
+      textOf(left) === name
+    ) {
+      const right = prop(n, "right");
+      if (right) bindings.assigns.push({ node: n, right });
+    }
+  });
+  byName.set(name, bindings);
+  return bindings;
+}
+
+function identSpec(name: string, callNode: Node, seen: Set<string>): PathSpec | undefined {
   if (seen.has(name)) return undefined;
   seen.add(name);
   const callStart = callNode.getStart();
@@ -286,37 +475,30 @@ function identSpec(name: string, callNode: ts.Node, seen: Set<string>): PathSpec
   // Walk scope chain looking for the binding.
   let scope = enclosingFunction(callNode);
   while (scope) {
-    const decls: ts.VariableDeclaration[] = [];
-    const assigns: ts.Expression[] = [];
-    forEachNode(scope, (n) => {
-      if (n === callNode) return;
-      if (n.getStart() >= callStart) return;
-      if (
-        ts.isVariableDeclaration(n) &&
-        ts.isIdentifier(n.name) &&
-        n.name.text === name &&
-        // the decl's block must contain the call (block-scoped binding)
-        isAncestor(enclosingBlock(n)!, callNode)
-      ) {
-        decls.push(n);
-      }
-      if (
-        ts.isBinaryExpression(n) &&
-        n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isIdentifier(n.left) &&
-        n.left.text === name &&
-        n.getEnd() <= callStart &&
-        enclosingFunction(n) === scope
-      ) {
-        assigns.push(n.right);
-      }
-    });
+    const collected = collectScopeBindings(scope, name);
+    // Per-query position/block filtering — exactly the TS6 semantics, but the
+    // expensive walk is amortized across every query sharing (scope, name).
+    const decls: Node[] = [];
+    const assigns: Node[] = [];
+    for (const n of collected.decls) {
+      if (n === callNode) continue;
+      if (n.getStart() >= callStart) continue;
+      const block = enclosingBlock(n);
+      // the decl's block must contain the call (block-scoped binding)
+      if (block && isAncestor(block, callNode)) decls.push(n);
+    }
+    for (const { node, right } of collected.assigns) {
+      if (node === callNode) continue;
+      if (node.getStart() >= callStart) continue;
+      if (node.getEnd() <= callStart && enclosingFunction(node) === scope) assigns.push(right);
+    }
     if (decls.length || assigns.length) {
       const spec: PathSpec = { literals: [], computed: [], patterns: [] };
-      // nearest decl's initializer
+      // nearest decl's initializer — copy before sorting, the cached array is shared
       decls.sort((a, b) => b.getStart() - a.getStart());
-      if (decls[0].initializer) {
-        const s = exprSpec(decls[0].initializer, callNode, seen);
+      const firstInit = initOf(decls[0]);
+      if (firstInit) {
+        const s = exprSpec(firstInit, callNode, seen);
         mergeInto(spec, s);
       }
       for (const a of assigns) mergeInto(spec, exprSpec(a, callNode, seen));
@@ -334,16 +516,22 @@ function identSpec(name: string, callNode: ts.Node, seen: Set<string>): PathSpec
     let resolved: PathSpec | undefined;
     forEachNode(scope, (n) => {
       if (resolved || n.getStart() >= callStart) return;
+      const nn = nameNodeOf(n);
+      const init = initOf(n);
       if (
-        ts.isVariableDeclaration(n) &&
-        ts.isObjectBindingPattern(n.name) &&
-        n.name.elements.some((e) => ts.isIdentifier(e.name) && e.name.text === name) &&
-        n.initializer &&
-        ts.isIdentifier(n.initializer)
+        isVariableDeclaration(n) &&
+        nn &&
+        isObjectBindingPattern(nn) &&
+        elementsOf(nn).some((e) => {
+          const en = nameNodeOf(e);
+          return !!en && isIdentifier(en) && textOf(en) === name;
+        }) &&
+        init &&
+        isIdentifier(init)
       ) {
         resolved = {
           literals: [],
-          computed: paramPropLiterals(scope!, n.initializer.text, name),
+          computed: paramPropLiterals(scope as Node, textOf(init), name),
           patterns: [],
         };
       }
@@ -359,24 +547,30 @@ function identSpec(name: string, callNode: ts.Node, seen: Set<string>): PathSpec
   return undefined;
 }
 
-function paramPropLiterals(scope: ts.Node, paramName: string, propName: string): string[] {
-  let fn = scope;
-  while (fn && !isFunctionLike(fn)) fn = fn.parent!;
+function paramPropLiterals(scope: Node, paramName: string, propName: string): string[] {
+  let fn: MaybeNode = scope;
+  while (fn && !isFunctionLike(fn)) fn = parentOf(fn);
   if (!fn || !isFunctionLike(fn)) return [];
-  for (const p of (fn as ts.FunctionLikeDeclaration).parameters) {
+  for (const p of paramsOf(fn)) {
+    const pName = nameNodeOf(p);
+    const pType = typeNodeOf(p);
     if (
-      ts.isIdentifier(p.name) &&
-      p.name.text === paramName &&
-      p.type &&
-      ts.isTypeLiteralNode(p.type)
+      pName &&
+      isIdentifier(pName) &&
+      textOf(pName) === paramName &&
+      pType &&
+      isTypeLiteralNode(pType)
     ) {
-      const member = p.type.members.find(
-        (m) =>
-          ts.isPropertySignature(m) &&
-          (ts.isIdentifier(m.name) || ts.isStringLiteral(m.name)) &&
-          m.name.text === propName
-      ) as ts.PropertySignature | undefined;
-      const lits = literalsFromTypeNode(member?.type);
+      const member = membersOf(pType).find((m) => {
+        const mn = nameNodeOf(m);
+        return (
+          isPropertySignatureDeclaration(m) &&
+          !!mn &&
+          (isIdentifier(mn) || isStringLiteral(mn)) &&
+          textOf(mn) === propName
+        );
+      });
+      const lits = literalsFromTypeNode(member ? typeNodeOf(member) : undefined);
       if (lits.length) return lits;
     }
   }
@@ -390,43 +584,50 @@ function mergeInto(target: PathSpec, src: PathSpec | undefined): void {
   target.patterns.push(...src.patterns);
 }
 
-function exprSpec(expr: ts.Expression, callNode: ts.Node, seen: Set<string>): PathSpec | undefined {
-  if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
-    return { literals: [expr.text], computed: [], patterns: [] };
+function exprSpec(expr: Node, callNode: Node, seen: Set<string>): PathSpec | undefined {
+  if (isStringLiteral(expr) || isNoSubstitutionTemplateLiteral(expr)) {
+    return { literals: [textOf(expr)], computed: [], patterns: [] };
   }
   if (
-    ts.isParenthesizedExpression(expr) ||
-    ts.isAsExpression(expr) ||
-    ts.isSatisfiesExpression(expr)
+    isParenthesizedExpression(expr) ||
+    isAsExpression(expr) ||
+    isSatisfiesExpression(expr)
   ) {
-    return exprSpec(expr.expression, callNode, seen);
+    const inner = exprOf(expr);
+    return inner ? exprSpec(inner, callNode, seen) : undefined;
   }
   if (
-    expr.kind === ts.SyntaxKind.NullKeyword ||
-    expr.kind === ts.SyntaxKind.UndefinedKeyword ||
-    (ts.isIdentifier(expr) && expr.text === "undefined")
+    expr.kind === SyntaxKind.NullKeyword ||
+    expr.kind === SyntaxKind.UndefinedKeyword ||
+    (isIdentifier(expr) && textOf(expr) === "undefined")
   ) {
     return EMPTY_SPEC; // conditional null branch — no candidate
   }
-  if (ts.isConditionalExpression(expr)) {
+  if (isConditionalExpression(expr)) {
+    const whenTrue = prop(expr, "whenTrue");
+    const whenFalse = prop(expr, "whenFalse");
     return mergeSpec(
-      exprSpec(expr.whenTrue, callNode, seen),
-      exprSpec(expr.whenFalse, callNode, seen)
+      whenTrue ? exprSpec(whenTrue, callNode, seen) : undefined,
+      whenFalse ? exprSpec(whenFalse, callNode, seen) : undefined
     );
   }
-  if (ts.isTemplateExpression(expr)) {
+  if (isTemplateExpression(expr)) {
+    const spans = spansOf(expr);
+    const headText = textOf(prop(expr, "head"));
     // Try to resolve every span to literal sets → cartesian literals.
-    const slotSpecs: (PathSpec | undefined)[] = expr.templateSpans.map((span) =>
-      exprSpec(span.expression, callNode, new Set(seen))
-    );
+    const slotSpecs: (PathSpec | undefined)[] = spans.map((span) => {
+      const se = exprOf(span);
+      return se ? exprSpec(se, callNode, new Set(seen)) : undefined;
+    });
     const allResolved = slotSpecs.every(
       (s) => s && s.patterns.length === 0 && s.literals.length + s.computed.length > 0
     );
+    const spanTail = (i: number): string => textOf(prop(spans[i], "literal"));
     if (allResolved) {
-      let combos: string[] = [expr.head.text];
+      let combos: string[] = [headText];
       for (let i = 0; i < slotSpecs.length; i++) {
-        const vals = [...slotSpecs[i]!.literals, ...slotSpecs[i]!.computed];
-        const tail = expr.templateSpans[i].literal.text;
+        const vals = [...(slotSpecs[i] as PathSpec).literals, ...(slotSpecs[i] as PathSpec).computed];
+        const tail = spanTail(i);
         const next: string[] = [];
         for (const c of combos) for (const v of vals) next.push(c + v + tail);
         combos = next;
@@ -435,40 +636,40 @@ function exprSpec(expr: ts.Expression, callNode: ts.Node, seen: Set<string>): Pa
     }
     // Partial substitution into the regex: resolved spans contribute
     // alternations; unresolved spans become [^.]+ wildcards.
-    let src = `^${escapeRe(expr.head.text)}`;
-    for (let i = 0; i < expr.templateSpans.length; i++) {
+    let srcOut = `^${escapeRe(headText)}`;
+    for (let i = 0; i < spans.length; i++) {
       const s = slotSpecs[i];
       const vals = s ? [...s.literals, ...s.computed] : [];
-      src += vals.length ? `(?:${vals.map(escapeRe).join("|")})` : `[^.]+`;
-      src += escapeRe(expr.templateSpans[i].literal.text);
+      srcOut += vals.length ? `(?:${vals.map(escapeRe).join("|")})` : `[^.]+`;
+      srcOut += escapeRe(spanTail(i));
     }
-    return { literals: [], computed: [], patterns: [new RegExp(`${src}$`)] };
+    return { literals: [], computed: [], patterns: [new RegExp(`${srcOut}$`)] };
   }
-  if (ts.isIdentifier(expr)) {
-    return identSpec(expr.text, callNode, seen);
+  if (isIdentifier(expr)) {
+    return identSpec(textOf(expr), callNode, seen);
   }
-  if (ts.isElementAccessExpression(expr)) {
+  if (isElementAccessExpression(expr)) {
     // `map[key]` — harvest all leaf string literals from the map's object literal.
-    const mapExpr = expr.expression;
-    if (ts.isIdentifier(mapExpr)) {
-      const obj = objectLiteralFor(mapExpr.text);
+    const mapExpr = exprOf(expr);
+    if (mapExpr && isIdentifier(mapExpr)) {
+      const obj = objectLiteralFor(textOf(mapExpr));
       if (obj) {
         return { literals: [], computed: mapValueLiterals(obj), patterns: [] };
       }
     }
     return undefined;
   }
-  if (ts.isPropertyAccessExpression(expr)) {
+  if (isPropertyAccessExpression(expr)) {
     // `x.member` where x = mapExpr[key] → collect `member` values from map entries.
-    const obj = expr.expression;
-    const member = expr.name.text;
-    if (ts.isIdentifier(obj)) {
+    const obj = exprOf(expr);
+    const member = textOf(nameNodeOf(expr));
+    if (obj && isIdentifier(obj)) {
       // resolve obj's binding for an element access
-      const declInit = findDeclInit(obj.text, callNode);
-      if (declInit && ts.isElementAccessExpression(declInit)) {
-        const mapExpr = declInit.expression;
-        if (ts.isIdentifier(mapExpr)) {
-          const lit = objectLiteralFor(mapExpr.text);
+      const declInit = findDeclInit(textOf(obj), callNode);
+      if (declInit && isElementAccessExpression(declInit)) {
+        const mapExpr = exprOf(declInit);
+        if (mapExpr && isIdentifier(mapExpr)) {
+          const lit = objectLiteralFor(textOf(mapExpr));
           if (lit) {
             return { literals: [], computed: mapValueLiterals(lit, member), patterns: [] };
           }
@@ -480,32 +681,41 @@ function exprSpec(expr: ts.Expression, callNode: ts.Node, seen: Set<string>): Pa
     return undefined;
   }
   if (
-    ts.isBinaryExpression(expr) &&
-    expr.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+    isBinaryExpression(expr) &&
+    kindOf(expr, "operatorToken") === SyntaxKind.QuestionQuestionToken
   ) {
-    return mergeSpec(exprSpec(expr.left, callNode, seen), exprSpec(expr.right, callNode, seen));
+    const left = prop(expr, "left");
+    const right = prop(expr, "right");
+    return mergeSpec(
+      left ? exprSpec(left, callNode, seen) : undefined,
+      right ? exprSpec(right, callNode, seen) : undefined
+    );
   }
   return undefined;
 }
 
 /** Nearest in-scope initializer for an identifier declared before `callNode`. */
-function findDeclInit(name: string, callNode: ts.Node): ts.Expression | undefined {
+function findDeclInit(name: string, callNode: Node): MaybeNode {
   const callStart = callNode.getStart();
   let scope = enclosingFunction(callNode);
   while (scope) {
-    let best: ts.VariableDeclaration | undefined;
+    let best: MaybeNode;
     forEachNode(scope, (n) => {
+      const nn = nameNodeOf(n);
+      const block = enclosingBlock(n);
       if (
-        ts.isVariableDeclaration(n) &&
-        ts.isIdentifier(n.name) &&
-        n.name.text === name &&
+        isVariableDeclaration(n) &&
+        nn &&
+        isIdentifier(nn) &&
+        textOf(nn) === name &&
         n.getStart() < callStart &&
-        isAncestor(enclosingBlock(n)!, callNode)
+        block &&
+        isAncestor(block, callNode)
       ) {
         if (!best || n.getStart() > best.getStart()) best = n;
       }
     });
-    if (best) return best.initializer;
+    if (best) return initOf(best);
     scope = enclosingFunction(scope);
   }
   return undefined;
@@ -524,25 +734,25 @@ interface CallSite {
 const callSites: CallSite[] = [];
 const unresolvable: string[] = [];
 
-function extractCtxKeys(expr: ts.Expression | undefined): string[] | null {
+function extractCtxKeys(expr: MaybeNode): string[] | null {
   if (!expr) return [];
-  if (ts.isParenthesizedExpression(expr)) return extractCtxKeys(expr.expression);
-  if (!ts.isObjectLiteralExpression(expr)) return null;
+  if (isParenthesizedExpression(expr)) return extractCtxKeys(exprOf(expr));
+  if (!isObjectLiteralExpression(expr)) return null;
   const keys: string[] = [];
   let bag = false;
-  for (const prop of expr.properties) {
-    if (ts.isSpreadAssignment(prop)) {
+  for (const propNode of propsOf(expr)) {
+    if (isSpreadAssignment(propNode)) {
       bag = true;
       continue;
     }
-    if (ts.isShorthandPropertyAssignment(prop)) {
-      keys.push(prop.name.text);
+    if (isShorthandPropertyAssignment(propNode)) {
+      keys.push(textOf(nameNodeOf(propNode)));
       continue;
     }
-    if (ts.isPropertyAssignment(prop)) {
-      const n = prop.name;
-      if (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNumericLiteral(n)) {
-        keys.push(n.text);
+    if (isPropertyAssignment(propNode)) {
+      const n = nameNodeOf(propNode);
+      if (n && (isIdentifier(n) || isStringLiteral(n) || isNumericLiteral(n))) {
+        keys.push(textOf(n));
       }
     }
   }
@@ -550,22 +760,28 @@ function extractCtxKeys(expr: ts.Expression | undefined): string[] | null {
 }
 
 for (const sf of sourceFiles) {
-  forEachNode(sf, (node) => {
+  const sfFileName = (sf as unknown as { fileName: string }).fileName;
+  forEachNode(sf as unknown as Node, (node) => {
+    const callee = exprOf(node);
+    const calleeObj = exprOf(callee);
     if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.expression.getText(sf) === "BardEngine" &&
-      node.expression.name.text === "resolve"
+      isCallExpression(node) &&
+      callee &&
+      isPropertyAccessExpression(callee) &&
+      calleeObj &&
+      calleeObj.getText() === "BardEngine" &&
+      textOf(nameNodeOf(callee)) === "resolve"
     ) {
-      const loc = `${basename(sf.fileName)}:${
+      const loc = `${basename(sfFileName)}:${
         sf.getLineAndCharacterOfPosition(node.getStart()).line + 1
       }`;
-      const pathExpr = node.arguments[1];
+      const pathExpr = argsOf(node)[1];
       if (!pathExpr) return;
       const spec = exprSpec(pathExpr, node, new Set());
-      const ctxKeys = extractCtxKeys(node.arguments[2]);
+      const ctxKeys = extractCtxKeys(argsOf(node)[2]);
       if (!spec || (!spec.literals.length && !spec.computed.length && !spec.patterns.length)) {
-        unresolvable.push(`${loc} — ${ts.SyntaxKind[pathExpr.kind]}`);
+        // numeric kind — TS7 exposes no SyntaxKind reverse map; diagnostic only
+        unresolvable.push(`${loc} — kind ${pathExpr.kind}`);
       } else {
         callSites.push({ spec, ctxKeys, loc });
       }
@@ -584,29 +800,35 @@ for (const sf of sourceFiles) {
  */
 function bagContextKeys(): string[] {
   const keys = new Set<string>();
-  const addObj = (o: ts.ObjectLiteralExpression): void => {
-    for (const p of o.properties) {
-      if (ts.isSpreadAssignment(p)) continue;
+  const addObj = (o: Node): void => {
+    for (const p of propsOf(o)) {
+      if (isSpreadAssignment(p)) continue;
       const n =
-        ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p) ? p.name : undefined;
-      if (n && (ts.isIdentifier(n) || ts.isStringLiteral(n) || ts.isNumericLiteral(n))) {
-        keys.add(n.text);
+        isPropertyAssignment(p) || isShorthandPropertyAssignment(p) ? nameNodeOf(p) : undefined;
+      if (n && (isIdentifier(n) || isStringLiteral(n) || isNumericLiteral(n))) {
+        keys.add(textOf(n));
       }
     }
   };
   for (const sf of sourceFiles) {
-    forEachNode(sf, (n) => {
-      if (ts.isPropertyAssignment(n) && ts.isObjectLiteralExpression(n.initializer)) {
-        const name = ts.isIdentifier(n.name) || ts.isStringLiteral(n.name) ? n.name.text : "";
-        if (name === "ctx" || name === "context" || name === "data") addObj(n.initializer);
+    forEachNode(sf as unknown as Node, (n) => {
+      const nn = nameNodeOf(n);
+      const init = initOf(n);
+      if (isPropertyAssignment(n) && init && isObjectLiteralExpression(init)) {
+        const name = nn && (isIdentifier(nn) || isStringLiteral(nn)) ? textOf(nn) : "";
+        if (name === "ctx" || name === "context" || name === "data") addObj(init);
       }
+      const callee = exprOf(n);
+      const calleeObj = exprOf(callee);
       if (
-        ts.isCallExpression(n) &&
-        ts.isPropertyAccessExpression(n.expression) &&
-        n.expression.expression.getText(sf) === "EventBus"
+        isCallExpression(n) &&
+        callee &&
+        isPropertyAccessExpression(callee) &&
+        calleeObj &&
+        calleeObj.getText() === "EventBus"
       ) {
-        for (const a of n.arguments) {
-          if (ts.isObjectLiteralExpression(a)) addObj(a);
+        for (const a of argsOf(n)) {
+          if (isObjectLiteralExpression(a)) addObj(a);
         }
       }
     });

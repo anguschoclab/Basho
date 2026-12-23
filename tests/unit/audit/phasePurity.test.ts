@@ -1,6 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { join } from "path";
-import { Project, SyntaxKind } from "ts-morph";
+import { readFileSync } from "node:fs";
+import {
+  withSourceFile,
+  forEachChild,
+  isBinaryExpression,
+  isCallExpression,
+  isIdentifier,
+  isPropertyAccessExpression,
+  SyntaxKind,
+  type Node,
+  type SourceFile,
+} from "../../../scripts/audit/lib/ts7ast";
 import { findFiles, SRC as SRC_DIR } from "@tests/helpers/fsScan";
 
 const PHASES_DIR = join(SRC_DIR, "engine/tick/phases");
@@ -9,16 +20,29 @@ function findTsFiles(dir: string): string[] {
   return findFiles(dir, { exts: [".ts"], exclude: /\.test\.ts$/ });
 }
 
-const project = new Project({
-  tsConfigFilePath: join(SRC_DIR, "..", "tsconfig.json"),
-  skipAddingFilesFromTsConfig: true,
-});
-
-function isWorldIdentifier(node: import("ts-morph").Expression): boolean {
-  return node.getKind() === SyntaxKind.Identifier && node.getText() === "world";
+// TS7 node access helpers — guards are not null-safe; null-check first.
+type MaybeNode = Node | undefined;
+function prop(node: MaybeNode, key: string): MaybeNode {
+  return node ? (node as unknown as Record<string, MaybeNode>)[key] : undefined;
+}
+function exprOf(node: MaybeNode): MaybeNode {
+  return prop(node, "expression");
+}
+function textOf(node: MaybeNode): string {
+  return (node as unknown as { text?: string })?.text ?? "";
+}
+function nameNodeOf(node: MaybeNode): MaybeNode {
+  return prop(node, "name");
+}
+function kindOfProp(node: MaybeNode, key: string): number {
+  return (prop(node, key) as unknown as { kind?: number })?.kind ?? 0;
 }
 
-function isBuilderCall(node: import("ts-morph").Node): boolean {
+function isWorldIdentifier(node: MaybeNode): boolean {
+  return !!node && isIdentifier(node) && textOf(node) === "world";
+}
+
+function isBuilderCall(node: Node): boolean {
   const text = node.getText();
   return (
     text.includes("builder.") ||
@@ -27,84 +51,81 @@ function isBuilderCall(node: import("ts-morph").Node): boolean {
   );
 }
 
-function checkExpressionAssignment(node: import("ts-morph").BinaryExpression): string | null {
-  const left = node.getLeft();
-  const right = node.getRight();
+/** Unwrap a property-access chain to its root object expression. */
+function rootOfAccessChain(node: MaybeNode): MaybeNode {
+  let expr = node;
+  while (expr && isPropertyAccessExpression(expr)) {
+    expr = exprOf(expr);
+  }
+  return expr;
+}
+
+function checkExpressionAssignment(node: Node): string | null {
+  const left = prop(node, "left");
+  const right = prop(node, "right");
+  if (!left || !right) return null;
 
   if (isBuilderCall(left) || isBuilderCall(right)) return null;
 
-  if (left.getKind() === SyntaxKind.PropertyAccessExpression) {
-    const pa = left as import("ts-morph").PropertyAccessExpression;
-    const root = pa;
-    let expr: import("ts-morph").Expression = root;
-    while (expr.getKind() === SyntaxKind.PropertyAccessExpression) {
-      expr = (expr as import("ts-morph").PropertyAccessExpression).getExpression();
-    }
-    if (isWorldIdentifier(expr)) {
-      return `direct assignment: ${node.getText()}`;
-    }
+  if (isPropertyAccessExpression(left) && isWorldIdentifier(rootOfAccessChain(left))) {
+    return `direct assignment: ${node.getText()}`;
   }
   return null;
 }
 
-function checkCallExpression(node: import("ts-morph").CallExpression): string | null {
-  const expr = node.getExpression();
-  if (expr.getKind() !== SyntaxKind.PropertyAccessExpression) return null;
-  const pa = expr as import("ts-morph").PropertyAccessExpression;
-  const methodName = pa.getName();
+const MUTATING_METHODS = new Set([
+  "push",
+  "splice",
+  "pop",
+  "shift",
+  "unshift",
+  "fill",
+  "sort",
+  "reverse",
+]);
 
-  if (
-    methodName !== "push" &&
-    methodName !== "splice" &&
-    methodName !== "pop" &&
-    methodName !== "shift" &&
-    methodName !== "unshift" &&
-    methodName !== "fill" &&
-    methodName !== "sort" &&
-    methodName !== "reverse"
-  )
-    return null;
+function checkCallExpression(node: Node): string | null {
+  const expr = exprOf(node);
+  if (!expr || !isPropertyAccessExpression(expr)) return null;
+  const methodName = textOf(nameNodeOf(expr));
+  if (!MUTATING_METHODS.has(methodName)) return null;
 
-  const obj = pa.getExpression();
-  let root: import("ts-morph").Expression = obj;
-  while (root.getKind() === SyntaxKind.PropertyAccessExpression) {
-    root = (root as import("ts-morph").PropertyAccessExpression).getExpression();
-  }
-  if (isWorldIdentifier(root)) {
+  const obj = exprOf(expr);
+  if (isWorldIdentifier(rootOfAccessChain(obj))) {
     return `mutating call: ${node.getText()}`;
   }
   return null;
 }
 
+function scanSource(sf: SourceFile, relativePath: string, violations: string[]): void {
+  const lineOf = (node: Node): number =>
+    sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+  const visit = (node: Node): void => {
+    if (isBinaryExpression(node) && kindOfProp(node, "operatorToken") === SyntaxKind.EqualsToken) {
+      const violation = checkExpressionAssignment(node);
+      if (violation) violations.push(`${relativePath}:${lineOf(node)}: ${violation}`);
+    }
+    if (isCallExpression(node)) {
+      const violation = checkCallExpression(node);
+      if (violation) violations.push(`${relativePath}:${lineOf(node)}: ${violation}`);
+    }
+    forEachChild(node, (child) => {
+      visit(child);
+      return undefined;
+    });
+  };
+  visit(sf as unknown as Node);
+}
+
 describe("L4.1: phase purity — no direct world.* mutations outside builder (AST-based)", () => {
-  it("tick phases do not directly assign to world.* properties (must use ImpactBuilder)", () => {
+  it("tick phases do not directly assign to world.* properties (must use ImpactBuilder)", async () => {
     const phaseFiles = findTsFiles(PHASES_DIR);
     const violations: string[] = [];
 
     for (const filePath of phaseFiles) {
-      const sourceFile = project.addSourceFileAtPath(filePath);
       const relativePath = filePath.replace(SRC_DIR + "/", "");
-
-      sourceFile.forEachDescendant((node) => {
-        if (node.getKind() === SyntaxKind.BinaryExpression) {
-          const be = node as import("ts-morph").BinaryExpression;
-          if (be.getOperatorToken().getKind() === SyntaxKind.EqualsToken) {
-            const violation = checkExpressionAssignment(be);
-            if (violation) {
-              const line = be.getStartLineNumber();
-              violations.push(`${relativePath}:${line}: ${violation}`);
-            }
-          }
-        }
-
-        if (node.getKind() === SyntaxKind.CallExpression) {
-          const ce = node as import("ts-morph").CallExpression;
-          const violation = checkCallExpression(ce);
-          if (violation) {
-            const line = ce.getStartLineNumber();
-            violations.push(`${relativePath}:${line}: ${violation}`);
-          }
-        }
+      await withSourceFile(filePath, readFileSync(filePath, "utf8"), (sf) => {
+        scanSource(sf, relativePath, violations);
       });
     }
 
