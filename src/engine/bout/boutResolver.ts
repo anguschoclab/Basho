@@ -38,6 +38,7 @@ import { assignGyojiAndResolveVerdict, recordGyojiAftermath } from "@/engine/bou
 import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { generateBoutNarrative, type PbpTag } from "@/engine/bout/boutNarrative";
+import type { BoutDayContext } from "@/engine/bout/narrative/dayContext";
 import { createStandaloneNarrativeWorld } from "@/engine/bout/standaloneWorld";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { SeededRNG, rngForWorld } from "@/engine/core/rng";
@@ -220,7 +221,8 @@ export function resolveBout(
   west: Rikishi,
   basho: BashoState,
   playerTactic?: BoutTactic,
-  world?: WorldState
+  world?: WorldState,
+  dayContext?: BoutDayContext
 ): { result: BoutResult; impact: StateImpact } {
   const builder = createImpactBuilder("resolveBout");
 
@@ -339,7 +341,8 @@ export function resolveBout(
     (basho.bashoName ?? basho.name),
     bout.day,
     `${result.boutId}-pbp`,
-    world ?? createStandaloneNarrativeWorld(basho.year)
+    world ?? createStandaloneNarrativeWorld(basho.year),
+    world ? dayContext : undefined
   );
 
   // D4 relocation: narrative-snapshot capture is intentionally NOT wired here

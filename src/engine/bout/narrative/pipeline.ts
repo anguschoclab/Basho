@@ -16,6 +16,7 @@ import type { RivalriesState, RivalryKey } from "@/constants/engine/rivalry";
 import { buildNarrativeContext } from "@/engine/bard/narrativeContext";
 import { getIntensity } from "@/engine/bout/narrative/helpers";
 import type { PbpLine, PbpPhase, PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import { buildBoutDayContext, type BoutDayContext } from "@/engine/bout/narrative/dayContext";
 
 export interface PbpPipeline {
   lines: PbpLine[];
@@ -30,6 +31,13 @@ export interface PbpPipeline {
   bashoName: BashoName | undefined;
   day: number;
   world: WorldState;
+  /**
+   * Per-day derived context shared across the batch path's bouts (scan-heavy
+   * beat inputs computed at most once per day). Callers without a batch
+   * driver get a fresh inline instance here — same cost as the legacy
+   * per-bout scans, never worse.
+   */
+  dayContext: BoutDayContext;
   rivalryState: RivalriesState;
   rivalryKey: RivalryKey;
   pair: RivalriesState["pairs"][string] | undefined;
@@ -64,7 +72,8 @@ export function buildPipeline(
   bashoName: BashoName | undefined,
   day: number,
   seed: string,
-  world: WorldState
+  world: WorldState,
+  dayContext?: BoutDayContext
 ): PbpPipeline {
   const lines: PbpLine[] = [];
   const rng = rngFromSeed(seed, "narrative", "bout");
@@ -121,6 +130,7 @@ export function buildPipeline(
     bashoName,
     day,
     world,
+    dayContext: dayContext ?? buildBoutDayContext(world),
     rivalryState,
     rivalryKey,
     pair,

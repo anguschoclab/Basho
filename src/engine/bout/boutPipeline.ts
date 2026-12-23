@@ -46,7 +46,8 @@ export function resolveAndApplyBout(
   match: MatchScheduleLike,
   tactic: BoutTactic | undefined,
   fallbackBoutId: string,
-  rivalryAccumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator
+  rivalryAccumulator?: import("@/engine/narrative/rivalry/state").RivalryDeltaAccumulator,
+  dayContext?: import("@/engine/bout/narrative/dayContext").BoutDayContext
 ): {
   world: WorldState;
   result?: BoutResult;
@@ -86,7 +87,8 @@ export function resolveAndApplyBout(
     west,
     basho,
     tactic,
-    currentWorld
+    currentWorld,
+    dayContext
   );
 
   const boutImpact = applyBoutResult(currentWorld, match, result, rivalryAccumulator);
