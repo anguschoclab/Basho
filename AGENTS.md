@@ -10,6 +10,12 @@
   18acaf2f0). Vitest never typechecks at all (esbuild strips types), so green
   tests say nothing about type errors.
 - Lint: `bun run lint` (or eslint on changed files for speed).
+- Bench: `bun scripts/measure/bench-pipelines.ts` has no CLI args — it
+  always overwrites the tracked `docs/audit/perf-current.json`. Copy it
+  aside BEFORE the baseline run if you need before/after deltas, restore
+  it after measuring, and never measure while the test suite or typecheck
+  runs concurrently (sub-ms scenarios are noise-dominated under load).
+
 - Build: `bun run build`.
 - Test-quality ratchet: `bun run test:quality` scans the worktree and compares
   against `docs/audit/test-quality-baseline.json`. Regenerate intentionally
