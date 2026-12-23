@@ -3,6 +3,8 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
