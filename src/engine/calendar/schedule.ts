@@ -492,7 +492,7 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
   let runningWorld = world;
   let maxPosted = basho.postedThroughDay ?? 0;
 
-  let scheduledDays = new Set((basho.matches ?? []).map((m) => m.day ?? 1));
+  const scheduledDays = new Set((basho.matches ?? []).map((m) => m.day ?? 1));
   for (let d = currentDay; d <= targetDay; d++) {
     const currentBasho = runningWorld.competition.basho;
     if (!currentBasho) break;
@@ -501,10 +501,10 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
       const dayImpact = ensureDaySchedule(runningWorld, d);
       builder.merge(dayImpact);
       runningWorld = resolveImpacts(runningWorld, [dayImpact]);
-      // matches grow as days are scheduled — rebuild the day index.
-      scheduledDays = new Set(
-        (runningWorld.competition.basho?.matches ?? []).map((m) => m.day ?? 1)
-      );
+      // ensureDaySchedule only ever writes matches for day `d`, and entries
+      // are never removed — incrementally indexing the day is exactly the
+      // full-rebuild result without the O(matches) copy per scheduled day.
+      scheduledDays.add(d);
     }
     if (d > maxPosted) maxPosted = d;
   }
