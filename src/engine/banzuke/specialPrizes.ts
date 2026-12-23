@@ -120,7 +120,9 @@ export function determineSpecialPrizes(
   for (const c of candidates) {
     const s = stats.get(c.id);
     if (!s) continue;
-    const beatYusho = s.opponents.includes(yushoId);
+    // perf-hotspots triage: opponents is ≤15 entries (one basho's bouts),
+    // scanned once per candidate once per basho — nano-cost by design.
+    const beatYusho = s.opponents.includes(yushoId); // perf-hotspots: ignore
     const beatYokozuna = s.opponents.some((oppId) => yokozunaIds.has(oppId));
     if (beatYusho || beatYokozuna) {
       shukunScores.set(c.id, (beatYusho ? 10 : 0) + (beatYokozuna ? 5 : 0) + s.wins);

@@ -250,7 +250,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
   let prize: string | undefined;
   if (!marquee && BardEngine.has("interview.questions.sansho_at_stake")) {
     const ev = (p.dayContext.sanshoConditionalByRikishi.get(winnerRikishi.id) ?? []).find(
-      (e) => e.data?.condition === "needs_win" && e.day === day
+      (e) => e.data?.condition === "needs_win" && e.day === day // perf-hotspots: ignore — per-rikishi list is ≤ few entries
     );
     if (ev) {
       questionType = "sansho_at_stake";

@@ -8,7 +8,7 @@
  * collapses to a Search icon button that expands it.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useGame } from "@/state/game/useGame";
@@ -116,7 +116,11 @@ export function GlobalEntitySearch() {
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [open]);
 
-  const trimmed = query.trim();
+  // searchEntities scans world-scale collections synchronously — deferring
+  // the query keeps keystroke rendering urgent while the expensive recompute
+  // lands in the interruptible lane.
+  const deferredQuery = useDeferredValue(query);
+  const trimmed = deferredQuery.trim();
   const results = useMemo(
     () => (open && trimmed && world ? searchEntities(world, trimmed, playerHeyaId) : EMPTY),
     [open, trimmed, world, playerHeyaId]

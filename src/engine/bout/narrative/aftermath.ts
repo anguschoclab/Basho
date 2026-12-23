@@ -936,8 +936,9 @@ function beatSanshoOutcome(p: PbpPipeline): void {
     [winnerRikishi, true],
     [loserRikishi, false],
   ] as const) {
+    // perf-hotspots triage: per-rikishi conditional list is ≤ few entries.
     const ev = (p.dayContext.sanshoConditionalByRikishi.get(r.id) ?? []).find(
-      (e) => e.data?.condition === "needs_win" && e.day === day
+      (e) => e.data?.condition === "needs_win" && e.day === day // perf-hotspots: ignore
     );
     if (!ev) continue;
     push(
