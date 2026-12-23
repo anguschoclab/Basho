@@ -57,7 +57,20 @@ const domainPromises = new Map<string, Promise<void>>();
 // consume extra rng draws depending on unrelated prior resolutions, breaking
 // replay determinism across worlds/runs. Per-seed lanes keep the same
 // call-order → same cache → same draw pattern for a given seed.
-const lruBySeed = new Map<string, string[]>();
+/**
+ * Anti-repetition lanes are FIFO windows of the last ≤50 templates per seed.
+ * Duplicates are possible and meaningful (the same template pushed twice
+ * occupies two slots), so membership is mirrored by a multiset — a template
+ * stays "in the window" until its LAST copy evicts. The mirror turns the
+ * per-resolve membership probe from O(window) string scans into O(1) lookups
+ * while remaining bit-identical to `entries.includes(template)` — the lane
+ * tests pin the exact pick sequences, including duplicate-heavy scenarios.
+ */
+interface AntiRepetitionLane {
+  entries: string[];
+  counts: Map<string, number>;
+}
+const lruBySeed = new Map<string, AntiRepetitionLane>();
 const MAX_CACHE_SIZE = 50;
 const MAX_LANES = 256;
 
@@ -129,12 +142,18 @@ function updateCache(seed: string, template: string) {
       const oldest = lruBySeed.keys().next().value;
       if (oldest !== undefined) lruBySeed.delete(oldest);
     }
-    lane = [];
+    lane = { entries: [], counts: new Map() };
     lruBySeed.set(seed, lane);
   }
-  lane.push(template);
-  if (lane.length > MAX_CACHE_SIZE) {
-    lane.shift();
+  lane.entries.push(template);
+  lane.counts.set(template, (lane.counts.get(template) ?? 0) + 1);
+  if (lane.entries.length > MAX_CACHE_SIZE) {
+    const evicted = lane.entries.shift();
+    if (evicted !== undefined) {
+      const remaining = (lane.counts.get(evicted) ?? 1) - 1;
+      if (remaining <= 0) lane.counts.delete(evicted);
+      else lane.counts.set(evicted, remaining);
+    }
   }
 }
 
@@ -427,7 +446,7 @@ export const BardEngine = {
       template = options[idx];
       attempts++;
     } while (
-      (lruBySeed.get(rng.seed)?.includes(template) ?? false) &&
+      (lruBySeed.get(rng.seed)?.counts.has(template) ?? false) &&
       attempts < 3 &&
       options.length > 1 &&
       !isTest
