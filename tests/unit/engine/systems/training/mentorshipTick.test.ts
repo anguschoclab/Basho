@@ -31,14 +31,14 @@ describe("applyMentorshipBonuses", () => {
     const world = makeWorldWithPair({ stats: { technique: 70 } }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
-    expect((update?.stats as { technique: number }).technique).toBe(51);
+    expect((update!.stats as { technique: number }).technique).toBe(51);
   });
 
   it("decreases apprentice adaptability for an active mentorship", () => {
     const world = makeWorldWithPair({ stats: { technique: 70 } }, { stats: { technique: 50 } });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
-    expect((update?.stats as { adaptability: number }).adaptability).toBe(49);
+    expect((update!.stats as { adaptability: number }).adaptability).toBe(49);
   });
 
   it("skips unmentored rikishi", () => {

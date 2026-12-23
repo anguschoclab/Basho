@@ -82,7 +82,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
     const impact = onBashoEnded(world);
     const broken = (impact.events ?? []).filter((e) => e.type === "RECORD_BROKEN");
     expect(broken).toHaveLength(1);
-    const text = (broken[0].data?.narrative as { text: string }[])[0].text;
+    const text = (broken[0].data!.narrative as { text: string }[])[0].text;
     expect(text).toMatch(/Year King.*79/);
     expect(text).toMatch(/Old Record/);
   });

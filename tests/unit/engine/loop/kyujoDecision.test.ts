@@ -245,8 +245,8 @@ describe("kyujo_decision applyDecisionEffect", () => {
     const impact = builder.build();
     const upd = impact.entities?.rikishiUpdates?.get("r1");
     expect(typeof upd?.medicalCertificate).toBe("object");
-    expect((upd?.medicalCertificate as { injury: string }).injury).toBe("strain");
-    expect((upd?.medicalCertificate as { severity: string }).severity).toBe("serious");
+    expect((upd!.medicalCertificate as { injury: string }).injury).toBe("strain");
+    expect((upd!.medicalCertificate as { severity: string }).severity).toBe("serious");
   });
 
   it("compete writes dailyInjuryRiskOverrides to transientContext", () => {

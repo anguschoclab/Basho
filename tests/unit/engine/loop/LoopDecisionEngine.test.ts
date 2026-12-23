@@ -291,8 +291,8 @@ describe("evaluatePendingDecisions — determinism", () => {
     };
     const a = evaluatePendingDecisions(make());
     const b = evaluatePendingDecisions(make());
-    const idsA = (a.decisionsUpdates?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
-    const idsB = (b.decisionsUpdates?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
+    const idsA = (a.decisionsUpdates!.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
+    const idsB = (b.decisionsUpdates!.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
     expect(idsA).toEqual(idsB);
   });
 });

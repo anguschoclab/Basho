@@ -33,7 +33,7 @@ describe("emitSekitoriPresser — W AA11", () => {
     });
     const pressers = run(world);
     expect(pressers).toHaveLength(1);
-    const text = (pressers[0].data?.narrative as { text: string }[]).map((l) => l.text).join("\n");
+    const text = (pressers[0].data!.narrative as { text: string }[]).map((l) => l.text).join("\n");
     expect(text).toMatch(/Newsekitori/);
     expect(text).toMatch(/Master Fuji/);
   });
@@ -52,7 +52,7 @@ describe("emitSekitoriPresser — W AA11", () => {
       shikonaInheritedFrom: "Kaminari",
     });
     const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
-    const text = (run(world)[0].data?.narrative as { text: string }[])
+    const text = (run(world)[0].data!.narrative as { text: string }[])
       .map((l) => l.text)
       .join("\n");
     expect(text).toMatch(/father|name/i);
@@ -64,7 +64,7 @@ describe("emitSekitoriPresser — W AA11", () => {
       pledge: { goal: "sekitori", madeYear: 2026, madeBasho: "natsu" },
     });
     const world = createWorldFixture({ rikishi: new Map([["r1", r]]) });
-    const text = (run(world)[0].data?.narrative as { text: string }[])
+    const text = (run(world)[0].data!.narrative as { text: string }[])
       .map((l) => l.text)
       .join("\n");
     expect(text).toMatch(/pledge|promise|vow/i);
@@ -103,7 +103,7 @@ describe("emitSekitoriPresser — W AA11", () => {
         ["sib1", bro],
       ]),
     });
-    const text = (run(world)[0].data?.narrative as { text: string }[])
+    const text = (run(world)[0].data!.narrative as { text: string }[])
       .map((l) => l.text)
       .join("\n");
     expect(text).toMatch(/Brofuji|sibling|brother/i);
