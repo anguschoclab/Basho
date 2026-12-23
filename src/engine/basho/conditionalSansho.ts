@@ -135,9 +135,11 @@ export function announceConditionalSansho(world: WorldState, basho: BashoState):
         evalRng
       );
       const prize =
-        (synthetic.shukunsho.includes(id) && "Shukun-sho") ||
-        (synthetic.kantosho.includes(id) && "Kanto-sho") ||
-        (synthetic.ginoSho.includes(id) && "Gino-sho") ||
+        // perf-hotspots triage: prize lists are ≤3 entries (one winner per
+        // prize), probed for 2 ids once per senshuraku — nano-cost by design.
+        (synthetic.shukunsho.includes(id) && "Shukun-sho") || // perf-hotspots: ignore
+        (synthetic.kantosho.includes(id) && "Kanto-sho") || // perf-hotspots: ignore
+        (synthetic.ginoSho.includes(id) && "Gino-sho") || // perf-hotspots: ignore
         null;
       if (!prize) continue;
       announced.add(id);

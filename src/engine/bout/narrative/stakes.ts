@@ -1054,7 +1054,7 @@ function beatSanshoStakes(p: PbpPipeline): void {
   // the day's card resolved.
   if (day !== 15) return;
   for (const r of [east, west]) {
-    const ev = (p.dayContext.sanshoConditionalByRikishi.get(r.id) ?? []).find((e) => e.day === day);
+    const ev = (p.dayContext.sanshoConditionalByRikishi.get(r.id) ?? []).find((e) => e.day === day); // perf-hotspots: ignore — per-rikishi list is ≤ few entries
     if (!ev) continue;
     const condition = ev.data?.condition === "secured" ? "secured" : "needs_win";
     push(
@@ -1168,8 +1168,8 @@ function beatWeekTwoSurge(p: PbpPipeline): void {
   for (const r of [east, west]) {
     const bouts = collectTrailingBashoEntries(r.history ?? [], bashoId);
     if (bouts.length === 0) continue;
-    const earlyLosses = bouts.filter((h) => h.day <= WEEK_ONE_END_DAY && !h.win).length;
-    const weekTwoWins = bouts.filter((h) => h.day > WEEK_ONE_END_DAY && h.win).length;
+    const earlyLosses = bouts.filter((h) => h.day <= WEEK_ONE_END_DAY && !h.win).length; // perf-hotspots: ignore — bouts is one basho's ≤15 entries
+    const weekTwoWins = bouts.filter((h) => h.day > WEEK_ONE_END_DAY && h.win).length; // perf-hotspots: ignore — same small trailing region
     if (earlyLosses < WEEK_TWO_EARLY_LOSSES_MIN || weekTwoWins < WEEK_TWO_WINS_MIN) continue;
     push(
       BardEngine.resolve(preBoutRng, "pre_bout.week_two_surge", {

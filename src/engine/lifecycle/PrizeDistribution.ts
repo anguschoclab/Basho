@@ -93,12 +93,14 @@ export function distributePrizes(
   if (prizes.deliberations) {
     for (const d of prizes.deliberations) {
       const [prize, rikishiId] = d.subjectId.split(":");
+      // perf-hotspots triage: prize lists are ≤3 entries, probed per
+      // deliberation (≤6) once per basho — nano-cost by design.
       const winner =
-        prizes.shukunsho.includes(rikishiId) && prize === "shukun"
+        prizes.shukunsho.includes(rikishiId) && prize === "shukun" // perf-hotspots: ignore
           ? "Shukun-sho"
-          : prizes.kantosho.includes(rikishiId) && prize === "kanto"
+          : prizes.kantosho.includes(rikishiId) && prize === "kanto" // perf-hotspots: ignore
             ? "Kanto-sho"
-            : prizes.ginoSho.includes(rikishiId) && prize === "gino"
+            : prizes.ginoSho.includes(rikishiId) && prize === "gino" // perf-hotspots: ignore
               ? "Gino-sho"
               : null;
       if (!winner) continue;
