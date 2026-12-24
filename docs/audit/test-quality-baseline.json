@@ -7,8 +7,8 @@
   "totals": {
     "assertionAny": 0,
     "assertionNever": 40,
-    "assertionUnknown": 1,
-    "unknownDoubleAssertion": 34,
+    "assertionUnknown": 0,
+    "unknownDoubleAssertion": 30,
     "anyParameter": 0,
     "anyVariableOrProperty": 0,
     "anyReturn": 0,
@@ -25,7 +25,7 @@
     "toBeDefinedRedundantNarrowing": 3,
     "expectCalls": 20146,
     "soleToBeDefinedFile": 0,
-    "localFactoryDefinitions": 218
+    "localFactoryDefinitions": 217
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -5040,7 +5040,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 13,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 1
+      "localFactoryDefinitions": 0
     },
     "tests/unit/components/basho/BoutPreMatchOverlay.test.tsx": {
       "assertionAny": 0,
@@ -5896,7 +5896,7 @@
     "tests/unit/components/economy/sponsorTierLabels.behavior.test.tsx": {
       "assertionAny": 0,
       "assertionNever": 0,
-      "assertionUnknown": 1,
+      "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
@@ -6196,7 +6196,7 @@
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 3,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -8220,7 +8220,7 @@
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -33172,5 +33172,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-24T00:02:49.979Z"
+  "generatedAt": "2026-12-24T00:02:49.979Z | D19.4 surgical patch 2026-12-24: erasure-channel keys zeroed on grep-exact evidence (full scanner unusable on iCloud-evicted host; regen when healthy)"
 }
