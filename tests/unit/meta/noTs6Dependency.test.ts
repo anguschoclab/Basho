@@ -65,7 +65,7 @@ function countImporters(specifier: string): number {
 }
 
 describe("no-TS6 dependency invariant", () => {
-  it.fails('END STATE: the direct "typescript" dependency, if present, is v7 or later', () => {
+  it('END STATE (reached in the canonical TS7 switch): the direct "typescript" dependency, if present, is v7 or later', () => {
     const pkg = packageJson();
     const spec = pkg.devDependencies?.typescript ?? pkg.dependencies?.typescript;
     if (!spec) return;

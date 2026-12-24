@@ -3,13 +3,20 @@
 ## Verification commands
 
 - **Typecheck: always use `bun run type-check`.** This runs the native
-  TypeScript compiler (`@typescript/native`) in `--build --force` mode and is
+  TypeScript compiler (`typescript` v7 — the canonical package; the
+  `@typescript/native` alias was removed in the zero-TS6 migration) in
+  `--build --force` mode and is
   what CI's Type Check & Build Gate runs. Do NOT substitute
   `bunx tsc --noEmit` — it is a different compiler/config surface and has
   passed over real errors that the gate then caught on origin/main (see
   18acaf2f0). Vitest never typechecks at all (esbuild strips types), so green
   tests say nothing about type errors.
-- Lint: `bun run lint` (or eslint on changed files for speed).
+- Lint: `bun run lint` — oxlint with the tsrs type-aware backend
+  (`.oxlintrc.json` at repo root). The eslint ecosystem was removed in the
+  zero-TS6 migration; do not reintroduce it. Config shape is guarded by
+  tests/unit/meta/lintConfigDrift.test.ts — critically, `plugins` MUST be
+  declared or typescript/react rules silently produce zero findings.
+  oxlint and tsrs versions must move together (type-aware backend pairing).
 - Bench: `bun scripts/measure/bench-pipelines.ts` has no CLI args — it
   always overwrites the tracked `docs/audit/perf-current.json`. Copy it
   aside BEFORE the baseline run if you need before/after deltas, restore
@@ -17,6 +24,11 @@
   runs concurrently (sub-ms scenarios are noise-dominated under load).
 
 - Build: `bun run build`.
+- Zero-TS6 invariant: nothing in the repo may depend on TypeScript 6 or the
+  classic compiler API — no `ts-morph`, no `@typescript-eslint/*`, no
+  `@stryker-mutator/typescript-checker`, no `from "typescript"` v6-style API
+  imports in first-party code. AST tooling uses `scripts/audit/lib/ts7ast.ts`
+  (typescript v7 async API). Guarded by tests/unit/meta/noTs6Dependency.test.ts.
 - Test-quality ratchet: `bun run test:quality` scans the worktree and compares
   against `docs/audit/test-quality-baseline.json`. Regenerate intentionally
   with `bun run test:quality:update`. When regenerating, pin entries for
@@ -30,7 +42,7 @@
 ## CI gates (workflows in .github/workflows/)
 
 - typecheck.yml — native tsc + production build. Fast (~40s-2min).
-- lint.yml — eslint.
+- lint.yml — oxlint (type-aware).
 - perf-gate.yml — benchmarks S1-S4. S3_year shows 10-40% run-to-run variance
   on shared runners against a 15% regression threshold: intermittent
   false-fails are expected infrastructure noise, verify against multiple runs

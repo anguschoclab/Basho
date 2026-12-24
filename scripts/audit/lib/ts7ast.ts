@@ -2,7 +2,7 @@
  * ts7ast — adapter over the TypeScript 7 native AST API, replacing the TS6
  * `typescript` compiler API surface the audit tooling was built against.
  *
- * Shape notes (validated against @typescript/native 7.1.2):
+ * Shape notes (validated against typescript 7.1.2 (formerly probed as the @typescript/native alias)):
  * - Parsing is async: `api.createSourceFile` returns a Promise of a
  *   RetainedSourceFile — `{ sourceFile, dispose() }`. Disposal is mandatory;
  *   the adapter scopes every lease to its callback.
@@ -18,8 +18,8 @@
  *
  * Contract: tests/unit/audit/ts7ast.test.ts pins every exported facility.
  */
-import { API } from "@typescript/native/async";
-import type { Node, SourceFile } from "@typescript/native/ast";
+import { API } from "typescript/async";
+import type { Node, SourceFile } from "typescript/ast";
 
 // ---------------------------------------------------------------------------
 // Pure re-exports — guards and utilities are signature-compatible with TS6.
@@ -108,7 +108,7 @@ export {
   type JSDocTag,
   type Identifier,
   type Statement,
-} from "@typescript/native/ast";
+} from "typescript/ast";
 
 // ---------------------------------------------------------------------------
 // Shared API worker with lease hygiene.
