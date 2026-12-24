@@ -11,6 +11,7 @@
  * equivalence — snapshots must not change.
  */
 
+import { primitiveText } from "@/engine/utils/formatters";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { collectTrailingBashoEntries } from "@/engine/bout/narrative/historyScans";
 import { KINJITE_FOUL_LABELS } from "@/engine/bout/kinjite";
@@ -947,7 +948,7 @@ function beatSanshoOutcome(p: PbpPipeline): void {
         won ? "post_bout.sansho_clinched" : "post_bout.sansho_missed",
         {
           SHIKONA: r.shikona,
-          PRIZE: String(ev.data?.prize ?? "a prize"),
+          PRIZE: primitiveText(ev.data?.prize, "a prize"),
           rikishiId: r.id,
         }
       ).text,

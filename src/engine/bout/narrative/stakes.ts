@@ -2,6 +2,7 @@
  * bout/narrative/stakes.ts — extracted beats from generateBoutNarrative.
  * Code moved verbatim; dependencies arrive via the shared PbpPipeline.
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import {
@@ -1063,7 +1064,7 @@ function beatSanshoStakes(p: PbpPipeline): void {
         `pre_bout.sansho_${condition === "secured" ? "secured" : "on_line"}`,
         {
           SHIKONA: r.shikona,
-          PRIZE: String(ev.data?.prize ?? "a prize"),
+          PRIZE: primitiveText(ev.data?.prize, "a prize"),
           rikishiId: r.id,
         }
       ).text,

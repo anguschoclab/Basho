@@ -9,6 +9,7 @@
  *
  * Usage: bun scripts/sim/probe-orphans.ts [years=6]
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 
@@ -41,7 +42,7 @@ for (let y = 0; y < years; y++) {
     console.log(
       `  ORPHAN ${r.id} "${r.shikona}" heyaId=${r.heyaId}` +
         ` div=${r.division} kyujo=${r.isKyujo ?? false}` +
-        ` custody=${String(rx.inCustodyOf ?? "—")} joined=${String(r.joinedHeyaDate)}` +
+        ` custody=${primitiveText(rx.inCustodyOf) || "—"} joined=${primitiveText(r.joinedHeyaDate)}` +
         ` | dead-heya record: ${closed ? `mergedInto=${closed.mergedInto} reason=${closed.closureReason} roster_n=${closed.rikishiIds?.length ?? "?"}` : "NO closedHeyas entry"}`
     );
   }

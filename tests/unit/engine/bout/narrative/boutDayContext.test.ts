@@ -7,6 +7,7 @@
  * and these tests pin both correctness against naive reimplementation and
  * exact behavioral equivalence with the forward-scan shapes it replaces.
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import { describe, it, expect } from "vitest";
 import { buildBoutDayContext } from "@/engine/bout/narrative/dayContext";
 import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
@@ -26,7 +27,7 @@ function sanshoEvent(
   extra: Record<string, unknown> = {}
 ): EngineEvent {
   return {
-    id: `ev-${rikishiId}-${condition}-${String(extra.prize ?? "x")}`,
+    id: `ev-${rikishiId}-${condition}-${primitiveText(extra.prize) || "x"}`,
     type: "SANSHO_CONDITIONAL",
     year: 2026,
     week: 46,

@@ -6,6 +6,7 @@
  * and public data; no hidden AI state is exposed.
  */
 
+import { primitiveText } from "@/engine/utils/formatters";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 import type { AIRecommendation, AIGoalDomain } from "@/engine/npc/types";
@@ -285,9 +286,9 @@ function intelRecommendations(world: WorldState, heyaId: Id): AIRecommendation[]
         "rivalry",
         "medium",
         "Rival stable changed strategy",
-        `${rivalHeya?.name ?? "A rival stable"} committed to a new direction (${String(
-          shift.data?.planId ?? "unknown plan"
-        )}). Watch their recruitment and matchmaking.`,
+        `${rivalHeya?.name ?? "A rival stable"} committed to a new direction (${
+          primitiveText(shift.data?.planId) || "unknown plan"
+        }). Watch their recruitment and matchmaking.`,
         "Open rival stables",
         shiftHeyaId
       )

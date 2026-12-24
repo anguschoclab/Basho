@@ -5,6 +5,7 @@
  * basic info grid, rank card, attribute grid, and combat style.
  */
 
+import { primitiveText } from "@/presenters/format";
 import { Badge } from "@/components/ui/badge";
 import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import {
@@ -107,7 +108,7 @@ export function BasicInfoGrid({
               ? selectedEntry
                 ? `${selectedEntry.age} Cycles`
                 : "-- Cycles"
-              : `${String((rikishi as UIRikishi & Record<string, unknown>)[info.key] || "--")}${info.suffix}`}
+              : `${primitiveText((rikishi as UIRikishi & Record<string, unknown>)[info.key]) || "--"}${info.suffix}`}
           </div>
           {info.key === "height" && rikishi.heightDescriptor && (
             <div className="text-[10px] text-muted-foreground/60">{rikishi.heightDescriptor}</div>

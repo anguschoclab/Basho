@@ -5,6 +5,7 @@
  * during an active basho tournament.
  */
 
+import { primitiveText } from "@/presenters/format";
 import { useMemo } from "react";
 import {
   LineChart,
@@ -156,7 +157,7 @@ export function BashoStandingsEvolution({
                       borderRadius: "6px",
                       fontSize: "12px",
                     }}
-                    labelFormatter={(label) => `Day ${String(label)}`}
+                    labelFormatter={(label) => `Day ${primitiveText(label)}`}
                   />
                   <Legend
                     wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}

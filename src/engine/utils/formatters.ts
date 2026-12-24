@@ -5,13 +5,23 @@ import {
   FINE_PENALTY_MODERATE_THRESHOLD,
 } from "@/constants/engine/economic";
 
-/** Safely extracts a string or defaults. */
-function safeString(raw: unknown, fallback: string): string {
+/**
+ * Display-text conversion for loosely-typed values: strings pass through,
+ * numbers/booleans/bigints stringify explicitly, and anything else renders
+ * the fallback — never the useless "[object Object]" default stringification
+ * (typescript/no-base-to-string).
+ */
+export function primitiveText(raw: unknown, fallback = ""): string {
   if (typeof raw === "string") return raw;
-  if (raw && typeof raw === "object" && "toString" in raw && typeof raw.toString === "function") {
-    return raw.toString();
+  if (typeof raw === "number" || typeof raw === "boolean" || typeof raw === "bigint") {
+    return String(raw);
   }
   return fallback;
+}
+
+/** Safely extracts a string or defaults. */
+function safeString(raw: unknown, fallback: string): string {
+  return primitiveText(raw, fallback);
 }
 
 export function formatStance(raw: unknown): string {

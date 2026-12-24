@@ -122,7 +122,7 @@ describe("cultural readings", () => {
     expect(effect?.trainingMultiplier).toBeGreaterThanOrEqual(0.99);
     expect(effect?.trainingMultiplier).toBeLessThanOrEqual(1.01);
     const event = committed.impact.events?.find((e) => e.type === "CULTURAL_ACTION");
-    expect(String(event?.data?.readingHeadline)).toBe(reading.headline);
+    expect(event?.data?.readingHeadline).toBe(reading.headline);
   });
 
   it("feeds cultural readings into the weekly digest as narrative-visible events", () => {

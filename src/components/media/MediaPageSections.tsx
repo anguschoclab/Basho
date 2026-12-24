@@ -1,3 +1,4 @@
+import { primitiveText } from "@/presenters/format";
 import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 /**
  * MediaPageSections.tsx
@@ -199,7 +200,7 @@ function HeatSparkline({ data }: { data: Array<{ basho: string; heat: number }> 
           <Tooltip
             contentStyle={{ fontSize: 10, padding: "2px 6px" }}
             formatter={(v) => [`${Math.round(Number(v) || 0)}`, "Heat"]}
-            labelFormatter={(l) => String(l).toUpperCase()}
+            labelFormatter={(l) => primitiveText(l).toUpperCase()}
           />
           <Line
             type="monotone"

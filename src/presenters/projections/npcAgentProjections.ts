@@ -43,6 +43,11 @@ type LogEvent = {
   data?: Record<string, unknown>;
 };
 
+import { primitiveText } from "@/engine/utils/formatters";
+
+/** Local alias — payload display-text reads. */
+const txt = primitiveText;
+
 interface SurfacedRow {
   category: string;
   decision: string;
@@ -58,7 +63,7 @@ function surfaceManagerDecision(data: Record<string, unknown>): SurfacedRow {
     if (data.isForeign === true || data.dualCitizen === true) {
       return {
         category: "foreign_signing",
-        decision: `Signed foreign recruit ${String(data.candidateName ?? "—")}${
+        decision: `Signed foreign recruit ${txt(data.candidateName) || "—"}${
           data.dualCitizen === true ? " (dual citizen — slot exempt)" : ""
         }`,
         reasoning: "",
@@ -66,15 +71,15 @@ function surfaceManagerDecision(data: Record<string, unknown>): SurfacedRow {
     }
     return {
       category: "recruitment",
-      decision: `Bid on recruit ${String(data.candidateName ?? "—")}`,
+      decision: `Bid on recruit ${txt(data.candidateName) || "—"}`,
       reasoning: "",
     };
   }
   if (data.action === "sponsor_recruited") {
     return {
       category: "sponsorship",
-      decision: `Recruited sponsor ${String(data.sponsor ?? "")}`.trim(),
-      reasoning: String(data.reasoning ?? ""),
+      decision: `Recruited sponsor ${txt(data.sponsor) || ""}`.trim(),
+      reasoning: txt(data.reasoning) || "",
     };
   }
   if (data.strategy === "rebuild") {
@@ -83,23 +88,23 @@ function surfaceManagerDecision(data: Record<string, unknown>): SurfacedRow {
   if (data.domain === "meta_adaptation") {
     return {
       category: "meta",
-      decision: String(data.decision ?? "Adapted to the shifting meta"),
-      reasoning: String(data.reasoning ?? ""),
+      decision: txt(data.decision) || "Adapted to the shifting meta",
+      reasoning: txt(data.reasoning) || "",
     };
   }
   if (data.intensity !== undefined) {
     return {
       category: "training",
-      decision: `Set ${String(data.intensity)} training${
-        data.focus ? `, focus ${String(data.focus)}` : ""
+      decision: `Set ${txt(data.intensity)} training${
+        data.focus ? `, focus ${txt(data.focus)}` : ""
       }`,
-      reasoning: String(data.reasoning ?? ""),
+      reasoning: txt(data.reasoning) || "",
     };
   }
   return {
-    category: String(data.category ?? "general"),
-    decision: String(data.decision ?? data.action ?? "Management decision"),
-    reasoning: String(data.reasoning ?? data.reason ?? ""),
+    category: txt(data.category) || "general",
+    decision: txt(data.decision ?? data.action) || "Management decision",
+    reasoning: txt(data.reasoning ?? data.reason) || "",
   };
 }
 
@@ -109,22 +114,21 @@ function surfaceGovernanceRuling(data: Record<string, unknown>): SurfacedRow | n
     case "faction_posture":
       return {
         category: "faction",
-        decision: String(
-          data.reason ??
-            `The ${String(data.faction ?? "ichimon")} shifts to ${String(data.posture)}`
-        ),
+        decision:
+          txt(data.reason) ||
+          `The ${txt(data.faction) || "ichimon"} shifts to ${txt(data.posture)}`,
         reasoning: "",
       };
     case "faction_appeal":
       return {
         category: "rescue",
         decision: "Appealed to its ichimon for emergency support",
-        reasoning: String(data.reason ?? ""),
+        reasoning: txt(data.reason) || "",
       };
     case "forced_succession":
       return {
         category: "succession",
-        decision: String(data.reason ?? "Forced succession"),
+        decision: txt(data.reason) || "Forced succession",
         reasoning: "",
       };
     case "succession_readiness_update":
@@ -132,7 +136,7 @@ function surfaceGovernanceRuling(data: Record<string, unknown>): SurfacedRow | n
       if (data.status !== "warning") return null;
       return {
         category: "succession",
-        decision: String(data.reason ?? "Succession readiness updated"),
+        decision: txt(data.reason) || "Succession readiness updated",
         reasoning: "",
       };
     default:
@@ -145,16 +149,16 @@ function surfaceLifecycle(data: Record<string, unknown>): SurfacedRow | null {
   if (data.status === "oyakata_promotion") {
     return {
       category: "succession",
-      decision: String(data.reason ?? "A new oyakata takes command"),
-      reasoning: String(data.incident ?? ""),
+      decision: txt(data.reason) || "A new oyakata takes command",
+      reasoning: txt(data.incident) || "",
     };
   }
   if (data.status === "request_granted" || data.status === "request_denied") {
     return {
       category: "rikishi_agency",
-      decision: `Rikishi request ${data.status === "request_granted" ? "granted" : "denied"}: ${String(
-        data.requestType ?? "—"
-      )}`,
+      decision: `Rikishi request ${data.status === "request_granted" ? "granted" : "denied"}: ${
+        txt(data.requestType) || "—"
+      }`,
       reasoning: "",
     };
   }
@@ -191,21 +195,21 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       return {
         category: "plan_shift",
         decision: data.planId
-          ? `New strategic plan: ${String(data.planId)}`
-          : `Strategy shift: ${String(data.intensity ?? "—")}`,
-        reasoning: String(data.reasoning ?? ""),
-        planId: data.planId ? String(data.planId) : undefined,
+          ? `New strategic plan: ${txt(data.planId)}`
+          : `Strategy shift: ${txt(data.intensity) || "—"}`,
+        reasoning: txt(data.reasoning) || "",
+        planId: data.planId ? txt(data.planId) : undefined,
       };
     case "CRISIS_RESPONSE":
       return {
         category: "crisis",
-        decision: `Crisis response: ${String(data.choiceId ?? "—")}`,
+        decision: `Crisis response: ${txt(data.choiceId) || "—"}`,
         reasoning: "",
       };
     case "RIVAL_POSTURE": {
       // Resolve the rival's heya id to a display name — never render a raw id.
       const rivalName = data.rivalHeyaId
-        ? (world?.heyas.get(String(data.rivalHeyaId))?.name ?? `stable ${String(data.rivalHeyaId)}`)
+        ? (world?.heyas.get(txt(data.rivalHeyaId))?.name ?? `stable ${txt(data.rivalHeyaId)}`)
         : "";
       const vsSuffix = rivalName ? ` vs ${rivalName}` : "";
       if (data.vendetta === true) {
@@ -217,7 +221,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       }
       return {
         category: "rivalry",
-        decision: `Rival posture: ${String(data.posture ?? "—")}${vsSuffix}`,
+        decision: `Rival posture: ${txt(data.posture) || "—"}${vsSuffix}`,
         reasoning: "",
       };
     }
@@ -242,15 +246,15 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       }
       return {
         category: "training",
-        decision: `Training shift: ${String(data.intensity ?? "—")}${
-          data.focus ? ` · focus ${String(data.focus)}` : ""
+        decision: `Training shift: ${txt(data.intensity) || "—"}${
+          data.focus ? ` · focus ${txt(data.focus)}` : ""
         }`,
-        reasoning: String(data.reasoningLog ?? ""),
+        reasoning: txt(data.reasoningLog) || "",
       };
     case "MEDIA_RESPONSE":
       return {
         category: "media",
-        decision: `Media response: ${String(data.response ?? "—")}`,
+        decision: `Media response: ${txt(data.response) || "—"}`,
         reasoning: "",
       };
     case "WORLD_META_EVOLUTION":
@@ -258,7 +262,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       // under a "Kyokai" attribution via the projection's fallback.
       return {
         category: "meta",
-        decision: String(data.incident ?? "The era's dominant style has shifted"),
+        decision: txt(data.incident) || "The era's dominant style has shifted",
         reasoning: "",
       };
     default:
@@ -281,7 +285,7 @@ export function projectNPCAgentActivity(world: WorldState): NPCAgentProjection {
     const e = log[i] as LogEvent;
 
     // Skip if it's the player's stable (as the previous filter did)
-    const eHeyaId = String(e.data?.heyaId ?? e.heyaId ?? "");
+    const eHeyaId = txt(e.data?.heyaId ?? e.heyaId);
     if (world.playerHeyaId && eHeyaId === world.playerHeyaId) {
       continue;
     }
@@ -296,7 +300,7 @@ export function projectNPCAgentActivity(world: WorldState): NPCAgentProjection {
 
     npcDecisions.push({
       heyaId,
-      heyaName: heya?.name ?? String(data.heyaName ?? (heyaId ? "Unknown" : "Kyokai")),
+      heyaName: heya?.name ?? (txt(data.heyaName) || (heyaId ? "Unknown" : "Kyokai")),
       oyakataAvatar: oyakata
         ? resolveAvatar({
             id: oyakata.id,

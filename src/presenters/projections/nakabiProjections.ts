@@ -4,6 +4,7 @@
  * Reads the nakabi_checkpoint event from the event log, which is emitted
  * by NakabiService.logNakabiCheckpoint on day 8 of each honbasho.
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import type { WorldState } from "@/engine/types/world";
 import type { NakabiSummary } from "@/engine/basho/NakabiService";
 import type { AvatarRenderData } from "@/engine/types/avatar";
@@ -13,6 +14,10 @@ export interface NakabiProjection {
   summary: (NakabiSummary & { leaderShikona?: string; leaderAvatar?: AvatarRenderData }) | null;
   isNakabiDay: boolean;
 }
+
+
+// Local alias — payload display-text reads.
+const txt = primitiveText;
 
 export function projectNakabi(world: WorldState): NakabiProjection {
   const currentDay = world.competition.basho?.day ?? 0;
@@ -24,14 +29,14 @@ export function projectNakabi(world: WorldState): NakabiProjection {
     const e = log[i];
     if (e.type === "BASHO_STATUS" && e.data?.status === "nakabi_checkpoint") {
       const d = e.data;
-      const leader = world.rikishi.get(String(d.leaderId ?? ""));
+      const leader = world.rikishi.get(txt(d.leaderId));
       return {
         summary: {
           bashoName: String(d.bashoName ?? ""),
           year: Number(d.year ?? world.year ?? 0),
           day: 8,
-          leaderId: String(d.leaderId ?? ""),
-          leaderShikona: leader?.shikona ?? String(d.leaderShikona ?? ""),
+          leaderId: txt(d.leaderId),
+          leaderShikona: leader?.shikona ?? txt(d.leaderShikona),
           leaderAvatar: leader
             ? resolveAvatar({
                 id: leader.id,
@@ -45,14 +50,14 @@ export function projectNakabi(world: WorldState): NakabiProjection {
           undefeatedCount: Number(d.undefeatedCount ?? 0),
           notablePerformers: Array.isArray(d.notablePerformers)
             ? d.notablePerformers.map((p: Record<string, unknown>) => {
-                const rikishiId = String(p.rikishiId ?? "");
+                const rikishiId = txt(p.rikishiId);
                 const r = world.rikishi.get(rikishiId);
                 return {
                   rikishiId,
-                  shikona: String(p.shikona ?? ""),
+                  shikona: txt(p.shikona),
                   wins: Number(p.wins ?? 0),
                   losses: Number(p.losses ?? 0),
-                  note: String(p.note ?? ""),
+                  note: txt(p.note),
                   avatar: r
                     ? resolveAvatar({
                         id: r.id,

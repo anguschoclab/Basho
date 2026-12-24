@@ -1,6 +1,7 @@
 /**
  * AcademyIntakeCard — displays a single youth academy prospect.
  */
+import { primitiveText } from "@/presenters/format";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -71,7 +72,7 @@ export function AcademyIntakeCard({ prospect, onPromote }: AcademyIntakeCardProp
                   <Tooltip
                     contentStyle={{ fontSize: 10, padding: "2px 6px" }}
                     formatter={(v) => [`${Math.round(Number(v) || 0)}`, "Ability"]}
-                    labelFormatter={(w) => `Week ${String(w)}`}
+                    labelFormatter={(w) => `Week ${primitiveText(w)}`}
                   />
                   <ReferenceLine
                     y={prospect.potential}

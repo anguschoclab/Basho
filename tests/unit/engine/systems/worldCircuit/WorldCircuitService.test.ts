@@ -1,3 +1,4 @@
+import { primitiveText } from "@/engine/utils/formatters";
 import { describe, it, expect, vi } from "vitest";
 import { WorldCircuitService, manageAcademy } from "@/engine/worldCircuit/WorldCircuitService";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
@@ -112,7 +113,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       });
       const impact = WorldCircuitService.generateYearlyInvitations(world, "h1");
       const incidents = (impact.events ?? []).map(
-        (e) => String((e.data as Record<string, unknown>).incident ?? "")
+        (e) => primitiveText((e.data as Record<string, unknown>).incident)
       );
       expect(incidents.some((s) => s.includes("East Asia"))).toBe(true);
       expect(incidents.join("\n")).not.toContain("East_Asia");
@@ -144,7 +145,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
         invitation
       );
       const reasons = (impact.events ?? []).map(
-        (e) => String((e.data as Record<string, unknown>).reason ?? "")
+        (e) => primitiveText((e.data as Record<string, unknown>).reason)
       );
       expect(reasons.some((s) => s.includes("East Asia"))).toBe(true);
       expect(reasons.join("\n")).not.toContain("East_Asia");
@@ -205,7 +206,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       });
       const impact = WorldCircuitService.applyStyleDrift(world, "h1");
       const details = (impact.events ?? []).map(
-        (e) => String((e.data as Record<string, unknown>).detail ?? "")
+        (e) => primitiveText((e.data as Record<string, unknown>).detail)
       );
       expect(details.some((s) => s.includes("East Asia"))).toBe(true);
       expect(details.join("\n")).not.toContain("East_Asia");
@@ -230,7 +231,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       });
       const impact = manageAcademy(world, "h1", "East_Asia", { budget: 100_000 });
       const reasons = (impact.events ?? []).map(
-        (e) => String((e.data as Record<string, unknown>).reason ?? "")
+        (e) => primitiveText((e.data as Record<string, unknown>).reason)
       );
       expect(reasons.some((s) => s.includes("East Asia"))).toBe(true);
       expect(reasons.join("\n")).not.toContain("East_Asia");

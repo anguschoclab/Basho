@@ -39,7 +39,7 @@ export { getCombatArchetypeDescription } from "@/engine/bout/archetype";
 // ── Date/rank formatting ────────────────────────────────────────────────────
 
 export { formatRankPosition, toRankPosition } from "@/engine/banzuke/banzukeHelpers";
-export { formatSaveDate } from "@/engine/utils/formatters";
+export { formatSaveDate, primitiveText } from "@/engine/utils/formatters";
 export { formatCivilDate } from "@/engine/calendar/civilDate";
 
 // ── Registry labels (localized display names) ───────────────────────────────

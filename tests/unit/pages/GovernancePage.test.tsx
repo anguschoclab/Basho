@@ -1,3 +1,4 @@
+import { primitiveText } from "@/engine/utils/formatters";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
@@ -77,7 +78,7 @@ vi.mock("@/components/layout/page-shell/index", () => ({
                 r.label
               ),
               r.value !== undefined &&
-                React.createElement("span", { className: "font-mono font-bold" }, String(r.value))
+                React.createElement("span", { className: "font-mono font-bold" }, primitiveText(r.value))
             )
           )
     ),

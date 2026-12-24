@@ -24,6 +24,7 @@
  * seeds already present in entityManifest.json.
  */
 
+import { primitiveText } from "@/engine/utils/formatters";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -112,7 +113,7 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
   for (const r of rikishiVals) {
     specs.push({
       seed: String((r.avatarConfig as AnyRec | undefined)?.seed ?? r.id),
-      nationality: String(r.nationality ?? "Japan"),
+      nationality: primitiveText(r.nationality, "Japan"),
       role: "rikishi",
       stageInput: {
         role: "rikishi",
@@ -130,10 +131,10 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
   }
 
   for (const o of vals<AnyRec>(w.oyakata as AnyRec)) {
-    const former = o.formerRikishiId ? rikishiById.get(String(o.formerRikishiId)) : undefined;
+    const former = o.formerRikishiId ? rikishiById.get(primitiveText(o.formerRikishiId)) : undefined;
     specs.push({
       seed: String((o.avatarConfig as AnyRec | undefined)?.seed ?? o.formerRikishiId ?? o.id),
-      nationality: String(former?.nationality ?? "Japan"),
+      nationality: primitiveText(former?.nationality, "Japan"),
       role: "oyakata",
       stageInput: {
         role: "oyakata",
@@ -181,7 +182,7 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
     for (const c of vals<AnyRec>(pool?.candidates as AnyRec)) {
       specs.push({
         seed: String((c.avatarConfig as AnyRec | undefined)?.seed ?? c.personId),
-        nationality: String(c.nationality ?? "Japan"),
+        nationality: primitiveText(c.nationality, "Japan"),
         role: "prospect",
         stageInput: {
           role: "prospect",
@@ -195,7 +196,7 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
   for (const h of vals<AnyRec>(w.heyas as AnyRec)) {
     const academy = h.youthAcademy as AnyRec | undefined;
     for (const p of (academy?.prospects as AnyRec[] | undefined) ?? []) {
-      const region = String(p.region ?? "");
+      const region = primitiveText(p.region);
       specs.push({
         seed: String((p.avatarConfig as AnyRec | undefined)?.seed ?? p.id),
         nationality: FOREIGN_REGION_NAMES.has(region.toLowerCase()) ? region : "Japan",

@@ -322,7 +322,16 @@ export function interpolate(text: string, context: NarrativeContext): string {
       entityId = context.nameId;
     }
 
-    const raw = typeof value === "string" ? value : String(value);
+    // Primitive-explicit conversion — objects would interpolate as the
+    // useless "[object Object]" (typescript/no-base-to-string); an absent or
+    // non-primitive value renders empty, which the missing-token guardrail
+    // surfaces far more legibly than garbage interpolation did.
+    const raw =
+      typeof value === "string"
+        ? value
+        : typeof value === "number" || typeof value === "boolean"
+          ? String(value)
+          : "";
     const capped =
       raw.length > MAX_CONTEXT_VALUE_LENGTH
         ? raw.slice(0, MAX_CONTEXT_VALUE_LENGTH) + "…truncated"
@@ -330,7 +339,7 @@ export function interpolate(text: string, context: NarrativeContext): string {
     const stringValue = capped.replace(/[[\]:]/g, "");
 
     if (entityType && entityId) {
-      const safeEntityId = String(entityId).replace(/[[\]:]/g, "");
+      const safeEntityId = (typeof entityId === "string" ? entityId : "").replace(/[[\]:]/g, "");
       return `[[${entityType}:${safeEntityId}:${stringValue}]]`;
     }
 

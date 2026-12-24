@@ -3,6 +3,7 @@
  * Code moved verbatim from generateBoutNarrative; split at natural seams:
  * topic selection, the per-question loop, and follow-up questions.
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import {
   countMakuuchiTournaments,
@@ -254,7 +255,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
     );
     if (ev) {
       questionType = "sansho_at_stake";
-      prize = String(ev.data?.prize ?? "a prize");
+      prize = primitiveText(ev.data?.prize, "a prize");
     }
   }
 

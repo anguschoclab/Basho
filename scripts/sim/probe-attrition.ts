@@ -12,6 +12,7 @@
  * Usage: bun scripts/sim/probe-attrition.ts [--years=25] [--seed=attrition-a]
  * Output: scripts/sim/probe-attrition-results.txt (appended) + stdout summary
  */
+import { primitiveText } from "@/engine/utils/formatters";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { writeFileSync, appendFileSync } from "node:fs";
@@ -81,14 +82,14 @@ for (let y = 0; y < YEARS; y++) {
     const yr = e.retirementYear as number | undefined;
     if (yr !== world.year) continue;
     seenRetired.add(id);
-    const reason = String(e.retirementReason ?? "");
+    const reason = primitiveText(e.retirementReason);
     const deceased = e.deceased === true;
     const birthYear = (e.birthYear as number | undefined) ?? world.year - 30;
     if (deceased) {
       deaths++;
       deathAges.push(world.year - birthYear);
       // Full-rikishi entries carry careerPeakDivision; summaries carry peakDivision.
-      const div = String(e.peakDivision ?? e.careerPeakDivision ?? "?");
+      const div = primitiveText(e.peakDivision ?? e.careerPeakDivision) || "?";
       deathDivisions[div] = (deathDivisions[div] ?? 0) + 1;
     } else if (reason === "Left the sport (youth attrition)") {
       dropouts++;
