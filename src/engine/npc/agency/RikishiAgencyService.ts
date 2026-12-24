@@ -42,8 +42,24 @@ export function deriveDisposition(world: WorldState, r: Rikishi): RikishiAgencyS
   const motivation = (r.motivation ?? 50) + getEarlyShikonaMotivationBoost(r);
   const stress = r.behavior?.stress ?? 0;
   const momentum = r.momentum ?? 50;
-  const denied = prev?.deniedCount ?? 0;
   const granted = prev?.grantedCount ?? 0;
+
+  // D23 — forgiveness decay: deniedCount is memory of RECENT treatment, not
+  // a permanent record. Each weekly evaluation with no fresh denial (same-week
+  // denials exempt; idempotent within a week via lastEvaluatedWeek) sheds one
+  // remembered denial. The sanction-trap anatomy showed the permanent
+  // denied × 12 restlessness floor kept the transfer-denial loop
+  // self-sustaining no matter how thoroughly a stable reformed — remediation
+  // was never rewarded. Ongoing mistreatment still feeds the incident machine
+  // through the live stress coupling; only the eternal memory is removed.
+  const week = world.week ?? world.calendar?.currentWeek ?? 0;
+  const rawDenied = prev?.deniedCount ?? 0;
+  const alreadyEvaluatedThisWeek = prev?.lastEvaluatedWeek === week;
+  const deniedThisWeek = prev?.lastDeniedWeek != null && week - prev.lastDeniedWeek < 1;
+  const denied =
+    rawDenied > 0 && !alreadyEvaluatedThisWeek && !deniedThisWeek
+      ? rawDenied - 1
+      : rawDenied;
 
   const satisfaction = clamp(
     Math.round(
@@ -80,6 +96,7 @@ export function deriveDisposition(world: WorldState, r: Rikishi): RikishiAgencyS
     grantedCount: granted,
     lastRequestWeek: prev?.lastRequestWeek,
     lastEvaluatedWeek: world.week ?? world.calendar?.currentWeek,
+    lastDeniedWeek: prev?.lastDeniedWeek,
   };
 }
 

@@ -320,6 +320,7 @@ const agencyCodec = obj<RikishiAgencyState>()({
   grantedCount: num,
   lastRequestWeek: optNum,
   lastEvaluatedWeek: optNum,
+  lastDeniedWeek: optNum,
 });
 
 const currentBashoRecordCodec = obj<NonNullable<Rikishi["currentBashoRecord"]>>()({

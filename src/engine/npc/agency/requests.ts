@@ -30,7 +30,7 @@ import {
 /** Deterministic archetype/trait answer to a pending request. */
 export function resolveNPCRequest(
   world: WorldState,
-  _heya: Heya,
+  heya: Heya,
   oyakata: Oyakata,
   request: RikishiRequest
 ): "grant" | "deny" {
@@ -40,17 +40,37 @@ export function resolveNPCRequest(
   const ambition = oyakata.traits?.ambition ?? 50;
   const tradition = oyakata.traits?.tradition ?? 50;
 
+  // D23 — compliance urgency: a stable under welfare scrutiny knows rest is
+  // the cheapest remediation, and self-preservation softens even hard
+  // drivers. The attribution probe measured deny:grant ratios of 25–100:1
+  // inside trapped stables — resolution keyed on personality alone meant a
+  // stable trying to reform never actually relented, so the grievance loop
+  // was behavior-independent. Applies to rest only: fear of the board does
+  // not make a stable happy to lose its roster (transfers) or invite other
+  // costs. Urgency is a compassion bonus, not unconditional surrender — the
+  // hardest drivers still drive.
+  const complianceUrgency =
+    heya.welfareState?.complianceState === "sanctioned"
+      ? 30
+      : heya.welfareState?.complianceState === "investigation"
+        ? 20
+        : heya.welfareState?.complianceState === "watch"
+          ? 10
+          : 0;
+
   switch (request.type) {
-    case "request_rest":
+    case "request_rest": {
       // Welfare-minded stables rest tired rikishi; hard drivers only relent
       // when the oyakata is unusually compassionate.
+      const effectiveCompassion = compassion + complianceUrgency;
       return oyakata.archetype === "tyrant" || oyakata.archetype === "strict"
-        ? compassion >= 60
+        ? effectiveCompassion >= 60
           ? "grant"
           : "deny"
-        : compassion >= 40
+        : effectiveCompassion >= 40
           ? "grant"
           : "deny";
+    }
     case "request_intensity":
       // Ambitious / exacting stables welcome a rikishi asking for more work.
       return ambition >= 55 || oyakata.archetype === "tyrant" || oyakata.archetype === "scientist"
@@ -115,6 +135,7 @@ export function applyRequestOutcome(
         restlessness: clamp(agency.restlessness + DENY_RESTLESSNESS_DELTA, 0, 100),
         satisfaction: clamp(agency.satisfaction - 8, 0, 100),
         lastRequestWeek: week,
+        lastDeniedWeek: week,
       },
     });
     builder.logEvent(
@@ -140,6 +161,9 @@ export function applyRequestOutcome(
     agency: {
       ...agency,
       grantedCount: agency.grantedCount + 1,
+      // Amends: a granted request actively heals one remembered denial — the
+      // stablemaster who relents rebuilds trust, they don't merely stop harm.
+      deniedCount: Math.max(0, agency.deniedCount - 1),
       satisfaction: clamp(agency.satisfaction + GRANT_SATISFACTION_DELTA, 0, 100),
       restlessness: clamp(agency.restlessness - 20, 0, 100),
       lastRequestWeek: week,

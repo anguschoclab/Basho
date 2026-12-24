@@ -34,4 +34,11 @@ export interface RikishiAgencyState {
   grantedCount: number;
   lastRequestWeek?: number;
   lastEvaluatedWeek?: number;
+  /**
+   * Week of the most recent denial — the bookkeeping the forgiveness decay
+   * keys on. Memory reflects RECENT treatment: deniedCount decays one step
+   * per weekly evaluation in which no fresh denial occurs, so a reformed
+   * stable's past sins stop feeding the restlessness floor.
+   */
+  lastDeniedWeek?: number;
 }
