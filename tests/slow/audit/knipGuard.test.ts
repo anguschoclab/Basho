@@ -83,6 +83,15 @@ const KNOWN_STANDALONE = new Set([
   // Known barrel re-export retained as public component surface (carried
   // over from the original knip gate's allowlist).
   "src/components/ui/Sparkline.tsx",
+  // Build-time alias target of vite.config.ts's nhatnguyetRenderStubPlugin —
+  // the @nhatnguyet render modules are aliased here by a resolveId hook for
+  // the D4 worker-bundle reduction. The reference is a non-syntactic
+  // `new URL("./src/engine/vendor/nhatnguyetRenderStubs.ts", import.meta.url)`
+  // path construction in vite.config.ts (repo root), which neither the
+  // src/tests importer sets nor the import-statement regex can see — but the
+  // file is load-bearing: removing it breaks the production build, and its
+  // tripwire throws if the render functions are ever actually invoked.
+  "src/engine/vendor/nhatnguyetRenderStubs.ts",
 ]);
 
 describe("knip dead code scan", () => {
