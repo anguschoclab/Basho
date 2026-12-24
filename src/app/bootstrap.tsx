@@ -31,7 +31,7 @@ export async function initializeApp(rootElement: HTMLElement | null): Promise<vo
     const { BardEngine } = await import("@/engine/bard/BardEngine");
     await Promise.all([BardEngine.loadDomains(), storageReady()]);
   } catch (e) {
-    logError(`Failed to load narrative domains: ${e}`, "Main");
+    logError(`Failed to load narrative domains: ${e instanceof Error ? e.message : String(e)}`, "Main");
   }
 
   // 3. Render the app (regardless of success/failure — graceful degradation)

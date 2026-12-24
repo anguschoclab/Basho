@@ -78,7 +78,7 @@ vi.mock("@/components/ui/tabs", () => ({
       : null,
   TabsList: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
   TabsTrigger: ({ children, value }: { children?: React.ReactNode; value?: unknown }) =>
-    React.createElement("button", { "data-testid": `trigger-${value}` }, children),
+    React.createElement("button", { "data-testid": `trigger-${String(value)}` }, children),
 }));
 
 vi.mock("@/components/ui/SortMenu", () => ({

@@ -156,7 +156,7 @@ export function BashoStandingsEvolution({
                       borderRadius: "6px",
                       fontSize: "12px",
                     }}
-                    labelFormatter={(label) => `Day ${label}`}
+                    labelFormatter={(label) => `Day ${String(label)}`}
                   />
                   <Legend
                     wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}

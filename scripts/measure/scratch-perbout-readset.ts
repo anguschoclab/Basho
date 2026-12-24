@@ -38,7 +38,7 @@ console.log(`culture.heyas keys: ${cultureKeys.length} (east heya ${east.heyaId}
 
 // world.rikishi map reads?
 const rikishiMapReads = [...reads.keys()].filter((k) => /^world\.rikishi/.test(k));
-console.log(`world.rikishi reads: ${rikishiMapReads.length ? rikishiMapReads.slice(0, 5) : "none"}`);
+console.log(`world.rikishi reads: ${rikishiMapReads.length ? rikishiMapReads.slice(0, 5).join(", ") : "none"}`);
 
 // standings container reads
 const standingsReads = [...reads.keys()].filter((k) => /standings/.test(k));

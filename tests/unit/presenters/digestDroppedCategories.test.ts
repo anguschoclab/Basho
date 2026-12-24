@@ -58,7 +58,7 @@ describe("buildWeeklyDigest — dropped categories surface", () => {
     const ids = digest!.sections.map((s) => s.id);
     expect(
       ids,
-      `category "${category}" is dropped — expected a "${sectionId}" section in [${ids}]`
+      `category "${category}" is dropped — expected a "${sectionId}" section in [${ids.join(", ")}]`
     ).toContain(sectionId);
   });
 });

@@ -36,7 +36,7 @@ export function bashoStatus(world: WorldState, ctx: NarrativeContext) {
  */
 export function boutResolved(world: WorldState, data: NarrativeContext) {
   const rngKey = data.isDraw
-    ? `bout-resolved-draw-${data.eastRikishiId}-${data.westRikishiId}-${data.day}`
+    ? `bout-resolved-draw-${String(data.eastRikishiId)}-${String(data.westRikishiId)}-${String(data.day)}`
     : `bout-resolved-${data.winnerRikishiId}-${data.loserRikishiId}-${data.day}`;
 
   return logBardEvent(world, {

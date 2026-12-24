@@ -343,7 +343,7 @@ await Promise.all(
           writeFileSync(outPath, out);
         } catch (e) {
           failed++;
-          console.error(`  ✗ ${s.seed}: ${e instanceof Error ? e.message : e}`);
+          console.error(`  ✗ ${s.seed}: ${e instanceof Error ? e.message : String(e)}`);
           continue;
         }
       }

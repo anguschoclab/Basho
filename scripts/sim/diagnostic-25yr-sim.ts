@@ -1839,7 +1839,7 @@ if (metrics) {
     );
     console.log(`Archived report → ${archivePath}`);
   } catch (e) {
-    console.warn(`  (report archive skipped: ${e instanceof Error ? e.message : e})`);
+    console.warn(`  (report archive skipped: ${e instanceof Error ? e.message : String(e)})`);
   }
 
   // Persist the run into the Bun.sql diagnostics store so drift is queryable
@@ -1854,7 +1854,7 @@ if (metrics) {
       cumulativeMetrics: report.cumulativeMetrics,
     });
   } catch (e) {
-    console.warn(`  (diagnostics store skipped: ${e instanceof Error ? e.message : e})`);
+    console.warn(`  (diagnostics store skipped: ${e instanceof Error ? e.message : String(e)})`);
   }
 }
 

@@ -71,7 +71,7 @@ export function AcademyIntakeCard({ prospect, onPromote }: AcademyIntakeCardProp
                   <Tooltip
                     contentStyle={{ fontSize: 10, padding: "2px 6px" }}
                     formatter={(v) => [`${Math.round(Number(v) || 0)}`, "Ability"]}
-                    labelFormatter={(w) => `Week ${w}`}
+                    labelFormatter={(w) => `Week ${String(w)}`}
                   />
                   <ReferenceLine
                     y={prospect.potential}

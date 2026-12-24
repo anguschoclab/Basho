@@ -107,7 +107,7 @@ export function BasicInfoGrid({
               ? selectedEntry
                 ? `${selectedEntry.age} Cycles`
                 : "-- Cycles"
-              : `${(rikishi as UIRikishi & Record<string, unknown>)[info.key] || "--"}${info.suffix}`}
+              : `${String((rikishi as UIRikishi & Record<string, unknown>)[info.key] || "--")}${info.suffix}`}
           </div>
           {info.key === "height" && rikishi.heightDescriptor && (
             <div className="text-[10px] text-muted-foreground/60">{rikishi.heightDescriptor}</div>

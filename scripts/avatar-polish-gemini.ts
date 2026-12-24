@@ -114,7 +114,7 @@ await Promise.all(
           writeFileSync(outPath, out);
         } catch (e) {
           failed.add(it.key);
-          console.error(`  ✗ ${it.label}: ${e instanceof Error ? e.message : e}`);
+          console.error(`  ✗ ${it.label}: ${e instanceof Error ? e.message : String(e)}`);
         }
       }
       done++;

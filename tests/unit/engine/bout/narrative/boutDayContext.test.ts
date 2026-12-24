@@ -26,7 +26,7 @@ function sanshoEvent(
   extra: Record<string, unknown> = {}
 ): EngineEvent {
   return {
-    id: `ev-${rikishiId}-${condition}-${extra.prize ?? "x"}`,
+    id: `ev-${rikishiId}-${condition}-${String(extra.prize ?? "x")}`,
     type: "SANSHO_CONDITIONAL",
     year: 2026,
     week: 46,

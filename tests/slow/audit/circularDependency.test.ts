@@ -25,7 +25,7 @@ describe("circular dependency detection", () => {
       // previously passed as "no circles". If madge didn't run, fail.
       if (!output.trim()) {
         throw new Error(
-          `madge did not run — no output captured. Underlying error: ${err.message ?? e}`,
+          `madge did not run — no output captured. Underlying error: ${err.message ?? String(e)}`,
           { cause: e }
         );
       }
