@@ -67,14 +67,16 @@ export function useCrisisDetection() {
     });
 
   // Combine both crisis sources
+  // Hoisted chain value — plain-reference memo deps (see useKenshoData).
+  const pendingCrisis = world?.decisions.pendingCrisis;
   const crisis = useMemo<DetectedCrisis | null>(() => {
-    if (world?.decisions.pendingCrisis) {
+    if (pendingCrisis) {
       return {
-        id: world.decisions.pendingCrisis.id,
-        title: world.decisions.pendingCrisis.title,
-        detail: world.decisions.pendingCrisis.description,
+        id: pendingCrisis.id,
+        title: pendingCrisis.title,
+        detail: pendingCrisis.description,
         type: "pending_crisis",
-        options: world.decisions.pendingCrisis.options,
+        options: pendingCrisis.options,
       };
     }
     if (welfareCrisis) return { ...welfareCrisis, id: "welfare_crisis" };
@@ -88,7 +90,7 @@ export function useCrisisDetection() {
       };
     }
     return null;
-  }, [world?.decisions.pendingCrisis, welfareCrisis, digestCrisis]);
+  }, [pendingCrisis, welfareCrisis, digestCrisis]);
 
   // Auto-open when a NEW crisis appears. The crisis object is re-derived
   // on every world sync (new identity, same logical crisis), so gating on

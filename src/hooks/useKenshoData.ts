@@ -24,15 +24,21 @@ export function useKenshoData() {
   const world = state.world;
   const heyaId = world?.playerHeyaId;
   const heya = heyaId ? world?.heyas.get(heyaId) : undefined;
+  // Hoisted chain values — memo deps must be plain value references or the
+  // react compiler cannot match them to its inferred deps and bails out.
+  const worldRikishi = world?.rikishi;
+  const worldYear = world?.year;
+  const bashoMatches = world?.competition.basho?.matches;
+  const heyaRikishiIds = heya?.rikishiIds;
 
   const { playerRikishi, totalKenshoEarnings, projectedKensho } = useMemo(() => {
     const rikishiArray: Rikishi[] = [];
     let earningsSum = 0;
     let projectedSum = 0;
 
-    if (heya && heya.rikishiIds) {
-      for (const id of [...new Set(heya.rikishiIds)]) {
-        const rikishi = world?.rikishi.get(id);
+    if (heyaRikishiIds) {
+      for (const id of [...new Set(heyaRikishiIds ?? [])]) {
+        const rikishi = worldRikishi?.get(id);
         if (rikishi) {
           rikishiArray.push(rikishi);
 
@@ -57,26 +63,26 @@ export function useKenshoData() {
       totalKenshoEarnings: earningsSum,
       projectedKensho: projectedSum,
     };
-  }, [heya, world?.rikishi]);
+  }, [heyaRikishiIds, worldRikishi]);
 
   const recentBoutsWithKensho = useMemo(() => {
     const arr: KenshoBoutEntry[] = [];
 
-    if (world?.competition.basho?.matches && heya?.rikishiIds) {
-      const rosterIdSet = new Set(heya.rikishiIds);
-      for (const match of world.competition.basho.matches) {
+    if (bashoMatches && heyaRikishiIds) {
+      const rosterIdSet = new Set(heyaRikishiIds);
+      for (const match of bashoMatches) {
         const result = match.result as BoutResult | undefined;
         if (!result) continue;
 
-        const eastRikishi = world.rikishi.get(match.eastRikishiId);
-        const westRikishi = world.rikishi.get(match.westRikishiId);
+        const eastRikishi = worldRikishi?.get(match.eastRikishiId);
+        const westRikishi = worldRikishi?.get(match.westRikishiId);
 
         const boutAvatar = (r: Rikishi) =>
           resolveAvatar({
             id: r.id,
             stored: r.avatarConfig,
             nationality: r.nationality,
-            ...rikishiStageInput(r, world?.year ?? 0),
+            ...rikishiStageInput(r, worldYear ?? 0),
           });
 
         // Kensho envelopes go to the winner — only the winner's side earns,
@@ -100,7 +106,7 @@ export function useKenshoData() {
       }
     }
     return arr;
-  }, [world?.competition.basho?.matches, world?.rikishi, world?.year, heya?.rikishiIds]);
+  }, [bashoMatches, worldRikishi, worldYear, heyaRikishiIds]);
 
   return {
     heyaId,
