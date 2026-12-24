@@ -53,12 +53,15 @@ describe("formatStance", () => {
     expect(formatStance("  ")).toBe("  ");
   });
 
-  it("uses custom toString on objects", () => {
-    expect(formatStance({ toString: () => "hi" })).toBe("Hi");
+  it("returns em-dash for objects with custom toString — the contract is strings-only", () => {
+    // Object stringification is precisely the no-base-to-string bug class:
+    // even a custom-toString object is not a stance, and the domain contract
+    // treats every non-string input as absent data.
+    expect(formatStance({ toString: () => "hi" })).toBe("—");
   });
 
-  it("returns [object Object] for plain empty object", () => {
-    expect(formatStance({})).toBe("[object Object]");
+  it("returns em-dash for plain objects — never the [object Object] garbage output", () => {
+    expect(formatStance({})).toBe("—");
   });
 });
 

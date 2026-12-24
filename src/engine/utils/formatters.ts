@@ -19,9 +19,11 @@ export function primitiveText(raw: unknown, fallback = ""): string {
   return fallback;
 }
 
-/** Safely extracts a string or defaults. */
+/** Safely extracts a string or defaults. Strictly strings-only — the display
+ * domains this serves treat every non-string as absent data, never as
+ * something to stringify. */
 function safeString(raw: unknown, fallback: string): string {
-  return primitiveText(raw, fallback);
+  return typeof raw === "string" ? raw : fallback;
 }
 
 export function formatStance(raw: unknown): string {

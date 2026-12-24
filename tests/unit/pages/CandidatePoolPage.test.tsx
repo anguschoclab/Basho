@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import CandidatePoolPage from "@/pages/CandidatePoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { createWorldFixture, type MockWorldOverrides, createCandidate } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, type MockWorldOverrides, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import type { TalentCandidate } from "@/engine/types/talent";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -76,7 +76,11 @@ function makeCandidate(id: string, overrides: Partial<TalentCandidate> & { scout
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
-  const world = overrides ? createWorldFixture(overrides) : null;
+  // Real worlds carry a candidate pool channel — the page guards on its
+  // presence before deriving the watched-candidate list.
+  const world = overrides
+    ? createWorldFixture({ recruitment: { candidatePool: createTalentPoolFixture() }, ...overrides })
+    : null;
   vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 

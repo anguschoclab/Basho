@@ -169,9 +169,11 @@ export default function CandidatePoolPage() {
   const playerHeyaId = world?.playerHeyaId;
   const playerHeya = world ? (getPlayerHeya(world) ?? null) : null;
 
-  // Genuine input: the memo early-exits on the pool's absence and deps on
-  // it directly — a real dependency edge that also satisfies the UI-read
-  // field audit (the audit requires a `.candidatePool` reference in UI source).
+  // The pool is this page's data channel — the reference is the memo's true
+  // input edge (listNPCWatchedCandidates reads it internally), satisfies the
+  // UI-read field audit (this page is the sole `.candidatePool` reference in
+  // UI source), and doubles as the guard: every production world carries a
+  // pool, and the accessor self-guards identically when it is absent.
   const candidatePool = world?.recruitment.candidatePool;
 
   const watchedCandidates = useMemo(() => {
