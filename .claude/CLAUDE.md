@@ -162,7 +162,7 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
   | Command | Suite | When to run |
   | --------- | ----- | ------------- |
   | `bun run test` | Fast unit tests (`tests/unit/**`) | Every change / every PR |
-  | `bun run test:slow` | Slow gates (`tests/slow/**` — subprocess audits: lintStrictGate, knipGuard, circularDependency, orphan-audit, engineReviewerGate; repo-scaling scans: commandSurfaceCoverage; long sims: headless-playthrough, simulationInvariants, advanceCalendarDays, yokozunaPromotionAutoSim, yokozunaPresence, autoSimCoreLoop, junYushoIdBug, TournamentSimulatorJunYusho; build-dependent: bundleBudget) | Adhoc / nightly CI (`slow-tests.yml`); needs `bun run build` first |
+  | `bun run test:slow` | Slow gates (`tests/slow/**` — subprocess audits: lintStrictGate, knipGuard, circularDependency, orphan-audit, engineReviewerGate; repo-scaling scans: commandSurfaceCoverage; long sims: headless-playthrough, simulationInvariants, yokozunaPromotionAutoSim, yokozunaPresence, autoSimCoreLoop, junYushoIdBug, TournamentSimulatorJunYusho; build-dependent: bundleBudget) | Adhoc / nightly CI (`slow-tests.yml`); needs `bun run build` first |
   | `bun run test:perf` | Perf benchmarks (`tests/perf/**`) | Adhoc |
   | `bun run test:all` | All three vitest suites | Pre-release verification |
   | `bun run test:e2e:smoke` | Playwright smoke (golden-path, reload-restore) | Adhoc, ~2–4 min |

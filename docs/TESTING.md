@@ -118,7 +118,7 @@ project membership before moving a spec.
 Slow-tier inventory: subprocess audits (`lintStrictGate`, `knipGuard`,
 `circularDependency`, `orphan-audit`, `engineReviewerGate`,
 `determinismDoubleRun`), build-dependent (`bundleBudget`), long sims
-(`simulationInvariants`, `advanceCalendarDays`, `yokozunaPromotionAutoSim`,
+(`simulationInvariants`, `yokozunaPromotionAutoSim`,
 `yokozunaPresence`, `autoSimCoreLoop`, `headless-playthrough`,
 `junYushoIdBug`, `TournamentSimulatorJunYusho`, `missionDeterminism`),
 repo-scaling scans (`commandSurfaceCoverage`).
