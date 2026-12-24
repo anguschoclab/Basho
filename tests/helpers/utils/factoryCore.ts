@@ -1309,6 +1309,8 @@ export function makeBeltBattleState(
     torqueWest: 0,
     eastAngularAuthority: 0,
     westAngularAuthority: 0,
+    eastArmLock: 0,
+    westArmLock: 0,
     ...overrides,
   };
 }

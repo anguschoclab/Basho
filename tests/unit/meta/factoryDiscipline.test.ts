@@ -20,7 +20,6 @@ const TESTS_DIR = join(SRC, "..", "tests");
 const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/audit/saveLoadIntegrity.test.ts",
   "unit/components/ExhibitionBout.test.tsx",
-  "unit/components/basho/BoutCard.test.tsx",
   "unit/components/HeyaPreview.test.tsx",
   "unit/components/KeshoEditor.test.tsx",
   "unit/components/RosterList.test.tsx",

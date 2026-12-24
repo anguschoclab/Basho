@@ -46,6 +46,8 @@ function makeCtx(overrides: Partial<SpatialBoutContext> = {}): SpatialBoutContex
     eastStepParity: 0,
     westStepParity: 0,
     eastLeadLegLoad: 0.5,
+    eastArmLock: 0,
+    westArmLock: 0,
     westLeadLegLoad: 0.5,
     engagementAngle: 0,
     angularAdvantage: 0,

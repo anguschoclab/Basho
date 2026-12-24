@@ -21,11 +21,45 @@ import {
   type SponsorData,
 } from "@/components/economy/SponsorshipHubSections";
 import { SponsorSatisfactionChart } from "@/components/economy/SponsorSatisfactionChart";
+import type { SponsorTier } from "@/engine/types/sponsors";
 
-/** Capture the chart tooltip content renderer through a narrow Recharts mock. */
-const chartCapture = vi.hoisted(() => {
-  const store = {
-    tooltipContent: undefined as unknown,
+/**
+ * Capture the chart tooltip content renderer through a narrow Recharts mock.
+ *
+ * Recharts accepts `content` as an element, a component type, or a render
+ * function — the seam is typed as exactly that union and narrowed with a
+ * type guard, so no assertion is needed anywhere in the capture or
+ * invocation path.
+ */
+interface TooltipPayloadEntry {
+  payload: {
+    name: string;
+    tier: SponsorTier;
+    satisfaction: number;
+  };
+}
+
+interface CapturedTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadEntry[];
+}
+
+type CapturedTooltipContent =
+  | React.ReactElement<CapturedTooltipProps>
+  | ((props: CapturedTooltipProps) => React.ReactNode);
+
+function isCapturedTooltipContent(value: unknown): value is CapturedTooltipContent {
+  return React.isValidElement(value) || typeof value === "function";
+}
+
+interface ChartCaptureStore {
+  tooltipContent: CapturedTooltipContent | undefined;
+  reset(): void;
+}
+
+const chartCapture = vi.hoisted((): ChartCaptureStore => {
+  const store: ChartCaptureStore = {
+    tooltipContent: undefined,
     reset() {
       store.tooltipContent = undefined;
     },
@@ -42,7 +76,12 @@ vi.mock("recharts", () => ({
   YAxis: () => null,
   ReferenceLine: () => null,
   Tooltip: (props: Record<string, unknown>) => {
-    chartCapture.tooltipContent = props.content;
+    const content = props.content;
+    if (content === undefined || isCapturedTooltipContent(content)) {
+      chartCapture.tooltipContent = content;
+    } else {
+      throw new Error("unexpected tooltip content shape");
+    }
     return null;
   },
 }));
@@ -134,16 +173,16 @@ describe("SponsorSatisfactionChart — canonical tier labels in tooltip", () => 
     );
     const content = chartCapture.tooltipContent;
     // Recharts accepts content as an element, a component type, or a render
-    // function — invoke whichever shape the component declared.
-    const tooltipProps = {
+    // function — invoke whichever shape the component declared. typeof-first
+    // narrowing, then truthiness: no assertions needed.
+    const tooltipProps: CapturedTooltipProps = {
       active: true,
       payload: [{ payload: { name: "Alpha", tier: "T2", satisfaction: 80 } }],
     };
-    if (React.isValidElement(content)) {
-      render(React.cloneElement(content as React.ReactElement<typeof tooltipProps>, tooltipProps));
-    } else if (typeof content === "function") {
-      const node = (content as (p: typeof tooltipProps) => React.ReactNode)(tooltipProps);
-      render(<>{node}</>);
+    if (typeof content === "function") {
+      render(<>{content(tooltipProps)}</>);
+    } else if (content) {
+      render(React.cloneElement(content, tooltipProps));
     } else {
       throw new Error("unexpected tooltip content shape");
     }

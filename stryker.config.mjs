@@ -51,10 +51,7 @@ export default {
   timeoutFactor: 2.5,
   disableTypeChecks: false,
   ignoreStatic: false,
-  plugins: [
-    "@stryker-mutator/vitest-runner",
-    "@stryker-mutator/typescript-checker",
-  ],
+  plugins: ["@stryker-mutator/vitest-runner"],
   thresholds: {
     high: 80,
     low: 60,

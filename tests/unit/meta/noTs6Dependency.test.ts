@@ -92,4 +92,16 @@ describe("no-TS6 dependency invariant", () => {
   it('ratchet: files importing "ts-morph" do not increase', () => {
     expect(countImporters("ts-morph")).toBeLessThanOrEqual(TSMORPH_IMPORTERS_BASELINE);
   });
+
+  it("stryker.config.mjs does not reference forbidden TS6-ecosystem packages", () => {
+    // The package.json scan above does not cover the mutation-toolchain
+    // config surface: @stryker-mutator/typescript-checker was removed from
+    // devDependencies in the zero-TS6 migration, but a stale plugins-array
+    // reference survived in stryker.config.mjs (inert only because
+    // checkers: [] never activates it). Pin the absence so the dead
+    // reference cannot be reintroduced.
+    const config = readFileSync(join(ROOT, "stryker.config.mjs"), "utf-8");
+    const referenced = FORBIDDEN_DEV_DEPS.filter((dep) => config.includes(dep));
+    expect(referenced).toEqual([]);
+  });
 });

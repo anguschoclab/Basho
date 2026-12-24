@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   shardMembership,
   mutationRangesForDiff,
+  strykerMutateEntries,
   KNOWN_SHARDS,
   type ShardName,
 } from "../../../scripts/audit/lib/mutationShards";
@@ -81,5 +82,46 @@ describe("mutationShards fixtures", () => {
       { shard: "tick", candidateFiles: ["src/engine/tick/tickDaily.ts"] },
     );
     expect(ranges["src/engine/worker/commands/heya.ts"]).toBeUndefined();
+  });
+});
+
+describe("strykerMutateEntries adapter", () => {
+  it("flattens per-file ranges into one stryker entry per range", () => {
+    // Stryker's range regex parses exactly one range per mutate-array entry
+    // — a file with disjoint changed ranges needs multiple entries.
+    const entries = strykerMutateEntries({
+      "src/engine/bout/foo.ts": ["10-12", "45"],
+    });
+    expect(entries).toContain("src/engine/bout/foo.ts:10-12");
+    expect(entries).toContain("src/engine/bout/foo.ts:45-45");
+    expect(entries).toHaveLength(2);
+  });
+
+  it("emits single-line ranges as N-N — the stryker regex requires a dash", () => {
+    // mutationRangesForDiff emits bare "N" for single lines as the internal
+    // canonical form; stryker's /start-end/ syntax rejects dashless entries.
+    const entries = strykerMutateEntries({ "src/a.ts": ["7"] });
+    expect(entries).toEqual(["src/a.ts:7-7"]);
+  });
+
+  it("passes through contiguous ranges unchanged", () => {
+    const entries = strykerMutateEntries({ "src/a.ts": ["3-9"] });
+    expect(entries).toEqual(["src/a.ts:3-9"]);
+  });
+
+  it("orders entries deterministically by file then start line", () => {
+    const entries = strykerMutateEntries({
+      "src/b.ts": ["20", "2-5"],
+      "src/a.ts": ["10-11"],
+    });
+    expect(entries).toEqual(["src/a.ts:10-11", "src/b.ts:2-5", "src/b.ts:20-20"]);
+  });
+
+  it("empty input produces empty output", () => {
+    expect(strykerMutateEntries({})).toEqual([]);
+  });
+
+  it("malformed range strings fail loudly rather than emitting unparseable entries", () => {
+    expect(() => strykerMutateEntries({ "src/a.ts": ["junk"] })).toThrow();
   });
 });

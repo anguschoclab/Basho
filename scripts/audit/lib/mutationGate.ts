@@ -42,11 +42,28 @@ export interface GateInput {
 export interface GateResult {
   verdict: GateVerdict;
   failures: string[];
+  /** Non-blocking survivors in changed lines — noise-class visibility channel. */
+  nonBlocking: string[];
   skipReason?: string;
   compileErrorCount: number;
   survivorCount: number;
   killedCount: number;
 }
+
+/**
+ * Blocking mutator classes (measured design, docs/audit/mutation-testing-spike.md).
+ * 29% of worker-shard survivors were StringLiteral/ObjectLiteral noise in
+ * wiring-shaped payload assembly — bard owns wording, so those mutations are
+ * not test gaps. Only algorithmic classes block the gate; everything else is
+ * counted and printed in the non-blocking channel (visibility, not suppression).
+ */
+export const BLOCKING_MUTATORS: ReadonlySet<string> = new Set([
+  "ConditionalExpression",
+  "LogicalOperator",
+  "EqualityOperator",
+  "ArithmeticOperator",
+  "BlockStatement",
+]);
 
 const KNOWN_STATUSES = new Set([
   "Killed",
@@ -70,6 +87,7 @@ function findIgnore(
 
 export function evaluateMutationGate(input: GateInput): GateResult {
   const failures: string[] = [];
+  const nonBlocking: string[] = [];
   let compileErrorCount = 0;
   let survivorCount = 0;
   let killedCount = 0;
@@ -82,6 +100,7 @@ export function evaluateMutationGate(input: GateInput): GateResult {
     return {
       verdict: "skip",
       failures: [],
+      nonBlocking,
       skipReason: "no in-scope changed lines — nothing to gate (explicit skip, not a vacuous pass)",
       compileErrorCount: 0,
       survivorCount: 0,
@@ -143,7 +162,13 @@ export function evaluateMutationGate(input: GateInput): GateResult {
         const ignore = findIgnore(input.ignores, file, mutant);
         if (ignore && ignore.reason && ignore.reason.trim().length > 0) continue;
         if (ignore) continue; // reasonless ignore — already reported in suppression validation
-        relevantFailures.push(`${file}:${line} ${mutant.mutatorName}: ${mutant.status} in changed critical lines`);
+        const message = `${file}:${line} ${mutant.mutatorName}: ${mutant.status} in changed critical lines`;
+        if (BLOCKING_MUTATORS.has(mutant.mutatorName)) {
+          relevantFailures.push(message);
+        } else {
+          // Noise-class visibility channel — counted and printed, never blocking.
+          nonBlocking.push(`${message} (non-blocking mutator class)`);
+        }
         continue;
       }
       // "Ignored" status in the report itself is equivalent/declared — not a survivor.
@@ -151,19 +176,20 @@ export function evaluateMutationGate(input: GateInput): GateResult {
   }
 
   if (sawError) {
-    return { verdict: "error", failures, compileErrorCount, survivorCount, killedCount };
+    return { verdict: "error", failures, nonBlocking, compileErrorCount, survivorCount, killedCount };
   }
 
   if (input.incrementalBaselinePresent === false) {
     // First-ever run: no baseline to compare incrementally — observe-only so
     // the rollout never starts false-red on pre-existing survivors.
-    return { verdict: "observe", failures: [], compileErrorCount, survivorCount, killedCount };
+    return { verdict: "observe", failures: [], nonBlocking, compileErrorCount, survivorCount, killedCount };
   }
 
   const allFailures = [...failures, ...relevantFailures];
   return {
     verdict: allFailures.length > 0 ? "fail" : "pass",
     failures: allFailures,
+    nonBlocking,
     compileErrorCount,
     survivorCount,
     killedCount,

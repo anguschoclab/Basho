@@ -95,3 +95,30 @@ export function mutationRangesForDiff(
   }
   return result;
 }
+
+/**
+ * Flatten per-file mutation ranges into stryker mutate-array entries.
+ *
+ * Stryker's range syntax is `file.ts:start-end` with exactly ONE range per
+ * entry — the range regex requires a dash, so single-line ranges expand to
+ * "N-N", and a file with disjoint ranges contributes multiple entries.
+ * Input is the internal canonical form from mutationRangesForDiff ("N" or
+ * "start-end" per file); output is sorted deterministically by file then
+ * start line.
+ */
+export function strykerMutateEntries(ranges: Record<string, readonly string[]>): string[] {
+  const entries: Array<{ file: string; start: number; entry: string }> = [];
+  for (const [file, fileRanges] of Object.entries(ranges)) {
+    for (const range of fileRanges) {
+      const match = /^(\d+)(?:-(\d+))?$/.exec(range);
+      if (!match) {
+        throw new Error(`malformed mutation range "${range}" for ${file} — expected "N" or "start-end"`);
+      }
+      const start = Number(match[1]);
+      const end = match[2] === undefined ? start : Number(match[2]);
+      entries.push({ file, start, entry: `${file}:${start}-${end}` });
+    }
+  }
+  entries.sort((a, b) => a.file.localeCompare(b.file) || a.start - b.start);
+  return entries.map((e) => e.entry);
+}

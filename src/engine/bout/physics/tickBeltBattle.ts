@@ -33,6 +33,7 @@ import {
   integrateLateralClampDecaySync,
   rollKimariteAttempt,
   integrateForwardLean,
+  integrateArmLock,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
 import {
@@ -404,6 +405,11 @@ export function tickBeltBattle(
     torqueAdvantage * FORWARD_LEAN_RATE,
     -torqueAdvantage * FORWARD_LEAN_RATE
   );
+
+  // Arm-lock substrate: integrate sustained inside-depth grip work into the
+  // kimedashi lock-quality channel. Reads post-evolution grip geometry only —
+  // no rng consumed, so stream alignment is undisturbed.
+  integrateArmLock(belt);
 
   integrateAngular(st, belt, push, torqueAdvantage);
   integrateLateralAndSync(st, push, torqueAdvantage);

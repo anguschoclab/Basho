@@ -65,13 +65,18 @@ const mockWindow = {
   webContents: { send: vi.fn() },
 };
 
-const MockBrowserWindow = vi.fn().mockImplementation(function () {
-  return mockWindow;
-}) as unknown as {
-  new (): typeof mockWindow;
-  getAllWindows: () => unknown[];
-};
-MockBrowserWindow.getAllWindows = vi.fn().mockReturnValue([]);
+// Constructor + statics in one honest value: `new BrowserWindow(...)` in
+// electron/main yields the shared mockWindow (constructor return-override),
+// and the static getAllWindows rides along via Object.assign. No test
+// asserts constructor invocation counts, so no vi.fn() wrapping is needed —
+// the double-cast that used to bridge vi.fn() into a constructor type was
+// erasure with no consumer.
+const MockBrowserWindow = Object.assign(
+  function () {
+    return mockWindow;
+  },
+  { getAllWindows: vi.fn().mockReturnValue([]) }
+);
 
 
 // Capture the real web-contents-created handler when electron/main registers

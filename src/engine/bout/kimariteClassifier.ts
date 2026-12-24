@@ -52,6 +52,8 @@ export function buildSpatialContext(
     westStepParity: st.west.stepParity,
     eastLeadLegLoad: leadLegLoad(st.east),
     westLeadLegLoad: leadLegLoad(st.west),
+    eastArmLock: belt?.eastArmLock ?? 0,
+    westArmLock: belt?.westArmLock ?? 0,
     engagementAngle: Math.abs(st.east.facingAngle - st.west.facingAngle),
     angularAdvantage: belt ? belt.eastAngularAuthority - belt.westAngularAuthority : 0,
   };

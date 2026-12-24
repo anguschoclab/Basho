@@ -84,6 +84,7 @@ function main(): void {
   console.log(`mutation gate verdict: ${result.verdict}`);
   console.log(`killed: ${result.killedCount}, survivors: ${result.survivorCount}, compileErrors: ${result.compileErrorCount}`);
   for (const failure of result.failures) console.log(`  FAIL: ${failure}`);
+  for (const line of result.nonBlocking) console.log(`  NONBLOCK: ${line}`);
   if (result.skipReason) console.log(`  SKIP: ${result.skipReason}`);
 
   process.exit(

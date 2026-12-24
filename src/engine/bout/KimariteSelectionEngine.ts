@@ -287,6 +287,123 @@ function censusKimedashiGrips(side: "east" | "west", ctx: SpatialBoutContext): v
   }
 }
 
+/**
+ * D18 measurement-only: arm-lock establishment census for kimedashi — the
+ * mechanism-design input. The D13 residual analysis proved kimedashi is
+ * mechanism-bound: its honest physics (inside arm-lock, victim driven out at
+ * the rope) is spatially identical to yorikiri's habitat, so frequency-flat
+ * weighting can never select it (59x weight gap). The repair models lock
+ * establishment as bout state, and THIS census measures what that state
+ * would see: in every victim-at-edge belt habitat tick, joint-bucket the
+ * attacker's depth tier x inside-hand count (the lock-establishment
+ * signature) plus marginals for grip strength, inside-arm reach, torque
+ * margin, victim lean sign, and victim retreat motion. Separation power in
+ * these buckets decides the escalation curve shape — a bimodal depth x
+ * inside distribution means "established" is a real, measurable state rather
+ * than a continuum slice. inWindow marks whether kimedashi's current
+ * condition keys pass in this state, so the within-window distribution
+ * (what the escalation actually modulates) reads against the whole habitat.
+ */
+function censusKimedashiLockSignals(
+  applicable: Array<{ id: string }>,
+  side: "east" | "west",
+  st: EngineStateV2,
+  ctx: SpatialBoutContext
+): void {
+  if (st.phase.tag !== "belt_battle") return;
+  const belt = st.phase.state;
+  const vFoot = side === "east" ? ctx.westLeadFoot : ctx.eastLeadFoot;
+  if (Math.abs(vFoot) < TAWARA_RADIUS - 2.0) return;
+  const aGrip = side === "east" ? ctx.eastGrip : ctx.westGrip;
+  if (aGrip === "none" || aGrip === "outside") return;
+
+  const depth = side === "east" ? belt.eastDepth : belt.westDepth;
+  const hands =
+    side === "east" ? [belt.eastLeft, belt.eastRight] : [belt.westLeft, belt.westRight];
+  const present = hands.filter((h): h is NonNullable<typeof h> => h !== null);
+  const insideCount = present.filter((h) => h.isInside).length;
+  const inWindow = applicable.some((s) => s.id === "kimedashi");
+  const tag = inWindow ? "win" : "hab";
+  bumpEndingDiag(`d18kd_${tag}_depth_${depth}_i${insideCount}`);
+
+  if (present.length > 0) {
+    const meanStrength = present.reduce((acc, h) => acc + h.gripStrength, 0) / present.length;
+    const sBucket = meanStrength < 0.3 ? "weak" : meanStrength < 0.6 ? "mid" : "strong";
+    bumpEndingDiag(`d18kd_${tag}_strength_${sBucket}`);
+  }
+  const insideHands = present.filter((h) => h.isInside);
+  if (insideHands.length > 0) {
+    const meanReach = insideHands.reduce((acc, h) => acc + h.armReach, 0) / insideHands.length;
+    const rBucket = meanReach < 0.2 ? "short" : meanReach < 0.4 ? "mid" : "deep";
+    bumpEndingDiag(`d18kd_${tag}_reach_${rBucket}`);
+  }
+
+  const aTorque = side === "east" ? belt.torqueEast : belt.torqueWest;
+  const dTorque = side === "east" ? belt.torqueWest : belt.torqueEast;
+  const margin = aTorque - dTorque;
+  const tBucket =
+    margin < -0.05 ? "losing" : margin < 0.05 ? "even" : margin < 0.15 ? "ahead" : "dominant";
+  bumpEndingDiag(`d18kd_${tag}_torque_${tBucket}`);
+
+  // Victim arch signature: signed forwardLean — negative means the victim is
+  // bending AWAY from the attacker (the backward arch the arm lock forces).
+  const victimBody = side === "east" ? st.west : st.east;
+  const vLean = victimBody.forwardLean;
+  const lBucket = vLean < -0.08 ? "arched" : vLean < 0.02 ? "upright" : "forward";
+  bumpEndingDiag(`d18kd_${tag}_vlean_${lBucket}`);
+
+  // Victim retreat vs stall: velocity directed away from ring center (sign
+  // aligned with position) is ropeward retreat — the state the lock-and-drive
+  // finish physically produces.
+  const retreating =
+    Math.abs(victimBody.velocityX) > 0.05 &&
+    Math.sign(victimBody.velocityX) === Math.sign(victimBody.x);
+  bumpEndingDiag(`d18kd_${tag}_vmove_${retreating ? "retreat" : "stall"}`);
+}
+
+/**
+ * D18 measurement-only: abisetaoshi arch-collapse census — complements the
+ * D13 near-miss joint census (winner load x victim load) with the signed
+ * forwardLean channels the load clamps cannot see. Victim arch-collapse is
+ * the technique's defining signature: the victim bent backward "like a bow"
+ * is NEGATIVE forwardLean (leaning away from the pressing winner), while the
+ * winner's press investment is positive forwardLean. Joint-bucketed with
+ * victim load so the escalation curve reads which channel separates.
+ */
+function censusAbisetaoshiLeanSignals(
+  side: "east" | "west",
+  attacker: Rikishi,
+  st: EngineStateV2,
+  ctx: SpatialBoutContext
+): void {
+  if (st.phase.tag !== "belt_battle") return;
+  const grip = side === "east" ? ctx.eastGrip : ctx.westGrip;
+  if (grip === "none" || grip === "outside") return;
+  const vCog = Math.abs(side === "east" ? ctx.westCoGOffset : ctx.eastCoGOffset);
+  const vBal = Math.max(0, KIMARITE_BALANCE_BASE - vCog * KIMARITE_BALANCE_COG_SCALE);
+  const wPower = attacker.stats.power ?? 0;
+  // Same base-keys gate as the D13 near-miss census so the populations align.
+  if (!(wPower >= 70 && vBal <= 74)) return;
+
+  const victimBody = side === "east" ? st.west : st.east;
+  const winnerBody = side === "east" ? st.east : st.west;
+  const vLean = victimBody.forwardLean;
+  const vaBucket =
+    vLean < -0.1 ? "deeparch" : vLean < -0.03 ? "arching" : vLean < 0.03 ? "upright" : "forward";
+  const vL = (side === "east" ? ctx.westLeadLegLoad : ctx.eastLeadLegLoad) ?? 0.5;
+  const vb = vL < 0.3 ? "1" : vL < 0.45 ? "2" : vL < 0.65 ? "3" : "4";
+  bumpEndingDiag(`d18ab_varch_${vaBucket}_vl${vb}`);
+
+  const wLean = winnerBody.forwardLean;
+  const wBucket = wLean > 0.1 ? "pressing" : wLean > 0.03 ? "invested" : "level";
+  bumpEndingDiag(`d18ab_wpress_${wBucket}`);
+
+  // Accepted/rejected against the CURRENT clause composition so the
+  // separation reads against the population the mechanism actually modulates.
+  const wL = (side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad) ?? 0.5;
+  bumpEndingDiag(`d18ab_verdict_${wL >= 0.65 && vL <= 0.45 ? "accept" : "reject"}_varch_${vaBucket}`);
+}
+
 /** Evaluates one side's attempt: filter, weight, roll, success prob. */
 function evaluateSideAttempt(
   side: "east" | "west",
@@ -334,6 +451,10 @@ function evaluateSideAttempt(
 
   censusAbisetaoshiNearMiss(side, attacker, ctx);
   censusKimedashiGrips(side, ctx);
+  // D18 mechanism-design censuses — the lock/arch state channels the
+  // escalation mechanism keys on, measured before any substrate exists.
+  censusKimedashiLockSignals(applicable, side, st, ctx);
+  censusAbisetaoshiLeanSignals(side, attacker, st, ctx);
 
   const { weighted, totalWeight } = weightStrategies(
     applicable,

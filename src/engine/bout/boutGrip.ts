@@ -130,6 +130,8 @@ export function initBeltBattle(
     torqueWest,
     eastAngularAuthority: 0,
     westAngularAuthority: 0,
+    eastArmLock: 0,
+    westArmLock: 0,
   };
 }
 

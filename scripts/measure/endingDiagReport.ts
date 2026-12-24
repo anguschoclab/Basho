@@ -200,6 +200,16 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
     console.log(`    clause census:`);
     for (const k of clauseKeys.sort()) console.log(`      ${k}: ${g(k)}`);
   }
+  // D18 lock/arch establishment censuses — the mechanism-design input for
+  // state-conditional finish selection. Printed raw and complete: separation
+  // power lives in the joint tails, trimming would hide it.
+  const d18Keys = Object.keys(d).filter(
+    (k) => k.startsWith("d18kd_") || k.startsWith("d18ab_") || k.startsWith("d18exit_")
+  );
+  if (d18Keys.length > 0) {
+    console.log(`\n═══ D18 LOCK/ARCH ESTABLISHMENT CENSUS ═══`);
+    for (const k of d18Keys.sort()) console.log(`    ${k}: ${g(k)}`);
+  }
   funnelRows.sort((a, b) => b[3] - a[3]);
   console.log(`    ${"technique".padEnd(16)} ${"window".padStart(8)} ${"sel".padStart(6)} ${"conv".padStart(6)} ${"fail".padStart(6)}  conv%`);
   for (const [tech, win, sel, conv, fail] of funnelRows.slice(0, 24)) {

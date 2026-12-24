@@ -1,0 +1,126 @@
+name: Mutation Gate (bout shard)
+
+# Phase 5D rollout, stage 3: BLOCKING incremental PR gate, piloted on the
+# bout shard. Design authority: docs/audit/mutation-testing-spike.md.
+#
+# Why ranges, never whole files: full shard bootstraps measure in hours
+# (worker 13 modules = 33min; bout ~2.5h). PR gating is viable only because
+# mutation ranges restrict stryker to the PR's changed lines. Why bout:
+# algorithmic density — the worker shard's survivors measured 29%
+# StringLiteral/ObjectLiteral wiring noise; blocking mutator classes are the
+# algorithmic five (see BLOCKING_MUTATORS in scripts/audit/lib/mutationGate.ts).
+#
+# Blocking from day one (user decision): survivors in changed critical lines
+# are remediation work or reasoned inline suppressions
+# (// stryker-disable-next-line <Mutator>: <reason>). RuntimeError, Pending,
+# unknown statuses, and missing reports fail closed — a gate that cannot
+# trust its own run must never pass.
+#
+# Cost note: the spike measured per-module cost but never isolated
+# sandbox-bootstrap fixed overhead. The first range-scoped run here is the
+# measurement — record it in the stage-3 audit section and right-size the
+# timeout from evidence, not guesswork.
+
+on:
+  pull_request:
+    paths:
+      - "src/engine/bout/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-gate-bout-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  mutation-gate:
+    runs-on: ubuntu-latest
+    # Initial ceiling: bootstrap overhead + tens-of-mutants range scope is
+    # expected in single-digit minutes at concurrency 2, but the bootstrap
+    # share is unmeasured — 30 is first-run headroom, sized down after the
+    # stage-3 measurement lands.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Emit changed-lines diff
+        run: |
+          git diff --unified=0 "${{ github.event.pull_request.base.sha }}...HEAD" \
+            | bun scripts/audit/emit-pr-diff.ts > /tmp/pr-diff.json
+          cat /tmp/pr-diff.json
+
+      - name: Scope stryker to changed lines in the bout shard
+        id: scope
+        run: |
+          set +e
+          bun scripts/audit/write-mutation-scope.ts bout --diff /tmp/pr-diff.json
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "scoped=true" >> "$GITHUB_OUTPUT"
+          elif [ "$code" -eq 5 ]; then
+            echo "scoped=false" >> "$GITHUB_OUTPUT"
+          else
+            exit "$code"
+          fi
+
+      - name: Restore incremental mutation cache (read-only)
+        if: steps.scope.outputs.scoped == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: reports/mutation/mutation-incremental.json
+          key: mutation-incremental-bout-${{ github.event.pull_request.base.sha }}
+          restore-keys: mutation-incremental-bout-
+
+      - name: Run range-scoped mutation testing
+        if: steps.scope.outputs.scoped == 'true'
+        run: |
+          # A crashed stryker must not short-circuit the job: the gate step
+          # fails closed on the missing/partial report — that IS the failure
+          # signal, routed through one channel.
+          bunx stryker run || echo "stryker exited $? — the gate evaluates whatever report exists (fails closed if absent)"
+
+      - name: Evaluate the mutation gate (blocking)
+        run: |
+          if [ "${{ steps.scope.outputs.scoped }}" = "false" ]; then
+            # Skip path: no in-scope changed lines. Exercise the gate's
+            # explicit-skip verdict end-to-end rather than hardcoding green —
+            # a skip must be a produced artifact, never a silent pass.
+            echo '{"files":{}}' > /tmp/skip-report.json
+            REPORT=/tmp/skip-report.json
+          else
+            REPORT=reports/mutation/mutation-report.json
+          fi
+          set +e
+          bun scripts/audit/check-mutation-gate.ts --report "$REPORT" --diff /tmp/pr-diff.json
+          code=$?
+          set -e
+          case "$code" in
+            0)
+              echo "mutation gate: PASS"
+              ;;
+            3)
+              echo "::notice title=Mutation gate::explicit skip — no in-scope changed lines in the bout shard (not a vacuous pass)"
+              ;;
+            *)
+              echo "::error title=Mutation gate::blocking verdict — survivors in changed critical lines require remediation or reasoned suppression (gate exit $code)"
+              exit "$code"
+              ;;
+          esac
+
+      - name: Upload mutation reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-gate-bout-${{ github.event.pull_request.number }}-${{ github.run_id }}
+          path: reports/mutation/
+          retention-days: 14
+          if-no-files-found: ignore

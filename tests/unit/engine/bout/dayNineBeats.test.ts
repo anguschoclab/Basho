@@ -17,7 +17,7 @@ import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { createRikishiFixture, createBashoFixture, mockCareerSnapshot, makeEngineStateV2, makePushBattleState } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, createBashoFixture, mockCareerSnapshot, makeEngineStateV2, makePushBattleState, makeBeltBattleState } from "@tests/helpers/utils/factoryCore";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
@@ -34,7 +34,8 @@ import type { BashoState } from "@/engine/types/basho";
 // ─── mechanics fixtures ──────────────────────────────────────────────────────
 
 function belt(overrides: Partial<BeltBattleState> = {}): BeltBattleState {
-  return {
+  // Canonical-factory base: newly added required channels stay populated.
+  return makeBeltBattleState({
     eastLeft: { isInside: true } as BeltBattleState["eastLeft"],
     eastRight: { isInside: false } as BeltBattleState["eastRight"],
     westLeft: null,
@@ -48,7 +49,7 @@ function belt(overrides: Partial<BeltBattleState> = {}): BeltBattleState {
     eastAngularAuthority: 0.1,
     westAngularAuthority: 0.05,
     ...overrides,
-  };
+  });
 }
 
 function stWithBelt(b: BeltBattleState): EngineStateV2 {

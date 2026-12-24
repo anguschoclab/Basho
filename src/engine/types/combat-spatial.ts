@@ -103,6 +103,13 @@ export interface BeltBattleState {
   /** Per-tick angular authority from grip torque (rad/tick) */
   eastAngularAuthority: number;
   westAngularAuthority: number;
+  /** Arm-lock establishment integrator [0,1] — the leaky integration of
+   * sustained inside-depth grip work. The kimedashi substrate: a clamped
+   * arm lock is built over tens of ticks of deep inside control and lost
+   * within a few beats when the inside structure breaks. Integrated in
+   * tickBeltBattle via integrateArmLock; consumed by selection escalation. */
+  eastArmLock: number;
+  westArmLock: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +239,11 @@ export interface SpatialBoutContext {
   /** Fraction of weight on the leading leg [0,1] — derived from lean geometry. */
   eastLeadLegLoad: number;
   westLeadLegLoad: number;
+  /** Arm-lock establishment integrators surfaced from the belt state —
+   * optional/zero-fallback following the eastDriveCommitment precedent so
+   * non-belt phases read 0. */
+  eastArmLock: number;
+  westArmLock: number;
   /** Lateral velocity (m/tick) of each fighter — the pivot-in-motion signal.
    * Positional separation anti-correlates with deep pressure (slipping sideways
    * relieves the pressure that created the lean), so exposure windows key on

@@ -168,3 +168,106 @@ describe("mutationGate fixtures", () => {
     expect(result.verdict).toBe("fail");
   });
 });
+
+describe("mutationGate mutator-class filtering", () => {
+  it("Survived StringLiteral mutants in changed lines do not block the gate", () => {
+    // Measured design (docs/audit/mutation-testing-spike.md): 29% of worker-
+    // shard survivors were StringLiteral/ObjectLiteral noise in wiring-shaped
+    // payload assembly — bard owns wording. These classes are observe-only.
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "Survived", line: 10, mutatorName: "StringLiteral" }]),
+      diff: diffTickLines([10]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("pass");
+    expect(result.failures).toEqual([]);
+  });
+
+  it.each([
+    "ConditionalExpression",
+    "LogicalOperator",
+    "EqualityOperator",
+    "ArithmeticOperator",
+    "BlockStatement",
+  ])("Survived %s mutants in changed lines DO block the gate", (mutatorName) => {
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "Survived", line: 10, mutatorName }]),
+      diff: diffTickLines([10]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("fail");
+    expect(result.failures[0]).toContain(mutatorName);
+  });
+
+  it.each(["ObjectLiteral", "ArrowFunction", "BooleanLiteral", "StringLiteral"])(
+    "Survived %s mutants are non-blocking but still counted and printed",
+    (mutatorName) => {
+      const result = evaluateMutationGate({
+        report: reportWith([{ status: "Survived", line: 10, mutatorName }]),
+        diff: diffTickLines([10]),
+        ignores: {},
+      });
+      expect(result.verdict).toBe("pass");
+      // Visibility is not suppression — the noise class stays measurable.
+      expect(result.nonBlocking.length).toBeGreaterThan(0);
+      expect(result.nonBlocking.join(" ")).toContain(mutatorName);
+    }
+  );
+
+  it("NoCoverage mutants of non-blocking classes are non-blocking", () => {
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "NoCoverage", line: 10, mutatorName: "StringLiteral" }]),
+      diff: diffTickLines([10]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("pass");
+  });
+
+  it("mixed blocking and non-blocking mutants produce the union verdict", () => {
+    const result = evaluateMutationGate({
+      report: reportWith([
+        { status: "Survived", line: 10, mutatorName: "StringLiteral" },
+        { status: "Survived", line: 11, mutatorName: "ConditionalExpression", id: "m1x" },
+      ]),
+      diff: diffTickLines([10, 11]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("fail");
+    // Exactly the blocking-class failure — the noise class does not appear
+    // in the blocking channel.
+    expect(result.failures).toHaveLength(1);
+    expect(result.failures[0]).toContain("ConditionalExpression");
+    expect(result.nonBlocking.join(" ")).toContain("StringLiteral");
+  });
+
+  it("reasonless-ignore suppression validation still fails regardless of mutator class", () => {
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "Survived", line: 10, mutatorName: "StringLiteral" }]),
+      diff: diffTickLines([10]),
+      ignores: {
+        "src/engine/tick/tickDaily.ts": [{ mutatorName: "StringLiteral", line: 10 }],
+      },
+    });
+    expect(result.verdict).toBe("fail");
+    expect(result.failures.join(" ")).toMatch(/reason/i);
+  });
+
+  it("non-blocking mutants outside changed lines are not reported at all", () => {
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "Survived", line: 90, mutatorName: "StringLiteral" }]),
+      diff: diffTickLines([10]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("pass");
+    expect(result.nonBlocking).toEqual([]);
+  });
+
+  it("RuntimeError fails closed even for non-blocking mutator classes", () => {
+    const result = evaluateMutationGate({
+      report: reportWith([{ status: "RuntimeError", line: 10, mutatorName: "StringLiteral" }]),
+      diff: diffTickLines([10]),
+      ignores: {},
+    });
+    expect(result.verdict).toBe("fail");
+  });
+});

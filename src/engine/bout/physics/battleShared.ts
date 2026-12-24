@@ -27,6 +27,9 @@ import type {
 } from "@/engine/types/combat-spatial";
 import { FORWARD_LEAN_CAP, FORWARD_LEAN_RECOVERY, STEP_LENGTH_M, LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT,
   NEAR_EDGE_MEASUREMENT_X,
+  ARM_LOCK_ACCRUAL_RATE,
+  ARM_LOCK_DECAY,
+  ARM_LOCK_CAP,
 } from "@/constants/engine/physics";
 import {
   MOMENTUM_CAPTURE_FAMILY,
@@ -64,6 +67,51 @@ export function integrateForwardLean(
       -FORWARD_LEAN_CAP,
       Math.min(FORWARD_LEAN_CAP, decayed + delta)
     );
+  }
+}
+
+/** Arm-lock establishment integration — leaky integrator over inside-depth
+ * grip geometry, following the driveCommitment/forwardLean prior art exactly:
+ * deterministic pure arithmetic, consumes no rng draws, so stream alignment
+ * (and thus every downstream technique frequency) is undisturbed.
+ *
+ * Physical model: a clamped arm lock — kimedashi's substrate — is worked over
+ * time while the attacker holds inside position at depth. Accrual scales with
+ * inside-hand count (one hand works half the clamp), depth tier (a standard
+ * grip is too shallow to clamp at quarter rate; a shallow touch cannot work a
+ * lock at all), and the mean grip-strength reserve of the inside hands. When
+ * the inside structure is gone — grips broken or never established — the lock
+ * erodes fast: breaking the clamp undoes in a few beats what positioning spent
+ * tens of ticks building. Torque dominance is NOT an input here by design:
+ * domination acts on the lock through the grip-break evolution in
+ * evolveGripGeometry, keeping the channels physically separated.
+ *
+ * v1 constants are provisional pending the D18 census; nothing consumes the
+ * channel until selection escalation lands. */
+export function integrateArmLock(belt: BeltBattleState): void {
+  const DEPTH_FACTOR = { shallow: 0, standard: 0.25, deep: 1, maemitsu: 1 } as const;
+  for (const side of ["east", "west"] as const) {
+    const hands =
+      side === "east"
+        ? ([belt.eastLeft, belt.eastRight] as const)
+        : ([belt.westLeft, belt.westRight] as const);
+    const inside = hands.filter((h) => h != null && h.isInside);
+    const depth = side === "east" ? belt.eastDepth : belt.westDepth;
+    const key = side === "east" ? "eastArmLock" : "westArmLock";
+    if (inside.length === 0) {
+      belt[key] = Math.max(0, belt[key] - ARM_LOCK_DECAY);
+      continue;
+    }
+    const depthFactor = DEPTH_FACTOR[depth];
+    if (depthFactor === 0) {
+      belt[key] = Math.max(0, belt[key] - ARM_LOCK_DECAY);
+      continue;
+    }
+    const insideFactor = inside.length / 2;
+    const strengthFactor =
+      inside.reduce((sum, h) => sum + (h ? h.gripStrength : 0), 0) / inside.length;
+    const accrual = ARM_LOCK_ACCRUAL_RATE * depthFactor * insideFactor * strengthFactor;
+    belt[key] = Math.min(ARM_LOCK_CAP, belt[key] + accrual);
   }
 }
 

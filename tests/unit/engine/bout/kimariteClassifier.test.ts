@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { createRikishiFixture, scriptedRng } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture, scriptedRng, makeBeltBattleState } from "@tests/helpers/utils/factoryCore";
 import type {
   EngineStateV2,
   PushBattleState,
@@ -87,7 +87,10 @@ function makePushState(overrides: Partial<PushBattleState> = {}): PushBattleStat
 }
 
 function makeBeltState(overrides: Partial<BeltBattleState> = {}): BeltBattleState {
-  return {
+  // Delegates to the canonical factory so newly added required state channels
+  // (arm-lock integrators, angular authorities) are always populated — the
+  // previous hand-rolled literal hid missing fields behind a terminal cast.
+  return makeBeltBattleState({
     eastLeft: null,
     eastRight: {
       armReach: 0.12,
@@ -111,7 +114,7 @@ function makeBeltState(overrides: Partial<BeltBattleState> = {}): BeltBattleStat
     torqueEast: 20,
     torqueWest: 10,
     ...overrides,
-  } as BeltBattleState;
+  });
 }
 // Edge kimarite classification
 // ---------------------------------------------------------------------------
@@ -516,6 +519,8 @@ function makeCtx(overrides: Partial<SpatialBoutContext> = {}): SpatialBoutContex
     eastStepParity: 0,
     westStepParity: 0,
     eastLeadLegLoad: 0.5,
+    eastArmLock: 0,
+    westArmLock: 0,
     westLeadLegLoad: 0.5,
     engagementAngle: 0,
     angularAdvantage: 0,
@@ -943,6 +948,8 @@ describe("abisetaoshi — full-body-weight press composition", () => {
     eastGrip: "shitate" as const,  // belt contact
     westCoGOffset: 0.15,           // victim balance 70 — posture broken
     eastLeadLegLoad: 0.8,          // winner weight poured deep forward
+    eastArmLock: 0,
+    westArmLock: 0,
     westLeadLegLoad: 0.2,          // victim arched backward like a bow
   };
 

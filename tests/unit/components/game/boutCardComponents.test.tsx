@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BoutTags, TacticPrepPanel } from "@/components/basho/boutCardComponents";
 import { HEAT_CONFIG } from "@/components/basho/boutCardTypes";
-import type { MatchRowData } from "@/components/basho/boutCardTypes";
+import { makeMatchRowData } from "@tests/helpers/utils/makeMatchRowData";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 // Mock TooltipWrap to just render its children
 vi.mock("@/components/ui/tooltip-wrap", () => ({
@@ -11,16 +12,13 @@ vi.mock("@/components/ui/tooltip-wrap", () => ({
 
 describe("BoutTags", () => {
   it("renders Kinboshi tag when match.result.isKinboshi is true", () => {
-    const mockMatch = {
-      east: { id: "1", shikona: "Wrestler 1" },
-      west: { id: "2", shikona: "Wrestler 2" },
+    const mockMatch = makeMatchRowData({
       h2h: { wins: 0, losses: 0 },
       result: {
         winner: "east",
         isKinboshi: true,
       },
-      heatBand: "cold",
-    } as unknown as MatchRowData;
+    });
 
     render(<BoutTags match={mockMatch} heatConfig={HEAT_CONFIG} />);
 
@@ -29,16 +27,13 @@ describe("BoutTags", () => {
   });
 
   it("does not render Kinboshi tag when match.result.isKinboshi is false", () => {
-    const mockMatch = {
-      east: { id: "1", shikona: "Wrestler 1" },
-      west: { id: "2", shikona: "Wrestler 2" },
+    const mockMatch = makeMatchRowData({
       h2h: { wins: 0, losses: 0 },
       result: {
         winner: "east",
         isKinboshi: false,
       },
-      heatBand: "cold",
-    } as unknown as MatchRowData;
+    });
 
     render(<BoutTags match={mockMatch} heatConfig={HEAT_CONFIG} />);
 
@@ -47,20 +42,16 @@ describe("BoutTags", () => {
 });
 
 describe("TacticPrepPanel", () => {
-  // Inline literal fixtures (per-file factory discipline: no local factory
-  // functions outside the grandfathered allowlist).
-  const makePanelMatch = () =>
-    ({
-      east: { id: "r1", shikona: "East Rikishi", style: "oshi" },
-      west: { id: "r2", shikona: "West Rikishi", style: "yotsu" },
-      boutId: "bout-1",
-      h2h: { wins: 0, losses: 0 },
-      heatBand: "cold",
-    }) as unknown as MatchRowData;
+  const panelOverrides = () => ({
+    east: makeUIRikishi({ id: "r1", shikona: "East Rikishi", style: "oshi" }),
+    west: makeUIRikishi({ id: "r2", shikona: "West Rikishi", style: "yotsu" }),
+    boutId: "bout-1",
+    h2h: { wins: 0, losses: 0 },
+  });
 
   it("renders the confirm control as a native <button> element", () => {
     render(
-      <TacticPrepPanel match={makePanelMatch()} onConfirm={() => {}} />
+      <TacticPrepPanel match={makeMatchRowData(panelOverrides())} onConfirm={() => {}} />
     );
     const confirm = screen.getByRole("button", { name: /confirm & sim bout/i });
     // Interactive controls must be real buttons — a Badge with role="button"
@@ -70,7 +61,7 @@ describe("TacticPrepPanel", () => {
 
   it("clicking the confirm control fires onConfirm", () => {
     const onConfirm = vi.fn();
-    render(<TacticPrepPanel match={makePanelMatch()} onConfirm={onConfirm} />);
+    render(<TacticPrepPanel match={makeMatchRowData(panelOverrides())} onConfirm={onConfirm} />);
     screen.getByRole("button", { name: /confirm & sim bout/i }).click();
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });

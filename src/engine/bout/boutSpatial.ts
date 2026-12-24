@@ -203,6 +203,28 @@ export function classifyEdgeExitKimarite(
     bumpEndingDiag(`exitvel_${fromBelt ? "belt" : "push"}_${bucket}`);
   }
 
+  // D18 measurement-only: lock-establishment census at the decisive belt
+  // exit — decides whether terminal-table keying (the D18.3 slice) has a
+  // real signal to key on. If exits with genuinely-established inside locks
+  // are rare, the terminal path is a negligible production channel and the
+  // mechanism work concentrates on midfight selection; if common, the flat
+  // kimedashi exit mult is measurably mis-keyed in exactly the states the
+  // lock signature discriminates.
+  if (fromBelt && savedBelt) {
+    const wHands =
+      winnerSideForGrip === "east"
+        ? [savedBelt.eastLeft, savedBelt.eastRight]
+        : [savedBelt.westLeft, savedBelt.westRight];
+    const present = wHands.filter((h): h is NonNullable<typeof h> => h !== null);
+    const insideCount = present.filter((h) => h.isInside).length;
+    const depth =
+      winnerSideForGrip === "east" ? savedBelt.eastDepth : savedBelt.westDepth;
+    bumpEndingDiag(`d18exit_lock_${depth}_i${insideCount}`);
+    const victimLean = crisisSide === "east" ? st.east.forwardLean : st.west.forwardLean;
+    const lBucket = victimLean < -0.08 ? "arched" : victimLean < 0.02 ? "upright" : "forward";
+    bumpEndingDiag(`d18exit_vlean_${lBucket}`);
+  }
+
   // D13: no utchari here — this function classifies how the ATTACKER won
   // (the defender failed their stand). The legacy branch inverted the
   // meaning: a failed high-angle defensive stand was labeled with the
