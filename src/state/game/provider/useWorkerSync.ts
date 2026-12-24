@@ -15,7 +15,7 @@ import { buildWeeklyDigest } from "@/presenters/uiDigest";
 import type { GameState } from "@/state/game/gameTypes";
 import * as actions from "@/state/game/gameActions";
 import { useGameStore } from "@/state/stores/gameStore";
-import { requiredWorldSyncActions } from "@/state/game/worldSyncMachine";
+import { requiredWorldSyncActions, type WorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 
 
 /**
@@ -46,6 +46,46 @@ function createWorldUpdateHandler(opts: {
     pendingWorkerWorldRef.current = world;
     startTransition(() => dispatch(actions.updateWorld(world)));
   };
+}
+
+/**
+ * V18: queued day-tick drain. advanceDay/advanceOneDay register a
+ * queuedTick intent instead of posting TICK_DAY directly (V18 worker-sync
+ * race — the tick's own pendingTick flag deferred the LOAD_WORLD sync, so
+ * the worker ticked its stale pre-bout world). The tick may only fire once
+ * every outstanding uiWorldRevision bump has been synced — the LOAD_WORLD
+ * effect in useWorkerSync runs earlier in the same effect pass and updates
+ * lastSyncedUiRevision — and no tick is in flight. Worker FIFO then
+ * guarantees LOAD_WORLD lands before TICK_DAY.
+ *
+ * isPending gate: simulateAllBouts wraps its dispatch in startTransition,
+ * so the uiWorldRevision bump commits in a LATER render than the queuedTick
+ * flag set by a same-action advanceDay — the rev gate alone can't see the
+ * uncommitted mutation. Holding the drain until the transition settles
+ * covers that window; a no-op transition still clears isPending, so the
+ * flag can never starve the queue.
+ * The drain is now a pure read of machine truth: tickRequested is dispatched
+ * at the origin (useFlowActions' queueTick), tickStarted synchronously inside
+ * sendCommand when TICK_DAY actually posts — which also clears the machine's
+ * tickQueued facet, so no flag needs manual clearing and a dropped post
+ * simply leaves the intent queued for the next state change.
+ */
+function useTickDrain(
+  worldSync: WorldSyncSnapshot,
+  isPending: boolean,
+  sendCommand: (command: import("@/engine/worker/types").EngineCommand) => boolean
+): void {
+  useEffect(() => {
+    if (!worldSync.tickQueued) return;
+    const action = requiredWorldSyncActions(useGameStore.getState().worldSync, {
+      transitionPending: isPending,
+    });
+    if (!action.startTick) return;
+    sendCommand({ type: "TICK_DAY" });
+    // Deps exclude state.uiWorldRevision: revision bumps reach this drain
+    // through the machine (the LOAD_WORLD effect dispatches uiRevision
+    // earlier in the same pass) — a direct rev dep is a redundant trigger.
+  }, [worldSync, isPending, sendCommand]);
 }
 
 export function useWorkerSync(
@@ -155,43 +195,22 @@ export function useWorkerSync(
   useEffect(() => {
     const rev = state.uiWorldRevision ?? 0;
     applySyncEvent({ type: "uiRevision", revision: rev });
-    // Read the post-dispatch machine, not the render-time subscription — the
-    // uiRevision event above may have just advanced localRevision.
+    // Split-read, deliberate: revisions come from the post-dispatch machine
+    // (uiRevision above may have advanced localRevision in-pass), while the
+    // busy gate reads the subscription — never mutated in-effect, staleness
+    // self-corrects next pass, and the genuine read keeps the dep honest (the
+    // effect must refire when busy clears or queued syncs stall).
     const machine = useGameStore.getState().worldSync;
     const action = requiredWorldSyncActions(machine);
-    if (!state.world || machine.workerBusy || action.sendLoadWorldRevision !== rev) return;
+    if (!state.world || worldSync.workerBusy || action.sendLoadWorldRevision !== rev) return;
     const accepted = sendCommand({ type: "LOAD_WORLD", world: state.world, clientRevision: rev });
     if (accepted) applySyncEvent({ type: "syncStarted", revision: rev });
   }, [state.world, state.uiWorldRevision, worldSync, sendCommand, applySyncEvent]);
 
-  // V18: queued day-tick drain. advanceDay/advanceOneDay register a
-  // queuedTick intent instead of posting TICK_DAY directly (V18 worker-sync
-  // race — the tick's own pendingTick flag deferred the LOAD_WORLD sync, so
-  // the worker ticked its stale pre-bout world). The tick may only fire once
-  // every outstanding uiWorldRevision bump has been synced — the LOAD_WORLD
-  // effect above runs earlier in the same effect pass and updates
-  // lastSyncedUiRevision — and no tick is in flight. Worker FIFO then
-  // guarantees LOAD_WORLD lands before TICK_DAY.
-  //
-  // isPending gate: simulateAllBouts wraps its dispatch in startTransition,
-  // so the uiWorldRevision bump commits in a LATER render than the queuedTick
-  // flag set by a same-action advanceDay — the rev gate alone can't see the
-  // uncommitted mutation. Holding the drain until the transition settles
-  // covers that window; a no-op transition still clears isPending, so the
-  // flag can never starve the queue.
-  // The drain is now a pure read of machine truth: tickRequested is dispatched
-  // at the origin (useFlowActions' queueTick), tickStarted synchronously inside
-  // sendCommand when TICK_DAY actually posts — which also clears the machine's
-  // tickQueued facet, so no flag needs manual clearing and a dropped post
-  // simply leaves the intent queued for the next state change.
-  useEffect(() => {
-    if (!worldSync.tickQueued) return;
-    const action = requiredWorldSyncActions(useGameStore.getState().worldSync, {
-      transitionPending: isPending,
-    });
-    if (!action.startTick) return;
-    sendCommand({ type: "TICK_DAY" });
-  }, [worldSync, isPending, state.uiWorldRevision, sendCommand]);
+  // Hook composition preserves effect ordering — this drain still runs after
+  // the LOAD_WORLD effect above in the same pass, which the V18 race
+  // prevention documented inside useTickDrain depends on.
+  useTickDrain(worldSync, isPending, sendCommand);
 
   return { digest };
 }

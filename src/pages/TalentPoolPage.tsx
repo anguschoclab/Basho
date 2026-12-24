@@ -84,7 +84,10 @@ function useTalentDeepLink() {
   useEffect(() => {
     if (!focusId) return;
     document.getElementById(`candidate-${focusId}`)?.scrollIntoView({ block: "center" });
-  }, [focusId, activePool]);
+    // focusId is the only reactive input: the pool picker adopts deep-link
+    // params via the render adjustment above before the first effect pass,
+    // and a manual pool switch can never make the target reappear.
+  }, [focusId]);
   return { activePool, setActivePool, focusId };
 }
 

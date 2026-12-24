@@ -265,6 +265,9 @@ export function BoutModalTabs({
 
   useEffect(() => {
     if (activeTab !== "commentary") return;
+    // Genuine read, not just a trigger: with no active lines there is no
+    // scroll target at all — the ref only attaches to an active line.
+    if (activeLineIndices.size === 0) return;
     if (activeLineRef.current) {
       activeLineRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }

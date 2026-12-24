@@ -178,7 +178,9 @@ function useToast() {
         listeners.splice(index, 1);
       }
     };
-  }, [state]);
+    // Mount-once subscription: the body only registers the stable useState
+    // setter — no state read, so no reactive input exists.
+  }, []);
 
   return {
     ...state,

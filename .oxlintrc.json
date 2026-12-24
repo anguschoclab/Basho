@@ -76,7 +76,8 @@
     ],
     "react/set-state-in-render": "warn",
     "react/invariant": "warn",
-    "react/error-boundaries": "warn"
+    "react/error-boundaries": "warn",
+    "react/exhaustive-effect-dependencies": "warn"
   },
   "overrides": [
     {

@@ -72,12 +72,21 @@ export function AppSidebar() {
   // Restore scroll position after navigation.
   // useEffect + rAF: runs after the browser has finished layout for the new
   // route, preventing the browser's own scroll-to-top from clobbering us.
+  const lastRestoredPathRef = useRef<string | null>(null);
   useEffect(() => {
     const el = contentRef.current;
     if (!el) return;
+    // Genuine read, not just a trigger: the restore must run exactly once per
+    // navigation — a refire on the same path (StrictMode double-invocation or
+    // an unrelated re-render after the effect was re-created) must not clobber
+    // scrolling the user has done since the restore landed.
+    if (lastRestoredPathRef.current === location.pathname) return;
     const savedPos = scrollPosRef.current;
     const id = requestAnimationFrame(() => {
       el.scrollTop = savedPos;
+      // Mark only when the restore actually lands — a cancelled rAF (cleanup
+      // in StrictMode's double-invocation) must not suppress the retry.
+      lastRestoredPathRef.current = location.pathname;
     });
     return () => cancelAnimationFrame(id);
   }, [location.pathname]);
