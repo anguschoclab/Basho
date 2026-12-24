@@ -370,6 +370,19 @@ function censusKimedashiLockSignals(
     Math.abs(victimBody.velocityX) > 0.05 &&
     Math.sign(victimBody.velocityX) === Math.sign(victimBody.x);
   bumpEndingDiag(`d18kd_${tag}_vmove_${retreating ? "retreat" : "stall"}`);
+
+  // D18.4 iteration-2 census: the arm-lock integrator VALUE at window states.
+  // Iteration 1 measured no frequency lift despite escalation — the leading
+  // hypothesis is substrate starvation (single-inside half-rate accrual never
+  // reaches escalation-relevant values before windows close). This census
+  // reads the actual distribution.
+  const lockVal = side === "east" ? belt.eastArmLock ?? 0 : belt.westArmLock ?? 0;
+  const lvBucket =
+    lockVal < 0.02 ? "zero" :
+    lockVal < 0.15 ? "low" :
+    lockVal < 0.4 ? "mid" :
+    lockVal < 0.75 ? "high" : "full";
+  bumpEndingDiag(`d18kd_${tag}_lockval_${lvBucket}`);
 }
 
 /**
@@ -416,6 +429,81 @@ function censusAbisetaoshiLeanSignals(
 }
 
 /** Evaluates one side's attempt: filter, weight, roll, success prob. */
+/** Canonical forward-momentum semantics (kimariteStrategies.forwardMomentum):
+ * east attacks toward -x so forward is -momentumX; west toward +x. */
+function victimForwardMomentum(attackerSide: "east" | "west", ctx: SpatialBoutContext): number {
+  const victimSide = attackerSide === "east" ? "west" : "east";
+  const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
+  return victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
+}
+
+/** WS1 victim-vulnerability graduation: the momentum-capture family converts
+ * in proportion to the victim's live forward commitment. Victim-blind
+ * conversion was the pulldown overproduction root cause — barely-moving
+ * victims (71% of selections, census low-band) converted at the flat rate. */
+function applyMomentumCaptureGraduation(
+  successProb: number,
+  techniqueId: string,
+  side: "east" | "west",
+  ctx: SpatialBoutContext,
+  defender: Rikishi
+): number {
+  const victimSide = side === "east" ? "west" : "east";
+  const victimForward = victimForwardMomentum(side, ctx);
+  const span = MOMENTUM_CAPTURE_GRADUATION_FULL - MOMENTUM_CAPTURE_GRADUATION_FLOOR;
+  const velocityT = Math.max(
+    0,
+    Math.min(1, (victimForward - MOMENTUM_CAPTURE_GRADUATION_FLOOR) / span)
+  );
+  // Drive-commitment channel: sustained dominant driving integrates forward
+  // postural investment even when instantaneous pair velocity stays moderate
+  // (the defender's resistance holds the pair in place while the victim leans
+  // ever further in). This is the physically primary overcommit signature —
+  // instantaneous velocity scarcity was the tsukiotoshi production bottleneck.
+  const victimCommitment =
+    victimSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0;
+  const commitT = Math.max(velocityT, victimCommitment);
+  let scale = MOMENTUM_CAPTURE_MIN_SCALE + (1 - MOMENTUM_CAPTURE_MIN_SCALE) * commitT;
+  // Victim balance resistance — two honest channels: momentary posture
+  // (a stumbling victim cannot ride the pull out) and trained balancing
+  // skill (a composed victim recovers even from a well-timed pull).
+  const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
+  const victimLiveBalance = Math.max(0, KIMARITE_BALANCE_BASE - victimCog * KIMARITE_BALANCE_COG_SCALE);
+  scale *= 1 - victimLiveBalance * MOMENTUM_CAPTURE_BALANCE_RESISTANCE;
+  scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
+  const out = successProb * scale;
+  bumpEndingDiag(`grad_${techniqueId}_${commitT < 0.15 ? "marginal" : commitT < 0.6 ? "committed" : "deep"}`);
+  return out;
+}
+
+/** oshitaoshi lean graduation: the downward press converts in proportion to
+ * the victim's forward-lean depth. Unlike the momentum-capture family the
+ * victim need not be moving — the press itself folds them — but a victim
+ * only perturbed (cog at the window floor) physically cannot be folded by it,
+ * while a deeply bent victim has no posture left to resist with. */
+function applyOshitaoshiLeanGraduation(
+  successProb: number,
+  side: "east" | "west",
+  ctx: SpatialBoutContext,
+  defender: Rikishi
+): number {
+  const victimSide = side === "east" ? "west" : "east";
+  const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
+  const windowCog = (KIMARITE_BALANCE_BASE - OSHITAOSHI_WINDOW_LEAN_BALANCE) / KIMARITE_BALANCE_COG_SCALE;
+  const span = OSHITAOSHI_LEAN_GRADUATION_FULL_COG - windowCog;
+  const leanT = Math.max(0, Math.min(1, (victimCog - windowCog) / span));
+  let scale = OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE + (1 - OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE) * leanT;
+  // Halved stat resistance vs the pulldown family: balance skill is what keeps
+  // a victim OUT of lean states (already priced into window frequency). Once
+  // caught leaning with a press on their back, escape means stepping deeper
+  // into the fold or twisting past the press — far harder than riding out a
+  // pull, so the recovery channel is weaker here.
+  scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE * 0.5;
+  const out = successProb * scale;
+  bumpEndingDiag(`ograd_${leanT < 0.2 ? "shallow" : leanT < 0.65 ? "leaning" : "bent"}`);
+  return out;
+}
+
 function evaluateSideAttempt(
   side: "east" | "west",
   east: Rikishi,
@@ -486,11 +574,7 @@ function evaluateSideAttempt(
   // overproduction suspect.
   bumpEndingDiag(`sel_${selected.id}`);
   if (MOMENTUM_CAPTURE_FAMILY.has(selected.id)) {
-    // Canonical forward-momentum semantics (kimariteStrategies.forwardMomentum):
-    // east attacks toward -x so forward is -momentumX; west toward +x.
-    const victimSide = side === "east" ? "west" : "east";
-    const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
-    const victimMomentum = victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
+    const victimMomentum = victimForwardMomentum(side, ctx);
     const bucket =
       victimMomentum < 0.05 ? "zero"
       : victimMomentum < 1.5 ? "low"
@@ -501,59 +585,11 @@ function evaluateSideAttempt(
   }
   let successProb = computeSuccessProbability(attacker, selected, division);
 
-  // WS1 victim-vulnerability graduation: the momentum-capture family converts
-  // in proportion to the victim's live forward commitment. Victim-blind
-  // conversion was the pulldown overproduction root cause — barely-moving
-  // victims (71% of selections, census low-band) converted at the flat rate.
   if (MOMENTUM_CAPTURE_FAMILY.has(selected.id)) {
-    const victimSide = side === "east" ? "west" : "east";
-    const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
-    const victimForward = victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
-    const span = MOMENTUM_CAPTURE_GRADUATION_FULL - MOMENTUM_CAPTURE_GRADUATION_FLOOR;
-    const velocityT = Math.max(
-      0,
-      Math.min(1, (victimForward - MOMENTUM_CAPTURE_GRADUATION_FLOOR) / span)
-    );
-    // Drive-commitment channel: sustained dominant driving integrates forward
-    // postural investment even when instantaneous pair velocity stays moderate
-    // (the defender's resistance holds the pair in place while the victim leans
-    // ever further in). This is the physically primary overcommit signature —
-    // instantaneous velocity scarcity was the tsukiotoshi production bottleneck.
-    const victimCommitment =
-      victimSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0;
-    const commitT = Math.max(velocityT, victimCommitment);
-    let scale = MOMENTUM_CAPTURE_MIN_SCALE + (1 - MOMENTUM_CAPTURE_MIN_SCALE) * commitT;
-    // Victim balance resistance — two honest channels: momentary posture
-    // (a stumbling victim cannot ride the pull out) and trained balancing
-    // skill (a composed victim recovers even from a well-timed pull).
-    const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
-    const victimLiveBalance = Math.max(0, KIMARITE_BALANCE_BASE - victimCog * KIMARITE_BALANCE_COG_SCALE);
-    scale *= 1 - victimLiveBalance * MOMENTUM_CAPTURE_BALANCE_RESISTANCE;
-    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
-    successProb *= scale;
-    bumpEndingDiag(`grad_${selected.id}_${commitT < 0.15 ? "marginal" : commitT < 0.6 ? "committed" : "deep"}`);
+    successProb = applyMomentumCaptureGraduation(successProb, selected.id, side, ctx, defender);
   }
-
-  // oshitaoshi lean graduation: the downward press converts in proportion to
-  // the victim's forward-lean depth. Unlike the momentum-capture family the
-  // victim need not be moving — the press itself folds them — but a victim
-  // only perturbed (cog at the window floor) physically cannot be folded by it,
-  // while a deeply bent victim has no posture left to resist with.
   if (selected.id === "oshitaoshi") {
-    const victimSide = side === "east" ? "west" : "east";
-    const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
-    const windowCog = (KIMARITE_BALANCE_BASE - OSHITAOSHI_WINDOW_LEAN_BALANCE) / KIMARITE_BALANCE_COG_SCALE;
-    const span = OSHITAOSHI_LEAN_GRADUATION_FULL_COG - windowCog;
-    const leanT = Math.max(0, Math.min(1, (victimCog - windowCog) / span));
-    let scale = OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE + (1 - OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE) * leanT;
-    // Halved stat resistance vs the pulldown family: balance skill is what keeps
-    // a victim OUT of lean states (already priced into window frequency). Once
-    // caught leaning with a press on their back, escape means stepping deeper
-    // into the fold or twisting past the press — far harder than riding out a
-    // pull, so the recovery channel is weaker here.
-    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE * 0.5;
-    successProb *= scale;
-    bumpEndingDiag(`ograd_${leanT < 0.2 ? "shallow" : leanT < 0.65 ? "leaning" : "bent"}`);
+    successProb = applyOshitaoshiLeanGraduation(successProb, side, ctx, defender);
   }
 
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;

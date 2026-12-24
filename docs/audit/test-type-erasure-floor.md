@@ -29,11 +29,23 @@ sites cast-free.
 
 ## Tracked migration targets (in foreign in-flight files at measurement time)
 
-| File | Count | Planned migration |
-| --- | --- | --- |
-| `tests/unit/components/game/boutCardComponents.test.tsx` | 3 | canonical `makeMatchRowData` fixture built on `makeUIRikishi` (plan phase 1B.3) |
-| `tests/unit/components/economy/sponsorTierLabels.behavior.test.tsx` | 2 (`as unknown`) | narrow Recharts tooltip capture seam to an explicit structural interface (plan phase 1B.4) |
-| `tests/unit/electron/mainSecurity.test.ts` | 1 | inspect on commit of foreign work; likely electron-ipc boundary seam |
+(None — the 2026-12-24 D19 wave migrated all three; see below.)
+
+## Eliminated in the 2026-12-24 D19 wave
+
+- `boutCardComponents.test.tsx` (3) → canonical `makeMatchRowData` fixture
+  (`tests/helpers/utils/makeMatchRowData.ts`) built on `makeUIRikishi` with
+  zero casts; type-dishonesty harvest corrected — the fixtures passed
+  `heatBand: "cold"`, not a valid `RivalryHeatBand`, surviving only behind
+  the cast and silently rendering nothing; migration uses `null`.
+- `BoutCard.test.tsx` local factories → same canonical fixture; removed
+  from the factoryDiscipline allowlist in the same commit.
+- `sponsorTierLabels.behavior.test.tsx` (1 `assertionUnknown`) → tooltip
+  capture seam narrowed to an explicit structural union +
+  type-guarded capture; zero casts.
+- `mainSecurity.test.ts` (1) → the `vi.fn()` constructor wrapping was pure
+  cargo (tests never assert anything about the constructor); replaced with
+  a plain constructor function via `Object.assign` — zero casts.
 
 ## Eliminated in the 2026-12-20 wave
 
