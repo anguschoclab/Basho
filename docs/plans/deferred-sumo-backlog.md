@@ -878,7 +878,7 @@ autosim measurement window, so its in-vivo rendering is unverified (rare
 event by construction — needs a rikishi one win from kachi-koshi late in a
 basho).
 
-### D18 — Kimarite state-conditional finish selection 🔶 OPEN — P1 gameplay mechanism work, not calibration
+### D18 — Kimarite state-conditional finish selection ✅ RESOLVED 2026-12-24 — state-conditional finish escalation shipped and measurement-converged
 
 Registered 2026-12-22 from the archived bout-calibration session plan
 (`docs/plans/archive/plan-89d78f3df6232a2b.md`) and its endgame analysis
@@ -912,6 +912,39 @@ finish selection), not a constant tune. Until it exists, both techniques
 sit at 0.3–0.6x — an acceptable honest residual: present at the right
 order of magnitude, correctly classified, physics-gated windows; the
 deficit is frequency fidelity of two rare techniques, not wrong outcomes.
+
+**RESOLUTION** (2026-12-24; full evidence chain: `docs/audit/d18-lock-census.md`
+including the four-iteration measurement log). The mechanism workstream
+scoped below was implemented as designed: arm-lock establishment modeled as
+bout *state* (a leaky integrator in the belt-battle tick — depth tier ×
+inside-hand count, strength-free after iteration-3 evidence showed the
+double-count), victim back-arch read from live forwardLean, and a
+`stateEscalation` hook in the selection weighting that scales technique
+weights multiplicatively AFTER the full existing stack — pure, rng-neutral,
+no applicability mutation. kimedashi cap 500x with thresholded-quadratic
+curve (exact-neutral below 0.1 formation), abisetaoshi cap 25x keyed on
+victim arch depth. D18.3 terminal-table alignment was correctly deferred
+on census evidence (terminal production 2-3% of output — the window path
+dominates).
+
+Final in-vivo measurement (20-basho probe, canonical seed): **kimedashi
+0.3x → 0.8x** (n=176, selection rate inside windows 7.2% → 30.5%),
+**abisetaoshi 0.7x → 1.2x converged**, guardrails clean (kimetaoshi 1.1x,
+susoharai 1.0x, yorikiri share stable 8.6%). Determinism double-run PASS
+both horizons byte-identical; compare-engines all checks pass. The residual
+0.8x is honestly decomposed in the census doc: structural window-sharing
+ceiling (yorikiri itself sits far below target — the windows cannot fully
+satisfy both techniques), the mechanism-real side-pick difficulty filter,
+and a conversion gap whose physically-motivated fix (lock-conditional
+conversion scaling — the clamp IS what makes the throw high-percentage) is
+beyond D18's selection-escalation scope and registered below as a follow-up
+candidate. tsuridashi/uchimuso/tsumatori residuals are pre-existing
+non-lock-family items, unchanged. The mechanism is registered as available
+substrate for future state-determined techniques (any finish whose honest
+physics is a temporally-established position rather than an instantaneous
+configuration).
+
+Original registration text follows for the evidence chain.
 
 Sub-notes inherited from the endgame analysis:
 
@@ -1104,10 +1137,22 @@ optional scope: further local/custom breadth (e.g. event-driven texture
 like the Tomioka Hachiman yokozuna name-carving, which belongs to the
 promotion surface rather than the calendar), still open-ended content work.
 
-### D23 — Sanction-exit margin thinness 🔶 OPEN — P2 calibration workstream
+### D23 — Sanction-exit margin thinness ✅ RESOLVED 2026-12-24 — grievance-incident ratchet repair, not calibration
 
 Registered 2026-12-24 from the slow-suite triage (evidence chain:
-`docs/audit/slow-suite-triage-2026-12-24.md`). The phantom-injury defect
+`docs/audit/slow-suite-triage-2026-12-24.md`).
+
+**RESOLUTION** (same-day; full evidence: `docs/audit/d23-sanction-exit-resolution.md`):
+the razor-edge calibration framing in this entry's original text was itself
+**disproven by measurement before any tuning** — applied welfare deltas were
+already strongly negative (−5..−15/wk); the trap was driven entirely by
+external writes from the grievance-incident ratchet (permanent deniedCount
+memory, behavior-blind NPC request resolution, uncapped scandal with no
+terminal consequence). Fixed by mechanism repair (four levers: agency memory
+decay + grant amends, compliance-aware rest grants, cumulative-scandal
+closure strikes, scandal cap), never by constant retunes. Multi-seed
+verification: 100% of episodes complete, durations inside the 16–42 week
+design envelope; succession gate 3/3 green. The phantom-injury defect
 was the dominant driver of the mass-sanction ratchet and is repaired, but
 the measurement surfaced a structural calibration weakness underneath it:
 **the sanction exit path is razor-edge thin even with honest inputs.**
