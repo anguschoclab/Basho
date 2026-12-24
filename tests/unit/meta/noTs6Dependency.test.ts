@@ -76,7 +76,7 @@ describe("no-TS6 dependency invariant", () => {
     ).toBeTruthy();
   });
 
-  it.fails("END STATE: zero forbidden TS6-ecosystem dev dependencies", () => {
+  it("END STATE (reached in the oxlint cutover): zero forbidden TS6-ecosystem dev dependencies", () => {
     const present = forbiddenDepsPresent();
     expect(present).toEqual([]);
   });

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1442
+    "fileCount": 1441
   },
   "totals": {
     "assertionAny": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 33,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20148,
+    "expectCalls": 20146,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -1174,7 +1174,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -30066,29 +30066,6 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/unit/meta/explicitAnyEnforcement.test.ts": {
-      "assertionAny": 0,
-      "assertionNever": 0,
-      "assertionUnknown": 0,
-      "unknownDoubleAssertion": 0,
-      "anyParameter": 0,
-      "anyVariableOrProperty": 0,
-      "anyReturn": 0,
-      "anyTypeReference": 0,
-      "tsExpectError": 0,
-      "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
-      "positiveBareToHaveBeenCalled": 0,
-      "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
-      "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
-      "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
-      "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 0
-    },
     "tests/unit/meta/factoryDiscipline.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -33195,5 +33172,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-23T23:50:29.467Z"
+  "generatedAt": "2026-12-24T00:02:49.979Z"
 }
