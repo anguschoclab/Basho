@@ -18,6 +18,9 @@
  *  - a fully-established lock flips kimedashi to dominance over yorikiri
  *    (the inversion the mechanism exists to create); marginal inside states
  *    keep the pre-escalation frequency ordering (no dishonest production);
+ *    iteration 4 adds the formation threshold — sub-threshold lock is
+ *    exactly neutral — and the quadratic lift of the census-dominant
+ *    mid-establishment band;
  *  - abisetaoshi mirrors: deeply-arched victim + forward-invested winner
  *    flips selection from kimetaoshi (the crush-family competitor, which
  *    holds the static edge 40:25);
@@ -305,6 +308,63 @@ describe("abisetaoshi escalation — crush-family inversion", () => {
       crushScenario({ winnerLean: 0.12, victimLean: -0.03 })
     );
     expect(share(counts, "abisetaoshi", "kimetaoshi")).toBeLessThan(0.5);
+  });
+});
+
+describe("kimedashi escalation — iteration-4 threshold curve", () => {
+  it("sub-threshold lock is bit-exact neutral — a barely-forming clamp is no clamp at all", () => {
+    // D18.4 iteration 4 curve shape: below the formation threshold the arm
+    // still moves freely — physically there is no clamp — so the escalation
+    // multiplier must be exactly 1 (neutral). Anything else produces
+    // dishonest kimedashi off marginal inside touches. Bit-exact invariance
+    // between lock 0.05 and lock 0 pins it through the public surface.
+    const run = (lock: number): (string | null)[] => {
+      const out: (string | null)[] = [];
+      for (let i = 0; i < 400; i++) {
+        const fx = edgeLockScenario(lock);
+        const rng = new SeededRNG(`thr-${i}`);
+        const result = evaluateKimariteAttempt(
+          fx.east,
+          fx.west,
+          fx.push,
+          fx.belt,
+          fx.st,
+          rng,
+          "makuuchi",
+          { tone: "classic", drift: {} }
+        );
+        out.push(result ? `${result.side}:${result.technique}` : null);
+      }
+      return out;
+    };
+    expect(run(0.05)).toEqual(run(0));
+  });
+
+  it("pairwise share is strictly ordered across the escalation band — curve shape pin", () => {
+    // Curve-shape pin: the thresholded quadratic must produce strictly
+    // increasing pairwise competitiveness as establishment deepens. Exact
+    // share magnitudes are deliberately NOT pinned — the side-pick filter
+    // (high-difficulty techniques lose the setup-time race more often) is
+    // mechanism-real and suppresses kimedashi outcomes below naive weight
+    // algebra in a way unit arithmetic cannot cleanly predict; in-vivo
+    // production ratios are the convergence arbiter per the measurement
+    // campaign. What must hold structurally: strict monotonic ordering with
+    // meaningful separation — sub-threshold domination, marginal competition
+    // at third-formation, and the deep band pulling clearly away.
+    const sub = outcomeDistribution(() => edgeLockScenario(0.05));
+    const third = outcomeDistribution(() => edgeLockScenario(0.3));
+    const deep = outcomeDistribution(() => edgeLockScenario(0.6));
+    const sSub = share(sub, "kimedashi", "yorikiri");
+    const sThird = share(third, "kimedashi", "yorikiri");
+    const sDeep = share(deep, "kimedashi", "yorikiri");
+    // sub-threshold: exactly neutral — yorikiri dominates at the static ratio
+    expect(sSub).toBeLessThan(0.15);
+    // strict separation between adjacent bands — the lift is real, not noise
+    expect(sThird).toBeGreaterThan(sSub + 0.1);
+    expect(sDeep).toBeGreaterThan(sThird + 0.1);
+    // deep band: kimedashi at least even in the two-way — half-plus-formed
+    // clamp physically compromises the victim's power base
+    expect(sDeep).toBeGreaterThan(0.5);
   });
 });
 

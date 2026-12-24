@@ -50,6 +50,7 @@ import {
   TSURIDASHI_WEIGHT_DOMINANCE,
   KIMEDASHI_ESCALATION_CAP,
   KIMEDASHI_ESCALATION_EXPONENT,
+  KIMEDASHI_ESCALATION_LOCK_THRESHOLD,
   ABISETAOSHI_ESCALATION_CAP,
   ABISETAOSHI_ESCALATION_EXPONENT,
   ABISETAOSHI_ARCH_START,
@@ -590,7 +591,12 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     // dominates even yorikiri's static weight advantage.
     stateEscalation: (_w, _l, ctx, _st, wSide) => {
       const lock = wSide === "east" ? ctx.eastArmLock ?? 0 : ctx.westArmLock ?? 0;
-      return 1 + (KIMEDASHI_ESCALATION_CAP - 1) * Math.pow(lock, KIMEDASHI_ESCALATION_EXPONENT);
+      // Iteration-4 thresholded quadratic — see the constant docs. Below the
+      // formation threshold the arm moves freely: exactly neutral, no clamp.
+      if (lock <= KIMEDASHI_ESCALATION_LOCK_THRESHOLD) return 1;
+      const span = 1 - KIMEDASHI_ESCALATION_LOCK_THRESHOLD;
+      const t = (lock - KIMEDASHI_ESCALATION_LOCK_THRESHOLD) / span;
+      return 1 + (KIMEDASHI_ESCALATION_CAP - 1) * Math.pow(t, KIMEDASHI_ESCALATION_EXPONENT);
     },
   },
   {

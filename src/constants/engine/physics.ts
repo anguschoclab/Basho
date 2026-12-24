@@ -559,12 +559,16 @@ export const DRIVE_COMMITMENT_CAP = 1.0;
 /** Arm-lock establishment rate per tick at full work quality (deep/maemitsu
  * depth, both hands inside, full grip-strength reserve). A lock is the
  * attacker progressively clamping the victim's arms against their body —
- * kimedashi's physical substrate — and clamping takes sustained inside-depth
- * control: at full quality ~34 ticks to establish, longer at degraded depth
- * or partial inside position. Provisional pending the D18 census; scaled per
- * tick by depth tier (standard 0.25x, shallow 0x), inside-hand count
- * (one hand 0.5x), and mean grip-strength reserve. */
-export const ARM_LOCK_ACCRUAL_RATE = 0.03;
+ * kimedashi's physical substrate. D18.4 iteration 2: the initial 0.03 was
+ * calibrated against belt-bout durations, not establishment physics — real
+ * clamping is a seconds-scale project once inside position is secured, and
+ * the in-vivo census proved starvation (lock values never exceeded 0.4,
+ * mass concentrated 0.02-0.15: windows closed long before establishment).
+ * At 0.10, realistic single-inside mid-strength accrual (~0.025/tick)
+ * reaches escalation territory in 10-15 sustained ticks. Scaled per tick by
+ * depth tier (standard 0.25x, shallow 0x), inside-hand count (one hand
+ * 0.5x), and mean grip-strength reserve. */
+export const ARM_LOCK_ACCRUAL_RATE = 0.10;
 /** Lock erosion per tick once the inside structure is gone — a lock whose
  * grips break collapses within a few beats, fast relative to the tens of
  * ticks establishment takes. The asymmetry is the physical truth of the

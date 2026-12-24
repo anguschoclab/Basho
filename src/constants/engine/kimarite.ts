@@ -175,15 +175,31 @@ export const ABISETAOSHI_VICTIM_BACK_ARCH_MAX = 0.45;
  * beyond it — 500x. The cap is large by necessity; the curve exponent is
  * what keeps marginal states frequency-ordered. */
 export const KIMEDASHI_ESCALATION_CAP = 500;
-/** kimedashi escalation curve exponent — steep so marginal inside work
- * stays honest: at lock 0.3 the multiplier is ~14x, still losing to
- * yorikiri's 47x static edge; dominance emerges past ~0.5 establishment. */
-export const KIMEDASHI_ESCALATION_EXPONENT = 3;
+/** kimedashi escalation curve exponent. D18.4 iteration 4: cubic was
+ * measured too steep against in-vivo reality — the census-dominant
+ * mid-establishment band (lock 0.15-0.4, the plurality of window states)
+ * sat at 5-15x against yorikiri's 47x static edge, producing the persistent
+ * 0.6x starvation. Quadratic lifts the mid-band to honest competitiveness
+ * (a half-formed clamp pins one arm — the victim IS meaningfully
+ * compromised) while the formation threshold keeps marginal states exactly
+ * neutral. */
+export const KIMEDASHI_ESCALATION_EXPONENT = 2;
+
+/** Lock formation threshold: below this the victim's arm still moves freely —
+ * physically there is no clamp — so escalation is exactly neutral. D18.4
+ * iteration 4: the pure cubic both lacked the threshold (a 5% lock produced
+ * nonzero lift) and under-lifted the census-dominant mid-establishment band.
+ * The thresholded quadratic normalizes t over [threshold, 1] so full
+ * establishment still yields the full cap. */
+export const KIMEDASHI_ESCALATION_LOCK_THRESHOLD = 0.1;
 /** abisetaoshi escalation cap at full victim arch. The crush-family static
  * gap is small (kimetaoshi 40 vs abisetaoshi 25 — 1.6x) so the cap sits an
- * order below kimedashi's; deep arch (victim bent like a bow) is a
- * near-certain crush physically. */
-export const ABISETAOSHI_ESCALATION_CAP = 80;
+ * order below kimedashi's. D18.4 iteration 2: the initial 80x overshot
+ * production to 1.7x target — the arching band dominates accepted windows
+ * 4:1 and even moderate escalation there admits too much. 25x keeps deep
+ * arch dominant (625 vs kimetaoshi's 40) while moderate arch stays
+ * competitive rather than overwhelming. */
+export const ABISETAOSHI_ESCALATION_CAP = 25;
 /** abisetaoshi escalation curve exponent — ramping through the arching
  * band (census: moderate arch outnumbers deep arch 4:1 inside accepted
  * windows) while keeping barely-arched victims honest. */

@@ -79,7 +79,8 @@ export function integrateForwardLean(
  * time while the attacker holds inside position at depth. Accrual scales with
  * inside-hand count (one hand works half the clamp), depth tier (a standard
  * grip is too shallow to clamp at quarter rate; a shallow touch cannot work a
- * lock at all), and the mean grip-strength reserve of the inside hands. When
+ * lock at all). Strength-free since D18.4 iteration 3 — see the census
+ * evidence in docs/audit/d18-lock-census.md. When
  * the inside structure is gone — grips broken or never established — the lock
  * erodes fast: breaking the clamp undoes in a few beats what positioning spent
  * tens of ticks building. Torque dominance is NOT an input here by design:
@@ -107,10 +108,13 @@ export function integrateArmLock(belt: BeltBattleState): void {
       belt[key] = Math.max(0, belt[key] - ARM_LOCK_DECAY);
       continue;
     }
+    // Iteration 3: no grip-strength factor — strength already prices into
+    // whether inside position can be held at all (grip-breaking), and the
+    // clamp itself is skeletal leverage. In-vivo census showed multiplicative
+    // strength scaling throttled accrual exactly when drives reach the edge
+    // (58% of window ticks at weak reserve).
     const insideFactor = inside.length / 2;
-    const strengthFactor =
-      inside.reduce((sum, h) => sum + (h ? h.gripStrength : 0), 0) / inside.length;
-    const accrual = ARM_LOCK_ACCRUAL_RATE * depthFactor * insideFactor * strengthFactor;
+    const accrual = ARM_LOCK_ACCRUAL_RATE * depthFactor * insideFactor;
     belt[key] = Math.min(ARM_LOCK_CAP, belt[key] + accrual);
   }
 }
