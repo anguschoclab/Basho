@@ -80,13 +80,13 @@ export const ScoutingService = {
   /**
    * Create a snapshot of public and scouted info for a rikishi.
    */
-  createScoutedView(
+  createScoutedView: (
     currentWeek: number,
     rikishi: Rikishi,
     playerHeyaId: string | null,
     observations: number = 0,
     investment: ScoutingInvestment = "none"
-  ): ScoutedRikishi {
+  ): ScoutedRikishi => {
     const isOwned = rikishi.heyaId === playerHeyaId;
     const level = calculateScoutingLevel(isOwned, observations, investment);
 
@@ -139,7 +139,7 @@ export const ScoutingService = {
   /**
    * Record a new observation.
    */
-  recordObservation(scouted: ScoutedRikishi, currentWeek: number): ScoutedRikishi {
+  recordObservation: (scouted: ScoutedRikishi, currentWeek: number): ScoutedRikishi => {
     const timesObserved = scouted.timesObserved + 1;
     const level = calculateScoutingLevel(
       scouted.isOwned,
@@ -158,7 +158,7 @@ export const ScoutingService = {
   /**
    * Get displayable attributes for a scouted rikishi.
    */
-  getScoutedAttributes(scouted: ScoutedRikishi, seed?: string) {
+  getScoutedAttributes: (scouted: ScoutedRikishi, seed?: string) => {
     const baseSeed = seed || `scout-${scouted.rikishiId}-${scouted.lastObservedWeek}`;
     const attr = scouted.attributes;
 
@@ -216,7 +216,7 @@ export const ScoutingService = {
   /**
    * Human-readable label for scouting level.
    */
-  describeScoutingLevel(level: number): string {
+  describeScoutingLevel: (level: number): string => {
     if (level >= 90) return "Exhaustive";
     if (level >= 70) return "Professional";
     if (level >= 45) return "Detailed";

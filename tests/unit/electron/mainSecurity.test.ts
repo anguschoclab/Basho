@@ -25,6 +25,10 @@ const mockApp = {
   quit: vi.fn(),
 };
 
+// Direct handle to the shell mock — assertions reference it instead of
+// extracting shell.openExternal unbound.
+const openExternalMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+
 const onHeadersReceived = vi.fn();
 // ipcMain.handle registrations happen once during module init, but
 // beforeEach's clearAllMocks wipes mock.calls — capture them through the
@@ -96,7 +100,7 @@ vi.mock("electron", () => ({
       webRequest: { onHeadersReceived },
     },
   },
-  shell: { openExternal: vi.fn().mockResolvedValue(undefined) },
+  shell: { openExternal: openExternalMock },
   net: { fetch: netFetch },
   protocol: { handle: protocolHandle },
   ipcMain: {
@@ -249,9 +253,9 @@ describe("Electron main security handlers", () => {
 
     windowOpen({ url: "https://example.com/docs" });
 
-    expect(shell.openExternal).toHaveBeenCalledTimes(1);
+    expect(openExternalMock).toHaveBeenCalledTimes(1);
     // pinned to the normalized href — the exact string the browser receives
-    expect(shell.openExternal).toHaveBeenCalledWith("https://example.com/docs");
+    expect(openExternalMock).toHaveBeenCalledWith("https://example.com/docs");
   });
 
   it("setWindowOpenHandler does not open non-HTTPS URLs anywhere", async () => {
@@ -260,7 +264,7 @@ describe("Electron main security handlers", () => {
 
     const result = windowOpen({ url: "file:///etc/passwd" });
 
-    expect(shell.openExternal).not.toHaveBeenCalled();
+    expect(openExternalMock).not.toHaveBeenCalled();
     expect(result).toEqual({ action: "deny" });
   });
 

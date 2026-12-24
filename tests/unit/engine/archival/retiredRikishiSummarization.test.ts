@@ -12,16 +12,20 @@ import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // Mock the archive services so we can assert archival calls.
+// Hoisted mock handles — assertions reference these directly instead of
+// extracting service methods unbound.
+const opfsArchiveFullRecordMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+const electronArchiveFullRecordMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("@/engine/persistence/storage/opfsArchive", () => ({
   opfsArchiveService: {
-    archiveFullRikishiRecord: vi.fn(() => Promise.resolve()),
+    archiveFullRikishiRecord: opfsArchiveFullRecordMock,
     retrieveFullRikishiRecord: vi.fn(() => Promise.resolve(null)),
   },
 }));
 
 vi.mock("@/engine/persistence/storage/electronArchive", () => ({
   electronArchiveService: {
-    archiveFullRikishiRecord: vi.fn(() => Promise.resolve()),
+    archiveFullRikishiRecord: electronArchiveFullRecordMock,
     retrieveFullRikishiRecord: vi.fn(() => Promise.resolve(null)),
   },
 }));
@@ -207,7 +211,7 @@ describe("runRetiredRikishiSummarization", () => {
 
   it("archives full Rikishi to cold storage before conversion (safety net)", async () => {
     const { opfsArchiveService } = await import("@/engine/persistence/storage/opfsArchive");
-    const archiveSpy = opfsArchiveService.archiveFullRikishiRecord as ReturnType<typeof vi.fn>;
+    const archiveSpy = opfsArchiveFullRecordMock;
     archiveSpy.mockClear();
 
     const world = createWorldFixture();
@@ -233,7 +237,7 @@ describe("runRetiredRikishiSummarization", () => {
 
   it("does not archive entries that are already summaries", async () => {
     const { opfsArchiveService } = await import("@/engine/persistence/storage/opfsArchive");
-    const archiveSpy = opfsArchiveService.archiveFullRikishiRecord as ReturnType<typeof vi.fn>;
+    const archiveSpy = opfsArchiveFullRecordMock;
     archiveSpy.mockClear();
 
     const world = createWorldFixture();
@@ -251,7 +255,7 @@ describe("runRetiredRikishiSummarization", () => {
 
   it("archival failure does not block conversion", async () => {
     const { opfsArchiveService } = await import("@/engine/persistence/storage/opfsArchive");
-    const archiveSpy = opfsArchiveService.archiveFullRikishiRecord as ReturnType<typeof vi.fn>;
+    const archiveSpy = opfsArchiveFullRecordMock;
     archiveSpy.mockClear();
     archiveSpy.mockImplementation(() => Promise.reject(new Error("OPFS full")));
 

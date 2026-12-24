@@ -29,19 +29,23 @@ vi.mock("@/engine/persistence/SerializationService", () => ({
   },
 }));
 
+// Hoisted mock handle — assertions reference it directly instead of
+// extracting MigrationService.migrateSave unbound.
+const migrateSaveMock = vi.hoisted(() => vi.fn());
 vi.mock("@/engine/persistence/MigrationService", async () => {
   const { CURRENT_SAVE_VERSION } = await import("@/engine/types/save");
+  migrateSaveMock.mockImplementation((save) => {
+    if (save.version !== CURRENT_SAVE_VERSION) {
+      throw new Error(`Save version ${save.version} is no longer supported`);
+    }
+    return {
+      save,
+      context: { fromVersion: save.version, toVersion: CURRENT_SAVE_VERSION, logs: [] },
+    };
+  });
   return {
     MigrationService: {
-      migrateSave: vi.fn((save) => {
-        if (save.version !== CURRENT_SAVE_VERSION) {
-          throw new Error(`Save version ${save.version} is no longer supported`);
-        }
-        return {
-          save,
-          context: { fromVersion: save.version, toVersion: CURRENT_SAVE_VERSION, logs: [] },
-        };
-      }),
+      migrateSave: migrateSaveMock,
     },
   };
 });
@@ -353,7 +357,7 @@ describe("saveload - migration persistence", () => {
     mockStorage.setItem(key, originalJson);
 
     (SerializationService.deserializeWorld as ReturnType<typeof vi.fn>).mockReturnValue(mockWorld);
-    (MigrationService.migrateSave as ReturnType<typeof vi.fn>).mockReturnValue({
+    migrateSaveMock.mockReturnValue({
       save: currentSave,
       context: { fromVersion: CURRENT_SAVE_VERSION, toVersion: CURRENT_SAVE_VERSION, logs: [] },
     });
@@ -432,7 +436,7 @@ describe("saveload - importSave migration", () => {
     const file = new File([JSON.stringify(legacySave)], "save.json", { type: "application/json" });
 
     (SerializationService.deserializeWorld as ReturnType<typeof vi.fn>).mockReturnValue(mockWorld);
-    (MigrationService.migrateSave as ReturnType<typeof vi.fn>).mockReturnValue({
+    migrateSaveMock.mockReturnValue({
       save: { ...legacySave, version: CURRENT_SAVE_VERSION },
       context: { fromVersion: "1.0.0", toVersion: CURRENT_SAVE_VERSION, logs: ["migrated"] },
     });
@@ -440,7 +444,7 @@ describe("saveload - importSave migration", () => {
     const result = await importSave(file);
     expect(result).not.toBeNull();
     expect(result).toBe(mockWorld);
-    expect(MigrationService.migrateSave).toHaveBeenCalledTimes(1);
+    expect(migrateSaveMock).toHaveBeenCalledTimes(1);
   });
 });
 

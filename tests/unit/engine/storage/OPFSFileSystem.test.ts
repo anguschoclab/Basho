@@ -53,14 +53,15 @@ describe("OPFSFileSystem", () => {
       const mockDir1 = { getDirectoryHandle: vi.fn().mockResolvedValue(mockDir2) };
       const mockRoot = { getDirectoryHandle: vi.fn().mockResolvedValue(mockDir1) };
 
+      const getDirectoryMock = vi.fn().mockResolvedValue(mockRoot);
       Object.defineProperty(globalThis, "navigator", {
-        value: { storage: { getDirectory: vi.fn().mockResolvedValue(mockRoot) } },
+        value: { storage: { getDirectory: getDirectoryMock } },
         writable: true,
       });
 
       const result = await fs.getDirectoryPath(["folder1", "folder2"]);
 
-      expect(navigator.storage.getDirectory).toHaveBeenCalledTimes(1);
+      expect(getDirectoryMock).toHaveBeenCalledTimes(1);
       expect(mockRoot.getDirectoryHandle).toHaveBeenCalledWith("folder1", { create: true });
       expect(mockDir1.getDirectoryHandle).toHaveBeenCalledWith("folder2", { create: true });
       expect(result).toBe(mockDir2);

@@ -81,7 +81,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue({ name: "existing" }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy1 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -105,7 +105,7 @@ describe("OPFSArchiveService core functionality", () => {
             };
           }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy2 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -125,7 +125,7 @@ describe("OPFSArchiveService core functionality", () => {
             };
           }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy3 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -147,7 +147,7 @@ describe("OPFSArchiveService core functionality", () => {
             return { createWritable: vi.fn().mockResolvedValue(writable) };
           }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy4 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -170,7 +170,7 @@ describe("OPFSArchiveService core functionality", () => {
             return { createWritable: vi.fn().mockRejectedValue(quotaError) };
           }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy5 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
@@ -180,12 +180,12 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns early when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy6 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       await service.archiveBoutLog(2024, "b1", {});
 
       // Should complete without error and not attempt any file operations
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "bouts"], {
+      expect(getDirSpy6).toHaveBeenCalledWith(["season_2024", "bouts"], {
         throwOnError: true,
       });
     });
@@ -218,7 +218,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue(mockFileHandle),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy7 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -234,7 +234,7 @@ describe("OPFSArchiveService core functionality", () => {
           throw err;
         }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy8 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -246,7 +246,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockRejectedValue(new Error("Disk read error")),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy9 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -270,7 +270,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue(mockFileHandle),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy10 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -279,11 +279,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns null when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy11 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       const result = await service.retrieveBoutLog(2024, "b1");
       expect(result).toBeNull();
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "bouts"]);
+      expect(getDirSpy11).toHaveBeenCalledWith(["season_2024", "bouts"]);
     });
   });
 
@@ -298,7 +298,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         values: vi.fn().mockReturnValue(values()),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy12 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -307,7 +307,7 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns empty array when directory is missing", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy13 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       const result = await service.getArchivedBoutIdsForSeason(2024);
       expect(result).toEqual([]);
@@ -320,7 +320,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         values: vi.fn().mockReturnValue(values()),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy14 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -364,7 +364,7 @@ describe("OPFSArchiveService core functionality", () => {
           .fn()
           .mockResolvedValue({ createWritable: vi.fn().mockRejectedValue(quotaError) }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy15 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
@@ -374,11 +374,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns early when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy16 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       await service.archiveGazette(2024, 1, "# Test");
 
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "gazettes"], {
+      expect(getDirSpy16).toHaveBeenCalledWith(["season_2024", "gazettes"], {
         throwOnError: true,
       });
     });
@@ -394,7 +394,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue(mockFileHandle),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy17 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -410,7 +410,7 @@ describe("OPFSArchiveService core functionality", () => {
           throw err;
         }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy18 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -422,7 +422,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockRejectedValue(new Error("Disk read error")),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy19 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -438,11 +438,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns null when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy20 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       const result = await service.retrieveGazette(2024, 1);
       expect(result).toBeNull();
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "gazettes"]);
+      expect(getDirSpy20).toHaveBeenCalledWith(["season_2024", "gazettes"]);
     });
   });
 
@@ -490,7 +490,7 @@ describe("OPFSArchiveService core functionality", () => {
           .fn()
           .mockResolvedValue({ createWritable: vi.fn().mockRejectedValue(quotaError) }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy21 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
@@ -500,11 +500,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns early when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy22 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       await service.archiveAwards(2024, []);
 
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024"], {
+      expect(getDirSpy22).toHaveBeenCalledWith(["season_2024"], {
         throwOnError: true,
       });
     });
@@ -531,7 +531,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue(mockFileHandle),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy23 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -547,7 +547,7 @@ describe("OPFSArchiveService core functionality", () => {
           throw err;
         }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy24 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -556,11 +556,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns empty array when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy25 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       const result = await service.retrieveAwards(2024);
       expect(result).toEqual([]);
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024"]);
+      expect(getDirSpy25).toHaveBeenCalledWith(["season_2024"]);
     });
   });
 
@@ -606,7 +606,7 @@ describe("OPFSArchiveService core functionality", () => {
           .fn()
           .mockResolvedValue({ createWritable: vi.fn().mockRejectedValue(quotaError) }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy26 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
@@ -624,7 +624,7 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns early when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy27 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       await service.archiveBanzuke(2024, 1, {
         year: 2024,
@@ -636,7 +636,7 @@ describe("OPFSArchiveService core functionality", () => {
         retirements: [],
       });
 
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "banzuke"], {
+      expect(getDirSpy27).toHaveBeenCalledWith(["season_2024", "banzuke"], {
         throwOnError: true,
       });
     });
@@ -661,7 +661,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue(mockFileHandle),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy28 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -677,7 +677,7 @@ describe("OPFSArchiveService core functionality", () => {
           throw err;
         }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy29 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -686,11 +686,11 @@ describe("OPFSArchiveService core functionality", () => {
     });
 
     it("returns null when getDirectoryPath returns null", async () => {
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
+      const getDirSpy30 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(null);
 
       const result = await service.retrieveBanzuke(2024, 1);
       expect(result).toBeNull();
-      expect(service.getDirectoryPath).toHaveBeenCalledWith(["season_2024", "banzuke"]);
+      expect(getDirSpy30).toHaveBeenCalledWith(["season_2024", "banzuke"]);
     });
   });
 
@@ -720,7 +720,7 @@ describe("OPFSArchiveService core functionality", () => {
             return { createWritable: vi.fn().mockResolvedValue(writable) };
           }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy31 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -797,7 +797,7 @@ describe("OPFSArchiveService core functionality", () => {
   describe("directory creation failures", () => {
     it("archiveBoutLog: getDirectoryPath rejects with QuotaExceededError → resolves and calls handleQuotaError", async () => {
       const quotaError = new DOMException("Quota exceeded", "QuotaExceededError");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
+      const getDirSpy32 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
 
       await service.archiveBoutLog(2024, "b1", {});
@@ -807,7 +807,7 @@ describe("OPFSArchiveService core functionality", () => {
 
     it("archiveBoutLog: getDirectoryPath rejects with generic Error → resolves and calls handleQuotaError", async () => {
       const genericError = new Error("Disk failure");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(genericError);
+      const getDirSpy33 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(genericError);
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
 
       await service.archiveBoutLog(2024, "b1", {});
@@ -819,7 +819,7 @@ describe("OPFSArchiveService core functionality", () => {
       const mockDir = {
         getFileHandle: vi.fn().mockResolvedValue({ name: "existing" }),
       };
-      vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
+      const getDirSpy34 = vi.spyOn(service, "getDirectoryPath").mockResolvedValue(
         asFileSystemDirectoryHandle(mockDir)
       );
 
@@ -830,7 +830,7 @@ describe("OPFSArchiveService core functionality", () => {
 
     it("archiveGazette: getDirectoryPath rejects with QuotaExceededError → resolves and calls handleQuotaError", async () => {
       const quotaError = new DOMException("Quota exceeded", "QuotaExceededError");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
+      const getDirSpy35 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
 
       await service.archiveGazette(2024, 1, "# Test");
@@ -840,7 +840,7 @@ describe("OPFSArchiveService core functionality", () => {
 
     it("archiveAwards: getDirectoryPath rejects with QuotaExceededError → resolves and calls handleQuotaError", async () => {
       const quotaError = new DOMException("Quota exceeded", "QuotaExceededError");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
+      const getDirSpy36 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
 
       await service.archiveAwards(2024, []);
@@ -850,7 +850,7 @@ describe("OPFSArchiveService core functionality", () => {
 
     it("archiveBanzuke: getDirectoryPath rejects with QuotaExceededError → resolves and calls handleQuotaError", async () => {
       const quotaError = new DOMException("Quota exceeded", "QuotaExceededError");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
+      const getDirSpy37 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
       const handleQuotaSpy = vi.spyOn(service, "handleQuotaError").mockImplementation(() => {});
 
       await service.archiveBanzuke(2024, 1, {
@@ -868,7 +868,7 @@ describe("OPFSArchiveService core functionality", () => {
 
     it("archiveBoutLog: dispatches engine:storage:quota-exceeded event when directory creation fails with quota", async () => {
       const quotaError = new DOMException("Quota exceeded", "QuotaExceededError");
-      vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
+      const getDirSpy38 = vi.spyOn(service, "getDirectoryPath").mockRejectedValue(quotaError);
 
       // Spy the existing window's dispatchEvent — the window global is a
       // non-configurable getter under vitest's vmThreads pool, so it can't

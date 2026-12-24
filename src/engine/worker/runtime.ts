@@ -18,10 +18,13 @@ export interface WorkerRuntime {
   /** >0 while a pendingTick-setting command (TICK_DAY / TICK_MULTIPLE_DAYS /
    *  GO_ON_HOLIDAY) is executing. */
   tickDepth: number;
-  post(event: WorkerEvent): void;
-  emitDigest(): void;
-  syncWorld(): void;
-  syncAndDigest(): void;
+  // Property-syntax function types, deliberately: the implementations are
+  // closure-bound (they capture `rt`, never `this`), so extraction-safe typing
+  // is the truth — tests and consumers may hold these references directly.
+  post: (event: WorkerEvent) => void;
+  emitDigest: () => void;
+  syncWorld: () => void;
+  syncAndDigest: () => void;
 }
 
 export function createWorkerRuntime(): WorkerRuntime {

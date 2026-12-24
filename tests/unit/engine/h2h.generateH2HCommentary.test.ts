@@ -10,9 +10,11 @@ import {
 import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
+// Hoisted mock handle — direct reference instead of unbound extraction.
+const bardResolveMock = vi.hoisted(() => vi.fn().mockReturnValue({ text: "Mock commentary" }));
 vi.mock("@/engine/bard/BardEngine", () => ({
   BardEngine: {
-    resolve: vi.fn().mockReturnValue({ text: "Mock commentary" }),
+    resolve: bardResolveMock,
   },
 }));
 
@@ -32,8 +34,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);
@@ -60,8 +62,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);
@@ -88,8 +90,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);
@@ -118,8 +120,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);
@@ -148,8 +150,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);
@@ -168,8 +170,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-    const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+    const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
     expect(rngArg).toBeInstanceOf(SeededRNG);
     expect(templatePath).toBe("h2h.first_meeting");
     // first-meeting resolution carries no token context at all.
@@ -191,8 +193,8 @@ describe("generateH2HCommentary", () => {
 
     generateH2HCommentary(r1, r2);
 
-    expect(vi.mocked(BardEngine.resolve)).toHaveBeenCalledTimes(1);
-      const [rngArg, templatePath, context] = vi.mocked(BardEngine.resolve).mock.calls[0];
+    expect(bardResolveMock).toHaveBeenCalledTimes(1);
+      const [rngArg, templatePath, context] = bardResolveMock.mock.calls[0];
       // The rng is constructed inside generateH2HCommentary — identity is unpinnable,
       // but type provenance is not: a real SeededRNG must reach the bard seam.
       expect(rngArg).toBeInstanceOf(SeededRNG);

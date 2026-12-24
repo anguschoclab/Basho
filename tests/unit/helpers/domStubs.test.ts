@@ -7,7 +7,7 @@ describe("stubFileForSizeGate", () => {
     const file = stubFileForSizeGate({ size: 123, text });
 
     expect(file.size).toBe(123);
-    expect(file.text).toBe(text);
+    expect(file["text"]).toBe(text);
   });
 
   it("does not allocate backing bytes proportional to the stubbed size", () => {
@@ -27,7 +27,7 @@ describe("stubKeyboardEvent", () => {
     const event = stubKeyboardEvent({ key: "Enter", preventDefault });
 
     expect(event.key).toBe("Enter");
-    expect(event.preventDefault).toBe(preventDefault);
+    expect(event["preventDefault"]).toBe(preventDefault);
     expect(event.target).toBeNull();
     expect(event.currentTarget).toBeNull();
   });
