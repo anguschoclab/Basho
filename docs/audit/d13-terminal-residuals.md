@@ -10,7 +10,7 @@ to it.
 ## Final in-vivo ratio table (20-basho deep run)
 
 | technique | n | obs | target | ratio | production split | verdict |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | kimetaoshi | 188 | 0.434% | 0.40% | 1.1x | terminal 188 / window 0 | at target — migration correct |
 | susoharai | 30 | 0.069% | 0.05% | 1.4x | 14/16 | in band |
 | omata | 18 | 0.042% | 0.03% | 1.4x | terminal-dominated | in band |

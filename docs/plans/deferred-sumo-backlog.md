@@ -123,7 +123,6 @@ growth unproven) but the CPU item — the P1 substance — is closed.
 
 ---
 
-
 Cross-reference: this is the first quantified instance of the D6 write-volume
 / copy-on-resolve class — its structural fix (key-level delta upserts vs
 per-day batching) is the design test-bed for the D6 resolver decision.
@@ -530,8 +529,6 @@ All four items closed with verification:
 
 Original item text follows for the record:
 
-
-
 Found during the 2026-12-19 backlog verification: documentation artifacts
 have drifted from the code they describe, and stale audit rows actively
 mislead verification passes (this sweep wasted cycles on already-closed
@@ -663,6 +660,7 @@ determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
 gate.
 
 ### D16 — Demographic equilibrium tail decision ✅ TUNE PATH LANDED 2026-12-22 — genesis veteran seeding verified
+
 **Resolution (tune path implemented)**: genesis-specific veteran seeding
 landed — `GENESIS_AGE_BY_RANK` parallel table (development.ts) mints the
 cross-sectional ecosystem snapshot with means lifted +1-2yr in salaried
@@ -683,7 +681,6 @@ foreign in-flight migration breakage. Residual follow-up: 25-year population
 trajectory validation (the register's original ~506-vs-530 framing is
 orthogonal and small) — measure post-change equilibrium before closing the
 population-level question.
-
 
 Promoted 2026-12-19 from the D3 residual notes. Post-repair 25-year
 validation: population stabilizes around **~506 vs in-game target ~530**
@@ -722,6 +719,7 @@ non-equilibrium, so this is a calibration decision, not a regression.
    genesis-specific, not a table-wide change.
 
 Decision framing with evidence in hand:
+
 - **Accept-ish path**: re-window the attrition gate to post-maturation
   years (or mature the fixture before measurement) — cheap and honest, but
   accepts that years 1-3 of every playthrough run a thin-veteran world,
