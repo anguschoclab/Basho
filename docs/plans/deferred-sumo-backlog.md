@@ -20,15 +20,15 @@ were intentionally ignored.
 
 Item states re-verified and reprioritized: **2026-12-24** at HEAD
 `18903707c`. Gate state: all PR gates green at HEAD (typecheck / lint /
-perf-gate / e2e / CodeQL); the nightly Slow Test Suite is red since ~Dec
-13 through Dec 24 — now the **P0 triage lane** below, since the slow tier
-is the measurement-signoff surface for every measurement-driven item.
+perf-gate / e2e / CodeQL). The nightly Slow Test Suite red streak (~Dec
+13–24) was triaged and repaired 2026-12-24 — the P0 lane below is
+resolved; the residual structural finding lives on as **D23**.
 
 ## Priority ordering (2026-12-24 — gameplay-first)
 
 | Tier | Items | Why |
 | --- | --- | --- |
-| **P0** — gate-health triage lane | slow-suite red signals (unnumbered until triaged) | Five failure classes, evidence from CI on `cce26091c` — reproduce fresh at current HEAD first: (1) `advanceCalendarDays` `currentWeek` 2-vs-3 divergence (`batchAdvanceCalendar` never increments `calendar.currentWeek`; week-roll lives in preflight's exact-`WEEKLY_TICK_THRESHOLD` crossing which batched days skip) — engine defect vs test-design defect is the first classification deliverable; (2) `successionAndSanctionRecovery` sanctioned share 0.52/0.68 vs `< 0.35` — possible genuine calibration regression; (3) `attritionThroughput` 0.058–0.062 vs ≥ 0.07 band; (4) `culturalCompatibility.perf` 63ms vs < 35 — likely runner noise (perf gate green at HEAD supports this); (5) orphan-audit id-stability on `objectMerge.ts:mergeEntityPatch` + knipGuard unused-files. Triage output decides: bug-registry entry, test fix, calibration workstream, or documented noise. |
+| **P0** — gate-health triage lane ✅ RESOLVED 2026-12-24 | slow-suite red signals triaged | Verdicts: (1) advanceCalendarDays = test-design defect — retired, replaced by unit-tier controlled-fixture equivalence matrix; (2) sanction ratchet = engine defect — phantom-injury deep-merge survival in the recovery clear path, fixed in `RecoveryService` (canonical-shape consolidation across all three clearing paths), gate green; (3) attrition = stale evidence; (4) cultural perf = noise; (5) knipGuard = one-line allowlist. Residual exit-margin thinness registered as **D23**. Full evidence: `docs/audit/slow-suite-triage-2026-12-24.md`. |
 | **P1** — gameplay mechanism | D18 | Kimarite state-conditional finish selection — the one genuine mechanism workstream left by the calibration campaign's endgame analysis (kimedashi 0.3x/abisetaoshi 0.6x are mechanism-bound; needs bout-state modeling, not calibration). |
 | **P2** — product decision | D22 | Long-horizon state-retention policy (new, registered 2026-12-24 from the D6/D12 memory-attribution tail) — user-decision territory: career/narrative depth vs long-horizon save growth. The decision is cheap and shapes all implementation; the memory tail is real but not urgent (~10MB/yr steady-state, corrected projection). |
 | **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
@@ -1103,6 +1103,47 @@ presenter-only, no NPC coupling, zero simulation surface. Remaining
 optional scope: further local/custom breadth (e.g. event-driven texture
 like the Tomioka Hachiman yokozuna name-carving, which belongs to the
 promotion surface rather than the calendar), still open-ended content work.
+
+### D23 — Sanction-exit margin thinness 🔶 OPEN — P2 calibration workstream
+
+Registered 2026-12-24 from the slow-suite triage (evidence chain:
+`docs/audit/slow-suite-triage-2026-12-24.md`). The phantom-injury defect
+was the dominant driver of the mass-sanction ratchet and is repaired, but
+the measurement surfaced a structural calibration weakness underneath it:
+**the sanction exit path is razor-edge thin even with honest inputs.**
+
+**Measured post-fix evidence** (probe-sanction-trap, 2-year multi-seed):
+
+- Entries honest and sparse (+6/+9 per 2y) but exits 0–1 in the same window
+  — entries outpace exits 6–9:1; sanctioned share at year 2 is 13–18% and
+  still slow-ratcheting. The 3-year gate (`< 0.35`) passes with headroom,
+  but linear extrapolation crosses mass prevalence again around year 5–8.
+- Trapped-stable decomposition: a fully-remediating but poor stable carries
+  permanent inputs of austerity+3 / facilities+1–2 / scandal-synergy+2
+  against a regression term that weakens *proportionally* as risk falls
+  (`(risk−12)×0.1`) — the equilibrium sits just under the lift threshold
+  of 45, so the transient sawtooth of real episodic injuries (serious
+  weight 8 ÷ divisor 3 ≈ +2.7/week for 6–13 weeks) holds risk above it.
+  Per-basho samples of sanctioned stables: 0% ever observed ≤ 45.
+- Geometry inconsistency: investigation closes at risk ≤ 50 but sanction
+  lifts only at ≤ 45 — a sanctioned stable must reach a *healthier* state
+  to exit than one merely under investigation.
+
+**Why this is calibration, not a defect:** the welfare system is honestly
+reporting real inputs post-fix; the arithmetic works as designed but the
+design margin is thinner than the variance of the environment it regulates.
+No constants were retuned in the triage workstream — retuning without the
+phantom-fix evidence would have masked the defect.
+
+**Candidate levers** (measurement-first; use the probe's per-archetype
+trajectory decomposition before touching constants): regression rate /
+healthy baseline, lift-vs-investigation-close geometry, injury-pressure
+allowance scaling (`floor(roster/8)×2` is far below real large-roster
+pressure), scandal-synergy decay rather than permanence, austerity welfare
+cost vs the insolvency loop upstream (why so many stables sit at
+runway=desperate is itself an open economic-calibration question — possibly
+the deeper root). Sustained-negligence stables must stay pinned high —
+that is the negative control for any retune.
 
 ### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22 — re-evaluate post zero-TS6
 
