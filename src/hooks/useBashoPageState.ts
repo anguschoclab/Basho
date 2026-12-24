@@ -5,7 +5,7 @@
  * auto-show tracking, and day-advance/simulate handlers.
  */
 
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGame } from "@/state/game/useGame";
 import { projectBashoUIDigest } from "@/presenters/uiDigest";
@@ -52,7 +52,7 @@ export function useBashoPageState() {
   const [autoShowPlayerBout, setAutoShowPlayerBout] = useState<SelectedBout | null>(null);
   const [showEndBashoConfirm, setShowEndBashoConfirm] = useState(false);
   const [showScheduleOverview, setShowScheduleOverview] = useState(false);
-  const lastAutoShownKeyRef = useRef<string | null>(null);
+  const [autoShownKey, setAutoShownKey] = useState<string | null>(null);
 
   const bashoDigest = useMemo(() => {
     if (!world) return null;
@@ -92,18 +92,13 @@ export function useBashoPageState() {
     }
   }, [state.phase, navigate]);
 
-  // Auto-show player bout logic reconstruction
-  useEffect(() => {
-    const last = state.lastBoutResult;
-    if (
-      !last ||
-      !lastBoutKey ||
-      lastAutoShownKeyRef.current === lastBoutKey ||
-      selectedBout ||
-      !bashoDigest
-    )
-      return;
-
+  // Auto-show player bout — once-per-bout-key modal trigger as a render
+  // adjustment. The key state replaces the ref gate: it is only recorded when
+  // a qualifying match is actually found, so a digest that materializes late
+  // still fires the modal, and a dismissed modal never re-opens for the same
+  // bout. The match scan is a bounded (~40-entry) find — negligible per render.
+  const last = state.lastBoutResult;
+  if (last && lastBoutKey && autoShownKey !== lastBoutKey && !selectedBout && bashoDigest) {
     const matchToday = bashoDigest.matches.find(
       (m: BoutMatchUI) =>
         (last.boutId && m.boutId === last.boutId) ||
@@ -118,9 +113,9 @@ export function useBashoPageState() {
         result: last,
         isPlayerBout: true,
       });
-      lastAutoShownKeyRef.current = lastBoutKey;
+      setAutoShownKey(lastBoutKey);
     }
-  }, [bashoDigest, lastBoutKey, selectedBout, state.lastBoutResult]);
+  }
 
   const handleSimulateNext = useCallback(() => {
     if (nextBoutIndex >= 0) {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { SaveSlotInfo } from "@/engine/persistence/saveload";
 import type { BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
@@ -27,7 +27,16 @@ export function useSaveSlotManager({
   loadWorldDirect,
 }: UseSaveSlotManagerProps) {
   const [showLoadDialog, setShowLoadDialog] = useState(false);
-  const [saveSlots, setSaveSlots] = useState<SaveSlotInfo[]>([]);
+  // Initial slot listing loads lazily at mount — the original re-loaded in a
+  // mount effect (post-paint, flagged by the compiler). refreshSlots below
+  // still re-reads after import/delete mutations.
+  const [saveSlots, setSaveSlots] = useState<SaveSlotInfo[]>(() => {
+    try {
+      return typeof getSaveSlots === "function" ? getSaveSlots() : [];
+    } catch {
+      return [];
+    }
+  });
   const [isImporting, setIsImporting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
@@ -39,10 +48,6 @@ export function useSaveSlotManager({
       setSaveSlots([]);
     }
   }, [getSaveSlots]);
-
-  useEffect(() => {
-    refreshSlots();
-  }, [getSaveSlots, refreshSlots]);
 
   const canContinue = hasAutosave() || saveSlots.length > 0;
 

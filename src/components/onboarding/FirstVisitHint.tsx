@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ONBOARDING_HINTS } from "@/constants/ui/onboardingHints";
@@ -15,10 +15,15 @@ function seen(id: string): boolean {
 
 /** Dismissible first-visit hint for a gated system. Renders once per hint id. */
 export function FirstVisitHint({ hintId }: { hintId: keyof typeof ONBOARDING_HINTS }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
+  // Lazy initial state reads localStorage once — the original effect version
+  // flashed closed-then-open on mount. The render adjustment preserves the
+  // exact prop-change semantics (re-evaluate when hintId changes).
+  const [open, setOpen] = useState(() => !seen(hintId));
+  const [prevHintId, setPrevHintId] = useState(hintId);
+  if (hintId !== prevHintId) {
+    setPrevHintId(hintId);
     setOpen(!seen(hintId));
-  }, [hintId]);
+  }
 
   const hint = ONBOARDING_HINTS[hintId];
   if (!open || !hint) return null;

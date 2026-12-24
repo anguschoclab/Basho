@@ -12,6 +12,8 @@ import { RevealEntryCard } from "@/components/banzuke/BanzukeRevealSections";
 
 type RevealEntry = BanzukeRevealEntry;
 
+const EMPTY_ENTRIES: RevealEntry[] = [];
+
 export function BanzukeReveal({
   onComplete,
   entries: entriesProp,
@@ -20,13 +22,14 @@ export function BanzukeReveal({
   entries?: RevealEntry[];
 }) {
   const [currentIndex, setCurrentIndex] = useState(-1);
-  const [entries, setEntries] = useState<RevealEntry[]>([]);
+  // The entries prop is used directly — the original copied it into state in
+  // an effect, which added no semantics (the effect re-ran on every prop
+  // identity change anyway) and tripped the compiler's set-state-in-effect
+  // rule. Module-level empty array keeps the fallback identity stable.
+  const entries = entriesProp ?? EMPTY_ENTRIES;
 
   useEffect(() => {
-    const list = entriesProp ?? [];
-    setEntries(list);
-
-    if (list.length === 0) {
+    if (entries.length === 0) {
       // No real rank changes to reveal — complete rather than fabricate.
       const timer = setTimeout(onComplete, 500);
       return () => clearTimeout(timer);
@@ -35,7 +38,7 @@ export function BanzukeReveal({
     // Initial delay
     const timer = setTimeout(() => setCurrentIndex(0), 1000);
     return () => clearTimeout(timer);
-  }, [entriesProp, onComplete]);
+  }, [entries, onComplete]);
 
   useEffect(() => {
     if (currentIndex >= 0 && currentIndex < entries.length) {

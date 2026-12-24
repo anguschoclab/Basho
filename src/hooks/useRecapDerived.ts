@@ -5,7 +5,7 @@
  * entries, key bouts, and grouped narrative events.
  */
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { EngineEvent } from "@/engine/types/events";
 import type { BashoResult } from "@/engine/types/basho";
@@ -28,15 +28,21 @@ export function useRecapDerived(
   const [intaiQueue, setIntaiQueue] = useState<{ rikishi: UIRikishi; reason: string }[]>([]);
   const [currentIntaiIndex, setCurrentIntaiIndex] = useState(0);
 
-  // Check for player rikishi retirements and populate intai ceremony queue
-  useEffect(() => {
-    if (!world || !world.playerHeyaId || !lastBasho) return;
+  // Player retirements are a pure derivation of the world log. The queue is
+  // interactive state (the user steps through ceremonies and clears it), so
+  // adoption happens as a render adjustment keyed on derivation identity —
+  // the exact semantics of the original effect: any world/lastBasho identity
+  // change that still yields retirements re-populates the queue and resets
+  // the ceremony index; a derivation with no retirements never clears an
+  // in-flight queue.
+  const derivedRetirements = useMemo(() => {
+    const playerRetirements: { rikishi: UIRikishi; reason: string }[] = [];
+    if (!world || !world.playerHeyaId || !lastBasho) return playerRetirements;
 
     const retirementEvents = (world.narrative.events?.log || []).filter(
       (e: EngineEvent) => e.category === "career" && (e.type as string).includes("RETIRE")
     );
 
-    const playerRetirements: { rikishi: UIRikishi; reason: string }[] = [];
     for (const event of retirementEvents) {
       if (event.rikishiId) {
         const rikishi = getRikishiAnywhere(world, event.rikishiId);
@@ -50,12 +56,28 @@ export function useRecapDerived(
         }
       }
     }
+    return playerRetirements;
+  }, [world, lastBasho]);
 
-    if (playerRetirements.length > 0) {
-      setIntaiQueue(playerRetirements);
+  // Content-key gating rather than array identity: upstream history indexing
+  // does not guarantee stable object identities across renders, and identity
+  // gating would re-populate (or loop) on every render. The key changes only
+  // when the retirement roster or basho actually changes — which also means
+  // an unrelated world refresh no longer resets ceremony progress, and a
+  // cleared queue stays cleared for the same logical retirements.
+  const retirementsKey =
+    derivedRetirements.length === 0
+      ? ""
+      : `${lastBasho?.bashoNumber ?? "x"}:` +
+        derivedRetirements.map((r) => `${r.rikishi.id}#${r.reason}`).join("|");
+  const [prevRetirementsKey, setPrevRetirementsKey] = useState<string | null>(null);
+  if (retirementsKey !== prevRetirementsKey) {
+    setPrevRetirementsKey(retirementsKey);
+    if (derivedRetirements.length > 0) {
+      setIntaiQueue(derivedRetirements);
       setCurrentIntaiIndex(0);
     }
-  }, [world, lastBasho]);
+  }
 
   // Generate banzuke comparison data using real banzuke comparison
   const banzukeEntries = useMemo(

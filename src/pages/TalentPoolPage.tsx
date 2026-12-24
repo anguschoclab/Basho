@@ -74,9 +74,13 @@ function useTalentDeepLink() {
     : undefined;
   const focusId = typeof search.focus === "string" ? search.focus : undefined;
   const [activePool, setActivePool] = useState<TalentPoolType>(poolParam ?? "high_school");
-  useEffect(() => {
+  // URL-param sync as a render adjustment: when the deep-link param changes,
+  // adopt it into the picker. Effect-free per react-compiler guidance.
+  const [prevPoolParam, setPrevPoolParam] = useState(poolParam);
+  if (poolParam !== prevPoolParam) {
+    setPrevPoolParam(poolParam);
     if (poolParam) setActivePool(poolParam);
-  }, [poolParam]);
+  }
   useEffect(() => {
     if (!focusId) return;
     document.getElementById(`candidate-${focusId}`)?.scrollIntoView({ block: "center" });

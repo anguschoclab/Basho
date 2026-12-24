@@ -6,7 +6,7 @@
  * updates). Each mutation applies locally then posts SET_TRAINING_STATE.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createDefaultTrainingState } from "@/presenters/uiDigest";
 import type {
@@ -40,9 +40,15 @@ export function useTrainingState(
   // is a no-op.
   const worldState =
     world && playerHeyaId ? world.training?.heyaStates?.get(playerHeyaId) : undefined;
-  useEffect(() => {
+  // Resync as a render adjustment — same identity-triggered semantics as the
+  // effect version (worldState is a fresh object after LOAD_WORLD/engine
+  // ticks), but effect-free per react-compiler guidance. Converges in one
+  // extra render; same-value resyncs are no-ops by state equality.
+  const [prevWorldState, setPrevWorldState] = useState(worldState);
+  if (worldState !== prevWorldState) {
+    setPrevWorldState(worldState);
     if (worldState) setTrainingState(worldState);
-  }, [worldState]);
+  }
 
   // Apply a mutation locally, then persist via the worker command.
   const commit = (mutate: (prev: HeyaTrainingState) => HeyaTrainingState) => {

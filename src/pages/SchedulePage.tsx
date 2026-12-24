@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useGame } from "@/state/game/useGame";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
@@ -33,9 +33,14 @@ export default function SchedulePage() {
   // Follow the basho: when the tournament or day advances, drop any manual
   // pick so the view tracks the live day again.
   const bashoDay = currentBasho?.day ?? 1;
-  useEffect(() => {
+  // Drop the manual pick when the tournament or day advances — render
+  // adjustment keyed on the composite, effect-free per react-compiler guidance.
+  const bashoKey = `${currentBasho?.bashoName ?? ""}-${currentBasho?.year ?? 0}-${bashoDay}`;
+  const [prevBashoKey, setPrevBashoKey] = useState(bashoKey);
+  if (bashoKey !== prevBashoKey) {
+    setPrevBashoKey(bashoKey);
     setDayOverride(null);
-  }, [currentBasho?.bashoName, currentBasho?.year, bashoDay]);
+  }
 
   // Clamp to the division's real day count in the derivation — no
   // render-phase setState (S8-3).
