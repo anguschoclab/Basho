@@ -65,19 +65,19 @@ function twoHeyaWorld(rikishi: Rikishi[] = [], overrides: Partial<WorldState> = 
 // ── heya.ts — rikishi health commands ───────────────────────────────────────
 
 describe("V18 worker ownership guards — rikishi health commands", () => {
-  it("WITHDRAW_RIKISHI on an NPC rikishi must not set kyujo", () => {
+  it("WITHDRAW_RIKISHI on an NPC rikishi must not set kyujo", async () => {
     const rt = makeRt(twoHeyaWorld([createRikishiFixture("npc-r", { heyaId: NPC })]));
-    heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "npc-r" });
+    await heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "npc-r" });
     expect(rt.world!.rikishi.get("npc-r")!.isKyujo).toBe(false);
   });
 
-  it("WITHDRAW_RIKISHI on a player rikishi still applies (control)", () => {
+  it("WITHDRAW_RIKISHI on a player rikishi still applies (control)", async () => {
     const rt = makeRt(twoHeyaWorld([createRikishiFixture("p-r", { heyaId: PLAYER })]));
-    heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "p-r" });
+    await heyaCommands(rt).WITHDRAW_RIKISHI!({ type: "WITHDRAW_RIKISHI", rikishiId: "p-r" });
     expect(rt.world!.rikishi.get("p-r")!.isKyujo).toBe(true);
   });
 
-  it("TREAT_INJURY on an NPC rikishi must not debit the NPC heya or heal it", () => {
+  it("TREAT_INJURY on an NPC rikishi must not debit the NPC heya or heal it", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-r", {
@@ -87,12 +87,12 @@ describe("V18 worker ownership guards — rikishi health commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).TREAT_INJURY!({ type: "TREAT_INJURY", rikishiId: "npc-r", weeks: 2 });
+    await heyaCommands(rt).TREAT_INJURY!({ type: "TREAT_INJURY", rikishiId: "npc-r", weeks: 2 });
     expect(rt.world!.heyas.get(NPC)!.funds).toBe(HEYA_FUNDS);
     expect(rt.world!.rikishi.get("npc-r")!.injuryWeeksRemaining).toBe(4);
   });
 
-  it("BUY_PHYSIO on an NPC rikishi must not debit the NPC heya or heal it", () => {
+  it("BUY_PHYSIO on an NPC rikishi must not debit the NPC heya or heal it", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-r", {
@@ -102,7 +102,7 @@ describe("V18 worker ownership guards — rikishi health commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).BUY_PHYSIO!({ type: "BUY_PHYSIO", rikishiId: "npc-r" });
+    await heyaCommands(rt).BUY_PHYSIO!({ type: "BUY_PHYSIO", rikishiId: "npc-r" });
     expect(rt.world!.heyas.get(NPC)!.funds).toBe(HEYA_FUNDS);
     expect(rt.world!.rikishi.get("npc-r")!.injuryWeeksRemaining).toBe(4);
   });
@@ -111,7 +111,7 @@ describe("V18 worker ownership guards — rikishi health commands", () => {
 // ── heya.ts — mentorship / tsukebito commands ───────────────────────────────
 
 describe("V18 worker ownership guards — mentorship commands", () => {
-  it("ASSIGN_MENTOR across an NPC pair must not link mentor/mentee", () => {
+  it("ASSIGN_MENTOR across an NPC pair must not link mentor/mentee", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-mentor", {
@@ -126,7 +126,7 @@ describe("V18 worker ownership guards — mentorship commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).ASSIGN_MENTOR!({
+    await heyaCommands(rt).ASSIGN_MENTOR!({
       type: "ASSIGN_MENTOR",
       mentorId: "npc-mentor",
       apprenticeId: "npc-apprentice",
@@ -136,7 +136,7 @@ describe("V18 worker ownership guards — mentorship commands", () => {
     expect(rt.world!.lineage ?? []).toHaveLength(0);
   });
 
-  it("REMOVE_MENTOR on an NPC apprentice must keep the mentor link", () => {
+  it("REMOVE_MENTOR on an NPC apprentice must keep the mentor link", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-mentor", {
@@ -153,7 +153,7 @@ describe("V18 worker ownership guards — mentorship commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).REMOVE_MENTOR!({
+    await heyaCommands(rt).REMOVE_MENTOR!({
       type: "REMOVE_MENTOR",
       apprenticeId: "npc-apprentice",
     });
@@ -163,7 +163,7 @@ describe("V18 worker ownership guards — mentorship commands", () => {
 });
 
 describe("V18 worker ownership guards — tsukebito commands", () => {
-  it("SET_TSUKEBITO on an NPC senior must not assign the attendant", () => {
+  it("SET_TSUKEBITO on an NPC senior must not assign the attendant", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-senior", {
@@ -178,7 +178,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).SET_TSUKEBITO!({
+    await heyaCommands(rt).SET_TSUKEBITO!({
       type: "SET_TSUKEBITO",
       seniorId: "npc-senior",
       tsukebitoIds: ["npc-junior"],
@@ -186,7 +186,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
     expect(rt.world!.rikishi.get("npc-senior")!.tsukebitoIds ?? []).not.toContain("npc-junior");
   });
 
-  it("REMOVE_TSUKEBITO on an NPC senior must keep the attendant", () => {
+  it("REMOVE_TSUKEBITO on an NPC senior must keep the attendant", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("npc-senior", {
@@ -203,7 +203,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).REMOVE_TSUKEBITO!({
+    await heyaCommands(rt).REMOVE_TSUKEBITO!({
       type: "REMOVE_TSUKEBITO",
       seniorId: "npc-senior",
       juniorId: "npc-junior",
@@ -211,7 +211,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
     expect(rt.world!.rikishi.get("npc-senior")!.tsukebitoIds).toContain("npc-junior");
   });
 
-  it("SET_TSUKEBITO on a player senior still applies (control)", () => {
+  it("SET_TSUKEBITO on a player senior still applies (control)", async () => {
     const rt = makeRt(
       twoHeyaWorld([
         createRikishiFixture("p-senior", {
@@ -226,7 +226,7 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
         }),
       ])
     );
-    heyaCommands(rt).SET_TSUKEBITO!({
+    await heyaCommands(rt).SET_TSUKEBITO!({
       type: "SET_TSUKEBITO",
       seniorId: "p-senior",
       tsukebitoIds: ["p-junior"],
@@ -238,9 +238,9 @@ describe("V18 worker ownership guards — tsukebito commands", () => {
 // ── heya.ts — kesho config ──────────────────────────────────────────────────
 
 describe("V18 worker ownership guards — kesho config", () => {
-  it("SET_KESHO_CONFIG on an NPC rikishi must not write a config", () => {
+  it("SET_KESHO_CONFIG on an NPC rikishi must not write a config", async () => {
     const rt = makeRt(twoHeyaWorld([createRikishiFixture("npc-r", { heyaId: NPC })]));
-    heyaCommands(rt).SET_KESHO_CONFIG!({
+    await heyaCommands(rt).SET_KESHO_CONFIG!({
       type: "SET_KESHO_CONFIG",
       rikishiId: "npc-r",
       config: { primaryColor: "#123456" },
@@ -252,7 +252,7 @@ describe("V18 worker ownership guards — kesho config", () => {
 // ── recruitment.ts — scouting / signing commands ────────────────────────────
 
 describe("V18 worker ownership guards — recruitment commands", () => {
-  it("SEND_SCOUT for an NPC heya must not debit funds or start a mission", () => {
+  it("SEND_SCOUT for an NPC heya must not debit funds or start a mission", async () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         staff: new Map([
@@ -260,7 +260,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
         ]),
       })
     );
-    recruitmentCommands(rt).SEND_SCOUT!({
+    await recruitmentCommands(rt).SEND_SCOUT!({
       type: "SEND_SCOUT",
       heyaId: NPC,
       scoutStaffId: "npc-scout",
@@ -270,7 +270,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     expect(rt.world!.recruitment.activeScoutMissions ?? []).toHaveLength(0);
   });
 
-  it("OFFER_CONTRACT for an NPC heya must not register the suitor", () => {
+  it("OFFER_CONTRACT for an NPC heya must not register the suitor", async () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
@@ -281,7 +281,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
         economy: {},
       })
     );
-    recruitmentCommands(rt).OFFER_CONTRACT!({
+    await recruitmentCommands(rt).OFFER_CONTRACT!({
       type: "OFFER_CONTRACT",
       candidateId: "c1",
       heyaId: NPC,
@@ -293,7 +293,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     expect(candidate.availabilityState).toBe("available");
   });
 
-  it("POACH_CANDIDATE for an NPC heya must not register the suitor", () => {
+  it("POACH_CANDIDATE for an NPC heya must not register the suitor", async () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
@@ -304,7 +304,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
         economy: {},
       })
     );
-    recruitmentCommands(rt).POACH_CANDIDATE!({
+    await recruitmentCommands(rt).POACH_CANDIDATE!({
       type: "POACH_CANDIDATE",
       candidateId: "c1",
       heyaId: NPC,
@@ -314,7 +314,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     expect(candidate.availabilityState).toBe("available");
   });
 
-  it("OFFER_CONTRACT for the player heya still applies (control)", () => {
+  it("OFFER_CONTRACT for the player heya still applies (control)", async () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
@@ -325,7 +325,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
         economy: {},
       })
     );
-    recruitmentCommands(rt).OFFER_CONTRACT!({
+    await recruitmentCommands(rt).OFFER_CONTRACT!({
       type: "OFFER_CONTRACT",
       candidateId: "c1",
       heyaId: PLAYER,
@@ -343,9 +343,9 @@ describe("V18 worker ownership guards — recruitment commands", () => {
 // while the player-heya control still applies.
 
 describe("V21-04 worker ownership guards — economy commands", () => {
-  it("HIRE_STAFF on an NPC heya must not debit it or mint staff", () => {
+  it("HIRE_STAFF on an NPC heya must not debit it or mint staff", async () => {
     const rt = makeRt(twoHeyaWorld());
-    economyCommands(rt).HIRE_STAFF!({
+    await economyCommands(rt).HIRE_STAFF!({
       type: "HIRE_STAFF",
       heyaId: NPC,
       role: "scout",
@@ -355,9 +355,9 @@ describe("V21-04 worker ownership guards — economy commands", () => {
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
-  it("HIRE_STAFF on the player heya still applies (control)", () => {
+  it("HIRE_STAFF on the player heya still applies (control)", async () => {
     const rt = makeRt(twoHeyaWorld());
-    economyCommands(rt).HIRE_STAFF!({
+    await economyCommands(rt).HIRE_STAFF!({
       type: "HIRE_STAFF",
       heyaId: PLAYER,
       role: "scout",
@@ -368,7 +368,7 @@ describe("V21-04 worker ownership guards — economy commands", () => {
 });
 
 describe("V21-04 worker ownership guards — governance commands", () => {
-  it("CHANGE_ICHIMON on an NPC heya must not realign or tax it", () => {
+  it("CHANGE_ICHIMON on an NPC heya must not realign or tax it", async () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         heyas: new Map([
@@ -385,7 +385,7 @@ describe("V21-04 worker ownership guards — governance commands", () => {
         ]),
       })
     );
-    governanceCommands(rt).CHANGE_ICHIMON!({
+    await governanceCommands(rt).CHANGE_ICHIMON!({
       type: "CHANGE_ICHIMON",
       heyaId: NPC,
       ichimon: "Tokitsukaze",

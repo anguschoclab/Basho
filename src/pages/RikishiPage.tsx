@@ -90,7 +90,7 @@ export default function RikishiPage() {
     retireRikishi(rikishi.id, "player_initiated_intai");
     setShowIntaiCeremony(false);
     // Navigate back to roster
-    navigate({ to: "/stable/roster" });
+    void navigate({ to: "/stable/roster" });
   };
 
   return (

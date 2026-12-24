@@ -51,7 +51,7 @@ export function PerceptionOverview({ playerHeyaId }: { playerHeyaId: string | nu
   }, [world, playerHeyaId]);
 
   const handleNavigate = (heyaId: string) => {
-    navigate({ to: `/stable?id=${heyaId}` });
+    void navigate({ to: `/stable?id=${heyaId}` });
   };
 
   const handleToggleCompare = (heyaId: string) => {

@@ -55,23 +55,23 @@ function buildOptions(results: EntitySearchResults): FlatOption[] {
 function navigateForOption(navigate: Navigate, opt: FlatOption): void {
   switch (opt.kind) {
     case "heya":
-      navigate({ to: "/stable/$id", params: { id: opt.hit.id } });
+      void navigate({ to: "/stable/$id", params: { id: opt.hit.id } });
       return;
     case "oyakata":
-      navigate({ to: "/oyakata/$oyakataId", params: { oyakataId: opt.hit.id } });
+      void navigate({ to: "/oyakata/$oyakataId", params: { oyakataId: opt.hit.id } });
       return;
     case "staff":
-      if (opt.hit.isPlayerOwned) navigate({ to: "/stable/staff" });
-      else navigate({ to: "/stable/$id", params: { id: opt.hit.heyaId } });
+      if (opt.hit.isPlayerOwned) void navigate({ to: "/stable/staff" });
+      else void navigate({ to: "/stable/$id", params: { id: opt.hit.heyaId } });
       return;
     case "candidate":
-      navigate({
+      void navigate({
         to: "/jsa/talent",
         search: { pool: opt.hit.pool, focus: opt.hit.candidateId },
       });
       return;
     default:
-      navigate({ to: "/rikishi/$rikishiId", params: { rikishiId: opt.hit.id } });
+      void navigate({ to: "/rikishi/$rikishiId", params: { rikishiId: opt.hit.id } });
   }
 }
 

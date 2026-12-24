@@ -31,7 +31,7 @@ export class ElectronArchiveService implements ArchiveService {
 
     if (this.isElectron && window.electronCustom?.appPath) {
       // Get app data path for storage
-      this.initBaseDir();
+      void this.initBaseDir();
     }
   }
 

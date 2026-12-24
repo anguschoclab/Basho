@@ -22,7 +22,7 @@ export function TitleBar({ title = "Basho" }: TitleBarProps) {
       }
     };
 
-    checkMaximized();
+    void checkMaximized();
 
     // Check periodically to sync with external changes (keyboard shortcuts, etc.)
     const interval = setInterval(checkMaximized, 500);

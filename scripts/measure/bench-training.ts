@@ -30,4 +30,4 @@ async function main() {
   bench("applyWeeklyTraining", () => applyWeeklyTraining(world));
   bench("phase01_week_training", () => phase01_week_training(world));
 }
-main();
+void main();

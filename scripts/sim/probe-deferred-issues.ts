@@ -282,4 +282,4 @@ async function main() {
   console.log("probe done");
 }
 
-main();
+void main();

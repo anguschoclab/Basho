@@ -93,7 +93,7 @@ export function useKeyboardShortcuts({ onToggleEventLog, onOpenSaveLoad }: Short
       // ── Number keys 1-9: Quick navigation ──
       if (!ctrl && !e.shiftKey && !e.altKey && QUICK_NAV[e.key]) {
         e.preventDefault();
-        navigate({ to: QUICK_NAV[e.key] });
+        void navigate({ to: QUICK_NAV[e.key] });
         return;
       }
 

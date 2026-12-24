@@ -26,7 +26,7 @@ export default function MainMenu() {
   const state = useMainMenuState();
 
   const beginWithHeya = (heyaId: string) => {
-    navigate({ to: "/new-game", search: { heyaId } });
+    void navigate({ to: "/new-game", search: { heyaId } });
   };
 
   if (!state.world) {

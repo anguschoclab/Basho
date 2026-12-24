@@ -342,11 +342,11 @@ export function AdvanceButton({ world }: { world: WorldState }) {
 
   const handleAdvance = () => {
     if (cyclePhase === "active_basho") {
-      navigate({ to: "/basho" });
+      void navigate({ to: "/basho" });
       return;
     }
     if (cyclePhase === "banzuke_reveal") {
-      navigate({ to: "/recap" });
+      void navigate({ to: "/recap" });
       return;
     }
     advanceOneDay();

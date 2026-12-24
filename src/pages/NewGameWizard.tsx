@@ -92,7 +92,7 @@ export default function NewGameWizard() {
   };
 
   const handleExhibitionComplete = () => {
-    navigate({ to: "/" });
+    void navigate({ to: "/" });
   };
 
   if (!world) {

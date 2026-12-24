@@ -47,7 +47,7 @@ export default function RecapPage() {
 
   const handleContinue = () => {
     setPhase("interim");
-    navigate({ to: "/dashboard" });
+    void navigate({ to: "/dashboard" });
   };
 
   const handlePressConferenceClose = (effects: {

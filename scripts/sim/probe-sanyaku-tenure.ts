@@ -164,4 +164,4 @@ async function main() {
   console.log(`n=${paTop.length} p10=${pct(0.1)} p50=${pct(0.5)} p90=${pct(0.9)} max=${pct(1.0)}`);
 }
 
-main();
+void main();

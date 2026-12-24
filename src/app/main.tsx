@@ -13,4 +13,4 @@ if (window.__CSP_NONCE__) {
   window.__webpack_nonce__ = window.__CSP_NONCE__;
 }
 
-initializeApp(document.getElementById("root"));
+void initializeApp(document.getElementById("root"));

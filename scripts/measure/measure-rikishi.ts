@@ -40,4 +40,4 @@ async function main() {
     for (const [k, n] of fields.slice(0, 8)) console.log(`  ${k}: ${(n / 1024).toFixed(1)}KB`);
   }
 }
-main();
+void main();

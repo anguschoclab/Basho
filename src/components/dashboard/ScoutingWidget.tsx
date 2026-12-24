@@ -152,7 +152,7 @@ export function ScoutingWidget() {
   );
 
   const handleViewAll = React.useCallback(() => {
-    navigate({ to: "/jsa/talent" });
+    void navigate({ to: "/jsa/talent" });
   }, [navigate]);
   const world = state.world;
 

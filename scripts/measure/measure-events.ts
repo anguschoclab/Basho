@@ -33,4 +33,4 @@ async function main() {
   for (const [k, n] of sorted.slice(0, 15))
     console.log(`  ${k}: n=${counts.get(k)} bytes=${(n / 1048576).toFixed(1)}MB`);
 }
-main();
+void main();

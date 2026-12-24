@@ -51,4 +51,4 @@ async function main() {
   timePhases(bw, bashoPipeline, "bashoPipeline x1");
   timePhases(bw, bashoPipeline, "bashoPipeline x2");
 }
-main();
+void main();

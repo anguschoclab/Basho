@@ -28,4 +28,4 @@ async function main() {
     world = w;
   }
 }
-main();
+void main();

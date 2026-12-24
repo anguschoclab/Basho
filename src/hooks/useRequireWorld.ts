@@ -17,14 +17,14 @@ export function useRequireWorld(redirectTo: string = "/main-menu"): boolean {
     if (restoreAttempted.current) {
       // A restore dispatch is already in flight; wait for it to land. If there
       // is genuinely nothing to restore, fall through to the menu.
-      if (!hasAutosave()) navigate({ to: redirectTo, replace: true });
+      if (!hasAutosave()) void navigate({ to: redirectTo, replace: true });
       return;
     }
     restoreAttempted.current = true;
     // Cold boot on a game route (reload/deep link): restore the autosave in
     // place instead of bouncing to the menu and losing the player's location.
     if (!(hasAutosave() && loadFromAutosave())) {
-      navigate({ to: redirectTo, replace: true });
+      void navigate({ to: redirectTo, replace: true });
     }
   }, [world, workerWorld, hasAutosave, loadFromAutosave, navigate, redirectTo]);
 

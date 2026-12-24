@@ -88,7 +88,7 @@ export function useBashoPageState() {
 
   useEffect(() => {
     if (state.phase === "basho_recap" || state.phase === "basho_results") {
-      navigate({ to: "/recap" });
+      void navigate({ to: "/recap" });
     }
   }, [state.phase, navigate]);
 
@@ -150,7 +150,7 @@ export function useBashoPageState() {
     // drop already surfaces through the commandRejected notice.
     if (!endBasho()) return;
     setShowEndBashoConfirm(false);
-    navigate({ to: "/recap" });
+    void navigate({ to: "/recap" });
   }, [endBasho, navigate]);
 
   const handleBoutClick = useCallback(

@@ -28,7 +28,7 @@ export function SubNavTabs({
 
   const handleSelect = (tab: SubNavTab) => {
     if (tab.href) {
-      navigate({ to: tab.href });
+      void navigate({ to: tab.href });
       return;
     }
     onTabChange?.(tab.id);

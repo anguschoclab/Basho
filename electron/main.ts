@@ -190,10 +190,10 @@ async function createWindow(): Promise<void> {
 
   if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
     // Dev: load from Vite dev server (HTTP origin) — browser history works, HMR enabled
-    mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
+    void mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
   } else {
     // Prod: load from file:// — renderer uses hash routing (#/dashboard)
-    mainWindow.loadFile(join(__dirname, "../renderer/index.html"));
+    void mainWindow.loadFile(join(__dirname, "../renderer/index.html"));
   }
 }
 
@@ -653,7 +653,7 @@ app.on("web-contents-created", (_, contents) => {
   });
 });
 
-app.whenReady().then(async () => {
+void app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
     callback(false);
   });

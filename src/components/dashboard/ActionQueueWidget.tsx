@@ -25,7 +25,7 @@ export function ActionQueueWidget({ items }: ActionQueueWidgetProps) {
 
   const handleNavigate = (item: ActionItem) => {
     if (item.kind === "navigate") {
-      navigate({ to: item.link });
+      void navigate({ to: item.link });
     }
   };
 

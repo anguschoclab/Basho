@@ -32,7 +32,7 @@ function makeRt(world: WorldState): WorkerRuntime {
 }
 
 describe("SET_SCOUTING_INVESTMENT — canonical impact-resolved world write", () => {
-  it("resolves a new world instead of mutating the input world in place", () => {
+  it("resolves a new world instead of mutating the input world in place", async () => {
     const target = createRikishiFixture("r-scout", { heyaId: "h-npc" });
     const world = createWorldFixture({
       playerHeyaId: "h-player",
@@ -48,7 +48,7 @@ describe("SET_SCOUTING_INVESTMENT — canonical impact-resolved world write", ()
     const rt = makeRt(world);
     const handlers = recruitmentCommands(rt);
 
-    handlers.SET_SCOUTING_INVESTMENT!({
+    await handlers.SET_SCOUTING_INVESTMENT!({
       type: "SET_SCOUTING_INVESTMENT",
       rikishiId: "r-scout",
       investment: "deep",

@@ -37,7 +37,7 @@ export function useCalendarActions() {
   const handleSimFullBasho = React.useCallback(() => {
     simFullBasho();
     toast({ title: "Basho complete!", description: "All 15 days simulated." });
-    navigate({ to: "/basho" });
+    void navigate({ to: "/basho" });
   }, [simFullBasho, navigate, toast]);
 
   const navToSchedule = React.useCallback(() => navigate({ to: "/basho/schedule" }), [navigate]);

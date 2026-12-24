@@ -42,12 +42,12 @@ function worldWithPlayerAndNpc() {
 describe("worker stable-management ownership guards", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("BUILD_INFRASTRUCTURE on an NPC heya is a no-op", () => {
+  it("BUILD_INFRASTRUCTURE on an NPC heya is a no-op", async () => {
     const world = worldWithPlayerAndNpc();
     const rt = makeRt(world);
     const handlers = heyaCommands(rt);
     const fundsBefore = rt.world!.heyas.get("h-npc")!.funds;
-    handlers.BUILD_INFRASTRUCTURE!({
+    await handlers.BUILD_INFRASTRUCTURE!({
       type: "BUILD_INFRASTRUCTURE",
       heyaId: "h-npc",
       facilityId: "weights_room",
@@ -55,12 +55,12 @@ describe("worker stable-management ownership guards", () => {
     expect(rt.world!.heyas.get("h-npc")!.funds).toBe(fundsBefore);
   });
 
-  it("BUILD_INFRASTRUCTURE on the player's heya still applies", () => {
+  it("BUILD_INFRASTRUCTURE on the player's heya still applies", async () => {
     const world = worldWithPlayerAndNpc();
     const rt = makeRt(world);
     const handlers = heyaCommands(rt);
     const fundsBefore = rt.world!.heyas.get("h-player")!.funds;
-    handlers.BUILD_INFRASTRUCTURE!({
+    await handlers.BUILD_INFRASTRUCTURE!({
       type: "BUILD_INFRASTRUCTURE",
       heyaId: "h-player",
       facilityId: "weights_room",
@@ -73,12 +73,12 @@ describe("worker stable-management ownership guards", () => {
     expect(rt.world!.heyas.get("h-player")!.funds).not.toBe(fundsBefore);
   });
 
-  it("BUILD_YOUTH_ACADEMY on an NPC heya is a no-op", () => {
+  it("BUILD_YOUTH_ACADEMY on an NPC heya is a no-op", async () => {
     const world = worldWithPlayerAndNpc();
     const rt = makeRt(world);
     const handlers = recruitmentCommands(rt);
     const worldRef = rt.world;
-    handlers.BUILD_YOUTH_ACADEMY!({
+    await handlers.BUILD_YOUTH_ACADEMY!({
       type: "BUILD_YOUTH_ACADEMY",
       heyaId: "h-npc",
     });
@@ -86,12 +86,12 @@ describe("worker stable-management ownership guards", () => {
     expect(rt.world).toBe(worldRef);
   });
 
-  it("INVEST_ACADEMY on an NPC heya is a no-op", () => {
+  it("INVEST_ACADEMY on an NPC heya is a no-op", async () => {
     const world = worldWithPlayerAndNpc();
     const rt = makeRt(world);
     const handlers = recruitmentCommands(rt);
     const worldRef = rt.world;
-    handlers.INVEST_ACADEMY!({
+    await handlers.INVEST_ACADEMY!({
       type: "INVEST_ACADEMY",
       heyaId: "h-npc",
       amount: 1_000_000,

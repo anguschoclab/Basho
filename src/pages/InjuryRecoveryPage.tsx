@@ -51,7 +51,7 @@ export default function InjuryRecoveryPage() {
   const domainsReady = useDomainsReady();
 
   useEffect(() => {
-    if (!state.world) navigate({ to: "/main-menu", replace: true });
+    if (!state.world) void navigate({ to: "/main-menu", replace: true });
   }, [state.world, navigate]);
   const digest = useMemo(
     () => (state.world ? projectMedicalUIDigest(state.world) : null),

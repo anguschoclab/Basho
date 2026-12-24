@@ -43,7 +43,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (state.phase === "basho_recap" || state.phase === "basho_results")
-      navigate({ to: "/recap" });
+      void navigate({ to: "/recap" });
   }, [state.phase, navigate]);
 
   const workerWorld = useGameStore((s) => s.workerWorld);
@@ -57,7 +57,7 @@ export default function Dashboard() {
     if (hasAutosave()) {
       loadFromAutosave();
     } else {
-      navigate({ to: "/main-menu", replace: true });
+      void navigate({ to: "/main-menu", replace: true });
     }
   }, [isLoaded, workerWorld, hasAutosave, loadFromAutosave, navigate]);
 

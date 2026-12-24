@@ -194,7 +194,7 @@ function archiveBasho(world: WorldState, basho: BashoState, builder: ImpactBuild
           ? electronArchiveService
           : opfsArchiveService;
 
-      archiveService.archiveBanzuke(world.year, basho.bashoNumber, snapshot);
+      void archiveService.archiveBanzuke(world.year, basho.bashoNumber, snapshot);
     }
 
     // Archive Awards
@@ -206,7 +206,7 @@ function archiveBasho(world: WorldState, basho: BashoState, builder: ImpactBuild
           ? electronArchiveService
           : opfsArchiveService;
 
-      archiveService.archiveAwards(world.year, yearAwards);
+      void archiveService.archiveAwards(world.year, yearAwards);
     });
   });
 }

@@ -83,11 +83,9 @@ describe("useRecapDerived characterization", () => {
   });
 
   it("advanceIntai steps through the queue and clears it at the end", () => {
-    const events = [retirementEvent("r-retiring"), retirementEvent("r-retiring")];
     const { world } = worldWithRetirement({});
     // two queue entries via duplicated events is not realistic — instead verify
     // single-entry completion semantics: advancing past the end clears the queue.
-    void events;
     const lastBasho = mockBashoResult();
     const { result } = renderHook(() => useRecapDerived(world, lastBasho));
     expect(result.current.intaiQueue).toHaveLength(1);

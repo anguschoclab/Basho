@@ -98,14 +98,18 @@ describe("useCalendarActions", () => {
   it("navToSchedule navigates to /basho/schedule", () => {
     mockHooks();
     const { result } = renderHook(() => useCalendarActions());
-    act(() => result.current.navToSchedule());
+    act(() => {
+      void result.current.navToSchedule();
+    });
     expect(navigateMock).toHaveBeenCalledWith({ to: "/basho/schedule" });
   });
 
   it("navToBasho navigates to /basho", () => {
     mockHooks();
     const { result } = renderHook(() => useCalendarActions());
-    act(() => result.current.navToBasho());
+    act(() => {
+      void result.current.navToBasho();
+    });
     expect(navigateMock).toHaveBeenCalledWith({ to: "/basho" });
   });
 });

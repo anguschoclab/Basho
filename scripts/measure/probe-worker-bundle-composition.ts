@@ -132,4 +132,4 @@ async function main(): Promise<void> {
   for (const [file, bytes] of perFile) if (file.includes("engine/bard/")) bard += bytes;
   console.log(`\n  ${(bard / 1000).toFixed(1)}kB  engine/bard (all — incl. BardEngine itself)`);
 }
-main();
+void main();

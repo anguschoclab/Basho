@@ -131,12 +131,12 @@ describe("ElectronArchiveService", () => {
       expect(content).toBe(JSON.stringify(mockBoutResult, null, 2));
     });
 
-    it("logs warning and returns early in web build", () => {
+    it("logs warning and returns early in web build", async () => {
       clearElectronMock();
       service = new ElectronArchiveService();
       const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
-      service.archiveBoutLog(2024, "bout-1", mockBoutResult);
+      await service.archiveBoutLog(2024, "bout-1", mockBoutResult);
 
       expect(warnSpy).toHaveBeenCalledWith(
         "ElectronArchiveService not available in web build",
@@ -233,12 +233,12 @@ describe("ElectronArchiveService", () => {
       expect(content).toBe(markdown);
     });
 
-    it("logs warning and returns early in web build", () => {
+    it("logs warning and returns early in web build", async () => {
       clearElectronMock();
       service = new ElectronArchiveService();
       const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
-      service.archiveGazette(2024, 1, "# Test");
+      await service.archiveGazette(2024, 1, "# Test");
 
       expect(warnSpy).toHaveBeenCalledWith(
         "ElectronArchiveService not available in web build",
@@ -370,12 +370,12 @@ describe("ElectronArchiveService", () => {
       expect(content).toBe(JSON.stringify(mockAwards, null, 2));
     });
 
-    it("logs warning and returns early in web build", () => {
+    it("logs warning and returns early in web build", async () => {
       clearElectronMock();
       service = new ElectronArchiveService();
       const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
-      service.archiveAwards(2024, mockAwards);
+      await service.archiveAwards(2024, mockAwards);
 
       expect(warnSpy).toHaveBeenCalledWith(
         "ElectronArchiveService not available in web build",
@@ -470,12 +470,12 @@ describe("ElectronArchiveService", () => {
       expect(content).toBe(JSON.stringify(mockSnapshot, null, 2));
     });
 
-    it("logs warning and returns early in web build", () => {
+    it("logs warning and returns early in web build", async () => {
       clearElectronMock();
       service = new ElectronArchiveService();
       const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
-      service.archiveBanzuke(2024, 1, mockSnapshot);
+      await service.archiveBanzuke(2024, 1, mockSnapshot);
 
       expect(warnSpy).toHaveBeenCalledWith(
         "ElectronArchiveService not available in web build",

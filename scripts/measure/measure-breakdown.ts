@@ -38,4 +38,4 @@ async function main() {
     for (const [k, n] of parts.slice(0, 8)) console.log(`  ${k}: ${(n / 1048576).toFixed(1)}`);
   }
 }
-main();
+void main();

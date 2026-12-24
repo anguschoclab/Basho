@@ -51,11 +51,11 @@ function invitation(heyaId: string, overrides: Partial<PendingExhibition> = {}):
 }
 
 describe("V22-05 — exhibition commands are ownership-gated", () => {
-  it("ACCEPT_EXHIBITION cannot accept a rival heya's invitation", () => {
+  it("ACCEPT_EXHIBITION cannot accept a rival heya's invitation", async () => {
     const invite = invitation(RIVAL);
     const world = baseWorld({ pendingExhibitions: [invite] });
     const rt = makeRt(world);
-    metaCommands(rt).ACCEPT_EXHIBITION!({
+    await metaCommands(rt).ACCEPT_EXHIBITION!({
       type: "ACCEPT_EXHIBITION",
       heyaId: RIVAL,
       invitationId: invite.id,
@@ -64,11 +64,11 @@ describe("V22-05 — exhibition commands are ownership-gated", () => {
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
-  it("DECLINE_EXHIBITION cannot remove a rival heya's invitation", () => {
+  it("DECLINE_EXHIBITION cannot remove a rival heya's invitation", async () => {
     const invite = invitation(RIVAL);
     const world = baseWorld({ pendingExhibitions: [invite] });
     const rt = makeRt(world);
-    metaCommands(rt).DECLINE_EXHIBITION!({
+    await metaCommands(rt).DECLINE_EXHIBITION!({
       type: "DECLINE_EXHIBITION",
       heyaId: RIVAL,
       invitationId: invite.id,
@@ -79,7 +79,7 @@ describe("V22-05 — exhibition commands are ownership-gated", () => {
 });
 
 describe("V22-12 — exhibition acceptance validates the selected rikishi", () => {
-  it("rejects an explicit rikishi outside the invited heya", () => {
+  it("rejects an explicit rikishi outside the invited heya", async () => {
     const playerRikishi = createRikishiFixture("r-player", { heyaId: PLAYER });
     const invite = invitation(RIVAL);
     const world = baseWorld({
@@ -93,7 +93,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     const foreign = createRikishiFixture("r-foreign", { heyaId: RIVAL });
     world.rikishi.set(foreign.id, foreign);
     const rt = makeRt(world);
-    metaCommands(rt).ACCEPT_EXHIBITION!({
+    await metaCommands(rt).ACCEPT_EXHIBITION!({
       type: "ACCEPT_EXHIBITION",
       heyaId: PLAYER,
       invitationId: playerInvite.id,
@@ -103,7 +103,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
-  it("rejects a rikishi below the required rank", () => {
+  it("rejects a rikishi below the required rank", async () => {
     const low = createRikishiFixture("r-low", {
       heyaId: PLAYER,
       rank: "maegashira",
@@ -115,7 +115,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
       rikishi: new Map([[low.id, low]]),
     });
     const rt = makeRt(world);
-    metaCommands(rt).ACCEPT_EXHIBITION!({
+    await metaCommands(rt).ACCEPT_EXHIBITION!({
       type: "ACCEPT_EXHIBITION",
       heyaId: PLAYER,
       invitationId: invite.id,
@@ -127,7 +127,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
 });
 
 describe("V22-07 — succession cannot be forced on a rival stable", () => {
-  it("TRIGGER_SUCCESSION for another heya is a no-op", () => {
+  it("TRIGGER_SUCCESSION for another heya is a no-op", async () => {
     const world = baseWorld();
     const successor = createRikishiFixture("r-successor", { heyaId: RIVAL });
     world.rikishi.set(successor.id, successor);
@@ -138,7 +138,7 @@ describe("V22-07 — succession cannot be forced on a rival stable", () => {
       createHeyaFixture(RIVAL, { oyakataId: oldMaster.id, rikishiIds: [successor.id] })
     );
     const rt = makeRt(world);
-    metaCommands(rt).TRIGGER_SUCCESSION!({
+    await metaCommands(rt).TRIGGER_SUCCESSION!({
       type: "TRIGGER_SUCCESSION",
       heyaId: RIVAL,
       successorId: successor.id,
@@ -150,12 +150,12 @@ describe("V22-07 — succession cannot be forced on a rival stable", () => {
 });
 
 describe("V22-08 — player-less worlds keep retirement tooling unguarded", () => {
-  it("RETIRE_RIKISHI applies when playerHeyaId is undefined", () => {
+  it("RETIRE_RIKISHI applies when playerHeyaId is undefined", async () => {
     const rikishi = createRikishiFixture("r-tooling", { heyaId: RIVAL });
     const world = baseWorld({ rikishi: new Map([[rikishi.id, rikishi]]) });
     world.playerHeyaId = undefined;
     const rt = makeRt(world);
-    heyaCommands(rt).RETIRE_RIKISHI!({
+    await heyaCommands(rt).RETIRE_RIKISHI!({
       type: "RETIRE_RIKISHI",
       rikishiId: rikishi.id,
       reason: "tooling",
@@ -166,10 +166,10 @@ describe("V22-08 — player-less worlds keep retirement tooling unguarded", () =
 });
 
 describe("V22-11 — training state uses digest synchronization", () => {
-  it("SET_TRAINING_STATE calls syncAndDigest, not syncWorld", () => {
+  it("SET_TRAINING_STATE calls syncAndDigest, not syncWorld", async () => {
     const world = baseWorld();
     const rt = makeRt(world);
-    heyaCommands(rt).SET_TRAINING_STATE!({
+    await heyaCommands(rt).SET_TRAINING_STATE!({
       type: "SET_TRAINING_STATE",
       heyaId: PLAYER,
       trainingState: {
@@ -196,11 +196,11 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
     };
   }
 
-  it("ISSUE_RULING cannot resolve a ruling addressed to a rival heya", () => {
+  it("ISSUE_RULING cannot resolve a ruling addressed to a rival heya", async () => {
     const world = baseWorld({ economy: { governanceLog: [rulingFor(RIVAL)] } });
     const before = world.heyas.get(RIVAL)!.scandalScore;
     const rt = makeRt(world);
-    governanceCommands(rt).ISSUE_RULING!({
+    await governanceCommands(rt).ISSUE_RULING!({
       type: "ISSUE_RULING",
       rulingId: `ruling-${RIVAL}`,
       severity: "harsh",
@@ -210,10 +210,10 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
-  it("HANDLE_MEDIA_EVENT cannot resolve a ruling addressed to a rival heya", () => {
+  it("HANDLE_MEDIA_EVENT cannot resolve a ruling addressed to a rival heya", async () => {
     const world = baseWorld({ economy: { governanceLog: [rulingFor(RIVAL)] } });
     const rt = makeRt(world);
-    governanceCommands(rt).HANDLE_MEDIA_EVENT!({
+    await governanceCommands(rt).HANDLE_MEDIA_EVENT!({
       type: "HANDLE_MEDIA_EVENT",
       eventId: `ruling-${RIVAL}`,
       choice: "apologize",
@@ -222,7 +222,7 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
-  it("RESOLVE_CRISIS ignores registry crises that are not pending", () => {
+  it("RESOLVE_CRISIS ignores registry crises that are not pending", async () => {
     const rikishi = createRikishiFixture("r-fatigued", { heyaId: PLAYER, fatigue: 50 });
     const world = baseWorld({ rikishi: new Map([[rikishi.id, rikishi]]) });
     world.heyas.set(
@@ -239,7 +239,7 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
       })
     );
     const rt = makeRt(world);
-    governanceCommands(rt).RESOLVE_CRISIS!({
+    await governanceCommands(rt).RESOLVE_CRISIS!({
       type: "RESOLVE_CRISIS",
       crisisId: "stomach_flu",
       choice: "quarantine",

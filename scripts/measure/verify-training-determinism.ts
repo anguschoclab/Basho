@@ -47,4 +47,4 @@ async function main() {
   world = advanceDaysFast(world, 42, { autonomous: true });
   console.log(`worldHash=${hash(world)}`);
 }
-main();
+void main();

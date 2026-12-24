@@ -51,4 +51,4 @@ async function main() {
     t("mergeImpacts(all)", () => mergeImpacts(impacts));
   }
 }
-main();
+void main();
