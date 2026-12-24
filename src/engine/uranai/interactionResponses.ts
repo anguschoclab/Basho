@@ -99,7 +99,7 @@ export function queueInteractionResponse(
   heyaId: string,
   a: Rikishi,
   b: Rikishi,
-  kind: "mentor" | "sparring" | "degeiko" | "staff"
+  _kind: "mentor" | "sparring" | "degeiko" | "staff"
 ): void {
   const aPid = a.personId;
   const bPid = b.personId;
@@ -158,7 +158,6 @@ export function queueInteractionResponse(
     patch.interactionFamiliarity[key] = familiarity + 1;
   }
   for (const [targetHeya, patch] of patches) builder.patchHeyaCulture(targetHeya, patch);
-  void kind;
 }
 
 /**

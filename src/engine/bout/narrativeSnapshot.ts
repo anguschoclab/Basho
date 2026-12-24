@@ -182,13 +182,12 @@ function pickThin(r: Rikishi): SnapshotRikishi {
  * basho proceeds, and regeneration must reproduce what was true AT the bout.
  */
 export function captureNarrativeSnapshot(
-  result: BoutResult,
+  _result: BoutResult,
   east: Rikishi,
   west: Rikishi,
   basho: BashoState | undefined,
   world: WorldState
 ): BoutNarrativeSnapshot {
-  void result;
   const divisions = new Set([east.division, west.division]);
 
   // Lookup closure — single-key .get() targets across the beat surface:

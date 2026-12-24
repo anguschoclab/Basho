@@ -34,7 +34,6 @@ interface Span {
 async function main(): Promise<void> {
   const consumer = await new SourceMapConsumer(map);
   const spans: Span[] = [];
-  let prev: { line: number; col: number; source: string | null } | null = null;
   const ordered: Array<{ line: number; col: number; source: string | null }> = [];
   consumer.eachMapping(
     (m) => {
@@ -58,9 +57,7 @@ async function main(): Promise<void> {
       end = lineOffsets[cur.line - 1] + lines[cur.line - 1].length;
     }
     if (end > start) spans.push({ source: cur.source, start, end });
-    prev = cur;
   }
-  void prev;
   consumer.destroy();
 
   const perFile = new Map<string, number>();

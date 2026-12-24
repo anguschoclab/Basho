@@ -611,10 +611,9 @@ function generateDescription(
   tier: KeshoTier,
   origin: DesignOrigin,
   mainSymbol: KeshoSymbol,
+  // intentionally unused for now - kept for future use
   _palette: MawashiDesignPalette
 ): string {
-  // _palette is intentionally unused for now - kept for future use
-  void _palette;
   const tierDescriptions: Record<KeshoTier, string> = {
     juryo: "An elegant ceremonial apron suitable for a rising sekitori",
     makuuchi: "A prestigious mawashi befitting a top-division wrestler",

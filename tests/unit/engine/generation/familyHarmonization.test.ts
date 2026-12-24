@@ -119,7 +119,6 @@ describe("kyodai graph unification", () => {
         { [candidate.candidateId]: candidate },
         createTalentPoolFixture().pools
       );
-      const added = Array.from(result.impact.entities?.rikishiUpdates?.keys() ?? []);
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const brotherPerson = upserts.find((p) => p.id === candidate.personId);
       if (!brotherPerson) continue;
@@ -127,7 +126,6 @@ describe("kyodai graph unification", () => {
         (p) => p.id !== candidate.personId && !p.id.startsWith("person:family:") && p.sex === "male"
       );
       if (!siblingPerson) continue;
-      void added;
       const brotherEdge = brotherPerson.familyRelations?.some(
         (row) => row.personId === siblingPerson.id && row.relation === "sibling"
       );

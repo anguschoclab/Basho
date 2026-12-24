@@ -177,9 +177,8 @@ describe("KimariteSelectionEngine edge cases", () => {
 
     // Previously: TypeError inside computeSuccessProbability before the
     // `?? 50` fallback could fire.
-    let attempt: ReturnType<typeof KimariteSelectionEngine.evaluate> = null;
     expect(() => {
-      attempt = KimariteSelectionEngine.evaluate(
+      KimariteSelectionEngine.evaluate(
         east,
         west,
         st,
@@ -189,7 +188,6 @@ describe("KimariteSelectionEngine edge cases", () => {
         new SeededRNG("nostats")
       );
     }).not.toThrow();
-    void attempt;
   });
 
   it("returns null when every applicable strategy has zero selection weight", () => {

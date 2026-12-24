@@ -152,7 +152,6 @@ export function materializeCandidateToRikishiInternal(
 
   // Purely remove candidate from pools/candidates tracking
   const { [candidateId]: _, ...nextCandidates } = candidates;
-  void _;
 
   const nextPools = { ...pools };
   for (const pt of Object.keys(nextPools) as TalentPoolType[]) {
@@ -189,7 +188,6 @@ function stripCandidateFromPool(
   pools: Record<TalentPoolType, TalentPoolState>
 ) {
   const { [id]: _removed, ...nextCandidates } = candidates;
-  void _removed;
   const nextPools = { ...pools };
   for (const pt of Object.keys(nextPools) as TalentPoolType[]) {
     nextPools[pt] = {

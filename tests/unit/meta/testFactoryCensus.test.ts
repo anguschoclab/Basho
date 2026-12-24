@@ -204,4 +204,3 @@ describe("testFactoryCensus failure behavior", () => {
 
 // Type-level smoke: the census shape is exported for the report generator.
 const _shapeCheck: FileFactoryCensus | null = null;
-void _shapeCheck;

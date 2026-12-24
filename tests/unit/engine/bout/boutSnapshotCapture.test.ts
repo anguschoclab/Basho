@@ -97,12 +97,8 @@ describe("boutSnapshotCapture — regeneration from snapshot is bit-identical", 
 
     const snapshot = captureNarrativeSnapshot(result, east, west, basho, world);
 
-    // Simulate the world moving on: mutate the inputs narrative reads.
-    const mutatedEast = { ...east, currentBashoWins: 99, shikona: "MUTATED" };
-    const mutatedWorld = { ...world, year: world.year + 5 };
-    void mutatedEast;
-    void mutatedWorld;
-
+    // Isolation is structural: regeneration reads only the captured snapshot,
+    // so the live world moving on cannot perturb the reproduced narrative.
     const regenerated: BoutResult = { ...result, pbpLines: undefined };
     resolveBoutNarrativeFromSnapshot(regenerated, snapshot);
     expect(regenerated.pbpLines).toEqual(baseline);

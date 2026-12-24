@@ -286,7 +286,7 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
   const scheduled = executeScheduledCulturalActions(world, date);
   impacts.push(...scheduled.impacts);
 
-  let working = resolveImpacts(world, impacts);
+  const working = resolveImpacts(world, impacts);
   for (const heyaId of Object.keys(working.narrative.culture?.heyas ?? {}).sort()) {
     const active = working.narrative.culture?.heyas?.[heyaId]?.activeEffects ?? {};
     const removals: typeof active = {};
@@ -306,8 +306,9 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
       impacts.push(impact);
     }
   }
-  working = applyAnnualCulturalObservances(world, working, date, impacts);
-  void working;
+  // Observances push into the impacts channel; the returned world threading
+  // is irrelevant here because only mergeImpacts(impacts) is consumed.
+  applyAnnualCulturalObservances(world, working, date, impacts);
   return mergeImpacts(impacts);
 }
 

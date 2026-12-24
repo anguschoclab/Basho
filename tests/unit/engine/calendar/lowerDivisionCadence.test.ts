@@ -101,14 +101,13 @@ describe("lower-division 7-bout cadence", () => {
     const basho = createBashoFixture({ day: 1 });
     const boutsPer = new Map<string, number>();
     for (let day = 1; day <= 15; day++) {
-      const { scheduled, impact } = scheduleAllDivisionsDay({
+      const { scheduled } = scheduleAllDivisionsDay({
         world,
         basho: { ...basho, day, matches: basho.matches },
         day,
         seed: "s",
       });
       basho.matches.push(...scheduled);
-      void impact;
       for (const m of scheduled) {
         for (const id of [m.eastRikishiId, m.westRikishiId]) {
           // Home-card bouts are the base allotment; cross-card callups are

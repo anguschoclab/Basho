@@ -6,7 +6,6 @@
  */
 import { describe, it, expect } from "vitest";
 import { accumulateBoutFatigue, integrateLateralClampDecaySync } from "@/engine/bout/physics/battleShared";
-import { boutFatigueIncrement } from "@/engine/bout/boutUtils";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
 import { createRikishiFixture, makeEngineStateV2, makePhysicalBody, makePushBattleState } from "@tests/helpers/utils/factoryCore";
@@ -51,7 +50,6 @@ describe("accumulateBoutFatigue", () => {
     expect(st.west.boutFatigue).toBeGreaterThanOrEqual(st.east.boutFatigue);
     accumulateBoutFatigue(st, east, west);
     expect(st.east.boutFatigue).toBeCloseTo(st.east.boutFatigue, 10);
-    void boutFatigueIncrement;
   });
 });
 
