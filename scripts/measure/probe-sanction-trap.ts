@@ -165,7 +165,7 @@ async function main() {
 
     // ── HEIRLOAN_DIAG snapshot (board-trigger verification over the full window) ──
     const funnel = Object.entries(HEIRLOAN_DIAG)
-      .sort()
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([k, v]) => `${k}=${v}`)
       .join(" ");
     console.log(

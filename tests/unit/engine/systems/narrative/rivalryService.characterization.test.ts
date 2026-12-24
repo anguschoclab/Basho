@@ -15,7 +15,7 @@ import type { RivalriesState } from "@/constants/engine/rivalry";
 function impactDigest(impact: unknown): string {
   return JSON.stringify(
     impact,
-    (_k, v) => (v instanceof Map ? { __map: [...v.entries()].sort() } : v),
+    (_k, v) => (v instanceof Map ? { __map: [...v.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)) } : v),
     2
   );
 }

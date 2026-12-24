@@ -22,7 +22,7 @@ for (const m of matches) {
   cell[0]++;
   if (m.result) cell[1]++;
 }
-for (const [d, days] of Object.entries(perDivPerDay).sort()) {
+for (const [d, days] of Object.entries(perDivPerDay).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
   const summary = Object.entries(days)
     .map(([day, [n, res]]) => `d${day}:${n}/${res}`)
     .join(" ");

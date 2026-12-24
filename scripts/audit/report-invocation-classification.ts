@@ -36,7 +36,7 @@ lines.push("Generated from `scripts/audit/report-invocation-classification.ts`. 
 lines.push("");
 lines.push("## Totals");
 lines.push("");
-for (const [classification, count] of Object.entries(merged.totals).sort()) {
+for (const [classification, count] of Object.entries(merged.totals).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
   lines.push(`- ${classification}: ${count}`);
 }
 lines.push(`- total occurrences: ${allOccurrences.length}`);

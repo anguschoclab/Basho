@@ -135,8 +135,8 @@ async function main() {
     }
   }
   console.log("\nimportance distribution by category:");
-  for (const [cat, imp] of [...importanceByCategory.entries()].sort()) {
-    const parts = [...imp.entries()].sort().map(([k, n]) => `${k}=${n}`);
+  for (const [cat, imp] of [...importanceByCategory.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const parts = [...imp.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}=${n}`);
     console.log(`  ${cat}: ${parts.join(" ")}`);
   }
 }

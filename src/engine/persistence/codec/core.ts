@@ -254,7 +254,7 @@ export function setOf<T>(item: Codec<T>, sortValues = false): Codec<Set<T>> {
     encode: (v, path) => {
       if (!(v instanceof Set)) fail(path, `expected Set at encode, got ${typeName(v)}`);
       const items = [...v];
-      if (sortValues) items.sort();
+      if (sortValues) items.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
       return arrayCodec.encode(items, path);
     },
     decode: (json, path) => new Set(arrayCodec.decode(json, path)),

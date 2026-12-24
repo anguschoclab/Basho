@@ -106,7 +106,7 @@ describe("lower-division callup cascade", () => {
     const callups = scheduled.filter((m) => m.crossDivisionCallupId);
     // sd-1 up to makushita; sd pool 4-1=3 odd → jd-1 up to sandanme;
     // jd pool 2-1=1 odd → jk-1 up to jonidan.
-    const callupIds = callups.map((m) => m.crossDivisionCallupId).sort();
+    const callupIds = callups.map((m) => m.crossDivisionCallupId).sort((x, y) => ((x ?? "") < (y ?? "") ? -1 : (x ?? "") > (y ?? "") ? 1 : 0));
     expect(callupIds).toEqual(["jd-1", "jk-1", "sd-1"]);
     // Nobody double-booked.
     const paired = ids(scheduled);

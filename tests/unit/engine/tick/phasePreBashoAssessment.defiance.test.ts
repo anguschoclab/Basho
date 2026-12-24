@@ -63,7 +63,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
       (imp.events ?? [])
         .filter((e) => e.data?.incident === "Defied Withdrawal Advice")
         .map((e) => e.data?.rikishiId)
-        .sort();
+        .sort((x, y) => ((x ?? "") < (y ?? "") ? -1 : (x ?? "") > (y ?? "") ? 1 : 0));
     const a = phase_pre_basho_assessment(build());
     const b = phase_pre_basho_assessment(build());
     expect(ids(a)).toEqual(ids(b));

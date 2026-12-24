@@ -52,7 +52,7 @@ async function main() {
 
   console.log("\nyear | class        | n    | mean ms | max ms | p95 ms");
   console.log("-----+--------------+------+---------+--------+-------");
-  const years = [...new Set(samples.map((s) => s.year))].sort();
+  const years = [...new Set(samples.map((s) => s.year))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   for (const y of years) {
     for (const cls of [false, true]) {
       const rows = samples.filter((s) => s.year === y && s.boundary === cls).map((s) => s.ms);

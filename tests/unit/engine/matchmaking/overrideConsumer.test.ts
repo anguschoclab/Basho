@@ -98,7 +98,7 @@ describe("matchmakingOverride consumer", () => {
     expect(scheduled.length).toBeGreaterThan(0);
     const heyaOf = (id: string) => world.rikishi.get(id)?.heyaId;
     for (const m of scheduled) {
-      const pair = [heyaOf(m.eastRikishiId), heyaOf(m.westRikishiId)].sort();
+      const pair = [heyaOf(m.eastRikishiId), heyaOf(m.westRikishiId)].sort((x, y) => ((x ?? "") < (y ?? "") ? -1 : (x ?? "") > (y ?? "") ? 1 : 0));
       expect(pair).not.toEqual(["heya-req", "heya-riv"]);
     }
   });

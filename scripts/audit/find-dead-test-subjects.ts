@@ -202,7 +202,7 @@ function main() {
     "| File | Kind | Missing subject | Detail |",
     "|------|------|-----------------|--------|",
   ];
-  for (const [file, list] of [...byFile.entries()].sort()) {
+  for (const [file, list] of [...byFile.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     for (const f of list) {
       lines.push(`| \`${file}\` | ${f.kind} | \`${f.subject}\` | ${f.detail} |`);
     }
@@ -210,7 +210,7 @@ function main() {
   lines.push("");
   writeFileSync(out, lines.join("\n"));
   console.log(`scanned ${count} files; flagged ${byFile.size}; wrote ${relative(ROOT, out)}`);
-  for (const [file, list] of [...byFile.entries()].sort()) {
+  for (const [file, list] of [...byFile.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     for (const f of list) console.log(`  ${f.kind.padEnd(8)} ${file} → ${f.subject}`);
   }
 }

@@ -255,7 +255,7 @@ if (isMain) {
   for (const m of all) byKind.set(m.kind, (byKind.get(m.kind) ?? 0) + 1);
   const over = (n: number) => all.filter((m) => m.loc >= n);
   console.log(`measured entries -> ${all.length} >= ${THRESHOLD} LOC`);
-  for (const [k, n] of [...byKind].sort()) console.log(`  ${k}: ${n}`);
+  for (const [k, n] of [...byKind].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) console.log(`  ${k}: ${n}`);
   console.log(`entries >=150 LOC: ${over(150).length}`);
   console.log(
     `  functions/arrows/methods >=150: ${over(150).filter((m) => m.kind !== "const-obj" && m.kind !== "const-arr").length}`

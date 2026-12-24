@@ -186,7 +186,7 @@ async function main() {
   console.log(
     `\n=== FINAL ===\n${trajectoryReport(cur)}\n` +
       `win-sum histogram: ${[...sumBuckets.entries()]
-        .sort()
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
         .map(([b, n]) => `${b}:${n}`)
         .join(" ")}\n` +
       `eligible 33+/10+ windows=${eligibleWindows} | ozeki promotions=${ozekiPromotions} demotions=${ozekiDemotions}`

@@ -57,7 +57,7 @@ describe("phase01_week_npc_ai — roster-id deduplication", () => {
     );
     const assignedIds = mentorEvents.map((e) => (e.data as Record<string, unknown>).rikishiId);
 
-    expect(assignedIds.sort()).toEqual(["r-app1", "r-app2"]);
+    expect(assignedIds.sort((a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0))).toEqual(["r-app1", "r-app2"]);
     expect(new Set(assignedIds).size).toBe(assignedIds.length);
   });
 

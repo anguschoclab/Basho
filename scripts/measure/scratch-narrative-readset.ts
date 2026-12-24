@@ -143,7 +143,7 @@ function main(): void {
     if (!byRoot.has(root)) byRoot.set(root, []);
     byRoot.get(root)?.push(p);
   }
-  for (const [root, paths] of [...byRoot.entries()].sort()) {
+  for (const [root, paths] of [...byRoot.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     console.log(`\n== ${root} (${paths.length} paths) ==`);
     for (const p of paths) console.log(`  ${p}`);
   }

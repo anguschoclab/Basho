@@ -234,7 +234,7 @@ function analyzeBasho(world: WorldState, basho: BashoState, label: string, snap:
   for (const m of callups) {
     const a = rik(m.eastRikishiId);
     const b = rik(m.westRikishiId);
-    const key = [a?.division, b?.division].sort().join("-");
+    const key = [a?.division, b?.division].sort((x, y) => ((x ?? "") < (y ?? "") ? -1 : (x ?? "") > (y ?? "") ? 1 : 0)).join("-");
     callupPairs.set(key, (callupPairs.get(key) ?? 0) + 1);
   }
   const eighth = matches.filter((m) => m.eighthBoutForRikishiId);

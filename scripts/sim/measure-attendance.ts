@@ -113,7 +113,7 @@ console.log(`\n=== Attendance measurement (${SEEDS} seeds × ${YEARS} years) ===
 console.log(`basho summaries collected: ${totalSummaries}`);
 
 console.log(`\n--- Venue breakdown ---`);
-for (const [name, stats] of [...venueStats.entries()].sort()) {
+for (const [name, stats] of [...venueStats.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
   if (stats.days === 0) continue;
   console.log(
     `${name}: mean sell-through ${(stats.sellThroughSum / stats.days).toFixed(1)}%, ` +

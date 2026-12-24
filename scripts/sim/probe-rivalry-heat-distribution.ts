@@ -78,7 +78,7 @@ async function main() {
     console.log(`  ${label}: ${n} (${((n / Math.max(1, activeCount)) * 100).toFixed(1)}%)`);
   }
   console.log(`\nmeetings distribution:`);
-  for (const [band, n] of Array.from(meetingsDist.entries()).sort()) {
+  for (const [band, n] of Array.from(meetingsDist.entries()).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     console.log(`  ${band}: ${n} (${((n / Math.max(1, pairs.length)) * 100).toFixed(1)}%)`);
   }
   const above25 = pairs.filter((p) => p.heat > 25).length;

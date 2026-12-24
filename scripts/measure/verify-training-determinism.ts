@@ -18,7 +18,7 @@ function hash(v: unknown): string {
   const json = JSON.stringify(v, (_k, val) => {
     if (val instanceof Map)
       return { __map: [...val.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))) };
-    if (val instanceof Set) return { __set: [...val].sort() };
+    if (val instanceof Set) return { __set: [...val].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) };
     return val;
   });
   return createHash("sha256").update(json).digest("hex").slice(0, 24);

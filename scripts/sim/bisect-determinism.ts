@@ -38,7 +38,7 @@ function stable(v: unknown): string {
   return JSON.stringify(v, (_k, val) => {
     if (val instanceof Map)
       return [...val.entries()].sort(([a], [b]) => (String(a) < String(b) ? -1 : 1));
-    if (val instanceof Set) return [...val].sort();
+    if (val instanceof Set) return [...val].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     if (typeof val === "function") return "__fn";
     if (val && typeof val === "object" && !Array.isArray(val)) {
       const o: Record<string, unknown> = {};
@@ -177,7 +177,7 @@ function diffValue(a: unknown, b: unknown, path: string, out: string[], depth = 
       return;
     }
     const keys = new Set([...a.keys(), ...b.keys()]);
-    const sorted = [...keys].sort();
+    const sorted = [...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     for (const k of sorted) {
       diffValue(a.get(k), b.get(k), `${path}<${String(k)}>`, out, depth + 1);
     }
@@ -263,7 +263,7 @@ for (let i = 0; i < n; i++) {
         buckets.set(key, (buckets.get(key) ?? 0) + 1);
       }
       console.log(`\n--- ${field}: ${out.length} leaf diffs ---`);
-      for (const [k, n] of [...buckets.entries()].sort()) {
+      for (const [k, n] of [...buckets.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
         console.log(`  ${n}× ${k}`);
       }
       console.log(`  samples:`);

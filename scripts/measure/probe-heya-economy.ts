@@ -174,7 +174,7 @@ async function main() {
     }
     yearRows.push(s);
   }
-  for (const [y, rows] of [...byYear.entries()].sort()) {
+  for (const [y, rows] of [...byYear.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const avg = (f: (s: HeyaSample) => number) => rows.reduce((a, s) => a + f(s), 0) / rows.length;
     const withDelta = rows.filter((s) => s.fundsDelta !== null);
     const avgDelta = withDelta.length ? withDelta.reduce((a, s) => a + (s.fundsDelta ?? 0), 0) / withDelta.length : 0;

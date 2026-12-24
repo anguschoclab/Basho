@@ -50,7 +50,7 @@ for (const i of issues) {
   arr.push(i);
   byFile.set(i.file, arr);
 }
-for (const [file, list] of [...byFile.entries()].sort()) {
+for (const [file, list] of [...byFile.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
   console.log(file);
   for (const i of list) console.log(`  L${i.line} [${i.kind}] ${i.detail}`);
 }

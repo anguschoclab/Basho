@@ -395,5 +395,5 @@ if (isMain) {
   console.log(
     `${violations.length} violations across ${new Set(violations.map((v) => v.file)).size} files`
   );
-  for (const [r, n] of [...counts].sort()) console.log(`  ${r}: ${n}`);
+  for (const [r, n] of [...counts].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) console.log(`  ${r}: ${n}`);
 }

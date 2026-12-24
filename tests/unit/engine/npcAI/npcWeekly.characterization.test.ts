@@ -30,7 +30,7 @@ function mockOyakata(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
 function digest(decision: unknown): string {
   return JSON.stringify(
     decision,
-    (_k, v) => (v instanceof Map ? { __map: [...v.entries()].sort() } : v),
+    (_k, v) => (v instanceof Map ? { __map: [...v.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)) } : v),
     2
   );
 }
