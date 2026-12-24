@@ -40,7 +40,7 @@ function spikeKey(shikona: string, rival: string): string {
 }
 
 async function main() {
-  const initialWorld: WorldState = await generateInitialWorld(SEED);
+  const initialWorld: WorldState = generateInitialWorld(SEED);
   const result = runAutoSim(initialWorld, {
     duration: { type: "years", count: YEARS },
     stopConditions: [],

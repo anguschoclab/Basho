@@ -22,7 +22,7 @@ const SEED = process.argv[2] ?? "rivalry-heat-dist-v1";
 const YEARS = Number(process.argv[3] ?? 3) || 3;
 
 async function main() {
-  const initialWorld: WorldState = await generateInitialWorld(SEED);
+  const initialWorld: WorldState = generateInitialWorld(SEED);
   const result = runAutoSim(initialWorld, {
     duration: { type: "years", count: YEARS },
     stopConditions: [],

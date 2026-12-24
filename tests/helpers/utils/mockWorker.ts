@@ -28,7 +28,9 @@ export function mockWorker(): MockWorker {
  */
 export interface WorkerGlobalSurface {
   postMessage: (message: unknown) => void;
-  onmessage: ((event: MessageEvent) => void) | null;
+  // The real worker assigns an async handler; the void union member covers
+  // sync test handlers. Tests legitimately await processing completion.
+  onmessage: ((event: MessageEvent) => void | Promise<void>) | null;
   self?: unknown;
 }
 

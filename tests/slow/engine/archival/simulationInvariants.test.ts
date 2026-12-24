@@ -156,7 +156,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
       ];
     }
 
-    const result = await runAutoSim(simWorld, SIM_CONFIG);
+    const result = runAutoSim(simWorld, SIM_CONFIG);
     finalWorld = result.finalWorld;
     // The 7-basho sim still needs ~29min on this hardware under the era-keyed
     // pipeline; 1.5M was exceeded. Scope is already minimal (fewest basho that

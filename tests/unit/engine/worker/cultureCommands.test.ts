@@ -15,7 +15,7 @@ const mockPostMessage = vi.fn();
 // is typed through the seam.
 interface WorkerSurface {
   postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
+  onmessage: ((event: MessageEvent<EngineCommand>) => void | Promise<void>) | null;
 }
 const mockGlobal = mockWorkerGlobal() as WorkerSurface;
 mockGlobal.postMessage = mockPostMessage;
