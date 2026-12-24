@@ -49,3 +49,9 @@ export const ICHIMON_DEFECTION_REPUTATION_COST = 5;
  * are the model — kabu carry clan loyalty, but migration is a choice).
  */
 export const ICHIMON_MIGRATION_CHANCE = 0.35;
+
+// D23 — cumulative-scandal closure escalation: sustained high scandalScore
+// across this many consecutive post-basho reviews triggers board-imposed
+// custody proceedings regardless of individual-incident severity.
+export const SCANDAL_CLOSURE_REVIEW_THRESHOLD = 70;
+export const SCANDAL_CLOSURE_STRIKES_REQUIRED = 2;

@@ -31,6 +31,10 @@ import {
   NON_FINANCIAL_MERGER_MAX_ROSTER,
 } from "@/constants/engine/economic";
 import { SUCCESSION_COLLAPSE_MAX_ROSTER } from "@/constants/engine/succession";
+import {
+  SCANDAL_CLOSURE_REVIEW_THRESHOLD,
+  SCANDAL_CLOSURE_STRIKES_REQUIRED,
+} from "@/constants/engine/governance";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 /**
@@ -424,6 +428,50 @@ export function runGovernanceReview(world: WorldState): StateImpact {
     if (merged) continue;
 
     reviewWelfareSanctions(heya, builder);
+
+    // === D23 — cumulative-scandal closure escalation ===
+    // Closure proceedings previously required a single CRITICAL-severity
+    // incident, so cumulative minor-incident spam carried no terminal
+    // consequence at any total — trapped stables could neither exit sanctions
+    // nor die, and the population only accumulated (anatomy probe: one
+    // trapped stable's score climbed 82 → 289 over 48 weeks). Sustained high
+    // scandal across consecutive reviews now escalates to the same
+    // board-imposed custody path. A stable that genuinely cleans up sees the
+    // score decay below the threshold and the strikes reset — reform remains
+    // possible, but sustained disgrace is terminal.
+    const strikes = heya.scandalReviewStrikes ?? 0;
+    if (scandalScore >= SCANDAL_CLOSURE_REVIEW_THRESHOLD) {
+      const nextStrikes = strikes + 1;
+      const hostId =
+        nextStrikes >= SCANDAL_CLOSURE_STRIKES_REQUIRED
+          ? findMergerTarget(world, heya.id, new Set(builder.queuedDeletions("heya")))
+          : null;
+      if (nextStrikes >= SCANDAL_CLOSURE_STRIKES_REQUIRED && hostId) {
+        builder.updateHeya(heya.id, {
+          scandalReviewStrikes: nextStrikes,
+          custodyStatus: { hostHeyaId: hostId, sinceYear: world.year },
+          governanceStatus: "suspended",
+        });
+        for (const rId of heya.rikishiIds ?? []) {
+          builder.updateRikishi(rId, { inCustodyOf: hostId });
+        }
+        builder.logEvent(
+          "GOVERNANCE_RULING",
+          "discipline",
+          {
+            status: "critical",
+            incident: "cumulative_scandal_closure",
+            score: Math.floor(scandalScore),
+            strikes: nextStrikes,
+          },
+          { heyaId: heya.id, importance: "major" }
+        );
+        continue;
+      }
+      builder.updateHeya(heya.id, { scandalReviewStrikes: nextStrikes });
+    } else if (strikes > 0) {
+      builder.updateHeya(heya.id, { scandalReviewStrikes: 0 });
+    }
 
     // === Council scandal reaction ===
     if (scandalScore >= 40) {

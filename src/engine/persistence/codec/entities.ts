@@ -334,6 +334,7 @@ export const heyaSpec = {
   funds: num,
   activeLoans: opt(arr(opaque())),
   scandalScore: num,
+  scandalReviewStrikes: optNum,
   governanceStatus: enumOf(["good_standing", "warning", "probation", "sanctioned"] as const),
   governanceHistory: opt(arr(opaque())),
   gomenfudaByYear: opt(rec(num)),

@@ -74,6 +74,14 @@ export interface Heya {
   activeLoans?: Loan[];
 
   scandalScore: number;
+  /**
+   * Consecutive post-basho governance reviews at or above the cumulative-
+   * scandal closure threshold. Resets to zero on any clean review; reaching
+   * the strike limit triggers board-imposed custody proceedings — repeated
+   * scandal is how real stables die, and without it trapped stables could
+   * neither exit sanctions nor leave the population (D23).
+   */
+  scandalReviewStrikes?: number;
   governanceStatus: GovernanceStatus;
   governanceHistory?: GovernanceRuling[];
   /** Persistent gomenfuda offense counts by year — survives event-log

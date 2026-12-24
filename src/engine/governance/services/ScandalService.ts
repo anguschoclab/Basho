@@ -34,7 +34,12 @@ export function reportScandal(
 
   const impactMap = { minor: 5, major: 15, critical: 30 };
   const scoreBump = impactMap[severity] || 5;
-  const newScandalScore = (heya.scandalScore ?? 0) + scoreBump;
+  // D23 — bounded statistic: every other scandalScore writer clamps to
+  // 0–100 (crisis-registry clampStat discipline); this path did not, and the
+  // sanction-trap anatomy measured a trapped stable at 289. Cumulative
+  // closure escalation (governanceReview) keys on sustained HIGH scores —
+  // an unbounded score would make that logic meaningless.
+  const newScandalScore = Math.min(100, (heya.scandalScore ?? 0) + scoreBump);
 
   builder.updateHeya(heyaId, { scandalScore: newScandalScore });
 
