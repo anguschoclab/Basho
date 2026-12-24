@@ -62,7 +62,9 @@ export function useWorkerSync(
   // once at mount) reads it through a ref so it always sees the current
   // render's revision, not the one captured at registration.
   const uiRevRef = useRef(0);
-  uiRevRef.current = state.uiWorldRevision ?? 0;
+  useEffect(() => {
+    uiRevRef.current = state.uiWorldRevision ?? 0;
+  });
   // The synchronization machine lives in gameStore (Wave 4 / ADR-005) — this
   // hook forwards UI-side events and performs the actions the machine requires,
   // but never owns sync state. getState() reads inside callbacks always see the

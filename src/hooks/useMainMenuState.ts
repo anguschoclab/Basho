@@ -29,7 +29,9 @@ export function useMainMenuState() {
   const [previewHeya, setPreviewHeya] = useState<Heya | null>(null);
 
   const seedRef = useRef(seed);
-  seedRef.current = seed;
+  useEffect(() => {
+    seedRef.current = seed;
+  });
 
   const workerWorld = useGameStore((s) => s.workerWorld);
 

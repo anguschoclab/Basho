@@ -63,7 +63,9 @@ export default function NewGameWizard() {
 
   // Autosave once the world is fully initialized with player heya
   const quickSaveRef = useRef(quickSave);
-  quickSaveRef.current = quickSave;
+  useEffect(() => {
+    quickSaveRef.current = quickSave;
+  });
   useEffect(() => {
     if (state.world?.playerHeyaId && quickSaveRef.current) {
       quickSaveRef.current();

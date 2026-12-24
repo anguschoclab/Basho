@@ -6,7 +6,8 @@
  * drawFrame; the three.js renderer reads `refs` directly each frame.
  */
 
-import { useRef } from "react";
+import { useMemo } from "react";
+import type { RefObject } from "react";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
@@ -47,12 +48,16 @@ export function useBoutReplay3D(
   onProgressUpdate?: (progress: BoutReplayProgress) => void
 ): UseBoutReplay3DReturn {
   // Detached 2D canvas — replayTick requires a getContext("2d") call to succeed.
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  if (canvasRef.current === null && typeof document !== "undefined") {
-    canvasRef.current = document.createElement("canvas");
-    canvasRef.current.width = 800;
-    canvasRef.current.height = 500;
-  }
+  // The canvas is created once and never reassigned; consumers only read
+  // .current, so a memoized ref-shaped object replaces the render-time
+  // lazy-ref write the react compiler rejects.
+  const canvasRef = useMemo<RefObject<HTMLCanvasElement | null>>(() => {
+    if (typeof document === "undefined") return { current: null };
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 500;
+    return { current: canvas };
+  }, []);
 
   const clock = useReplayClock({
     result,
