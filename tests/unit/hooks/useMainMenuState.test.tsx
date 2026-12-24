@@ -27,19 +27,19 @@ interface MockGameOptions {
 }
 
 function mockUseGame({ world, playerHeyaId }: MockGameOptions) {
-  const createWorld = vi.fn();
+  const createWorldSpy = vi.fn();
   const quickSave = vi.fn();
   vi.mocked(GameContext.useGame).mockReturnValue(
     malformedInput<ReturnType<typeof GameContext.useGame>>(
       {
-        createWorld,
+        createWorld: createWorldSpy,
         quickSave,
         state: { world, playerHeyaId },
       },
       "hook test mocks only the createWorld/quickSave/state channels of GameContext"
     )
   );
-  return { createWorld, quickSave };
+  return { createWorld: createWorldSpy, quickSave };
 }
 
 function worldWithHeyas(seed: string, count = 2): WorldState {

@@ -149,9 +149,21 @@ describe("testFactoryCensus fixture classification", () => {
 });
 
 describe("testFactoryCensus repository integration", () => {
+  // One whole-tree census shared across the integration assertions — the
+  // report is immutable input, and scanning per-test tripled this file's
+  // runtime for zero additional coverage.
+  let reportPromise: Promise<
+    Awaited<ReturnType<(typeof import("../../../scripts/audit/lib/testFactoryCensus"))["censusTestFiles"]>>
+  > | null = null;
+  function scanOnce() {
+    reportPromise ??= import("../../../scripts/audit/lib/testFactoryCensus").then((m) =>
+      m.censusTestFiles()
+    );
+    return reportPromise;
+  }
+
   it("classifies the canonical infrastructure files correctly at repository scope", async () => {
-    const { censusTestFiles } = await import("../../../scripts/audit/lib/testFactoryCensus");
-    const report = await censusTestFiles();
+    const report = await scanOnce();
 
     const core = report.files["tests/helpers/utils/factoryCore.ts"];
     expect(core?.isCanonicalInfrastructure).toBe(true);
@@ -162,8 +174,7 @@ describe("testFactoryCensus repository integration", () => {
   });
 
   it("produces deterministic sorted file keys with stable totals", async () => {
-    const { censusTestFiles } = await import("../../../scripts/audit/lib/testFactoryCensus");
-    const report = await censusTestFiles();
+    const report = await scanOnce();
 
     const keys = Object.keys(report.files);
     expect(keys).toEqual([...keys].sort());
@@ -175,8 +186,7 @@ describe("testFactoryCensus repository integration", () => {
   });
 
   it("cross-references the factoryDiscipline allowlist and reports AST-stale entries", async () => {
-    const { censusTestFiles } = await import("../../../scripts/audit/lib/testFactoryCensus");
-    const report = await censusTestFiles();
+    const report = await scanOnce();
 
     // Every allowlist entry is classified: either it truly defines a local
     // factory by AST analysis or it is reported stale. No entry may be
