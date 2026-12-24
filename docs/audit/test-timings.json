@@ -122,9 +122,29 @@
     },
     "fast": {
       "totalDurationMs": 138553,
-      "fileCount": 1374,
-      "testCount": 12846,
+      "fileCount": 1378,
+      "testCount": 12871,
       "files": [
+        {
+          "file": "tests/unit/engine/governance/scandalConsequences.test.ts",
+          "testCount": 7,
+          "durationMs": 17
+        },
+        {
+          "file": "tests/unit/engine/rikishiAgency/complianceGrants.test.ts",
+          "testCount": 5,
+          "durationMs": 16
+        },
+        {
+          "file": "tests/unit/engine/rikishiAgency/forgiveness.test.ts",
+          "testCount": 10,
+          "durationMs": 17
+        },
+        {
+          "file": "tests/unit/engine/welfare/sanctionTrajectory.test.ts",
+          "testCount": 3,
+          "durationMs": 42
+        },
         {
           "file": "tests/unit/meta/testQualityRatchet.test.ts",
           "testCount": 1,

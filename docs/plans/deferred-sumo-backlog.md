@@ -1207,6 +1207,38 @@ runway=desperate is itself an open economic-calibration question — possibly
 the deeper root). Sustained-negligence stables must stay pinned high —
 that is the negative control for any retune.
 
+
+### D24 — Lifecycle throughput calibration 🔶 OPEN — P2 calibration workstream
+
+Registered 2026-12-24 from the D23 resolution (evidence chain:
+`docs/audit/d23-sanction-exit-resolution.md`, interaction finding section).
+
+**Problem.** The league's retirement metabolism runs at ~6.5–7.3% annual
+attrition across seeds (paired multi-seed measurement: testseed 7.30%,
+b2 7.04%, c3 6.41% pre-D23-levers), versus the real-world ~15% shape the
+`attritionThroughput` band documents. The 7% floor was written as generous
+aspirational headroom ("roughly half the real rate") on the assumption the
+lifecycle calibration workstream would land above it — it never did. The
+gate is inherently marginal: cross-seed variance of ±0.5–0.9pt straddles
+the floor, so ANY upstream drift (bout physics, welfare repairs, rng-draw
+structure changes) flips the CI seed red/green as a coin-flip. D23 measured
+this rigorously and classified its own interaction as innocent noise
+(mechanism analysis: retirement is purely structural; the agency
+`retirementPlanned` write is dead — read nowhere; agency rng stream is
+independent of lifecycle).
+
+**Workstream.** Strengthen structural retirement pressure toward the
+documented real-world shape — hazard rates across the age/injury/rank-
+pressure/performance channels (`src/engine/lifecycle/retirementCheck.ts` —
+which already carries the salt-fix heritage), plus population-metabolism
+verification (the year-1 intake flood drainage noted in the gate's header).
+Constraints: measure per-channel contribution before tuning; keep the
+7–20% band untouched; verify cross-seed with `probe-attrition-seeds.ts`;
+beware intake/throughput feedback loops. Also consider whether the dead
+`retirementPlanned` agency path should be wired or removed — currently
+agency-misery has no retirement expression at all, which is arguably a
+realism gap in itself (real sumo loses rikishi to stable abuse).
+
 ### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22 — re-evaluate post zero-TS6
 
 **2026-12-24 re-evaluation note:** this item was framed around
