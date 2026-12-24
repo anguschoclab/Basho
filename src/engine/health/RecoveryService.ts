@@ -3,6 +3,7 @@
  */
 
 import { Rikishi } from "@/engine/types/rikishi";
+import { clearedInjuryStatus } from "@/engine/health/BodyDefinitions";
 import {
   RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD,
   DOUBLE_WEEK_REDUCTION,
@@ -49,7 +50,12 @@ export function tickRikishiRecovery(
 
   if (r.injuryWeeksRemaining <= 0) {
     r.injured = false;
-    r.injuryStatus = { type: "none", severity: "none", weeksRemaining: 0 };
+    // Canonical complete clear — entity patches deep-merge at resolution, so
+    // an incomplete shape leaves `isInjured: true` (and location/weeksToHeal)
+    // surviving from the injured base object: every healed rikishi would keep
+    // reading as injured to injuryStatus consumers (welfare pressure, kyujo
+    // evaluation) forever. See clearedInjuryStatus.
+    r.injuryStatus = clearedInjuryStatus();
     // Clear the legacy alias — a truthy "none" object is read as injured by
     // projections that use `!!r.injury` / `r.injury != null`.
     r.injury = undefined;

@@ -99,3 +99,73 @@ describe("welfare transitions — impact purity", () => {
     expect(state.complianceState).toBe("sanctioned");
   });
 });
+
+describe("sanction lift mechanics (handleSanctionedTransition)", () => {
+  function makeSanctionedState(overrides: Partial<WelfareState> = {}): WelfareState {
+    return makeState({
+      complianceState: "sanctioned",
+      welfareRisk: 40,
+      weeksInState: 8,
+      sanctions: { recruitmentFreezeWeeks: 0 },
+      ...overrides,
+    });
+  }
+
+  it("lifts to watch when risk ≤45, freeze done, and weeksInState ≥4", () => {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
+    const state = makeSanctionedState();
+    const builder = createImpactBuilder("test");
+
+    handleSanctionedTransition(world, heya, state, [], builder);
+
+    expect(state.complianceState).toBe("watch");
+    expect(state.sanctions).toBeUndefined();
+  });
+
+  it("does NOT lift at risk 46 — one point above the threshold", () => {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
+    const state = makeSanctionedState({ welfareRisk: 46 });
+    const builder = createImpactBuilder("test");
+
+    handleSanctionedTransition(world, heya, state, [], builder);
+
+    expect(state.complianceState).toBe("sanctioned");
+  });
+
+  it("does NOT lift while the recruitment freeze is still running", () => {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
+    const state = makeSanctionedState({ sanctions: { recruitmentFreezeWeeks: 3 } });
+    const builder = createImpactBuilder("test");
+
+    handleSanctionedTransition(world, heya, state, [], builder);
+
+    expect(state.complianceState).toBe("sanctioned");
+    // The freeze counter still decrements week by week.
+    expect(state.sanctions?.recruitmentFreezeWeeks).toBe(2);
+  });
+
+  it("does NOT lift inside the first 4 weeks of the sanctioned state", () => {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
+    const state = makeSanctionedState({ weeksInState: 3 });
+    const builder = createImpactBuilder("test");
+
+    handleSanctionedTransition(world, heya, state, [], builder);
+
+    expect(state.complianceState).toBe("sanctioned");
+  });
+
+  it("lifts with no sanctions object at all (freeze trivially done)", () => {
+    const world = createWorldFixture();
+    const heya = createHeyaFixture("h1", { funds: 20_000_000 });
+    const state = makeSanctionedState({ sanctions: undefined });
+    const builder = createImpactBuilder("test");
+
+    handleSanctionedTransition(world, heya, state, [], builder);
+
+    expect(state.complianceState).toBe("watch");
+  });
+});

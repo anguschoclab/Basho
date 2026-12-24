@@ -43,6 +43,35 @@ export const INJURY_TYPE_LABELS: Record<InjuryType, string> = {
   none: "None",
 };
 
+/**
+ * Canonical post-recovery injuryStatus shape. Entity patches deep-merge at
+ * resolution, so clearing an injury MUST write every optional key — an
+ * omitted `isInjured`/`location`/`weeksToHeal` survives from the injured
+ * base object and the healed rikishi keeps reading as injured to every
+ * `injuryStatus` consumer (welfare pressure, kyujo evaluation, UI). The
+ * burnout/overtraining counters (`isEmergentProdigy`,
+ * `consecutiveExtremeWeeks`) are deliberately NOT cleared — they track
+ * training load, not injury state. Fresh object per call: callers mutate
+ * the shapes they hold.
+ */
+export function clearedInjuryStatus(): {
+  type: InjuryType;
+  isInjured: boolean;
+  severity: InjurySeverity;
+  location: undefined;
+  weeksRemaining: number;
+  weeksToHeal: undefined;
+} {
+  return {
+    type: "none",
+    isInjured: false,
+    severity: "none",
+    location: undefined,
+    weeksRemaining: 0,
+    weeksToHeal: undefined,
+  };
+}
+
 /** Lower-body areas — the "feet not moving" / "limping away" group. */
 const LOWER_BODY_AREAS: ReadonlySet<InjuryBodyArea> = new Set(["knee", "ankle", "hip"]);
 

@@ -1,7 +1,8 @@
 /**
  * probe-sanction-trap.ts
  * ======================
- * Commit 8b measurement instrument.
+ * Commit 8b measurement instrument — repaired 2026-12-24 for the
+ * nightly-triage calibration lane.
  *
  * The closure autopsy (Commit 8) found every closing stable had been
  * complianceState=sanctioned for 95-406 weeks (2-8 YEARS) — vs the real-world
@@ -9,78 +10,136 @@
  * Persistently sanctioned stables are excluded from heir-loan rescue by
  * design, so the sanction state is the effective closure conveyor.
  *
+ * Repair notes (2026-12-24 triage):
+ *  - FLOW now reads WELFARE_DIAG counter deltas (process-lifetime monotonic)
+ *    instead of scanning the rolling event log, which trims events within
+ *    months and silently loses mid-window episodes.
+ *  - SAMPLING is per-basho (6/year) instead of year-end-only. Year-end
+ *    sampling missed episodes that resolve inside one calendar year and
+ *    mis-measured episode minRisk (Kokonoe exited despite a sampled minRisk
+ *    of 56 — its true dip below the 45 lift threshold happened mid-year).
+ *  - ENTRY-CAUSE signatures captured at detection time: negligence /
+ *    serious-injury / scandal classification per episode.
+ *  - INPUT DECOMPOSITION: weekly welfare delta reasons per trapped stable,
+ *    plus protect/rebuild focus coverage of injured rikishi — the two
+ *    branch-discriminating measurements for the calibration lane.
+ *
  * Falsifiable questions this probe answers:
  *  1. PREVALENCE — what share of the league sits in each compliance state
  *     over time? Is sanction a rare edge or a mass condition?
- *  2. FLOW — sanction entries vs exits (sanctions_lifted) per year. Does
- *     ANY stable ever leave sanction once it enters?
- *  3. TRAJECTORY — welfareRisk of sanctioned stables sampled monthly:
+ *  2. FLOW — sanction entries vs exits (sanctions_lifted). Does ANY stable
+ *     ever leave sanction once it enters?
+ *  3. TRAJECTORY — welfareRisk of sanctioned stables sampled per basho:
  *     does risk EVER approach the ≤45 lift threshold?
- *  4. EPISODES — per sanction episode: entry week, exit week (if any),
- *     duration, min risk reached while sanctioned, facilities quality,
- *     funds, roster at entry.
+ *  4. EPISODES — per sanction episode: entry window, exit window, duration,
+ *     min risk while sanctioned, entry-cause signature, wealth at entry.
  *  5. RATCHET TEST — of stables entering sanction, what fraction exit
  *     within 52 weeks / ever? A one-way ratchet shows ~0%.
+ *  6. INPUTS — what keeps trapped stables pinned: the weekly delta
+ *     decomposition (austerity/facilities/scandal/injury/negligence vs
+ *     regression), and whether injured rikishi in harsh-training stables
+ *     carry protect/rebuild focus.
  *
- * Also folds in the deferred Commit-8 verification: HEIRLOAN_DIAG counters
- * read at each year boundary over the full 10-year window (the board-exit
- * wave only starts 2032+ in this seed, which the 6-year funnel probe
- * missed).
- *
- * Usage: bun scripts/measure/probe-sanction-trap.ts [years=10] [seed]
+ * Usage: bun scripts/measure/probe-sanction-trap.ts [years=3] [seed]
  */
 
 import { setupSimWorld } from "../lib/simSetup";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { HEIRLOAN_DIAG } from "@/engine/legacy/heirLoans";
+import { WELFARE_DIAG } from "@/engine/tick/phases/welfare/transitions";
+import {
+  calculateWeeklyWelfareDelta,
+  computeInjuryPressure,
+} from "@/engine/welfare/WelfareCalculations";
+import { WelfareService } from "@/engine/welfare/WelfareService";
+import { SCANDAL_WELFARE_THRESHOLD } from "@/constants/engine/welfare";
 import type { WorldState } from "@/engine/types/world";
-
-interface SanctionedSample {
-  year: number;
-  month: number;
-  heya: string;
-  risk: number;
-  weeksInState: number;
-  funds: number;
-  roster: number;
-  recQuality: number;
-  nutQuality: number;
-  scandal: number;
-}
+import type { Heya } from "@/engine/types/heya";
 
 interface Episode {
   heya: string;
-  entryYear: number;
-  exitYear: number | null;
+  entryLabel: string;
+  exitLabel: string | null;
   weeksInStateAtLastSeen: number;
   minRiskWhileSanctioned: number;
   fundsAtEntry: number;
   rosterAtEntry: number;
   recQualityAtEntry: number;
+  runwayAtEntry: string;
+  entryCause: string;
 }
 
-const years = Number(process.argv[2] ?? 10);
+interface BashoSample {
+  label: string;
+  sanctioned: number;
+  investigation: number;
+  watch: number;
+  compliant: number;
+  heyas: number;
+  entries: number;
+  exits: number;
+  injuredMinor: number;
+  injuredModerate: number;
+  injuredSerious: number;
+  active: number;
+}
+
+const years = Number(process.argv[2] ?? 3);
 const seed = process.argv[3] ?? "sim-25yr-diagnostic-v2";
+const BASHO_PER_YEAR = 6;
+
+function bashoLabel(world: WorldState): string {
+  return `y${world.year}w${String(world.calendar?.currentWeek ?? 0).padStart(2, "0")}`;
+}
+
+/** Classify the live-violation signature of a stable at entry-detection time. */
+function entryCauseSignature(world: WorldState, heya: Heya): string {
+  const { seriousCount, negligenceCount } = computeInjuryPressure(world, heya);
+  const causes: string[] = [];
+  if (negligenceCount > 0) causes.push(`negligence(${negligenceCount})`);
+  if (seriousCount > 0) causes.push(`serious(${seriousCount})`);
+  if ((heya.scandalScore ?? 0) >= SCANDAL_WELFARE_THRESHOLD) {
+    causes.push(`scandal(${Math.round(heya.scandalScore ?? 0)})`);
+  }
+  return causes.length > 0 ? causes.join("+") : "NONE-VISIBLE(environmental?)";
+}
+
+/** Count injured rikishi with/without protect-or-rebuild focus coverage. */
+function focusCoverage(world: WorldState, heya: Heya): { injured: number; protected: number } {
+  const ts = world.training?.heyaStates?.get(heya.id);
+  const focusMap = new Map<string, string>();
+  ts?.focusSlots?.forEach((f) => focusMap.set(f.rikishiId, f.focusType));
+  let injured = 0;
+  let protectedCount = 0;
+  for (const id of heya.rikishiIds ?? []) {
+    const r = world.rikishi.get(id);
+    if (!r || r.isRetired) continue;
+    const isInjured = r.injured || r.injuryStatus?.isInjured;
+    if (!isInjured) continue;
+    injured++;
+    const ft = focusMap.get(id);
+    if (ft === "protect" || ft === "rebuild") protectedCount++;
+  }
+  return { injured, protected: protectedCount };
+}
 
 async function main() {
   let world: WorldState = await setupSimWorld(seed);
-  const initialHeyas = world.heyas.size;
   console.log(`═══ SANCTION-TRAP PROBE (${years} years, seed ${seed}) ═══`);
-  console.log(`initial heyas: ${initialHeyas}`);
+  console.log(`initial heyas: ${world.heyas.size}`);
 
-  const distByYear: Record<string, number>[] = [];
-  const samples: SanctionedSample[] = [];
-  const episodes = new Map<string, Episode>(); // keyed by heya name (one episode tracked at a time per heya)
+  const bashoSamples: BashoSample[] = [];
+  const episodes = new Map<string, Episode>();
   const completedEpisodes: Episode[] = [];
-  const flowByYear: { entries: number; exits: number }[] = [];
+  const riskSamplesWhileSanctioned: number[] = [];
 
-  // Track event-log scan position by id (rolling buffer — position shifts).
-  let scannedEventIds = new Set<string>();
-  let monthCounter = 0;
+  let prevEntries = WELFARE_DIAG.sanctioned_entries ?? 0;
+  let prevExits = WELFARE_DIAG.sanctions_lifted ?? 0;
 
-  for (let y = 0; y < years; y++) {
+  const totalBasho = years * BASHO_PER_YEAR;
+  for (let b = 0; b < totalBasho; b++) {
     const r = runAutoSim(world, {
-      duration: { type: "years", count: 1 },
+      duration: { type: "basho", count: 1 },
       stopConditions: [],
       verbosity: "minimal",
       delegationPolicy: "balanced",
@@ -88,35 +147,60 @@ async function main() {
     });
     world = r.finalWorld;
 
-    // ── compliance distribution at year end ──
+    // ── flow from monotonic DIAG counters (rolling-log-proof) ──
+    const nowEntries = WELFARE_DIAG.sanctioned_entries ?? 0;
+    const nowExits = WELFARE_DIAG.sanctions_lifted ?? 0;
+    const entries = nowEntries - prevEntries;
+    const exits = nowExits - prevExits;
+    prevEntries = nowEntries;
+    prevExits = nowExits;
+
+    // ── league injury prevalence ──
+    // Phantom split: a healed rikishi (scalar `injured` false) whose
+    // injuryStatus.isInjured survives the deep-merge clear still reads as
+    // injured to welfare. Tracking phantoms separately validates the
+    // RecoveryService clear-shape fix in vivo — post-fix sims must hold
+    // phantom prevalence at zero while real injuries turn over.
+    let minor = 0;
+    let moderate = 0;
+    let serious = 0;
+    let phantom = 0;
+    for (const id of world.activeRikishiIds) {
+      const ri = world.rikishi.get(id);
+      if (!ri) continue;
+      if (!ri.injured && ri.injuryStatus?.isInjured) phantom++;
+      const isInjured = ri.injured || ri.injuryStatus?.isInjured;
+      if (!isInjured) continue;
+      const sev = ri.injuryStatus?.severity ?? "minor";
+      if (sev === "serious") serious++;
+      else if (sev === "moderate") moderate++;
+      else minor++;
+    }
+
+    // ── compliance distribution ──
     const dist: Record<string, number> = {};
     for (const [, heya] of world.heyas) {
       const cs = heya.welfareState?.complianceState ?? "unknown";
       dist[cs] = (dist[cs] ?? 0) + 1;
     }
-    distByYear.push(dist);
 
-    // ── flow tally from events: entries (status=sanctioned) / exits (sanctions_lifted) ──
-    const log = world.narrative?.events?.log ?? [];
-    let entries = 0;
-    let exits = 0;
-    const nextScanned = new Set<string>();
-    for (const ev of log) {
-      if (ev.type !== "WELFARE_COMPLIANCE") {
-        nextScanned.add(ev.id);
-        continue;
-      }
-      const status = (ev.data as Record<string, unknown> | undefined)?.status;
-      if (!scannedEventIds.has(ev.id)) {
-        if (status === "sanctioned") entries++;
-        if (status === "sanctions_lifted") exits++;
-      }
-      nextScanned.add(ev.id);
-    }
-    scannedEventIds = nextScanned;
-    flowByYear.push({ entries, exits });
+    const label = bashoLabel(world);
+    bashoSamples.push({
+      label,
+      sanctioned: dist.sanctioned ?? 0,
+      investigation: dist.investigation ?? 0,
+      watch: dist.watch ?? 0,
+      compliant: dist.compliant ?? 0,
+      heyas: world.heyas.size,
+      entries,
+      exits,
+      injuredMinor: minor,
+      injuredModerate: moderate,
+      injuredSerious: serious,
+      active: world.activeRikishiIds.size,
+    });
 
-    // ── episode tracking: entries detected by state transition to sanctioned ──
+    // ── episode tracking at basho granularity ──
     for (const [, heya] of world.heyas) {
       const ws = heya.welfareState;
       if (!ws) continue;
@@ -126,115 +210,110 @@ async function main() {
       if (sanctioned && !open) {
         episodes.set(key, {
           heya: key,
-          entryYear: world.year,
-          exitYear: null,
+          entryLabel: label,
+          exitLabel: null,
           weeksInStateAtLastSeen: ws.weeksInState ?? 0,
           minRiskWhileSanctioned: ws.welfareRisk ?? 100,
           fundsAtEntry: heya.funds ?? 0,
           rosterAtEntry: heya.rikishiIds?.length ?? 0,
           recQualityAtEntry: heya.facilities?.recovery ?? 50,
+          runwayAtEntry: heya.runwayBand ?? "unknown",
+          entryCause: entryCauseSignature(world, heya),
         });
       } else if (sanctioned && open) {
         open.weeksInStateAtLastSeen = Math.max(open.weeksInStateAtLastSeen, ws.weeksInState ?? 0);
         open.minRiskWhileSanctioned = Math.min(open.minRiskWhileSanctioned, ws.welfareRisk ?? 100);
+        riskSamplesWhileSanctioned.push(ws.welfareRisk ?? 100);
       } else if (!sanctioned && open) {
-        open.exitYear = world.year;
+        open.exitLabel = label;
         completedEpisodes.push(open);
         episodes.delete(key);
       }
     }
 
-    // ── sanctioned-population samples (year-end granularity) ──
-    for (const [, heya] of world.heyas) {
-      const ws = heya.welfareState;
-      if (ws?.complianceState !== "sanctioned") continue;
-      samples.push({
-        year: world.year,
-        month: monthCounter,
-        heya: heya.name,
-        risk: ws.welfareRisk ?? -1,
-        weeksInState: ws.weeksInState ?? 0,
-        funds: heya.funds ?? 0,
-        roster: heya.rikishiIds?.length ?? 0,
-        recQuality: heya.facilities?.recovery ?? 50,
-        nutQuality: heya.facilities?.nutrition ?? 50,
-        scandal: heya.scandalScore ?? 0,
-      });
-    }
-    monthCounter += 12;
-
-    // ── HEIRLOAN_DIAG snapshot (board-trigger verification over the full window) ──
-    const funnel = Object.entries(HEIRLOAN_DIAG)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([k, v]) => `${k}=${v}`)
-      .join(" ");
     console.log(
-      `y${world.year} dist compliant=${dist.compliant ?? 0} watch=${dist.watch ?? 0} ` +
-        `investigation=${dist.investigation ?? 0} sanctioned=${dist.sanctioned ?? 0} ` +
-        `(n=${world.heyas.size}) | flow entries=${entries} exits=${exits} | funnel: ${funnel}`
+      `${label}: compliant=${dist.compliant ?? 0} watch=${dist.watch ?? 0} inv=${dist.investigation ?? 0} ` +
+        `SANCT=${dist.sanctioned ?? 0}/${world.heyas.size} | flow +${entries}/−${exits} | ` +
+        `inj m${minor}/M${moderate}/S${serious} phantom=${phantom} of ${world.activeRikishiIds.size}`
     );
   }
 
-  // ── aggregate analysis ──
-  console.log(`\n── LEAGUE-WIDE COMPLIANCE DISTRIBUTION BY YEAR ──`);
-  distByYear.forEach((d, i) => {
-    const total = Object.values(d).reduce((a, b) => a + b, 0);
-    console.log(
-      `y${2026 + i}: compliant=${d.compliant ?? 0} watch=${d.watch ?? 0} inv=${d.investigation ?? 0} ` +
-        `SANCTIONED=${d.sanctioned ?? 0}/${total} (${Math.round(((d.sanctioned ?? 0) / Math.max(1, total)) * 100)}%)`
-    );
-  });
+  // ── aggregate: prevalence trajectory ──
+  console.log(`\n── SANCTIONED SHARE BY BASHO ──`);
+  for (const s of bashoSamples) {
+    const pct = Math.round((s.sanctioned / Math.max(1, s.heyas)) * 100);
+    console.log(`${s.label}: ${s.sanctioned}/${s.heyas} (${pct}%) | +${s.entries}/−${s.exits}`);
+  }
+  const totalEntries = bashoSamples.reduce((a, s) => a + s.entries, 0);
+  const totalExits = bashoSamples.reduce((a, s) => a + s.exits, 0);
+  console.log(`TOTAL FLOW: +${totalEntries} entries / −${totalExits} exits over ${years}y`);
 
-  console.log(`\n── SANCTION FLOW (entries vs exits per year) ──`);
-  flowByYear.forEach((f, i) => console.log(`y${2026 + i}: +${f.entries} entries / −${f.exits} exits`));
-  const totalEntries = flowByYear.reduce((a, f) => a + f.entries, 0);
-  const totalExits = flowByYear.reduce((a, f) => a + f.exits, 0);
-  console.log(`TOTAL: +${totalEntries} entries / −${totalExits} exits over ${years}y`);
-
+  // ── episodes ──
   console.log(`\n── SANCTION EPISODES (completed) ──`);
   for (const ep of completedEpisodes) {
     console.log(
-      `${ep.heya}: entered y${ep.entryYear} exited y${ep.exitYear} | weeksInState~${ep.weeksInStateAtLastSeen} ` +
-        `minRisk=${ep.minRiskWhileSanctioned} | at entry: funds=${Math.round(ep.fundsAtEntry / 1e6)}M ` +
-        `roster=${ep.rosterAtEntry} recQ=${ep.recQualityAtEntry}`
+      `${ep.heya}: ${ep.entryLabel} → ${ep.exitLabel} | weeksInState~${ep.weeksInStateAtLastSeen} ` +
+        `minRisk=${ep.minRiskWhileSanctioned} | entry: ${ep.entryCause} | ` +
+        `funds=${Math.round(ep.fundsAtEntry / 1e6)}M runway=${ep.runwayAtEntry} roster=${ep.rosterAtEntry} recQ=${ep.recQualityAtEntry}`
     );
   }
-  console.log(`\n── SANCTION EPISODES STILL OPEN AT END (never exited) ──`);
+  console.log(`\n── SANCTION EPISODES STILL OPEN AT END ──`);
   let neverExited = 0;
   for (const [, ep] of episodes) {
     neverExited++;
     console.log(
-      `${ep.heya}: entered y${ep.entryYear} NEVER EXITED | weeksInState~${ep.weeksInStateAtLastSeen} ` +
-        `minRisk=${ep.minRiskWhileSanctioned} | at entry: funds=${Math.round(ep.fundsAtEntry / 1e6)}M ` +
-        `roster=${ep.rosterAtEntry} recQ=${ep.recQualityAtEntry}`
+      `${ep.heya}: entered ${ep.entryLabel} NEVER EXITED | weeksInState~${ep.weeksInStateAtLastSeen} ` +
+        `minRisk=${ep.minRiskWhileSanctioned} | entry: ${ep.entryCause} | ` +
+        `funds=${Math.round(ep.fundsAtEntry / 1e6)}M runway=${ep.runwayAtEntry} roster=${ep.rosterAtEntry} recQ=${ep.recQualityAtEntry}`
     );
   }
-
   const totalEpisodes = completedEpisodes.length + neverExited;
   console.log(
     `\n══ RATCHET VERDICT: ${completedEpisodes.length} exits / ${totalEpisodes} episodes ` +
       `(${totalEpisodes > 0 ? Math.round((completedEpisodes.length / totalEpisodes) * 100) : 0}% ever exit) ══`
   );
 
-  console.log(`\n── SANCTIONED-POPULATION RISK DISTRIBUTION (year-end samples) ──`);
-  if (samples.length > 0) {
-    const risks = samples.map((s) => s.risk).sort((a, b) => a - b);
-    const weeks = samples.map((s) => s.weeksInState).sort((a, b) => a - b);
-    const belowLift = samples.filter((s) => s.risk <= 45).length;
+  // ── risk distribution while sanctioned (basho-granularity samples) ──
+  if (riskSamplesWhileSanctioned.length > 0) {
+    const risks = [...riskSamplesWhileSanctioned].sort((a, b) => a - b);
+    const belowLift = risks.filter((r) => r <= 45).length;
     console.log(
-      `n=${samples.length} stable-years | risk p10=${risks[Math.floor(risks.length * 0.1)]} ` +
-        `p50=${risks[Math.floor(risks.length * 0.5)]} p90=${risks[Math.floor(risks.length * 0.9)]} | ` +
-        `samples at/below lift-threshold 45: ${belowLift} (${Math.round((belowLift / samples.length) * 100)}%)`
+      `\n── RISK WHILE SANCTIONED (per-basho samples) ──\nn=${risks.length} | ` +
+        `p10=${risks[Math.floor(risks.length * 0.1)]} p50=${risks[Math.floor(risks.length * 0.5)]} ` +
+        `p90=${risks[Math.floor(risks.length * 0.9)]} | samples ≤ lift-threshold 45: ${belowLift} ` +
+        `(${Math.round((belowLift / risks.length) * 100)}%)`
     );
-    console.log(
-      `weeksInState p50=${weeks[Math.floor(weeks.length * 0.5)]} p90=${weeks[Math.floor(weeks.length * 0.9)]} ` +
-        `max=${weeks[weeks.length - 1]}`
-    );
-    const recQ = samples.map((s) => s.recQuality).sort((a, b) => a - b);
-    console.log(`recovery-facility quality of sanctioned: p50=${recQ[Math.floor(recQ.length * 0.5)]}`);
-  } else {
-    console.log("no sanctioned stable-years observed");
   }
+
+  // ── input decomposition for trapped stables (final state) ──
+  console.log(`\n── TRAPPED-STABLE INPUT DECOMPOSITION (final state) ──`);
+  const rows: string[] = [];
+  for (const [, heya] of world.heyas) {
+    const ws = heya.welfareState;
+    if (!ws) continue;
+    if (ws.complianceState !== "sanctioned" && ws.complianceState !== "investigation") continue;
+    const state = WelfareService.ensureHeyaWelfareState(heya);
+    const { delta, reasons } = calculateWeeklyWelfareDelta(world, heya, state);
+    const focus = focusCoverage(world, heya);
+    const ts = world.training?.heyaStates?.get(heya.id);
+    rows.push(
+      `${heya.name} [${ws.complianceState}] risk=${Math.round(ws.welfareRisk)} delta=${delta} | ` +
+        `${state.activeDiet}/${ts?.activeProfile?.intensity ?? "?"}/${ts?.activeProfile?.recovery ?? "?"} ` +
+        `runway=${heya.runwayBand ?? "?"} recQ=${heya.facilities?.recovery ?? "?"} ` +
+        `injured=${focus.injured} protected=${focus.protected} scandal=${Math.round(heya.scandalScore ?? 0)} | ` +
+        `${reasons.join("|")}`
+    );
+  }
+  rows.sort();
+  for (const row of rows) console.log(row);
+
+  // ── heir-loan funnel (deferred Commit-8 verification) ──
+  const funnel = Object.entries(HEIRLOAN_DIAG)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${k}=${v}`)
+    .join(" ");
+  console.log(`\nheir-loan funnel: ${funnel}`);
+  console.log(`welfare diag: sanctioned_entries=${WELFARE_DIAG.sanctioned_entries ?? 0} sanctions_lifted=${WELFARE_DIAG.sanctions_lifted ?? 0}`);
 }
 
 main().catch((e) => {

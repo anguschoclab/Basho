@@ -2,6 +2,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { TREATMENT_COST_PER_WEEK } from "@/constants/engine/health";
+import { clearedInjuryStatus } from "@/engine/health/BodyDefinitions";
 import { generateKyujoNarrative } from "@/engine/bout/boutNarrative";
 import { reconcileFutureScheduleForWithdrawals } from "@/engine/calendar/schedule";
 
@@ -69,14 +70,7 @@ export function treatInjury(world: WorldState, rikishiId: string, weeks: number)
       injured: false,
       isKyujo: false,
       kyujoReason: undefined,
-      injuryStatus: {
-        type: "none",
-        isInjured: false,
-        severity: "none",
-        location: undefined,
-        weeksRemaining: 0,
-        weeksToHeal: undefined,
-      },
+      injuryStatus: clearedInjuryStatus(),
       injury: undefined,
       medicalCertificate: undefined,
       recentlyReturnedFromInjury: true,

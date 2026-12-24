@@ -25,6 +25,7 @@ import {
   InjuryBodyArea,
   InjuryType,
   getBaseWeeksOut,
+  clearedInjuryStatus,
 } from "@/engine/health/BodyDefinitions";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -552,21 +553,12 @@ export function clearInjury(rikishiId: string): StateImpact {
     isKyujo: false,
     kyujoReason: undefined,
     medicalCertificate: undefined,
-    // Match the canonical recovery path's cleared shape
-    // (RecoveryService.tickRikishiRecovery): a doctor-clearance leaves the
-    // same post-recovery state — without this the cleared wrestler still
-    // read as injured (type "tear", isInjured true) to injuryStatus readers.
-    // Entity patches deep-merge at resolution, so the cleared shape must
-    // write EVERY field — omitted optionals (isInjured, location,
-    // weeksToHeal) would survive from the injured base object.
-    injuryStatus: {
-      type: "none",
-      isInjured: false,
-      severity: "none",
-      location: undefined,
-      weeksRemaining: 0,
-      weeksToHeal: undefined,
-    },
+    // Canonical recovery-path cleared shape (clearedInjuryStatus): a
+    // doctor-clearance leaves the same post-recovery state — without the
+    // complete shape the cleared wrestler still read as injured (type
+    // "tear", isInjured true) to injuryStatus readers, because entity
+    // patches deep-merge and omitted optionals survive from the base.
+    injuryStatus: clearedInjuryStatus(),
     injury: undefined,
   });
 
