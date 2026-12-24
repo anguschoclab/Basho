@@ -48,8 +48,14 @@ describe("makeMatchRowData contract", () => {
       join(REPO_ROOT, "tests/helpers/utils/makeMatchRowData.ts"),
       "utf-8"
     );
-    expect(source).not.toMatch(/as unknown/);
-    expect(source).not.toMatch(/as MatchRowData/);
+    // Strip comments before scanning — the helper's doc comment legitimately
+    // names the anti-pattern it eliminates ("as unknown as MatchRowData");
+    // the scan must only catch actual code occurrences.
+    const code = source
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/[^\n]*/g, "");
+    expect(code).not.toMatch(/as unknown/);
+    expect(code).not.toMatch(/as MatchRowData/);
   });
 
   it("east/west identity is consistent by default", () => {
