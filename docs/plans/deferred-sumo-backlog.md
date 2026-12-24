@@ -964,6 +964,23 @@ Sub-notes inherited from the endgame analysis:
   in-vivo is always the arbiter, the synthetic probe diverges for
   edge-population techniques.
 
+### D18-tail — physicsFixes weaker-technician scenario staleness 🔶 OPEN — micro test-repair
+
+Registered 2026-12-24 from the D18 verification campaign.
+`tests/unit/engine/bout/physicsFixes.test.ts` — "mid-fight attempt selection
+is weighted, not argmax > lets the weaker technician's attempt win a nonzero
+share" fails with all 500 evaluations returning null. **Pre-existing**:
+reproduced identically at commit `317765f87` (before any D18/D19/D20 work),
+so not a regression of the escalation campaign. Diagnosis: scenario
+staleness, not engine defect — the test constructs a synthetic push phase
+with a static zero-state spatial context, and the WS1 victim-vulnerability
+waves tightened push-technique applicability conditions (honest physics:
+techniques require real overcommit/posture states) so nothing is applicable
+in the zero state. The repair is test-side: reconstruct the scenario with a
+context that satisfies push-technique conditions while preserving the
+technique-stat asymmetry under test (70 vs 30). Whoever owns it should first
+confirm the last-passing commit to verify the drift-point hypothesis.
+
 ### D19 — Test type-erasure migration tail 🔶 OPEN — P3 cheap enabling
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
