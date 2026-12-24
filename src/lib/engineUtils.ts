@@ -24,7 +24,7 @@ export function safeShortSeed(seed: string | undefined | null, maxLength = 14): 
  * Uses the canonical tier from RANK_HIERARCHY. Lower tier = Higher rank.
  * @param rank - The rank string (e.g., "yokozuna")
  */
-export function safeRankSortKey(rank: Rank | string): number {
+export function safeRankSortKey(rank: Rank | (string & {})): number {
   const tier = (RANK_HIERARCHY as Record<string, { tier: number }>)[rank]?.tier;
   return Number.isFinite(tier) ? tier : 999;
 }
@@ -55,7 +55,7 @@ export function formatYenToMan(amount: number): string {
  */
 interface RikishiForSort {
   /** The rikishi's rank. */
-  rank: Rank | string;
+  rank: Rank | (string & {});
   /** The rank number (e.g., Maegashira 1). */
   rankNumber?: number;
   /** The side of the banzuke (East or West). */

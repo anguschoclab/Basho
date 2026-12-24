@@ -201,7 +201,7 @@ export interface KeshoSymbol {
     | "heya_crest"
     | "oyakata_legacy"
     | "personal_seal";
-  value: TraditionalMotif | string;
+  value: TraditionalMotif | (string & {});
   position: SymbolPosition;
   size: "small" | "medium" | "large";
   prominence: number; // 0-1, affects visual weight

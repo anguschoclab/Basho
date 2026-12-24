@@ -29,7 +29,7 @@ const SEKITORI_SALARY: Record<string, [number, number]> = {
 };
 
 /** Monthly salary for a rank in `year` (0 for non-sekitori). */
-export function jsaSekitoriSalary(rank: Rank | string, year: number): number {
+export function jsaSekitoriSalary(rank: Rank | (string & {}), year: number): number {
   const pair = SEKITORI_SALARY[rank];
   if (!pair) return 0;
   return pair[isPostRevision(year) ? 1 : 0];
@@ -45,7 +45,7 @@ const YUSHO_PRIZE: Record<string, [number, number]> = {
   jonokuchi: [100_000, 200_000],
 };
 
-export function jsaYushoPrize(division: Division | string, year: number): number {
+export function jsaYushoPrize(division: Division | (string & {}), year: number): number {
   const pair = YUSHO_PRIZE[division];
   if (!pair) return 0;
   return pair[isPostRevision(year) ? 1 : 0];
@@ -64,7 +64,7 @@ const BASHO_TEATE: Record<string, [number, number]> = {
   jonokuchi: [77_000, 82_000],
 };
 
-export function jsaBashoTeate(division: Division | string, year: number): number {
+export function jsaBashoTeate(division: Division | (string & {}), year: number): number {
   const pair = BASHO_TEATE[division];
   if (!pair) return 0;
   return pair[isPostRevision(year) ? 1 : 0];
@@ -78,7 +78,7 @@ const WIN_BONUS: Record<string, [number, number]> = {
   jonokuchi: [2_500, 3_000],
 };
 
-export function jsaWinBonus(division: Division | string, year: number): number {
+export function jsaWinBonus(division: Division | (string & {}), year: number): number {
   const pair = WIN_BONUS[division];
   if (!pair) return 0;
   return pair[isPostRevision(year) ? 1 : 0];
@@ -92,7 +92,7 @@ const KACHIKOSHI_BONUS: Record<string, [number, number]> = {
   jonokuchi: [5_500, 7_500],
 };
 
-export function jsaKachikoshiBonus(division: Division | string, year: number): number {
+export function jsaKachikoshiBonus(division: Division | (string & {}), year: number): number {
   const pair = KACHIKOSHI_BONUS[division];
   if (!pair) return 0;
   return pair[isPostRevision(year) ? 1 : 0];
@@ -111,7 +111,7 @@ const SANYAKU_BASHO_ALLOWANCE: Record<string, number> = {
   komusubi: 50_000,
 };
 
-export function jsaSanyakuBashoAllowance(rank: Rank | string, daysContested: number): number {
+export function jsaSanyakuBashoAllowance(rank: Rank | (string & {}), daysContested: number): number {
   const base = SANYAKU_BASHO_ALLOWANCE[rank] ?? 0;
   if (base === 0 || daysContested <= 0) return 0;
   if (daysContested >= 11) return base;

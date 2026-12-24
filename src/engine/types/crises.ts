@@ -32,7 +32,7 @@ export interface CrisisOption {
 
 export interface ActiveCrisis {
   id: string;
-  type?: CrisisType | string;
+  type?: CrisisType | (string & {});
   title: string;
   description: string;
   severity?: "low" | "medium" | "high" | "critical";

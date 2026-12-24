@@ -87,7 +87,7 @@ export interface AvatarStageInput {
   glasses?: boolean;
   aggression?: number;
   momentum?: number;
-  staffRole?: StaffRole | string;
+  staffRole?: StaffRole | (string & {});
   gyojiRank?: GyojiRank;
   isRetired?: boolean;
   expression?: AvatarExpression;

@@ -118,7 +118,7 @@ export function getDivisionOfRank(rank: string): Division | undefined {
 /**
  * True for sekitori divisions (makuuchi, juryo).
  */
-export function isSekitoriDivision(division: Division | string | undefined): boolean {
+export function isSekitoriDivision(division: Division | (string & {}) | undefined): boolean {
   return division === "makuuchi" || division === "juryo";
 }
 

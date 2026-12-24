@@ -7,7 +7,7 @@ import { findFiles, REPO_ROOT } from "@tests/helpers/fsScan";
 const PROJECT_ROOT = join(import.meta.dirname, "../../../");
 
 interface OxlintDiagnostic {
-  severity: "error" | "warning" | string;
+  severity: "error" | "warning" | (string & {});
 }
 
 interface OxlintOutput {

@@ -34,7 +34,7 @@ export type RankBadgeTier =
   | "jonokuchi";
 
 interface RankBadgeProps {
-  rank: RankBadgeTier | string;
+  rank: RankBadgeTier | (string & {});
   rankNumber?: number;
   side?: "east" | "west";
   variant?: "pill" | "compact" | "full" | "roster";

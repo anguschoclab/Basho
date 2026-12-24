@@ -70,16 +70,16 @@ interface TraitInput {
   compassion?: number;
 }
 
-function lagWeeksFor(archetype: OyakataArchetype | string): number {
+function lagWeeksFor(archetype: OyakataArchetype | (string & {})): number {
   return META_LAG_WEEKS[archetype] ?? META_LAG_WEEKS.strategist;
 }
 
-function confirmationsRequiredFor(archetype: OyakataArchetype | string): number {
+function confirmationsRequiredFor(archetype: OyakataArchetype | (string & {})): number {
   return META_CONFIRMATIONS_REQUIRED[archetype] ?? META_CONFIRMATIONS_REQUIRED.default;
 }
 
 function hasCounterMetaDisposition(
-  archetype: OyakataArchetype | string,
+  archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
   quirks: string[]
 ): boolean {
@@ -90,7 +90,7 @@ function hasCounterMetaDisposition(
 
 /** Canon §10.2: traditionalists treat a belt meta as reinforcement, not threat. */
 function postureFor(
-  archetype: OyakataArchetype | string,
+  archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
   quirks: string[],
   family: MetaFamily,
@@ -127,7 +127,7 @@ function postureFor(
 export function updateMetaAdaptation(
   _world: WorldState,
   memory: OyakataMemory | undefined,
-  archetype: OyakataArchetype | string,
+  archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
   quirks: string[],
   meta: MetaPerception,
