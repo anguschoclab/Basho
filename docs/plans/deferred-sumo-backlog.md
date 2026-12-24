@@ -4,32 +4,39 @@ Canonical companion register to `docs/plans/megaplan.md` §3 and
 `docs/audit/bug-registry-v22.md`. This file is for deliberately deferred or
 newly discovered work that is **not** part of the live bug-fix queue.
 
-Last session-plan sweep: **2026-12-22** — three active plans in
-`~/.devin/plans/` reviewed; two Basho plans verified complete against the
-codebase and a full two-day commit sweep, archived verbatim to
-`docs/plans/archive/` with residuals consolidated below (D18–D21); the
-third belongs to a movie-studio/talent repo and was intentionally ignored.
-Full disposition in the 2026-12-22 sweep section at the bottom of this
-file. Previous sweep 2026-12-05: eight project-related plans reviewed;
-horse-racing/stable-lords plans in the same directory belong to a
-different repo and were intentionally ignored.
+Last session-plan sweep: **2026-12-24** — six active Basho plans in
+`~/.devin/plans/` reviewed at HEAD `18903707c`, all verified complete or
+closed against commit ancestry and gate state, archived verbatim to
+`docs/plans/archive/` (SHA-256 byte-verified) with the D4 design plan
+archived as `plan-1fc6e2650ff47190-d4.md` because that bare filename was
+already taken by the *different* original test-honesty plan in both
+archives. The movie-studio/talent-repo plan (`plan-c36c4707a4fabcce`) was
+again intentionally ignored. Full disposition in the 2026-12-24 sweep
+section at the bottom of this file. Previous sweep 2026-12-22: three
+active plans reviewed, two archived (D18–D21 registered). Earlier sweep
+2026-12-05: eight project-related plans reviewed; horse-racing/
+stable-lords plans in the same directory belong to a different repo and
+were intentionally ignored.
 
-Item states re-verified and prioritized: **2026-12-19** at HEAD `d321e6a46`.
-See the verification-tier section at the bottom for the current gate state —
-the slow/perf tiers are red right now, which is live-queue work and an
-operational prerequisite for measurement-driven sign-off of the P1 items.
+Item states re-verified and reprioritized: **2026-12-24** at HEAD
+`18903707c`. Gate state: all PR gates green at HEAD (typecheck / lint /
+perf-gate / e2e / CodeQL); the nightly Slow Test Suite is red since ~Dec
+13 through Dec 24 — now the **P0 triage lane** below, since the slow tier
+is the measurement-signoff surface for every measurement-driven item.
 
-## Priority ordering (2026-12-22)
+## Priority ordering (2026-12-24 — gameplay-first)
 
 | Tier | Items | Why |
 | --- | --- | --- |
-| **P1** — next substantive work | D6 | D12/D13/D16/D7/D10/D14/D17 all resolved 2026-12-20→22. D6's producer-side write-volume arc is near-exhausted at −98.5% (leaf writes 1.59M → ~23k/week across the same-day conversion waves); what remains is the culture-channel structural-statics question (conversion foreclosed by measurement — exact duplicates 0.7%, mass is structural statics) and the memory-attribution endgame (retirement never removes entities; growth driver under active measurement). |
-| **P2** — cheap enabling work | D4 · D19 · D20 | D4's lever-2 landed (−12.6kB) but the ~134kB narrative-static-linking lever needs an architectural decision. D19 (type-erasure migration tail — 3 files/5 occurrences) and D20 (mutation stage-3 PR gate — mutator filtering + bout-shard pilot) are small, well-scoped finish-outs registered from the archived session plans. (D15 superseded — the consolidated test-quality plan itself completed and archived 2026-12-22.) |
-| **P3** — realism/calibration tail | D18 | Kimarite state-conditional finish selection — the one genuine mechanism workstream left by the calibration campaign's endgame analysis (kimedashi 0.3x/abisetaoshi 0.6x are mechanism-bound; needs bout-state modeling, not calibration). |
-| **Horizon** | D8 · D9 · D21 | Large expansions needing their own design workstreams, plus the consciously deferred unsafe-* lint evaluation — kept out of the actionable list so the register stays honest. |
-| **Watch only** | late-run NPC wealth accumulation · batch-harness compression · non-null assertion reduction | Monitor; no scheduled work. |
+| **P0** — gate-health triage lane | slow-suite red signals (unnumbered until triaged) | Five failure classes, evidence from CI on `cce26091c` — reproduce fresh at current HEAD first: (1) `advanceCalendarDays` `currentWeek` 2-vs-3 divergence (`batchAdvanceCalendar` never increments `calendar.currentWeek`; week-roll lives in preflight's exact-`WEEKLY_TICK_THRESHOLD` crossing which batched days skip) — engine defect vs test-design defect is the first classification deliverable; (2) `successionAndSanctionRecovery` sanctioned share 0.52/0.68 vs `< 0.35` — possible genuine calibration regression; (3) `attritionThroughput` 0.058–0.062 vs ≥ 0.07 band; (4) `culturalCompatibility.perf` 63ms vs < 35 — likely runner noise (perf gate green at HEAD supports this); (5) orphan-audit id-stability on `objectMerge.ts:mergeEntityPatch` + knipGuard unused-files. Triage output decides: bug-registry entry, test fix, calibration workstream, or documented noise. |
+| **P1** — gameplay mechanism | D18 | Kimarite state-conditional finish selection — the one genuine mechanism workstream left by the calibration campaign's endgame analysis (kimedashi 0.3x/abisetaoshi 0.6x are mechanism-bound; needs bout-state modeling, not calibration). |
+| **P2** — product decision | D22 | Long-horizon state-retention policy (new, registered 2026-12-24 from the D6/D12 memory-attribution tail) — user-decision territory: career/narrative depth vs long-horizon save growth. The decision is cheap and shapes all implementation; the memory tail is real but not urgent (~10MB/yr steady-state, corrected projection). |
+| **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
+| **P4** — test infrastructure | D20 | Mutation stage-3 PR gate — first repair the stale `@stryker-mutator/typescript-checker` plugin reference in `stryker.config.mjs` (package removed in the zero-TS6 migration), then mutator filtering + bout-shard pilot. |
+| **Horizon** | D8 · D9 · D21 | Large expansions needing their own design workstreams, plus the consciously deferred unsafe-* lint evaluation — kept out of the actionable list so the register stays honest. D21 note: re-evaluate against the zero-TS6 strict-gate burn-down (265 type-aware warnings fixed verbatim may have partially mooted it). |
+| **Watch only** | late-run NPC wealth accumulation · batch-harness compression · non-null assertion reduction · worker-bundle non-narrative weight · rivalry heat-spike residual redesign | Monitor; no scheduled work. |
 
-## Open deferred items (priority order)
+## Deferred item ledger (canonical detail)
 
 ### D13 — Belt-fall-vs-exit battle physics balance ✅ RESOLVED 2026-12-20 — with disclosed calibration residuals
 
@@ -236,7 +243,20 @@ Harness: `scripts/measure/bench-autosim-hash.ts` — before/after timing +
 byte-level semantic-equivalence comparison reusable for any future
 semantics-preserving perf work.
 
-### D6 — StateImpact write-volume / merge-resolve overhead 🔶 OPEN — P1 measurement-first
+### D6 — StateImpact write-volume / merge-resolve overhead ✅ CLOSED 2026-12-24 — producer arc exhausted; memory tail split to D22
+
+**Closure resolution (2026-12-24 register sync):** the write-volume arc
+ended at **1,591,676 → 23,427 entity leaves/week (−98.5%)** across the
+conversion waves below. The culture channel is foreclosed by measurement
+(exact duplicates 0.7% — its no-op mass is structural statics inherent to
+every write under wholesale-merge semantics) and is **accepted as-is**.
+No resolver rewrite: the structural-resolver decision (step 4) concluded
+the collection-scale copy class was the only justified structural work,
+and D12 batching solved that class. Step 5's re-verification conditional
+is void — no structural slice remains to verify. The memory-attribution
+endgame (retention never removes entities) is split into **D22** as a
+user-decision item rather than measurement work. Everything below is the
+historical evidence trail, preserved verbatim.
 
 Re-scoped 2026-12-19 (was "Culture/runtime merge-resolve overhead"). Cultural
 overhead is now the measured symptom; the open question is engine-wide write
@@ -557,7 +577,30 @@ testing, static enforcement — is consolidated and actively executed under the
 current implementation plan (see `docs/plans/megaplan.md` test-honesty row).
 This item is closed as a tracking entry; the consolidated plan is the live source.
 
-### D4 — Engine worker bundle weight 🔻 OPEN — lever-2 landed 2026-12-22 (−12.6kB), architectural decision remains for the ~134kB narrative lever
+### D4 — Engine worker bundle weight ✅ CLOSED 2026-12-23 — events relocation landed, bout relocation declined by user decision
+
+**Closure resolution** (full text in `docs/audit/d4-worker-bundle-audit.md`,
+resolution section; closure commit `e9bf8df77`). **Landed:** Phase 0 sunset
+re-baseline (cap 1.25MB→1.35MB) + full-surface census; Phase 1 events
+surface (`ab39a7e82`) — eventPresentation fully excised from the worker
+(artifact 1,220,474 → 1,200,477, −19,997 bytes net); events ship
+structured-only across the worker boundary, `data._names` enrichment at
+apply time, all text resolution render-side via `resolveEventText`,
+verified by the 93/93 byte-for-byte matrix oracle. **Declined — bout
+narrative (user call, 2026-12-23):** the relocation premise inverted under
+measurement — bit-exact input capture weighs ~22KB/bout vs ~4–5KB/bout
+for the frozen text it replaces, so persistence-oriented snapshots are
+never cost-positive. User chose status quo: *exact historical prose is
+part of the game's soul*, frozen text costs nothing not already being
+paid, and post-re-baseline headroom (~150kB at ~3kB/day) is months of
+runway. Bout narrative stays in-worker. **Residual artifacts (zero runtime
+cost):** capture/resolution machinery (`src/engine/bout/narrativeSnapshot.ts`,
+`src/presenters/boutNarrativeResolution.ts`) remains committed but UNWIRED,
+oracle-verified, as the documented implementation path if the calculus ever
+changes (documented 2-line enablement in boutResolver); the input-schema +
+read-set teeth test remains as a permanent guard. **Future bundle pressure**
+pivots to non-narrative weight — see the watch items. Everything below is
+the historical evidence trail, preserved verbatim.
 
 `engine.worker` is a fully self-contained bundling of the static engine. It
 measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
@@ -837,7 +880,7 @@ autosim measurement window, so its in-vivo rendering is unverified (rare
 event by construction — needs a rikishi one win from kachi-koshi late in a
 basho).
 
-### D18 — Kimarite state-conditional finish selection 🔶 OPEN — P3 mechanism work, not calibration
+### D18 — Kimarite state-conditional finish selection 🔶 OPEN — P1 gameplay mechanism work, not calibration
 
 Registered 2026-12-22 from the archived bout-calibration session plan
 (`docs/plans/archive/plan-89d78f3df6232a2b.md`) and its endgame analysis
@@ -890,7 +933,7 @@ Sub-notes inherited from the endgame analysis:
   in-vivo is always the arbiter, the synthetic probe diverges for
   edge-population techniques.
 
-### D19 — Test type-erasure migration tail 🔶 OPEN — P2 cheap
+### D19 — Test type-erasure migration tail 🔶 OPEN — P3 cheap enabling
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
 (`docs/plans/archive/plan-2b0769737ef2baa5.md`, Phase 1B). The type-erasure
@@ -918,7 +961,7 @@ strict test-first invariant; HEAD-pinned ratchet rebaseline
 dispositioned, update the floor doc — the "tracked migration targets"
 table should empty into either migrated or sanctioned-with-reason.
 
-### D20 — Mutation-testing stage-3 PR gate 🔶 OPEN — P2
+### D20 — Mutation-testing stage-3 PR gate 🔶 OPEN — P4 test infrastructure
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
 (Phase 5D). Stages 1–2 are live: observe-only pilot
@@ -953,6 +996,62 @@ Constraints from the original plan: full-SHA pinned actions, `actionlint`
 before committing workflow changes, never whole-repo mutation per PR,
 `actions/cache` for incremental state (main-branch scheduled runs refresh,
 PRs restore without polluting).
+
+**2026-12-24 addendum — stale checker-plugin reference:** `stryker.config.mjs`
+still plugin-lists `@stryker-mutator/typescript-checker`, but that package
+was removed in the zero-TS6 migration (`typescript` v7 is canonical; the
+classic compiler API is banned repo-wide). Stryker currently warns rather
+than fails because no checkers are configured — but the reference is dead
+weight and violates the zero-TS6 invariant in spirit. Removing/replacing it
+is the first task of any stage-3 work, before the mutator-filtering pilot.
+
+### D22 — Long-horizon state-retention policy 🔶 DECISION REQUIRED — P2 product/architecture
+
+Registered 2026-12-24, split out of the D6 closure (memory-attribution
+tail) and the D12 measured evidence. This is a **user-decision item**,
+not agent-implementable work: the tradeoff is career/narrative depth vs
+long-horizon save growth, and exact historical prose was ruled *part of
+the game's soul* in the D4 closure (2026-12-23).
+
+**Measured evidence** (corrected figures — the generation-stacking
+900MB–1GB projection in the D12 notes was retracted in the same document;
+use only the corrected numbers):
+
+- Serialized world **4.2MB → 106.6MB over 6 consecutive autosim years**;
+  marginal growth *decelerating* (+38/+18/+13/+14/+11/+9 MB/yr). Corrected
+  steady-state ≈ **~10MB/year** → 25-year sim ≈ 250–300MB serialized.
+- yr-1 composition (42.3MB): rikishi 18.3, narrative 11.1, oyakata 4.3,
+  recruitment 4.2, history 1.8, historicalRikishi 0.49.
+- Persistent growth drivers: (1) permanent-population accumulation (person
+  identities, oyakata, candidates — structurally referenced by history);
+  (2) `rivalriesState.pairs` — 17,613 entries by yr6, growing ~+2k/year
+  with **no cleanup even after both members retire** — the clearest
+  mechanical accumulation; (3) durable-event tail in the capped log (slow).
+- Per-rikishi `history`/`h2h` are NOT the active-map drivers they appeared
+  to be: retirement already cold-stores full career records
+  (`archiveRikishiToColdStorage` / `loadFullRikishiRecord`; year-end
+  summarization in `processRetirements`), and world-level ledgers are
+  capped at `HISTORY_MAX_ENTRIES=500` via `boundHistoryArrays`.
+- Probe harness exists: `scripts/measure/probe-memory-attribution.ts`.
+
+**Decision questions:**
+
+1. **Cold rivalry pairs** — prune dead pairs, archive-summarize them, or
+   retain all? Do any consumers (matchmaking/media/HOF/rivalry UI) need
+   retired-pair data? (Consumer audit is part of the first slice.)
+2. **Permanent-population retention** — which entity classes must stay
+   live vs cold-referenceable as the decades accumulate?
+3. **Durable-event retention** — what do folk memory / career
+   retrospectives actually need, given cold storage already exists?
+
+**Constraints:** any implementation is test-first, determinism-preserving
+(seeded-RNG call order and Map iteration order are load-bearing), and
+save-format-versioned; cold-storage infrastructure already exists
+(`opfsArchiveService`/`electronArchiveService`) so retrieval surfaces are
+an integration question, not new infrastructure. Nothing ships before the
+user decision. **First implementation slice after decision:** extend the
+probe per-section + consumer audit of retired-pair/retired-entity readers,
+then the chosen retention policy behind invariant characterization tests.
 
 ## Horizon expansions (deliberately out of the actionable backlog)
 
@@ -1007,7 +1106,23 @@ optional scope: further local/custom breadth (e.g. event-driven texture
 like the Tomioka Hachiman yokozuna name-carving, which belongs to the
 promotion surface rather than the calendar), still open-ended content work.
 
-### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22
+### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22 — re-evaluate post zero-TS6
+
+**2026-12-24 re-evaluation note:** this item was framed around
+typescript-eslint's `no-unsafe-assignment`/`member-access`/`call`/`argument`
+family under the eslint toolchain — **which no longer exists** (removed in
+the zero-TS6 migration). The migration's strict-gate burn-down fixed 265
+type-aware warnings verbatim across overlapping families (86
+floating-promises, 88 unbound-method, 69 no-base-to-string, implied-eval,
+await-thenable, void-operator, template-expressions, sort-compare — all at
+zero findings repo-wide under `lint:strict`). The original rationale —
+ratchet cost exceeds value over the strict-compiler surface — is now
+*stronger*: native tsc v7 `--build --force` plus the oxlint type-aware
+gate both enforce overlapping ground. Re-evaluation, when it happens,
+must be framed in terms of what the tsrs type-aware backend actually
+offers (the typescript-eslint rule names do not map 1:1) and whether any
+concrete defect class has emerged that current gates miss. Original
+framing preserved below.
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
 (Phase 6B residual). Type-aware linting was benchmarked per plan
@@ -1032,6 +1147,12 @@ treat as human review, never codemod.
 
 ## Watch items (no scheduled work)
 
+- **Worker-bundle non-narrative weight** (registered 2026-12-24 from the D4
+  closure): with narrative relocation off the table, future bundle pressure
+  pivots to non-narrative composition — engine/npc 120.2kB,
+  engine/bout-physics/kimarite 117.6kB, engine/generation 93.1kB. Post
+  re-baseline headroom is ~150kB at ~3kB/day growth (months of runway) —
+  monitor the bundleBudget gate; no work scheduled.
 - **Late-run NPC wealth accumulation**: post-repair 25-year validation shows
   average funds ~¥91M with zero insolvency by the 2040s. Early/mid-game
   tension is intact (1–5 insolvent/yr in the player-relevant first decade),
@@ -1297,6 +1418,29 @@ stable-lords repo, not Basho/sumo:
 - `plan-b7cf011ba247ef81` — horse-scan performance batch
 - `plan-ea87b14930e7302c` — horse live-race snapshots/TODO tooling
 
+## 2026-12-24 session-plan sweep disposition
+
+Six active Basho plans in `~/.devin/plans/` reviewed at HEAD `18903707c`.
+Completion was verified against commit ancestry (`git merge-base
+--is-ancestor`), file/test presence, and live gate state — not by trusting
+closeout notes. All six verified complete or closed; archived verbatim to
+`docs/plans/archive/` (SHA-256 byte-verified copies also in
+`~/.devin/plans/archive/` per the two-destination convention) and the
+originals removed from the active directory. The archive now holds 23
+plans; the manifest in `docs/plans/megaplan.md` §7 was updated in the same
+sweep.
+
+| Plan | Scope | Disposition |
+| --- | --- | --- |
+| `plan-28e26b6ce823ca03` | Zero-TS6 migration — oxlint+tsrs replaces eslint, TS7 AST adapter, ts-morph/stryker-checker removal, typescript@7.1.2 canonical, type-aware warning burn-down | **Complete, archived.** Completion record inside the plan; all phase commits `9bbd8edba`…`18903707c` in ancestry; gates green at HEAD (typecheck/lint/perf/e2e); lint exit 0 zero findings; 12,830 tests passing. |
+| `plan-ea229c055093c7be` | E2E smoke repair — type-complete standalone narrative world + harness repairs | **Complete, archived.** `422ecab4a` in ancestry; standalone-world file present; e2e gate green at HEAD (`18903707c`). |
+| `plan-43714ae0040655f5` | Data-structure/O(N×M) audit remediation + toolchain refresh | **Complete, archived.** Test-first oracle `a6ba90c4c` plus implementation commits `83164c351` (per-day BoutDayContext), `47d10a025` (bard multiset lanes), `e4c0eb5cd` (torikumi day index), `5af2e0706` (deferred entity search) all in ancestry. |
+| `plan-41432472a2e937b7` | tsconfig review validation | **Complete, archived.** Hygiene commit `30ed12986` (vitest/globals scoping + Electron isolation) in ancestry. |
+| `plan-3a8b6d5b43753956` | Session-plan sweep (2026-12-22) | **Complete, archived.** Its outputs verified in-repo: D18–D21 sections exist in this register; the prior archive copies it hash-verified are present in both archives. |
+| `plan-1fc6e2650ff47190` | D4 narrative-relocation design | **Closed, archived as `plan-1fc6e2650ff47190-d4.md`.** Program closed by user decision 2026-12-23 (`e9bf8df77`): events phase landed (`ab39a7e82`), bout relocation declined. **Collision note:** the bare filename was already taken in both archives by the *different* original test-honesty plan (SHA `7e394f0469726eba` vs this plan's `783221e03c7c471f`) — the `-d4` suffix is the collision-safe rename convention; no history was rewritten. Future collisions should use the same `-<tag>` suffix pattern. |
+| `plan-c36c4707a4fabcce` | BUG-017 scandal-system harmonization — movie-studio/talent game | **Ignored again — different repo.** Left untouched in `~/.devin/plans/` (same verdict as the 2026-12-22 sweep). |
+| `plan-e3d18612c1759522` | Megaplan reprioritization + full consistency sweep (this task) | **Excluded** — active session plan, archived when its own work completes. |
+
 ## 2026-12-22 session-plan sweep disposition
 
 Three active plans in `~/.devin/plans/` reviewed. Completion was verified
@@ -1345,6 +1489,14 @@ V22 top-8 plan. Treat the row below as historical provenance only.
 
 - Stable-lords/arena plans (MEGAPLAN V25–V31, horses, warriors, tourney
   classes, secret-scan fix, backlog audit) remain outside this repo.
-- `docs/plans/megaplan.md` §3 is the long-lived deferred register; keep this
-  file and that section consistent when items are opened or closed.
+- Division of roles (post-2026-12-24 rewrite): `docs/plans/megaplan.md` is
+  the **priority dashboard and index**; this file is the **detailed
+  deferred-item ledger**. Keep the priority tables in both consistent when
+  items are opened, closed, or re-tiered.
 - Live bug work belongs in `docs/audit/bug-registry-v22.md`, not here.
+- The P0 slow-suite triage lane in the priority table is the entry point
+  for the red nightly tier — its output decides whether each signal
+  becomes a bug-registry entry, a test fix, a calibration workstream, or
+  documented noise. Do not let measurement-driven items (D18 calibration
+  evidence especially) treat the slow tier as a signoff surface while it
+  is red.
