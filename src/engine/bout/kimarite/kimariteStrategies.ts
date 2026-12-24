@@ -48,6 +48,12 @@ import {
   ABISETAOSHI_WINNER_FORWARD_LOAD,
   ABISETAOSHI_VICTIM_BACK_ARCH_MAX,
   TSURIDASHI_WEIGHT_DOMINANCE,
+  KIMEDASHI_ESCALATION_CAP,
+  KIMEDASHI_ESCALATION_EXPONENT,
+  ABISETAOSHI_ESCALATION_CAP,
+  ABISETAOSHI_ESCALATION_EXPONENT,
+  ABISETAOSHI_ARCH_START,
+  ABISETAOSHI_ARCH_FULL,
 } from "@/constants/engine/kimarite";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -89,6 +95,22 @@ export interface KimariteStrategy {
     wSide: "east" | "west",
     lSide: "east" | "west"
   ) => boolean;
+  /** D18 state-conditional finish escalation — optional pure hook returning
+   * a weight multiplier from live bout state, applied AFTER the full
+   * existing multiplier stack in weightStrategies. The finish's frequency
+   * keys on how deeply its physical substrate is established (the arm-lock
+   * integrator for kimedashi, victim arch depth for abisetaoshi) rather
+   * than the instantaneous window gate alone. Must be pure: no rng
+   * consumption, no state mutation. Strategies without the hook weight
+   * exactly as before. */
+  stateEscalation?: (
+    w: Rikishi,
+    l: Rikishi,
+    ctx: SpatialBoutContext,
+    st: EngineStateV2,
+    wSide: "east" | "west",
+    lSide: "east" | "west"
+  ) => number;
 }
 
 const edgeDistance = (ctx: SpatialBoutContext, side: "east" | "west") =>
@@ -315,6 +337,18 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
       // onto the trailing leg. Upright victims being walked out belong to
       // the force-out finishes.
       leadLegLoad(ctx, lSide) <= ABISETAOSHI_VICTIM_BACK_ARCH_MAX,
+    // D18: escalation keys on victim arch depth — how far the victim is
+    // bent backward (negative forwardLean) — ramping through the arching
+    // band. Census evidence (d18-lock-census.md): moderate arch outnumbers
+    // deep arch 4:1 inside accepted windows, so the curve lifts the band
+    // progressively while barely-arched victims stay near-neutral.
+    stateEscalation: (_w, _l, _ctx, st, _wSide, lSide) => {
+      const victimBody = lSide === "east" ? st.east : st.west;
+      const arch = Math.max(0, -victimBody.forwardLean);
+      const span = ABISETAOSHI_ARCH_FULL - ABISETAOSHI_ARCH_START;
+      const t = Math.max(0, Math.min(1, (arch - ABISETAOSHI_ARCH_START) / span));
+      return 1 + (ABISETAOSHI_ESCALATION_CAP - 1) * Math.pow(t, ABISETAOSHI_ESCALATION_EXPONENT);
+    },
   },
 
   // =========================================================================
@@ -549,6 +583,15 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
       // cannot lock. Mirrors the terminal-path grip keying
       ((wSide === "east" ? ctx.eastGrip : ctx.westGrip) === "shitate" ||
         (wSide === "east" ? ctx.eastGrip : ctx.westGrip) === "morozashi"),
+    // D18: the finish's frequency keys on how deeply the arm lock is
+    // ESTABLISHED — the leaky integrator over inside-depth grip work — not
+    // the instantaneous window alone. Steep curve: marginal inside work
+    // stays frequency-ordered (no dishonest production), full establishment
+    // dominates even yorikiri's static weight advantage.
+    stateEscalation: (_w, _l, ctx, _st, wSide) => {
+      const lock = wSide === "east" ? ctx.eastArmLock ?? 0 : ctx.westArmLock ?? 0;
+      return 1 + (KIMEDASHI_ESCALATION_CAP - 1) * Math.pow(lock, KIMEDASHI_ESCALATION_EXPONENT);
+    },
   },
   {
     id: "kimetaoshi",

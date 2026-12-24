@@ -72,6 +72,7 @@ function weightStrategies(
   defender: Rikishi,
   side: "east" | "west",
   st: EngineStateV2,
+  ctx: SpatialBoutContext,
   division: Division | undefined,
   effectiveMeta: KimariteMeta,
   tactics?: SideTactics
@@ -148,6 +149,16 @@ function weightStrategies(
     const defenderTech = defender.stats?.technique ?? KIMARITE_DEFAULT_STAT;
     if (tacticalFamily === "push" && defenderTech < LOW_TECHNIQUE_THRESHOLD) {
       weight *= PUSH_LOW_TECH_BOOST;
+    }
+
+    // D18 state-conditional finish escalation — applied AFTER the full
+    // existing multiplier stack so the hook scales the technique's final
+    // competitive weight. The hook is pure (no rng, no mutation) and keys
+    // on physical substrate establishment, so rng draw counts are invariant
+    // — escalation changes weights, never applicability or draw order.
+    if (s.stateEscalation) {
+      const lSide = side === "east" ? "west" : "east";
+      weight *= s.stateEscalation(attacker, defender, ctx, st, side, lSide);
     }
 
     totalWeight += weight;
@@ -462,6 +473,7 @@ function evaluateSideAttempt(
     defender,
     side,
     st,
+    ctx,
     division,
     effectiveMeta,
     tactics

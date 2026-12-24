@@ -12,27 +12,32 @@
  * Mechanism contract under test:
  *  - strategies may carry an optional `stateEscalation` hook returning a
  *    weight multiplier from live bout state; strategies without it weight
- *    exactly as before (neutral default);
+ *    exactly as before (neutral default — pinned exactly);
  *  - escalation applies AFTER the full existing multiplier stack
- *    (division/meta/tone/tactic/favored/archetype/grip) — multiplication
- *    order is pinned because reordering is behaviorally invisible in
- *    single-factor tests;
+ *    (division/meta/tone/tactic/favored/archetype/grip);
  *  - a fully-established lock flips kimedashi to dominance over yorikiri
  *    (the inversion the mechanism exists to create); marginal inside states
  *    keep the pre-escalation frequency ordering (no dishonest production);
  *  - abisetaoshi mirrors: deeply-arched victim + forward-invested winner
- *    flips selection from kimetaoshi (the crush-family competitor);
- *  - hooks are pure — no rng consumption, no state mutation;
+ *    flips selection from kimetaoshi (the crush-family competitor, which
+ *    holds the static edge 40:25);
+ *  - hooks never leak: scenarios where no hook-carrying technique applies
+ *    are bit-exact invariant to lock state;
  *  - east/west position invariance (documented asymmetry-bug history).
  *
  * RED verification: every test fails pre-implementation — no strategy carries
- * the hook and weightStrategies applies no escalation, so dominance shares
- * sit at the flat-static-rate ordering (yorikiri's ~59x weight advantage).
+ * the hook and weightStrategies applies no escalation, so selection shares
+ * sit at the flat static ordering (yorikiri outweighs kimedashi ~47x inside
+ * makuuchi; kimetaoshi outweighs abisetaoshi 1.6x).
  *
  * Measurement approach: seeded-rng sampling. Each trial uses a fresh
- * SeededRNG(`sweep-N`) so the test is deterministic across runs while the
- * outcome distribution over N seeds measures true selection shares through
- * the real rng stream — no reversed draw-order algebra assumptions.
+ * SeededRNG(`sweep-N`) — deterministic across runs — while the outcome
+ * distribution over N seeds measures true selection shares through the real
+ * rng stream with no reversed draw-order algebra. The midfight gate (~0.15)
+ * scales all outcomes uniformly, so trials must number in the thousands for
+ * statistical power: at 2000 trials expect ~300 selections, share stddev
+ * ~2-3% — the 0.7 dominance threshold sits many sigma from both the RED
+ * baseline and the inversion target.
  */
 import { describe, it, expect } from "vitest";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
@@ -48,11 +53,15 @@ import {
   KIMEDASHI_ESCALATION_CAP,
   ABISETAOSHI_ESCALATION_CAP,
 } from "@/constants/engine/kimarite";
-import type { BeltBattleState, HandGrip, EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
-import type { BoutLogEntry } from "@/engine/types/basho";
+import type {
+  BeltBattleState,
+  HandGrip,
+  EngineStateV2,
+  PushBattleState,
+} from "@/engine/types/combat-spatial";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-const TRIALS = 200;
+const TRIALS = 2000;
 
 function insideGrip(strength = 1): HandGrip {
   return { armReach: 0.3, isInside: true, leverArm: 0.4, gripStrength: strength, isBlocked: false };
@@ -62,19 +71,19 @@ function outsideGrip(strength = 1): HandGrip {
   return { armReach: 0.08, isInside: false, leverArm: 0.24, gripStrength: strength, isBlocked: false };
 }
 
-function attackerRikishi(id: string): Rikishi {
+function strongRikishi(id: string): Rikishi {
   return createRikishiFixture(id, {
     stats: { power: 80, speed: 50, balance: 50, technique: 50, mental: 50, stamina: 90 },
   });
 }
 
-function defenderRikishi(id: string): Rikishi {
+function averageRikishi(id: string): Rikishi {
   return createRikishiFixture(id, {
     stats: { power: 50, speed: 50, balance: 50, technique: 50, mental: 50, stamina: 90 },
   });
 }
 
-interface EdgeScenario {
+interface Scenario {
   east: Rikishi;
   west: Rikishi;
   st: EngineStateV2;
@@ -86,18 +95,19 @@ interface EdgeScenario {
  * East attacking west toward −x: west (victim) parked just inside the −x
  * tawara, east deep double-inside with torque dominance. East's applicable
  * set includes both yorikiri (victim at edge + torque advantage) and
- * kimedashi (morozashi inside lock grip); `armLock` sets the establishment
- * integrator level.
+ * kimedashi (morozashi inside lock grip, power 80 ≥ 65 tier); `armLock`
+ * sets the establishment integrator level. Grip class is parameterizable so
+ * the no-leak pin can close kimedashi's window with uwate.
  */
-function edgeLockScenario(armLock: number): EdgeScenario {
-  const east = attackerRikishi("east");
-  const west = defenderRikishi("west");
+function edgeLockScenario(armLock: number, eastGripClass: "morozashi" | "uwate" = "morozashi"): Scenario {
+  const east = strongRikishi("east");
+  const west = averageRikishi("west");
   const belt = makeBeltBattleState({
     eastLeft: insideGrip(),
     eastRight: insideGrip(),
     westLeft: outsideGrip(),
     westRight: outsideGrip(),
-    eastGripClass: "morozashi",
+    eastGripClass,
     westGripClass: "outside",
     eastDepth: "deep",
     westDepth: "standard",
@@ -122,14 +132,16 @@ function edgeLockScenario(armLock: number): EdgeScenario {
 }
 
 /**
- * Center-ring crush scenario: victim upright-positioned mid-ring but deeply
- * backward-arched (negative forwardLean pours weight onto the trailing leg),
- * winner forward-invested. Both kimetaoshi (victim leaning compromised
- * mid-ring) and abisetaoshi (winner-forward + victim-arch clauses) apply.
+ * Center-ring crush scenario: victim mid-ring but backward-arched (negative
+ * forwardLean pours weight onto the trailing leg), winner forward-invested.
+ * Victim cogOffset 0.17 → derived balance 66, inside both crush gates
+ * (kimetaoshi ≤ 70, abisetaoshi ≤ 74) but below the fall threshold. Both
+ * kimetaoshi and abisetaoshi apply whenever the winner/victim load clauses
+ * admit the latter.
  */
-function crushScenario(opts: { winnerLean: number; victimLean: number }): EdgeScenario {
-  const east = attackerRikishi("east");
-  const west = defenderRikishi("west");
+function crushScenario(opts: { winnerLean: number; victimLean: number }): Scenario {
+  const east = strongRikishi("east");
+  const west = averageRikishi("west");
   const belt = makeBeltBattleState({
     eastLeft: insideGrip(),
     eastRight: insideGrip(),
@@ -151,18 +163,23 @@ function crushScenario(opts: { winnerLean: number; victimLean: number }): EdgeSc
   const st = makeEngineStateV2({
     tick: 12,
     east: makePhysicalBody({ x: -0.5, leadingFootX: -0.5, forwardLean: opts.winnerLean }),
-    west: makePhysicalBody({ x: -1.3, leadingFootX: -1.3, forwardLean: opts.victimLean, cogOffset: 0.12 }),
+    west: makePhysicalBody({
+      x: -1.3,
+      leadingFootX: -1.3,
+      forwardLean: opts.victimLean,
+      cogOffset: 0.17,
+    }),
   });
   st.phase = { tag: "belt_battle", state: belt, push };
   return { east, west, st, belt, push };
 }
 
 /**
- * Outcome distribution over seeded trials. Returns counts keyed by
- * technique id for EAST-attacker outcomes (west-attacker outcomes are
- * counted under "west:*" so the conditioning is explicit).
+ * Outcome distribution over seeded trials. Counts keyed by technique id for
+ * EAST-attacker outcomes; west-attacker outcomes are counted under
+ * "west:<id>" so conditioning on the attacker is explicit.
  */
-function outcomeDistribution(scenario: () => EdgeScenario, trials = TRIALS): Record<string, number> {
+function outcomeDistribution(scenario: () => Scenario, trials = TRIALS): Record<string, number> {
   const counts: Record<string, number> = {};
   for (let i = 0; i < trials; i++) {
     const fx = scenario();
@@ -181,8 +198,7 @@ function outcomeDistribution(scenario: () => EdgeScenario, trials = TRIALS): Rec
       counts["none"] = (counts["none"] ?? 0) + 1;
       continue;
     }
-    const winnerIsEast = result.winner === fx.east.id || result.winnerSide === "east";
-    const key = winnerIsEast ? result.technique : `west:${result.technique}`;
+    const key = result.side === "east" ? result.technique : `west:${result.technique}`;
     counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
@@ -198,21 +214,17 @@ function share(counts: Record<string, number>, a: string, b: string): number {
 describe("kimedashi escalation — dominance inversion", () => {
   it("a fully-established lock flips kimedashi to dominance over yorikiri", () => {
     const counts = outcomeDistribution(() => edgeLockScenario(1.0));
-    // The mechanism's raison d'être: at full establishment, the static
-    // frequency ordering (yorikiri dominant by ~59x weight) inverts.
+    expect(counts["kimedashi"] ?? 0).toBeGreaterThan(0);
     expect(share(counts, "kimedashi", "yorikiri")).toBeGreaterThan(0.7);
   });
 
   it("a marginal lock state preserves the pre-escalation frequency ordering — no dishonest production", () => {
     const counts = outcomeDistribution(() => edgeLockScenario(0.15));
-    // Marginal inside work must NOT produce the finish — yorikiri stays
-    // dominant, matching the honest physics of a half-worked clamp.
+    expect(counts["yorikiri"] ?? 0).toBeGreaterThan(0);
     expect(share(counts, "kimedashi", "yorikiri")).toBeLessThan(0.5);
   });
 
-  it("zero establishment is exactly neutral — identical distribution to a no-hook baseline", () => {
-    // At armLock 0 the escalation curve must return exactly 1, so the share
-    // equals the flat-static ordering. Pin: kimedashi share stays small.
+  it("zero establishment is exactly neutral — the flat static ordering holds", () => {
     const counts = outcomeDistribution(() => edgeLockScenario(0));
     expect(share(counts, "kimedashi", "yorikiri")).toBeLessThan(0.15);
   });
@@ -231,11 +243,12 @@ describe("kimedashi escalation — dominance inversion", () => {
 
 describe("kimedashi escalation — position invariance", () => {
   it("west-attacker mirror of the fully-established lock produces the same dominance", () => {
-    // Mirror construction: west deep double-inside fully locked, east victim
-    // parked at the +x edge.
-    const mirror = (): EdgeScenario => {
-      const fx = edgeLockScenario(1.0);
-      // swap roles: rebuild with west as the locking attacker
+    // Mirror construction: west is the strong deep double-inside locker,
+    // east the victim parked at the +x edge. Stats must mirror too —
+    // kimedashi's power tier (≥65) is winner-side.
+    const mirror = (): Scenario => {
+      const east = averageRikishi("east");
+      const west = strongRikishi("west");
       const belt = makeBeltBattleState({
         westLeft: insideGrip(),
         westRight: insideGrip(),
@@ -262,7 +275,7 @@ describe("kimedashi escalation — position invariance", () => {
         east: makePhysicalBody({ x: 3.6, leadingFootX: 3.6, cogOffset: 0.05 }),
       });
       st.phase = { tag: "belt_battle", state: belt, push };
-      return { east: fx.east, west: fx.west, st, belt, push };
+      return { east, west, st, belt, push };
     };
     const counts = outcomeDistribution(mirror);
     const westKimedashi = counts["west:kimedashi"] ?? 0;
@@ -274,53 +287,63 @@ describe("kimedashi escalation — position invariance", () => {
 
 describe("abisetaoshi escalation — crush-family inversion", () => {
   it("deeply-arched victim + forward-invested winner flips abisetaoshi over kimetaoshi", () => {
-    // Winner forward load: lean 0.12 / spread 0.4 → 0.8. Victim deep arch:
-    // lean −0.1 / spread 0.4 → 0.25 — arched backward like a bow.
+    // Winner forward load: 0.5 + 0.12/0.4 = 0.8 (≥ 0.65 clause). Victim deep
+    // arch: 0.5 − 0.1/0.4 = 0.25 (≤ 0.45 clause) — arched backward like a bow.
     const counts = outcomeDistribution(() =>
       crushScenario({ winnerLean: 0.12, victimLean: -0.1 })
     );
+    expect(counts["abisetaoshi"] ?? 0).toBeGreaterThan(0);
     expect(share(counts, "abisetaoshi", "kimetaoshi")).toBeGreaterThan(0.6);
   });
 
-  it("marginal arch states preserve the crush-family ordering", () => {
-    // Victim barely backward (load ~0.5) — upright-ish victims being crushed
-    // belong to kimetaoshi, not the bow-arch crush.
+  it("a victim barely inside the arch window keeps the kimetaoshi ordering — the curve stays honest at the margin", () => {
+    // Victim load 0.5 − 0.03/0.4 = 0.425 — inside the ≤0.45 clause but at
+    // its edge: the crush-window composition admits abisetaoshi yet the arch
+    // is marginal, so escalation must stay modest and kimetaoshi's static
+    // edge (40:25) preserved.
     const counts = outcomeDistribution(() =>
-      crushScenario({ winnerLean: 0.12, victimLean: 0.0 })
+      crushScenario({ winnerLean: 0.12, victimLean: -0.03 })
     );
     expect(share(counts, "abisetaoshi", "kimetaoshi")).toBeLessThan(0.5);
   });
 });
 
 describe("escalation mechanism — structural pins", () => {
-  it("neutral default: strategies without the hook weight exactly as before", () => {
-    // yorikiri carries no stateEscalation hook — its weight inside a fixed
-    // scenario must be invariant to arm-lock state (the escalation only
-    // touches hook-carrying strategies). Pin: yorikiri-vs-oshidashi-style
-    // relative ordering does not shift with lock depth. Operational pin:
-    // marginal-vs-full lock changes ONLY the kimedashi share — the ratio of
-    // yorikiri outcomes to non-family outcomes stays flat.
-    const marginal = outcomeDistribution(() => edgeLockScenario(0.15));
-    const full = outcomeDistribution(() => edgeLockScenario(1.0));
-    // If escalation leaked into non-hook strategies, yorikiri's absolute
-    // production would shift independent of the kimedashi inversion.
-    const yM = marginal["yorikiri"] ?? 0;
-    const yF = full["yorikiri"] ?? 0;
-    // Absolute yorikiri counts may drop as kimedashi wins the competition —
-    // the structural pin is on the ordering test above; here we assert the
-    // mechanism didn't NaN or zero the distribution.
-    expect(yM + yF).toBeGreaterThan(0);
+  it("no leak: lock-state variation is bit-exact invariant when no hook-carrying technique applies", () => {
+    // uwate grips the belt/back — kimedashi's inside-arm-lock condition
+    // fails, so no escalation-carrying technique is in either side's
+    // applicable set. Varying the lock integrator must then change NOTHING:
+    // identical outcomes seed-by-seed. This is the exact neutral-default
+    // pin — escalation can never leak outside the hook.
+    const run = (lock: number): (string | null)[] => {
+      const out: (string | null)[] = [];
+      for (let i = 0; i < 400; i++) {
+        const fx = edgeLockScenario(lock, "uwate");
+        const rng = new SeededRNG(`leak-${i}`);
+        const result = evaluateKimariteAttempt(
+          fx.east,
+          fx.west,
+          fx.push,
+          fx.belt,
+          fx.st,
+          rng,
+          "makuuchi",
+          { tone: "classic", drift: {} }
+        );
+        out.push(result ? `${result.side}:${result.technique}` : null);
+      }
+      return out;
+    };
+    expect(run(1.0)).toEqual(run(0));
   });
 
   it("escalation applies after the existing multiplier stack — favored-kimarite interaction", () => {
-    // Multiplicative-ordering pin (V27d): a favored-kimarite boost on
-    // yorikiri must scale yorikiri's weight BEFORE the kimedashi escalation
-    // multiplier is applied to kimedashi — the ordering is invisible in
-    // single-factor tests but changes outcomes when both factors act. The
-    // behavioral pin: even with yorikiri favored, full establishment still
-    // dominates (the cap magnitude is sized to overcome realistic stacked
-    // multipliers — V21 arithmetic).
-    const favored = (): EdgeScenario => {
+    // Multiplicative-ordering pin (V27d): yorikiri favored boosts its weight
+    // 1.5x BEFORE the kimedashi escalation applies — the behavioral pin:
+    // even with yorikiri favored, full establishment still dominates because
+    // the cap magnitude is sized to overcome realistic stacked multipliers
+    // (yorikiri favored: 2368 × 1.5 = 3552 vs kimedashi cap escalation).
+    const favored = (): Scenario => {
       const fx = edgeLockScenario(1.0);
       fx.east.favoredKimarite = ["yorikiri"];
       return fx;
@@ -329,13 +352,11 @@ describe("escalation mechanism — structural pins", () => {
     expect(share(counts, "kimedashi", "yorikiri")).toBeGreaterThan(0.5);
   });
 
-  it("both-sides-established interaction: side-pick weighting reflects both lock states", () => {
-    // V27c: both attackers fully established — the scenario is symmetric in
-    // lock quality but asymmetric in position (west victim at edge). The
-    // east attacker's kimedashi must still dominate its own competition;
-    // the mechanism must not cross-contaminate sides (east's escalation
-    // keyed on east's lock, never west's).
-    const both = (): EdgeScenario => {
+  it("both-sides-established interaction: no cross-contamination of side-keyed escalation", () => {
+    // V27c: west ALSO fully established. East's escalation must key on
+    // east's lock only — east's kimedashi dominance is unchanged by west's
+    // lock state. (West's own outcomes are conditioned out of the share.)
+    const both = (): Scenario => {
       const fx = edgeLockScenario(1.0);
       fx.belt.westArmLock = 1.0;
       return fx;
@@ -345,14 +366,14 @@ describe("escalation mechanism — structural pins", () => {
   });
 
   it("escalation constants are sized per the V21 arithmetic — cap magnitude dominates realistic multiplier stacks", () => {
-    // Constants-relationship guard: the kimedashi cap must be order ~500x
-    // (yorikiri's static weight advantage is ~59x; ~90% dominance needs an
-    // order of magnitude beyond it) and abisetaoshi's an order below.
+    // Constants-relationship guard: yorikiri's static weight advantage over
+    // kimedashi inside makuuchi is ~47x (2960 × 0.8 kihon-penalty vs 50);
+    // ~90% dominance needs an order of magnitude beyond it — cap order
+    // ~500x. Abisetaoshi's crush-family gap is 1.6x, so its cap sits an
+    // order below. This guards the arithmetic, not behavior — it fails if
+    // someone rebalances the caps away from the census-derived sizing.
     expect(KIMEDASHI_ESCALATION_CAP).toBeGreaterThanOrEqual(200);
     expect(ABISETAOSHI_ESCALATION_CAP).toBeGreaterThanOrEqual(20);
     expect(ABISETAOSHI_ESCALATION_CAP).toBeLessThan(KIMEDASHI_ESCALATION_CAP);
   });
 });
-
-// Referenced types surface in scenario construction only.
-void (0 as unknown as BoutLogEntry);

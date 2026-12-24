@@ -166,6 +166,34 @@ export const ABISETAOSHI_WINNER_FORWARD_LOAD = 0.65;
  * lean forward pre-terminally, so the backward arch is the substrate's only
  * deep-compromise representation. */
 export const ABISETAOSHI_VICTIM_BACK_ARCH_MAX = 0.45;
+
+// --- D18 state-conditional finish escalation ---
+/** kimedashi escalation cap — the weight multiplier at full arm-lock
+ * establishment. Sizing arithmetic (d18-lock-census.md): yorikiri's static
+ * in-window advantage is ~47x (2960 target weight x 0.8 makuuchi kihon
+ * penalty vs kimedashi's 50); ~90% head-to-head dominance needs an order
+ * beyond it — 500x. The cap is large by necessity; the curve exponent is
+ * what keeps marginal states frequency-ordered. */
+export const KIMEDASHI_ESCALATION_CAP = 500;
+/** kimedashi escalation curve exponent — steep so marginal inside work
+ * stays honest: at lock 0.3 the multiplier is ~14x, still losing to
+ * yorikiri's 47x static edge; dominance emerges past ~0.5 establishment. */
+export const KIMEDASHI_ESCALATION_EXPONENT = 3;
+/** abisetaoshi escalation cap at full victim arch. The crush-family static
+ * gap is small (kimetaoshi 40 vs abisetaoshi 25 — 1.6x) so the cap sits an
+ * order below kimedashi's; deep arch (victim bent like a bow) is a
+ * near-certain crush physically. */
+export const ABISETAOSHI_ESCALATION_CAP = 80;
+/** abisetaoshi escalation curve exponent — ramping through the arching
+ * band (census: moderate arch outnumbers deep arch 4:1 inside accepted
+ * windows) while keeping barely-arched victims honest. */
+export const ABISETAOSHI_ESCALATION_EXPONENT = 3;
+/** Victim backward-lean (negative forwardLean) at which arch escalation
+ * begins — lighter arches stay near-neutral. */
+export const ABISETAOSHI_ARCH_START = 0.03;
+/** Victim backward-lean at which arch escalation saturates — the census
+ * deeparch threshold. */
+export const ABISETAOSHI_ARCH_FULL = 0.1;
 // Refinement history: 0.3 → 0.45 after the 20-basho deep run measured 0.5x
 // target production and the near-miss joint census (abjoint_*) showed the
 // rejected mass concentrated at victim load 0.3-0.45 — the hips-breaking-low
