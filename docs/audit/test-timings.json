@@ -122,8 +122,8 @@
     },
     "fast": {
       "totalDurationMs": 138553,
-      "fileCount": 1372,
-      "testCount": 12831,
+      "fileCount": 1374,
+      "testCount": 12846,
       "files": [
         {
           "file": "tests/unit/meta/testQualityRatchet.test.ts",
@@ -909,6 +909,11 @@
           "file": "tests/unit/engine/tick/weekAdvancement.test.ts",
           "testCount": 4,
           "durationMs": 143
+        },
+        {
+          "file": "tests/unit/engine/tick/advanceCalendarDays.test.ts",
+          "testCount": 7,
+          "durationMs": 142
         },
         {
           "file": "tests/unit/components/dashboard/FinancesWidget.test.tsx",
@@ -4216,11 +4221,6 @@
           "durationMs": 25
         },
         {
-          "file": "tests/unit/engine/tick/welfareTransitions.test.ts",
-          "testCount": 4,
-          "durationMs": 25
-        },
-        {
           "file": "tests/unit/engine/training/v18Eligibility.test.ts",
           "testCount": 13,
           "durationMs": 25
@@ -6224,6 +6224,16 @@
           "file": "tests/unit/presenters/selectors.standings.test.ts",
           "testCount": 7,
           "durationMs": 15
+        },
+        {
+          "file": "tests/unit/engine/tick/phases/phase01_week_health.recovery.test.ts",
+          "testCount": 3,
+          "durationMs": 15
+        },
+        {
+          "file": "tests/unit/engine/tick/welfareTransitions.test.ts",
+          "testCount": 9,
+          "durationMs": 14
         },
         {
           "file": "tests/unit/audit/runtimeSegmentMigration.test.ts",
