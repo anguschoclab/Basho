@@ -88,6 +88,13 @@ export interface SerializedWorld {
   historicalRikishi?: Record<string, unknown>;
   events?: { log?: Array<Record<string, unknown>> };
   meta?: Record<string, unknown>;
+  recruitment?: {
+    talentPool?: {
+      pools?: Record<string, { candidatesVisible?: string[]; candidatesHidden?: string[] }>;
+    };
+  };
+  staff?: Record<string, unknown>;
+  heyas?: Record<string, { id?: string; regionalPresence?: Record<string, number> } | null>;
   [key: string]: unknown;
 }
 
@@ -121,7 +128,7 @@ export interface LiveWorldMeta {
 }
 
 /** Live in-page world handle shape (Maps still live — unlike SerializedWorld). */
-interface LiveWorldHandle {
+export interface LiveWorldHandle {
   seed?: string;
   dayIndexGlobal?: number;
   cyclePhase?: string;
@@ -130,7 +137,8 @@ interface LiveWorldHandle {
   calendar?: { month?: number; currentDay?: number; currentWeek?: number };
   playerHeyaId?: string;
   competition: {
-    basho?: { day?: number; currentDay?: number; matches?: unknown[] } | null;
+    basho?: { day?: number; currentDay?: number; year?: number; matches?: unknown[] } | null;
+    banzuke?: unknown;
     yokozunaVacancyStreak?: number;
   };
   decisions: {
@@ -138,7 +146,13 @@ interface LiveWorldHandle {
     pendingDecisions?: Array<{ id?: string; required?: boolean }>;
   };
   history?: {
-    ledger?: unknown[];
+    ledger?: Array<
+      {
+        nextBanzuke?: unknown;
+        year?: number;
+        bashoNumber?: number;
+      } & Record<string, unknown>
+    >;
     awardLog?: unknown[];
     historyIndex?: { banzukeByBasho?: Record<string, unknown> };
   };
@@ -285,33 +299,38 @@ export async function readWorldSnapshot(page: Page): Promise<SerializedWorld | n
 }
 
 /**
- * Poll the LIVE world until `predicateSrc` (a `(world) => ...` expression)
- * is truthy, then return a full serialized-shaped snapshot. Predicates
+ * Poll the LIVE world until `predicate` is truthy, then return a full
+ * serialized-shaped snapshot. Predicates
  * evaluate in-page against the object (no per-poll serialization), so
  * this neither depends on localStorage quota nor pays an MB-scale parse
  * every 500ms the way the autosave poller did.
  */
-export async function waitForWorld(
+export async function waitForWorld<P = null>(
   page: Page,
-  predicateSrc: string,
-  timeout = 120_000
+  predicate: (world: LiveWorldHandle, param: P) => unknown,
+  timeout = 120_000,
+  param?: P
 ): Promise<SerializedWorld> {
+  // The predicate is a real typechecked function at the callsite. It must
+  // execute inside the browser against the live handle, so its source rides
+  // playwright's own evaluation channel as an expression string — the same
+  // compilation path every page.evaluate(fn) call takes internally. `param`
+  // embeds as a JSON literal (JSON is a subset of JS expression syntax),
+  // replacing the old freehand string interpolation with a typed channel.
+  const predSrc = predicate.toString();
+  const expr = `(() => {
+    const w = window.__BASHO_WORLD__;
+    if (!w) return false;
+    try {
+      return !!(${predSrc})(w, ${JSON.stringify(param ?? null)});
+    } catch {
+      return false;
+    }
+  })()`;
   const deadline = Date.now() + timeout;
   let lastMeta: LiveWorldMeta | null = null;
   while (Date.now() < deadline) {
-    const hit = await page
-      .evaluate((src) => {
-        const w = window.__BASHO_WORLD__;
-        if (!w) return false;
-        try {
-          return !!(
-            new Function("world", `return (${src})(world)`) as (world: LiveWorldHandle) => unknown
-          )(w);
-        } catch {
-          return false;
-        }
-      }, predicateSrc)
-      .catch(() => false);
+    const hit = await page.evaluate(expr).catch(() => false);
     if (hit) {
       const snap = await readWorldSnapshot(page);
       if (snap) return snap;
@@ -329,8 +348,7 @@ export async function waitForWorld(
 }
 
 /**
- * Poll the autosave until `predicateSrc` (a JS expression body evaluated in
- * the page as `(world) => ...` source) returns truthy, then return the world.
+ * Poll the autosave until `predicate` returns truthy, then return the world.
  *
  * Polling is required because autosave can transiently hold a stale
  * pre-resolution world during multi-impact operations (e.g.
@@ -338,21 +356,19 @@ export async function waitForWorld(
  */
 export async function waitForAutosaveWorld(
   page: Page,
-  predicateSrc: string,
+  predicate: (world: SerializedWorld) => unknown,
   timeout = 120_000
 ): Promise<SerializedWorld> {
   // Node-side polling — the stored value is LZ-compressed in the web
-  // fallback, so it can't be parsed inside page.evaluate.
-  const pred = new Function("world", `return (${predicateSrc})(world)`) as (
-    w: SerializedWorld
-  ) => unknown;
+  // fallback, so it can't be parsed inside page.evaluate. The predicate is a
+  // real function called directly in this process; no eval anywhere.
   const deadline = Date.now() + timeout;
   let lastWorld: SerializedWorld | null = null;
   while (Date.now() < deadline) {
     lastWorld = await readAutosaveWorld(page).catch(() => null);
     if (lastWorld) {
       try {
-        if (pred(lastWorld)) return lastWorld;
+        if (predicate(lastWorld)) return lastWorld;
       } catch {
         /* predicate threw — keep polling */
       }
@@ -384,7 +400,7 @@ export async function setWorldSeed(page: Page, seed: string): Promise<void> {
   await page.getByRole("button", { name: /Manual Seed/i }).click();
   await page.getByPlaceholder(/Enter specific world seed/i).fill(seed);
   await page.getByRole("button", { name: /Sync Seed/i }).click();
-  await waitForWorld(page, `(w) => w.seed === ${JSON.stringify(seed)}`, 180_000);
+  await waitForWorld(page, (w, s) => w.seed === s, 180_000, seed);
   await expect(page.locator(".space-y-6 .grid .cursor-pointer").first()).toBeVisible({
     timeout: 60_000,
   });
@@ -752,7 +768,8 @@ async function repairStaleOverlayState(page: Page): Promise<void> {
  * then resolves the blocking dialog and retries.
  */
 async function tryClick(
-  loc: ReturnType<Page["getByRole"]> | ReturnType<Page["locator"]>
+  // both accessors return Locator — the union was a redundant duplicate
+  loc: ReturnType<Page["locator"]>
 ): Promise<boolean> {
   try {
     await loc.click({ timeout: 2_500 });

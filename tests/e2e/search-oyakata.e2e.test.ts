@@ -389,7 +389,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // can outlast it (the line-730 flake this replaces).
   await waitForAutosaveWorld(
     page,
-    `(w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(${JSON.stringify(graftedCid)}) && Object.keys(w.staff ?? {}).length > 0`
+    (w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(graftedCid) && Object.keys(w.staff ?? {}).length > 0
   );
 
   // Pull real entity handles out of the live world (Maps on oyakata/staff,
@@ -566,7 +566,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // reload, however long serialization takes under parallel load.
     await waitForAutosaveWorld(
       page,
-      `(w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(${JSON.stringify(graftedCid2)})`
+      (w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(graftedCid2)
     );
     await page.goto("/dashboard");
     // The goto is a full reload — the world only returns once useRequireWorld
@@ -680,7 +680,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // parallel load (see the graft-#1 flush note above).
   await waitForAutosaveWorld(
     page,
-    `(w) => (w.recruitment?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(${JSON.stringify(fCid)})`
+    (w) => (w.recruitment?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(fCid)
   );
 
   // Below threshold (< 40): foreign prospect must stay hidden from global search.
@@ -735,10 +735,10 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // under parallel load. Serialized heyas are a plain Record.
   await waitForAutosaveWorld(
     page,
-    `(w) => {
+    (w) => {
       const heya = Object.values(w.heyas ?? {}).find((h) => h && h.id === w.playerHeyaId);
       return (heya?.regionalPresence?.Europe ?? 0) >= 40;
-    }`
+    }
   );
 
   await page.goto("/dashboard");

@@ -10,6 +10,7 @@ import {
   setWorldSeed,
   waitForWorld,
 } from "./helpers";
+import type { LiveWorldHandle } from "./helpers";
 
 /**
  * Full Basho Lifecycle E2E
@@ -66,11 +67,11 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // while sitting on the recap. Poll for the post-basho fields; if they
   // never land, finalize + advance a day to force a fresh world update
   // whose autosave still carries all the persisted post-basho state.
-  const postBashoPredicate = `(w) =>
+  const postBashoPredicate = (w: LiveWorldHandle) =>
     Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 &&
     !!w.history.ledger[w.history.ledger.length - 1].nextBanzuke &&
     !!w.competition?.banzuke &&
-    !!w.history.historyIndex`;
+    !!w.history.historyIndex;
   let world;
   try {
     world = await waitForWorld(page, postBashoPredicate, 90_000);
@@ -226,7 +227,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // Game remains usable: interim continues, autosave reflects post-basho world.
   const finalWorld = await waitForWorld(
     page,
-    `(w) => Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 && !w.competition.basho`,
+    (w) => Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 && !w.competition.basho,
     30_000
   );
   expect(finalWorld.cyclePhase).not.toBe("active_basho");

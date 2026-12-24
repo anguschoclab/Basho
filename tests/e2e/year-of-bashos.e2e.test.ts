@@ -11,7 +11,7 @@ import {
   setWorldSeed,
   waitForWorld,
 } from "./helpers";
-import type { SerializedWorld } from "./helpers";
+import type { SerializedWorld, LiveWorldHandle } from "./helpers";
 
 /**
  * Year of Bashos E2E
@@ -172,8 +172,9 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
 
   const startWorld = await waitForWorld(
     page,
-    `(w) => w.seed === ${JSON.stringify(WORLD_SEED)} && w.playerHeyaId`,
-    60_000
+    (w, seed) => w.seed === seed && w.playerHeyaId,
+    60_000,
+    WORLD_SEED
   );
 
   // Baseline rank positions at world gen — the "previous banzuke" for the
@@ -216,19 +217,19 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     // recordBashoHistory can write a transiently stale save mid-impact, so
     // fall back to finalize + one day advance if the publish world never
     // lands in localStorage.
-    const postBashoPredicate = `(w) =>
-      Array.isArray(w.history?.ledger) && w.history.ledger.length >= ${i + 1} &&
-      !!w.history.ledger[${i}] && !!w.history.ledger[${i}].nextBanzuke &&
+    const postBashoPredicate = (w: LiveWorldHandle, i: number) =>
+      Array.isArray(w.history?.ledger) && w.history.ledger.length >= i + 1 &&
+      !!w.history.ledger[i] && !!w.history.ledger[i].nextBanzuke &&
       !!w.competition?.banzuke && !!w.history.historyIndex &&
-      !!w.history.historyIndex.banzukeByBasho[
-        w.history.ledger[${i}].year + "-" + w.history.ledger[${i}].bashoNumber]`;
+      !!w.history.historyIndex.banzukeByBasho?.[
+        w.history.ledger[i].year + "-" + w.history.ledger[i].bashoNumber];
     let world;
     try {
-      world = await waitForWorld(page, postBashoPredicate, 90_000);
+      world = await waitForWorld(page, postBashoPredicate, 90_000, i);
     } catch {
       await finalizeRecap(page);
       await advanceDays(page, 1);
-      world = await waitForWorld(page, postBashoPredicate, 90_000);
+      world = await waitForWorld(page, postBashoPredicate, 90_000, i);
     }
 
     const last = world.history.ledger[i];
@@ -449,10 +450,11 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   await advanceToBasho(page);
   const newYearWorld = await waitForWorld(
     page,
-    `(w) => w.year >= ${startWorld.year + 1} || (w.competition.basho && w.competition.basho.year >= ${
-      startWorld.year + 1
-    })`,
-    120_000
+    (w, year) =>
+      (w.year !== undefined && w.year >= year) ||
+      (w.competition.basho?.year !== undefined && w.competition.basho.year >= year),
+    120_000,
+    startWorld.year + 1
   );
 
   clearInterval(sampler);

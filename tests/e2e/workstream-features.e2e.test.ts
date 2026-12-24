@@ -156,7 +156,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
   }
 
   // ── W J — venue chip: location + dohyo condition in the lede ───────────
-  let world = await waitForWorld(page, `(w) => !!w.competition.basho`, 30_000);
+  let world = await waitForWorld(page, (w) => !!w.competition.basho, 30_000);
   const bashoName = (world.competition.basho?.bashoName ?? "hatsu") as BashoName;
   const venueLocation = BASHO_CALENDAR[bashoName]?.location;
   expect(venueLocation, "basho has a venue location").toBeTruthy();

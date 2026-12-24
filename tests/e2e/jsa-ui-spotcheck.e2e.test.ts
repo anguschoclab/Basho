@@ -107,34 +107,54 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
     await page.waitForTimeout(500);
   }
 
-  const pickBout = (where: string) =>
-    page.evaluate((clause) => {
+  // Browser-side extraction, Node-side filtering: the evaluate body is a
+  // plain typechecked function (no dynamic compilation), and the bout
+  // predicate runs in this process against the extracted rows.
+  interface BoutRow {
+    east: string;
+    west: string;
+    eastDivision: string;
+    westDivision: string;
+    envelopes: number;
+    banners: number;
+  }
+  const pickBout = async (pred: (row: BoutRow) => boolean): Promise<BoutRow | null> => {
+    const rows = await page.evaluate(() => {
       const w = window.__BASHO_WORLD__;
       const b = w?.competition.basho;
-      if (!b || !w?.rikishi) return null;
+      if (!b || !w?.rikishi) return [];
       // The live in-page world keeps rikishi as a real Map (IdMapRuntime) —
       // the serialized-object fallback this once defended can never occur here.
       const get = (id: string) => w.rikishi.get(id);
+      const out: {
+        east: string;
+        west: string;
+        eastDivision: string;
+        westDivision: string;
+        envelopes: number;
+        banners: number;
+      }[] = [];
       for (const m of b.matches) {
         if (m.day !== b.day || !m.result) continue;
         const e = get(m.eastRikishiId);
         const wst = get(m.westRikishiId);
         if (!e?.shikona || !wst?.shikona) continue;
-        const hit = new Function("e", "w", "m", `return (${clause});`)(e, wst, m) as boolean;
-        if (hit) {
-          return {
-            east: e.shikona,
-            west: wst.shikona,
-            envelopes: m.result.kenshoEnvelopes ?? 0,
-            banners: m.result.kenshoBanners?.length ?? 0,
-          };
-        }
+        out.push({
+          east: e.shikona,
+          west: wst.shikona,
+          eastDivision: e.division,
+          westDivision: wst.division,
+          envelopes: m.result.kenshoEnvelopes ?? 0,
+          banners: m.result.kenshoBanners?.length ?? 0,
+        });
       }
-      return null;
-    }, where);
+      return out;
+    });
+    return rows.find(pred) ?? null;
+  };
 
   // ── 2a. Juryo bout: no kensho data recorded, no kensho in the chrome ─
-  const juryoBout = await pickBout(`e.division === "juryo" && w.division === "juryo"`);
+  const juryoBout = await pickBout((r) => r.eastDivision === "juryo" && r.westDivision === "juryo");
   expect(juryoBout, "a completed juryo bout exists on the resolved day").toBeTruthy();
   expect(juryoBout!.envelopes, "juryo bout carries no kensho envelopes").toBe(0);
   expect(juryoBout!.banners, "juryo bout carries no kensho banners").toBe(0);
@@ -157,7 +177,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
 
   // ── 2b. Positive control: a makuuchi bout carrying envelopes ─────────
   const makuuchiBout = await pickBout(
-    `e.division === "makuuchi" && (m.result.kenshoEnvelopes ?? 0) > 0`
+    (r) => r.eastDivision === "makuuchi" && r.envelopes > 0
   );
   if (makuuchiBout) {
     await page
