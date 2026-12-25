@@ -13,6 +13,7 @@ import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { STABLE_TABS } from "@/constants/ui/navigation";
 import type {  } from "@/engine/types/training";
 import { TrainingHeader } from "@/components/training/TrainingHeader";
+import { StableCultureCard } from "@/components/training/StableCultureCard";
 import { BeyaWideRegime } from "@/components/training/BeyaWideRegime";
 import { TrainingAnalytics } from "@/components/training/TrainingAnalytics";
 import { IndividualFocusSlots } from "@/components/training/IndividualFocusSlots";
@@ -65,6 +66,8 @@ export default function TrainingPage() {
 
       <div className="max-w-6xl mx-auto space-y-10 pb-20 animate-in fade-in duration-700">
         <TrainingHeader heya={heya} rikishiList={rikishiList} currentIntensity={currentIntensity} />
+
+        {heya.trainingPhilosophy && <StableCultureCard philosophy={heya.trainingPhilosophy} />}
 
         {encouragementCount > 0 && (
           <p className="text-xs text-muted-foreground">

@@ -41,6 +41,7 @@ import type { Id } from "@/engine/types/common";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import { BASHO_CALENDAR } from "@/engine/calendar/calendar";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
+import { accumulateTrainingCultureFeedback } from "@/engine/legacy/trainingCultureFeedback";
 
 /**
  * Conclude Tournament Competition — handles yusho, prizes, and playoffs.
@@ -121,6 +122,12 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
   const { divisionYushoMap, divisionHadPlayoff, divisionTopCandidates } =
     resolveDivisionPlayoffsBlock(world, basho, builder, playoffMatches);
   emitJusticeDone(world, basho, yusho, builder);
+
+  // W6.5 training-culture emergence — every heya (player included; the parity
+  // invariant) accumulates culture drift from the basho's results against its
+  // actual practice. Yusho confirmation spans makuuchi and every lower division.
+  const yushoWinnerIds = new Set<Id>([yusho, ...Object.values(divisionYushoMap)]);
+  accumulateTrainingCultureFeedback(world, basho, yushoWinnerIds, builder);
 
   const { prizes, impact: prizeImpact } = distributePrizes(world, basho, yusho);
   mergePrizeImpact(builder, prizeImpact);

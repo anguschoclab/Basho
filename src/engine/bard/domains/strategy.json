@@ -4,5 +4,10 @@
     "aggressive": "Aggressive Development",
     "conservative": "Risk Aversion",
     "experimental": "Experimental Training"
+  },
+  "cultures": {
+    "grueling": "Grueling house tradition",
+    "moderate": "The stable way",
+    "scientific": "Scientific method"
   }
 }

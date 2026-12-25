@@ -153,6 +153,16 @@ function surfaceLifecycle(data: Record<string, unknown>): SurfacedRow | null {
       reasoning: txt(data.incident) || "",
     };
   }
+  if (data.status === "culture_shift") {
+    // W6.5 — institutional texture must be visible, never silent: a stable's
+    // training-culture regime shift is exactly the kind of thing sumo
+    // journalism notes ("the house is changing how it trains").
+    return {
+      category: "training",
+      decision: txt(data.description) || "The stable's training culture is shifting",
+      reasoning: "",
+    };
+  }
   if (data.status === "request_granted" || data.status === "request_denied") {
     return {
       category: "rikishi_agency",

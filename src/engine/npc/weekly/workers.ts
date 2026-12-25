@@ -13,6 +13,7 @@ import {
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
 import type { WeeklyContext } from "@/engine/npc/weekly/context";
+import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 
 export interface WorkerProposals {
   trainingProposal: ReturnType<typeof spawnTrainingWorker>;
@@ -28,6 +29,10 @@ export function runWeeklyWorkers(
 ): WorkerProposals {
   const { persona, perception, complianceCap, styleProfile, reasoning } = ctx;
 
+  const heya = world.heyas.get(heyaId);
+  const oyakata = heya ? world.oyakata.get(heya.oyakataId) : undefined;
+  const trainingPhilosophy =
+    heya?.trainingPhilosophy ?? TrainingPhilosophyService.getDefault();
   const trainingCtx: TrainingWorkerContext = {
     perception: rpPerception(perception) as PerceptionSnapshot,
     riskAppetite: persona.riskAppetite,
@@ -37,6 +42,11 @@ export function runWeeklyWorkers(
     philosophy: styleProfile?.philosophy,
     styleBias: persona.styleBias,
     tradition: persona.traits.tradition,
+    archetype:
+      persona.archetype !== "unknown" ? persona.archetype : (oyakata?.archetype ?? "strategist"),
+    trainingPhilosophy,
+    yearsInCharge: oyakata?.yearsInCharge ?? 0,
+    intensityDrift: trainingPhilosophy.intensityDrift ?? 0,
   };
   const trainingProposal = spawnTrainingWorker(trainingCtx);
   reasoning.push(...trainingProposal.reasoning);

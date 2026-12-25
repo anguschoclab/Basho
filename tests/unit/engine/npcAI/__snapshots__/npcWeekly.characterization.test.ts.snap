@@ -3,17 +3,17 @@
 exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing override 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "punishing",
-  "trainingFocus": "technique",
+  "trainingFocus": "speed",
   "recovery": "low",
   "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Developing roster — building technique fundamentals",
+    "[Training Worker] Oyakata's emotional state is driving punishing demands on the roster.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
@@ -32,8 +32,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
-    "[Culture Agent] No rikishi available for cultural observance",
-    "[Lead Review] Oyakata overrides: Ignoring worker caution, imposing punishing intensity due to fury."
+    "[Culture Agent] No rikishi available for cultural observance"
   ],
   "mood": "furious",
   "impact": {
@@ -94,17 +93,17 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
 exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster → full agent layer 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "balanced",
-  "trainingFocus": "technique",
+  "trainingFocus": "speed",
   "recovery": "low",
   "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Developing roster — building technique fundamentals",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
@@ -193,7 +192,7 @@ exports[`makeNPCWeeklyDecision — golden master > heya without oyakata → work
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Standard operational cycle — maintaining balanced development.",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Developing roster — building technique fundamentals",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting"
@@ -211,9 +210,9 @@ exports[`makeNPCWeeklyDecision — golden master > heya without oyakata → work
 exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-risk reduction fires 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "conservative",
-  "trainingFocus": "power",
+  "trainingFocus": "speed",
   "recovery": "high",
   "scoutingPriority": "aggressive",
   "individualProtects": [
@@ -226,7 +225,7 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
   "individualPushes": [],
   "reasoning": [
     "[Training Worker] Stabilizing the roster — 4 wrestlers worn/fragile; reducing intensity to prevent injuries.",
-    "[Focus Worker] Oshi-biased stable — power focus",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Critical health situation — maximum recovery",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Personnel Worker] Protecting 4 wrestler(s) due to health concerns",
@@ -307,9 +306,9 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
 exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect instead of push 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "balanced",
-  "trainingFocus": "power",
+  "trainingFocus": "speed",
   "recovery": "low",
   "scoutingPriority": "aggressive",
   "individualProtects": [
@@ -318,8 +317,8 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Oshi-biased stable — power focus",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
@@ -409,7 +408,7 @@ exports[`makeNPCWeeklyDecision — golden master > missing heya → minimal deci
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Standard operational cycle — maintaining balanced development.",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Developing roster — building technique fundamentals",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting"
@@ -427,9 +426,9 @@ exports[`makeNPCWeeklyDecision — golden master > missing heya → minimal deci
 exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aware pushes 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "intensive",
-  "trainingFocus": "power",
+  "trainingFocus": "speed",
   "recovery": "low",
   "scoutingPriority": "aggressive",
   "individualProtects": [],
@@ -440,8 +439,8 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "r-oz"
   ],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Oshi-biased stable — power focus",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
@@ -523,9 +522,9 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
 exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → develop list 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "balanced",
-  "trainingFocus": "power",
+  "trainingFocus": "speed",
   "recovery": "low",
   "scoutingPriority": "aggressive",
   "individualProtects": [],
@@ -535,8 +534,8 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
   ],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Oshi-biased stable — power focus",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
@@ -616,10 +615,10 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
 exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warnings → intensity reduced 1`] = `
 "{
   "heyaId": "heya-1",
-  "archetype": "technician",
+  "archetype": "strategist",
   "trainingIntensity": "balanced",
-  "trainingFocus": "power",
-  "recovery": "low",
+  "trainingFocus": "speed",
+  "recovery": "high",
   "scoutingPriority": "aggressive",
   "individualProtects": [
     "r-yoko"
@@ -627,9 +626,9 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Balanced Growth cycle — maintaining steady upward trajectory.",
-    "[Focus Worker] Oshi-biased stable — power focus",
-    "[Recovery Worker] Healthy roster — minimal recovery allocation",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
+    "[Focus Worker] Innovator philosophy — speed & agility focus",
+    "[Recovery Worker] Elevated welfare concern — high recovery",
     "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",

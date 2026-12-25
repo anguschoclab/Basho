@@ -160,3 +160,75 @@ describe("projectRivalStables — WS7 rival intel", () => {
     }
   });
 });
+
+// ── W6.5 training-culture perception ─────────────────────────────────────
+// Institutional reputation is public texture in sumo — everyone knows which
+// stables train hard. The insider details (which way results are pushing the
+// culture, whether a regime shift is under way) require scouting coverage,
+// same as archetype/mood. Never raw drift numbers.
+
+describe("W6.5 training-culture perception", () => {
+  function worldWithCulture(opts: { scouted: boolean; drift: number; inTransition?: boolean }) {
+    const oya = createOyakataFixture("o-rival", { heyaId: "h-rival", archetype: "tyrant" });
+    const rivalHeya = createHeyaFixture("h-rival", {
+      oyakataId: "o-rival",
+      trainingPhilosophy: {
+        focusBias: "power",
+        intensityBias: "grueling",
+        recruitmentBias: "domestic",
+        intensityDrift: opts.drift,
+        ...(opts.inTransition
+          ? { targetIntensityBias: "moderate" as const, transitionProgress: 0.25 }
+          : {}),
+      },
+    });
+    const playerHeya = createHeyaFixture("h-player");
+    const world = createWorldFixture({
+      heyas: new Map([
+        ["h-rival", rivalHeya],
+        ["h-player", playerHeya],
+      ]),
+      oyakata: new Map([["o-rival", oya]]),
+      playerHeyaId: "h-player",
+    });
+    if (opts.scouted) {
+      world.recruitment.playerKnowledge = {
+        ...(world.recruitment.playerKnowledge ?? {}),
+        scouting: {
+          cand1: {
+            publicInfo: { heyaId: "h-rival" },
+            timesObserved: 2,
+          },
+        },
+      } as never;
+    }
+    const projection = projectRivalStables(world, [], {});
+    const rival = projection.rivals.find((r) => r.heyaId === "h-rival");
+    if (!rival) throw new Error("rival missing");
+    return rival;
+  }
+
+  it("house-culture reputation is public — visible even without scouting coverage", () => {
+    const rival = worldWithCulture({ scouted: false, drift: 0.3 });
+    expect(rival.cultureLabel).toBe("grueling");
+  });
+
+  it("drift direction is insider knowledge — hidden without coverage, revealed with it", () => {
+    const unscouted = worldWithCulture({ scouted: false, drift: 0.3 });
+    expect(unscouted.cultureDriftDirection).toBeUndefined();
+    const scouted = worldWithCulture({ scouted: true, drift: 0.3 });
+    expect(scouted.cultureDriftDirection).toBe("harsher");
+  });
+
+  it("transition state is insider knowledge", () => {
+    const unscouted = worldWithCulture({ scouted: false, drift: 0, inTransition: true });
+    expect(unscouted.cultureInTransition).toBeUndefined();
+    const scouted = worldWithCulture({ scouted: true, drift: 0, inTransition: true });
+    expect(scouted.cultureInTransition).toBe(true);
+  });
+
+  it("never exposes raw drift numbers — direction words only", () => {
+    const scouted = worldWithCulture({ scouted: true, drift: 0.37 });
+    expect(JSON.stringify(scouted)).not.toContain("0.37");
+  });
+});

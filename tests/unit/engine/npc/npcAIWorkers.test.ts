@@ -55,16 +55,27 @@ function makeRikishiPerception(overrides: Partial<RikishiPerception> = {}): Riki
   };
 }
 
+/** W6.5: synthesis-input fixture defaults. NOTE the corrected scales —
+ *  riskAppetite/welfareDiscipline are 0-1 in production (persona-derived);
+ *  this file's legacy fixtures used a 0-100 scale that passed vacuously
+ *  because every value exceeded every threshold. */
+const SYNTH_DEFAULTS = {
+  archetype: "strategist" as const,
+  trainingPhilosophy: { focusBias: "balanced" as const, intensityBias: "moderate" as const, recruitmentBias: "domestic" as const },
+  yearsInCharge: 0,
+};
+
 // ── spawnTrainingWorker ────────────────────────────────────────────────────
 
 describe("spawnTrainingWorker", () => {
   it("returns conservative intensity when welfare risk is critical", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "critical" }),
-      riskAppetite: 80,
-      welfareDiscipline: 50,
+      riskAppetite: 0.8,
+      welfareDiscipline: 0.9,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("conservative");
@@ -79,10 +90,11 @@ describe("spawnTrainingWorker", () => {
     ];
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ rikishiPerceptions: perceptions, rosterSize: 3 }),
-      riskAppetite: 80,
-      welfareDiscipline: 50,
+      riskAppetite: 0.8,
+      welfareDiscipline: 0.9,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("conservative");
@@ -92,9 +104,10 @@ describe("spawnTrainingWorker", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ moraleBand: "mutinous" }),
       riskAppetite: 50,
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("balanced");
@@ -104,9 +117,10 @@ describe("spawnTrainingWorker", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
       riskAppetite: 90,
-      welfareDiscipline: 30,
+      welfareDiscipline: 0.5,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("punishing");
@@ -115,10 +129,11 @@ describe("spawnTrainingWorker", () => {
   it("returns punishing when mood is furious", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe", rosterStrengthBand: "weak" }),
-      riskAppetite: 30,
-      welfareDiscipline: 30,
+      riskAppetite: 0.3,
+      welfareDiscipline: 0.5,
       mood: "furious",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("punishing");
@@ -128,10 +143,11 @@ describe("spawnTrainingWorker", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
       riskAppetite: 90,
-      welfareDiscipline: 30,
+      welfareDiscipline: 0.5,
       mood: "content",
       complianceCap: "balanced",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("balanced");
@@ -140,11 +156,12 @@ describe("spawnTrainingWorker", () => {
   it("returns focus 'power' for size_matters philosophy", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
-      riskAppetite: 30,
-      welfareDiscipline: 30,
+      riskAppetite: 0.3,
+      welfareDiscipline: 0.5,
       mood: "content",
       philosophy: "size_matters",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingFocus).toBe("power");
@@ -153,11 +170,12 @@ describe("spawnTrainingWorker", () => {
   it("returns focus 'speed' for innovator philosophy", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
-      riskAppetite: 30,
-      welfareDiscipline: 30,
+      riskAppetite: 0.3,
+      welfareDiscipline: 0.5,
       mood: "content",
       philosophy: "innovator",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingFocus).toBe("speed");
@@ -166,10 +184,11 @@ describe("spawnTrainingWorker", () => {
   it("returns focus 'technique' for weak roster", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ rosterStrengthBand: "weak" }),
-      riskAppetite: 30,
-      welfareDiscipline: 30,
+      riskAppetite: 0.3,
+      welfareDiscipline: 0.5,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingFocus).toBe("technique");
@@ -179,9 +198,10 @@ describe("spawnTrainingWorker", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "critical" }),
       riskAppetite: 50,
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.recovery).toBe("high");
@@ -194,6 +214,7 @@ describe("spawnTrainingWorker", () => {
       welfareDiscipline: 0.1,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.recovery).toBe("low");
@@ -203,9 +224,10 @@ describe("spawnTrainingWorker", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception(),
       riskAppetite: 50,
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       mood: "content",
       tradition: 50,
+      ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.reasoning).toHaveLength(3);
@@ -316,7 +338,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1", healthBand: "fragile" })],
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       world,
     };
     const result = spawnPersonnelWorker(ctx);
@@ -334,7 +356,7 @@ describe("spawnPersonnelWorker", () => {
       rikishiPerceptions: [
         makeRikishiPerception({ rikishiId: "r1", healthBand: "worn", rank: "ozeki" }),
       ],
-      welfareDiscipline: 30,
+      welfareDiscipline: 0.5,
       world,
     };
     const result = spawnPersonnelWorker(ctx);
@@ -356,7 +378,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       world,
     };
     const result = spawnPersonnelWorker(ctx);
@@ -378,7 +400,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       world,
     };
     const result = spawnPersonnelWorker(ctx);
@@ -419,7 +441,7 @@ describe("spawnPersonnelWorker", () => {
     };
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1", healthBand: "peak" })],
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       styleProfile,
       world,
     };
@@ -489,7 +511,7 @@ describe("spawnPersonnelWorker", () => {
     };
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: perceptions,
-      welfareDiscipline: 50,
+      welfareDiscipline: 0.9,
       styleProfile,
       world,
     };

@@ -41,6 +41,15 @@ export interface RivalStableDTO {
   oyakataName?: string;
   /** Stablemaster entity id — enables profile links. */
   oyakataId?: string;
+  /** W6.5 — house training-culture reputation. Institutional texture is
+   *  public knowledge in sumo (everyone knows which stables train hard), so
+   *  this is always shown, scouted or not. */
+  cultureLabel?: string;
+  /** Which way results are pushing the culture — insider knowledge, scouted
+   *  coverage only. Direction words, never raw drift numbers. */
+  cultureDriftDirection?: "harsher" | "milder";
+  /** Whether a culture regime shift is under way — insider knowledge. */
+  cultureInTransition?: boolean;
 }
 
 export interface RivalStablesProjection {
@@ -121,6 +130,17 @@ export function projectRivalStables(
         : undefined,
       oyakataName: face?.name,
       oyakataId: face?.id,
+      cultureLabel: heya.trainingPhilosophy?.intensityBias,
+      cultureDriftDirection: scouted
+        ? (heya.trainingPhilosophy?.intensityDrift ?? 0) > 0.05
+          ? "harsher"
+          : (heya.trainingPhilosophy?.intensityDrift ?? 0) < -0.05
+            ? "milder"
+            : undefined
+        : undefined,
+      cultureInTransition: scouted
+        ? heya.trainingPhilosophy?.targetIntensityBias !== undefined
+        : undefined,
     });
   }
 

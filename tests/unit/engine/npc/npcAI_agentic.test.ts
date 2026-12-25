@@ -98,6 +98,11 @@ describe("NPC AI Agentic Refactor", () => {
     it("should override worker caution with punishing intensity when furious", () => {
       (PersonaService.getManagerPersona as ReturnType<typeof vi.fn>).mockReturnValue({
         ...mockPersona,
+        // High discipline: post-W6 the critical-band retreat is discipline-gated,
+        // so the override scenario needs the retreat to fire first. At the
+        // fixture's default exactly-0.5 the gate excludes the retreat and the
+        // furious branch produces punishing directly, bypassing Lead Review.
+        welfareDiscipline: 0.9,
         perception: {
           ...mockPersona.perception,
           welfareRiskBand: "critical", // This forces the Training Worker to be conservative

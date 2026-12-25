@@ -5,9 +5,10 @@
  * Extracted from WorldFactory.ts for SRP separation.
  */
 
-import { SeededRNG } from "@/engine/core/rng";
+import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata, OyakataArchetype } from "@/engine/types/oyakata";
+import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 import { generateOyakataName } from "@/engine/shikona/oyakataNames";
 import { seededPick } from "@/engine/utils/random";
 import { generateOyakata } from "@/engine/npc/personas/oyakataPersonalities";
@@ -196,6 +197,14 @@ export function createHeyaWithOyakata(args: {
       ),
     },
     riskIndicators: { financial: false, governance: false, rivalry: false },
+    // W6.5: every stable is founded with a training culture derived from the
+    // founder's archetype. The deviation texture draws from a NAMESPACED
+    // stream — never the shared genesis sequence — so culture assignment
+    // cannot permute downstream placement draws (determinism-surface hygiene).
+    trainingPhilosophy: TrainingPhilosophyService.foundingPhilosophyForArchetype(
+      archetype,
+      rngFromSeed(rng.seed, "training-culture", id)
+    ),
     // Real 2026 clan membership is fixed per stable (17/14/5/5/4), not a
     // coin flip — unknown names (founded stables) draw a random clan.
     ichimon:

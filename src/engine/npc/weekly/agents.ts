@@ -10,7 +10,9 @@ import { getRikishi } from "@/engine/core/queries";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { MONTHLY_BURN_PER_RIKISHI } from "@/constants/engine/economy";
-import { TOP_RIKISHI_COUNT } from "@/constants/engine/npcStrategy";
+import { TOP_RIKISHI_COUNT,
+  WELFARE_DISCIPLINE_CRITICAL_THRESHOLD,
+} from "@/constants/engine/npcStrategy";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { perceivedTalentSeed, scoutNoiseSpreadForHeya } from "@/engine/recruitment/perceivedTalent";
 import {
@@ -429,9 +431,18 @@ function applyNpcDietManagement(
   let target = current;
   if (cashStrained && current !== "austerity") {
     target = "austerity";
-  } else if (!cashStrained && risk >= 35 && current !== "premium" && cashComfortable) {
+  } else if (
+    !cashStrained &&
+    risk >= 35 &&
+    current !== "premium" &&
+    cashComfortable &&
+    ctx.persona.welfareDiscipline > WELFARE_DISCIPLINE_CRITICAL_THRESHOLD
+  ) {
     // Proactive defense: council consequences begin at risk 45 — escalate
-    // before the consequence band, not after it.
+    // before the consequence band, not after it. W6: discipline-gated —
+    // negligent oyakata under-defend on purpose, so welfare texture can
+    // express personality. (The austerity reaction above stays ungated:
+    // empty coffers are existential, not a personality preference.)
     target = "premium";
   } else if (current === "premium" && risk < 20) {
     target = "maintenance";

@@ -23,6 +23,12 @@ export interface TrainingPhilosophy {
   targetIntensityBias?: "grueling" | "moderate" | "scientific";
   transitionProgress?: number; // 0.0 to 1.0
 
+  /** W6.5 emergence accumulator — continuous intensity-culture feedback.
+   *  Positive: results validate harsher practice; negative: toward milder.
+   *  Crossing ±REGIME_SHIFT_THRESHOLD initiates a one-step intensityBias
+   *  transition and is consumed; unreinforced drift decays yearly. */
+  intensityDrift?: number;
+
   /** Drift / Cultural Influence accumulators (Phase 5) */
   powerBias?: number;
   techniqueBias?: number;

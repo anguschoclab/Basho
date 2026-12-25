@@ -191,7 +191,10 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
       phil = TrainingPhilosophyService.tickPhilosophyDrift(phil); // 0.75
       phil = TrainingPhilosophyService.tickPhilosophyDrift(phil); // 1.0
 
-      expect(phil.transitionProgress).toBe(1.0);
+      // W6.5 state-machine cleanup: a completed transition leaves no residue —
+      // the progress field is deleted rather than parked at 1.0, so future
+      // regime shifts can initiate (the in-progress guard keys on presence).
+      expect(phil.transitionProgress).toBeUndefined();
       expect(phil.focusBias).toBe("technique"); // Finally transitioned
       expect(phil.targetFocusBias).toBeUndefined();
     });

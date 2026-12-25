@@ -85,21 +85,28 @@ describe("Bard Engine Integration", () => {
     expect(typeof milestoneEvent).toBe("object");
   });
 
-  it("NPCStrategyService resolves dynamic philosophy labels", () => {
+  it("NPCStrategyService resolves dynamic culture labels", () => {
     const perception = mockPerceptionSnapshot({ rikishiPerceptions: [], rosterSize: 0 });
     const rng = new SeededRNG("test");
 
-    // Correct order: (perception, riskAppetite, welfareDiscipline, mood, complianceCap, philosophy, providedRng)
-    const result = NPCStrategyService.decideTrainingIntensity(
+    // W6.5: the reason's dynamic label now reflects the stable's training
+    // culture (the institutional tradition), not a recruitment philosophy.
+    const result = NPCStrategyService.decideTrainingIntensity({
       perception,
-      0.5,
-      0.5,
-      undefined,
-      undefined,
-      "underdog_hunter",
-      rng
-    );
+      archetype: "strategist",
+      trainingPhilosophy: {
+        focusBias: "balanced",
+        intensityBias: "grueling",
+        recruitmentBias: "domestic",
+      },
+      yearsInCharge: 0,
+      riskAppetite: 0.5,
+      welfareDiscipline: 0.9,
+      mood: undefined,
+      complianceCap: undefined,
+      providedRng: rng,
+    });
 
-    expect(result.reason).toContain("Experimental Training");
+    expect(result.reason).toContain("Grueling house tradition");
   });
 });

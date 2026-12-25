@@ -1,25 +1,38 @@
+import type { TrainingPhilosophy } from "@/engine/types/dynasty";
 import { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
-import { OyakataMood } from "@/engine/types/oyakata";
+import { OyakataMood, OyakataArchetype } from "@/engine/types/oyakata";
 import { TrainingIntensity, TrainingFocus, RecoveryEmphasis } from "@/engine/types/training";
 import { RecruitmentPhilosophy } from "@/engine/npc/personas/oyakataStylePreferences";
 import { Style, BoutTactic } from "@/engine/types/combat";
 import { Id } from "@/engine/types/common";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { SeededRNG } from "@/engine/core/rng";
+import { clamp } from "@/engine/utils/math";
 import { isSanyakuRank } from "@/constants/engine/rankDisplay";
 import { BASHO_FINAL_DAY } from "@/constants/engine/calendar";
 import {
-  WELFARE_DISCIPLINE_ELEVATED_THRESHOLD,
+  WELFARE_DISCIPLINE_CRITICAL_THRESHOLD,
   FRAGILE_RATIO_CRITICAL_THRESHOLD,
   FRAGILE_RATIO_ELEVATED_THRESHOLD,
   FRAGILE_RATIO_SAFE_THRESHOLD,
-  RISK_APPETITE_HIGH_THRESHOLD,
-  RISK_APPETITE_MODERATE_THRESHOLD,
   KOSHI_PRECIPICE_LOSSES,
   KACHIKOSHI_PRECIPICE_WINS,
   ROSTER_SIZE_WEAK_THRESHOLD,
   WELFARE_DISCIPLINE_BALANCED_THRESHOLD,
 } from "@/constants/engine/npcStrategy";
+import {
+  TRADITION_INTENSITY_BASELINE,
+  ARCHETYPE_INTENSITY_DEVIATION,
+  RISK_APPETITE_DEVIATION_SCALE,
+  RISK_APPETITE_NEUTRAL_POINT,
+  IMPRINT_WEIGHT_BASE,
+  IMPRINT_WEIGHT_PER_YEAR_IN_CHARGE,
+  IMPRINT_WEIGHT_MIN,
+  IMPRINT_WEIGHT_MAX,
+  IMPRINT_VALIDATION_SCALE,
+  TRADITION_CRISIS_THRESHOLD_MODIFIER,
+  TRANSITION_TARGET_LEAD_PROGRESS,
+} from "@/constants/engine/trainingCulture";
 
 /** Observation interface for scouting decisions. */
 interface OyakataScoutingObservation {
@@ -65,23 +78,110 @@ function seededRng(provided?: SeededRNG): SeededRNG {
 /**
  * Decide training intensity from perception bands + persona traits.
  */
-export function decideTrainingIntensity(
-  perception: PerceptionSnapshot,
-  riskAppetite: number,
-  welfareDiscipline: number,
-  mood: OyakataMood | undefined,
-  complianceCap: TrainingIntensity | undefined,
-  philosophy?: RecruitmentPhilosophy,
-  providedRng?: SeededRNG
-): TrainingIntensityResult {
+export interface IntensityDecisionInput {
+  perception: PerceptionSnapshot;
+  /** The oyakata's archetype — personality deviation source. */
+  archetype: OyakataArchetype;
+  /** The stable's training culture — institutional baseline (W6.5). */
+  trainingPhilosophy: TrainingPhilosophy;
+  /** Master's tenure — imprint weight input (young masters inherit the house
+   *  line; seasoned masters imprint). */
+  yearsInCharge: number;
+  /** Validation feedback — the stable's accumulated intensity drift; positive
+   *  drift means the master's methods are being confirmed by results. */
+  intensityDrift?: number;
+  riskAppetite: number;
+  welfareDiscipline: number;
+  mood: OyakataMood | undefined;
+  complianceCap: TrainingIntensity | undefined;
+  providedRng?: SeededRNG;
+}
+
+const INTENSITY_LADDER: TrainingIntensity[] = [
+  "conservative",
+  "balanced",
+  "intensive",
+  "punishing",
+];
+
+/**
+ * Decide training intensity as a synthesis of stable tradition and oyakata
+ * personality (W6.5 — user-directed rewrite of the philosophy-branch chain).
+ *
+ *   effective = tradition baseline + personality deviation × imprint weight
+ *
+ * Tradition is the institutional default; the master's deviation from it is
+ * weighted by tenure and validated success — young masters inherit the house
+ * line, proven masters imprint until they ARE the tradition. Crisis response
+ * is tradition-coupled: the care-driven overlays (critical retreat, fragile
+ * protection) apply only when the master's discipline clears a
+ * tradition-shifted threshold — grueling houses are institutionally slow to
+ * ease off, scientific houses retreat early. The negligent/aggressive
+ * combinations train harsh through crises, which is what feeds the
+ * injured-harsh-training negligence detection the sanction funnel requires.
+ * All numerics: src/constants/engine/trainingCulture.ts.
+ */
+export function decideTrainingIntensity(input: IntensityDecisionInput): TrainingIntensityResult {
+  const {
+    perception,
+    archetype,
+    trainingPhilosophy,
+    yearsInCharge,
+    intensityDrift = 0,
+    riskAppetite,
+    welfareDiscipline,
+    mood,
+    complianceCap,
+    providedRng,
+  } = input;
   const rng = seededRng(providedRng);
-  const INTENSITY_RANK: TrainingIntensity[] = [
-    "conservative",
-    "balanced",
-    "intensive",
-    "punishing",
-  ];
-  const rank = (i: TrainingIntensity) => INTENSITY_RANK.indexOf(i);
+  const rank = (i: TrainingIntensity) => INTENSITY_LADDER.indexOf(i);
+
+  // ── 1. Tradition baseline (transition-aware: past the halfway mark of a
+  //       regime transition the target culture leads) ──
+  const bias =
+    trainingPhilosophy.transitionProgress != null &&
+    trainingPhilosophy.transitionProgress >= TRANSITION_TARGET_LEAD_PROGRESS &&
+    trainingPhilosophy.targetIntensityBias
+      ? trainingPhilosophy.targetIntensityBias
+      : trainingPhilosophy.intensityBias;
+  const baseline = TRADITION_INTENSITY_BASELINE[bias] ?? "balanced";
+
+  // ── 2. Personality deviation scaled by imprint weight ──
+  const deviation =
+    (ARCHETYPE_INTENSITY_DEVIATION[archetype] ?? 0) +
+    (riskAppetite - RISK_APPETITE_NEUTRAL_POINT) * RISK_APPETITE_DEVIATION_SCALE;
+  // Validation amplifies imprinting only when results confirm the master's OWN
+  // deviation direction: drift positive (results validate harsher practice)
+  // emboldens a harsh-deviating master but erodes a mild-deviating one's
+  // confidence to fight the institutional momentum — and vice versa.
+  const directionallyAlignedDrift =
+    deviation === 0 ? 0 : clamp(intensityDrift, -1, 1) * Math.sign(deviation);
+  const validation = directionallyAlignedDrift * IMPRINT_VALIDATION_SCALE;
+  const imprintWeight = clamp(
+    IMPRINT_WEIGHT_BASE + yearsInCharge * IMPRINT_WEIGHT_PER_YEAR_IN_CHARGE + validation,
+    IMPRINT_WEIGHT_MIN,
+    IMPRINT_WEIGHT_MAX
+  );
+  const levelIdx = clamp(
+    rank(baseline) + Math.round(deviation * imprintWeight),
+    0,
+    INTENSITY_LADDER.length - 1
+  );
+  let intensity = INTENSITY_LADDER[levelIdx];
+  const cultureLabel = BardEngine.resolve(rng, `strategy.cultures.${bias}`).text;
+  let reason = BardEngine.resolve(rng, "npc.strategy.intensity.balanced_standard", {
+    philosophy: cultureLabel,
+  }).text;
+
+  // ── 3. Care-driven overlays, tradition-coupled: applied only when the
+  //       master's discipline clears the house-adjusted threshold ──
+  const careThreshold = clamp(
+    WELFARE_DISCIPLINE_CRITICAL_THRESHOLD + TRADITION_CRISIS_THRESHOLD_MODIFIER[bias],
+    0,
+    1
+  );
+  const caring = welfareDiscipline > careThreshold;
 
   let fragileCount = 0;
   for (const r of perception.rikishiPerceptions) {
@@ -89,60 +189,21 @@ export function decideTrainingIntensity(
   }
   const fragileRatio = perception.rosterSize > 0 ? fragileCount / perception.rosterSize : 0;
 
-  let intensity: TrainingIntensity;
-  let reason: string;
-
-  if (perception.welfareRiskBand === "critical") {
+  if (caring && perception.welfareRiskBand === "critical") {
     intensity = "conservative";
     reason = BardEngine.resolve(rng, "npc.strategy.intensity.conservative_risk").text;
-  } else if (
-    perception.welfareRiskBand === "elevated" &&
-    welfareDiscipline > WELFARE_DISCIPLINE_ELEVATED_THRESHOLD
-  ) {
-    intensity = "conservative";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.conservative_longevity").text;
-  } else if (fragileRatio >= FRAGILE_RATIO_CRITICAL_THRESHOLD) {
+  } else if (caring && fragileRatio >= FRAGILE_RATIO_CRITICAL_THRESHOLD) {
     intensity = "conservative";
     reason = BardEngine.resolve(rng, "npc.strategy.intensity.conservative_stabilizing", {
       COUNT: fragileCount,
     }).text;
   } else if (perception.moraleBand === "mutinous" || perception.moraleBand === "disgruntled") {
-    intensity = "balanced";
+    // Revolt response — pragmatic control, applies regardless of care orientation.
+    if (rank(intensity) > rank("balanced")) intensity = "balanced";
     reason = BardEngine.resolve(rng, "npc.strategy.intensity.balanced_friction").text;
-  } else if (philosophy === "size_matters" && perception.welfareRiskBand === "safe") {
-    intensity = "intensive";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.intensive_size").text;
-  } else if (
-    philosophy === "underdog_hunter" ||
-    philosophy === "balanced" ||
-    philosophy === "innovator"
-  ) {
-    intensity = "balanced";
-    const philKey =
-      philosophy === "underdog_hunter"
-        ? "experimental"
-        : philosophy === "innovator"
-          ? "aggressive"
-          : "balanced";
-    const philLabel = BardEngine.resolve(rng, `strategy.philosophies.${philKey}`).text;
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.balanced_standard", {
-      philosophy: philLabel,
-    }).text;
-  } else if (riskAppetite > RISK_APPETITE_HIGH_THRESHOLD && perception.welfareRiskBand === "safe") {
-    intensity = "punishing";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.punishing_dominance").text;
-  } else if (
-    riskAppetite > RISK_APPETITE_MODERATE_THRESHOLD &&
-    (perception.rosterStrengthBand === "dominant" || perception.rosterStrengthBand === "strong")
-  ) {
-    intensity = "intensive";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.intensive_standard").text;
   } else if (mood === "furious" || mood === "obsessed") {
     intensity = "punishing";
     reason = BardEngine.resolve(rng, "npc.strategy.intensity.punishing_emotional").text;
-  } else {
-    intensity = "balanced";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.balanced_operational").text;
   }
 
   if (complianceCap && rank(intensity) > rank(complianceCap)) {

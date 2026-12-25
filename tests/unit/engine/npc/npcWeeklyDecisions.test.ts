@@ -277,6 +277,12 @@ describe("NPC Weekly Decisions — mood override", () => {
   it("furious mood overrides conservative to punishing", () => {
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue({
       ...basePersona,
+      // High discipline: post-W6 the critical-band retreat is discipline-gated,
+      // and the override scenario this test pins requires the retreat to fire
+      // first (conservative → furious override punishing). At exactly-0.5 the
+      // gate excludes the retreat and the furious branch inside the strategy
+      // chain produces punishing directly, bypassing the override path.
+      welfareDiscipline: 0.9,
       mood: "furious",
       perception: {
         ...basePersona.perception,
@@ -295,3 +301,108 @@ describe("NPC Weekly Decisions — mood override", () => {
     expect(decision.reasoning.some((r) => r.includes("[Lead Review]"))).toBe(true);
   });
 });
+
+describe("NPC Weekly Decisions — W6 critical-band discipline gating", () => {
+  const heyaId = "heya-w6" as Id;
+  const oyakataId = "oyakata-w6" as Id;
+
+  function setup(discipline: number) {
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue({
+      ...basePersona,
+      welfareDiscipline: discipline,
+      mood: "content",
+      perception: {
+        ...basePersona.perception,
+        welfareRiskBand: "critical",
+      },
+    });
+    const world = createWorldFixture({ week: 1, year: 1990 });
+    const heya = createHeyaFixture(heyaId, { oyakataId });
+    const oyakata = createOyakataFixture(oyakataId, { heyaId, archetype: "traditionalist" });
+    world.heyas.set(heyaId, heya);
+    world.oyakata.set(oyakataId, oyakata);
+    return world;
+  }
+
+  it("high-discipline oyakata retreats to conservative at critical risk", () => {
+    const world = setup(0.9);
+    const decision = makeNPCWeeklyDecision(world, heyaId);
+    expect(decision.trainingIntensity).toBe("conservative");
+  });
+
+  it("low-discipline oyakata does NOT retreat at critical risk — the W6 negligence texture", () => {
+    // Pre-W6 the critical band was an unconditional retreat: every oyakata in
+    // the league self-corrected at critical risk regardless of personality,
+    // so nobody ever rode into sanction — the uniformizer D23 documented.
+    // welfareDiscipline is heavily low-skewed by design (measured league
+    // distribution: median 0.26, 69% below 0.5) — negligent oyakata must be
+    // *able* to fail or the sanction system is dead content.
+    const world = setup(0.1);
+    const decision = makeNPCWeeklyDecision(world, heyaId);
+    expect(decision.trainingIntensity).not.toBe("conservative");
+  });
+});
+
+describe("NPC Weekly Decisions — W6 expressive negligence (risk-underperception)", () => {
+  const heyaId = "heya-w6x" as Id;
+  const oyakataId = "oyakata-w6x" as Id;
+
+  function setupX(
+    discipline: number,
+    riskAppetite: number,
+    archetype: "traditionalist" | "tyrant" = "traditionalist",
+    intensityBias: "grueling" | "moderate" | "scientific" = "moderate"
+  ) {
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue({
+      ...basePersona,
+      welfareDiscipline: discipline,
+      riskAppetite,
+      mood: "content",
+      archetype,
+      perception: {
+        ...basePersona.perception,
+        welfareRiskBand: "critical",
+      },
+    });
+    const world = createWorldFixture({ week: 1, year: 1990 });
+    const heya = createHeyaFixture(heyaId, {
+      oyakataId,
+      trainingPhilosophy: { focusBias: "balanced", intensityBias, recruitmentBias: "domestic" },
+    });
+    const oyakata = createOyakataFixture(oyakataId, { heyaId, archetype });
+    world.heyas.set(heyaId, heya);
+    world.oyakata.set(oyakataId, oyakata);
+    return world;
+  }
+
+  it("negligent high-risk-appetite oyakata trains PUNISHING through a critical crisis — negligence with teeth", () => {
+    // Measured post-gate reality: non-retreating stables all fall through to
+    // balanced, so injured rikishi are never trained harsh and the negligence
+    // detection channel (live violation for sanction entry) stays closed —
+    // entries can't flow. Negligence must be *expressive*: the negligent
+    // oyakata underperceives the crisis — aggressive personalities keep their
+    // aggression, which is exactly how real stables ride into scandal.
+    // W6.5 synthesis semantics: punishing requires an aggressive personality
+    // AND/OR a harsh house culture — a mild traditionalist in a moderate house
+    // correctly produces only balanced. The teeth scenario: tyrant in a
+    // grueling house, negligent — deviation + tradition stack to the top of
+    // the ladder even at zero tenure.
+    const world = setupX(0.1, 0.9, "tyrant", "grueling");
+    const decision = makeNPCWeeklyDecision(world, heyaId);
+    expect(decision.trainingIntensity).toBe("punishing");
+  });
+
+  it("negligent low-risk-appetite oyakata stays mild — negligence expresses through personality, not uniformly", () => {
+    const world = setupX(0.1, 0.2);
+    const decision = makeNPCWeeklyDecision(world, heyaId);
+    expect(decision.trainingIntensity).not.toBe("conservative");
+    expect(decision.trainingIntensity).not.toBe("punishing");
+  });
+
+  it("disciplined high-risk-appetite oyakata still retreats — discipline dominates appetite at critical", () => {
+    const world = setupX(0.9, 0.9);
+    const decision = makeNPCWeeklyDecision(world, heyaId);
+    expect(decision.trainingIntensity).toBe("conservative");
+  });
+});
+

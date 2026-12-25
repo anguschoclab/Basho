@@ -6,7 +6,8 @@ import type { Heya } from "@/engine/types/heya";
 function worldWithHeya(
   welfareRisk: number,
   runwayBand: "secure" | "comfortable" | "tight" | "critical" | "desperate",
-  activeDiet: "austerity" | "maintenance" | "heavy_bulk" | "premium" = "maintenance"
+  activeDiet: "austerity" | "maintenance" | "heavy_bulk" | "premium" = "maintenance",
+  traits: { ambition: number; risk: number; tradition: number; patience: number; compassion: number } = { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 }
 ) {
   const world = createWorldFixture();
   const heya = createHeyaFixture("h1", {
@@ -31,7 +32,7 @@ function worldWithHeya(
     createOyakataFixture("o1", {
       name: "Oya",
       archetype: "strategist",
-      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+      traits,
     })
   );
   return world;
@@ -45,7 +46,11 @@ function dietInImpact(decision: ReturnType<typeof makeNPCWeeklyDecision>): strin
 
 describe("NPC diet management (parity)", () => {
   it("escalates to premium when welfare risk enters the pre-consequence band with comfortable finances", () => {
-    const world = worldWithHeya(40, "comfortable");
+    // High-discipline traits: post-W6 the proactive defense is personality-gated
+    // (compassion 90 / risk 10 → welfareDiscipline ≈ 0.70, above the critical
+    // threshold). The pre-W6 default fixture (discipline ≈ 0.19) would now
+    // negligently under-defend — see the dedicated W6 pins below.
+    const world = worldWithHeya(40, "comfortable", "maintenance", { ambition: 50, risk: 10, tradition: 50, patience: 50, compassion: 90 });
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(dietInImpact(decision)).toBe("premium");
   });
@@ -78,5 +83,23 @@ describe("NPC diet management (parity)", () => {
     const world = worldWithHeya(10, "secure", "austerity");
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(dietInImpact(decision)).toBe("maintenance");
+  });
+
+  it("W6: negligent oyakata does NOT premium-defend — the personality-deserved negligence texture", () => {
+    // compassion 10 / risk 90 → welfareDiscipline clamps to 0. Pre-W6 the
+    // proactive premium defense was personality-free: every stable in the
+    // league escalated diet at risk ≥35 with comfortable cash regardless of
+    // how negligent the oyakata was — a second uniformizer keeping risk out
+    // of the consequence band. Negligent oyakata must be able to under-defend
+    // or welfare texture never expresses personality.
+    const world = worldWithHeya(40, "comfortable", "maintenance", { ambition: 50, risk: 90, tradition: 50, patience: 50, compassion: 10 });
+    const decision = makeNPCWeeklyDecision(world, "h1");
+    expect(dietInImpact(decision)).toBeUndefined();
+  });
+
+  it("W6: negligence never gates the austerity reaction — empty coffers are existential, not personality", () => {
+    const world = worldWithHeya(10, "critical", "maintenance", { ambition: 50, risk: 90, tradition: 50, patience: 50, compassion: 10 });
+    const decision = makeNPCWeeklyDecision(world, "h1");
+    expect(dietInImpact(decision)).toBe("austerity");
   });
 });

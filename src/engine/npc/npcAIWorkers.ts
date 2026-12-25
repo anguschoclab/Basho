@@ -27,9 +27,10 @@ import {
   OyakataStyleProfile,
   RecruitmentPhilosophy,
 } from "@/engine/npc/personas/oyakataStylePreferences";
-import { OyakataMood } from "@/engine/types/oyakata";
+import { OyakataMood, OyakataArchetype } from "@/engine/types/oyakata";
 import { Style } from "@/engine/types/combat";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
+import type { TrainingPhilosophy } from "@/engine/types/dynasty";
 
 export interface TrainingWorkerContext {
   perception: PerceptionSnapshot;
@@ -40,6 +41,11 @@ export interface TrainingWorkerContext {
   philosophy?: RecruitmentPhilosophy;
   styleBias?: Style | "neutral";
   tradition: number;
+  /** W6.5 synthesis inputs — stable culture + master tenure/personality. */
+  archetype: OyakataArchetype;
+  trainingPhilosophy: TrainingPhilosophy;
+  yearsInCharge: number;
+  intensityDrift?: number;
 }
 
 export interface TrainingWorkerResult {
@@ -100,14 +106,17 @@ export interface PersonnelWorkerResult {
  * Worker: Training Sub-Agent
  */
 export function spawnTrainingWorker(ctx: TrainingWorkerContext): TrainingWorkerResult {
-  const intensity: TrainingIntensityResult = decideTrainingIntensity(
-    ctx.perception,
-    ctx.riskAppetite,
-    ctx.welfareDiscipline,
-    ctx.mood,
-    ctx.complianceCap,
-    ctx.philosophy
-  );
+  const intensity: TrainingIntensityResult = decideTrainingIntensity({
+    perception: ctx.perception,
+    archetype: ctx.archetype,
+    trainingPhilosophy: ctx.trainingPhilosophy,
+    yearsInCharge: ctx.yearsInCharge,
+    intensityDrift: ctx.intensityDrift,
+    riskAppetite: ctx.riskAppetite,
+    welfareDiscipline: ctx.welfareDiscipline,
+    mood: ctx.mood,
+    complianceCap: ctx.complianceCap,
+  });
   const focus: TrainingFocusResult = decideTrainingFocus(
     ctx.perception,
     ctx.styleBias ?? "neutral",

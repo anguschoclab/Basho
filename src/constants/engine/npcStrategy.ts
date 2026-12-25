@@ -20,6 +20,18 @@ export const RISK_APPETITE_VERY_SAFE_THRESHOLD = 0.1;
 /** Welfare discipline threshold for elevated risk */
 export const WELFARE_DISCIPLINE_ELEVATED_THRESHOLD = 0.5;
 
+/** Welfare discipline threshold for critical-risk retreat AND proactive
+ *  premium-diet defense (W6): oyakata at or below this never self-correct out
+ *  of the critical band and never premium-defend proactively — the
+ *  personality-deserved negligence texture. Measured league distribution
+ *  (genesis, seed-alpha): median 0.26, 69% below 0.5 — the threshold admits
+ *  most of the league into potential negligence, which is correct: sanction
+ *  entries are rare because critical-risk exposure is rare, not because
+ *  discipline is universal. Calibrate only against the trap-probe
+ *  entry-frequency measurement (docs/audit/d23-sanction-exit-resolution.md).
+ */
+export const WELFARE_DISCIPLINE_CRITICAL_THRESHOLD = 0.5;
+
 /** Welfare discipline threshold for fragile ratio check */
 export const WELFARE_DISCIPLINE_FRAGILE_THRESHOLD = 0.6;
 

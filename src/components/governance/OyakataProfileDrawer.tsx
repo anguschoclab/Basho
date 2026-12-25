@@ -84,6 +84,16 @@ export function OyakataProfileDrawer({
                 Current direction: <span className="text-foreground">{rival.planId}</span>
               </div>
             )}
+            {rival.cultureLabel && (
+              <div className="text-muted-foreground">
+                House tradition:{" "}
+                <span className="text-foreground capitalize">{rival.cultureLabel}</span>
+                {rival.cultureDriftDirection && (
+                  <span> — results pushing {rival.cultureDriftDirection}</span>
+                )}
+                {rival.cultureInTransition && <span> · culture in transition</span>}
+              </div>
+            )}
             {rival.scouted ? (
               <div className="text-muted-foreground">
                 {rival.archetypeLabel && (

@@ -19,12 +19,21 @@ function mockOyakata(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
     name: `Oyakata-${id}`,
     shikona: `Shikona-${id}`,
     age: 55,
-    archetype: "technician",
-    traits: {},
+    archetype: "strategist",
+    // W6.5: real trait values — the legacy `traits: {}` produced NaN
+    // welfareDiscipline/riskAppetite in persona derivation, so every golden
+    // master was silently pinning NaN-comparison fall-through behavior.
+    // League-median-ish defaults; protection-intent pins override with
+    // caring traits to keep the care mechanism covered.
+    traits: { compassion: 40, risk: 50, ambition: 50, patience: 50, tradition: 50 },
     yearsInCharge: 5,
     ...overrides,
   } as Oyakata;
 }
+
+/** Caring-master traits — discipline clearly above the care threshold, so
+ *  protection-intent pins exercise the care overlays they exist to pin. */
+const CARING_TRAITS = { compassion: 85, risk: 30, ambition: 50, patience: 60, tradition: 50 };
 
 /** Deterministic digest — Maps serialize sorted, reasoning preserved. */
 function digest(decision: unknown): string {
@@ -94,7 +103,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
       heyaId: "heya-1",
       councilWarnings: 2,
     });
-    const world = worldWithHeya([yoko], {}, mockOyakata("oya-1"));
+    const world = worldWithHeya([yoko], {}, mockOyakata("oya-1", { traits: { ...CARING_TRAITS } }));
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 
@@ -107,7 +116,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
         fatigue: 90,
       })
     );
-    const world = worldWithHeya(rs, {}, mockOyakata("oya-1"));
+    const world = worldWithHeya(rs, {}, mockOyakata("oya-1", { traits: { ...CARING_TRAITS } }));
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 
