@@ -25,6 +25,7 @@
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { advanceDaysFaithful } from "../lib/faithfulAdvance";
+import { getRikishi } from "@/engine/core/queries";
 import type { WorldState } from "@/engine/types/world";
 
 const YEARS = Number(process.argv[2] ?? 4);
@@ -69,43 +70,82 @@ async function main() {
   let populationSum = 0;
   let countedYears = 0;
 
+  const compositionSnapshots: string[] = [];
+  const rawRecords: object[] = [];
   for (let y = 0; y < YEARS; y++) {
     w = advanceDaysFaithful(w, 365);
     const retirees = collectRetirees(w, seen);
     totalRetirements += retirees.length;
-    if (y > 0) {
+    const postTransient = y > 0;
+    if (postTransient) {
       // Skip year 1: genesis-transient contamination (initial cohort age
       // skew means year-1 rates are not steady-state)
       populationSum += w.activeRikishiIds.size;
       countedYears++;
     }
     for (const r of retirees) {
+      rawRecords.push({ simYear: y + 1, ...r });
+      if (!postTransient) continue; // rates computed post-transient only
       const arr = byReason.get(r.reason) ?? [];
       arr.push(r.year);
       byReason.set(r.reason, arr);
       const bucket = r.age < 0 ? "?" : r.age < 22 ? "16-21" : r.age < 28 ? "22-27" : r.age < 33 ? "28-32" : r.age < 38 ? "33-37" : r.age < 43 ? "38-42" : "43+";
       ageHist.set(bucket, (ageHist.get(bucket) ?? 0) + 1);
     }
+    // Population composition snapshot — exposure analysis input for W5.2
+    // calibration (per-channel eligible-pool shares derivable analytically).
+    const ageBuckets = { u22: 0, a22_27: 0, a28_32: 0, a33_37: 0, a38p: 0 };
+    const divisionCounts = new Map<string, number>();
+    let unsalariedVeteran30 = 0;
+    for (const id of w.activeRikishiIds) {
+      const r = getRikishi(w, id);
+      if (!r) continue;
+      const age = w.year - r.birthYear;
+      if (age < 22) ageBuckets.u22++;
+      else if (age < 28) ageBuckets.a22_27++;
+      else if (age < 33) ageBuckets.a28_32++;
+      else if (age < 38) ageBuckets.a33_37++;
+      else ageBuckets.a38p++;
+      divisionCounts.set(r.division, (divisionCounts.get(r.division) ?? 0) + 1);
+      if (age >= 30 && (r.division === "makushita" || r.division === "sandanme" || r.division === "jonidan" || r.division === "jonokuchi")) unsalariedVeteran30++;
+    }
+    const snap = `y${w.year} composition: u22=${ageBuckets.u22} 22-27=${ageBuckets.a22_27} 28-32=${ageBuckets.a28_32} 33-37=${ageBuckets.a33_37} 38+=${ageBuckets.a38p} | unsalaried30+=${unsalariedVeteran30} | ` +
+      [...divisionCounts.entries()].sort((a, b) => b[1] - a[1]).map(([d, n]) => `${d}=${n}`).join(" ");
+    compositionSnapshots.push(snap);
     console.log(`y${w.year}: active=${w.activeRikishiIds.size} retirements-this-year=${retirees.length}`);
   }
 
   const meanActive = populationSum / Math.max(1, countedYears);
-  const annualTotal = totalRetirements / YEARS;
-  console.log(`\n══ DECOMPOSITION: ${totalRetirements} retirements over ${YEARS}y (${annualTotal.toFixed(1)}/yr) ══`);
+  const rateYears = Math.max(1, countedYears); // post-transient window
+  const postTransientTotal = [...byReason.values()].reduce((sum, arr) => sum + arr.length, 0);
+  const annualTotal = postTransientTotal / rateYears;
+  console.log(`\n══ DECOMPOSITION: ${postTransientTotal} post-transient retirements over ${rateYears}y (${annualTotal.toFixed(1)}/yr; ${totalRetirements} incl year-1 transient) ══`);
   console.log(`mean active population: ${meanActive.toFixed(0)} → aggregate rate ${(annualTotal / meanActive * 100).toFixed(2)}%/yr\n`);
 
   const rows = [...byReason.entries()].sort((a, b) => b[1].length - a[1].length);
-  console.log("channel breakdown (reason → count, /yr, % of population/yr):");
+  console.log("channel breakdown (reason → count, /yr, % of population/yr) — post-transient window:");
   for (const [reason, years] of rows) {
-    const perYear = years.length / YEARS;
+    const perYear = years.length / rateYears;
     const rate = (perYear / meanActive) * 100;
     console.log(`  ${reason}: ${years.length} total, ${perYear.toFixed(1)}/yr, ${rate.toFixed(2)}%/yr`);
   }
 
+  console.log("\npopulation composition snapshots (exposure analysis input):");
+  for (const snap of compositionSnapshots) console.log(`  ${snap}`);
+
+  // Raw per-retiree records — post-hoc windowing/channel analysis without
+  // re-simming. Written next to stdout capture by the caller if redirected;
+  // path is deterministic per seed for the iteration harness.
+  const roundTag = process.env.DECOMP_ROUND ? `${process.env.DECOMP_ROUND}-` : "";
+  const outPath = `${process.env.HOME}/d23-evidence/decomp-raw-${roundTag}${SEED}.jsonl`;
+  const { writeFileSync } = await import("fs");
+  writeFileSync(outPath, rawRecords.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  console.log(`\nraw records: ${rawRecords.length} → ${outPath}`);
+
   console.log("\nage-at-retirement distribution:");
   for (const bucket of ["16-21", "22-27", "28-32", "33-37", "38-42", "43+", "?"]) {
     const n = ageHist.get(bucket) ?? 0;
-    if (n > 0) console.log(`  ${bucket}: ${n} (${((n / totalRetirements) * 100).toFixed(1)}%)`);
+    if (n > 0) console.log(`  ${bucket}: ${n} (${((n / Math.max(1, postTransientTotal)) * 100).toFixed(1)}%)`);
   }
 }
 

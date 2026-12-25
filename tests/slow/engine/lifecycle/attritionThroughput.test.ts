@@ -7,19 +7,20 @@ import type { WorldState } from "@/engine/types/world";
 /**
  * Population-metabolism throughput — the Commit-7 characterization gate.
  *
- * MEASURED BASELINE (probe-attrition-funnel / probe-population-reconciliation,
- * faithful harness, seed-dependent): ~26 retirements/year in a ~680-man
- * active population ≈ 3.8-4.6% annual turnover. Real-world sumo retires
- * ~100/year in a ~650-man population ≈ 15%. The game's metabolism runs at
- * roughly one third of realistic throughput, which is why the year-1 intake
- * flood (+100 over target) never drains and the population parks ~26% above
- * the demographic floor permanently.
+ * MEASURED HISTORY: pre-W5 the league metabolized at ~3.8-4.6%/yr against
+ * real-world ~15% — the year-1 intake flood never drained and population
+ * parked ~26% above the demographic floor. W5.1 repaired the cadence
+ * architecture (uniform 6/yr basho-end evaluation + correct per-evaluation
+ * conversion), lifting realized throughput to ~11.9%/yr measured
+ * (probe-attrition-decomposition, seed alpha). W5.2 calibrates per-channel
+ * hazards to the real-world-shaped target texture documented in
+ * docs/audit/d24-attrition-decomposition.md §3.
  *
- * This test is RED until the lifecycle calibration lands: it characterizes
- * the post-transient annual attrition share over a multi-year faithful
- * advance and asserts the real-world-shaped band. The band is generous —
- * 7% floor (roughly half the real rate, far above the measured 4%) and a
- * 20% ceiling so the correction cannot overshoot into population collapse.
+ * The band below is the W5.2 calibration gate: tightened around the ~15%
+ * real-world target with honest tolerance for seed variance — wide enough
+ * that Monte Carlo noise doesn't flake, narrow enough that the youth-only
+ * distortion or a senior-pipeline collapse cannot pass. Texture pins follow
+ * the aggregate band: calibration is about channel allocation, not just level.
  *
  * Slow tier per the fast-by-default philosophy: multi-year simulation does
  * not belong in the unit suite. Harness note: advanceDaysFaithful reproduces
@@ -28,7 +29,7 @@ import type { WorldState } from "@/engine/types/world";
  * spans (V18-B03) and must not be used here.
  */
 describe("attrition throughput (multi-year faithful sim)", () => {
-  const YEARS = 3;
+  const YEARS = 4;
   let world: WorldState;
   let yearSnapshots: { year: number; active: number; historicalCount: number }[];
 
@@ -53,16 +54,18 @@ describe("attrition throughput (multi-year faithful sim)", () => {
     return w.historicalRikishi?.size ?? 0;
   }
 
-  it("post-transient annual attrition is within the real-world-shaped band (7%-20% of actives)", () => {
-    // Years 1+ are post-transient-ish: the year-1 intake flood distorts
-    // population level but not the retirement-rate structure; measure
-    // retirements accrued between year-end snapshots 1→3 against the mean
-    // active population.
+  it("post-transient annual attrition is within the real-world-shaped band", () => {
+    // W5.2 window correction: years 1-2 are still inside the genesis-transient
+    // (measured in probe-attrition-decomposition: year-1 retirements skew 70%+
+    // youth-band as the intake-heavy genesis cohort churns; the retirement
+    // age-structure doesn't stabilize until y4+). Measure the y2→4 window —
+    // still young-frame but past the worst transient distortion. Final
+    // mature-frame verification lives in the W5.2/W5.3 long-horizon probes.
     const retirementsWindow =
-      yearSnapshots[YEARS - 1].historicalCount - yearSnapshots[0].historicalCount;
-    const windowYears = YEARS - 1;
+      yearSnapshots[YEARS - 1].historicalCount - yearSnapshots[1].historicalCount;
+    const windowYears = YEARS - 2;
     const meanActive =
-      yearSnapshots.slice(1).reduce((s, y) => s + y.active, 0) / windowYears;
+      yearSnapshots.slice(2).reduce((s, y) => s + y.active, 0) / windowYears;
     const annualRate = retirementsWindow / windowYears / meanActive;
 
     // Diagnostic output — visible in slow logs, aids future tuning.
@@ -74,8 +77,15 @@ describe("attrition throughput (multi-year faithful sim)", () => {
       console.log(`  y${s.year}: active=${s.active} cumulativeRetirements=${s.historicalCount}`);
     }
 
-    expect(annualRate).toBeGreaterThanOrEqual(0.07);
-    expect(annualRate).toBeLessThanOrEqual(0.2);
+    // W5.2 calibration gate — tightened around the real-world ~15% target.
+    // The band is wide enough that neither the pre-W5 half-rate metabolism
+    // (<8% measured) nor a population-collapsing overshoot can pass, and
+    // narrow enough to force per-channel calibration rather than the
+    // youth-channel-only distortion. Final band edges are validated against
+    // measured multi-seed variance in the W5.2 iteration log
+    // (docs/audit/d24-attrition-decomposition.md) — adjust only with evidence.
+    expect(annualRate).toBeGreaterThanOrEqual(0.115);
+    expect(annualRate).toBeLessThanOrEqual(0.185);
   });
 
   it("youth attrition plus stagnation dominate the retirement composition", () => {

@@ -413,10 +413,16 @@ function checkCeilingStall(
 
   const recent = (rikishi.careerHistory ?? []).slice(-RETIREMENT_STALL_WINDOW_BASHO);
   if (recent.length < RETIREMENT_STALL_WINDOW_BASHO) return null;
-  const ceilingStalled = recent.every(
-    (h) => CEILING_DIVISIONS.has(h.division) && h.wins <= h.losses
-  );
-  if (!ceilingStalled) return null;
+  // W5.2 semantics alignment: aggregate losing season, matching the stall
+  // channel — the pre-fix every-basho-individually-losing gate was a
+  // ~(0.5)^6 ≈ 1.6% exposure gauntlet that left the channel near-dead
+  // (0.20%/yr measured vs the unsalaried-veteran churn texture it models).
+  // The whole-window-unsalaried divisional condition stays per-basho; a
+  // veteran still posting winning makushita records has not proven his ceiling.
+  if (!recent.every((h) => CEILING_DIVISIONS.has(h.division))) return null;
+  const losingSeason =
+    recent.reduce((sum, h) => sum + h.wins, 0) <= recent.reduce((sum, h) => sum + h.losses, 0);
+  if (!losingSeason) return null;
 
   return rng.bool(bashoProb(RETIREMENT_CEILING_PROB)) ? "Career Ceiling (unsalaried veteran)" : null;
 }

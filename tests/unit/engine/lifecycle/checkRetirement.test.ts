@@ -189,6 +189,47 @@ describe("checkRetirement", () => {
     expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_CEILING_PROB));
   });
 
+  it("ceiling fires on an aggregate-losing season even with one winning basho (W5.2 semantics alignment)", () => {
+    // Semantics alignment pin: the stall channel already uses aggregate-season
+    // evaluation ("deep-band stall fires on a .500 aggregate season") while the
+    // ceiling channel required every one of the 6 window basho to be
+    // individually losing — a ~(0.5)^6 ≈ 1.6% exposure gauntlet that left the
+    // channel near-dead (0.20%/yr vs the unsalaried-veteran churn it models).
+    // This fixture: five losing basho + one clearly winning basho — aggregate
+    // losing season. Every-basho semantics: null. Aggregate semantics: fires.
+    const history = [
+      ...Array.from({ length: 5 }, () => mockCareerSnapshot({ division: "makushita", wins: 3, losses: 4 })),
+      mockCareerSnapshot({ division: "makushita", wins: 6, losses: 1 }),
+    ];
+    const rikishi = createRikishiFixture("r-ceiling-agg", {
+      birthYear: 1994, // Age 31 at 2025
+      division: "makushita",
+      careerPeakDivision: "makushita",
+      careerHistory: history,
+    });
+    const { rng: mockRng } = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBe("Career Ceiling (unsalaried veteran)");
+  });
+
+  it("ceiling does NOT fire on an aggregate-winning season", () => {
+    const history = [
+      ...Array.from({ length: 5 }, () => mockCareerSnapshot({ division: "makushita", wins: 3, losses: 4 })),
+      mockCareerSnapshot({ division: "makushita", wins: 7, losses: 0 }),
+    ];
+    const rikishi = createRikishiFixture("r-ceiling-winning", {
+      birthYear: 1994,
+      division: "makushita",
+      careerPeakDivision: "makushita",
+      careerHistory: history,
+    });
+    const { rng: mockRng } = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBeNull();
+  });
+
   it("should not ceiling-retire a makushita-peak veteran under 30", () => {
     const rikishi = createRikishiFixture("r-ceiling-young", {
       birthYear: 1997, // Age 28 — under the ceiling gate
