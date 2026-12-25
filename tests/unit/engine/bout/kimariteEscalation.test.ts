@@ -322,7 +322,7 @@ describe("kimedashi escalation — iteration-4 threshold curve", () => {
       const out: (string | null)[] = [];
       for (let i = 0; i < 400; i++) {
         const fx = edgeLockScenario(lock);
-        const rng = new SeededRNG(`thr-${i}`);
+        const rng = new SeededRNG(`threshold-${i}`);
         const result = evaluateKimariteAttempt(
           fx.east,
           fx.west,
