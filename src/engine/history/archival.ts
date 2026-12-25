@@ -43,7 +43,7 @@ function getArchiveService() {
  *  - Full retired Rikishi remain in historicalRikishi until this runs (so the
  *    retirement ceremony UI in RecapPage still has access to a full Rikishi).
  *  - Cold-storage archival of the full record happens at retirement time
- *    (see CareerService / governanceReview), not here.
+ *    (see processRetirements / governanceReview), not here.
  *
  * Safety net (Risk #3 mitigation):
  *  - Before converting each full Rikishi to a summary, this function attempts

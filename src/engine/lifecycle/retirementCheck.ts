@@ -159,7 +159,7 @@ export function checkRetirement(
     if (isWeak || isAbsentTooLong) {
       // Base chance increases by 30% per warning level
       const pressureChance = RETIREMENT_PRESSURE_BASE + warnings * RETIREMENT_PRESSURE_PER_WARNING;
-      if (rng.bool(weeklyProb(Math.min(RETIREMENT_PRESSURE_MAX, pressureChance)))) {
+      if (rng.bool(bashoProb(Math.min(RETIREMENT_PRESSURE_MAX, pressureChance)))) {
         return isAbsentTooLong
           ? "Yokozuna Chronic Injury Retirement"
           : "Yokozuna Performance Retirement";
@@ -188,7 +188,7 @@ export function checkRetirement(
   );
   const roll = rng.next();
 
-  if (roll < weeklyProb(baseRetireChance)) {
+  if (roll < bashoProb(baseRetireChance)) {
     return "Age & Fatigue";
   }
 
@@ -206,7 +206,7 @@ export function checkRetirement(
     if (isWeak) retireProb = RETIREMENT_PROB_WEAK;
     if (isCriticallyWeak) retireProb = RETIREMENT_PROB_CRITICAL;
 
-    if (rng.bool(weeklyProb(retireProb))) {
+    if (rng.bool(bashoProb(retireProb))) {
       return (rikishi.stats?.power ?? RETIREMENT_DEFAULT_POWER) < RETIREMENT_STAT_DIMINISHING_POWER
         ? "Diminishing Physicality"
         : "Lack of Performance";
@@ -219,18 +219,24 @@ export function checkRetirement(
 
 /**
  * Convert an ANNUAL hazard to the per-evaluation probability for the canonical
- * weekly evaluation cadence (~52 evaluations/year). All retirement probability
- * constants are calibrated as annual hazards — the values the pre-salt
- * year-keyed draw effectively produced (proven by the natural-age edge-case
- * rates: 44yo ~100%, 39yo ~50%, 35yo ~10% annual). Per-evaluation independent
- * draws at this converted rate reproduce exactly the same annual hazard for a
- * rikishi exposed all year, and proportionally less for partial exposure —
- * correct hazard semantics. Hazards at or above 1 clamp to certainty.
+ * basho-end evaluation cadence — exactly 6 evaluation moments per year,
+ * uniform across interactive/AutoSim and player/NPC rosters (W5.1). All
+ * retirement probability constants are calibrated as annual hazards, so
+ * per-evaluation independent draws at this converted rate reproduce exactly
+ * the same annual hazard for a rikishi exposed all year, and proportionally
+ * less for partial exposure — correct hazard semantics. Hazards at or above
+ * 1 clamp to certainty.
+ *
+ * The pre-W5.1 conversion divided by 52 on a weekly cadence that never
+ * existed anywhere in the engine — structural reality was 6-12 evaluations
+ * per year depending on mode and roster ownership — so realized annual
+ * hazard ran at 12-23% of design, the root mechanic underneath D24's
+ * half-rate league metabolism (docs/audit/d24-attrition-decomposition.md).
  */
-export function weeklyProb(annualHazard: number): number {
+export function bashoProb(annualHazard: number): number {
   if (annualHazard >= 1) return 1;
   if (annualHazard <= 0) return 0;
-  return 1 - Math.pow(1 - annualHazard, 1 / 52);
+  return 1 - Math.pow(1 - annualHazard, 1 / 6);
 }
 
 /**
@@ -298,7 +304,7 @@ function checkYouthDropout(
       : ability >= DROPOUT_GOOD_ABILITY
         ? DROPOUT_GOOD_FACTOR
         : 1;
-  return rng.bool(weeklyProb(DROPOUT_PROB * factor)) ? "Left the sport (youth attrition)" : null;
+  return rng.bool(bashoProb(DROPOUT_PROB * factor)) ? "Left the sport (youth attrition)" : null;
 }
 
 /** Stall set for 21–23 — bottom two un-salaried divisions only. */
@@ -344,7 +350,7 @@ function checkLowerDivisionStall(
       : recent.every((h) => h.wins <= h.losses);
   if (!stalledAllSeason) return null;
 
-  return rng.bool(weeklyProb(RETIREMENT_STALL_PROB)) ? "Lower-Division Stagnation" : null;
+  return rng.bool(bashoProb(RETIREMENT_STALL_PROB)) ? "Lower-Division Stagnation" : null;
 }
 
 /**
@@ -378,7 +384,7 @@ function checkFallenFromSalary(
     recent.reduce((s, h) => s + h.wins, 0) <= recent.reduce((s, h) => s + h.losses, 0);
   if (!losingSeason) return null;
 
-  return rng.bool(weeklyProb(RETIREMENT_FALLEN_PROB)) ? "Demotion from salary" : null;
+  return rng.bool(bashoProb(RETIREMENT_FALLEN_PROB)) ? "Demotion from salary" : null;
 }
 
 /** Ceiling set — anywhere a never-salaried veteran can be sitting. */
@@ -412,5 +418,5 @@ function checkCeilingStall(
   );
   if (!ceilingStalled) return null;
 
-  return rng.bool(weeklyProb(RETIREMENT_CEILING_PROB)) ? "Career Ceiling (unsalaried veteran)" : null;
+  return rng.bool(bashoProb(RETIREMENT_CEILING_PROB)) ? "Career Ceiling (unsalaried veteran)" : null;
 }

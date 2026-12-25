@@ -366,8 +366,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Consumed by src/presenters/projections/promotionProjections.ts — presenters are outside the unticked scan scope",
   "src/engine/keshoMawashi/KeshoMawashiGenerator.ts:KeshoMawashiGenerator":
     "Compatibility barrel re-exporting the kesho-mawashi generator pipeline — pinned by dedicated tests",
-  "src/engine/lifecycle/CareerService.ts:CareerService":
-    "Compatibility facade delegating to the unified retirement processor — pinned by dedicated tests",
 
   // ── Nov 2026 baseline refresh (ORPH-0580..0596) ──
   "src/engine/banzuke/banzukeCommittee.ts:BanzukeDeliberation":

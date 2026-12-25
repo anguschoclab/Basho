@@ -4,9 +4,16 @@
  * Unified retirement processor — the single implementation for every path that
  * retires a rikishi:
  *
- *   - endBasho → runPostBashoResolution (player flow, basho-end batch)
- *   - phase01_week_governance → post_basho weekly tick (stragglers, AutoSim)
- *   - tickMonthlyNPC → npcRetirementStrategy (NPC stables, monthly)
+ *   - endBasho → runPostBashoResolution (interactive flow, basho-end batch)
+ *   - endBasho → runPostBashoInstitutionalSteps (AutoSim flow, same batch)
+ *
+ * W5.1 uniform cadence: the basho-end batch is the ONLY natural-retirement
+ * evaluation moment — exactly 6 evaluations/year, identical across modes and
+ * roster ownership. The pre-W5.1 weekly-council batch (post_basho tick) and
+ * the monthly npcRetirementStrategy duplicate were removed: they made
+ * exposure mode- and owner-dependent (6-24 evaluations/year), compounding
+ * the weeklyProb conversion mismatch documented in
+ * docs/audit/d24-attrition-decomposition.md.
  *
  * Every retirement emits the complete bookkeeping so no caller can skip
  * side-effects:
@@ -64,7 +71,7 @@ export function archiveRikishiToColdStorage(rikishi: Rikishi): void {
       `Cold-storage archival failed for rikishi ${rikishi.id} (${rikishi.shikona}). ` +
         `Full career detail will not be retrievable from cold storage. ` +
         `Summary conversion at year-end will still proceed.`,
-      "CareerService",
+      "processRetirements",
       err
     );
   });

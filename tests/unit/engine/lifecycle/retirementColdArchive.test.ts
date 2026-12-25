@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { CareerService } from "@/engine/lifecycle/CareerService";
+import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
@@ -26,7 +26,7 @@ vi.mock("@/engine/lifecycle/retirementCheck", async (importOriginal) => {
   };
 });
 
-describe("Retirement cold-storage archival (CareerService.processRetirements)", () => {
+describe("Retirement cold-storage archival (processAllRetirements)", () => {
   beforeEach(() => {
     forcedRetirementIds.clear();
     resetMockFileSystem();
@@ -48,7 +48,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     });
     world.rikishi.set(rikishi.id, rikishi);
 
-    const impact = CareerService.processRetirements(world);
+    const impact = processAllRetirements(world).impact;
     const resolved = resolveImpacts(world, [impact]);
 
     // Rikishi should be moved to historicalRikishi
@@ -82,7 +82,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     world.rikishi.set(rikishi.id, rikishi);
 
     // Should not throw
-    const impact = CareerService.processRetirements(world);
+    const impact = processAllRetirements(world).impact;
     const resolved = resolveImpacts(world, [impact]);
 
     // Retirement still completes despite archival failure
@@ -104,7 +104,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     });
     world.rikishi.set(rikishi.id, rikishi);
 
-    const impact = CareerService.processRetirements(world);
+    const impact = processAllRetirements(world).impact;
     const resolved = resolveImpacts(world, [impact]);
 
     const entry = resolved.historicalRikishi.get("r-not-summarized");

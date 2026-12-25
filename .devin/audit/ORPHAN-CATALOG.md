@@ -106,7 +106,7 @@ come first, then domain and ORPH id.
 | ORPH-0593 | legacy | `mergeTenureDelta` | intentional | — | Internal helper invoked by applyBashoTenure and applyTenureDeltas; exported for unit testing |
 | ORPH-0662 | legacy | `transferElderStock` | intentional | — | Consumed by tests; production wiring pending |
 
-## P3 — 177 entries (20 genuine)
+## P3 — 176 entries (20 genuine)
 
 | ID | Domain | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|---|
@@ -228,7 +228,6 @@ come first, then domain and ORPH id.
 | ORPH-0388 | history | `computeStatureBand` | intentional | — | Internal helper invoked by runPrestigeDecay; exported for unit testing |
 | ORPH-0660 | history | `computeConsecutiveBashoFought` | intentional | — | Consumed by tests; production wiring pending |
 | ORPH-0477 | keshoMawashi | `KeshoMawashiGenerator` | intentional | — | Compatibility barrel re-exporting the kesho-mawashi generator pipeline — pinned by dedicated tests |
-| ORPH-0478 | lifecycle | `CareerService` | intentional | — | Compatibility facade delegating to the unified retirement processor — pinned by dedicated tests |
 | ORPH-0617 | lifecycle | `PlayerFoundingEligibility` | intentional | — | Return type of evaluatePlayerFounding at :40 — player stable-founding contract |
 | ORPH-0618 | lifecycle | `maybeFoundStable` | intentional | — | Founding entry invoked by the retiree conversion path at :168; re-exported service surface |
 | ORPH-0159 | matchmaking | `isMakuuchiDebut` | intentional | — | Internal helper invoked by checkDebutShowcase; exported for unit testing |

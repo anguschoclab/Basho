@@ -28,11 +28,12 @@ import { createRikishiFixture } from "@tests/helpers/utils/factoryCore";
 describe("retirement hazard cadence (unmocked rng)", () => {
   /**
    * A healthy 43-year-old maegashira: annual natural-curve hazard
-   * (43-34)*0.1 = 0.9 — high but short of certainty. Per-evaluation weekly
-   * conversion yields ~4%/eval, so across a sweep of weekly evaluations the
-   * verdicts are a MIXTURE. Pre-fix (year-keyed draw): the single annual
-   * draw either falls under 0.9 — firing EVERY evaluation — or over it —
-   * firing NONE. All-or-nothing blocks are the pre-fix signature.
+   * (43-34)*0.1 = 0.9 — high but short of certainty. Per-evaluation
+   * conversion (basho-end cadence, 6/yr post-W5.1) yields ~32%/eval, so
+   * across a sweep of independent evaluations the verdicts are a MIXTURE.
+   * Pre-salt-fix (year-keyed draw): the single annual draw either fell
+   * under 0.9 — firing EVERY evaluation — or over it — firing NONE.
+   * All-or-nothing blocks are the pre-salt-fix signature.
    */
   function veteran43(id: string) {
     return createRikishiFixture(id, {
@@ -54,7 +55,7 @@ describe("retirement hazard cadence (unmocked rng)", () => {
     });
   }
 
-  it("weekly evaluations of the same fixture are not a uniform all-or-nothing block", () => {
+  it("independent evaluations of the same fixture are not a uniform all-or-nothing block", () => {
     const rikishiIds = ["cadence-a", "cadence-b", "cadence-c", "cadence-d", "cadence-e", "cadence-f"];
     let sawIntermediate = false;
     let sawAnyFire = false;

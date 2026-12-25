@@ -220,11 +220,15 @@ describe("runPostBashoInstitutionalSteps", () => {
     expect((runAIMetaDrift as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
-  it("does NOT run tick-covered steps — retirements and records are excluded", () => {
-    // processAllRetirements already fires via phase01_week_governance in
-    // both paths; running it here too would double-retire in AutoSim.
+  it("runs the retirement batch exactly once — the uniform W5.1 basho-end cadence", () => {
+    // W5.1 inversion: retirements are INCLUDED here. The pre-W5.1 exclusion
+    // comment claimed phase01_week_governance covered both paths, but the
+    // interactive path actually double-dipped (endBasho batch + weekly council)
+    // while AutoSim got the council only — mode-asymmetric exposure. Now the
+    // basho-end batch is the single evaluation moment in BOTH modes:
+    // interactive via runPostBashoResolution, AutoSim via this function.
     runPostBashoInstitutionalSteps(makeWorld());
-    expect((processAllRetirements as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
+    expect((processAllRetirements as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
     expect((onBashoEnded as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
     expect((openRecruitmentWindow as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
   });

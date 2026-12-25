@@ -155,7 +155,7 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   // compact RetiredRikishiSummary entries at the year boundary. This fires in
   // BOTH the player flow AND AutoSim (since both advance days through the tick
   // pipeline). Full career detail is preserved in cold storage (archived at
-  // retirement time via CareerService / governanceReview). Idempotent — entries
+  // retirement time via processRetirements / governanceReview). Idempotent — entries
   // already marked isSummary are skipped.
   builder.merge(runRetiredRikishiSummarization(world));
 

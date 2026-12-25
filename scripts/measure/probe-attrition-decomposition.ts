@@ -8,7 +8,7 @@
  * (W5.2) can be designed, the throughput must decompose by CHANNEL:
  * which retirement paths fire, at what rates, and how the retiree
  * population is shaped. Every probabilistic channel converts its annual
- * hazard through weeklyProb() — a 52-evaluations/year assumption — while
+ * hazard through bashoProb() — pre-W5.1 a 52-evaluations/year assumption — while
  * structural reality is 6-12 evaluations/year depending on mode and
  * owner. This probe measures what the current machinery actually produces
  * so the calibration target table is evidence, not guesswork.

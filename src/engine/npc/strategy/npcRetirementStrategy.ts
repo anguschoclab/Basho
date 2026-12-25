@@ -10,7 +10,6 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { OyakataArchetype } from "@/engine/types/oyakata";
-import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -27,33 +26,6 @@ import { foreignRetentionMultiplier } from "@/engine/npc/ForeignSlotPolicy";
 interface RetirementStrategy {
   evaluateRetirements: (world: WorldState, heya: Heya, oyakata: Oyakata) => StateImpact;
 }
-
-const NATURAL_RETIREMENT_RULE: StrategyRule = {
-  id: "ret_natural",
-  condition: (ctx) => {
-    // Check if ANY rikishi in heya wants to retire naturally
-    return [...new Set(ctx.heya.rikishiIds ?? [])].some((id) => {
-      const r = getRikishi(ctx.world, id);
-      return r && checkRetirement(r, ctx.world.year, ctx.world.seed, ctx.world.dayIndexGlobal ?? 0);
-    });
-  },
-  action: (ctx) => {
-    const builder = createImpactBuilder("ret_natural");
-    for (const id of [...new Set(ctx.heya.rikishiIds ?? [])]) {
-      const r = getRikishi(ctx.world, id);
-      if (!r) continue;
-      const reason = checkRetirement(r, ctx.world.year, ctx.world.seed, ctx.world.dayIndexGlobal ?? 0);
-      if (reason) {
-        retireRikishiFully(ctx.world, r, reason, builder);
-      }
-    }
-    return builder.build();
-  },
-  buildEvent: () => ({
-    action: "natural_retirement",
-    reasoning: "Rikishi reaching natural career boundaries due to age or injury.",
-  }),
-};
 
 const FORCE_RETIRE_STAGNANT_RULE: StrategyRule = {
   id: "ret_force_stagnant",
@@ -98,7 +70,15 @@ const FORCE_RETIRE_STAGNANT_RULE: StrategyRule = {
 export const DefaultRetirementStrategy: RetirementStrategy = {
   evaluateRetirements(world: WorldState, heya: Heya, oyakata: Oyakata) {
     const ctx: StrategyContext = { world, heya, oyakata };
-    const rules = [NATURAL_RETIREMENT_RULE, FORCE_RETIRE_STAGNANT_RULE];
+    // W5.1 — the NATURAL_RETIREMENT_RULE duplicate was removed: it re-ran
+    // checkRetirement at monthly cadence, which (a) doubled NPC-roster
+    // retirement exposure vs player rosters — a parity defect — and
+    // (b) bypassed the uniform basho-end cadence. Natural retirement is
+    // now exclusively the basho-end batch in processAllRetirements (both
+    // modes, both ownership types). FORCE_RETIRE_STAGNANT stays — it is
+    // unique behavior (ambitious oyakata roster-pressure culling) with no
+    // basho-batch equivalent.
+    const rules = [FORCE_RETIRE_STAGNANT_RULE];
     return evaluateRulesCumulative(ctx, rules);
   },
 };

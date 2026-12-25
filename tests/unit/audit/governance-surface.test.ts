@@ -19,6 +19,27 @@ describe("YokozunaService — tick phase wiring", () => {
   });
 });
 
+describe("W5.1 uniform retirement cadence — extinction guards", () => {
+  it("the weekly council no longer evaluates retirements (basho-end batch is the only path)", () => {
+    // W5.1: processAllRetirements was removed from the post_basho weekly tick —
+    // it duplicated the endBasho batch, making interactive exposure 12/yr vs
+    // AutoSim's 6/yr and compounding the weeklyProb conversion mismatch. The
+    // basho-end batch (runPostBashoResolution / runPostBashoInstitutionalSteps)
+    // is now the single uniform evaluation moment. See
+    // docs/audit/d24-attrition-decomposition.md §F-b/F-c.
+    const phase = readSrcFile("engine/tick/phases/phase01_week_governance.ts");
+    expect(phase).not.toContain("processAllRetirements");
+  });
+
+  it("both basho-end resolution paths include the retirement batch", () => {
+    const runner = readSrcFile("engine/core/SimulationRunner.ts");
+    // interactive path
+    expect(runner).toContain("processAllRetirements");
+    // both call sites present: resolution destructures vacancies, institutional uses .impact
+    expect(runner).toContain("processAllRetirements(w).impact");
+  });
+});
+
 describe("ScandalService — evaluateScandals wiring", () => {
   it("evaluateScandals is imported and called by phase01_week_governance", () => {
     const phase = readSrcFile("engine/tick/phases/phase01_week_governance.ts");

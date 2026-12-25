@@ -2749,17 +2749,6 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0478",
-      "file": "src/engine/lifecycle/CareerService.ts",
-      "symbol": "CareerService",
-      "orphanType": "unticked-service",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
       "id": "ORPH-0484",
       "file": "src/engine/narrative/narrativeDescriptions.ts",
       "symbol": "narrativeDescriptions",

@@ -19,7 +19,6 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { generateGovernanceHeadline, evaluateScandals } from "@/engine/media/MediaService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { RikishiCouncilService } from "@/engine/governance/services/RikishiCouncilService";
-import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import {
   MAX_POLITICAL_CAPITAL,
   DEFAULT_POLITICAL_CAPITAL,
@@ -94,8 +93,6 @@ function processPostBashoCouncil(builder: ImpactBuilder, world: WorldState): voi
   // §3 Rikishi-kai (力士会) — post-basho sekitori council deliberation.
   builder.merge(RikishiCouncilService.conveneRikishiCouncil(world));
 
-  const { impact: careerImpact } = processAllRetirements(world);
-  builder.merge(careerImpact);
 
   // W AA13 — promotion pledges: a makushita regular on a kachi-koshi streak
   // sometimes publicly vows to reach sekitori within the year. Consumed by

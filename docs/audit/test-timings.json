@@ -123,7 +123,7 @@
     "fast": {
       "totalDurationMs": 138577,
       "fileCount": 1385,
-      "testCount": 12949,
+      "testCount": 12948,
       "files": [
         {
           "file": "tests/unit/engine/governance/scandalConsequences.test.ts",
@@ -669,6 +669,11 @@
           "file": "tests/unit/engine/lifecycle/retirementEdgeCases.test.ts",
           "testCount": 6,
           "durationMs": 220
+        },
+        {
+          "file": "tests/unit/engine/lifecycle/retirementEvaluationChannels.test.ts",
+          "testCount": 6,
+          "durationMs": 12
         },
         {
           "file": "tests/unit/engine/tick/phases/npc_ai/rotation.test.ts",
@@ -2628,11 +2633,6 @@
         {
           "file": "tests/unit/engine/legacy/heirLoans.test.ts",
           "testCount": 26,
-          "durationMs": 38
-        },
-        {
-          "file": "tests/unit/engine/lifecycle/careerServiceEvaluateRetirement.test.ts",
-          "testCount": 9,
           "durationMs": 38
         },
         {
@@ -4762,7 +4762,7 @@
         },
         {
           "file": "tests/unit/engine/npc/npcRetirementStrategy.test.ts",
-          "testCount": 3,
+          "testCount": 2,
           "durationMs": 22
         },
         {
@@ -5557,7 +5557,7 @@
         },
         {
           "file": "tests/unit/engine/lifecycle/retirementYearConsistency.test.ts",
-          "testCount": 3,
+          "testCount": 4,
           "durationMs": 18
         },
         {
@@ -6072,7 +6072,7 @@
         },
         {
           "file": "tests/unit/audit/governance-surface.test.ts",
-          "testCount": 15,
+          "testCount": 17,
           "durationMs": 15
         },
         {

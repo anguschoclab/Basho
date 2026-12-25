@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { checkRetirement, weeklyProb } from "@/engine/lifecycle/retirementCheck";
+import { checkRetirement, bashoProb } from "@/engine/lifecycle/retirementCheck";
 import { RETIREMENT_STALL_PROB, RETIREMENT_CEILING_PROB, RETIREMENT_FALLEN_PROB, RETIREMENT_PROB_STAGNANT } from "@/constants/engine/career";
 import { DROPOUT_PROB } from "@/constants/engine/illness";
 import { createRikishiFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
@@ -58,7 +58,7 @@ describe("checkRetirement", () => {
 
   it("should return 'Age & Fatigue' based on natural aging curve probability", () => {
     const rikishi = createRikishiFixture("r3", { birthYear: 1985 }); // Age 40. Annual hazard: (40 - 34) * 0.1 = 0.6
-    // rng.next() returns a value below the per-evaluation conversion weeklyProb(0.6) ≈ 0.0175
+    // rng.next() returns a value below the per-evaluation conversion bashoProb(0.6) ≈ 0.0175
     const { rng: mockRng, boolSpy } = controlledRng(0.001, false);
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
@@ -82,7 +82,7 @@ describe("checkRetirement", () => {
       "lifecycle",
       "retirement::r4::2025::1"
     );
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_PROB_STAGNANT));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_PROB_STAGNANT));
     expect(result).toBe("Lack of Performance");
   });
 
@@ -113,7 +113,7 @@ describe("checkRetirement", () => {
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBe("Lower-Division Stagnation");
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_STALL_PROB));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_STALL_PROB));
   });
 
   it("should not stall-retire a former makushita man on a slump season", () => {
@@ -186,7 +186,7 @@ describe("checkRetirement", () => {
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBe("Career Ceiling (unsalaried veteran)");
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_CEILING_PROB));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_CEILING_PROB));
   });
 
   it("should not ceiling-retire a makushita-peak veteran under 30", () => {
@@ -220,7 +220,7 @@ describe("checkRetirement", () => {
     // Now caught by the fallen-from-salary channel instead (age 32 ≥ 27,
     // unsalaried losing season, peak juryo).
     expect(result).toBe("Demotion from salary");
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_FALLEN_PROB));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_FALLEN_PROB));
   });
 
   it("should retire a fallen sekitori on an unsalaried losing season at 27+", () => {
@@ -236,7 +236,7 @@ describe("checkRetirement", () => {
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBe("Demotion from salary");
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_FALLEN_PROB));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_FALLEN_PROB));
   });
 
   it("should not fallen-retire a sekitori still climbing (winning season)", () => {
@@ -289,7 +289,7 @@ describe("checkRetirement", () => {
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed", 1)).toBe("Lower-Division Stagnation");
-    expect(boolSpy).toHaveBeenCalledWith(weeklyProb(RETIREMENT_STALL_PROB));
+    expect(boolSpy).toHaveBeenCalledWith(bashoProb(RETIREMENT_STALL_PROB));
   });
 });
 
@@ -357,7 +357,7 @@ describe("checkYouthDropout (W AA16)", () => {
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     checkRetirement(r, 2025, "s", 1);
     // First bool call is the dropout roll at the annual hazard × elite factor, converted per-evaluation.
-    expect(boolFn.mock.calls[0][0]).toBeCloseTo(weeklyProb(DROPOUT_PROB * 0.3), 5);
+    expect(boolFn.mock.calls[0][0]).toBeCloseTo(bashoProb(DROPOUT_PROB * 0.3), 5);
   });
 
   it("low-ability youth rolls at the full rate", () => {
@@ -379,6 +379,6 @@ describe("checkYouthDropout (W AA16)", () => {
     const boolFn = vi.spyOn(mockRng, "bool").mockReturnValue(false);
     vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     checkRetirement(r, 2025, "s", 1);
-    expect(boolFn.mock.calls[0][0]).toBeCloseTo(weeklyProb(DROPOUT_PROB), 5);
+    expect(boolFn.mock.calls[0][0]).toBeCloseTo(bashoProb(DROPOUT_PROB), 5);
   });
 });

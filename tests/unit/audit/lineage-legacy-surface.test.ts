@@ -7,8 +7,9 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { existsSync } from "fs";
 import { join } from "path";
-import { readSrcFile } from "@tests/helpers/fsScan";
+import { readSrcFile, SRC } from "@tests/helpers/fsScan";
 
 const ROOT = join(__dirname, "../../../");
 
@@ -32,11 +33,15 @@ describe("LegacyService — call site wiring", () => {
     expect(svc).toMatch(/LegacyService\.registerLegacyTrait/);
   });
 
-  it("both legacy retirement call sites delegate to the unified processor", () => {
-    const cs = readSrcFile("engine/lifecycle/CareerService.ts");
-    expect(cs).toContain("processAllRetirements");
+  it("the governance retirement path delegates to the unified processor", () => {
     const gr = readSrcFile("engine/governance/services/governanceReview.ts");
     expect(gr).toContain("processAllRetirements");
+  });
+
+  it("the CareerService compatibility facade stays extinct (W5.1)", () => {
+    // W5.1 removed the production-dead CareerService shim — the unified
+    // processor in processRetirements.ts is the only retirement authority.
+    expect(existsSync(join(SRC, "engine/lifecycle/CareerService.ts"))).toBe(false);
   });
 
   it("rollLegacyAncestry is called by CandidateGenerator", () => {

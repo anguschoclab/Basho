@@ -24,15 +24,20 @@ describe("checkRetirement — mandatory and natural aging", () => {
     expect(checkRetirement(r, 2020, "any-seed-B", 1)).toBe("Mandatory Age Retirement");
   });
 
-  // The annual-accumulation frame: probability constants are annual hazards
-  // converted per-evaluation (weekly cadence) inside checkRetirement, so a
-  // year of weekly evaluations reproduces the documented annual rates. The
-  // pre-conversion single-eval frame these tests used was an artifact of the
-  // year-keyed rng era (one effective draw/yr made single-eval == annual).
+  // The annual-accumulation frame at the W5.1 uniform cadence: retirement
+  // evaluation happens exactly at basho end — 6 evaluation moments per year,
+  // identical in interactive and AutoSim, player and NPC rosters alike.
+  // Probability constants are annual hazards converted per-evaluation for
+  // the 6/yr cadence inside checkRetirement, so six evaluations reproduce
+  // the documented annual rates. Pre-W5.1 this harness iterated 52 weekly
+  // evaluations — circularly matching the wrong weeklyProb conversion
+  // (structural reality was never 52/yr anywhere in the engine); at the
+  // correct 6/yr harness the pre-fix conversion realizes only a fraction of
+  // the designed annual hazard — the red evidence of the cadence defect.
   function retiresWithinYear(id: string, birthYear: number, seedPrefix: string): boolean {
     const r = createRikishiFixture(id, { birthYear, rank: "maegashira", stats: { power: 60 } });
-    for (let week = 1; week <= 52; week++) {
-      if (checkRetirement(r, 2020, `${seedPrefix}-${id}`, week) !== null) return true;
+    for (let basho = 1; basho <= 6; basho++) {
+      if (checkRetirement(r, 2020, `${seedPrefix}-${id}`, basho) !== null) return true;
     }
     return false;
   }

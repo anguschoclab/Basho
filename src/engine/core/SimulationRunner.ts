@@ -88,8 +88,10 @@ export function runPostBashoResolution(world: WorldState): WorldState {
  * diagnostic: debt-floored zombie stables, sponsor income saturating to
  * ~¥300M/yr/stable).
  *
- * Retirements, elections, records, and media are deliberately excluded —
- * the tick pipeline already covers them in both paths.
+ * Elections, records, and media are deliberately excluded — the tick
+ * pipeline already covers them in both paths. Retirements are INCLUDED
+ * (W5.1): the basho-end batch is the single uniform evaluation moment,
+ * and AutoSim has no other path to it.
  */
 export function runPostBashoInstitutionalSteps(world: WorldState): WorldState {
   const rng = rngForWorld(
@@ -101,6 +103,13 @@ export function runPostBashoInstitutionalSteps(world: WorldState): WorldState {
     (w) => runPrestigeDecay(w),
     (w) => runGovernanceReview(w),
     (w) => runAIMetaDrift(w),
+    // W5.1 — uniform basho-end cadence: the retirement batch runs here so
+    // AutoSim sees exactly the same 6/yr evaluation exposure as the
+    // interactive runPostBashoResolution path. Pre-fix the comment below
+    // claimed the tick pipeline covered retirements in both paths, but the
+    // interactive path actually double-dipped (this batch + the weekly
+    // council duplicate, now removed) while AutoSim got the council only.
+    (w) => processAllRetirements(w).impact,
     (w) => processSponsorChurn(w, rng),
     (w) => adjustKoenkaiBandToPrestige(w),
   ]).world;

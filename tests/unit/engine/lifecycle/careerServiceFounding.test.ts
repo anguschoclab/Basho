@@ -1,19 +1,20 @@
 /**
- * Test: CareerService.processRetirements now triggers oyakata conversion + stable founding.
+ * Test: the unified retirement processor triggers oyakata conversion + stable founding.
  *
- * Previously the AutoSim path (advanceDays → phase01_week_governance → CareerService)
- * had no founding logic — stables were frozen at their initial count over a 25-year sim.
- *
- * The fix: processRetireeOyakataConversion is now called from CareerService.processRetirements
- * so accomplished retirees convert to oyakata and may found stables via the AutoSim path too.
+ * Historical defect: the AutoSim path had no founding logic — stables were frozen at
+ * their initial count over a 25-year sim. The fix routes processRetireeOyakataConversion
+ * through the unified processor so accomplished retirees convert to oyakata and may
+ * found stables on every path. W5.1 removed the CareerService compatibility facade
+ * this test originally exercised — the assertions are unchanged because the facade
+ * was a pure pass-through.
  */
 
 import { describe, it, expect } from "vitest";
-import { CareerService } from "@/engine/lifecycle/CareerService";
+import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 
-describe("CareerService.processRetirements — oyakata conversion + founding", () => {
+describe("processAllRetirements — oyakata conversion + founding", () => {
   it("an accomplished retirement-age retiree is converted to oyakata even with an empty myoseki market", () => {
     // --- Set up the retiree ---
     // birthYear 1980, world.year 2025 → age 45 → mandatory retirement
@@ -52,14 +53,14 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
       oyakataCount: world.oyakata?.size ?? 0,
     };
 
-    // --- Run processRetirements via CareerService (the AutoSim path) ---
-    const impact = CareerService.processRetirements(world);
+    // --- Run the unified retirement processor ---
+    const impact = processAllRetirements(world).impact;
     const next = resolveImpacts(world, [impact]);
 
     // --- Assert deterministic outcomes ---
 
     // 1. An accomplished, retirement-age rikishi with an empty myoseki market MUST
-    //    convert to an oyakata in the CareerService path — same as governanceReview path.
+    //    convert to an oyakata through the unified processor.
     const oyakataConverted = (next.oyakata?.size ?? 0) > before.oyakataCount;
     expect(
       oyakataConverted,

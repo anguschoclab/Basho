@@ -2,9 +2,7 @@ import { describe, it, expect } from "vitest";
 import { DefaultRetirementStrategy } from "@/engine/npc/strategy/npcRetirementStrategy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
-import { createDefaultRecords } from "@/engine/history/records";
 import type { Oyakata } from "@/engine/types/oyakata";
-import type { Rikishi } from "@/engine/types/rikishi";
 
 function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -20,57 +18,26 @@ function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   };
 }
 
-describe("npcRetirementStrategy — year source and force-retire guard", () => {
-  it("stamps retirementYear from world.year (2050), not calendar.year (2026)", () => {
-    // Rikishi born 2005 => age 45 at world.year 2050 => mandatory retirement
+describe("npcRetirementStrategy — force-retire rule (W5.1: natural duplicate removed)", () => {
+  it("natural retirement is no longer the NPC strategy's job — only the basho-end batch evaluates it", () => {
+    // W5.1 extinction pin: a mandatory-age rikishi in an NPC heya must NOT be
+    // retired by the monthly strategy — the unified basho-end batch is the only
+    // natural-retirement path, uniform across modes and ownership. Pre-W5.1 the
+    // monthly NATURAL_RULE duplicate doubled NPC-roster exposure (parity defect).
     const r = createRikishiFixture("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
     const heya = createHeyaFixture("heya-1", { rikishiIds: ["r45"] });
     const world = createWorldFixture({
       year: 2050,
       calendar: { currentWeek: 1 },
-      seed: "test-npc-year",
+      seed: "test-npc-no-natural",
     });
     world.rikishi.set("r45", r);
 
     const impact = DefaultRetirementStrategy.evaluateRetirements(world, heya, mockOyakata());
     const resolved = resolveImpacts(world, [impact]);
-    const retired = resolved.historicalRikishi.get("r45") as Rikishi | undefined;
-
-    expect(retired?.isRetired).toBe(true);
-    expect(retired?.retirementYear).toBe(2050);
-  });
-
-  it("NPC retirements emit the full unified bookkeeping (events + records cleanup)", () => {
-    const r = createRikishiFixture("r45", { birthYear: 2005, rank: "maegashira", stats: { power: 60 } });
-    const heya = createHeyaFixture("heya-1", { rikishiIds: ["r45"] });
-    const world = createWorldFixture({
-      year: 2050,
-      calendar: { currentWeek: 1 },
-      seed: "test-npc-bookkeeping",
-    });
-    world.rikishi.set("r45", r);
-    world.history.records = {
-      ...createDefaultRecords(),
-      active: {
-        ...createDefaultRecords().active,
-        careerWins: [
-          { rikishiId: "r45", shikona: "R45", value: 100, achievedDate: { year: 2040, month: 1 } },
-        ],
-      },
-    };
-
-    const impact = DefaultRetirementStrategy.evaluateRetirements(world, heya, mockOyakata());
-
-    // Canonical career event + bard-feed event both emitted
-    const eventTypes = (impact.events ?? []).map((e) => e.type);
-    expect(eventTypes).toContain("LIFECYCLE_EVENT");
-    expect(eventTypes).toContain("RETIREMENT_ANNOUNCED");
-
-    // onRikishiRetired removes the retiree from active leaderboards
-    const resolved = resolveImpacts(world, [impact]);
-    expect(
-      resolved.history.records?.active?.careerWins?.some((e) => e.rikishiId === "r45")
-    ).toBeFalsy();
+    const still = resolved.rikishi.get("r45");
+    expect(still?.isRetired).toBeFalsy();
+    expect(resolved.historicalRikishi.has("r45")).toBe(false);
   });
 
   it("force-retire rule never targets rikishi under age 28", () => {
