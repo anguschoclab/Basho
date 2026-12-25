@@ -1213,10 +1213,29 @@ the deeper root). Sustained-negligence stables must stay pinned high —
 that is the negative control for any retune.
 
 
-### D24 — Lifecycle throughput calibration 🔶 OPEN — P2 calibration workstream
+### D24 — Lifecycle throughput calibration ✅ RESOLVED 2026-12-26 — calibration campaign W5.0–W5.3
 
 Registered 2026-12-24 from the D23 resolution (evidence chain:
 `docs/audit/d23-sanction-exit-resolution.md`, interaction finding section).
+
+**Resolution (2026-12-26, W5.0–W5.3 campaign).** The workstream executed per
+its own constraints: (1) per-channel contribution measured BEFORE tuning —
+`docs/audit/d24-attrition-decomposition.md` (W5.0, exposure-aware
+decomposition); (2) the root defect was architectural, not parametric — the
+monthly cadence converted annual hazard through a defective exponent path and
+the NPC-owned majority had ~24/yr exposure vs the player's 6/yr — fixed as
+uniform basho-end cadence in W5.1 (`07b6c1b4a`, measured 5.49% → 11.87%/yr
+post-fix); (3) calibration against the final agency landscape in W5.2
+(`b8b8f4561`) — ceiling-exposure semantics fix, measured 14.76% mean in the
+11.5–18.5% band, exposure-aware cross-seed measurement infrastructure in
+`scripts/measure/`; (4) the dead `retirementPlanned` agency path was wired
+(W3) — `retirement_consideration` now writes `pendingIntaiReason`, honored by
+the canonical basho-end batch, so agency misery has a retirement expression;
+(5) population-metabolism verified in W5.3 — intake supply stable, population
+equilibrium-seeking (overshoot convergence to the breathing floor, not
+erosion). Registered residuals: the 33+ salaried-veteran tail is an upstream
+development/decline-model finding (separate lane), and the fallen-channel
+0.95 hazard retains its deliberate annual-hazard design intent.
 
 **Problem.** The league's retirement metabolism runs at ~6.5–7.3% annual
 attrition across seeds (paired multi-seed measurement: testseed 7.30%,
@@ -1284,6 +1303,17 @@ findings themselves have not been triaged; if a future audit touches them,
 treat as human review, never codemod.
 
 ## Watch items (no scheduled work)
+
+- **W6.5 sanction-texture tuning observations** (registered 2026-12-26 from the
+  post-commit measurement, `61d681e9d` validation): pooled sanction entries
+  3.06/yr league-wide vs the 1-3 texture band (alpha 3.5, beta 3.33, gamma 2.33
+  — marginally over the top in 2/3 seeds, within seed noise); watch-state
+  prevalence ~50% of the league sustained (detection funnel working as designed
+  but worth a mature-horizon realism check); ~half the league mid-regime-
+  transition at year 3 (measure conflates succession-driven and emergence-driven
+  transitions — measure the mature-horizon churn level before judging whether
+  cultural friction is too low). Levers documented in
+  `src/constants/engine/trainingCulture.ts` if tuning is wanted.
 
 - **Worker-bundle non-narrative weight** (registered 2026-12-24 from the D4
   closure): with narrative relocation off the table, future bundle pressure
