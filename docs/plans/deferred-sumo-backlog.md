@@ -33,6 +33,7 @@ resolved; the residual structural finding lives on as **D23**.
 | **P2** — product decision | D22 | Long-horizon state-retention policy (new, registered 2026-12-24 from the D6/D12 memory-attribution tail) — user-decision territory: career/narrative depth vs long-horizon save growth. The decision is cheap and shapes all implementation; the memory tail is real but not urgent (~10MB/yr steady-state, corrected projection). |
 | **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
 | **P4** — test infrastructure | D20 | Mutation stage-3 PR gate — first repair the stale `@stryker-mutator/typescript-checker` plugin reference in `stryker.config.mjs` (package removed in the zero-TS6 migration), then mutator filtering + bout-shard pilot. |
+| **P2** — measurement-first calibration lanes | D25 · D26 | Momentum scale-confusion cluster (genesis/disposition/dispute/avatar consumers carry 0-100 assumptions against the [-5,+5] integrator — the constant satisfaction drag may be accidentally load-bearing) and salaried-veteran longevity (33+ career tail absence — upstream development/decline modeling, not hazard tuning). Both registered from the lifecycle calibration campaign; each requires baseline measurement before any consumer migration. |
 | **Horizon** | D8 · D9 · D21 | Large expansions needing their own design workstreams, plus the consciously deferred unsafe-* lint evaluation — kept out of the actionable list so the register stays honest. D21 note: re-evaluate against the zero-TS6 strict-gate burn-down (265 type-aware warnings fixed verbatim may have partially mooted it). |
 | **Watch only** | late-run NPC wealth accumulation · batch-harness compression · non-null assertion reduction · worker-bundle non-narrative weight · rivalry heat-spike residual redesign | Monitor; no scheduled work. |
 
@@ -1262,6 +1263,54 @@ beware intake/throughput feedback loops. Also consider whether the dead
 `retirementPlanned` agency path should be wired or removed — currently
 agency-misery has no retirement expression at all, which is arguably a
 realism gap in itself (real sumo loses rikishi to stable abuse).
+
+### D25 — Momentum scale-confusion cluster 🔶 OPEN — P2 measurement-first lane
+
+Registered 2026-12-26 from the W4 stress-activation in-flight calibration catch
+(evidence: plan-7be69376677f027a ledger, F5b section).
+
+**Problem.** Momentum is a [-5,+5] integrator (`MOMENTUM_MIN/MAX`, ±1-2 per
+basho-end update), but several consumers were written against a 0-100 scale:
+(1) genesis writes `momentum: 50` — every rikishi starts off-band and descends
+into range over ~2-3 years of integrator drift; (2) `deriveDisposition`
+satisfaction coupling `(momentum - 50) * 0.2` is a constant ≈-9..-11 drag
+league-wide in steady state; (3) dispute trigger `momentum <= 25` is
+always-true; (4) avatar `>= 65` confident threshold never fires. W4's own
+implementation was rewritten to true-scale reading when the first measurement
+arm exposed the confusion (high-stress population exploding to ~660/680), but
+the four pre-existing consumers above retain 0-100 assumptions.
+
+**Constraints.** Correcting these touches the satisfaction equilibrium —
+requires the same measurement-first treatment as W4 (baseline satisfaction/
+disposition/incident-volume measurement, then atomic consumer migration,
+then re-measurement). Do not piecemeal-fix: the constant drag may be
+load-bearing for the current disposition distribution even though it's
+accidental.
+
+### D26 — Salaried-veteran longevity (33+ career tail absence) 🔶 OPEN — P2 upstream modeling lane
+
+Registered 2026-12-26 from the W5.2 calibration iteration log
+(evidence: `docs/audit/d24-attrition-decomposition.md` iteration section).
+
+**Problem.** Careers compress into 28-32 exits: 33+ retirements ≈2%, 38+
+literally zero in mature-frame measurement. The exposure-aware decomposition
+shows the mechanism is NOT the fallen hair-trigger (the 12y witness showed
+unsalaried30+ population healthy at 40 — unsalaried veterans persist fine).
+The missing piece is **salaried** longevity: power-decline retirement channels
+are structurally dead because stat decay never reaches the power<40/<30
+thresholds for veterans who remain salaried — the development/decline model
+does not produce realistic late-career decline trajectories for sekitori.
+Real-world texture: yokozuna/ozeki/sanyaku veterans carry into mid-30s with
+visible decline before intai (or the rare 38+ journeyman).
+
+**Constraints.** This is upstream of the retirement system — the lever is the
+development/decline curves (peak ages, decline rates by archetype/body), not
+hazard tuning. Measure first: per-age power trajectories of salaried veterans
+in the 25yr diagnostic frame; compare against real career-length distributions
+(~100/yr retirement volume anchor already validated). Interaction with the
+fallen-channel 0.95 design intent (deliberate annual-hazard per calibration
+history) must be preserved — ex-sekitori who can't re-promote SHOULD retire
+rather than grind.
 
 ### D21 — `unsafe-*` type-aware lint family ❄ CONSCIOUSLY DEFERRED EVALUATION 2026-12-22 — re-evaluate post zero-TS6
 
