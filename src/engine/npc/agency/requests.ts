@@ -182,7 +182,16 @@ export function applyRequestOutcome(
       grant.transferListed = true;
       break;
     case "retirement_consideration":
-      grant.retirementPlanned = true;
+      // The wire: an honored retirement consideration is a retirement
+      // DECISION — write the canonical intent channel. `pendingIntaiReason`
+      // is codec-persisted and honored unconditionally by the
+      // processAllRetirements basho-end batch, so the rikishi actually
+      // retires; the dead `retirementPlanned` write it replaces was read
+      // nowhere. No kyujo coupling: this is a private conversation, not a
+      // public mid-basho intai announcement — the announcement machinery
+      // belongs to the basho-end processing. Reason string is deliberately
+      // distinct: probe-attrition decomposes retirements by exact reason.
+      grant.pendingIntaiReason = "Honored retirement request";
       break;
     case "mentor_request": {
       const mentor = pickMentor(world, r);

@@ -122,8 +122,8 @@
     },
     "fast": {
       "totalDurationMs": 138553,
-      "fileCount": 1383,
-      "testCount": 12932,
+      "fileCount": 1384,
+      "testCount": 12938,
       "files": [
         {
           "file": "tests/unit/engine/governance/scandalConsequences.test.ts",
@@ -7039,6 +7039,11 @@
           "file": "tests/unit/meta/unifiedDiff.test.ts",
           "testCount": 9,
           "durationMs": 22
+        },
+        {
+          "file": "tests/unit/engine/rikishiAgency/retirementWire.test.ts",
+          "testCount": 6,
+          "durationMs": 5
         }
       ]
     },

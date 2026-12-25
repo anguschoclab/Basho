@@ -333,7 +333,6 @@ export interface Rikishi {
   /** Set when a granted seek_transfer request marks the rikishi as available for transfer. */
   transferListed?: boolean;
   /** Set when a retirement_consideration request was granted — lifecycle may honor it. */
-  retirementPlanned?: boolean;
 
   motivationCap?: number;
   motivationCapWeeks?: number;

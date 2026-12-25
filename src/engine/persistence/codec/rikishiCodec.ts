@@ -502,7 +502,6 @@ export const rikishiCodec = obj<Rikishi>()({
   pressPersona: optStr,
   agency: opt(agencyCodec),
   transferListed: optBool,
-  retirementPlanned: optBool,
   motivationCap: optNum,
   motivationCapWeeks: optNum,
   talentSeed: optNum,
