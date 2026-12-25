@@ -31,7 +31,7 @@ pilot is considered evidence-complete.**
   mutate array in a scratch copy of `stryker.config.mjs` via the
   contract-tested pure core (`lib/mutationScope.ts`). This also repairs a
   latent bug in the pre-existing inline `node -e` workflow idiom: the
-  `/mutate: \[.*?\],/` regex cannot match multi-line arrays, so rewrites
+  `/mutate: \[.*?\],/` pattern cannot match multi-line arrays, so rewrites
   after the first multi-line write silently failed.
 
 ## Blocking mutator set (the 5E policy surface)
