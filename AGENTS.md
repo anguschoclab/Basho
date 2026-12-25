@@ -1,5 +1,21 @@
 # Agent notes for sumo-manager-pro
 
+## Environment layout: node_modules lives outside iCloud
+
+`node_modules` in this worktree is a **symlink** to
+`~/local-node-modules/sumo-manager-pro/node_modules` — deliberately. The
+repo sits inside iCloud-synced `~/Documents`, and iCloud eviction of the
+dependency tree (dataless placeholders + fileproviderd saturation) made
+vitest unbootable for a full day on 2026-12-24. The nested layout
+(`…/sumo-manager-pro/node_modules`) is required, not cosmetic: node
+realpaths the symlink and module resolution needs a `node_modules`-named
+component in the real path. `bun install` preserves the symlink (verified)
+— do not "repair" the symlink back into a real directory, and do not move
+the tree with plain `mv` across the iCloud boundary (it copies file-by-file
+and re-downloads dataless entries). If the tree ever needs recreating:
+`mkdir -p ~/local-node-modules/sumo-manager-pro/node_modules` then
+`bun install` — warm-cache install is seconds.
+
 ## Verification commands
 
 - **Typecheck: always use `bun run type-check`.** This runs the native
