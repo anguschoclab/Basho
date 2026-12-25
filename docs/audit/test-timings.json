@@ -122,8 +122,8 @@
     },
     "fast": {
       "totalDurationMs": 138553,
-      "fileCount": 1378,
-      "testCount": 12871,
+      "fileCount": 1383,
+      "testCount": 12928,
       "files": [
         {
           "file": "tests/unit/engine/governance/scandalConsequences.test.ts",
@@ -7014,6 +7014,31 @@
           "file": "tests/unit/engine/worker/engine.worker.nullWorldTick.test.ts",
           "testCount": 3,
           "durationMs": 5
+        },
+        {
+          "file": "tests/unit/engine/bout/armLockIntegration.test.ts",
+          "testCount": 22,
+          "durationMs": 19
+        },
+        {
+          "file": "tests/unit/engine/bout/kimariteEscalation.test.ts",
+          "testCount": 13,
+          "durationMs": 322
+        },
+        {
+          "file": "tests/unit/helpers/makeMatchRowData.test.ts",
+          "testCount": 8,
+          "durationMs": 25
+        },
+        {
+          "file": "tests/unit/meta/mutationScope.test.ts",
+          "testCount": 5,
+          "durationMs": 20
+        },
+        {
+          "file": "tests/unit/meta/unifiedDiff.test.ts",
+          "testCount": 9,
+          "durationMs": 22
         }
       ]
     },
