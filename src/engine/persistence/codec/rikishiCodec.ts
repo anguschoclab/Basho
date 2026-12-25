@@ -519,7 +519,6 @@ export const rikishiCodec = obj<Rikishi>()({
   // Persisted as written today; a stronger derived-field policy would exclude
   // and recompute — flagged as a ratchet candidate, not silently tolerated.
   descriptor: opt(opaque()),
-  injury: opt(injuryStatusCodec),
   currentInjury: opt(currentInjuryCodec),
   durability: optNum,
   recentlyReturnedFromInjury: optBool,

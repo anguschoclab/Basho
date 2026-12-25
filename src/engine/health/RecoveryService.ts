@@ -56,9 +56,6 @@ export function tickRikishiRecovery(
     // reading as injured to injuryStatus consumers (welfare pressure, kyujo
     // evaluation) forever. See clearedInjuryStatus.
     r.injuryStatus = clearedInjuryStatus();
-    // Clear the legacy alias — a truthy "none" object is read as injured by
-    // projections that use `!!r.injury` / `r.injury != null`.
-    r.injury = undefined;
     r.isKyujo = false;
     r.kyujoReason = undefined;
     r.recentlyReturnedFromInjury = true;

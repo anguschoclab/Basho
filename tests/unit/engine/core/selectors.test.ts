@@ -155,37 +155,6 @@ describe("selectors", () => {
       expect(result).toEqual([r1]);
     });
 
-    it("should include rikishi flagged via injury.isInjured even when injured is false", () => {
-      const r1 = createRikishiFixture("r1", {
-        injured: false,
-        injury: {
-          type: "sprain",
-          severity: "minor",
-          isInjured: true,
-          weeksRemaining: 2,
-        },
-      });
-      const r2 = createRikishiFixture("r2", {
-        injured: false,
-        injury: {
-          type: "sprain",
-          severity: "minor",
-          isInjured: false,
-          weeksRemaining: 0,
-        },
-      });
-
-      const world = createWorldFixture({
-        rikishi: new Map([
-          ["r1", r1],
-          ["r2", r2],
-        ]),
-      });
-
-      const result = selectInjuredRikishi(world);
-      expect(result).toEqual([r1]);
-    });
-
     it("should memoize the result if the world object is the same", () => {
       const r1 = createRikishiFixture("r1", { injured: true });
       const world = createWorldFixture({ rikishi: new Map([["r1", r1]]) });

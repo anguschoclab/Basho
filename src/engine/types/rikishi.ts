@@ -389,9 +389,6 @@ export interface Rikishi {
   // UI hysteresis descriptor (set by tickDaily, consumed by presenters)
   descriptor?: RikishiDescriptor;
 
-  // Backward-compat alias for injuryStatus (set by RecoveryService)
-  injury?: Rikishi["injuryStatus"];
-
   // Current injury details (set by InjuryService via updateRikishiNestedField)
   currentInjury?: {
     id: string;

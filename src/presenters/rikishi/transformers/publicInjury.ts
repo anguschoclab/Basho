@@ -82,13 +82,12 @@ function label(rng: SeededRNG, path: string, ctx?: Record<string, string>): stri
 type InjuryStatusLike = NonNullable<Rikishi["injuryStatus"]>;
 
 function isRikishiInjured(r: Rikishi): boolean {
-  // `r.injury` is the legacy alias projections read as injured.
-  return !!r.injured || !!r.injury;
+  return !!r.injured;
 }
 
 /** Exact diagnosis for confirmed access; area-only for reported; vague otherwise. */
 function injuryEpisodeLabel(r: Rikishi, tier: DiagnosisTier, rng: SeededRNG): string {
-  const status: InjuryStatusLike | undefined = r.injuryStatus ?? r.injury;
+  const status: InjuryStatusLike | undefined = r.injuryStatus;
   if (!status) return label(rng, `${AVAIL}.undisclosed`);
 
   if (tier === "confirmed") {
@@ -198,8 +197,7 @@ export function projectPublicInjuryAvailability(
 
   const rawWeeks =
     rikishi.injuryWeeksRemaining ??
-    rikishi.injuryStatus?.weeksRemaining ??
-    rikishi.injury?.weeksRemaining;
+    rikishi.injuryStatus?.weeksRemaining;
   const weeksRemaining = injured || rikishi.isKyujo ? (rawWeeks ?? 0) || undefined : undefined;
 
   return {

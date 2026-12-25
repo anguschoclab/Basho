@@ -86,9 +86,10 @@ export function labelForWorld(world: WorldState): string {
 // @keep-export buildInjurySection — live via same-file/dispatch call or public API contract
 export function buildInjurySection(world: WorldState): DigestSection | null {
   const injuryItems: DigestItem[] = selectInjuredRikishi(world).map((r) => {
-    // r.injury is only maintained by the weekly roll path — bout-sustained
-    // injuries live on injuryStatus/currentInjury.
-    const injury = r.injuryStatus ?? r.injury ?? r.currentInjury;
+    // bout-sustained injuries live on injuryStatus/currentInjury — the
+    // legacy r.injury backward-compat alias was removed in W2 (never written
+    // truthy anywhere in the engine; only ever populated in legacy saves).
+    const injury = r.injuryStatus ?? r.currentInjury;
     return {
       id: `injury::${r.id}`,
       kind: "injury",

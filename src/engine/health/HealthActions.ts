@@ -71,7 +71,6 @@ export function treatInjury(world: WorldState, rikishiId: string, weeks: number)
       isKyujo: false,
       kyujoReason: undefined,
       injuryStatus: clearedInjuryStatus(),
-      injury: undefined,
       medicalCertificate: undefined,
       recentlyReturnedFromInjury: true,
     });

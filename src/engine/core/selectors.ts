@@ -115,7 +115,7 @@ export const selectInjuredRikishi = createSelector((world: WorldState): Rikishi[
   const result: Rikishi[] = [];
   if (!world.rikishi) return result;
   for (const r of world.rikishi.values()) {
-    if (r.injury?.isInjured || r.injured) result.push(r);
+    if (r.injured) result.push(r);
   }
   return result;
 });

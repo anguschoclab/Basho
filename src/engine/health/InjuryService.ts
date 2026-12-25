@@ -559,7 +559,6 @@ export function clearInjury(rikishiId: string): StateImpact {
     // "tear", isInjured true) to injuryStatus readers, because entity
     // patches deep-merge and omitted optionals survive from the base.
     injuryStatus: clearedInjuryStatus(),
-    injury: undefined,
   });
 
   builder.updateRikishiNestedField(rikishiId, "currentInjury", undefined);

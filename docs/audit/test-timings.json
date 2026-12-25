@@ -123,7 +123,7 @@
     "fast": {
       "totalDurationMs": 138553,
       "fileCount": 1383,
-      "testCount": 12928,
+      "testCount": 12932,
       "files": [
         {
           "file": "tests/unit/engine/governance/scandalConsequences.test.ts",
@@ -3502,7 +3502,7 @@
         },
         {
           "file": "tests/unit/engine/health/physioPurchase.test.ts",
-          "testCount": 4,
+          "testCount": 9,
           "durationMs": 29
         },
         {
@@ -5757,7 +5757,7 @@
         },
         {
           "file": "tests/unit/engine/core/selectors.test.ts",
-          "testCount": 13,
+          "testCount": 12,
           "durationMs": 17
         },
         {

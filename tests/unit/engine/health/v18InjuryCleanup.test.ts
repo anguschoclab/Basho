@@ -4,16 +4,18 @@
  * Failing-first regression pin for S7 — `clearInjury`
  * (src/engine/health/InjuryService.ts:352-366) clears `injured`,
  * `injuryWeeksRemaining`, `isKyujo`, `kyujoReason`, `medicalCertificate` and
- * `currentInjury`, but leaves a stale `injuryStatus` object and the legacy
- * `injury` alias behind.
+ * `currentInjury`, but leaves a stale `injuryStatus` object behind.
  *
  * The canonical recovery path — `tickRikishiRecovery`
- * (src/engine/health/RecoveryService.ts:33-42) — clears both:
- *   rikishi.injuryStatus = { type: "none", severity: "none", weeksRemaining: 0 };
- *   rikishi.injury = undefined;
+ * (src/engine/health/RecoveryService.ts) — clears it:
+ *   rikishi.injuryStatus = { type: "none", severity: "none", weeksRemaining: 0, … };
  * A doctor-clearance through clearInjury must leave the rikishi in the same
  * post-recovery shape: anything still reporting `isInjured`/`type != "none"`
- * keeps the wrestler flagged as hurt to every reader of injuryStatus/injury.
+ * keeps the wrestler flagged as hurt to every reader of injuryStatus.
+ *
+ * (The legacy `injury` backward-compat alias this file originally also
+ * pinned was removed in W2 — it was never written truthy anywhere in the
+ * engine, only ever populated in legacy saves.)
  */
 import { describe, it, expect } from "vitest";
 import { createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
@@ -37,13 +39,6 @@ function injuredRikishi() {
       weeksRemaining: 3,
       weeksToHeal: 4,
     },
-    injury: {
-      type: "tear",
-      isInjured: true,
-      severity: "serious",
-      location: "knee",
-      weeksRemaining: 3,
-    },
     currentInjury: {
       id: "ij-1",
       severity: "serious",
@@ -56,7 +51,7 @@ function injuredRikishi() {
 }
 
 describe("clearInjury — consistent post-clearance state (S7 InjuryService)", () => {
-  it("clears injuryStatus and the legacy injury alias like the recovery path does", () => {
+  it("clears injuryStatus like the recovery path does", () => {
     const world = createWorldFixture({
       rikishi: new Map([[ID, injuredRikishi()]]),
     });
@@ -76,14 +71,12 @@ describe("clearInjury — consistent post-clearance state (S7 InjuryService)", (
     const { rikishi: recovered } = tickRikishiRecovery(recoveredRikishi);
     expect(recovered.injuryStatus?.type).toBe("none");
     expect(recovered.injuryStatus?.weeksRemaining).toBe(0);
-    expect(recovered.injury).toBeUndefined();
 
-    // PIN (RED): clearInjury leaves the pre-existing injuryStatus object and
-    // the legacy injury alias untouched — a cleared wrestler still reads as
-    // injured (type "tear", isInjured true) to injuryStatus consumers.
+    // PIN (RED): clearInjury leaves the pre-existing injuryStatus object
+    // untouched — a cleared wrestler still reads as injured (type "tear",
+    // isInjured true) to injuryStatus consumers.
     expect(r.injuryStatus?.type).toBe("none");
     expect(r.injuryStatus?.isInjured ?? false).toBe(false);
     expect(r.injuryStatus?.weeksRemaining).toBe(0);
-    expect(r.injury).toBeUndefined();
   });
 });

@@ -11,6 +11,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishi } from "@/engine/core/queries";
+import { clearedInjuryStatus } from "@/engine/health/BodyDefinitions";
 
 export const PHYSIO_SESSION_COST = 80_000;
 /** Max weeks a single session can remove. */
@@ -27,14 +28,36 @@ export function buyPhysioSession(world: WorldState, rikishiId: string): StateImp
 
   const nextWeeks = Math.max(0, (r.injuryWeeksRemaining ?? 0) - PHYSIO_WEEKS_PER_SESSION);
   builder.updateHeya(heya.id, { funds: Math.round(heya.funds - PHYSIO_SESSION_COST) });
-  builder.updateRikishi(rikishiId, {
-    injuryWeeksRemaining: nextWeeks,
-    injured: nextWeeks > 0,
-    isKyujo: nextWeeks > 0 ? r.isKyujo : false,
-    injuryStatus: r.injuryStatus
-      ? { ...r.injuryStatus, weeksRemaining: nextWeeks, isInjured: nextWeeks > 0 }
-      : r.injuryStatus,
-  });
+  if (nextWeeks === 0) {
+    // Zero-crossing = full recovery — write the canonical post-recovery
+    // state exactly as the clearInjury/treatInjury/tickRikishiRecovery paths
+    // do. Entity patches deep-merge, so a partial injuryStatus write leaves
+    // type/severity/location/isInjured surviving from the injured base and
+    // the bought-out rikishi keeps reading as injured to every injuryStatus
+    // consumer (welfare pressure, kyujo evaluation, projections) — the same
+    // defect class as S7/v18InjuryCleanup.
+    builder.updateRikishi(rikishiId, {
+      injuryWeeksRemaining: 0,
+      injured: false,
+      isKyujo: false,
+      kyujoReason: undefined,
+      medicalCertificate: undefined,
+      recentlyReturnedFromInjury: true,
+      injuryStatus: clearedInjuryStatus(),
+    });
+    builder.updateRikishiNestedField(rikishiId, "currentInjury", undefined);
+  } else {
+    // Mid-recovery decrement — the injury keeps its identity; only the
+    // remaining time moves.
+    builder.updateRikishi(rikishiId, {
+      injuryWeeksRemaining: nextWeeks,
+      injured: true,
+      isKyujo: r.isKyujo,
+      injuryStatus: r.injuryStatus
+        ? { ...r.injuryStatus, weeksRemaining: nextWeeks, isInjured: true }
+        : r.injuryStatus,
+    });
+  }
   if (
     r.isKyujo &&
     nextWeeks === 0 &&

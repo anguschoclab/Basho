@@ -270,7 +270,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     it("includes injury section when rikishi are injured", () => {
       const mockR = createRikishiFixture("r1", {
         shikona: "InjuredRikishi",
-        injury: { isInjured: true, severity: "moderate", weeksRemaining: 2, type: "strain" },
+        injuryStatus: { isInjured: true, severity: "moderate", weeksRemaining: 2, type: "strain" },
         injured: true,
       });
       const mockWorld = createWorldFixture({

@@ -180,7 +180,6 @@ function processInjuryRoll(
       weeksRemaining: result.weeksOut,
       weeksToHeal: result.weeksOut,
     };
-    r.injury = r.injuryStatus;
 
     // Career derailment — serious injuries permanently shave the reachable
     // ceiling, compounding on recurrence (same mechanic as in-bout).
