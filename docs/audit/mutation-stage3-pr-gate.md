@@ -2,17 +2,20 @@
 
 D20, executed 2026-12-24. Verdict first, evidence after.
 
-## Verdict: gate implemented, wired blocking from day one — first-run cost measurement pending environment
+## Verdict: gate implemented, wired blocking from day one — first-run cost measured, first remediation cycle complete
 
 The incremental PR gate is fully implemented and contract-tested: blocking
 mutator-class filtering, changed-lines-only mutation scoping, unified-diff
 parsing, exit-code algebra with an explicit annotated-skip path, and the
-workflow itself (actionlint-clean). What is NOT yet measured: real first-run
-cost on a live PR, including sandbox-bootstrap overhead — the host
-environment (iCloud eviction of `node_modules`, see below) made any
-stryker/vitest execution impossible during implementation. **The first
-successful PR-triggered run must publish its cost breakdown here before the
-pilot is considered evidence-complete.**
+workflow itself (actionlint-clean). First-run cost is now MEASURED on the
+bout shard's most central module (below): minutes-scale confirmed against
+the spike's ~2.5h full-shard extrapolation, and the first live exercise
+produced exactly the actionable signal the gate exists for — two blocking-
+class survivors on D18's own integrator, remediated with a single pinning
+test the same day. Remaining open evidence: the first CI-PR-triggered run
+should confirm the workflow plumbing itself (diff emission, scope rewrite,
+cache restore) on real runner hardware — a plumbing validation, since the
+cost model and gate semantics are no longer unknowns.
 
 ## Pilot scope
 
@@ -71,6 +74,75 @@ the first run must publish (the spike extrapolated ~2.5h for the full bout
 shard; range-scoped runs should be minutes-scale, but the fixed overhead is
 unmeasured).
 
+## First-run cost measurement (2026-12-25, local emulation)
+
+Environment healed (see caveat below), measurement executed against the
+D18-critical integrator range: `battleShared.ts:100-115` (16 lines, the
+`integrateArmLock` core) — deliberately the bout shard's MOST central
+module, so this is a blast-radius upper bound rather than a median case.
+Hardware: 10-core arm64, 16GB, concurrency fixed at 2 by config.
+
+| phase | cold cache | warm cache |
+|---|---|---|
+| instrument + boot | ~2s | ~1s |
+| dry run (perTest coverage bootstrap: 1484 tests) | 1m57s | 1m56s |
+| mutant execution (22 mutants, avg 20.23 tests each) | ~47s | ~43s |
+| **total (post-checkout)** | **2m46s** | **2m40s** |
+
+Cost-model findings:
+
+1. **The dry run dominates (~71%) and is insensitive to diff size.** Its
+   cost is the perTest coverage bootstrap of the mutated file's blast
+   radius — 1484 tests for battleShared because every bout-physics and
+   integration suite touches it. Peripheral shard modules will bootstrap
+   far less. This is the floor cost the spike flagged as unmeasured; it is
+   now quantified at ~2 minutes for the worst-positioned file in the shard.
+2. **Incremental cache value is real but bounded to the mutant-execution
+   slice.** Run 2 reused nothing (a test file had changed mid-chain); run
+   3 reused 16 of 22 verdicts, compressing mutant execution to ~37s — and
+   the 6 re-executed mutants were exactly those whose covering-test set
+   changed, including both line-107 mutants the new pin targeted. That is
+   stryker's hash-keyed invalidation demonstrably working: verdict reuse
+   is NOT absent as the original design analysis assumed, but the
+   correctness mechanism was empirically validated under precisely the
+   conditions that would expose it. Regardless of reuse, the ~2min dry
+   run is an immovable floor — so even perfect caching caps the saving at
+   the ~40s execution slice.
+3. **Minutes-scale confirmed** against the spike's ~2.5h full-shard
+   extrapolation: range scoping reduces cost by ~50x on the worst-case
+   module. CI-runner hardware (fewer cores but the same config-fixed
+   concurrency of 2) should land in the same order of magnitude.
+
+## First live remediation cycle (gate effectiveness evidence)
+
+The measurement run doubled as the gate's first serious exercise — and it
+produced real signal immediately. Two survivors, both blocking classes,
+both on `battleShared.ts:107` — the shallow-depth decay branch of
+`integrateArmLock`:
+
+- `BlockStatement`: deleting the entire decay block survived
+- `ConditionalExpression`: replacing the guard with `if (false)` survived
+
+Root cause: the existing shallow-depth test pins only non-accrual (a lock
+at zero cannot decay further, so the test cannot distinguish decay-present
+from decay-absent). No test seeded an ESTABLISHED lock with inside grips
+intact but depth degraded to shallow — a state that is reachable in vivo
+(lock accrues at standard/deep, victim twists partway out, depth degrades
+before the inside structure breaks). The behavior was implemented,
+physically motivated, and completely unpinned. This is precisely the
+defect class mutation testing exists to surface: coverage-present,
+verification-absent.
+
+Remediation: one pinning test added to `armLockIntegration.test.ts`
+(seed lock 0.6, shallow depth, inside grips — assert erosion at exactly
+ARM_LOCK_DECAY/tick). **Post-remediation confirmation: mutation score
+90.91% → 100.00% — all 22 mutants killed, zero survivors** — with the
+run itself costing 2m36s (16 of 22 verdicts reused; see cache refinement
+below). The full cycle — gate exercise, survivor analysis, one-test
+remediation, confirmed closure — completed same-day. Had the D18 PRs
+been gated, exactly this loop would have fired on them; the mechanism
+works end-to-end.
+
 ## Implementation environment caveat (verification provenance)
 
 During implementation the host machine's iCloud eviction (`~/Documents`
@@ -82,6 +154,15 @@ shim redirecting the `vitest` import to a minimal harness; the emitter CLI
 was smoke-verified end-to-end directly. The tests are standard vitest files
 and run in the normal suite when the environment is healthy — the shim is
 scratch tooling, not a committed artifact.
+
+**Resolution (2026-12-25):** the environment was structurally repaired by
+relocating the dependency tree outside iCloud
+(`~/local-node-modules/sumo-manager-pro/node_modules` with the repo-level
+`node_modules` as a symlink — layout documented in AGENTS.md). The full
+canonical fast suite then passed end-to-end locally (12950 tests, zero
+failures), every measurement above ran in real vitest/stryker with no
+shim, and the emergency tooling (verifyrun/verifyshim + the verify
+configs) was deleted as its own introduction commit anticipated.
 
 ## Expectation setting (honest)
 

@@ -152,6 +152,19 @@ describe("integrateArmLock — accrual arithmetic pins", () => {
 });
 
 describe("integrateArmLock — erosion pins", () => {
+  it("erodes an established lock at ARM_LOCK_DECAY per tick while the grip degrades to shallow — depth loss bleeds the clamp even with inside structure intact", () => {
+    // Mutation-gate remediation (D20 first live cycle): stryker survivors
+    // proved this branch unpinned — depthFactor === 0 with inside grips
+    // present. The state is reachable in vivo: a lock accrues while depth is
+    // standard/deep, then the victim twists partway out and depth degrades
+    // to shallow before the inside structure itself breaks. Without the pin,
+    // deleting the decay branch entirely survived the suite.
+    const belt = lockedBelt({ eastDepth: "shallow" });
+    belt.eastArmLock = 0.6;
+    integrateArmLock(belt);
+    expect(belt.eastArmLock).toBeCloseTo(0.6 - ARM_LOCK_DECAY, 10);
+  });
+
   it("decays at exactly ARM_LOCK_DECAY per tick once the inside structure is gone", () => {
     const belt = lockedBelt({ eastLeft: outsideGrip(), eastRight: outsideGrip() });
     belt.eastArmLock = 0.6;
