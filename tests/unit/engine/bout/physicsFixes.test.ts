@@ -279,6 +279,27 @@ describe("mid-fight attempt selection is weighted, not argmax", () => {
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase();
 
+    // Scenario reconstruction (D18-tail repair, 2026-12-24): the original
+    // static zero-state context satisfied NO technique's applicability after
+    // the WS1 victim-vulnerability waves tightened conditions to honest
+    // physics — every evaluation returned null and the test silently
+    // vacated. Push-technique applicability needs real content: the victim
+    // inside the 2m edge band, the winner driving forward, both within the
+    // winner-position constraint. This is the mutual-edge exchange state —
+    // both fighters near the rope, both driving — where oshidashi applies
+    // on both sides simultaneously, so the weighted side-pick is what the
+    // test actually exercises.
+    const MUTUAL_EDGE_CTX: SpatialBoutContext = {
+      ...CTX,
+      // east at x=-2.8: edge distance 1.75 <= 2.0 band as victim, and
+      // |-2.8| < 3.5 winner-max as attacker. west at x=-3.0 likewise.
+      eastLeadFoot: -2.8,
+      westLeadFoot: -3.0,
+      // both driving forward — east forward is -x, west forward is +x.
+      eastMomentumX: -1,
+      westMomentumX: 1,
+    };
+
     let westWins = 0;
     let attempts = 0;
     for (let i = 0; i < 500; i++) {
@@ -286,7 +307,7 @@ describe("mid-fight attempt selection is weighted, not argmax", () => {
         east,
         west,
         st,
-        CTX,
+        MUTUAL_EDGE_CTX,
         "makuuchi",
         undefined,
         new SeededRNG(`bias-${i}`)
