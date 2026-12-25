@@ -280,7 +280,7 @@ function assignIdentity(
 export function ensureWorldPersonCoverage(world: WorldState): void {
   if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap
   for (const r of world.rikishi?.values() ?? [])
-    assignIdentity(world, "rikishi", r, r.birthYear ?? world.year - (r.age ?? 25));
+    assignIdentity(world, "rikishi", r, r.birthYear ?? world.year - 25);
   for (const o of world.oyakata?.values() ?? [])
     assignIdentity(world, "oyakata", o, world.year - (o.age ?? 55));
   for (const s of world.staff?.values() ?? [])

@@ -35,3 +35,16 @@ export const REST_FATIGUE_RELIEF = 25;
 export const GRANT_MOTIVATION_DELTA = 5;
 export const GRANT_STRESS_RELIEF = 10;
 export const GRANT_SATISFACTION_DELTA = 10;
+
+/**
+ * Form-driven stress dynamics (W4) — the vestigial stress system's natural
+ * source and sink. Weekly, inside the agency evaluation: losing form
+ * accrues, winning form relieves, the deadband keeps the median rikishi
+ * flat. Magnitudes are deliberately small — the incident gate sits at
+ * stress ≥ 70, so a chronically losing rikishi (momentum ~20-30) reaches
+ * the pressure zone only after a sustained season-scale losing run, and a
+ * single strong basho meaningfully heals.
+ */
+export const FORM_STRESS_LOSS_THRESHOLD = -2;
+export const FORM_STRESS_WIN_THRESHOLD = 2;
+export const FORM_STRESS_MAX_DELTA = 2;

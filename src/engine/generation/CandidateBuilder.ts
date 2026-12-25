@@ -62,7 +62,6 @@ export function createBaseInfo(
   nationality: string,
   currentYear: number
 ) {
-  const age = currentYear - birthYear;
   const citizenshipStatus = !isForeign({ nationality }) ? "native" : "foreign";
 
   return {
@@ -79,7 +78,6 @@ export function createBaseInfo(
 
     height,
     weight,
-    age,
 
     behavior: { discipline: 70, mediaSavvy: 50, stress: 0 },
     personalityTraits: [],

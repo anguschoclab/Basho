@@ -388,7 +388,6 @@ export function promoteIntake(world: WorldState, heyaId: string, prospectId: str
     newRikishi.birthYear = prospectPerson.birthDate.year;
     newRikishi.birthMonth = prospectPerson.birthDate.month;
     newRikishi.birthDay = prospectPerson.birthDate.day;
-    newRikishi.age = world.year - prospectPerson.birthDate.year;
     newRikishi.origin = prospectPerson.birthPlace.region ?? prospect.region;
   }
   const uniqueName = ensureUniqueShikona({

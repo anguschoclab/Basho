@@ -74,7 +74,6 @@ export function materializeCandidateToRikishiInternal(
       birthYear: person.birthDate.year,
       birthMonth: person.birthDate.month,
       birthDay: person.birthDate.day,
-      age: world.year - person.birthDate.year,
       origin: publicOriginForBirthplace(person.birthPlace),
     };
 

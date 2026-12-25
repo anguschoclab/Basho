@@ -324,7 +324,6 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
       rank: "juryo",
       rankNumber: 4,
       nationality: "Japan",
-      age: 34,
       birthYear: 2066,
       makuuchiBashoCount: 12,
     });
@@ -380,7 +379,6 @@ describe("V22-35 — elections use the post-succession world", () => {
       division: "juryo",
       rank: "juryo",
       rankNumber: 1,
-      age: 34,
       birthYear: 1992,
       sekitoriBashoCount: 20,
     });

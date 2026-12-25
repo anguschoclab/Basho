@@ -220,7 +220,7 @@ function findDonor(
     }
     if (!meetsInheritBar(r)) continue;
     diag("donor_bar_pass");
-    const age = r.age ?? world.year - (r.birthYear ?? world.year);
+    const age = world.year - r.birthYear;
     if (age < HEIR_LOAN_MIN_AGE || age >= HEIR_LOAN_MAX_AGE) {
       diag("donor_skip_age");
       continue;

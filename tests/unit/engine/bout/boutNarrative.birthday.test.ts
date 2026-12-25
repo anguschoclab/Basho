@@ -155,7 +155,6 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       birthMonth: 1,
       birthDay: dayOfMonthFor(9) + 1,
       birthYear: DEFAULT_START_YEAR - 42,
-      age: 41,
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
@@ -171,7 +170,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       .filter((l) => l.tags?.includes("birthday"))
       .map((l) => l.text.toLowerCase())
       .join(" ");
-    expect(text).toMatch(/last bout as a|final bout as a|41-year-old|turns/);
+    expect(text).toMatch(/last bout as a|final bout as a|42-year-old|turns/);
   });
 
   it("T19.9: birthday today → exact-birthday line", () => {
@@ -180,7 +179,6 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       birthMonth: 1,
       birthDay: dayOfMonthFor(10),
       birthYear: DEFAULT_START_YEAR - 32,
-      age: 32,
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });
@@ -205,7 +203,6 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       birthMonth: 1,
       birthDay: dayOfMonthFor(10) - 1,
       birthYear: DEFAULT_START_YEAR - 32,
-      age: 32,
       currentBashoWins: 4,
       currentBashoLosses: 3,
     });

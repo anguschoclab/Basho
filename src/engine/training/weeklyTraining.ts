@@ -550,7 +550,7 @@ function applyArchetypeEvolution(
   updates: RikishiUpdates,
   builder: ImpactBuilder
 ) {
-  const age = rikishi.age ?? world.year - rikishi.birthYear;
+  const age = world.year - rikishi.birthYear;
   const currentArchetype = rikishi.combatProfile?.archetype;
   // updates.stats is a minimal patch (post-conversion), not a full object:
   // reconstruct effective stats by merging it over base rather than reading

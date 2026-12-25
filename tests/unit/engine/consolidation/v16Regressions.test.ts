@@ -56,9 +56,11 @@ describe("V16-B04 yearly-boundary age", () => {
     const impact = phase06_yearly_boundary(world);
     const updates = (impact as { entities?: { rikishiUpdates?: Map<string, { age?: number }> } })
       .entities?.rikishiUpdates;
+    // The mirror is extinct: canonical age is world.year - birthYear at
+    // every point of use, so the yearly boundary must write nothing at all.
+    // (Historical context: v16-B04 pinned which year the mirror used.)
     const age = updates?.get("r-age")?.age;
-    // Buggy: age = world.year - birthYear = 26. Fixed: nextYear - birthYear = 27.
-    expect(age).toBe(27);
+    expect(age).toBeUndefined();
   });
 });
 

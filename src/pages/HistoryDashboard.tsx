@@ -331,7 +331,7 @@ const StablesTab = ({
                 role: "rikishi",
                 age: isSummaryEntry(r)
                   ? Math.max(30, world.year - r.birthYear)
-                  : ((r).age ?? world.year - r.birthYear),
+                  : world.year - r.birthYear,
                 rank: rankLabel,
                 isRetired: true,
               });

@@ -92,7 +92,9 @@ export function toDescriptorDTO(
   // domain; never the hidden talentSeed. Neutral 50 when no observer exists.
   const perceivedSeed = world?.playerHeyaId ? perceivedPA(world, world.playerHeyaId, r) / 2 : 50;
   return {
-    descriptor: toRikishiDescriptor(rng, r, r.descriptor),
+    // The no-world DTO fallback reconstructs the historical 25-year-old
+    // band default explicitly; with a world, the year is canonical.
+    descriptor: toRikishiDescriptor(rng, r, r.descriptor, world?.year ?? r.birthYear + 25),
     potentialBand: NarrativeService.getPotentialBand(perceivedSeed),
     // Engine condition/motivation are 0-100; the descriptor bands are 0-1.
     conditionDescriptor: NarrativeService.getConditionDescriptor(rng, (r.condition ?? 50) / 100)

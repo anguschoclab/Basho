@@ -158,7 +158,10 @@ describe("V17-F05 yearly-boundary age", () => {
     const ageUpdate =
       updates?.get("r-age") ??
       (impact as { rikishiUpdates?: Map<string, { age?: number }> }).rikishiUpdates?.get("r-age");
-    expect(ageUpdate?.age).toBe(27); // 2027 - 2000
+    // The mirror is extinct: canonical age is world.year - birthYear at
+    // every point of use — the yearly boundary writes nothing. (v17-F05
+    // historically pinned which year the mirror used.)
+    expect(ageUpdate?.age).toBeUndefined();
   });
 });
 

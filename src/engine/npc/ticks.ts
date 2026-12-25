@@ -76,7 +76,7 @@ export function tickMonthlyNPC(world: WorldState): StateImpact {
       const unsalaried = roster.filter((r) => !isSekitoriDivision(r.division));
       if (roster.length > EXODUS_ROSTER_FLOOR && unsalaried.length > 0) {
         const oldest = unsalaried.reduce((a, b) =>
-          (a.age ?? world.year - a.birthYear) >= (b.age ?? world.year - b.birthYear) ? a : b
+          world.year - a.birthYear >= world.year - b.birthYear ? a : b
         );
         builder.retireRikishi(oldest.id, world.year, "Financial Hardship");
       }

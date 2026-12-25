@@ -109,7 +109,8 @@ export interface RikishiDescriptor {
 export function toRikishiDescriptor(
   _rng: SeededRNG,
   r: Rikishi,
-  prev?: RikishiDescriptor
+  prev: RikishiDescriptor | undefined,
+  year: number
 ): RikishiDescriptor {
   const next: RikishiDescriptor = {
     powerBand: NarrativeService.getStatBand(r.stats.power, prev?.powerBand),
@@ -120,7 +121,11 @@ export function toRikishiDescriptor(
     fatigueBand: NarrativeService.getFatigueBand(r.fatigue, prev?.fatigueBand),
     momentumBand: NarrativeService.getMomentumBand(r.momentum),
     potentialBand: NarrativeService.getPotentialBand(r.talentSeed, prev?.potentialBand),
-    ageBand: NarrativeService.getAgeBand(r.age ?? 25, prev?.ageBand),
+    // Canonical world-age: year - birthYear. The pre-cleanup read
+    // (`r.age ?? 25`) consumed the derived age artifact — annually mirrored
+    // at best, so narrative bands lagged reality by up to a year and read
+    // the 25-default wherever the mirror had never run.
+    ageBand: NarrativeService.getAgeBand(year - r.birthYear, prev?.ageBand),
     experienceBand: NarrativeService.getExperienceBand(
       r.stats.experience ?? 0,
       prev?.experienceBand

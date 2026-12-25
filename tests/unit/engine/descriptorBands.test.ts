@@ -22,7 +22,7 @@ describe("toRikishiDescriptor", () => {
   it("returns RikishiDescriptor with all required bands populated", () => {
     const r = makeRikishi();
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     for (const band of [desc.powerBand, desc.speedBand, desc.balanceBand, desc.techniqueBand]) {
       expect(VALID_STAT_BANDS).toContain(band);
     }
@@ -34,21 +34,32 @@ describe("toRikishiDescriptor", () => {
   it("heightBand is populated when r.height is set", () => {
     const r = makeRikishi({ height: 185 });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(typeof desc.heightBand).toBe("string");
   });
 
   it("powerBand correctly maps stats.power value (not exceptional for 50)", () => {
     const r = makeRikishi();
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.powerBand).not.toBe("exceptional");
+  });
+
+  it("ageBand reflects canonical world-year age, not the unmaintained age field", () => {
+    // Red-first pin: production read `r.age ?? 25` — a write-once academy
+    // artifact, frozen at intake for academy products and undefined (→ 25)
+    // for everyone else. A 40-year-old's narrative bands must not read as a
+    // prime-age athlete. Canonical age is world.year - birthYear.
+    const r = makeRikishi({ birthYear: 2010 });
+    const rng = new SeededRNG("test-age");
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, 2050);
+    expect(desc.ageBand).toBe("aging");
   });
 
   it("injuryModifiers is empty array when rikishi is not injured", () => {
     const r = makeRikishi({ injured: false });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.injuryModifiers).toEqual([]);
   });
 
@@ -63,7 +74,7 @@ describe("toRikishiDescriptor", () => {
       },
     });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.injuryModifiers).toContain("sidelined");
   });
 
@@ -78,7 +89,7 @@ describe("toRikishiDescriptor", () => {
       },
     });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.injuryModifiers).toContain("hampered");
   });
 
@@ -93,7 +104,7 @@ describe("toRikishiDescriptor", () => {
       },
     });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.injuryModifiers).toContain("taped_up");
   });
 
@@ -113,7 +124,7 @@ describe("toRikishiDescriptor", () => {
       },
     });
     const rng = new SeededRNG("test-desc");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.powerBand).toBe("exceptional");
   });
 
@@ -133,7 +144,7 @@ describe("toRikishiDescriptor", () => {
       },
     });
     const rng = new SeededRNG("test-desc");
-    const firstDesc = toRikishiDescriptor(rng, r, undefined);
+    const firstDesc = toRikishiDescriptor(rng, r, undefined, r.birthYear + 30);
     // Second call with slightly different value but same prev band should preserve band
     const r2 = makeRikishi({
       stats: {
@@ -149,7 +160,7 @@ describe("toRikishiDescriptor", () => {
         experience: 10,
       },
     });
-    const secondDesc = toRikishiDescriptor(rng, r2, firstDesc);
+    const secondDesc = toRikishiDescriptor(rng, r2, firstDesc, r2.birthYear + 30);
     // With hysteresis, small changes should not cause band thrashing
     expect(secondDesc.powerBand).toBe(firstDesc.powerBand);
   });

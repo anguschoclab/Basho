@@ -497,7 +497,7 @@ export function ensureAvatarIdentities(world: {
 export function rikishiStageInput(r: Rikishi, currentYear: number): AvatarStageInput {
   return {
     role: "rikishi",
-    age: r.age ?? currentYear - r.birthYear,
+    age: currentYear - r.birthYear,
     division: r.division,
     rank: r.rank,
     weight: r.weight,

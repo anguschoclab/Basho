@@ -25,6 +25,7 @@ import { clamp } from "@/engine/utils/math";
 import {
   deriveDisposition,
   generateRequests,
+  nextFormStress,
   pendingRequestKey,
   shouldEscalate,
 } from "@/engine/npc/agency/RikishiAgencyService";
@@ -64,6 +65,17 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
     }
     if (Object.keys(agencyPatch).length > 0) {
       builder.updateRikishi(rid, { agency: agencyPatch as Partial<RikishiAgencyState> });
+    }
+
+    // W4 — form-driven stress accrual/relief. Same once-weekly guard as the
+    // denial decay (keyed on the PRE-write agency state), same write-volume
+    // discipline: only changed values write, and only the stress leaf of the
+    // behavior object (deep-merge composes nested patches end-to-end).
+    if (r.agency?.lastEvaluatedWeek !== week) {
+      const ns = nextFormStress(r);
+      if (ns !== (r.behavior?.stress ?? 0)) {
+        builder.updateRikishi(rid, { behavior: { stress: ns } });
+      }
     }
     for (const req of generated) {
       newRequests.push(req);

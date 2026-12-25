@@ -295,7 +295,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const east = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 42,
+      birthYear: 2026 - 42,
       currentBashoWins: 7,
       currentBashoLosses: 3,
     });
@@ -320,7 +320,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const east42 = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 42,
+      birthYear: 2026 - 42,
       currentBashoWins: 7,
       currentBashoLosses: 3,
     });
@@ -335,7 +335,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const east9 = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 42,
+      birthYear: 2026 - 42,
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
@@ -347,7 +347,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const east30 = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 30,
+      birthYear: 2026 - 30,
       currentBashoWins: 7,
       currentBashoLosses: 3,
     });
@@ -360,7 +360,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const eastOld = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 42,
+      birthYear: 2026 - 42,
       currentBashoWins: 7,
       currentBashoLosses: 3,
       careerHistory: [snap(8, 7), snap(8, 7)],
@@ -374,7 +374,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     const eastFast = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 26,
+      birthYear: 2026 - 26,
       currentBashoWins: 7,
       currentBashoLosses: 3,
       careerHistory: [snap(8, 7), snap(8, 7)],
@@ -486,7 +486,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
   it("fires proven_giant_killer for young maegashira with >=1 kinboshi", () => {
     const east = createRikishiFixture("r-east", {
       rank: "maegashira",
-      age: 22,
+      birthYear: 2026 - 22,
       stats: {
         ...createRikishiFixture("tmp").stats,
         achievements: {
@@ -499,7 +499,7 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
         },
       },
     });
-    const west = createRikishiFixture("r-west", { age: 29 });
+    const west = createRikishiFixture("r-west", { birthYear: 2026 - 29 });
     const r = narrate(east, west, makeBoutWorld(east, west));
     expect(tagged(r, "kinboshi").some((t) => /22|kinboshi|yokozuna/i.test(t))).toBe(true);
   });

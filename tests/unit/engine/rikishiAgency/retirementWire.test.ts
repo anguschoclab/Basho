@@ -26,6 +26,7 @@
 
 import { describe, it, expect } from "vitest";
 import { applyRequestOutcome } from "@/engine/npc/agency/requests";
+import { generateRequests } from "@/engine/npc/agency/RikishiAgencyService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import {
   detectDueDecisions,
@@ -78,6 +79,45 @@ function applyOutcome(world: WorldState, granted: boolean) {
 function rikishiOf(world: WorldState, id = "r1") {
   return assertDefined(world.rikishi.get(id), `rikishi ${id} exists in fixture`);
 }
+
+describe("retirement_consideration generation — the channel must actually fire", () => {
+  /**
+   * Pin for the canonical-age conversion: the generation rule read the
+   * derived `r.age` artifact — populated at genesis/intake and mirrored
+   * annually, but unreliable for mid-year construction paths and stale up
+   * to a year intra-year. Engine-wide age truth is world.year - birthYear,
+   * computed at point of use; the artifact itself is extinct.
+   */
+  it("a 35-year-old discontented rikishi generates the consideration", () => {
+    const world = grantWorld();
+    const r = rikishiOf(world);
+    r.birthYear = (world.year ?? 2050) - 35;
+    const disposition = {
+      satisfaction: 25,
+      restlessness: 60,
+      loyaltyBand: "restless" as const,
+      deniedCount: 1,
+      grantedCount: 0,
+    };
+    const out = generateRequests(world, r, disposition, new Set());
+    expect(out.some((q) => q.type === "retirement_consideration")).toBe(true);
+  });
+
+  it("a 30-year-old discontented rikishi does not — age gate intact", () => {
+    const world = grantWorld();
+    const r = rikishiOf(world);
+    r.birthYear = (world.year ?? 2050) - 30;
+    const disposition = {
+      satisfaction: 25,
+      restlessness: 60,
+      loyaltyBand: "restless" as const,
+      deniedCount: 1,
+      grantedCount: 0,
+    };
+    const out = generateRequests(world, r, disposition, new Set());
+    expect(out.some((q) => q.type === "retirement_consideration")).toBe(false);
+  });
+});
 
 describe("retirement_consideration grant — the wire (W3)", () => {
   it("grant sets pendingIntaiReason with the honored-request reason", () => {

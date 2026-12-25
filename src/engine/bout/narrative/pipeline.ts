@@ -111,8 +111,8 @@ export function buildPipeline(
   const loserWins = loserRikishi.currentBashoWins ?? 0;
   const loserLosses = loserRikishi.currentBashoLosses ?? 0;
 
-  const eastAge = east.age ?? world.year - east.birthYear;
-  const westAge = west.age ?? world.year - west.birthYear;
+  const eastAge = world.year - east.birthYear;
+  const westAge = world.year - west.birthYear;
   const bashoInfo = bashoName ? BASHO_CALENDAR[bashoName] : undefined;
   const dayOfMonth =
     bashoName !== undefined ? getBashoInfo(bashoName, world.year).startDay + day - 1 : undefined;

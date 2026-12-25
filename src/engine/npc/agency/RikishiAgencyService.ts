@@ -31,6 +31,9 @@ import {
   DISPUTE_RESTLESSNESS_THRESHOLD,
   INCIDENT_RESTLESSNESS_THRESHOLD,
   INCIDENT_STRESS_THRESHOLD,
+  FORM_STRESS_LOSS_THRESHOLD,
+  FORM_STRESS_WIN_THRESHOLD,
+  FORM_STRESS_MAX_DELTA,
 } from "@/constants/engine/rikishiAgency";
 import { getEarlyShikonaMotivationBoost } from "@/engine/generation/FightingNameEarly";
 
@@ -100,11 +103,41 @@ export function deriveDisposition(world: WorldState, r: Rikishi): RikishiAgencyS
   };
 }
 
+/**
+ * W4 — form-driven weekly stress: the vestigial stress system's natural
+ * source AND sink. Losing form accrues scaled by depth, winning form
+ * relieves, the 45–55 deadband keeps the median rikishi flat, and the whole
+ * dynamic freezes while kyujo (injury time is form-neutral — the denial/
+ * grant/incident channels still move stress during absence). Pure and
+ * deterministic; the caller applies the once-weekly guard and writes
+ * minimal-patch. Relief-on-wins is what makes stress mean-reverting
+ * instead of a second ratchet: a rikishi whose form turns heals no matter
+ * how the stress was acquired.
+ */
+export function nextFormStress(r: Rikishi): number {
+  const current = r.behavior?.stress ?? 0;
+  if (r.isKyujo) return current;
+  // Momentum's steady-state domain is the [-5, +5] integrator band
+  // (MOMENTUM_MIN/MAX; the basho-end update steps +-1-2 per tournament).
+  // Genesis initializes 50 and descends into the band over the first basho —
+  // high transient values read as maximal relief, a benign no-op against the
+  // clamp since fresh rikishi carry no stress overhang.
+  const momentum = r.momentum ?? 0;
+  let delta = 0;
+  if (momentum <= FORM_STRESS_LOSS_THRESHOLD) {
+    // -2/-3 -> +1, -4/-5 -> +2: deep losing integration accrues fastest
+    delta = Math.min(FORM_STRESS_MAX_DELTA, Math.ceil((Math.abs(momentum) - 1) / 2));
+  } else if (momentum >= FORM_STRESS_WIN_THRESHOLD) {
+    delta = -Math.min(FORM_STRESS_MAX_DELTA, Math.ceil((momentum - 1) / 2));
+  }
+  return clamp(current + delta, 0, 100);
+}
+
 /** Deterministic request rules — (condition, type, banded reason). */
 const REQUEST_RULES: Array<{
   type: RikishiRequestType;
   reason: string;
-  when: (r: Rikishi, d: RikishiAgencyState) => boolean;
+  when: (r: Rikishi, d: RikishiAgencyState, world: WorldState) => boolean;
 }> = [
   {
     type: "request_rest",
@@ -125,8 +158,14 @@ const REQUEST_RULES: Array<{
   {
     type: "retirement_consideration",
     reason: "career_wind_down",
-    when: (r, d) =>
-      (r.age ?? 0) >= RETIREMENT_AGE_MIN && d.satisfaction <= RETIREMENT_SATISFACTION_MAX,
+    // Age truth is world.year - birthYear engine-wide. The pre-cleanup rule
+    // read r.age — a derived artifact populated at genesis/intake and mirrored
+    // annually, but unreliable for mid-year construction paths, stale up to a
+    // year intra-year, and absent in non-canonical pipelines. Canonical
+    // computation at point of use removes the dependency entirely.
+    when: (r, d, world) =>
+      world.year - (r.birthYear ?? world.year) >= RETIREMENT_AGE_MIN &&
+      d.satisfaction <= RETIREMENT_SATISFACTION_MAX,
   },
   {
     type: "request_intensity",
@@ -145,10 +184,10 @@ const REQUEST_RULES: Array<{
   {
     type: "mentor_request",
     reason: "development",
-    when: (r, d) =>
+    when: (r, d, world) =>
       !r.mentorId &&
       !RANK_HIERARCHY[r.rank]?.isSekitori &&
-      (r.age ?? 99) <= MENTOR_MAX_AGE &&
+      world.year - r.birthYear <= MENTOR_MAX_AGE &&
       d.satisfaction >= 40,
   },
 ];
@@ -186,7 +225,7 @@ export function generateRequests(
     // low_satisfaction) — `out` must be consulted too or both fire in one
     // call and mint the same deterministic id `${r.id}-${type}-w${week}`.
     if (out.some((q) => q.type === rule.type)) continue;
-    if (!rule.when(r, disposition)) continue;
+    if (!rule.when(r, disposition, world)) continue;
     out.push({
       id: `${r.id}-${rule.type}-w${week}`,
       rikishiId: r.id,

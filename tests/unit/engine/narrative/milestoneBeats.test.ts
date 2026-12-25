@@ -48,13 +48,13 @@ describe("pre_bout.iron_man", () => {
 
 describe("pre_bout.oldest_division", () => {
   it("fires for a 38+ veteran", () => {
-    const vet = createRikishiFixture("r-vet", { shikona: "Oldtimer", age: 40, birthYear: 1985 });
+    const vet = createRikishiFixture("r-vet", { shikona: "Oldtimer", birthYear: 1985 });
     const result = narrate(vet, opponent());
     expect(linesWith(result, "oldest_division").length).toBeGreaterThan(0);
   });
 
   it("is silent under 38", () => {
-    const young = createRikishiFixture("r-young", { shikona: "Kid", age: 25, birthYear: 2000 });
+    const young = createRikishiFixture("r-young", { shikona: "Kid", birthYear: 2000 });
     const result = narrate(young, opponent());
     expect(linesWith(result, "oldest_division")).toEqual([]);
   });

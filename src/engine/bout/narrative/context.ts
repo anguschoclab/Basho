@@ -805,7 +805,7 @@ function beatCareerPhase(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // 3j4. Career phase narrative (6.1): debut, prime, decline, veteran
   for (const r of [east, west]) {
-    const age = r.age ?? world.year - r.birthYear;
+    const age = world.year - r.birthYear;
     const careerBouts = (r.careerWins ?? 0) + (r.careerLosses ?? 0);
     let phase: "debut" | "prime" | "decline" | "veteran" | null = null;
     if (careerBouts < 15) phase = "debut";

@@ -104,7 +104,7 @@ describe("audit verification: descriptorBands power=95", () => {
       },
     });
     const rng = new SeededRNG("test-descriptor");
-    const desc = toRikishiDescriptor(rng, r, r.descriptor);
+    const desc = toRikishiDescriptor(rng, r, r.descriptor, r.birthYear + 30);
     expect(desc.powerBand).toBe("exceptional");
   });
 });

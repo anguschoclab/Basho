@@ -363,7 +363,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     profileCounts[pot.profile] = (profileCounts[pot.profile] ?? 0) + 1;
     if ((pot.injuryDerailment ?? 1) < 0.99) derailedActive++;
     if (pot.bustFraction != null) bustsActive++;
-    const age = r.birthYear ? world.year - r.birthYear : (r.age ?? 0);
+    const age = world.year - r.birthYear;
     const reach = reachableFraction(pot);
     if (age >= 24 && age <= 30 && reach > 0) {
       const reachPA = potentialAbility(r) * reach;

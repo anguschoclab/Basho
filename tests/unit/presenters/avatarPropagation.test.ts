@@ -19,7 +19,6 @@ function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
     heyaId: "h1",
     nationality: "Japan",
     birthYear: 2000,
-    age: 25,
     rank: "maegashira",
     rankNumber: 5,
     division: "makuuchi",

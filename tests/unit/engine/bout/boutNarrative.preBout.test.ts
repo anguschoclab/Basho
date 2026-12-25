@@ -286,8 +286,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
   // ── T7: Age/Veteran ──
   describe("T7: age/veteran narrative", () => {
     it("T7.1: age diff >= 10 → age line with veteran/rookie tag", () => {
-      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1980, age: 40 });
-      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2003, age: 22 });
+      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1980 });
+      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2003 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-age", world);
@@ -298,8 +298,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T7.2: age diff < 10 → no age line", () => {
-      const east = createRikishiFixture("r-east", { shikona: "Alpha", birthYear: 1995, age: 30 });
-      const west = createRikishiFixture("r-west", { shikona: "Beta", birthYear: 1998, age: 27 });
+      const east = createRikishiFixture("r-east", { shikona: "Alpha", birthYear: 1995 });
+      const west = createRikishiFixture("r-west", { shikona: "Beta", birthYear: 1998 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-no-age", world);
@@ -311,8 +311,8 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T7.4: no [MISSING:] tokens in age lines", () => {
-      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1975, age: 45 });
-      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2005, age: 20 });
+      const east = createRikishiFixture("r-east", { shikona: "Veteran", birthYear: 1975 });
+      const west = createRikishiFixture("r-west", { shikona: "Youngster", birthYear: 2005 });
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-age-missing", world);

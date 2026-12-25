@@ -374,7 +374,6 @@ export interface Rikishi {
 
   // Dynamic properties set by subsystems
 
-  age?: number;
   isPlayer?: boolean;
 
   // Basho tracking (set by tournament simulation)

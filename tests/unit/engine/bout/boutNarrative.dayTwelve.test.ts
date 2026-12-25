@@ -560,7 +560,7 @@ describe("P10 — road_back interview", () => {
     const east = createRikishiFixture("r-east", {
       division: "makuuchi",
       rank: "maegashira",
-      age: 27,
+      birthYear: 2026 - 27,
       currentBashoWins: 7,
       currentBashoLosses: 4,
       careerHistory: [

@@ -84,7 +84,7 @@ function donorRikishi(
   const r = createRikishiFixture(id, {
     heyaId,
     division: "makuuchi",
-    age: 34,
+    birthYear: 10 - 34,
     nationality: "Japan",
     makuuchiBashoCount: 14,
     sekitoriBashoCount: 20,
@@ -253,7 +253,7 @@ describe("heir loans — donor gates", () => {
 
   it("excludes donors below 26", () => {
     const { world, receiverId, donorHeyaId } = buildRig({});
-    const young = donorRikishi(world, "cand-y", donorHeyaId, { age: 25 });
+    const young = donorRikishi(world, "cand-y", donorHeyaId, { birthYear: 10 - 25 });
     setRoster(world, donorHeyaId, [young.id]);
 
     const next = applyLoans(world);
@@ -262,7 +262,7 @@ describe("heir loans — donor gates", () => {
 
   it("excludes donors at the retirement cliff themselves (58+)", () => {
     const { world, receiverId, donorHeyaId } = buildRig({});
-    const old = donorRikishi(world, "cand-o", donorHeyaId, { age: 58 });
+    const old = donorRikishi(world, "cand-o", donorHeyaId, { birthYear: 10 - 58 });
     setRoster(world, donorHeyaId, [old.id]);
 
     const next = applyLoans(world);
@@ -309,7 +309,7 @@ describe("heir loans — donor gates", () => {
   it("depth passes when the donor heya has a second qualified heir", () => {
     const { world, receiverId, donorHeyaId } = buildRig({ donorMasterAge: 63 });
     const spare = donorRikishi(world, "cand-spare", donorHeyaId);
-    const loaned = donorRikishi(world, "cand-loaned", donorHeyaId, { age: 30 });
+    const loaned = donorRikishi(world, "cand-loaned", donorHeyaId, { birthYear: 10 - 30 });
     setRoster(world, donorHeyaId, [spare.id, loaned.id]);
 
     const next = applyLoans(world);
@@ -326,7 +326,7 @@ describe("heir loans — donor gates", () => {
     });
     // Same-ichimon donor off-prime (age 44) vs would-be prime-age outsider —
     // single donor heya here, so the outsider lives in a third heya.
-    const clan = donorRikishi(world, "cand-clan", donorHeyaId, { age: 44 });
+    const clan = donorRikishi(world, "cand-clan", donorHeyaId, { birthYear: 10 - 44 });
     setRoster(world, donorHeyaId, [clan.id]);
 
     const thirdId = "h-third";
@@ -340,7 +340,7 @@ describe("heir loans — donor gates", () => {
         ichimon: "Tokitsukaze",
       })
     );
-    const outsider = donorRikishi(world, "cand-out", thirdId, { age: 36 });
+    const outsider = donorRikishi(world, "cand-out", thirdId, { birthYear: 10 - 36 });
     setRoster(world, thirdId, [outsider.id]);
 
     const next = applyLoans(world);
@@ -351,8 +351,8 @@ describe("heir loans — donor gates", () => {
 
   it("prime-age proximity breaks ties within the same ichimon status", () => {
     const { world, receiverId, donorHeyaId } = buildRig({});
-    const prime = donorRikishi(world, "cand-prime", donorHeyaId, { age: 36 });
-    const offprime = donorRikishi(world, "cand-off", donorHeyaId, { age: 50 });
+    const prime = donorRikishi(world, "cand-prime", donorHeyaId, { birthYear: 10 - 36 });
+    const offprime = donorRikishi(world, "cand-off", donorHeyaId, { birthYear: 10 - 50 });
     setRoster(world, donorHeyaId, [prime.id, offprime.id]);
 
     const next = applyLoans(world);

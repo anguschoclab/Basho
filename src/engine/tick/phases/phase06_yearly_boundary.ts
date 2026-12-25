@@ -226,11 +226,7 @@ function ageRikishiAndUpdateRecords(builder: ImpactBuilder, world: WorldState): 
   if (!world.rikishi) return;
   for (const id of world.activeRikishiIds) {
     const r = getRikishi(world, id);
-    if (!r) continue; // Skip retired rikishi - they don't need age/avatar updates
-    const age = (world.year ?? 0) + 1 - r.birthYear;
-
-    // Explicitly update rikishi age property for metrics and checks
-    builder.updateRikishi(id, { age });
+    if (!r) continue; // Skip retired rikishi - they don't need avatar updates
 
     // All-Time Records (fused from separate loop — B2.1)
     // updateAllTimeRecords snapshots world.records absolutely — compose on

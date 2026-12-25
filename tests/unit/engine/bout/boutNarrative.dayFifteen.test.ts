@@ -427,7 +427,7 @@ describe("AA17 — interview additions", () => {
     const east = createRikishiFixture("e-vet", {
       rank: "maegashira",
       division: "makuuchi",
-      age: 40,
+      birthYear: 2024 - 40,
       currentWinStreak: 0,
       currentBashoWins: 6,
       currentBashoLosses: 8,
@@ -511,7 +511,7 @@ describe("AA2 — double-digit oldest variant", () => {
     const east = createRikishiFixture("e-vet", {
       rank: "maegashira",
       division: "makuuchi",
-      age: 40,
+      birthYear: 2024 - 40,
       currentBashoWins: 9,
       currentBashoLosses: 5,
     });
@@ -528,7 +528,7 @@ describe("AA2 — double-digit oldest variant", () => {
     const east = createRikishiFixture("e-young", {
       rank: "maegashira",
       division: "makuuchi",
-      age: 24,
+      birthYear: 2024 - 24,
       currentBashoWins: 9,
       currentBashoLosses: 5,
     });

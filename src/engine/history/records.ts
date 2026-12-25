@@ -214,7 +214,7 @@ function updateRikishiBoards(
     (rikishi.division === "makuuchi" && (rikishi.currentBashoWins ?? 0) >= 8) ||
     (latestSnap?.division === "makuuchi" && latestSnap.wins >= 8 && latestSnap.year === year);
   if (wonMakuuchiKachi) {
-    const age = rikishi.age ?? (rikishi.birthYear ? year - rikishi.birthYear : 0);
+    const age = year - rikishi.birthYear;
     if (age > 0) both("oldestMakuuchiKachiKoshi", age);
   }
 }

@@ -506,7 +506,6 @@ export const rikishiCodec = obj<Rikishi>()({
   motivationCapWeeks: optNum,
   talentSeed: optNum,
   potential: opt(potentialCodec),
-  age: optNum,
   isPlayer: optBool,
   currentBashoWins: optNum,
   currentBashoLosses: optNum,

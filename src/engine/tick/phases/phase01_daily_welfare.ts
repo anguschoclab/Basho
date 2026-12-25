@@ -81,7 +81,7 @@ export function phase01_daily_welfare(world: WorldState): StateImpact {
     const next = { ...r };
 
     // 1. Sync Descriptor
-    next.descriptor = toRikishiDescriptor(descriptorRng, next, next.descriptor);
+    next.descriptor = toRikishiDescriptor(descriptorRng, next, next.descriptor, world.year);
 
     // 2. Diet Effects
     // Mental-leaf patching (D6 write-volume extinction): the diet branches

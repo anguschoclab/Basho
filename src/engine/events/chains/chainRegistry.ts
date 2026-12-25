@@ -26,7 +26,7 @@ const hasSekitori: ChainGuard = (world, heya) =>
   rosterOf(world, heya.id).some((r) => r && isSekitoriDivision(r.division));
 
 const hasVeteran: ChainGuard = (world, heya) =>
-  rosterOf(world, heya.id).some((r) => (r?.age ?? 0) >= 30);
+  rosterOf(world, heya.id).some((r) => r != null && world.year - r.birthYear >= 30);
 
 const hasStaff: ChainGuard = (_world, heya) => (heya.staffIds ?? []).length > 0;
 

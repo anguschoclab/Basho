@@ -127,21 +127,21 @@ describe("onBashoEnded — new leaderboards", () => {
     const vetMakuuchi = createRikishiFixture("r_old_mk", {
       heyaId: "h1",
       division: "makuuchi",
-      age: 42,
+      birthYear: 2030 - 42,
       currentBashoWins: 8,
       currentBashoLosses: 7,
     });
     const vetJuryo = createRikishiFixture("r_old_ju", {
       heyaId: "h1",
       division: "juryo",
-      age: 44,
+      birthYear: 2030 - 44,
       currentBashoWins: 9,
       currentBashoLosses: 6,
     });
     const vetMakeKoshi = createRikishiFixture("r_old_lose", {
       heyaId: "h1",
       division: "makuuchi",
-      age: 45,
+      birthYear: 2030 - 45,
       currentBashoWins: 7,
       currentBashoLosses: 8,
     });
@@ -166,7 +166,7 @@ describe("onRikishiRetired — active-board cleanup", () => {
     const r = createRikishiFixture("r_ret", {
       heyaId: "h1",
       division: "makuuchi",
-      age: 40,
+      birthYear: 2030 - 40,
       currentBashoWins: 8,
       currentBashoLosses: 7,
       careerWins: 500,
