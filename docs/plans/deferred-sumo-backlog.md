@@ -964,7 +964,7 @@ Sub-notes inherited from the endgame analysis:
   in-vivo is always the arbiter, the synthetic probe diverges for
   edge-population techniques.
 
-### D18-tail — physicsFixes weaker-technician scenario staleness 🔶 OPEN — micro test-repair
+### D18-tail — physicsFixes weaker-technician scenario staleness ✅ RESOLVED 2026-12-24 — scenario reconstructed
 
 Registered 2026-12-24 from the D18 verification campaign.
 `tests/unit/engine/bout/physicsFixes.test.ts` — "mid-fight attempt selection
@@ -978,8 +978,13 @@ waves tightened push-technique applicability conditions (honest physics:
 techniques require real overcommit/posture states) so nothing is applicable
 in the zero state. The repair is test-side: reconstruct the scenario with a
 context that satisfies push-technique conditions while preserving the
-technique-stat asymmetry under test (70 vs 30). Whoever owns it should first
-confirm the last-passing commit to verify the drift-point hypothesis.
+technique-stat asymmetry under test (70 vs 30).
+
+**RESOLUTION** (same-day, commit `4ad0b1156`): scenario reconstructed as the
+mutual-edge exchange state — both fighters inside the 2m edge band, both
+driving forward — where oshidashi applies on both sides simultaneously and
+the weighted side-pick is genuinely exercised. 11/11 physicsFixes green;
+non-vacuous by construction (both attempts>0 and westWins>0 asserted).
 
 ### D19 — Test type-erasure migration tail 🔶 OPEN — P3 cheap enabling
 
