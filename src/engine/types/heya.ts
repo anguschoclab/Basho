@@ -65,6 +65,11 @@ export interface Heya {
   prestigeBand: PrestigeBand;
   facilitiesBand: FacilitiesBand;
   koenkaiBand: KoenkaiBandType;
+  /** Weekly-published public runway band — the cross-heya fog-of-war channel.
+   * Written by phase01_week_economy from the post-settlement position (and at
+   * monthly boundary sync); a point-in-time publication, not a live mirror —
+   * funds move after publication, so own-stable money decisions must read the
+   * exact FinanceAssessment instead (C2 rule 1). */
   runwayBand: RunwayBand;
 
   reputation: number;

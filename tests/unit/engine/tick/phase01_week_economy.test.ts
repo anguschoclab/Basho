@@ -26,8 +26,8 @@ describe("phase01_week_economy", () => {
         revenue: 100,
         expenses: 50,
         totalBurn: 50,
-        nextFunds: 1000,
-        runwayMonths: 12,
+        nextFunds: 2400,
+        runwayMonths: 0,
         income: {
           koenkai: 0,
           jsaSubsidy: 0,
@@ -51,7 +51,7 @@ describe("phase01_week_economy", () => {
         expenses: 100,
         totalBurn: 100,
         nextFunds: -500,
-        runwayMonths: 0,
+        runwayMonths: 12,
         income: {
           koenkai: 0,
           jsaSubsidy: 0,
@@ -75,8 +75,14 @@ describe("phase01_week_economy", () => {
 
     expect(finance.calculateHeyaWeeklyFinances).toHaveBeenCalledTimes(2);
 
+    // Post-settlement publication semantics (L1): the band derives from
+    // nextFunds / (totalBurn × WEEKS_PER_MONTH) — the settled position — never
+    // the calculator's legacy pre-update runwayMonths field. The mocks above
+    // carry deliberately contradictory legacy values (h1: 0, h2: 12) to pin
+    // that they are NOT the publication source.
+    // h1: 2400 / 200 = 12.0 exactly → secure. h2: negative → desperate.
     const updates = impact.entities?.heyaUpdates;
-    expect(updates?.get("h1")).toEqual({ funds: 1000, runwayBand: RUNWAY_BANDS.SECURE });
+    expect(updates?.get("h1")).toEqual({ funds: 2400, runwayBand: RUNWAY_BANDS.SECURE });
     expect(updates?.get("h2")).toEqual({ funds: -500, runwayBand: RUNWAY_BANDS.DESPERATE });
   });
 });

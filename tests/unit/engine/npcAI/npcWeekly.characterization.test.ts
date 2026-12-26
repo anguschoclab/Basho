@@ -69,8 +69,13 @@ function worldWithHeya(
   heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {},
   oyakata?: Oyakata
 ): WorldState {
+  // Financially secure default: these scenarios pin training/personnel/rivalry
+  // texture — post-L1 exact financial truth makes the ¥5M factory default
+  // runway-critical, which homogenizes every snapshot into finance-crisis
+  // noise. Scenario overrides can still engineer distress deliberately.
   const heya = createHeyaFixture("heya-1", {
     oyakataId: oyakata?.id,
+    funds: 500_000_000,
     rikishiIds: rikishi.map((r) => r.id),
     ...heyaOverrides,
   });

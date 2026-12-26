@@ -365,8 +365,12 @@ describe("NPC Weekly Decisions — W6 expressive negligence (risk-underperceptio
       },
     });
     const world = createWorldFixture({ week: 1, year: 1990 });
+    // Financially secure fixture: the negligence channel under test must not be
+    // contaminated by the finance agent's conservative cap — post-L1 the agent
+    // reads exact ledger truth, and the default ¥5M fixture is runway-critical.
     const heya = createHeyaFixture(heyaId, {
       oyakataId,
+      funds: 500_000_000,
       trainingPhilosophy: { focusBias: "balanced", intensityBias, recruitmentBias: "domestic" },
     });
     const oyakata = createOyakataFixture(oyakataId, { heyaId, archetype });

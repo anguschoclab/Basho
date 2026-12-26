@@ -15,7 +15,7 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2034,
+    "nonNullAssertion": 2036,
     "positiveBareToHaveBeenCalled": 9,
     "negativeBareToHaveBeenCalled": 102,
     "cardinalityOnlyInvocation": 182,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 36,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20604,
+    "expectCalls": 20605,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 217
   },
@@ -20977,7 +20977,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 3,
+      "expectCalls": 4,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -21475,7 +21475,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 45,
+      "nonNullAssertion": 47,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -33908,5 +33908,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-26T19:30:08.842Z"
+  "generatedAt": "2026-12-26T20:11:40.690Z"
 }

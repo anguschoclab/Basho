@@ -496,10 +496,14 @@ export function executeAgentDecisions(
   // C2 rule 6: the flat ¥5M floor is replaced by monthlyBurn × min(reserveTargetMonths, 2)
   // for small spends and monthlyBurn × reserveTargetMonths for portfolio spends.
   // The reserve target is the documented L1 interim (C4 policy projection lands in L2).
-  const spendConstrained = heya.runwayBand === "desperate" || heya.runwayBand === "critical";
   const financeAssessment = buildFinanceAssessment(world, heyaId, {
     reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
   });
+  // Own-stable ledger truth (C2 rule 1): the spend gate reads the exact fresh
+  // assessment band, never the weekly-published public cache — the cache lags
+  // the settled position and is the cross-heya fog channel, not own-ledger truth.
+  const spendConstrained =
+    financeAssessment.band === "desperate" || financeAssessment.band === "critical";
   const smallSpendReserveYen =
     financeAssessment.monthlyBurn * Math.min(financeAssessment.reserveTargetMonths, 2);
   const portfolioReserveYen = financeAssessment.monthlyBurn * financeAssessment.reserveTargetMonths;

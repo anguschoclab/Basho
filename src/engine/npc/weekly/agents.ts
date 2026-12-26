@@ -64,10 +64,13 @@ export function runAgentLayer(
       })
     : undefined;
   const monthlyBurn = financeAssessment?.monthlyBurn ?? 0;
+  // Own-stable ledger truth: the FinanceAgent reads the exact fresh assessment
+  // band (C2 rule 1), not the weekly-published cache copy in perception — the
+  // cache is the cross-heya fog channel and lags the settled position.
   const financeCtx: FinanceAgentContext = {
     oyakata,
     world,
-    runwayBand: perception.runwayBand,
+    runwayBand: financeAssessment?.band ?? perception.runwayBand,
     funds: heya?.funds || 0,
     monthlyBurn,
   };

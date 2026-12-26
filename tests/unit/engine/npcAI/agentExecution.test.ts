@@ -234,16 +234,22 @@ describe("executeAgentDecisions — finance", () => {
     expect(resolved.heyas.get("heya-a")!.funds).toBeLessThan(999_999_999);
   });
 
-  it("discretionary spending is blocked when the runway band is critical or desperate", () => {
-    for (const band of ["critical", "desperate"] as const) {
+  it("discretionary spending is blocked when the exact runway band is critical or desperate", () => {
+    // L1 exact-truth migration: the spend gate reads the fresh FinanceAssessment
+    // band, never the cached publication field — so criticality is engineered
+    // through exact canonical burn arithmetic (same pattern as the reserve-floor
+    // tests below): funds = monthlyBurn × runwayMonths for the target band.
+    for (const [band, targetRunway] of [["critical", 2], ["desperate", 0.5]] as const) {
       const { world } = makeWorld({
         myosekiMarket: makeMarket(1_000_000),
         heyaOverrides: {
-          funds: 50_000_000,
-          runwayBand: band,
+          funds: 0,
           facilities: { training: 1, recovery: 1, nutrition: 1 },
         },
       });
+      const heyaForBurn = world.heyas.get("heya-a")!;
+      const monthlyBurn = calculateHeyaWeeklyFinances(heyaForBurn, world).totalBurn * 4;
+      heyaForBurn.funds = Math.floor(monthlyBurn * targetRunway);
       const impact = executeAgentDecisions(
         world,
         "heya-a",
@@ -257,9 +263,10 @@ describe("executeAgentDecisions — finance", () => {
         }),
         world.oyakata.get("oya-a")!
       );
+      const engineeredFunds = world.heyas.get("heya-a")!.funds;
       const resolved = applyImpact(world, impact);
       const heya = resolved.heyas.get("heya-a")!;
-      expect(heya.funds).toBe(50_000_000);
+      expect(heya.funds).toBe(engineeredFunds);
       const f = heya.facilities;
       expect(f.training + f.recovery + f.nutrition).toBe(3);
       expect(resolved.economy.myosekiMarket?.stocks["stock-1"].status).toBe("available");

@@ -57,6 +57,25 @@ describe("lens unification — deleted approximate burn constants", () => {
     );
   });
 
+  it("calculateHeyaWeeklyFinances is imported in npc decision paths ONLY by the canonical assessment builder", () => {
+    // C2 rule 1 enforcement: every NPC decision lens must derive financial
+    // truth through buildFinanceAssessment — a direct calculator import in a
+    // decision module is a competing derivation path by construction.
+    const npcDir = join(ENGINE_DIR, "npc");
+    const offenders: string[] = [];
+    for (const file of findFiles(npcDir, { exclude: /\.(test|spec)\./ })) {
+      if (file.endsWith("cognition/stateAssessment.ts")) continue;
+      const content = readFileSync(file, "utf-8");
+      if (/import[\s\S]{0,200}calculateHeyaWeeklyFinances/.test(content)) {
+        offenders.push(file.replace(/^.*src\/engine\//, "src/engine/"));
+      }
+    }
+    expect(
+      offenders,
+      `direct calculator import bypasses the canonical assessment in: ${offenders.join(", ")}`
+    ).toEqual([]);
+  });
+
   it("no runwayBand comparison references the dead cautious literal", () => {
     const offenders: string[] = [];
     const pattern = /runwayBand\s*[=!]==?\s*"cautious"/;
