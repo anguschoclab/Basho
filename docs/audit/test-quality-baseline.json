@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1469
+    "fileCount": 1473
   },
   "totals": {
     "assertionAny": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 36,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20570,
+    "expectCalls": 20604,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 217
   },
@@ -15415,6 +15415,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/development/maturityCurve.shape.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 14,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/drama/oversleepingEvent.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -16746,6 +16769,29 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 14,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/generation/deriveCurrentAbility.maturity.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 5,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -26589,7 +26635,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 15,
+      "expectCalls": 12,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -27628,6 +27674,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/training/ageDecay.contract.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/training/chankonabeNutrition.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -27947,6 +28016,29 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 20,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/training/veteranCeilingTrajectory.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 5,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -33816,5 +33908,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-26T18:47:12.202Z"
+  "generatedAt": "2026-12-26T19:30:08.842Z"
 }

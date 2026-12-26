@@ -41,14 +41,40 @@ export const PROFILE_PRESETS: Record<
  */
 export const ATTRIBUTE_PEAK: Record<
   AttributeGroup,
-  { peakAge: number; riseYears: number; declinePerYear: number; earlyFraction: number }
+  {
+    peakAge: number;
+    riseYears: number;
+    declinePerYear: number;
+    earlyFraction: number;
+    declineAccelerationStartYears: number;
+    declineAccelerationPerYearSquared: number;
+  }
 > = {
   // earlyFraction = fraction of PA expressed at age 15 (before development)
-  size_height: { peakAge: 19, riseYears: 4, declinePerYear: 0.0, earlyFraction: 0.88 },
-  size_weight: { peakAge: 27, riseYears: 12, declinePerYear: 0.005, earlyFraction: 0.55 },
-  physical: { peakAge: 26, riseYears: 11, declinePerYear: 0.02, earlyFraction: 0.6 },
-  technical: { peakAge: 30, riseYears: 15, declinePerYear: 0.01, earlyFraction: 0.5 },
-  mental: { peakAge: 32, riseYears: 17, declinePerYear: 0.008, earlyFraction: 0.45 },
+  // H1 convex decline: post-peak loss = declinePerYear*y +
+  // declineAccelerationPerYearSquared * max(0, y - declineAccelerationStartYears)^2.
+  // size rows carry zero acceleration — size_height never declines, size_weight
+  // keeps its exact legacy linear shape.
+  size_height: {
+    peakAge: 19, riseYears: 4, declinePerYear: 0.0, earlyFraction: 0.88,
+    declineAccelerationStartYears: 0, declineAccelerationPerYearSquared: 0,
+  },
+  size_weight: {
+    peakAge: 27, riseYears: 12, declinePerYear: 0.005, earlyFraction: 0.55,
+    declineAccelerationStartYears: 0, declineAccelerationPerYearSquared: 0,
+  },
+  physical: {
+    peakAge: 26, riseYears: 11, declinePerYear: 0.008, earlyFraction: 0.6,
+    declineAccelerationStartYears: 4, declineAccelerationPerYearSquared: 0.0025,
+  },
+  technical: {
+    peakAge: 30, riseYears: 15, declinePerYear: 0.004, earlyFraction: 0.5,
+    declineAccelerationStartYears: 6, declineAccelerationPerYearSquared: 0.002,
+  },
+  mental: {
+    peakAge: 32, riseYears: 17, declinePerYear: 0.003, earlyFraction: 0.45,
+    declineAccelerationStartYears: 6, declineAccelerationPerYearSquared: 0.0015,
+  },
 };
 
 /** Which attribute group each RikishiStats key belongs to. */
@@ -164,6 +190,9 @@ export const SIZE_POTENTIAL = {
  * Shape: earlyFraction at age 15 → 1.0 at peakAge (shifted by peakAgeOffset) →
  * declining past peak. Development speed stretches/compresses the rise phase.
  */
+/** Hard floor on the maturity curve — decline never erases more than 60% of PA. */
+export const MATURITY_MIN_FACTOR = 0.4;
+
 export function maturityFactor(args: {
   age: number;
   group: AttributeGroup;
@@ -186,8 +215,14 @@ export function maturityFactor(args: {
     return curve.earlyFraction + (1 - curve.earlyFraction) * eased;
   }
 
-  // Decline phase
-  const yearsPastPeak = age - effectivePeak;
-  const declined = 1 - yearsPastPeak * curve.declinePerYear;
-  return Math.max(0.4, declined);
+  // Decline phase — H1 convex shape: a gentle linear base in the first
+  // veteran years, then a quadratic acceleration once the grace window ends.
+  // The base rate alone governs early post-peak years; the squared term
+  // produces the late-career cliff. Floor-bound at MATURITY_MIN_FACTOR.
+  const y = Math.max(0, age - effectivePeak);
+  const lateYears = Math.max(0, y - curve.declineAccelerationStartYears);
+  const loss =
+    curve.declinePerYear * y +
+    curve.declineAccelerationPerYearSquared * lateYears * lateYears;
+  return Math.max(MATURITY_MIN_FACTOR, 1 - loss);
 }
