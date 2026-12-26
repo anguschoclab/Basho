@@ -2,7 +2,7 @@
  * Economy and financial constants.
  */
 
-/** Runway band thresholds (in weeks of operating expenses) */
+/** Runway band thresholds in MONTHS of operating expenses (C2 rule 3 — comment corrected; numerics always were months). */
 export const RUNWAY_THRESHOLDS = {
   /** Secure runway */
   SECURE: 12,
@@ -41,9 +41,8 @@ export const STAFF_MORALE_HIGH_THRESHOLD = 90;
 export const STAFF_MORALE_LOW_THRESHOLD = 30;
 
 // Finance strategy constants
-export const AMBITIOUS_TRAIT_THRESHOLD = 40;
-export const RISK_TAKER_TRAIT_THRESHOLD = 70;
-export const MONTHLY_BURN_PER_RIKISHI = 150000;
+export const AMBITIOUS_TRAIT_THRESHOLD = 0.4;
+export const RISK_TAKER_TRAIT_THRESHOLD = 0.7;
 export const RUNWAY_MONTHS_RISK_TAKER_STRATEGY = 6;
 export const RUNWAY_MONTHS_STANDARD_STRATEGY = 12;
 export const MYOSEKI_MAX_FUNDS_RATIO = 0.5;
@@ -51,12 +50,12 @@ export const STYLE_ALIGNMENT_SCORE = 50;
 
 // Recruitment strategy constants
 export const RECRUITMENT_BASE_RISK_MODIFIER = 0.2;
-export const RECRUITMENT_AMBITION_THRESHOLD_RISK = 80;
-export const RECRUITMENT_RISK_THRESHOLD_RISK = 70;
+export const RECRUITMENT_AMBITION_THRESHOLD_RISK = 0.8;
+export const RECRUITMENT_RISK_THRESHOLD_RISK = 0.7;
 export const RECRUITMENT_RISK_TAKER_BONUS = 0.3;
-export const RECRUITMENT_AMBITION_THRESHOLD_SIZE = 75;
+export const RECRUITMENT_AMBITION_THRESHOLD_SIZE = 0.75;
 export const RECRUITMENT_AMBITIOUS_SIZE_BONUS = 4;
-export const RECRUITMENT_TRADITION_THRESHOLD_SIZE = 70;
+export const RECRUITMENT_TRADITION_THRESHOLD_SIZE = 0.7;
 export const RECRUITMENT_TRADITIONALIST_SIZE_BONUS = 2;
 export const RECRUITMENT_BASE_MULTIPLIER = 1.0;
 export const RECRUITMENT_SPITE_PREMIUM_MULTIPLIER = 1.5;

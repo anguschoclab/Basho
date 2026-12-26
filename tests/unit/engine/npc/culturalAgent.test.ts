@@ -22,7 +22,13 @@ function culturalFixture(
   const oyakata = createOyakataFixture("o-npc", {
     heyaId: "h-npc",
     archetype: tradition >= 70 ? "traditionalist" : "scientist",
-    traits: { ambition: 50, patience: 50, risk: 40, tradition, compassion: 60 },
+    // tradition param stays on the legacy 0–100 caller scale; canonical at the boundary.
+    traits: {
+      starBias: 0.5,
+      patience: 0.5,
+      riskTolerance: 0.4,
+      identityRigidity: tradition / 100,
+      welfareSensitivity: 0.6, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
   });
   if (options.cultureMemoryWeek !== undefined) {
     oyakata.memory = {

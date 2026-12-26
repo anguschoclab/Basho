@@ -38,9 +38,9 @@ export function spawnRecruitmentAgent(ctx: RecruitmentAgentContext): Recruitment
   const reasoning: string[] = [];
   const { oyakata, world, vacancyCount, runwayBand, funds, candidateId, rivalHeyaId } = ctx;
 
-  const isAmbitious = oyakata.traits.ambition > 60;
-  const isRiskTaker = oyakata.traits.risk > 60;
-  const isTraditionalist = oyakata.traits.tradition > 70;
+  const isAmbitious = oyakata.traits.starBias > 0.6;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
 
   const candidate = world.recruitment.talentPool?.candidates[candidateId];
   if (!candidate) {
@@ -76,11 +76,6 @@ export function spawnRecruitmentAgent(ctx: RecruitmentAgentContext): Recruitment
     maxBid = baseBid * 0.5;
     reasoning.push("[Recruitment Agent] Financial distress reduces bid capacity");
     confidence = 30;
-  } else if (runwayBand === "cautious") {
-    bidStrategy = "moderate";
-    maxBid = baseBid * 0.75;
-    reasoning.push("[Recruitment Agent] Cautious financial stance");
-    confidence = 50;
   } else {
     // Comfortable runway
     if (isAmbitious && isElite) {

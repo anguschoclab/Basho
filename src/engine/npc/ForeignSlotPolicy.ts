@@ -65,8 +65,13 @@ export function foreignSlotBidAggression(
   const age = oyakata.age ?? 50;
   if (age >= FOREIGN_BID_TAPER_END_AGE) return 0;
   const t = oyakata.traits;
-  const traitEdge = (t.risk + t.ambition - 100) * FOREIGN_SLOT_AGGRESSION_TRAIT_WEIGHT;
-  const quirkBonus = oyakata.quirks?.includes("Foreign Talent Believer")
+  // L1 scale conversion: risk→riskTolerance, ambition→starBias, both [0,1].
+  // The legacy formula summed 0–100 values and subtracted 100; the [0,1] sum
+  // minus 1 is the identical quantity at 1/100 scale, so ×100 restores exact
+  // behavior before applying the per-point weight.
+  const traitEdge =
+    (t.riskTolerance + t.starBias - 1) * 100 * FOREIGN_SLOT_AGGRESSION_TRAIT_WEIGHT;
+  const quirkBonus = oyakata.quirks.includes("foreign_talent_believer")
     ? FOREIGN_SLOT_BELIEVER_QUIRK_BONUS
     : 0;
   const pipelineMult = opts?.heyaHadForeigner ? FOREIGN_PIPELINE_BONUS_MULT : 1;

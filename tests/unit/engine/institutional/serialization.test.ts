@@ -17,6 +17,7 @@ describe("institutional state round-trip", () => {
         yearsInCharge: 4,
         tenure: {
           startedYear: 2,
+          startedWeek: 0,
           bashoServed: 7,
           championships: 1,
           sekitoriProduced: 2,

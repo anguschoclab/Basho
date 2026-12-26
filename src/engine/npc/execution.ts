@@ -10,6 +10,7 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
+import { MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import type { Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -20,6 +21,10 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
 import { applyScandalPRSpend, SCANDAL_PR_COST } from "@/engine/governance/services/ScandalService";
 import { hireStaff } from "@/engine/economy/staff";
 import type { StaffRole } from "@/engine/types/staff";
@@ -55,16 +60,6 @@ const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   rescue: 4,
   culture: 4,
 };
-
-/** Funds cost for one facility level. */
-const FACILITY_MAX_LEVEL = 5;
-
-/**
- * Minimum operating cash the AI must leave after any discretionary spend.
- * Sized at roughly one month of burn for a mid-size stable — prevents agent
- * spending from driving a heya to zero or below between weekly finance ticks.
- */
-const MIN_OPERATING_RESERVE = 5_000_000;
 
 const RIVALRY_HEAT_DELTA = 6;
 
@@ -109,7 +104,7 @@ function applyFacilityUpgrade(
   let minLevel = Infinity;
   for (const k of keys) {
     const lvl = heya.facilities[k];
-    if (lvl < FACILITY_MAX_LEVEL && lvl < minLevel) {
+    if (lvl < MAX_FACILITY_LEVEL && lvl < minLevel) {
       minLevel = lvl;
       target = k;
     }
@@ -305,6 +300,7 @@ function tryInfrastructure(
   oyakata: Oyakata,
   week: number,
   spendConstrained: boolean,
+  smallSpendReserveYen: number,
   executedDomains: string[],
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
@@ -312,8 +308,8 @@ function tryInfrastructure(
   if (!infra) return;
 
   // Staff hires and academy work are small discretionary spends — require
-  // the heya to hold the full operating reserve before committing them.
-  const hasReserveForSmallSpend = !spendConstrained && heya.funds >= MIN_OPERATING_RESERVE;
+  // the heya to hold the burn-derived operating reserve before committing them.
+  const hasReserveForSmallSpend = !spendConstrained && heya.funds >= smallSpendReserveYen;
   if (
     infra.shouldHireStaff &&
     !onCooldown(oyakata.memory, "staff", week) &&
@@ -347,7 +343,7 @@ function tryInfrastructure(
       const def = FACILITY_REGISTRY[facilityId as FacilityId];
       if (!def) continue;
       const cost = repairCostFor(def, condition);
-      if (heya.funds - cost < MIN_OPERATING_RESERVE) continue;
+      if (heya.funds - cost < smallSpendReserveYen) continue;
       builder.merge(repairFacility(world, heyaId, facilityId as FacilityId));
       break; // one refurbish per decision pass
     }
@@ -495,11 +491,20 @@ export function executeAgentDecisions(
   const executedDomains: string[] = [];
 
   // Discretionary spending guard: never execute a spend that would push the
-  // heya below the operating reserve or that fires while the runway band is
-  // already critical/desperate.
+  // heya below its burn-derived operating reserve or that fires while the
+  // runway band is already critical/desperate.
+  // C2 rule 6: the flat ¥5M floor is replaced by monthlyBurn × min(reserveTargetMonths, 2)
+  // for small spends and monthlyBurn × reserveTargetMonths for portfolio spends.
+  // The reserve target is the documented L1 interim (C4 policy projection lands in L2).
   const spendConstrained = heya.runwayBand === "desperate" || heya.runwayBand === "critical";
+  const financeAssessment = buildFinanceAssessment(world, heyaId, {
+    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+  });
+  const smallSpendReserveYen =
+    financeAssessment.monthlyBurn * Math.min(financeAssessment.reserveTargetMonths, 2);
+  const portfolioReserveYen = financeAssessment.monthlyBurn * financeAssessment.reserveTargetMonths;
   const canSpend = (cost: number) =>
-    !spendConstrained && heya.funds - cost >= MIN_OPERATING_RESERVE;
+    !spendConstrained && heya.funds - cost >= portfolioReserveYen;
 
   // ── Finance ────────────────────────────────────────────────────────────
   // WS5 — crisis rescue: a desperate stable proactively pursues its elected
@@ -544,6 +549,7 @@ export function executeAgentDecisions(
     oyakata,
     week,
     spendConstrained,
+    smallSpendReserveYen,
     executedDomains,
     builder
   );

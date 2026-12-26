@@ -51,31 +51,31 @@ export const FRAGILE_RATIO_BALANCED_THRESHOLD = 0.3;
 export const FRAGILE_RATIO_SAFE_THRESHOLD = 0.1;
 
 /** Ambition trait threshold */
-export const TRAIT_AMBITION_THRESHOLD = 50;
+export const TRAIT_AMBITION_THRESHOLD = 0.5;
 
 /** Risk trait threshold (low) */
-export const TRAIT_RISK_LOW_THRESHOLD = 30;
+export const TRAIT_RISK_LOW_THRESHOLD = 0.3;
 
 /** Tradition trait threshold */
-export const TRAIT_TRADITION_THRESHOLD = 70;
+export const TRAIT_TRADITION_THRESHOLD = 0.7;
 
 /** Risk trait threshold (high) */
-export const TRAIT_RISK_HIGH_THRESHOLD = 60;
+export const TRAIT_RISK_HIGH_THRESHOLD = 0.6;
 
 /** Compassion trait threshold */
-export const TRAIT_COMPASSION_THRESHOLD = 70;
+export const TRAIT_COMPASSION_THRESHOLD = 0.7;
 
 /** Patience trait threshold */
-export const TRAIT_PATIENCE_THRESHOLD = 70;
+export const TRAIT_PATIENCE_THRESHOLD = 0.7;
 
 /** Greedy risk threshold (very low) */
-export const TRAIT_GREEDY_RISK_THRESHOLD = 20;
+export const TRAIT_GREEDY_RISK_THRESHOLD = 0.2;
 
 /** Vindictive ambition threshold */
-export const TRAIT_VINDICTIVE_AMBITION_THRESHOLD = 80;
+export const TRAIT_VINDICTIVE_AMBITION_THRESHOLD = 0.8;
 
 /** Vindictive risk threshold */
-export const TRAIT_VINDICTIVE_RISK_THRESHOLD = 70;
+export const TRAIT_VINDICTIVE_RISK_THRESHOLD = 0.7;
 
 /** Base financial threshold (yen) */
 export const BASE_FINANCIAL_THRESHOLD = 600_000_000;
@@ -205,7 +205,7 @@ export const DEFAULT_HEYA_TIER = 0.5;
 export const TRAIT_HOARDER_AMBITION_THRESHOLD = 50;
 
 // High ambition threshold
-export const TRAIT_AMBITION_HIGH_THRESHOLD = 60;
+export const TRAIT_AMBITION_HIGH_THRESHOLD = 0.6;
 
 // Relationship strength thresholds
 export const RELATIONSHIP_STRENGTH_DEFAULT = 3;

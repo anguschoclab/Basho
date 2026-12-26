@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import type { Heya } from "@/engine/types/heya";
+import type { ManagerTraits } from "@/engine/types/oyakata";
+import { NEUTRAL_MANAGER_TRAITS } from "@/engine/npc/personas/NPCPersonaService";
 
 function worldWithHeya(
   welfareRisk: number,
   runwayBand: "secure" | "comfortable" | "tight" | "critical" | "desperate",
   activeDiet: "austerity" | "maintenance" | "heavy_bulk" | "premium" = "maintenance",
-  traits: { ambition: number; risk: number; tradition: number; patience: number; compassion: number } = { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 }
+  traits: Partial<ManagerTraits> = {}
 ) {
   const world = createWorldFixture();
   const heya = createHeyaFixture("h1", {
@@ -32,7 +34,7 @@ function worldWithHeya(
     createOyakataFixture("o1", {
       name: "Oya",
       archetype: "strategist",
-      traits,
+      traits: { ...NEUTRAL_MANAGER_TRAITS, ...traits },
     })
   );
   return world;
@@ -50,7 +52,7 @@ describe("NPC diet management (parity)", () => {
     // (compassion 90 / risk 10 → welfareDiscipline ≈ 0.70, above the critical
     // threshold). The pre-W6 default fixture (discipline ≈ 0.19) would now
     // negligently under-defend — see the dedicated W6 pins below.
-    const world = worldWithHeya(40, "comfortable", "maintenance", { ambition: 50, risk: 10, tradition: 50, patience: 50, compassion: 90 });
+    const world = worldWithHeya(40, "comfortable", "maintenance", { starBias: 0.5, riskTolerance: 0.1, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.9 });
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(dietInImpact(decision)).toBe("premium");
   });
@@ -92,13 +94,13 @@ describe("NPC diet management (parity)", () => {
     // how negligent the oyakata was — a second uniformizer keeping risk out
     // of the consequence band. Negligent oyakata must be able to under-defend
     // or welfare texture never expresses personality.
-    const world = worldWithHeya(40, "comfortable", "maintenance", { ambition: 50, risk: 90, tradition: 50, patience: 50, compassion: 10 });
+    const world = worldWithHeya(40, "comfortable", "maintenance", { starBias: 0.5, riskTolerance: 0.9, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.1 });
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(dietInImpact(decision)).toBeUndefined();
   });
 
   it("W6: negligence never gates the austerity reaction — empty coffers are existential, not personality", () => {
-    const world = worldWithHeya(10, "critical", "maintenance", { ambition: 50, risk: 90, tradition: 50, patience: 50, compassion: 10 });
+    const world = worldWithHeya(10, "critical", "maintenance", { starBias: 0.5, riskTolerance: 0.9, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.1 });
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(dietInImpact(decision)).toBe("austerity");
   });

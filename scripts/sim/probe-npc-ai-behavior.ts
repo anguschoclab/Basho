@@ -33,6 +33,10 @@ import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent } from "@/engine/types/events";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { NPC_DECISION_DIAG, resetNpcDecisionDiag } from "@/engine/npc/decisionDiagnostics";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
 import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
 import {
   NPC_PROBE_SCHEMA_VERSION,
@@ -213,8 +217,20 @@ function analyzeMemory(acc: SeedAccumulator, world: WorldState): void {
         ages.reduce((a, b) => a + b, 0) / ages.length;
     }
   }
-}
 
+  // L1 unified-financial-truth census: every NPC heya's cached runwayBand must
+  // equal band(exact runwayMonths) — both derive from the same canonical
+  // assessment now (probe spec §5.2 runway-equality extension).
+  let mismatches = 0;
+  for (const heya of world.heyas.values()) {
+    if (heya.id === world.playerHeyaId) continue;
+    const assessment = buildFinanceAssessment(world, heya.id, {
+      reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+    });
+    if (heya.runwayBand !== assessment.band) mismatches += 1;
+  }
+  acc.metrics.financeMetrics.runwayBandMismatchCount = mismatches;
+}
 function mergeTelemetry(acc: SeedAccumulator): void {
   const m = acc.metrics;
   let cooldownBlocks = 0;
@@ -332,6 +348,8 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     spec.push({ key: `perSeed.${i}.cognitionMetrics.moodTransitionEvents`, op: "eq", value: 0 });
     spec.push({ key: `perSeed.${i}.recruitmentMetrics.scoutMissionsDispatched`, op: "eq", value: 0 });
     spec.push({ key: `perSeed.${i}.recruitmentMetrics.npcSigningsTotal`, op: "gt", value: 0 });
+    // L1 invariant: cached band === band(exact runway) for every NPC heya.
+    spec.push({ key: `perSeed.${i}.financeMetrics.runwayBandMismatchCount`, op: "eq", value: 0 });
   }
   return spec.map((s) => ({
     ...s,

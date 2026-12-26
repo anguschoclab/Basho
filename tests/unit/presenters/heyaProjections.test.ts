@@ -31,7 +31,7 @@ function makeFixtureWorld() {
     ]),
     heyas: new Map([["h1", createHeyaFixture("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" })]]),
     oyakata: new Map([
-      ["o1", createOyakataFixture("o1", { quirks: ["strict"], traits: { ambition: 50, patience: 3, risk: 50, tradition: 50, compassion: 50 } })],
+      ["o1", createOyakataFixture("o1", { quirks: ["discipline_hawk"], traits: { starBias: 0.5, patience: 0.03, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 } })],
     ]),
     year: 2025,
   });
@@ -69,8 +69,8 @@ describe("projectHeyaData", () => {
     const data = projectHeyaData(makeFixtureWorld(), "h1");
     expect(data?.heya.id).toBe("h1");
     expect(data?.oyakata?.id).toBe("o1");
-    expect(data?.oyakataQuirks).toEqual(["strict"]);
-    expect(data?.oyakataTraits?.patience).toBe(3);
+    expect(data?.oyakataQuirks).toEqual(["discipline_hawk"]);
+    expect(data?.oyakataTraits?.patience).toBe(0.03);
   });
 
   it("returns null for a missing heya", () => {

@@ -7,7 +7,7 @@
  */
 
 import type { Id } from "@/engine/types/common";
-import type { OyakataArchetype } from "@/engine/types/oyakata";
+import type { ManagerTraits, OyakataArchetype } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 
@@ -87,13 +87,7 @@ export interface AIContext {
   oyakata?: {
     id: Id;
     archetype: OyakataArchetype;
-    traits: {
-      ambition: number;
-      risk: number;
-      tradition: number;
-      patience: number;
-      compassion: number;
-    };
+    traits: ManagerTraits;
     mood?: string;
     grudges?: Id[];
   };

@@ -306,14 +306,14 @@ describe("unified factory core — createOyakataFixture", () => {
     expect(o.shikona).toBe("Ex-Rikishi x");
     expect(o.age).toBe(50);
     expect(o.archetype).toBe("traditionalist");
-    expect(o.traits).toEqual({ ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+    expect(o.traits).toEqual({ riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 });
     expect(o.yearsInCharge).toBe(5);
     expect(o.successionReadiness).toBe("stable");
   });
 
   it("deep-merges nested traits overrides against sibling defaults", () => {
-    const o = createOyakataFixture("x", { traits: { ambition: 80 } });
-    expect(o.traits).toEqual({ ambition: 80, patience: 50, risk: 50, tradition: 50, compassion: 50 });
+    const o = createOyakataFixture("x", { traits: { starBias: 0.8, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5, welfareSensitivity: 0.5 } });
+    expect(o.traits).toEqual({ riskTolerance: 0.5, patience: 0.5, starBias: 0.8, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 });
   });
 
   it("honors scalar overrides", () => {

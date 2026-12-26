@@ -160,11 +160,6 @@ function IntelCard({ o, visible }: { o: Oyakata; visible: boolean }) {
                   {o.mood}
                 </Badge>
               )}
-              {o.temperament && (
-                <Badge variant="outline" className="capitalize">
-                  {o.temperament}
-                </Badge>
-              )}
             </div>
             {o.stats && (
               <div className="grid grid-cols-3 gap-2 text-center pt-1">

@@ -34,7 +34,7 @@ describe("spawnRivalryAgent", () => {
   it("does not escalate without active rivalries", () => {
     const result = spawnRivalryAgent({
       oyakata: makeOyakata({
-        traits: { ambition: 80, risk: 80, tradition: 20, compassion: 20, patience: 50 },
+        traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
       activeRivalries: {},
     });
@@ -44,7 +44,7 @@ describe("spawnRivalryAgent", () => {
   it("escalates medium-heat rivalries when ambitious", () => {
     const result = spawnRivalryAgent({
       oyakata: makeOyakata({
-        traits: { ambition: 80, risk: 50, tradition: 20, compassion: 20, patience: 50 },
+        traits: { starBias: 0.8, riskTolerance: 0.5, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
       activeRivalries: { "r1-r2": makePair(50) },
     });
@@ -61,7 +61,7 @@ describe("spawnRivalryAgent", () => {
     };
     const result = spawnRivalryAgent({
       oyakata: makeOyakata({
-        traits: { ambition: 30, risk: 20, tradition: 50, compassion: 80, patience: 80 },
+        traits: { starBias: 0.3, riskTolerance: 0.2, identityRigidity: 0.5, welfareSensitivity: 0.8, patience: 0.8, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
       activeRivalries,
     });
@@ -71,7 +71,7 @@ describe("spawnRivalryAgent", () => {
   it("anxiety overrides escalation", () => {
     const result = spawnRivalryAgent({
       oyakata: makeOyakata({
-        traits: { ambition: 80, risk: 80, tradition: 20, compassion: 20, patience: 50 },
+        traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
       activeRivalries: { "r1-r2": makePair(50) },
       currentMood: "anxious",

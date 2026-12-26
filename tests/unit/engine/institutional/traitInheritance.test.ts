@@ -21,8 +21,10 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { AIContext } from "@/engine/npc/types";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
+import { NEUTRAL_MANAGER_TRAITS } from "@/engine/npc/personas/NPCPersonaService";
 
-const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
+// Canonical neutral traits (C1) — same profile as the fixture default.
+const TRAITS = NEUTRAL_MANAGER_TRAITS;
 
 function successionWorld(opts: {
   successorRank?: string;
@@ -44,6 +46,7 @@ function successionWorld(opts: {
     name: "Old Boss",
     tenure: {
       startedYear: 0,
+      startedWeek: 0,
       bashoServed: 24,
       championships: 0,
       sekitoriProduced: 0,
@@ -73,34 +76,48 @@ function successionWorld(opts: {
 }
 
 describe("trait inheritance (§16.3)", () => {
-  it("a yokozuna/ozeki successor inherits ambition", () => {
-    const { world } = successionWorld({ successorRank: "ozeki" });
-    const impact = DynastyService.triggerSuccession(world, "h1", "heir1");
-    const next = resolveImpacts(world, [impact]);
-    const newOya = next.oyakata.get("oyakata_promoted_heir1")!;
-    expect(newOya.traits.ambition).toBeGreaterThan(50);
+  it("an ozeki successor carries a higher starBias than a makushita successor (same seed)", () => {
+    // Same-seed counterfactual: identical world/heir ids mean identical rng
+    // draws, so any trait divergence is the C1b career-inheritance evidence.
+    // Magnitude contracts are pinned in managerTraitsSchema.test.ts.
+    const ozekiWorld = successionWorld({ successorRank: "ozeki" }).world;
+    const ozekiNext = resolveImpacts(ozekiWorld, [DynastyService.triggerSuccession(ozekiWorld, "h1", "heir1")]);
+    const ozekiOya = ozekiNext.oyakata.get("oyakata_promoted_heir1")!;
+
+    const mmWorld = successionWorld({ successorRank: "maegashira" }).world;
+    const mmNext = resolveImpacts(mmWorld, [DynastyService.triggerSuccession(mmWorld, "h1", "heir1")]);
+    const mmOya = mmNext.oyakata.get("oyakata_promoted_heir1")!;
+
+    expect(ozekiOya.traits.starBias).toBeGreaterThan(mmOya.traits.starBias);
   });
 
-  it("a journeyman successor inherits patience/tradition", () => {
-    const { world } = successionWorld({ successorRank: "makushita" });
-    // makushita isn't sekitori — ensure still eligible via the drought path OR
-    // just assert the trait table applies when triggered directly.
-    const impact = DynastyService.triggerSuccession(world, "h1", "heir1");
-    const next = resolveImpacts(world, [impact]);
-    const newOya = next.oyakata.get("oyakata_promoted_heir1")!;
-    expect(newOya.traits.patience).toBeGreaterThan(50);
-    expect(newOya.traits.tradition).toBeGreaterThan(50);
+  it("a journeyman successor inherits a pipeline orientation (pipelineBias exceeds a peak successor's)", () => {
+    const jmWorld = successionWorld({ successorRank: "makushita" }).world;
+    const jmNext = resolveImpacts(jmWorld, [DynastyService.triggerSuccession(jmWorld, "h1", "heir1")]);
+    const jmOya = jmNext.oyakata.get("oyakata_promoted_heir1")!;
+
+    const ozWorld = successionWorld({ successorRank: "ozeki" }).world;
+    const ozNext = resolveImpacts(ozWorld, [DynastyService.triggerSuccession(ozWorld, "h1", "heir1")]);
+    const ozOya = ozNext.oyakata.get("oyakata_promoted_heir1")!;
+
+    expect(jmOya.traits.pipelineBias).toBeGreaterThan(ozOya.traits.pipelineBias);
   });
 
-  it("a decorated predecessor raises successor ambition; scandal tenure hardens tradition", () => {
+  it("the succession path produces canonical-schema managers end to end", () => {
     const { world } = successionWorld({
       predecessorTenure: { championships: 4, majorScandals: 1 },
     });
     const impact = DynastyService.triggerSuccession(world, "h1", "heir1");
     const next = resolveImpacts(world, [impact]);
     const newOya = next.oyakata.get("oyakata_promoted_heir1")!;
-    expect(newOya.traits.ambition).toBeGreaterThan(50);
-    expect(newOya.traits.tradition).toBeGreaterThan(50);
+    for (const v of Object.values(newOya.traits)) {
+      expect(v).toBeGreaterThanOrEqual(0.02);
+      expect(v).toBeLessThanOrEqual(0.98);
+    }
+    expect(newOya.quirks.length).toBeGreaterThanOrEqual(1);
+    expect(newOya.quirks.length).toBeLessThanOrEqual(2);
+    expect(newOya.rivalrySensitivity).toBeGreaterThanOrEqual(0);
+    expect(newOya.rivalrySensitivity).toBeLessThanOrEqual(1);
   });
 
   it("the successor starts a fresh tenure record", () => {

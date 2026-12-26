@@ -135,40 +135,41 @@ export const TraitChecks = {
   isAmbitious:
     (threshold = TRAIT_AMBITION_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.ambition ?? 0) > threshold,
+      o.traits.starBias > threshold,
 
   isHoarder:
     (threshold = TRAIT_RISK_LOW_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.risk ?? 50) < threshold,
+      o.traits.riskTolerance < threshold,
 
   isTraditionalist:
     (threshold = TRAIT_TRADITION_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.tradition ?? 0) > threshold,
+      o.traits.identityRigidity > threshold,
 
   isRiskTaker:
     (threshold = TRAIT_RISK_HIGH_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.risk ?? 50) > threshold,
+      o.traits.riskTolerance > threshold,
 
   isCompassionate:
     (threshold = TRAIT_COMPASSION_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.compassion ?? 0) > threshold,
+      o.traits.welfareSensitivity > threshold,
 
   isPatient:
     (threshold = TRAIT_PATIENCE_THRESHOLD): TraitCheck =>
     (o) =>
-      (o.traits.patience ?? 0) > threshold,
+      o.traits.patience > threshold,
 
   isVindictive: (): TraitCheck => (o) =>
-    o.temperament === "Vindictive" ||
-    (o.traits.ambition > TRAIT_VINDICTIVE_AMBITION_THRESHOLD &&
-      o.traits.risk > TRAIT_VINDICTIVE_RISK_THRESHOLD),
+    // C1 fold: the legacy "Vindictive" temperament keys on high rivalrySensitivity.
+    (o.rivalrySensitivity ?? 0.5) >= 0.7 ||
+    (o.traits.starBias > TRAIT_VINDICTIVE_AMBITION_THRESHOLD &&
+      o.traits.riskTolerance > TRAIT_VINDICTIVE_RISK_THRESHOLD),
 
   isGreedy: (): TraitCheck => (o) =>
-    o.traits.risk < TRAIT_GREEDY_RISK_THRESHOLD || (o.quirks?.includes("Numbers Guy") ?? false),
+    o.traits.riskTolerance < TRAIT_GREEDY_RISK_THRESHOLD || o.quirks.includes("numbers_guy"),
 
   hasMood:
     (mood: Oyakata["mood"]): TraitCheck =>

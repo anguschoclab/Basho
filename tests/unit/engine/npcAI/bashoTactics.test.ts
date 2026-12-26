@@ -18,7 +18,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 
-const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
+const TRAITS = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
 
 function injuredRikishi(
   id: string,
@@ -157,7 +157,7 @@ describe("day-of kyujo decisions", () => {
         { id: "r-opp3", heyaId: "h-npc" },
       ],
       archetype: "nurturer",
-      traits: { compassion: 80 },
+      traits: { welfareSensitivity: 0.8, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, starBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       standings: { "r-mod": { wins: 3, losses: 4 } },
     });
     world.rikishi.set("r-mod", injuredRikishi("r-mod", "h-npc", "moderate"));
@@ -174,7 +174,7 @@ describe("day-of kyujo decisions", () => {
         { id: "r-opp4", heyaId: "h-npc" },
       ],
       archetype: "tyrant",
-      traits: { compassion: 10 },
+      traits: { welfareSensitivity: 0.1, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, starBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       standings: { "r-kk": { wins: 6, losses: 6 } },
     });
     world.rikishi.set("r-kk", injuredRikishi("r-kk", "h-npc", "moderate"));

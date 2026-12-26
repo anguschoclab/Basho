@@ -84,7 +84,9 @@ describe("buildLeaguePerception", () => {
     expect(result.financiallyFragileHeyas).toContain("h1");
   });
 
-  it("falls back to funds heuristic when perception cache is missing", () => {
+  it("flags no heya when the perception cache is missing — fallback deleted (C2 rule 7)", () => {
+    // The flat burn-estimate fallback is deleted: exact cross-heya funds never
+    // leak through league perception. Only cached desperate/critical bands flag.
     const world = createWorldFixture();
     const rich = createHeyaFixture("h1", { funds: 500_000_000 });
     const poor = createHeyaFixture("h2", { funds: 1_000_000 });
@@ -92,8 +94,14 @@ describe("buildLeaguePerception", () => {
     world.heyas.set("h2", poor);
 
     const result = buildLeaguePerception(world);
-    expect(result.financiallyFragileHeyas).toContain("h2");
+    expect(result.financiallyFragileHeyas).not.toContain("h2");
     expect(result.financiallyFragileHeyas).not.toContain("h1");
+
+    world.recruitment.perceptionCache = {
+      h2: { runwayBand: "critical" },
+    } as never;
+    const cached = buildLeaguePerception(world);
+    expect(cached.financiallyFragileHeyas).toContain("h2");
   });
 
   it("detects rivalry clusters above heat 40", () => {

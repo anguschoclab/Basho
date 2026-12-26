@@ -14,23 +14,24 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { isSponsorPlayerRelevant } from "@/engine/npc/eventSurfacing";
 import { compareSponsorAffinity } from "@/engine/economy/sponsorshipQueries";
 import {
-  NPC_RIKISHI_BURN_ESTIMATE_MONTHLY,
-  NPC_FACILITY_BURN_MULTIPLIER,
   SPONSOR_RECRUITMENT_COSTS,
 } from "@/constants/engine/economic";
 import { SPONSOR_RESIGN_COOLDOWN_WEEKS } from "@/constants/engine/economyExtended";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
 
 // @keep-export calculateRunwayMonths — live via same-file/dispatch call or public API contract
 /**
- * Months of runway at the current burn rate — drives how aggressively the NPC pursues sponsors.
+ * Months of runway at the current burn rate — drives how aggressively the NPC
+ * pursues sponsors. L1 unified financial truth: exact canonical derivation,
+ * never the roster/facility approximation (C2 rule 1).
  */
-export function calculateRunwayMonths(heya: Heya): number {
-  const avgFacility =
-    (heya.facilities.training + heya.facilities.recovery + heya.facilities.nutrition) / 3;
-  const monthlyBurn =
-    (heya.rikishiIds ?? []).length * NPC_RIKISHI_BURN_ESTIMATE_MONTHLY +
-    avgFacility * NPC_FACILITY_BURN_MULTIPLIER;
-  return monthlyBurn > 0 ? heya.funds / monthlyBurn : 0;
+export function calculateRunwayMonths(world: WorldState, heya: Heya): number {
+  return buildFinanceAssessment(world, heya.id, {
+    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+  }).runwayMonths;
 }
 
 /**
@@ -228,7 +229,7 @@ export function evaluateSponsorRecruitmentCommon(
   // lacks. Cheap local tiers (T0/T1 — the neighborhood butcher, the ex-rikishi's
   // restaurant) are loyalty-driven handshakes, and they are the realistic escape
   // valve for a struggling stable. The cash gate below still applies to everyone.
-  const runwayMonths = calculateRunwayMonths(heya);
+  const runwayMonths = calculateRunwayMonths(world, heya);
   const cheapLocalTier = selectedSponsor.tier === "T0" || selectedSponsor.tier === "T1";
   if (!cheapLocalTier && runwayMonths < config.runwayThreshold) return builder.build();
 

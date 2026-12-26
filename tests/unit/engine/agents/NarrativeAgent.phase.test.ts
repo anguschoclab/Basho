@@ -11,7 +11,8 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     shikona: "TestShikona",
     age: 55,
     archetype: "traditional",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+    quirks: ["old_school_stickler"],
     yearsInCharge: 10,
     ...overrides,
   } as Oyakata;
@@ -20,8 +21,8 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
 describe("NarrativeAgent — phase checks", () => {
   it("active_basho triggers media_spotlight for publicity hawk", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 
@@ -38,7 +39,7 @@ describe("NarrativeAgent — phase checks", () => {
 
   it("post_basho triggers championship_celebration for yusho", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 70, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+      traits: { starBias: 0.7, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [createRikishiFixture("r1", { shikona: "Champion" })];
 
@@ -55,8 +56,8 @@ describe("NarrativeAgent — phase checks", () => {
 
   it("interim phase → no media_spotlight or post_basho events", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 
@@ -73,8 +74,8 @@ describe("NarrativeAgent — phase checks", () => {
 
   it("pre_basho phase → no media_spotlight", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const topRikishi = [createRikishiFixture("r1", { shikona: "Star" })];
 

@@ -36,9 +36,9 @@ export function resolveNPCRequest(
 ): "grant" | "deny" {
   const r = world.rikishi.get(request.rikishiId);
   if (!r) return "deny";
-  const compassion = oyakata.traits?.compassion ?? 50;
-  const ambition = oyakata.traits?.ambition ?? 50;
-  const tradition = oyakata.traits?.tradition ?? 50;
+  const compassion = oyakata.traits?.welfareSensitivity ?? 0.5;
+  const ambition = oyakata.traits?.starBias ?? 0.5;
+  const tradition = oyakata.traits?.identityRigidity ?? 0.5;
 
   // D23 — compliance urgency: a stable under welfare scrutiny knows rest is
   // the cheapest remediation, and self-preservation softens even hard
@@ -51,11 +51,11 @@ export function resolveNPCRequest(
   // hardest drivers still drive.
   const complianceUrgency =
     heya.welfareState?.complianceState === "sanctioned"
-      ? 30
+      ? 0.3
       : heya.welfareState?.complianceState === "investigation"
-        ? 20
+        ? 0.2
         : heya.welfareState?.complianceState === "watch"
-          ? 10
+          ? 0.1
           : 0;
 
   switch (request.type) {
@@ -64,34 +64,34 @@ export function resolveNPCRequest(
       // when the oyakata is unusually compassionate.
       const effectiveCompassion = compassion + complianceUrgency;
       return oyakata.archetype === "tyrant" || oyakata.archetype === "strict"
-        ? effectiveCompassion >= 60
+        ? effectiveCompassion >= 0.6
           ? "grant"
           : "deny"
-        : effectiveCompassion >= 40
+        : effectiveCompassion >= 0.4
           ? "grant"
           : "deny";
     }
     case "request_intensity":
       // Ambitious / exacting stables welcome a rikishi asking for more work.
-      return ambition >= 55 || oyakata.archetype === "tyrant" || oyakata.archetype === "scientist"
+      return ambition >= 0.55 || oyakata.archetype === "tyrant" || oyakata.archetype === "scientist"
         ? "grant"
         : "deny";
     case "seek_transfer":
       // Transfers are almost always refused — only genuinely compassionate
       // stables let a miserable rikishi walk.
-      return compassion >= 70 &&
+      return compassion >= 0.7 &&
         (oyakata.archetype === "nurturer" || oyakata.archetype === "indulgent")
         ? "grant"
         : "deny";
     case "retirement_consideration":
       // Retirement is honored — except tyrants who keep drawing on sekitori.
-      return oyakata.archetype === "tyrant" && compassion < 50 ? "deny" : "grant";
+      return oyakata.archetype === "tyrant" && compassion < 0.5 ? "deny" : "grant";
     case "mentor_request":
       // Granted only when a plausible mentor exists on the roster.
       return pickMentor(world, r) ? "grant" : "deny";
     case "tactic_dispute":
       // Traditionalists dismiss style complaints; adaptive minds listen.
-      return tradition < 60 ||
+      return tradition < 0.6 ||
         oyakata.archetype === "scientist" ||
         oyakata.archetype === "strategist"
         ? "grant"

@@ -105,13 +105,13 @@ describe("foreignSlotBidAggression", () => {
   it("daring, ambitious managers bid harder for foreign talent", () => {
     const bold = foreignSlotBidAggression(
       makeOyakata({
-        traits: { ambition: 90, patience: 50, risk: 90, tradition: 20, compassion: 50 },
+        traits: { starBias: 0.9, patience: 0.5, riskTolerance: 0.9, identityRigidity: 0.2, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
         quirks: [],
       })
     );
     const meek = foreignSlotBidAggression(
       makeOyakata({
-        traits: { ambition: 20, patience: 50, risk: 10, tradition: 90, compassion: 50 },
+        traits: { starBias: 0.2, patience: 0.5, riskTolerance: 0.1, identityRigidity: 0.9, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
         quirks: [],
       })
     );
@@ -121,15 +121,9 @@ describe("foreignSlotBidAggression", () => {
   });
 
   it("the 'Foreign Talent Believer' quirk boosts aggression", () => {
-    const base = {
-      ambition: 50,
-      patience: 50,
-      risk: 50,
-      tradition: 50,
-      compassion: 50,
-    };
+    const base = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
     const believer = foreignSlotBidAggression(
-      makeOyakata({ traits: { ...base }, quirks: ["Foreign Talent Believer"] })
+      makeOyakata({ traits: { ...base }, quirks: ["foreign_talent_believer"] })
     );
     const plain = foreignSlotBidAggression(
       makeOyakata({ traits: { ...base }, quirks: [] })
@@ -140,7 +134,7 @@ describe("foreignSlotBidAggression", () => {
 
 describe("foreignRetentionMultiplier — §9.3 sunk-cost reluctance", () => {
   const oya = makeOyakata({
-    traits: { ambition: 90, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { starBias: 0.9, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
   });
 
   it("foreign-slot rikishi are retained measurably longer than natives", () => {

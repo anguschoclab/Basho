@@ -9,7 +9,7 @@ import { createRikishiFixture, createOyakataFixture } from "@tests/helpers/utils
 describe("NarrativeAgent", () => {
   it("should trigger championship celebration for yusho in post_basho", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [
       createRikishiFixture("r1", { rank: "yokozuna", shikona: "Yokozuna A" }),
@@ -33,7 +33,7 @@ describe("NarrativeAgent", () => {
 
   it("should trigger yokozuna promotion", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [createRikishiFixture("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
@@ -55,7 +55,7 @@ describe("NarrativeAgent", () => {
 
   it("should trigger yokozuna promotion with heroic tone if traditionalist", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.8, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [createRikishiFixture("r1", { rank: "ozeki", shikona: "Ozeki A" })];
 
@@ -75,7 +75,7 @@ describe("NarrativeAgent", () => {
 
   it("should trigger retirement ceremony", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [createRikishiFixture("r1", { isRetired: true, shikona: "Retired A" })];
 
@@ -97,7 +97,7 @@ describe("NarrativeAgent", () => {
 
   it("should trigger underdog victory for kinboshi if not ambitious", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [
       createRikishiFixture("r1", { rank: "maegashira", shikona: "Underdog A" }),
@@ -121,7 +121,7 @@ describe("NarrativeAgent", () => {
 
   it("should not trigger underdog victory for kinboshi if ambitious", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 80, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.8, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [
       createRikishiFixture("r1", { rank: "maegashira", shikona: "Underdog A" }),
@@ -141,8 +141,8 @@ describe("NarrativeAgent", () => {
 
   it("should trigger media spotlight if publicity hawk in mid_basho", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const topRikishi = [createRikishiFixture("r1", { shikona: "Star A" })];
 
@@ -164,7 +164,7 @@ describe("NarrativeAgent", () => {
 
   it("should trigger legacy milestone if traditionalist in post_basho", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.8, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [
       createRikishiFixture("fixture", {
@@ -191,7 +191,7 @@ describe("NarrativeAgent", () => {
 
   it("should not trigger any event if no conditions are met", () => {
     const oyakata = createOyakataFixture("o1", {
-      traits: { ambition: 50, tradition: 50, patience: 50, risk: 50, compassion: 50 },
+      traits: { starBias: 0.5, identityRigidity: 0.5, patience: 0.5, riskTolerance: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const topRikishi = [createRikishiFixture("r1", { rank: "maegashira" })];
 

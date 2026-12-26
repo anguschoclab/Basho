@@ -15,6 +15,9 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { worldWithQueuedFields } from "@/engine/core/ImpactBuilder";
 import { generateOyakata } from "@/engine/npc/personas/oyakataPersonalities";
+import { computeHighestRank } from "@/engine/legacy/successionEligibility";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
+import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { foundStable } from "@/engine/generation/WorldFactory";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { recordOyakataHandover } from "@/engine/legacy/lineage";
@@ -101,49 +104,17 @@ export function processRetireeOyakataConversion(
   // No stock and no credential — real JSA: the retiree simply retires.
   if (elderStatus == null) return;
 
-  // Become an Oyakata
+  // Become an Oyakata — canonical schema with career inheritance evidence.
   const newOyakataId = rng.uuid("OY");
-  const newOyakata = generateOyakata(
+  const newOyakata = buildRetireeOyakata(
+    world,
+    retiree,
     newOyakataId,
-    retiree.heyaId,
-    retiree.shikona ?? retiree.name ?? id,
     age,
-    undefined,
-    {
-      aggression: retiree.stats.aggression,
-      experience: retiree.stats.experience,
-      adaptability: retiree.stats.adaptability,
-      momentum: retiree.momentum,
-    },
-    retiree.rank,
-    retiree.shikona
+    elderStatus,
+    elderExpiryYear,
+    builder
   );
-  // Back-reference so succession pools can tell an already-converted
-  // retiree from a free heir (the promoted-key check can't see OY-* ids).
-  newOyakata.formerRikishiId = id;
-
-  // Identity continuity: elder life is a new role for the same human, not a
-  // new person. If an older/runtime-produced rikishi lacked a registry row,
-  // reconstruct the canonical row from the role's public birth facts rather
-  // than minting a second identity for the oyakata role.
-  preserveRetireePersonIdentity(world, retiree, newOyakata, builder);
-
-  // Carry the wrestler's face into elder life: same identity, new role.
-  // Hairstyle/graying re-derive from age+role at render time. Weight carries
-  // too — a heavy retiree keeps his build (avatar fullness only).
-  if (retiree.avatarConfig) {
-    newOyakata.avatarConfig = { ...retiree.avatarConfig, role: "oyakata" };
-  } else {
-    newOyakata.avatarConfig = generateAvatarIdentity({
-      seed: newOyakataId,
-      nationality: "Japan",
-      role: "oyakata",
-    });
-  }
-  if (retiree.weight != null) newOyakata.weight = retiree.weight;
-
-  newOyakata.elderStatus = elderStatus;
-  if (elderExpiryYear !== undefined) newOyakata.elderExpiryYear = elderExpiryYear;
 
   if (availableStock) {
     const isOwnShare = availableStock.ownerId === id || availableStock.holderId === id;
@@ -190,6 +161,70 @@ export function processRetireeOyakataConversion(
       )
     );
   }
+}
+
+/** Construct the canonical-schema oyakata for an accomplished retiree. */
+function buildRetireeOyakata(
+  world: WorldState,
+  retiree: Rikishi,
+  newOyakataId: string,
+  age: number,
+  elderStatus: ElderStatus,
+  elderExpiryYear: number | undefined,
+  builder: ImpactBuilder
+): ReturnType<typeof generateOyakata> {
+  const id = retiree.id;
+  // The same C1b deltas succession uses apply here: careers shape managers,
+  // whether they inherit a stable or enter the elder registry.
+  const conversionPeak = computeHighestRank(retiree);
+  const conversionInjuryProxy = (retiree.careerHistory ?? []).filter(
+    (snap) => (snap.absences ?? 0) >= 7
+  ).length;
+  const newOyakata = generateOyakata(
+    newOyakataId,
+    retiree.heyaId,
+    retiree.shikona ?? retiree.name ?? id,
+    age,
+    undefined,
+    {
+      careerBashoCount: (retiree.careerHistory ?? []).length,
+      careerInjuries: conversionInjuryProxy,
+      retiringWithActiveInjury: (retiree.injuryWeeksRemaining ?? 0) > 0,
+      consecutiveKyujo: retiree.consecutiveKyujo ?? 0,
+      peakIsYokozunaOrOzeki: isYokozunaOrOzekiRank(conversionPeak),
+      neverSekitori: RANK_HIERARCHY[conversionPeak]?.isSekitori !== true,
+      foreignAtDebut: countsAsForeign(retiree, world.year),
+    },
+    retiree.rank,
+    retiree.shikona
+  );
+  // Back-reference so succession pools can tell an already-converted
+  // retiree from a free heir (the promoted-key check can't see OY-* ids).
+  newOyakata.formerRikishiId = id;
+
+  // Identity continuity: elder life is a new role for the same human, not a
+  // new person. If an older/runtime-produced rikishi lacked a registry row,
+  // reconstruct the canonical row from the role's public birth facts rather
+  // than minting a second identity for the oyakata role.
+  preserveRetireePersonIdentity(world, retiree, newOyakata, builder);
+
+  // Carry the wrestler's face into elder life: same identity, new role.
+  // Hairstyle/graying re-derive from age+role at render time. Weight carries
+  // too — a heavy retiree keeps his build (avatar fullness only).
+  if (retiree.avatarConfig) {
+    newOyakata.avatarConfig = { ...retiree.avatarConfig, role: "oyakata" };
+  } else {
+    newOyakata.avatarConfig = generateAvatarIdentity({
+      seed: newOyakataId,
+      nationality: "Japan",
+      role: "oyakata",
+    });
+  }
+  if (retiree.weight != null) newOyakata.weight = retiree.weight;
+
+  newOyakata.elderStatus = elderStatus;
+  if (elderExpiryYear !== undefined) newOyakata.elderExpiryYear = elderExpiryYear;
+  return newOyakata;
 }
 
 function preserveRetireePersonIdentity(

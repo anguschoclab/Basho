@@ -17,17 +17,20 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 
 const TRAIT_ITEMS = [
-  { key: "ambition", label: "Ambition", icon: Zap },
+  // L1 display conversion: legacy 5-slot layout mapped onto canonical traits;
+  // values scale ×100 below for the 0–100 band/progress UI. Full 16-trait
+  // surfacing is L7 legibility work.
+  { key: "starBias", label: "Ambition", icon: Zap },
   { key: "patience", label: "Patience", icon: Brain },
-  { key: "risk", label: "Risk Tolerance", icon: Scale },
-  { key: "tradition", label: "Tradition", icon: Briefcase },
-  { key: "compassion", label: "Compassion", icon: Heart },
+  { key: "riskTolerance", label: "Risk Tolerance", icon: Scale },
+  { key: "identityRigidity", label: "Tradition", icon: Briefcase },
+  { key: "welfareSensitivity", label: "Compassion", icon: Heart },
 ] as const;
 
 /** Personality trait bars. */
 export function TraitsCard({ oyakata }: { oyakata: Oyakata }) {
   const traits = oyakata.traits;
-  const traitItems = TRAIT_ITEMS.map((t) => ({ ...t, value: traits[t.key] }));
+  const traitItems = TRAIT_ITEMS.map((t) => ({ ...t, value: traits[t.key] * 100 }));
   return (
     <Card>
       <CardHeader>

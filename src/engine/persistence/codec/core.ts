@@ -76,11 +76,11 @@ export function nullable<T>(inner: Codec<T>): NullableField<T> {
   return { kind: "nullable", inner };
 }
 
-function fail(path: string, reason: string): never {
+export function fail(path: string, reason: string): never {
   throw new SaveValidationError(path, reason);
 }
 
-function typeName(json: unknown): string {
+export function typeName(json: unknown): string {
   if (json === null) return "null";
   if (Array.isArray(json)) return "array";
   return typeof json;
@@ -121,6 +121,34 @@ export const num: Codec<number> = {
     return json;
   },
 };
+
+/**
+ * Bounded finite-number codec — validates [min, max] inclusive at BOTH ends.
+ * Encode-time validation matters symmetrically: writing an out-of-range value
+ * is latent corruption the decode would reject on reload.
+ */
+export function boundedNum(min: number, max: number): Codec<number> {
+  return {
+    encode: (v, path) => {
+      if (typeof v !== "number" || !Number.isFinite(v)) {
+        fail(path, `expected finite number at encode, got ${typeName(v)}`);
+      }
+      if (v < min || v > max) {
+        fail(path, `out of range [${min}, ${max}] at encode, got ${v}`);
+      }
+      return v;
+    },
+    decode: (json, path) => {
+      if (typeof json !== "number" || !Number.isFinite(json)) {
+        fail(path, `expected finite number, got ${typeName(json)}`);
+      }
+      if (json < min || json > max) {
+        fail(path, `out of range [${min}, ${max}], got ${json}`);
+      }
+      return json;
+    },
+  };
+}
 
 export const bool: Codec<boolean> = {
   encode: (v, path) => {

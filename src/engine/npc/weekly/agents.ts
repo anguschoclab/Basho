@@ -1,4 +1,8 @@
 import type { WorldState } from "@/engine/types/world";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
@@ -9,7 +13,6 @@ import { evaluateNpcDegeiko } from "@/engine/training/DegeikoService";
 import { getRikishi } from "@/engine/core/queries";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
-import { MONTHLY_BURN_PER_RIKISHI } from "@/constants/engine/economy";
 import { TOP_RIKISHI_COUNT,
   WELFARE_DISCIPLINE_CRITICAL_THRESHOLD,
 } from "@/constants/engine/npcStrategy";
@@ -53,9 +56,14 @@ export function runAgentLayer(
 
   const { trainingProposal, scoutingProposal, personnelProposal } = proposals;
 
-  // Roster-derived monthly burn — same convention as NPCFinanceCalculator /
-  // npcRecruitmentStrategy (MONTHLY_BURN_PER_RIKISHI per roster member).
-  const monthlyBurn = (heya?.rikishiIds ?? []).length * MONTHLY_BURN_PER_RIKISHI;
+  // L1 unified financial truth: one exact assessment per heya per review
+  // (C2 rule 1) — finance context burn and plan-constraint runway both read it.
+  const financeAssessment = heya
+    ? buildFinanceAssessment(world, heya.id, {
+        reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+      })
+    : undefined;
+  const monthlyBurn = financeAssessment?.monthlyBurn ?? 0;
   const financeCtx: FinanceAgentContext = {
     oyakata,
     world,
@@ -156,7 +164,7 @@ export function runAgentLayer(
         rivalryResult,
         agentDecisions,
       },
-      perception,
+      financeAssessment?.runwayMonths ?? 999,
       reasoning
     );
   }

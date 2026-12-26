@@ -351,15 +351,6 @@ export const SPONSOR_RECRUITMENT_COSTS: Record<string, number> = {
 /** Political favor advance payout amount (¥). */
 export const POLITICAL_FAVOR_ADVANCE_PAYOUT = 5_000_000;
 
-/** NPC fallback monthly burn estimate when actual expenses can't be calculated (¥). */
-export const NPC_FALLBACK_MONTHLY_BURN_ESTIMATE = 5_000_000;
-
-/** NPC per-rikishi monthly burn estimate (¥). */
-export const NPC_RIKISHI_BURN_ESTIMATE_MONTHLY = 150_000;
-
-/** NPC facility burn multiplier — multiplied by facility level for monthly estimate (¥). */
-export const NPC_FACILITY_BURN_MULTIPLIER = 9_000;
-
 /** Insolvency warning threshold — funds below this trigger a warning (¥). */
 export const INSOLVENCY_WARNING_THRESHOLD = 1_000_000;
 

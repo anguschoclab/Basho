@@ -102,7 +102,7 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     // a Loan entry (principal + interest), not just inject free funds.
     const oyakata = createOyakataFixture("oya-npc", {
       heyaId: "npc-heya",
-      traits: { ambition: 50, patience: 50, risk: 80, tradition: 50, compassion: 50 },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.8, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const npc = createHeyaFixture("npc-heya", {
       oyakataId: "oya-npc",

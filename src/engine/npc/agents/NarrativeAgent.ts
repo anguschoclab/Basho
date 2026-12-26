@@ -34,9 +34,9 @@ export function spawnNarrativeAgent(ctx: NarrativeAgentContext): NarrativeAgentR
   const reasoning: string[] = [];
   const { oyakata, topRikishi, recentAchievements, currentBashoPhase } = ctx;
 
-  const isAmbitious = oyakata.traits.ambition > 60;
-  const isTraditionalist = oyakata.traits.tradition > 70;
-  const isPublicityHawk = oyakata.managerFlags?.publicityHawk;
+  const isAmbitious = oyakata.traits.starBias > 0.6;
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
+  const isPublicityHawk = oyakata.quirks.includes("media_operator");
 
   let shouldTriggerEvent = false;
   let eventType: string | undefined;

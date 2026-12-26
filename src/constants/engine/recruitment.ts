@@ -156,9 +156,9 @@ export const TSUKEDASHI_PA_FLOOR = 62;
 export const TSUKEDASHI_DEVSPEED_MIN = 1.4;
 
 /** WS-3a — oyakata quirks that hard-close the foreign pipeline entirely. */
-export const FOREIGN_BID_BLOCKING_QUIRKS: readonly string[] = [
-  "Domestic-Only Traditionalist",
-  "Regional Loyalist",
+export const FOREIGN_BID_BLOCKING_QUIRKS: readonly import("@/engine/types/oyakata").ManagerQuirkId[] = [
+  "domestic_only_traditionalist",
+  "regional_loyalist",
 ];
 
 /** WS-3c — late-tenure taper: masters near retirement open no new pipelines. */

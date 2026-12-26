@@ -115,7 +115,7 @@ function buildPlaythroughWorld(): WorldState {
     shikona: "Former-1",
     age: 55,
     archetype: "traditionalist",
-    traits: { ambition: 60, patience: 50, risk: 40, tradition: 80, compassion: 30 },
+    traits: { starBias: 0.6, patience: 0.5, riskTolerance: 0.4, identityRigidity: 0.8, welfareSensitivity: 0.3, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 15,
     mood: "frustrated",});
   const oy2 = createOyakataFixture("oy2", {
@@ -124,7 +124,7 @@ function buildPlaythroughWorld(): WorldState {
     shikona: "Former-2",
     age: 48,
     archetype: "gambler",
-    traits: { ambition: 80, patience: 30, risk: 70, tradition: 20, compassion: 50 },
+    traits: { starBias: 0.8, patience: 0.3, riskTolerance: 0.7, identityRigidity: 0.2, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 8,
     mood: "determined",});
   const oy3 = createOyakataFixture("oy3", {
@@ -133,7 +133,7 @@ function buildPlaythroughWorld(): WorldState {
     shikona: "Former-3",
     age: 62,
     archetype: "nurturer",
-    traits: { ambition: 40, patience: 70, risk: 20, tradition: 60, compassion: 80 },
+    traits: { starBias: 0.4, patience: 0.7, riskTolerance: 0.2, identityRigidity: 0.6, welfareSensitivity: 0.8, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 20,
     mood: "content",});
 

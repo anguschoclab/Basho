@@ -25,7 +25,7 @@ function setupWorld() {
       name: "Oya",
       // "hardliner" was never a valid archetype — "tyrant" carries the intent.
       archetype: "tyrant",
-      traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
+      traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.5, patience: 0.2, welfareSensitivity: 0.1, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     }));
   world.playerHeyaId = "player";
   return { world, heya };
@@ -93,7 +93,7 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
       name: "Oya2",
       // "hardliner" was never a valid archetype — "tyrant" carries the intent.
       archetype: "tyrant",
-      traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
+      traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.5, patience: 0.2, welfareSensitivity: 0.1, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     }));
 
     const impact = phase01_week_npc_ai(world);

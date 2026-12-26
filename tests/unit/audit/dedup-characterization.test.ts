@@ -173,6 +173,7 @@ describe("D6 baseTenure zero-shape", () => {
   it("baseTenure(0) carries all ten counters at zero", () => {
     expect(baseTenure(0)).toEqual({
       startedYear: 0,
+      startedWeek: 0,
       bashoServed: 0,
       championships: 0,
       sekitoriProduced: 0,

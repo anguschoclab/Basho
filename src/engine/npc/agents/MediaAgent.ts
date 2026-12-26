@@ -32,12 +32,12 @@ export function spawnMediaAgent(ctx: MediaAgentContext): MediaAgentResult {
   const reasoning: string[] = [];
   const { oyakata, severity, eventType } = ctx;
 
-  const isPublicityHawk = oyakata.managerFlags?.publicityHawk;
-  const isTraditionalist = oyakata.traits.tradition > 70;
-  const isCompassionate = oyakata.traits.compassion > 70;
-  const isRiskTaker = oyakata.traits.risk > 60;
-  const isDisciplined = oyakata.managerFlags?.disciplineHawk;
-  const isAmbitious = oyakata.traits.ambition > 70;
+  const isPublicityHawk = oyakata.quirks.includes("media_operator");
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
+  const isCompassionate = oyakata.traits.welfareSensitivity > 0.7;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isDisciplined = oyakata.traits.governanceDeference >= 0.6 || oyakata.quirks.includes("discipline_hawk");
+  const isAmbitious = oyakata.traits.starBias > 0.7;
 
   let response: "apologize" | "deny" | "ignore" | "deflect" = "ignore";
   let confidence = 0.7;

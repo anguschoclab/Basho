@@ -17,10 +17,10 @@ import type { OyakataMemory } from "@/engine/npc/types";
 import { buildMetaPerception } from "@/engine/npc/MetaPerception";
 import { createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { MetaPerception } from "@/engine/npc/types";
-import type { Oyakata } from "@/engine/types/oyakata";
+import type { ManagerQuirkId, Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
 
-const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
+const TRAITS = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
 
 const PUSH_META: MetaPerception = {
   eraTone: "explosive",
@@ -49,7 +49,7 @@ const CALM_META: MetaPerception = {
   injuryClimate: "low",
 };
 
-function worldWithOyakata(archetype: Oyakata["archetype"], quirks: string[] = []): WorldState {
+function worldWithOyakata(archetype: Oyakata["archetype"], quirks: ManagerQuirkId[] = []): WorldState {
   const world = createWorldFixture({ week: 10 });
   world.heyas.set("h1", createHeyaFixture("h1", { oyakataId: "o1" }));
   world.oyakata.set("o1", createOyakataFixture("o1", {
@@ -132,7 +132,7 @@ describe("reaction lag (canon §8.1)", () => {
       mem,
       "gambler",
       TRAITS,
-      ["Gambler's Instinct"],
+      ["gamblers_instinct"],
       PUSH_META,
       12
     );
@@ -168,7 +168,7 @@ describe("posture selection (canon §§10–11)", () => {
       world,
       agedMem,
       "traditionalist",
-      { ...TRAITS, tradition: 80 },
+      { ...TRAITS, identityRigidity: 0.8 },
       [],
       PUSH_META,
       80
@@ -199,7 +199,7 @@ describe("posture selection (canon §§10–11)", () => {
       world,
       beltAged,
       "traditionalist",
-      { ...TRAITS, tradition: 80 },
+      { ...TRAITS, identityRigidity: 0.8 },
       [],
       BELT_META,
       80
@@ -217,7 +217,7 @@ describe("posture selection (canon §§10–11)", () => {
       world,
       mem,
       "nurturer",
-      { ...TRAITS, compassion: 80 },
+      { ...TRAITS, welfareSensitivity: 0.8 },
       [],
       hurtMeta,
       10

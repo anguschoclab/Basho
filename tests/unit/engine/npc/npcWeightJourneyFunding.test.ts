@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture } from "@tests/helpers/utils/factoryCore";
 import type { Id } from "@/engine/types/common";
 import type { MyosekiStock } from "@/engine/types/myoseki";
@@ -31,7 +32,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     oyakata = createOyakataFixture(oyakataId, {
       heyaId,
       archetype: "traditionalist",
-      traits: { ambition: 90, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+      traits: { starBias: 0.9, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     world.heyas.set(heyaId, heya);
     world.oyakata.set(oyakataId, oyakata);
@@ -109,8 +110,11 @@ describe("NPC Weight Journey Funding Awareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    // Need funds above 2x stall threshold (10000) AND sufficient runway (12 * 150000 = 1.8M)
-    heya.funds = 2_000_000;
+    // Funds must clear 2x the stall threshold AND yield a comfortable runway
+    // under the exact canonical burn (L1 unified financial truth — the legacy
+    // roster approximation "12 * 150000 = 1.8M" no longer applies).
+    const canonical = calculateHeyaWeeklyFinances(heya, world);
+    heya.funds = Math.max(2_000_000, Math.ceil(canonical.totalBurn * 4 * 12) + 20_000);
 
     world.economy.myosekiMarket = {
       stocks: { stock_power: makeMarketStock("stock_power", 100) },

@@ -123,14 +123,14 @@ export function tickYear(world: WorldState): StateImpact {
     if (heya.id === world.playerHeyaId) continue;
     const persona = getManagerPersona(world, heya.id);
 
-    if (persona.traits.ambition > 70 && persona.perception.rosterStrengthBand === "weak") {
+    if (persona.traits.starBias > 0.7 && persona.perception.rosterStrengthBand === "weak") {
       builder.logEvent(
         "NPC_MANAGER_DECISION",
         "narrative",
         {
           year: world.year ?? DEFAULT_START_YEAR,
           strategy: "rebuild",
-          ambition: persona.traits.ambition,
+          ambition: persona.traits.starBias,
         },
         { heyaId: heya.id, importance: "minor" }
       );

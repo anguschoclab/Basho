@@ -93,7 +93,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
   it("blocking-quirk oyakata never signs a slot-consuming foreigner", () => {
     const world = buildWorld({
       heyaOverrides: { hadForeigner: true },
-      oyakataOverrides: { quirks: ["Domestic-Only Traditionalist"] },
+      oyakataOverrides: { quirks: ["domestic_only_traditionalist"] },
       candidates: [foreigner("f-1", 95), domestic("d-1", 60)],
     });
     const impact = fillVacanciesForNPCWithBidding(world, { [HEYA]: 1 }, { systemBackfill: true });

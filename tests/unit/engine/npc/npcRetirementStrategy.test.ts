@@ -12,8 +12,11 @@ function mockOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     shikona: "Test Shikona",
     age: 55,
     archetype: "traditionalist",
-    traits: { ambition: 30, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { starBias: 0.3, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 10,
+    quirks: ["cold_pragmatist"],
+    rivalrySensitivity: 0.5,
+    mood: "content",
     ...overrides,
   };
 }
@@ -55,7 +58,7 @@ describe("npcRetirementStrategy — force-retire rule (W5.1: natural duplicate r
     }
     const heya = createHeyaFixture("heya-1", { rikishiIds: ids });
     const oyakata = mockOyakata({
-      traits: { ambition: 80, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
 
     const impact = DefaultRetirementStrategy.evaluateRetirements(world, heya, oyakata);

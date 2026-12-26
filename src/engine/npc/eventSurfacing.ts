@@ -55,7 +55,7 @@ export function isMyosekiPlayerRelevant(world: WorldState, stock: MyosekiStock):
     stock.askingPrice &&
     playerHeya.funds >= stock.askingPrice &&
     oyakata &&
-    oyakata.traits.ambition > 70
+    oyakata.traits.starBias > 0.7
   ) {
     return "notable";
   }

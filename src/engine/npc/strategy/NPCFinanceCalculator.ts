@@ -20,7 +20,6 @@ import { getOyakataStyleProfile } from "@/engine/npc/personas/oyakataStylePrefer
 import {
   AMBITIOUS_TRAIT_THRESHOLD,
   RISK_TAKER_TRAIT_THRESHOLD,
-  MONTHLY_BURN_PER_RIKISHI,
   RUNWAY_MONTHS_RISK_TAKER_STRATEGY,
   RUNWAY_MONTHS_STANDARD_STRATEGY,
   MYOSEKI_MAX_FUNDS_RATIO,
@@ -28,6 +27,10 @@ import {
 } from "@/constants/engine/economy";
 import { WEIGHT_JOURNEY_STALL_THRESHOLD } from "@/engine/training/WeightJourney";
 import { getRikishi } from "@/engine/core/queries";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 function getSortedMyosekiStocks(world: StrategyContext["world"]) {
@@ -41,8 +44,11 @@ const BUY_MYOSEKI_RULE: StrategyRule = {
     if (!ctx.world.economy.myosekiMarket) return false;
     if (!TraitChecks.isAmbitious(AMBITIOUS_TRAIT_THRESHOLD)(ctx.oyakata)) return false;
 
-    const monthlyBurn = new Set(ctx.heya.rikishiIds ?? []).size * MONTHLY_BURN_PER_RIKISHI;
-    const runway = ctx.heya.funds / (monthlyBurn || 1);
+    // L1 unified financial truth: exact canonical runway, never the
+    // roster-count approximation (C2 rule 1).
+    const runway = buildFinanceAssessment(ctx.world, ctx.heya.id, {
+      reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+    }).runwayMonths;
     const minRunway = TraitChecks.isRiskTaker(RISK_TAKER_TRAIT_THRESHOLD)(ctx.oyakata)
       ? RUNWAY_MONTHS_RISK_TAKER_STRATEGY
       : RUNWAY_MONTHS_STANDARD_STRATEGY;

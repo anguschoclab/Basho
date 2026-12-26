@@ -36,10 +36,10 @@ export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult 
   const reasoning: string[] = [];
   const { oyakata, activeRivalries, currentMood } = ctx;
 
-  const isAmbitious = oyakata.traits.ambition > 60;
-  const isRiskTaker = oyakata.traits.risk > 60;
-  const isTraditionalist = oyakata.traits.tradition > 70;
-  const isCompassionate = oyakata.traits.compassion > 60;
+  const isAmbitious = oyakata.traits.starBias > 0.6;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
+  const isCompassionate = oyakata.traits.welfareSensitivity > 0.6;
 
   let escalateRivalry = false;
   let escalatedViaGrudge = false;

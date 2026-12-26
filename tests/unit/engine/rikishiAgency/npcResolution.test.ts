@@ -17,7 +17,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 
-const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
+const TRAITS = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
 
 function npcWorld(opts: {
   archetype: Oyakata["archetype"];
@@ -68,7 +68,7 @@ describe("resolveNPCRequest", () => {
     const heya = world.heyas.get("h-npc")!;
     expect(resolveNPCRequest(world, heya, oya, REST_REQ)).toBe("grant");
 
-    const hard = npcWorld({ archetype: "tyrant", traits: { compassion: 5 } });
+    const hard = npcWorld({ archetype: "tyrant", traits: { welfareSensitivity: 0.05, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, starBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 } });
     expect(
       resolveNPCRequest(hard, hard.heyas.get("h-npc")!, hard.oyakata.get("o-npc")!, REST_REQ)
     ).toBe("deny");
@@ -97,7 +97,7 @@ describe("phase01_week_npc_ai — request resolution", () => {
   it("denied request increments deniedCount and raises stress", () => {
     const world = npcWorld({
       archetype: "tyrant",
-      traits: { compassion: 5 },
+      traits: { welfareSensitivity: 0.05, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, starBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       requests: [REST_REQ],
       rikishi: { behavior: { discipline: 50, mediaSavvy: 50, stress: 40 } },
     });

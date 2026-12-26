@@ -28,13 +28,73 @@ export type OyakataArchetype =
   | "strict"
   | "indulgent";
 
-/** Defines the structure for oyakata traits. */
-export interface OyakataTraits {
-  ambition: number;
+/**
+ * Canonical manager traits (plan-d4440296c7a233a4 §3 C1 — binding).
+ * All values in [0,1], quantized to 3 decimals at generation, immutable for a
+ * sitting manager. Traits clamp to [0.02, 0.98] — never exact 0/1, so no
+ * behavioral dimension is ever truly absent (canon: biased, not binary).
+ * Replaces the legacy 5-trait 0–100 OyakataTraits entirely.
+ */
+export interface ManagerTraits {
+  // Strategic
+  riskTolerance: number;
   patience: number;
-  risk: number;
-  tradition: number;
-  compassion: number;
+  pipelineBias: number;
+  starBias: number;
+  recoveryBias: number;
+  identityRigidity: number;
+  financeDiscipline: number;
+  facilityAmbition: number;
+  // Talent evaluation
+  scoutingConfidence: number;
+  upsideChasing: number;
+  varianceAversion: number;
+  loyalty: number;
+  // Foreign policy
+  foreignSlotAggression: number;
+  dualCitizenPreference: number;
+  // Governance & ethics
+  governanceDeference: number;
+  welfareSensitivity: number;
+}
+
+/** Typed manager quirk ids (C1) — the closed pool quirks are drawn from. */
+export type ManagerQuirkId =
+  | "old_school_stickler"
+  | "gamblers_instinct"
+  | "welfare_hawk"
+  | "discipline_hawk"
+  | "media_operator"
+  | "sleeper_scout"
+  | "nepotist"
+  | "weight_cutter"
+  | "keiko_romantic"
+  | "cold_pragmatist"
+  | "family_first"
+  | "numbers_guy"
+  | "foreign_talent_believer"
+  | "domestic_only_traditionalist"
+  | "regional_loyalist"
+  | "contrarian"
+  | "injury_paranoid"
+  | "prospect_hoarder"
+  | "facility_maximalist";
+
+/** Measured record of a reign (C1) — drives §16.1 triggers and §16.3 inheritance. */
+export interface TenureRecord {
+  startedYear: number;
+  /** Tick-precision tenure measurement (C1 addition). */
+  startedWeek: number;
+  bashoServed: number;
+  championships: number;
+  sekitoriProduced: number;
+  sanyakuProduced: number;
+  ozekiProduced: number;
+  yokozunaProduced: number;
+  insolvencyEvents: number;
+  majorScandals: number;
+  forcedMergers: number;
+  boardSeatsWon?: number;
 }
 
 /** Succession lifecycle stage — set by DynastyService.tickSuccessionCheck based on oyakata age. */
@@ -48,7 +108,7 @@ export interface Oyakata {
   shikona: string;
   age: number;
   archetype: OyakataArchetype;
-  traits: OyakataTraits;
+  traits: ManagerTraits;
 
   /** Canonical persistent human identity shared with the former rikishi role. */
   personId?: string;
@@ -60,8 +120,12 @@ export interface Oyakata {
   stats?: { scouting: number; training: number; politics: number };
   personality?: string;
 
-  mood?: OyakataMood;
-  quirks?: string[];
+  /** Dynamic mood — required since the schema canonicalization (L1); transition logic lands in L6 (C8). */
+  mood: OyakataMood;
+  /** Exactly 1–2 unique typed quirks, immutable after generation (C1 invariant). */
+  quirks: ManagerQuirkId[];
+  /** Immutable rivalry sensitivity in [0,1] — keys the spite premium at >= 0.70 (C1). */
+  rivalrySensitivity: number;
   avatarConfig?: AvatarConfig; // NEW: Procedural avatar configuration
 
   isEmeritus?: boolean; // Retired elders who stay in the registry
@@ -85,7 +149,6 @@ export interface Oyakata {
 
   /** Drama Pass (Initiative 4) */
   grudges?: Id[]; // Heya or Oyakata IDs this person hates
-  temperament?: "Stoic" | "Volatile" | "Vindictive";
 
   /** Phase 5: Succession Planning */
   successorCandidateId?: Id; // Pre-designated successor rikishi (can be set at any time)
@@ -93,32 +156,10 @@ export interface Oyakata {
   retirementYear?: number; // Set when succession is triggered
 
   /** WS5 — measured record of this reign; drives §16.1 triggers and §16.3 trait inheritance. */
-  tenure?: {
-    startedYear: number;
-    bashoServed: number;
-    championships: number;
-    sekitoriProduced: number;
-    /** First-time promotions into san'yaku (komusubi+) under this reign. */
-    sanyakuProduced: number;
-    /** First-time ōzeki promotions under this reign — demote→reclaim does not re-count. */
-    ozekiProduced: number;
-    /** Yokozuna promotions under this reign. */
-    yokozunaProduced: number;
-    insolvencyEvents: number;
-    majorScandals: number;
-    forcedMergers: number;
-    boardSeatsWon?: number;
-  };
+  tenure?: TenureRecord;
 
   /** True when this oyakata is a JSA-appointed caretaker holding the stable temporarily. */
   isCaretaker?: boolean;
-
-  managerFlags?: {
-    welfareHawk?: boolean;
-    disciplineHawk?: boolean;
-    publicityHawk?: boolean;
-    nepotist?: boolean;
-  };
 
   /**
    * AI Agent Architecture Components (Canon Directive 2026.04)

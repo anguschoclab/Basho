@@ -9,9 +9,10 @@ import type { WorldState } from "@/engine/types/world";
 import type {
   OyakataCreationConfig,
   OyakataArchetype,
-  OyakataTraits,
+  ManagerTraits,
+  ManagerQuirkId,
 } from "@/engine/types/oyakata";
-import { OYAKATA_ARCHETYPES } from "@/engine/npc/personas/oyakataPersonalities";
+import { ARCHETYPE_TRAIT_ANCHORS } from "@/constants/engine/cognition";
 import { generateToshiyoriName } from "@/engine/shikona/toshiyoriNames";
 import { SeededRNG } from "@/engine/core/rng";
 import { getHeya } from "@/engine/core/queries";
@@ -28,7 +29,7 @@ interface PlayerBackstory {
   label: string;
   highestRank: string;
   preferredArchetype?: OyakataArchetype;
-  traitModifiers: Partial<OyakataTraits>;
+  traitModifiers: Partial<ManagerTraits>;
   bonuses: {
     funds: number;
     prestige: number;
@@ -37,7 +38,7 @@ interface PlayerBackstory {
     politics: number;
     politicalCapital: number;
   };
-  startingQuirks: string[];
+  startingQuirks: ManagerQuirkId[];
 }
 
 export const PLAYER_BACKSTORIES: PlayerBackstory[] = [
@@ -46,84 +47,84 @@ export const PLAYER_BACKSTORIES: PlayerBackstory[] = [
     label: "Champion Inheritor",
     highestRank: "Yokozuna",
     preferredArchetype: "traditionalist",
-    traitModifiers: { ambition: 10, tradition: 15, patience: -5 },
+    traitModifiers: { starBias: 0.1, identityRigidity: 0.15, patience: -0.05 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.yokozuna_champion,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.yokozuna_champion,
     },
-    startingQuirks: ["Old-School Stickler", "Media Operator"],
+    startingQuirks: ["old_school_stickler", "media_operator"],
   },
   {
     id: "ozeki_legend",
     label: "Tournament Legend",
     highestRank: "Ozeki",
     preferredArchetype: "strategist",
-    traitModifiers: { ambition: 5, patience: 10 },
+    traitModifiers: { starBias: 0.05, patience: 0.1 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.ozeki_legend,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.ozeki_legend,
     },
-    startingQuirks: ["Numbers Guy"],
+    startingQuirks: ["numbers_guy"],
   },
   {
     id: "sanyaku_veteran",
     label: "Sanyaku Veteran",
     highestRank: "Sekiwake",
     preferredArchetype: "scientist",
-    traitModifiers: { patience: 5, tradition: -10 },
+    traitModifiers: { patience: 0.05, identityRigidity: -0.1 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.sanyaku_veteran,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.sanyaku_veteran,
     },
-    startingQuirks: ["Keiko Romantic"],
+    startingQuirks: ["keiko_romantic"],
   },
   {
     id: "maegashira_lifer",
     label: "Long-Distance Runner",
     highestRank: "Maegashira",
     preferredArchetype: "nurturer",
-    traitModifiers: { compassion: 15, tradition: 10, ambition: -15 },
+    traitModifiers: { welfareSensitivity: 0.15, identityRigidity: 0.1, starBias: -0.15 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.maegashira_lifer,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.maegashira_lifer,
     },
-    startingQuirks: ["Keiko Romantic", "Family First"],
+    startingQuirks: ["keiko_romantic", "family_first"],
   },
   {
     id: "injury_comeback",
     label: "Comeback King",
     highestRank: "Ozeki",
     preferredArchetype: "gambler",
-    traitModifiers: { risk: 20, ambition: 15, patience: -10 },
+    traitModifiers: { riskTolerance: 0.2, starBias: 0.15, patience: -0.1 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.injury_comeback,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.injury_comeback,
     },
-    startingQuirks: ["Gambler's Instinct"],
+    startingQuirks: ["gamblers_instinct"],
   },
   {
     id: "international_scout",
     label: "International Scout",
     highestRank: "Maegashira",
     preferredArchetype: "scientist",
-    traitModifiers: { tradition: -20, patience: 10 },
+    traitModifiers: { identityRigidity: -0.2, patience: 0.1 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.international_scout,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.international_scout,
     },
-    startingQuirks: ["Sleeper Scout"],
+    startingQuirks: ["sleeper_scout"],
   },
   {
     id: "council_elder",
     label: "Council Elder",
     highestRank: "Sekiwake",
     preferredArchetype: "strategist",
-    traitModifiers: { patience: 15, tradition: 5, ambition: -10 },
+    traitModifiers: { patience: 0.15, identityRigidity: 0.05, starBias: -0.1 },
     bonuses: {
       ...BACKSTORY_BONUS_CORE.council_elder,
       politicalCapital: BACKSTORY_POLITICAL_CAPITAL.council_elder,
     },
-    startingQuirks: ["Cold Pragmatist"],
+    startingQuirks: ["cold_pragmatist"],
   },
 ];
 
@@ -172,23 +173,22 @@ export function applyOyakataCreationConfig(
   // 5. Determine archetype (backstory preference overrides existing if provided)
   const archetype: OyakataArchetype = backstory.preferredArchetype ?? oyakata.archetype;
 
-  // Build traits: archetype base + backstory modifiers, clamped to [0, 100]
-  const baseTraits = OYAKATA_ARCHETYPES[archetype];
+  // Build traits: canonical archetype anchors + backstory modifiers, clamped
+  // to the canonical [0.02, 0.98] band (C1 — never exact 0/1).
+  const baseTraits = ARCHETYPE_TRAIT_ANCHORS[archetype];
   const mods = backstory.traitModifiers;
-  const traits: OyakataTraits = {
-    ambition: clamp(baseTraits.ambition + (mods.ambition ?? 0), 0, 100),
-    patience: clamp(baseTraits.patience + (mods.patience ?? 0), 0, 100),
-    risk: clamp(baseTraits.risk + (mods.risk ?? 0), 0, 100),
-    tradition: clamp(baseTraits.tradition + (mods.tradition ?? 0), 0, 100),
-    compassion: clamp(baseTraits.compassion + (mods.compassion ?? 0), 0, 100),
-  };
+  const traits = Object.fromEntries(
+    (Object.keys(baseTraits) as (keyof ManagerTraits)[]).map((key) => [
+      key,
+      clamp(baseTraits[key] + (mods[key] ?? 0), 0.02, 0.98),
+    ])
+  ) as unknown as ManagerTraits;
 
-  // Deduplicate quirks: backstory quirks prepended before existing ones
-  const existingQuirks = oyakata.quirks ?? [];
-  const mergedQuirks = [
-    ...backstory.startingQuirks,
-    ...existingQuirks.filter((q) => !backstory.startingQuirks.includes(q)),
-  ];
+  // Quirk invariant is exactly length 1–2: the backstory's chosen quirks are
+  // the player's identity and REPLACE the world-gen roll when present (every
+  // authored backstory carries 1–2), rather than merging past the cap.
+  const mergedQuirks: ManagerQuirkId[] =
+    backstory.startingQuirks.length > 0 ? backstory.startingQuirks : oyakata.quirks;
 
   // Memory directive
   const memoryDirective = `I entered this stable as a ${backstory.label}. My legacy begins here.`;

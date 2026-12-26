@@ -18,7 +18,14 @@ function makeWorldForBidding(
       oyakataId,
       createOyakataFixture(oyakataId, {
         heyaId: hid,
-        temperament: oyakataOverrides[hid]?.temperament,
+        // C1 fold: the legacy temperament strings map onto rivalrySensitivity —
+        // Vindictive high (spite premium keys at >= 0.70), others low-neutral.
+        rivalrySensitivity:
+          oyakataOverrides[hid]?.temperament === "Vindictive"
+            ? 0.9
+            : oyakataOverrides[hid]?.temperament
+              ? 0.3
+              : undefined,
       })
     );
   }

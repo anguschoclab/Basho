@@ -24,9 +24,10 @@ type TenureCounter = Exclude<keyof Tenure, "startedYear">;
 /** Accumulated tenure increments for one heya within a single publish pass. */
 export type TenureDelta = Partial<Record<TenureCounter, number>>;
 
-export function baseTenure(year: number): Required<Tenure> {
+export function baseTenure(year: number, week = 0): Required<Tenure> {
   return {
     startedYear: year,
+    startedWeek: week,
     bashoServed: 0,
     championships: 0,
     sekitoriProduced: 0,
@@ -50,7 +51,7 @@ export function bumpTenure(
   const heya = world.heyas.get(heyaId);
   const oya = heya?.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
   if (!oya) return;
-  const tenure = { ...baseTenure(world.year), ...oya.tenure };
+  const tenure = { ...baseTenure(world.year, world.calendar?.currentWeek ?? world.week ?? 0), ...oya.tenure };
   for (const [k, v] of Object.entries(delta) as [TenureCounter, number][]) {
     tenure[k] = (tenure[k] ?? 0) + v;
   }

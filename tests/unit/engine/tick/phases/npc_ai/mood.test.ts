@@ -78,19 +78,6 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
     expect(moodEvent).toBeUndefined();
   });
 
-  it("defaults to 'content' when oyakata has no mood field (undefined)", () => {
-    const oyakata: Oyakata = { ...makeOyakata(), mood: undefined };
-    const builder = createImpactBuilder("test");
-    const decision = makeDecision("frustrated");
-
-    const result = processOyakataMood(oyakata, decision, "h1", builder);
-
-    expect(result).toBe("frustrated");
-    const impact = builder.build();
-    const moodEvent = impact.events?.find((e) => e.type === "OYAKATA_MOOD_SHIFT");
-    expect(moodEvent?.data?.oldMood).toBe("content");
-    expect(moodEvent?.data?.newMood).toBe("frustrated");
-  });
 
   it("logs OYAKATA_MOOD_SHIFT event with correct oldMood, newMood, and heyaId", () => {
     const oyakata = makeOyakata("content");

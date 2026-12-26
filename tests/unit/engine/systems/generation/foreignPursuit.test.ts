@@ -22,7 +22,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
   // stable that has never fielded a foreigner.
   oyakata.set(
     oid,
-    createOyakataFixture(oid, { heyaId: hid, quirks: ["Foreign Talent Believer"] })
+    createOyakataFixture(oid, { heyaId: hid, quirks: ["foreign_talent_believer"] })
   );
 
   const tp = createTalentPoolFixture({});

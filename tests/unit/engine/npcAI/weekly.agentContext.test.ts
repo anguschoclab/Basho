@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyakataFixture, createCandidate, createTalentPoolFixture } from "@tests/helpers/utils/factoryCore";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { AIPlan } from "@/engine/npc/types";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -26,7 +27,7 @@ function setupWorld(heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {})
     heyaId: "h1",
     name: "Oya",
     archetype: "tyrant",
-    traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
+    traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.5, patience: 0.2, welfareSensitivity: 0.1, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
   }));
   world.playerHeyaId = "player";
   return { world, heya };
@@ -45,7 +46,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
     expect(decision.reasoning.some((r) => r.includes("Status: compliant"))).toBe(false);
   });
 
-  it("computes runway from a roster-derived monthly burn instead of a hardcoded 0", () => {
+  it("computes runway from the exact canonical burn (L1 unified financial truth)", () => {
     const { world, heya } = setupWorld({ funds: 15_000_000 });
     for (let i = 0; i < 10; i++) {
       world.rikishi.set(`r${i}`, createRikishiFixture(`r${i}`, { heyaId: "h1" }));
@@ -53,8 +54,13 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
     heya.rikishiIds = Array.from({ length: 10 }, (_, i) => `r${i}`);
 
     const decision = makeNPCWeeklyDecision(world, "h1");
-    // 10 rikishi * 150k burn = 1.5M/mo; 15M funds / 1.5M = 10.0 months.
-    expect(decision.reasoning.some((r) => /Current runway: 10\.0 months/.test(r))).toBe(true);
+    // Exact derivation: calculateHeyaWeeklyFinances.totalBurn × 4 — never the
+    // roster-count approximation (C2 rule 1). The expectation recomputes the
+    // canonical figure rather than pinning an arithmetic guess.
+    const canonical = calculateHeyaWeeklyFinances(world.heyas.get("h1")!, world);
+    const expectedMonths = 15_000_000 / (canonical.totalBurn * 4);
+    const re = new RegExp(`Current runway: ${expectedMonths.toFixed(1)} months`);
+    expect(decision.reasoning.some((r) => re.test(r))).toBe(true);
     expect(decision.reasoning.some((r) => /999/.test(r))).toBe(false);
   });
 

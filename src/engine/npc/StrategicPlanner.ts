@@ -112,8 +112,8 @@ const PLAN_CATALOG: PlanTemplate[] = [
       if (hasYushoLeaderInHeya(ctx, league)) s += 30;
       if (league.yushoRace.leaders.length > 0 && !league.yushoRace.isClinched) s += 15;
       if (perception.runwayBand === "comfortable" || perception.runwayBand === "secure") s += 10;
-      if (ctx.oyakata && ctx.oyakata.traits.ambition >= 70) s += 15;
-      if (ctx.oyakata && ctx.oyakata.traits.risk >= 60) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.starBias >= 0.7) s += 15;
+      if (ctx.oyakata && ctx.oyakata.traits.riskTolerance >= 0.6) s += 10;
       if (ctx.oyakata?.archetype === "tyrant") s += 10;
       if (ctx.oyakata?.archetype === "scientist") s += 5;
       return s;
@@ -135,7 +135,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       let s = 0;
       if (hasWeakRoster(perception)) s += 35;
       if (perception.rosterSize < 12) s += 15;
-      if (ctx.oyakata && ctx.oyakata.traits.patience >= 60) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.patience >= 0.6) s += 10;
       if (ctx.oyakata?.archetype === "nurturer") s += 15;
       if (perception.runwayBand === "critical" || perception.runwayBand === "desperate") s += 10;
       return s;
@@ -205,7 +205,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
         perception.rivalryPressureBand === "fierce"
       )
         s += 25;
-      if (ctx.oyakata && ctx.oyakata.traits.ambition >= 70) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.starBias >= 0.7) s += 10;
       if (ctx.oyakata?.archetype === "tyrant") s += 15;
       if (ctx.oyakata?.archetype === "gambler") s += 10;
       return s;
@@ -229,7 +229,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       if (perception.rosterSize < 12) s += 20;
       if (hasWeakRoster(perception)) s += 15;
       if (perception.runwayBand === "comfortable" || perception.runwayBand === "secure") s += 10;
-      if (ctx.oyakata && ctx.oyakata.traits.ambition >= 60) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.starBias >= 0.6) s += 10;
       return s;
     },
     reason: "Market conditions favor aggressive recruitment.",
@@ -250,7 +250,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       const kadoban = kadobanRikishiIds(ctx).length;
       let s = 0;
       if (kadoban > 0) s += 70;
-      if (ctx.oyakata && ctx.oyakata.traits.compassion >= 60) s += 5;
+      if (ctx.oyakata && ctx.oyakata.traits.welfareSensitivity >= 0.6) s += 5;
       return s;
     },
     reason: "An Ozeki is kadoban — survival takes precedence over everything.",
@@ -271,7 +271,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       let s = 0;
       if (reigningChampionIds(ctx).length > 0) s += 45;
       if (hasStrongRoster(perception)) s += 10;
-      if (ctx.oyakata && ctx.oyakata.traits.ambition >= 60) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.starBias >= 0.6) s += 10;
       return s;
     },
     reason: "The stable holds the crown — the campaign is to defend it.",
@@ -294,7 +294,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       if (capital >= 40) s += 35;
       else if (capital >= 20) s += 15;
       if (leader.capitalBand === "modest") s += 10; // weak leader — contestable
-      if (ctx.oyakata && ctx.oyakata.traits.ambition >= 70) s += 15;
+      if (ctx.oyakata && ctx.oyakata.traits.starBias >= 0.7) s += 15;
       if (ctx.oyakata?.archetype === "strategist") s += 10;
       if (perception.runwayBand === "desperate" || perception.runwayBand === "critical") s -= 20;
       return s;
@@ -323,7 +323,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
       if (!heya?.youthAcademy) s += 10;
       if (perception.runwayBand === "comfortable" || perception.runwayBand === "secure") s += 10;
       if (ctx.oyakata?.archetype === "nurturer") s += 10;
-      if (ctx.oyakata && ctx.oyakata.traits.patience >= 60) s += 10;
+      if (ctx.oyakata && ctx.oyakata.traits.patience >= 0.6) s += 10;
       return s;
     },
     reason: "Long-term strength comes from a homegrown talent pipeline.",

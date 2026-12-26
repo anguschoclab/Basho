@@ -76,7 +76,7 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     const plan = makePlan([{ domain: "training", type: "max_intensity", value: "balanced" }]);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception("comfortable"), reasoning);
+    applyPlanConstraints(plan, input, 8, reasoning);
     expect(input.trainingProposal.trainingIntensity).toBe("balanced");
     expect(reasoning.some((r) => r.includes("Capped training intensity"))).toBe(true);
   });
@@ -85,7 +85,7 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     const plan = makePlan([{ domain: "finance", type: "min_reserve", value: 6 }]);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception("critical"), reasoning);
+    applyPlanConstraints(plan, input, 2, reasoning);
     expect(input.financeResult.riskLevel).toBe("conservative");
     expect(input.financeResult.shouldBuildReserves).toBe(true);
     expect(input.financeResult.shouldBuyMyoseki).toBe(false);
@@ -96,7 +96,7 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     const plan = makePlan([{ domain: "rivalry", type: "avoid_rival", value: true }]);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception("comfortable"), reasoning);
+    applyPlanConstraints(plan, input, 8, reasoning);
     expect(input.rivalryResult.escalateRivalry).toBe(false);
     expect(input.rivalryResult.deescalateRivalry).toBe(true);
     expect(input.agentDecisions.rivalry.escalateRivalry).toBe(false);
@@ -107,7 +107,7 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     const plan = makePlan([{ domain: "recruitment", type: "protect_rikishi", value: ["r1"] }]);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception("comfortable"), reasoning);
+    applyPlanConstraints(plan, input, 8, reasoning);
     expect(input.personnelProposal.individualProtects).toContain("r1");
     expect(input.personnelProposal.individualPushes).not.toContain("r1");
     expect(reasoning.some((r) => r.includes("protected development list"))).toBe(true);
@@ -121,7 +121,7 @@ describe("applyPlanConstraints", () => {
       goals: [{ domain: "recruitment", target: "sign_2_sekitori", priority: 9 }],
     };
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception("comfortable"), reasoning);
+    applyPlanConstraints(plan, input, 8, reasoning);
     expect(input.scoutingProposal.priority).toBe("active");
     expect(input.recruitmentResult.shouldBid).toBe(true);
     expect(input.agentDecisions.recruitment.shouldBid).toBe(true);

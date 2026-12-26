@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Shield } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
-import type { Oyakata, OyakataTraits } from "@/engine/types/oyakata";
+import type { Oyakata, ManagerTraits } from "@/engine/types/oyakata";
 import { clamp } from "@/presenters/utils";
 import {
   WelfareSection,
@@ -28,7 +28,7 @@ export function StableHealthPanel({
   heya: Heya;
   oyakata: Oyakata | null | undefined;
   oyakataQuirks: string[];
-  oyakataTraits: OyakataTraits | null | undefined;
+  oyakataTraits: ManagerTraits | null | undefined;
   custodyHostName?: string;
 }) {
   const welfare = (heya as Heya & { welfareState?: WelfarePanelState }).welfareState;

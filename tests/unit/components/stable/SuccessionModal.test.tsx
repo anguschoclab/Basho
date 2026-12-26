@@ -42,7 +42,7 @@ function makeOyakata(id: string, heyaId: string) {
     shikona: `Ex-${id}`,
     age: 65,
     archetype: "traditionalist",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, starBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5, welfareSensitivity: 0.5 },
     yearsInCharge: 10,
     successionReadiness: "mandatory",
   });

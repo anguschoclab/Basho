@@ -117,8 +117,8 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
 
     const stale = spawnGlobalWorker({
       heyaId: "heya1",
-      ambition: 80,
-      riskAppetite: 80,
+      ambition: 0.8,
+      riskAppetite: 0.8,
       perception,
       pendingExhibitions: [invitation({ expiresAtWeek: 3 })],
       world,
@@ -128,8 +128,8 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
     // Control: a live invitation with the same worker still gets accepted.
     const live = spawnGlobalWorker({
       heyaId: "heya1",
-      ambition: 80,
-      riskAppetite: 80,
+      ambition: 0.8,
+      riskAppetite: 0.8,
       perception,
       pendingExhibitions: [invitation({ expiresAtWeek: 20 })],
       world,

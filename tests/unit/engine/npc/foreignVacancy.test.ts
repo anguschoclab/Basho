@@ -3,7 +3,7 @@
  *
  * Real behavior:
  *  - Some oyakata simply never take foreigners — "Domestic-Only
- *    Traditionalist"/"Regional Loyalist" quirks → bid aggression ≈ 0
+ *    Traditionalist"/"regional_loyalist" quirks → bid aggression ≈ 0
  *    (the 0.4 floor must not rescue them).
  *  - Stalled foreign rikishi face stronger intai pressure than natives:
  *    a foreign-slot consumer stuck below makushita for ~6+ basho retires
@@ -16,22 +16,22 @@ import { describe, it, expect } from "vitest";
 import { foreignSlotBidAggression } from "@/engine/npc/ForeignSlotPolicy";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
 import { createRikishiFixture, createOyakataFixture, mockCareerSnapshot } from "@tests/helpers/utils/factoryCore";
-import type { Oyakata } from "@/engine/types/oyakata";
+import type { ManagerQuirkId, Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 
-const oyakata = (quirks: string[], age = 50): Oyakata =>
+const oyakata = (quirks: ManagerQuirkId[], age = 50): Oyakata =>
   createOyakataFixture("oy1", { quirks, age });
 
 describe("quirk-driven bid suppression", () => {
   it("a Domestic-Only Traditionalist never bids on foreign talent", () => {
-    expect(foreignSlotBidAggression(oyakata(["Domestic-Only Traditionalist"]))).toBeLessThanOrEqual(
+    expect(foreignSlotBidAggression(oyakata(["domestic_only_traditionalist"]))).toBeLessThanOrEqual(
       0.05
     );
   });
 
   it("a Regional Loyalist never bids on foreign talent", () => {
-    expect(foreignSlotBidAggression(oyakata(["Regional Loyalist"]))).toBeLessThanOrEqual(0.05);
+    expect(foreignSlotBidAggression(oyakata(["regional_loyalist"]))).toBeLessThanOrEqual(0.05);
   });
 });
 

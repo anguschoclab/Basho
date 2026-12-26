@@ -21,13 +21,7 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
     expect(ctx.heyaId).toBe("heya-1");
     expect(ctx.oyakata?.id).toBe("oy-1");
     expect(ctx.oyakata?.archetype).toBe("traditionalist");
-    expect(ctx.oyakata?.traits).toEqual({
-      ambition: 50,
-      patience: 50,
-      risk: 50,
-      tradition: 50,
-      compassion: 50,
-    });
+    expect(ctx.oyakata?.traits).toEqual({ riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 });
     expect(typeof ctx.perception).toBe("object");
     expect(typeof ctx.leaguePerception).toBe("object");
     expect(ctx.memory).toBe(oyakata.memory);

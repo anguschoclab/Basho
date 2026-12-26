@@ -2,9 +2,6 @@ import { describe, it, expect } from "vitest";
 import { jsaBashoTeate } from "@/constants/engine/jsaEra";
 import {
   POLITICAL_FAVOR_ADVANCE_PAYOUT,
-  NPC_FALLBACK_MONTHLY_BURN_ESTIMATE,
-  NPC_RIKISHI_BURN_ESTIMATE_MONTHLY,
-  NPC_FACILITY_BURN_MULTIPLIER,
   INSOLVENCY_WARNING_THRESHOLD,
   FINE_PENALTY_SEVERE_THRESHOLD,
   FINE_PENALTY_SIGNIFICANT_THRESHOLD,
@@ -64,18 +61,6 @@ describe("Extracted economic constants", () => {
   describe("POLITICAL_FAVOR_ADVANCE_PAYOUT", () => {
     it("equals 5,000,000", () => {
       expect(POLITICAL_FAVOR_ADVANCE_PAYOUT).toBe(5_000_000);
-    });
-  });
-
-  describe("NPC burn estimates", () => {
-    it("NPC_FALLBACK_MONTHLY_BURN_ESTIMATE equals 5,000,000", () => {
-      expect(NPC_FALLBACK_MONTHLY_BURN_ESTIMATE).toBe(5_000_000);
-    });
-    it("NPC_RIKISHI_BURN_ESTIMATE_MONTHLY equals 150,000", () => {
-      expect(NPC_RIKISHI_BURN_ESTIMATE_MONTHLY).toBe(150_000);
-    });
-    it("NPC_FACILITY_BURN_MULTIPLIER equals 9,000", () => {
-      expect(NPC_FACILITY_BURN_MULTIPLIER).toBe(9_000);
     });
   });
 

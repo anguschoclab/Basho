@@ -8,7 +8,7 @@
  * NPC_PROBE_SCHEMA_VERSION and updating the lane specs that consume it.
  */
 
-export const NPC_PROBE_SCHEMA_VERSION = 1;
+export const NPC_PROBE_SCHEMA_VERSION = 2;
 
 // === Metric families ==========================================================
 
@@ -70,6 +70,12 @@ export interface NpcProbeFinanceMetrics {
   closures: number;
   /** Heya mergers over the horizon. */
   mergers: number;
+  /**
+   * L1 unified-financial-truth invariant: count of NPC heyas whose cached
+   * runwayBand does NOT match band(exact runwayMonths) at end-of-run census.
+   * Must be 0 — the cached band and every lens read the same derivation.
+   */
+  runwayBandMismatchCount: number;
 }
 
 export interface NpcProbeRivalryMetrics {
@@ -160,6 +166,7 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
       meanWealthGini: 0,
       closures: 0,
       mergers: 0,
+      runwayBandMismatchCount: 0,
     },
     rivalryMetrics: {
       escalations: 0,
@@ -340,6 +347,7 @@ export function validateNpcProbeArtifact(input: unknown): { valid: boolean; erro
         num(f, "meanWealthGini", path, errors);
         num(f, "closures", path, errors);
         num(f, "mergers", path, errors);
+        num(f, "runwayBandMismatchCount", path, errors);
       }, errors);
 
       checkFamily(seedEntry, "rivalryMetrics", (f, path) => {

@@ -8,7 +8,6 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { NPC_FALLBACK_MONTHLY_BURN_ESTIMATE } from "@/constants/engine/economic";
 import type { Id } from "@/engine/types/common";
 import type {
   DivisionPressure,
@@ -120,20 +119,15 @@ function buildYushoRace(world: WorldState): YushoRaceSnapshot {
 }
 
 function buildFinanciallyFragileHeyas(world: WorldState): Id[] {
+  // C2 rule 7: derives ONLY from each heya's cached perception runwayBand —
+  // already banded/public information. The flat-estimate fallback is deleted:
+  // exact cross-heya funds never leak through league perception.
   const ids: Id[] = [];
   if (world.recruitment.perceptionCache) {
     for (const [heyaId, snapshot] of Object.entries(world.recruitment.perceptionCache)) {
       if (snapshot.runwayBand === "desperate" || snapshot.runwayBand === "critical") {
         ids.push(heyaId);
       }
-    }
-  }
-  // Fallback heuristic when perception cache is missing.
-  if (ids.length === 0) {
-    for (const [heyaId, heya] of world.heyas.entries()) {
-      const monthlyBurn = NPC_FALLBACK_MONTHLY_BURN_ESTIMATE;
-      const runwayMonths = (heya.funds ?? 0) / monthlyBurn;
-      if (runwayMonths < 2) ids.push(heyaId);
     }
   }
   return ids;

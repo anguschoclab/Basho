@@ -42,9 +42,9 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
   const reasoning: string[] = [];
   const { oyakata, world, runwayBand, funds, monthlyBurn } = ctx;
 
-  const isAmbitious = oyakata.traits.ambition > 60;
-  const isRiskTaker = oyakata.traits.risk > 60;
-  const isTraditionalist = oyakata.traits.tradition > 70;
+  const isAmbitious = oyakata.traits.starBias > 0.6;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
   const isScientist = oyakata.archetype === "scientist";
 
   let riskLevel: "conservative" | "moderate" | "aggressive";
@@ -62,9 +62,9 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
   } else if (isRiskTaker && isAmbitious && runwayBand === "comfortable") {
     riskLevel = "aggressive";
     reasoning.push("[Finance Agent] High risk appetite with comfortable runway enables aggression");
-  } else if (isTraditionalist || runwayBand === "cautious") {
+  } else if (isTraditionalist) {
     riskLevel = "conservative";
-    reasoning.push("[Finance Agent] Traditionalist/cautious approach selected");
+    reasoning.push("[Finance Agent] Traditionalist approach selected");
   } else {
     riskLevel = "moderate";
     reasoning.push("[Finance Agent] Balanced financial approach");

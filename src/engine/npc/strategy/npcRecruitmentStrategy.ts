@@ -6,7 +6,10 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import { MONTHS_PER_YEAR } from "@/constants/engine/calendar";
 import {
-  MONTHLY_BURN_PER_RIKISHI,
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+} from "@/engine/npc/cognition/stateAssessment";
+import {
   RECRUITMENT_BASE_RISK_MODIFIER,
   RECRUITMENT_AMBITION_THRESHOLD_RISK,
   RECRUITMENT_RISK_THRESHOLD_RISK,
@@ -48,16 +51,25 @@ interface RecruitmentStrategy {
 /**
  * Calculates a sustainable max bid based on yearly runway.
  */
-function calculateRunwayAwareMaxBid(heya: Heya, oyakata: Oyakata, baseMultiplier: number): number {
-  const monthlyBurn = (heya.rikishiIds ?? []).length * MONTHLY_BURN_PER_RIKISHI;
+function calculateRunwayAwareMaxBid(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  baseMultiplier: number
+): number {
+  // L1 unified financial truth: exact canonical burn, never the roster-count
+  // approximation (C2 rule 1).
+  const monthlyBurn = buildFinanceAssessment(world, heya.id, {
+    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+  }).monthlyBurn;
   const yearlyBurn = monthlyBurn * MONTHS_PER_YEAR;
   const surplus = Math.max(0, heya.funds - yearlyBurn);
 
   // Ambitious/Risk-Takers use more of their surplus
   let riskMod = RECRUITMENT_BASE_RISK_MODIFIER;
-  if (oyakata.traits.ambition > RECRUITMENT_AMBITION_THRESHOLD_RISK)
+  if (oyakata.traits.starBias > RECRUITMENT_AMBITION_THRESHOLD_RISK)
     riskMod += RECRUITMENT_RISK_TAKER_BONUS;
-  if (oyakata.traits.risk > RECRUITMENT_RISK_THRESHOLD_RISK)
+  if (oyakata.traits.riskTolerance > RECRUITMENT_RISK_THRESHOLD_RISK)
     riskMod += RECRUITMENT_RISK_TAKER_BONUS;
 
   return surplus * riskMod * baseMultiplier;
@@ -78,9 +90,9 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
     // per-heya size), nudged by personality — ambitious masters overreach,
     // traditionalist masters carry a couple extra deshi.
     let targetSize = getHeyaRosterTarget(heya);
-    if (oyakata.traits.ambition > RECRUITMENT_AMBITION_THRESHOLD_SIZE)
+    if (oyakata.traits.starBias > RECRUITMENT_AMBITION_THRESHOLD_SIZE)
       targetSize += RECRUITMENT_AMBITIOUS_SIZE_BONUS;
-    if (oyakata.traits.tradition > RECRUITMENT_TRADITION_THRESHOLD_SIZE)
+    if (oyakata.traits.identityRigidity > RECRUITMENT_TRADITION_THRESHOLD_SIZE)
       targetSize += RECRUITMENT_TRADITIONALIST_SIZE_BONUS;
 
     const currentSize = (heya.rikishiIds ?? []).length;
@@ -101,7 +113,7 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
   },
 
   calculateMaxBid(world, heya, oyakata, candidateId, rivalHeyaId, noiseSpread) {
-    let maxBid = calculateRunwayAwareMaxBid(heya, oyakata, RECRUITMENT_BASE_MULTIPLIER);
+    let maxBid = calculateRunwayAwareMaxBid(world, heya, oyakata, RECRUITMENT_BASE_MULTIPLIER);
 
     // Talent premium: scale bid 0.5x–1.5x by the stable's SCOUTED ESTIMATE of the
     // candidate's talentSeed (not the true value — see perceivedTalent.ts) so
@@ -114,8 +126,9 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
     const talentMult = 0.5 + talentSeed / 100;
     maxBid *= talentMult;
 
-    // Spite Premium
-    if (rivalHeyaId && oyakata.temperament === "Vindictive") {
+    // Spite Premium — C1 fold: the legacy "Vindictive" temperament keys on
+    // high rivalrySensitivity (>= 0.70, plan-exact).
+    if (rivalHeyaId && (oyakata.rivalrySensitivity ?? 0.5) >= 0.7) {
       maxBid *= RECRUITMENT_SPITE_PREMIUM_MULTIPLIER;
     }
 

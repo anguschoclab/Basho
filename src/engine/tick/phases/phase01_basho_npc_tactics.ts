@@ -66,14 +66,14 @@ export function computeBashoPosture(world: WorldState, heyaId: Id, entrantIds: I
   if (
     archetype === "nurturer" ||
     archetype === "strict" ||
-    (traits?.compassion ?? 50) >= 70 ||
+    (traits?.welfareSensitivity ?? 0.5) >= 0.7 ||
     injuryRatio >= 0.4
   ) {
     return "conservative";
   }
 
   // Aggressive: hard-driving archetypes, or late-basho contenders.
-  if (archetype === "tyrant" || archetype === "gambler" || (traits?.risk ?? 50) >= 75) {
+  if (archetype === "tyrant" || archetype === "gambler" || (traits?.riskTolerance ?? 0.5) >= 0.75) {
     return "aggressive";
   }
   if (basho && basho.day >= 13) {
@@ -115,14 +115,14 @@ export function shouldWithdrawInjuredToday(
 
   const record = basho.standings.get(rikishi.id) ?? { wins: 0, losses: 0 };
   const recordDecided = record.wins >= KACHI_KOSHI_WINS || record.losses >= MAKE_KOSHI_LOSSES;
-  const compassion = oyakata?.traits?.compassion ?? 50;
+  const compassion = oyakata?.traits?.welfareSensitivity ?? 0.5;
   const archetype = oyakata?.archetype ?? "strategist";
 
   // Serious injuries always withdraw — real stables don't risk them.
   if (severity === "serious") return true;
 
   if (severity === "moderate") {
-    if (compassion >= 60 || archetype === "nurturer") return true;
+    if (compassion >= 0.6 || archetype === "nurturer") return true;
     // Conservative stables rest moderates — but hard drivers (tyrant/gambler)
     // fight through while the record is still live.
     const hardDriver = archetype === "tyrant" || archetype === "gambler";
@@ -131,7 +131,7 @@ export function shouldWithdrawInjuredToday(
     // Already make-koshi or safely kk: nothing to gain, rest them.
     if (recordDecided) return true;
     // Senshuraku rest: final days with nothing decided by welfare-minded stables.
-    if (basho.day >= 14 && archetype !== "tyrant" && compassion >= 50) return true;
+    if (basho.day >= 14 && archetype !== "tyrant" && compassion >= 0.5) return true;
     return false;
   }
 

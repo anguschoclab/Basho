@@ -199,7 +199,7 @@ export function spawnCrisisAgent(ctx: CrisisAgentContext): CrisisAgentResult {
   const reasoning: string[] = [];
   const { crisis, oyakata, currentMood } = ctx;
 
-  const isRiskTaker = oyakata.traits.risk > 60;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
 
   let selectedChoiceId = crisis.options[0]?.id || "";
   let reputationChange = 0;
@@ -225,12 +225,12 @@ export function spawnCrisisAgent(ctx: CrisisAgentContext): CrisisAgentResult {
     politicalCapitalChange = -10;
   } else {
     const archetypes: [string, boolean | undefined][] = [
-      ["disciplined", oyakata.managerFlags?.disciplineHawk],
-      ["compassionate", oyakata.traits.compassion > 70],
+      ["disciplined", oyakata.traits.governanceDeference >= 0.6 || oyakata.quirks.includes("discipline_hawk")],
+      ["compassionate", oyakata.traits.welfareSensitivity > 0.7],
       ["riskTaker", isRiskTaker],
-      ["ambitious", oyakata.traits.ambition > 70],
-      ["publicityHawk", oyakata.managerFlags?.publicityHawk],
-      ["traditionalist", oyakata.traits.tradition > 70],
+      ["ambitious", oyakata.traits.starBias > 0.7],
+      ["publicityHawk", oyakata.quirks.includes("media_operator")],
+      ["traditionalist", oyakata.traits.identityRigidity > 0.7],
     ];
     for (const [name, active] of archetypes) {
       if (!active) continue;

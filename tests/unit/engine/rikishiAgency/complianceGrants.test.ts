@@ -57,7 +57,7 @@ function setup(opts: {
   const oya = createOyakataFixture("o-npc", {
     heyaId: "h-npc",
     archetype: opts.archetype,
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: opts.compassion },
+    traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: opts.compassion, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
   });
   world.oyakata.set("o-npc", oya);
   const heya = createHeyaFixture("h-npc", {
@@ -76,27 +76,27 @@ function setup(opts: {
 
 describe("resolveNPCRequest — compliance urgency softens rest denials", () => {
   it("sanctioned tyrant with moderate compassion grants rest", () => {
-    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 40, complianceState: "sanctioned" });
+    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 0.4, complianceState: "sanctioned" });
     expect(resolveNPCRequest(world, heya, oya, REST_REQ)).toBe("grant");
   });
 
   it("investigation scrutiny partially softens a strict oyakata", () => {
-    const { world, heya, oya } = setup({ archetype: "strict", compassion: 45, complianceState: "investigation" });
+    const { world, heya, oya } = setup({ archetype: "strict", compassion: 0.45, complianceState: "investigation" });
     expect(resolveNPCRequest(world, heya, oya, REST_REQ)).toBe("grant");
   });
 
   it("compliant stable behavior is unchanged — same traits still deny", () => {
-    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 40, complianceState: "compliant" });
+    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 0.4, complianceState: "compliant" });
     expect(resolveNPCRequest(world, heya, oya, REST_REQ)).toBe("deny");
   });
 
   it("the hardest cases still deny — urgency is not unconditional surrender", () => {
-    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 20, complianceState: "sanctioned" });
+    const { world, heya, oya } = setup({ archetype: "tyrant", compassion: 0.2, complianceState: "sanctioned" });
     expect(resolveNPCRequest(world, heya, oya, REST_REQ)).toBe("deny");
   });
 
   it("transfer requests stay personality-gated even under sanction", () => {
-    const { world, heya, oya } = setup({ archetype: "strict", compassion: 50, complianceState: "sanctioned" });
+    const { world, heya, oya } = setup({ archetype: "strict", compassion: 0.5, complianceState: "sanctioned" });
     expect(resolveNPCRequest(world, heya, oya, TRANSFER_REQ)).toBe("deny");
   });
 });

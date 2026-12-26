@@ -25,15 +25,35 @@ function mockOyakata(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
     // master was silently pinning NaN-comparison fall-through behavior.
     // League-median-ish defaults; protection-intent pins override with
     // caring traits to keep the care mechanism covered.
-    traits: { compassion: 40, risk: 50, ambition: 50, patience: 50, tradition: 50 },
+    traits: { welfareSensitivity: 0.4, riskTolerance: 0.5, starBias: 0.5, patience: 0.5, identityRigidity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 5,
+    quirks: ["cold_pragmatist"],
+    rivalrySensitivity: 0.5,
+    mood: "content",
     ...overrides,
   } as Oyakata;
 }
 
 /** Caring-master traits — discipline clearly above the care threshold, so
  *  protection-intent pins exercise the care overlays they exist to pin. */
-const CARING_TRAITS = { compassion: 85, risk: 30, ambition: 50, patience: 60, tradition: 50 };
+const CARING_TRAITS = {
+  welfareSensitivity: 0.85,
+  riskTolerance: 0.3,
+  starBias: 0.5,
+  patience: 0.6,
+  identityRigidity: 0.5,
+  pipelineBias: 0.5,
+  recoveryBias: 0.5,
+  financeDiscipline: 0.5,
+  facilityAmbition: 0.5,
+  scoutingConfidence: 0.5,
+  upsideChasing: 0.5,
+  varianceAversion: 0.5,
+  loyalty: 0.5,
+  foreignSlotAggression: 0.5,
+  dualCitizenPreference: 0.5,
+  governanceDeference: 0.5,
+};
 
 /** Deterministic digest — Maps serialize sorted, reasoning preserved. */
 function digest(decision: unknown): string {

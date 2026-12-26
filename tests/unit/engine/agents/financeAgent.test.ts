@@ -12,8 +12,11 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     shikona: "Test Shikona",
     age: 55,
     archetype: "scientist",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     yearsInCharge: 10,
+    quirks: ["cold_pragmatist"],
+    rivalrySensitivity: 0.5,
+    mood: "content",
     ...overrides,
   };
 }
@@ -55,7 +58,7 @@ describe("spawnFinanceAgent", () => {
 
   it("returns aggressive risk level when risk-taker + ambitious + comfortable runway", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 80, patience: 50, risk: 80, tradition: 30, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.8, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(makeCtx({ oyakata, runwayBand: "comfortable" }));
     expect(result.riskLevel).toBe("aggressive");
@@ -64,7 +67,7 @@ describe("spawnFinanceAgent", () => {
   it("returns conservative when traditionalist", () => {
     const oyakata = makeOyakata({
       archetype: "traditionalist",
-      traits: { ambition: 30, patience: 50, risk: 30, tradition: 80, compassion: 50 },
+      traits: { starBias: 0.3, patience: 0.5, riskTolerance: 0.3, identityRigidity: 0.8, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(makeCtx({ oyakata, runwayBand: "comfortable" }));
     expect(result.riskLevel).toBe("conservative");
@@ -84,7 +87,7 @@ describe("spawnFinanceAgent", () => {
       economy: { myosekiMarket: { stocks: { s1: stock }, history: [] } },
     });
     const oyakata = makeOyakata({
-      traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(
       makeCtx({
@@ -106,7 +109,7 @@ describe("spawnFinanceAgent", () => {
       economy: { myosekiMarket: { stocks: { elite, modest }, history: [] } },
     });
     const oyakata = makeOyakata({
-      traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(
       makeCtx({
@@ -132,7 +135,7 @@ describe("spawnFinanceAgent", () => {
       economy: { myosekiMarket: { stocks: { s1: expensive }, history: [] } },
     });
     const oyakata = makeOyakata({
-      traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(
       makeCtx({
@@ -149,7 +152,7 @@ describe("spawnFinanceAgent", () => {
   it("invests in facilities when runway > 12 months and ambitious", () => {
     const oyakata = makeOyakata({
       archetype: "scientist",
-      traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
+      traits: { starBias: 0.8, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
     });
     const result = spawnFinanceAgent(
       makeCtx({ oyakata, runwayBand: "comfortable", funds: 500_000_000, monthlyBurn: 10_000_000 })

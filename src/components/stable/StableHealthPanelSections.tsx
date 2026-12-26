@@ -12,7 +12,8 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
 import { formatYen } from "@/lib/engineUtils";
 import type { Heya } from "@/engine/types/heya";
-import type { Oyakata, OyakataTraits } from "@/engine/types/oyakata";
+import type { Oyakata, ManagerTraits, ManagerQuirkId } from "@/engine/types/oyakata";
+import { MANAGER_QUIRK_LABELS } from "@/constants/engine/cognition";
 import { SCANDAL_LABELS, TRAIT_LABELS, getArchetypeDescription, toTraitBand } from "@/presenters/uiDigest";
 import { toScandalBand } from "@/presenters/format";
 import { clamp } from "@/presenters/utils";
@@ -164,7 +165,7 @@ export function PersonaSection({
 }: {
   oyakata: Oyakata | null | undefined;
   quirks: string[];
-  traits: OyakataTraits | null | undefined;
+  traits: ManagerTraits | null | undefined;
 }) {
   return (
     <div className="space-y-2">
@@ -195,12 +196,15 @@ export function PersonaSection({
       {traits && (
         <div className="grid grid-cols-2 gap-3 pt-1">
           {(
+            // L1 display conversion: legacy 5-slot layout preserved, canonical
+            // traits scaled back to 0–100 for the band/progress UI. Full
+            // 16-trait surfacing is L7 legibility work, not schema migration.
             [
-              ["Ambition", traits.ambition],
-              ["Patience", traits.patience],
-              ["Risk", traits.risk],
-              ["Tradition", traits.tradition],
-              ["Compassion", traits.compassion],
+              ["Ambition", traits.starBias * 100],
+              ["Patience", traits.patience * 100],
+              ["Risk", traits.riskTolerance * 100],
+              ["Tradition", traits.identityRigidity * 100],
+              ["Compassion", traits.welfareSensitivity * 100],
             ] as Array<[string, number]>
           ).map(([label, v]) => {
             const band = toTraitBand(v);
@@ -221,7 +225,7 @@ export function PersonaSection({
         <div className="flex flex-wrap gap-2 pt-2">
           {quirks.slice(0, 6).map((q) => (
             <Badge key={q} variant="outline">
-              {q}
+              {MANAGER_QUIRK_LABELS[q as ManagerQuirkId] ?? q}
             </Badge>
           ))}
         </div>

@@ -56,7 +56,7 @@ function buildCtx(overrides: Partial<AIContext> = {}, perceptionOverrides = {}):
     oyakata: {
       id: "oy1",
       archetype: "traditionalist",
-      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+      traits: { starBias: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       mood: "content",
     },
     ...overrides,
@@ -165,7 +165,7 @@ describe("kadoban_survival plan", () => {
     const decisions = emptyDecisions();
     const input = coordInput(decisions);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, ctx.perception!, reasoning);
+    applyPlanConstraints(plan, input, 20, reasoning);
     expect(input.personnelProposal.individualProtects).toContain("oz-1");
   });
 });
@@ -179,7 +179,7 @@ describe("yusho_defense plan", () => {
     world.history.ledger = [mockBashoResult({ yusho: "champ-1" })];
 
     const ctx = buildCtx({ world, heyaId: "h1" }, { rosterStrengthBand: "dominant" });
-    ctx.oyakata!.traits.ambition = 60;
+    ctx.oyakata!.traits.starBias = 0.6;
     const plan = createPlan(ctx);
     expect(plan!.planId).toBe("yusho_defense");
   });
@@ -197,7 +197,7 @@ describe("faction_ascension plan", () => {
     expect(league.ichimonLeaders?.["Dewanoumi"]?.heyaId).toBe("h-leader");
 
     const ctx = buildCtx({ world, heyaId: "h1", leaguePerception: league });
-    ctx.oyakata!.traits.ambition = 85;
+    ctx.oyakata!.traits.starBias = 0.85;
     const plan = createPlan(ctx);
     expect(plan!.planId).toBe("faction_ascension");
   });
@@ -207,7 +207,7 @@ describe("faction_ascension plan", () => {
     world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi", politicalCapital: 90 }));
     const league = buildLeaguePerception(world);
     const ctx = buildCtx({ world, heyaId: "h1", leaguePerception: league });
-    ctx.oyakata!.traits.ambition = 85;
+    ctx.oyakata!.traits.starBias = 0.85;
     const plan = createPlan(ctx);
     expect(plan!.planId).not.toBe("faction_ascension");
   });
@@ -221,14 +221,14 @@ describe("faction_ascension plan", () => {
     world.heyas.set("h1", createHeyaFixture("h1", { ichimon: "Dewanoumi", politicalCapital: 55 }));
     const league = buildLeaguePerception(world);
     const ctx = buildCtx({ world, heyaId: "h1", leaguePerception: league });
-    ctx.oyakata!.traits.ambition = 85;
+    ctx.oyakata!.traits.starBias = 0.85;
     const plan = createPlan(ctx)!;
     expect(plan.planId).toBe("faction_ascension");
 
     const decisions = emptyDecisions();
     const input = coordInput(decisions);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, ctx.perception!, reasoning);
+    applyPlanConstraints(plan, input, 20, reasoning);
     expect(input.agentDecisions.governance.shouldUsePoliticalFavor).toBe(true);
   });
 });
@@ -265,7 +265,7 @@ describe("talent_pipeline plan", () => {
     const decisions = emptyDecisions();
     const input = coordInput(decisions);
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, ctx.perception!, reasoning);
+    applyPlanConstraints(plan, input, 20, reasoning);
     const infra = input.agentDecisions.infrastructure;
     expect(infra?.shouldBuildAcademy || infra?.shouldUpgradeAcademy).toBe(true);
   });

@@ -242,13 +242,13 @@ export function decideTrainingFocus(
     };
   }
 
-  if (tradition >= 75 && styleBias === "yotsu") {
+  if (tradition >= 0.75 && styleBias === "yotsu") {
     return {
       focus: "balance",
       reason: BardEngine.resolve(rng, "npc.strategy.focus.traditionalist_yotsu").text,
     };
   }
-  if (tradition >= 75) {
+  if (tradition >= 0.75) {
     return {
       focus: "power",
       reason: BardEngine.resolve(rng, "npc.strategy.focus.traditionalist_power").text,
@@ -381,7 +381,7 @@ export function decideScoutingPriority(
     };
   }
 
-  if (ambition >= 75 && observation.rosterStrengthBand !== "dominant") {
+  if (ambition >= 0.75 && observation.rosterStrengthBand !== "dominant") {
     return {
       priority: "active",
       reason: BardEngine.resolve(rng, "npc.strategy.scouting.active_ambitious").text,

@@ -128,7 +128,7 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     const plan = makePlan();
     const reasoning: string[] = [];
-    applyPlanConstraints(plan, input, makePerception(), reasoning);
+    applyPlanConstraints(plan, input, 8, reasoning);
     expect(input.trainingProposal.trainingIntensity).toBe("balanced");
     expect(reasoning.some((r) => r.includes("Capped training intensity"))).toBe(true);
   });
@@ -137,14 +137,14 @@ describe("applyPlanConstraints", () => {
     const input = makeInput();
     input.trainingProposal.trainingIntensity = "conservative";
     const plan = makePlan();
-    applyPlanConstraints(plan, input, makePerception(), []);
+    applyPlanConstraints(plan, input, 8, []);
     expect(input.trainingProposal.trainingIntensity).toBe("conservative");
   });
 
   it("forces conservative reserves when runway is below min_reserve", () => {
     const input = makeInput();
     const plan = makePlan();
-    applyPlanConstraints(plan, input, makePerception("critical"), []);
+    applyPlanConstraints(plan, input, 2, []);
     expect(input.financeResult.riskLevel).toBe("conservative");
     expect(input.financeResult.shouldBuildReserves).toBe(true);
     expect(input.financeResult.shouldBuyMyoseki).toBe(false);
@@ -156,7 +156,7 @@ describe("applyPlanConstraints", () => {
     const plan = makePlan({
       constraints: [{ domain: "rivalry", type: "avoid_rival", value: true }],
     });
-    applyPlanConstraints(plan, input, makePerception("comfortable"), []);
+    applyPlanConstraints(plan, input, 8, []);
     expect(input.rivalryResult.escalateRivalry).toBe(false);
     expect(input.rivalryResult.deescalateRivalry).toBe(true);
     expect(input.agentDecisions.rivalry.escalateRivalry).toBe(false);
@@ -170,7 +170,7 @@ describe("applyPlanConstraints", () => {
       planId: "recruitment_blitz",
       constraints: [],
     });
-    applyPlanConstraints(plan, input, makePerception("comfortable"), []);
+    applyPlanConstraints(plan, input, 8, []);
     expect(input.scoutingProposal.priority).toBe("active");
     expect(input.recruitmentResult.shouldBid).toBe(true);
     expect(input.agentDecisions.recruitment.shouldBid).toBe(true);

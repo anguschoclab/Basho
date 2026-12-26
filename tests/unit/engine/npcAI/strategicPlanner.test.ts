@@ -48,7 +48,7 @@ function buildCtx(
     oyakata: {
       id: "oy1",
       archetype: "traditionalist",
-      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+      traits: { starBias: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       mood: "content",
     },
     ...overrides,
@@ -58,8 +58,8 @@ function buildCtx(
 describe("createPlan", () => {
   it("selects yokozuna_push for a dominant roster with an ambition oyakata", () => {
     const ctx = buildCtx({}, { rosterStrengthBand: "dominant", runwayBand: "comfortable" });
-    ctx.oyakata!.traits.ambition = 80;
-    ctx.oyakata!.traits.risk = 70;
+    ctx.oyakata!.traits.starBias = 0.8;
+    ctx.oyakata!.traits.riskTolerance = 0.7;
 
     const plan = createPlan(ctx);
     expect(assertDefined(plan).planId).toBe("yokozuna_push");
@@ -134,7 +134,7 @@ describe("createPlan", () => {
 
     const ctx = buildCtx({ world, heyaId }, { rivalryPressureBand: "fierce" });
     ctx.oyakata!.archetype = "tyrant";
-    ctx.oyakata!.traits.ambition = 80;
+    ctx.oyakata!.traits.starBias = 0.8;
 
     const plan = createPlan(ctx);
     expect(plan!.planId).toBe("rivalry_suppression");
@@ -142,9 +142,9 @@ describe("createPlan", () => {
 
   it("produces a deterministic plan for the same inputs", () => {
     const ctx1 = buildCtx({}, { rosterStrengthBand: "dominant" });
-    ctx1.oyakata!.traits.ambition = 80;
+    ctx1.oyakata!.traits.starBias = 0.8;
     const ctx2 = buildCtx({}, { rosterStrengthBand: "dominant" });
-    ctx2.oyakata!.traits.ambition = 80;
+    ctx2.oyakata!.traits.starBias = 0.8;
 
     const plan1 = createPlan(ctx1);
     const plan2 = createPlan(ctx2);

@@ -5,6 +5,7 @@ import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { WorldState } from "@/engine/types/world";
 import { FACILITY_UPGRADE_BASE_COST } from "@/constants/engine/facilities";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 
 /**
  * WS4 contract tests — agent decisions must produce real world-state deltas,
@@ -266,14 +267,16 @@ describe("executeAgentDecisions — finance", () => {
   });
 
   it("a spend that would breach the operating reserve is skipped even when affordable", () => {
-    // 21M funds can nominally afford the 20M facility upgrade, but it would
-    // leave less than the operating reserve — the AI must decline it.
+    // L1 burn-derived floor (C2 rule 6): the reserve is monthlyBurn × 3 (the
+    // documented L1 interim reserve target), never the legacy flat ¥5M. The
+    // fixture's exact canonical burn is computed, then funds sit one yen below
+    // reserve+cost — nominally affordable, but breaching the floor.
     const { world } = makeWorld({
-      // Canonical pricing (post parity-fix): one point at level 1 costs the
-      // level-scaled base (~200k), not the legacy flat 20M. To breach the 5M
-      // operating reserve with that cost, funds sit just above reserve+cost.
-      heyaOverrides: { funds: 5_100_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
+      heyaOverrides: { funds: 0, facilities: { training: 1, recovery: 1, nutrition: 1 } },
     });
+    const burn = calculateHeyaWeeklyFinances(world.heyas.get("heya-a")!, world).totalBurn;
+    const portfolioReserve = burn * 4 * 3;
+    world.heyas.get("heya-a")!.funds = portfolioReserve + FACILITY_UPGRADE_BASE_COST - 1;
     const impact = executeAgentDecisions(
       world,
       "heya-a",
@@ -289,15 +292,18 @@ describe("executeAgentDecisions — finance", () => {
     );
     const resolved = applyImpact(world, impact);
     const heya = resolved.heyas.get("heya-a")!;
-    expect(heya.funds).toBe(5_100_000); // unchanged — spend would breach the reserve
+    expect(heya.funds).toBe(portfolioReserve + FACILITY_UPGRADE_BASE_COST - 1); // unchanged — spend would breach the reserve
     const f = heya.facilities;
     expect(f.training + f.recovery + f.nutrition).toBe(3);
   });
 
   it("a spend that preserves the operating reserve still executes", () => {
     const { world } = makeWorld({
-      heyaOverrides: { funds: 5_400_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
+      heyaOverrides: { funds: 0, facilities: { training: 1, recovery: 1, nutrition: 1 } },
     });
+    const burn2 = calculateHeyaWeeklyFinances(world.heyas.get("heya-a")!, world).totalBurn;
+    const ampleFunds = burn2 * 4 * 3 + FACILITY_UPGRADE_BASE_COST + 1000;
+    world.heyas.get("heya-a")!.funds = ampleFunds;
     const impact = executeAgentDecisions(
       world,
       "heya-a",
@@ -316,7 +322,7 @@ describe("executeAgentDecisions — finance", () => {
     const f = heya.facilities;
     expect(f.training + f.recovery + f.nutrition).toBe(4);
     // Canonical level-scaled cost for one point at level 1 — not the legacy flat 20M.
-    expect(heya.funds).toBe(5_400_000 - FACILITY_UPGRADE_BASE_COST);
+    expect(heya.funds).toBe(ampleFunds - FACILITY_UPGRADE_BASE_COST);
   });
 });
 

@@ -40,7 +40,7 @@ import type { UIRikishi, UIRosterEntry } from "@/presenters/rikishi/index";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { RivalryHeatBand } from "@/engine/narrative/NarrativeBands";
 import type { Heya } from "@/engine/types/heya";
-import type { Oyakata, OyakataTraits } from "@/engine/types/oyakata";
+import type { Oyakata, ManagerTraits } from "@/engine/types/oyakata";
 import type { HoFInductee } from "@/engine/history/hallOfFame";
 import type { Division } from "@/engine/types/banzuke";
 import type { EngineEvent } from "@/engine/types/events";
@@ -118,7 +118,7 @@ export interface HeyaDataUI {
   heya: Heya;
   oyakata: Oyakata | undefined;
   oyakataQuirks: string[];
-  oyakataTraits: OyakataTraits | undefined;
+  oyakataTraits: ManagerTraits | undefined;
   /** WS-5 — host stable name when the heya is under disciplinary custody. */
   custodyHostName?: string;
 }

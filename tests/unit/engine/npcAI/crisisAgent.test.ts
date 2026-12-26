@@ -23,12 +23,7 @@ function worldWithCrisisHeya(traits?: { risk?: number; tradition?: number; ambit
   const oyakata = createOyakataFixture("oya-a", {
     heyaId: "heya-a",
     traits: {
-      ambition: traits?.ambition ?? 50,
-      risk: traits?.risk ?? 50,
-      tradition: traits?.tradition ?? 50,
-      patience: 50,
-      compassion: traits && "compassion" in traits ? 80 : 50,
-    },
+      starBias: traits?.ambition ?? 0.5, riskTolerance: traits?.risk ?? 0.5, identityRigidity: traits?.tradition ?? 0.5, patience: 0.5, welfareSensitivity: traits && "compassion" in traits ? 80 : 50, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
   });
   const heya = createHeyaFixture("heya-a", {
     oyakataId: "oya-a",
@@ -77,7 +72,7 @@ describe("resolveNPCCrisis", () => {
   });
 
   it("a conservative oyakata pleads with the JSA and loses real reputation", () => {
-    const { world } = worldWithCrisisHeya({ tradition: 80 });
+    const { world } = worldWithCrisisHeya({ tradition: 0.8 });
     const triggered = triggerAndApply(world);
     const crisis = triggered.heyas.get("heya-a")!.activeCrisis!;
     const resolved = applyImpact(triggered, resolveNPCCrisis(triggered, "heya-a", crisis));

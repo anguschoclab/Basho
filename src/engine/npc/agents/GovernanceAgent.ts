@@ -37,9 +37,9 @@ export function spawnGovernanceAgent(ctx: GovernanceAgentContext): GovernanceAge
   const reasoning: string[] = [];
   const { heya, oyakata, world, scandalScore, politicalCapital, governanceStatus } = ctx;
 
-  const isAmbitious = oyakata.traits.ambition > 60;
-  const isRiskTaker = oyakata.traits.risk > 60;
-  const isTraditionalist = oyakata.traits.tradition > 70;
+  const isAmbitious = oyakata.traits.starBias > 0.6;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
   const isDiplomat = oyakata.archetype === "strategist";
   const isMachiavellian = oyakata.archetype === "tyrant";
 

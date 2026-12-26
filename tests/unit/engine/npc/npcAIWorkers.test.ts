@@ -74,7 +74,7 @@ describe("spawnTrainingWorker", () => {
       riskAppetite: 0.8,
       welfareDiscipline: 0.9,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -93,7 +93,7 @@ describe("spawnTrainingWorker", () => {
       riskAppetite: 0.8,
       welfareDiscipline: 0.9,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -103,24 +103,31 @@ describe("spawnTrainingWorker", () => {
   it("returns balanced when morale is mutinous", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ moraleBand: "mutinous" }),
-      riskAppetite: 50,
+      riskAppetite: 0.5,
       welfareDiscipline: 0.9,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("balanced");
   });
 
-  it("returns punishing when riskAppetite is high and welfare is safe", () => {
+  it("returns punishing for a hard-driving master with high risk appetite and safe welfare", () => {
+    // W6.5 synthesis semantics: intensity = tradition baseline + personality
+    // deviation × imprint weight. riskAppetite alone cannot reach punishing —
+    // the deviation must be archetype-led (tyrant +2) and imprint-weighted by
+    // tenure. tyrant(dev 2) + appetite(0.9→+0.4) × imprint(10yr→0.7) = 1.68
+    // → round 2 rungs above the balanced baseline = punishing.
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
-      riskAppetite: 90,
+      riskAppetite: 0.9,
       welfareDiscipline: 0.5,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
+      archetype: "tyrant",
+      yearsInCharge: 10,
     };
     const result = spawnTrainingWorker(ctx);
     expect(result.trainingIntensity).toBe("punishing");
@@ -132,7 +139,7 @@ describe("spawnTrainingWorker", () => {
       riskAppetite: 0.3,
       welfareDiscipline: 0.5,
       mood: "furious",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -142,11 +149,11 @@ describe("spawnTrainingWorker", () => {
   it("caps intensity at complianceCap when set", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe" }),
-      riskAppetite: 90,
+      riskAppetite: 0.9,
       welfareDiscipline: 0.5,
       mood: "content",
       complianceCap: "balanced",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -160,7 +167,7 @@ describe("spawnTrainingWorker", () => {
       welfareDiscipline: 0.5,
       mood: "content",
       philosophy: "size_matters",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -174,7 +181,7 @@ describe("spawnTrainingWorker", () => {
       welfareDiscipline: 0.5,
       mood: "content",
       philosophy: "innovator",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -187,7 +194,7 @@ describe("spawnTrainingWorker", () => {
       riskAppetite: 0.3,
       welfareDiscipline: 0.5,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -197,10 +204,10 @@ describe("spawnTrainingWorker", () => {
   it("returns recovery 'high' when welfare risk is critical", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "critical" }),
-      riskAppetite: 50,
+      riskAppetite: 0.5,
       welfareDiscipline: 0.9,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -210,10 +217,10 @@ describe("spawnTrainingWorker", () => {
   it("returns recovery 'low' when welfare is safe and no fragile rikishi", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe", rosterSize: 5 }),
-      riskAppetite: 50,
+      riskAppetite: 0.5,
       welfareDiscipline: 0.1,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -223,10 +230,10 @@ describe("spawnTrainingWorker", () => {
   it("always returns 3 reasoning strings", () => {
     const ctx: TrainingWorkerContext = {
       perception: makePerception(),
-      riskAppetite: 50,
+      riskAppetite: 0.5,
       welfareDiscipline: 0.9,
       mood: "content",
-      tradition: 50,
+      tradition: 0.5,
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
@@ -245,7 +252,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "desperate",
       rosterSize: 10,
       rosterStrengthBand: "competitive",
-      ambition: 80,
+      ambition: 0.8,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -258,7 +265,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "critical",
       rosterSize: 10,
       rosterStrengthBand: "competitive",
-      ambition: 80,
+      ambition: 0.8,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -270,7 +277,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "comfortable",
       rosterSize: 3,
       rosterStrengthBand: "competitive",
-      ambition: 50,
+      ambition: 0.5,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -282,7 +289,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "comfortable",
       rosterSize: 10,
       rosterStrengthBand: "weak",
-      ambition: 50,
+      ambition: 0.5,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -294,7 +301,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "comfortable",
       rosterSize: 10,
       rosterStrengthBand: "competitive",
-      ambition: 50,
+      ambition: 0.5,
       hasSleeperScout: true,
     };
     const result = spawnScoutingWorker(ctx);
@@ -306,7 +313,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "comfortable",
       rosterSize: 10,
       rosterStrengthBand: "strong",
-      ambition: 80,
+      ambition: 0.8,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -318,7 +325,7 @@ describe("spawnScoutingWorker", () => {
       runwayBand: "comfortable",
       rosterSize: 15,
       rosterStrengthBand: "dominant",
-      ambition: 50,
+      ambition: 0.5,
       hasSleeperScout: false,
     };
     const result = spawnScoutingWorker(ctx);
@@ -527,8 +534,8 @@ describe("spawnGlobalWorker", () => {
     const world = createWorldFixture();
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception(),
       pendingExhibitions: [],
       world,
@@ -547,8 +554,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 80,
-      riskAppetite: 50,
+      ambition: 0.8,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
@@ -578,8 +585,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
@@ -610,8 +617,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 20,
-      riskAppetite: 50,
+      ambition: 0.2,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
@@ -646,8 +653,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [
           makeRikishiPerception({ rikishiId: "weak" }),
@@ -685,8 +692,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [
           makeRikishiPerception({ rikishiId: "a" }),
@@ -727,8 +734,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [
           makeRikishiPerception({ rikishiId: "ret" }),
@@ -763,8 +770,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 80,
-      riskAppetite: 50,
+      ambition: 0.8,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
@@ -794,8 +801,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
@@ -817,8 +824,8 @@ describe("spawnGlobalWorker", () => {
     });
     const ctx: GlobalWorkerContext = {
       heyaId: "h1",
-      ambition: 60,
-      riskAppetite: 50,
+      ambition: 0.6,
+      riskAppetite: 0.5,
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),

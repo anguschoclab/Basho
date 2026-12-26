@@ -67,7 +67,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
       const playerHeya = world.heyas.get(playerHeyaId)!;
       playerHeya.funds = 1000000;
       playerHeya.oyakataId = "o1";
-      const oyakata = createOyakataFixture("o1", { name: "Test Oyakata", traits: { ambition: 80 } });
+      const oyakata = createOyakataFixture("o1", { name: "Test Oyakata", traits: { starBias: 0.8, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5, welfareSensitivity: 0.5 } });
       world.oyakata.set("o1", oyakata);
 
       const stock: MyosekiStock = {

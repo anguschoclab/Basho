@@ -56,7 +56,7 @@ export function getOyakataStyleProfile(world: WorldState, oyakata: Oyakata): Oya
   // Determine preferences based on philosophy
   const PHILOSOPHY_HANDLERS: Record<RecruitmentPhilosophy, () => OyakataStyleProfile> = {
     style_purist: () => {
-      const styleBias = (oyakata.traits?.tradition ?? 50) >= 60 ? "yotsu" : "oshi";
+      const styleBias = (oyakata.traits?.identityRigidity ?? 0.5) >= 0.6 ? "yotsu" : "oshi";
       return {
         philosophy: "style_purist",
         preferredArchetypes: styleBias === "yotsu" ? ["yotsu"] : ["oshi", "tsuppari"],

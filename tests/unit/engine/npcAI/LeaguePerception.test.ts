@@ -1,27 +1,26 @@
 import { describe, it, expect } from "vitest";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture } from "@tests/helpers/utils/factoryCore";
-import { NPC_FALLBACK_MONTHLY_BURN_ESTIMATE } from "@/constants/engine/economic";
 
 describe("LeaguePerception", () => {
-  it("identifies financially fragile heyas based on funds and burn estimate when perception cache is missing", () => {
+  it("identifies financially fragile heyas from cached perception bands only (C2 rule 7)", () => {
+    // The flat burn-estimate fallback is deleted: exact cross-heya funds never
+    // leak through league perception. Without a perception cache, no heya is
+    // flagged; with cached desperate/critical bands, those heyas are.
     const world = createWorldFixture();
-
-    // Create a heya with plenty of funds (safe, > 2 months runway)
-    const richHeya = createHeyaFixture("heya_rich");
-    richHeya.funds = NPC_FALLBACK_MONTHLY_BURN_ESTIMATE * 3;
-
-    // Create a heya with low funds (fragile - less than 2 months runway)
     const poorHeya = createHeyaFixture("heya_poor");
-    poorHeya.funds = NPC_FALLBACK_MONTHLY_BURN_ESTIMATE * 1;
-
-    world.heyas.set("heya_rich", richHeya);
     world.heyas.set("heya_poor", poorHeya);
 
-    const perception = buildLeaguePerception(world);
+    const noCache = buildLeaguePerception(world);
+    expect(noCache.financiallyFragileHeyas).not.toContain("heya_poor");
 
-    expect(perception.financiallyFragileHeyas).not.toContain("heya_rich");
-    expect(perception.financiallyFragileHeyas).toContain("heya_poor");
+    world.recruitment.perceptionCache = {
+      heya_poor: { runwayBand: "desperate" },
+      heya_other: { runwayBand: "secure" },
+    } as never;
+    const cached = buildLeaguePerception(world);
+    expect(cached.financiallyFragileHeyas).toContain("heya_poor");
+    expect(cached.financiallyFragileHeyas).not.toContain("heya_other");
   });
 
   it("calculates the yusho race leaders correctly during an active basho", () => {

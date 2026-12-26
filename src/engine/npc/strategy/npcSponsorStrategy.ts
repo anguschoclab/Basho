@@ -47,10 +47,10 @@ interface SponsorStrategy {
 // @keep-export DefaultSponsorStrategy — live via same-file/dispatch call or public API contract
 export const DefaultSponsorStrategy: SponsorStrategy = {
   evaluateSponsorRecruitment(world: WorldState, heya: Heya, oyakata: Oyakata) {
-    const isAmbitious = oyakata.traits.ambition > TRAIT_AMBITION_HIGH_THRESHOLD;
-    const isPublicityHawk = oyakata.managerFlags?.publicityHawk;
-    const isNepotist = oyakata.managerFlags?.nepotist;
-    const isRiskTaker = oyakata.traits.risk > TRAIT_RISK_HIGH_THRESHOLD;
+    const isAmbitious = oyakata.traits.starBias > TRAIT_AMBITION_HIGH_THRESHOLD;
+    const isPublicityHawk = oyakata.quirks.includes("media_operator");
+    const isNepotist = oyakata.quirks.includes("nepotist");
+    const isRiskTaker = oyakata.traits.riskTolerance > TRAIT_RISK_HIGH_THRESHOLD;
 
     let recruitmentThreshold =
       isAmbitious && isPublicityHawk
@@ -103,7 +103,7 @@ export const DefaultSponsorStrategy: SponsorStrategy = {
 // @keep-export TraditionalistSponsorStrategy — live via same-file/dispatch call or public API contract
 export const TraditionalistSponsorStrategy: SponsorStrategy = {
   evaluateSponsorRecruitment(world, heya, oyakata) {
-    const isPublicityHawk = oyakata.managerFlags?.publicityHawk;
+    const isPublicityHawk = oyakata.quirks.includes("media_operator");
     const recruitmentThreshold = isPublicityHawk
       ? RECRUITMENT_THRESHOLD_TRADITIONALIST + 1
       : RECRUITMENT_THRESHOLD_TRADITIONALIST;
@@ -142,13 +142,13 @@ export const ScientistSponsorStrategy: SponsorStrategy = {
 // @keep-export GamblerSponsorStrategy — live via same-file/dispatch call or public API contract
 export const GamblerSponsorStrategy: SponsorStrategy = {
   evaluateSponsorRecruitment(world, heya, oyakata) {
-    const isRiskTaker = oyakata.traits.risk > TRAIT_RISK_HIGH_THRESHOLD;
+    const isRiskTaker = oyakata.traits.riskTolerance > TRAIT_RISK_HIGH_THRESHOLD;
     const recruitmentThreshold = isRiskTaker
       ? RECRUITMENT_THRESHOLD_RISK_TAKER
       : RECRUITMENT_THRESHOLD_SCIENTIST;
 
     let runwayThreshold = RUNWAY_THRESHOLD_DEFAULT;
-    if (oyakata.quirks?.includes("Gambler's Instinct")) {
+    if (oyakata.quirks.includes("gamblers_instinct")) {
       runwayThreshold = RUNWAY_THRESHOLD_GAMBLER;
     }
 

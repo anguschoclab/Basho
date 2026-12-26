@@ -15,10 +15,17 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type {
   Oyakata,
-  OyakataArchetype,
-  OyakataTraits,
   SuccessionReadiness,
 } from "@/engine/types/oyakata";
+import {
+  generateAnchoredTraits,
+  applyCareerInheritance,
+  selectSuccessionArchetype,
+  rollManagerQuirks,
+  generateRivalrySensitivity,
+  type InheritanceEvidence,
+} from "@/engine/npc/cognition/managerGeneration";
+import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
@@ -36,7 +43,7 @@ import { executeMerger, findMergerTarget } from "@/engine/economy/mergers";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { HEYA_FLOOR, PRESTIGE_COLLAPSE_BAND, MERGER_THRESHOLD } from "@/constants/engine/economic";
 import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession";
-import { rngForWorld } from "@/engine/core/rng";
+import { rngForWorld, rngFromSeed } from "@/engine/core/rng";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
 import {
@@ -69,7 +76,12 @@ export function upsertSuccessorIdentity(
   );
 }
 
-/** Builds the promoted Oyakata entity; traits inherit career + predecessor reign. */
+/**
+ * Builds the promoted Oyakata entity on the canonical schema (C1b — binding):
+ * weighted archetype roll (never hardcoded), anchor-matrix traits with
+ * career + predecessor-reign inheritance deltas, typed quirks, seeded
+ * rivalrySensitivity, tick-precision tenure reset.
+ */
 export function buildSuccessorOyakata(
   world: WorldState,
   heyaId: string,
@@ -80,31 +92,53 @@ export function buildSuccessorOyakata(
 ): Oyakata {
   const tenure = currentOyakata.tenure;
   const peak = computeHighestRank(successorRikishi);
-  const wasStar = isYokozunaOrOzekiRank(peak);
+  const peakIsStar = isYokozunaOrOzekiRank(peak);
   // A successor who never reached sekitori carries the journeyman profile.
-  const wasJourneyman = RANK_HIERARCHY[peak]?.isSekitori !== true;
+  const neverSekitori = RANK_HIERARCHY[peak]?.isSekitori !== true;
   const injuryProne =
     (successorRikishi.consecutiveKyujo ?? 0) >= 1 ||
     (successorRikishi.injuryWeeksRemaining ?? 0) > 0;
-  const traits: OyakataTraits = {
-    ambition: 50,
-    patience: 50,
-    risk: 50,
-    tradition: 50,
-    compassion: 50,
+
+  const rng = rngFromSeed(successorRikishiId, "oyakata", "succession");
+
+  // careerInjuries proxy: the schema carries no longitudinal injury counter,
+  // so the closest honest evidence is the count of career basho with significant
+  // absences (>= 7 of 15 days — a withdrawal-scale absence, injury-dominated in
+  // practice). consecutiveKyujo is the current value; career-max is unavailable.
+  const careerInjuryProxy = (successorRikishi.careerHistory ?? []).filter(
+    (snap) => (snap.absences ?? 0) >= 7
+  ).length;
+  const evidence: InheritanceEvidence = {
+    careerBashoCount: (successorRikishi.careerHistory ?? []).length,
+    careerInjuries: careerInjuryProxy,
+    retiringWithActiveInjury: (successorRikishi.injuryWeeksRemaining ?? 0) > 0,
+    consecutiveKyujo: successorRikishi.consecutiveKyujo ?? 0,
+    peakIsYokozunaOrOzeki: peakIsStar,
+    neverSekitori,
+    foreignAtDebut: countsAsForeign(successorRikishi, world.year),
+    predecessorTenure: tenure,
   };
-  if (wasStar) {
-    traits.ambition += 15;
-    traits.risk += 5;
-  }
-  if (wasJourneyman) {
-    traits.patience += 10;
-    traits.tradition += 10;
-  }
-  if (injuryProne) traits.compassion += 10;
-  if ((tenure?.championships ?? 0) >= 3) traits.ambition += 5;
-  if ((tenure?.majorScandals ?? 0) >= 1) traits.tradition += 10;
-  if ((tenure?.insolvencyEvents ?? 0) >= 2) traits.patience += 10;
+
+  // C1b.1 — weighted archetype roll: house continuity ×2, situational
+  // multipliers for injury/star/scandal evidence. Never hardcoded.
+  const archetype = selectSuccessionArchetype(rng, currentOyakata.archetype, {
+    injuryProne,
+    peakIsYokozunaOrOzeki: peakIsStar,
+    predecessorMajorScandals: tenure?.majorScandals ?? 0,
+  });
+
+  // C1b.2 — anchor matrix, then career-inheritance deltas before clamping.
+  const traits = applyCareerInheritance(generateAnchoredTraits(rng, archetype), evidence);
+
+  // C1b.3 — environment shapes the heir: heated-or-fierce institutional
+  // rivalry elevates rivalry sensitivity.
+  const heatedRivalry = isHeyaInHeatedRivalry(world, heyaId);
+  const rivalrySensitivity = generateRivalrySensitivity(rng, heatedRivalry);
+
+  // C1b.4 — typed quirks, weighted by archetype affinity.
+  const quirks = rollManagerQuirks(rng, archetype);
+
+  const week = world.calendar?.currentWeek ?? world.week ?? 0;
 
   return {
     id: newOyakataId,
@@ -115,10 +149,14 @@ export function buildSuccessorOyakata(
     highestRank: successorRikishi.rank,
     age: world.year - successorRikishi.birthYear,
     yearsInCharge: 0,
-    archetype: "traditionalist",
+    archetype,
     traits,
+    rivalrySensitivity,
+    quirks,
+    mood: "content",
     tenure: {
       startedYear: world.year,
+      startedWeek: week,
       bashoServed: 0,
       championships: 0,
       sekitoriProduced: 0,
@@ -134,6 +172,22 @@ export function buildSuccessorOyakata(
     formerRikishiId: successorRikishiId,
     personId: successorRikishi.personId,
   };
+}
+
+/**
+ * Heated-or-fierce institutional rivalry check for the succession environment
+ * bonus (C1b.3): any active heya-level rivalry involving this heya at heat
+ * >= 40 (heated band floor) counts.
+ */
+function isHeyaInHeatedRivalry(world: WorldState, heyaId: string): boolean {
+  const pairs = world.narrative?.rivalriesState?.heyaRivalryPairs;
+  if (!pairs) return false;
+  for (const pair of Object.values(pairs)) {
+    if ((pair.heyaAId === heyaId || pair.heyaBId === heyaId) && (pair.heat ?? 0) >= 40) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -369,6 +423,16 @@ export function triggerSuccessionWithGeneric(
     })
   );
 
+  // A JSA trustee is a caretaker appointment, not a career heir — generated
+  // through the canonical pipeline with predecessor-continuity weighting but
+  // no career evidence (there is no rikishi behind a trustee).
+  const trusteeRng = rngFromSeed(dummyId, "oyakata", "trustee");
+  const trusteeArchetype = selectSuccessionArchetype(trusteeRng, currentOyakata.archetype, {
+    injuryProne: false,
+    peakIsYokozunaOrOzeki: false,
+    predecessorMajorScandals: currentOyakata.tenure?.majorScandals ?? 0,
+  });
+  const week = world.calendar?.currentWeek ?? world.week ?? 0;
   const newOyakata = {
     id: dummyId,
     personId: trusteePersonId,
@@ -377,12 +441,16 @@ export function triggerSuccessionWithGeneric(
     shikona: "Trustee",
     age: 45,
     yearsInCharge: 0,
-    archetype: "traditionalist" as OyakataArchetype,
-    traits: { ambition: 30, patience: 50, risk: 20, tradition: 80, compassion: 50 },
+    archetype: trusteeArchetype,
+    traits: generateAnchoredTraits(trusteeRng, trusteeArchetype),
+    rivalrySensitivity: generateRivalrySensitivity(trusteeRng, false),
+    quirks: rollManagerQuirks(trusteeRng, trusteeArchetype),
+    mood: "content" as const,
     // A trustee is a caretaker: damped persona, fresh tenure clock.
     isCaretaker: true,
     tenure: {
       startedYear: world.year,
+      startedWeek: week,
       bashoServed: 0,
       championships: 0,
       sekitoriProduced: 0,

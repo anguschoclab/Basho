@@ -11,7 +11,7 @@
  */
 
 import type { WorldState, MetaHistoryEntry } from "@/engine/types/world";
-import type { OyakataArchetype } from "@/engine/types/oyakata";
+import type { OyakataArchetype, ManagerTraits, ManagerQuirkId } from "@/engine/types/oyakata";
 import type { MetaPerception, OyakataMemory } from "@/engine/npc/types";
 import type { Id } from "@/engine/types/common";
 import { getHeya } from "@/engine/core/queries";
@@ -62,13 +62,7 @@ const COUNTER_FAMILY: Record<MetaFamily, MetaFamily> = {
   trick: "push", // pressure beats gimmicks
 };
 
-interface TraitInput {
-  ambition?: number;
-  patience?: number;
-  risk?: number;
-  tradition?: number;
-  compassion?: number;
-}
+type TraitInput = Partial<ManagerTraits>;
 
 function lagWeeksFor(archetype: OyakataArchetype | (string & {})): number {
   return META_LAG_WEEKS[archetype] ?? META_LAG_WEEKS.strategist;
@@ -81,10 +75,10 @@ function confirmationsRequiredFor(archetype: OyakataArchetype | (string & {})): 
 function hasCounterMetaDisposition(
   archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
-  quirks: string[]
+  quirks: readonly ManagerQuirkId[]
 ): boolean {
   if (archetype === "traditionalist") return true;
-  if ((traits.tradition ?? 0) >= META_COUNTER_RIGIDITY_TRADITION) return true;
+  if ((traits.identityRigidity ?? 0) >= META_COUNTER_RIGIDITY_TRADITION) return true;
   return quirks.some((q) => META_COUNTER_QUIRKS.has(q));
 }
 
@@ -92,7 +86,7 @@ function hasCounterMetaDisposition(
 function postureFor(
   archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
-  quirks: string[],
+  quirks: readonly ManagerQuirkId[],
   family: MetaFamily,
   heyaId: Id,
   week: number
@@ -129,7 +123,7 @@ export function updateMetaAdaptation(
   memory: OyakataMemory | undefined,
   archetype: OyakataArchetype | (string & {}),
   traits: TraitInput,
-  quirks: string[],
+  quirks: readonly ManagerQuirkId[],
   meta: MetaPerception,
   week: number,
   heyaId: Id = "unknown"
@@ -141,7 +135,7 @@ export function updateMetaAdaptation(
     meta.injuryClimate === "elevated" &&
     (archetype === "nurturer" ||
       archetype === "strict" ||
-      (traits.compassion ?? 0) >= META_COUNTER_RIGIDITY_TRADITION);
+      (traits.welfareSensitivity ?? 0) >= META_COUNTER_RIGIDITY_TRADITION);
 
   const observed = meta.dominantFamily === "none" ? undefined : meta.dominantFamily;
   const prev = memory?.metaAdaptation;
@@ -260,7 +254,7 @@ export function evaluateAdaptation(
     oyakata.memory,
     oyakata.archetype,
     oyakata.traits ?? {},
-    oyakata.quirks ?? [],
+    oyakata.quirks,
     meta,
     world.week,
     heyaId

@@ -255,50 +255,50 @@ describe("TraitChecks", () => {
   describe("isAmbitious", () => {
     it("should return true when ambition exceeds threshold", () => {
       const oya = createMockOyakata({
-        traits: { ambition: 60, tradition: 50, risk: 50, patience: 50, compassion: 50 },
+        traits: { starBias: 0.6, identityRigidity: 0.5, riskTolerance: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isAmbitious(50)(oya)).toBe(true);
+      expect(TraitChecks.isAmbitious(0.5)(oya)).toBe(true);
     });
 
     it("should return false when ambition is below threshold", () => {
       const oya = createMockOyakata({
-        traits: { ambition: 40, tradition: 50, risk: 50, patience: 50, compassion: 50 },
+        traits: { starBias: 0.4, identityRigidity: 0.5, riskTolerance: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isAmbitious(50)(oya)).toBe(false);
+      expect(TraitChecks.isAmbitious(0.5)(oya)).toBe(false);
     });
   });
 
   describe("isHoarder", () => {
     it("should return true when risk is below threshold", () => {
       const oya = createMockOyakata({
-        traits: { risk: 20, ambition: 50, tradition: 50, patience: 50, compassion: 50 },
+        traits: { riskTolerance: 0.2, starBias: 0.5, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isHoarder(30)(oya)).toBe(true);
+      expect(TraitChecks.isHoarder(0.3)(oya)).toBe(true);
     });
 
     it("should return false when risk exceeds threshold", () => {
       const oya = createMockOyakata({
-        traits: { risk: 50, ambition: 50, tradition: 50, patience: 50, compassion: 50 },
+        traits: { riskTolerance: 0.5, starBias: 0.5, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isHoarder(30)(oya)).toBe(false);
+      expect(TraitChecks.isHoarder(0.3)(oya)).toBe(false);
     });
   });
 
   describe("isTraditionalist", () => {
     it("should return true when tradition exceeds threshold", () => {
       const oya = createMockOyakata({
-        traits: { tradition: 80, ambition: 50, risk: 50, patience: 50, compassion: 50 },
+        traits: { identityRigidity: 0.8, starBias: 0.5, riskTolerance: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isTraditionalist(70)(oya)).toBe(true);
+      expect(TraitChecks.isTraditionalist(0.7)(oya)).toBe(true);
     });
   });
 
   describe("isRiskTaker", () => {
     it("should return true when risk exceeds threshold", () => {
       const oya = createMockOyakata({
-        traits: { risk: 70, ambition: 50, tradition: 50, patience: 50, compassion: 50 },
+        traits: { riskTolerance: 0.7, starBias: 0.5, identityRigidity: 0.5, patience: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       });
-      expect(TraitChecks.isRiskTaker(60)(oya)).toBe(true);
+      expect(TraitChecks.isRiskTaker(0.6)(oya)).toBe(true);
     });
   });
 

@@ -14,24 +14,15 @@
 import { WorldState } from "@/engine/types/world";
 import { StyleBias } from "@/engine/types/training";
 import { OyakataArchetype, Oyakata, OyakataMood } from "@/engine/types/oyakata";
-import { rngForWorld } from "@/engine/core/rng";
 import { getHeyaStyleBias, getOyakataForHeya, getHeya } from "@/engine/core/queries";
 import { getCachedPerception, PerceptionSnapshot } from "@/engine/npc/perception";
-import { BardEngine } from "@/engine/bard/BardEngine";
-import { QUIRK_IDS, pickUnique } from "@/engine/npc/personas/oyakataPersonalities";
+import type { ManagerTraits, ManagerQuirkId } from "@/engine/types/oyakata";
 import {
   DEFAULT_WELFARE_DISCIPLINE,
   DEFAULT_RISK_APPETITE,
-  COMPASSION_WELFARE_DIVISOR,
   WELFARE_HAWK_BONUS,
-  RISK_WELFARE_DIVISOR,
   RISK_MULTIPLIER,
   AMBITION_MULTIPLIER,
-  WELFARE_HAWK_COMPASSION_THRESHOLD,
-  DISCIPLINE_HAWK_TRADITION_THRESHOLD,
-  PUBLICITY_HAWK_AMBITION_THRESHOLD,
-  QUIRK_COUNT_HIGH,
-  QUIRK_COUNT_BASE,
 } from "@/constants/engine/npcStrategy";
 
 /**
@@ -41,16 +32,10 @@ import {
 export interface NPCPersona {
   /** The oyakata's archetype (e.g., tyrant, mentor, gambler). */
   archetype: OyakataArchetype | "unknown";
-  /** Core personality traits (0-100 scale). */
-  traits: {
-    ambition: number;
-    patience: number;
-    risk: number;
-    tradition: number;
-    compassion: number;
-  };
-  /** Personality quirks (narrative flavor text). */
-  quirks: string[];
+  /** Canonical immutable manager traits ([0,1] scale, C1). */
+  traits: ManagerTraits;
+  /** Typed quirk ids (C1) — display through MANAGER_QUIRK_LABELS. */
+  quirks: ManagerQuirkId[];
   /** Behavioral flags derived from traits and quirks. */
   flags: {
     welfareHawk: boolean;
@@ -70,9 +55,34 @@ export interface NPCPersona {
   mood: OyakataMood;
 }
 
+/** Neutral canonical traits for the missing-oyakata fallback persona. */
+export const NEUTRAL_MANAGER_TRAITS: ManagerTraits = {
+  riskTolerance: 0.5,
+  patience: 0.5,
+  pipelineBias: 0.5,
+  starBias: 0.5,
+  recoveryBias: 0.5,
+  identityRigidity: 0.5,
+  financeDiscipline: 0.5,
+  facilityAmbition: 0.5,
+  scoutingConfidence: 0.5,
+  upsideChasing: 0.5,
+  varianceAversion: 0.5,
+  loyalty: 0.5,
+  foreignSlotAggression: 0.5,
+  dualCitizenPreference: 0.5,
+  governanceDeference: 0.5,
+  welfareSensitivity: 0.5,
+};
+
 interface OyakataPersona {
-  quirks: string[];
-  managerFlags: NonNullable<Oyakata["managerFlags"]>;
+  quirks: ManagerQuirkId[];
+  managerFlags: {
+    welfareHawk: boolean;
+    disciplineHawk: boolean;
+    publicityHawk: boolean;
+    nepotist: boolean;
+  };
 }
 
 /**
@@ -84,45 +94,25 @@ interface OyakataPersona {
  * @param {Oyakata} oyakata - The oyakata to ensure persona for.
  * @returns {OyakataPersona} The persona data (quirks and managerFlags).
  */
-export function ensurePersonaForOyakata(world: WorldState, oyakata: Oyakata): OyakataPersona {
-  if (Array.isArray(oyakata.quirks) && oyakata.quirks.length) {
-    return {
-      quirks: oyakata.quirks,
-      managerFlags: oyakata.managerFlags ?? {
-        welfareHawk: false,
-        disciplineHawk: false,
-        publicityHawk: false,
-        nepotist: false,
-      },
-    };
-  }
-
-  const rng = rngForWorld(world, "oyakataPersona", oyakata.id);
-
-  const baseCount =
-    oyakata.archetype === "tyrant" || oyakata.archetype === "gambler"
-      ? QUIRK_COUNT_HIGH
-      : QUIRK_COUNT_BASE;
-  const quirkIds = pickUnique(rng, QUIRK_IDS, baseCount);
-
-  // Hydrate quirk labels via BardEngine
-  const quirkLabels = quirkIds.map((id) => BardEngine.resolve(rng, `oyakata.quirks.${id}`).text);
-
-  const flags = {
-    welfareHawk:
-      quirkIds.includes("Welfare Hawk") ||
-      oyakata.traits.compassion >= WELFARE_HAWK_COMPASSION_THRESHOLD,
-    disciplineHawk:
-      quirkIds.includes("Discipline Hawk") ||
-      oyakata.archetype === "tyrant" ||
-      oyakata.traits.tradition >= DISCIPLINE_HAWK_TRADITION_THRESHOLD,
-    publicityHawk:
-      quirkIds.includes("Media Operator") ||
-      oyakata.traits.ambition >= PUBLICITY_HAWK_AMBITION_THRESHOLD,
-    nepotist: quirkIds.includes("Nepotist"),
+export function ensurePersonaForOyakata(_world: WorldState, oyakata: Oyakata): OyakataPersona {
+  // Persona hydration is generation-time immutable since the canonical schema
+  // migration (L1): quirks always exist on a sitting manager. This function is
+  // now a pure derivation of the legacy behavioral flags from canonical inputs
+  // — the C1 folding rules exactly: welfare-hawk keys on welfareSensitivity
+  // >= 0.70, discipline-hawk on governanceDeference >= 0.60 (or the tyrant
+  // archetype, preserved from the legacy rule), publicity/nepotism on the
+  // typed media_operator/nepotist quirks.
+  return {
+    quirks: oyakata.quirks,
+    managerFlags: {
+      welfareHawk:
+        oyakata.quirks.includes("welfare_hawk") || oyakata.traits.welfareSensitivity >= 0.7,
+      disciplineHawk:
+        oyakata.quirks.includes("discipline_hawk") || oyakata.traits.governanceDeference >= 0.6,
+      publicityHawk: oyakata.quirks.includes("media_operator"),
+      nepotist: oyakata.quirks.includes("nepotist"),
+    },
   };
-
-  return { quirks: quirkLabels, managerFlags: flags };
 }
 
 /**
@@ -152,7 +142,7 @@ export function getManagerPersona(world: WorldState, heyaId: string): NPCPersona
   if (!heya || !oyakata) {
     return {
       archetype: "unknown",
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+      traits: NEUTRAL_MANAGER_TRAITS,
       quirks: [],
       flags: { welfareHawk: false, disciplineHawk: false, publicityHawk: false, nepotist: false },
       styleBias: "neutral",
@@ -173,22 +163,23 @@ export function getManagerPersona(world: WorldState, heyaId: string): NPCPersona
     nepotist: Boolean(persona.managerFlags?.nepotist),
   };
 
+  // Mechanical scale conversion (L1): compassion→welfareSensitivity,
+  // risk→riskTolerance, ambition→starBias, all now [0,1]. The legacy
+  // divisors scaled 0–100 inputs; dividing by 120 of a 0–100 value equals
+  // multiplying the [0,1] value by 100/120 — exact equivalence preserved.
   const welfareDiscipline = Math.max(
     0,
     Math.min(
       1,
-      traits.compassion / COMPASSION_WELFARE_DIVISOR +
+      traits.welfareSensitivity * (100 / 120) +
         (flags.welfareHawk ? WELFARE_HAWK_BONUS : 0) -
-        traits.risk / RISK_WELFARE_DIVISOR
+        traits.riskTolerance * (100 / 220)
     )
   );
 
   const riskAppetite = Math.max(
     0,
-    Math.min(
-      1,
-      (traits.risk / 100) * RISK_MULTIPLIER + (traits.ambition / 100) * AMBITION_MULTIPLIER
-    )
+    Math.min(1, traits.riskTolerance * RISK_MULTIPLIER + traits.starBias * AMBITION_MULTIPLIER)
   );
 
   return {
@@ -200,6 +191,6 @@ export function getManagerPersona(world: WorldState, heyaId: string): NPCPersona
     welfareDiscipline,
     riskAppetite,
     perception,
-    mood: (oyakata.mood ?? "content"),
+    mood: oyakata.mood,
   };
 }

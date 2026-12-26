@@ -21,7 +21,12 @@ import { getHeya } from "@/engine/core/queries";
 import { foundStable } from "@/engine/generation/HeyaFactory";
 import { generateFullRikishi } from "@/engine/generation/CandidateBuilder";
 import { enrollInMaezumo } from "@/engine/basho/maezumoPrelims";
-import { rngForWorld } from "@/engine/core/rng";
+import { rngForWorld, rngFromSeed } from "@/engine/core/rng";
+import {
+  generateAnchoredTraits,
+  generateRivalrySensitivity,
+  rollManagerQuirks,
+} from "@/engine/npc/cognition/managerGeneration";
 import { SeededRNG } from "@/engine/core/rng";
 import { stableSort } from "@/engine/utils/sort";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
@@ -135,6 +140,9 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
       birthplaceContext: "japan_domestic",
     })
   );
+  // Canonical trustee generation (L1) — same treatment as the succession
+  // trustee path: generated through the anchored pipeline, not hand-written.
+  const trusteeRng = rngFromSeed(trusteeId, "oyakata", "trustee");
   const trustee: Oyakata = {
     id: trusteeId,
     personId: trusteePersonId,
@@ -144,10 +152,14 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
     age: 45,
     yearsInCharge: 0,
     archetype: "traditionalist",
-    traits: { ambition: 30, patience: 50, risk: 20, tradition: 80, compassion: 50 },
+    traits: generateAnchoredTraits(trusteeRng, "traditionalist"),
+    rivalrySensitivity: generateRivalrySensitivity(trusteeRng, false),
+    quirks: rollManagerQuirks(trusteeRng, "traditionalist"),
+    mood: "content",
     isCaretaker: true,
     tenure: {
       startedYear: world.year,
+      startedWeek: world.calendar?.currentWeek ?? world.week ?? 0,
       bashoServed: 0,
       championships: 0,
       sekitoriProduced: 0,

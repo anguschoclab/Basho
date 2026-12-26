@@ -14,7 +14,8 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
     shikona: "TestShikona",
     age: 55,
     archetype: "traditional",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+    quirks: ["old_school_stickler"],
     yearsInCharge: 10,
     ...overrides,
   } as Oyakata;
@@ -197,8 +198,8 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("publicity hawk during active_basho → NARRATIVE_STRATEGY_SHIFT event", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),
@@ -239,8 +240,8 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("media spotlight event has 'notable' importance", () => {
     const oyakata = makeOyakata({
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 30, compassion: 50 },
-      managerFlags: { publicityHawk: true },
+      traits: { starBias: 0.5, patience: 0.5, riskTolerance: 0.5, identityRigidity: 0.3, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+      quirks: ["media_operator"],
     });
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),

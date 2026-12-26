@@ -41,7 +41,7 @@ export function runWeeklyWorkers(
     complianceCap,
     philosophy: styleProfile?.philosophy,
     styleBias: persona.styleBias,
-    tradition: persona.traits.tradition,
+    tradition: persona.traits.identityRigidity,
     archetype:
       persona.archetype !== "unknown" ? persona.archetype : (oyakata?.archetype ?? "strategist"),
     trainingPhilosophy,
@@ -55,8 +55,8 @@ export function runWeeklyWorkers(
     runwayBand: perception.runwayBand,
     rosterSize: perception.rosterSize,
     rosterStrengthBand: perception.rosterStrengthBand,
-    ambition: persona.traits.ambition,
-    hasSleeperScout: persona.quirks.includes("Sleeper Scout"),
+    ambition: persona.traits.starBias,
+    hasSleeperScout: persona.quirks.includes("sleeper_scout"),
   };
   const scoutingProposal = spawnScoutingWorker(scoutingCtx);
   reasoning.push(scoutingProposal.reason);
@@ -66,14 +66,14 @@ export function runWeeklyWorkers(
     welfareDiscipline: persona.welfareDiscipline,
     styleProfile,
     world,
-    riskTolerance: persona.traits.risk ?? 50,
+    riskTolerance: persona.traits.riskTolerance ?? 50,
   };
   const personnelProposal = spawnPersonnelWorker(personnelCtx);
   reasoning.push(...personnelProposal.reasoning);
 
   const globalCtx: GlobalWorkerContext = {
     heyaId,
-    ambition: persona.traits.ambition,
+    ambition: persona.traits.starBias,
     riskAppetite: persona.riskAppetite,
     perception,
     pendingExhibitions: world.competition.pendingExhibitions || [],

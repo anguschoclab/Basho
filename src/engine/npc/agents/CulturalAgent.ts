@@ -36,7 +36,7 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
   const { world, heya, oyakata } = ctx;
   const reasoning: string[] = [];
   const week = currentWeek(world);
-  const tradition = oyakata.traits?.tradition ?? 50;
+  const tradition = oyakata.traits?.identityRigidity ?? 0.5;
 
   if ((heya.rikishiIds ?? []).length === 0) {
     return {
@@ -44,7 +44,7 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
       reasoning: ["[Culture Agent] No rikishi available for cultural observance"],
     };
   }
-  if (tradition < 25) {
+  if (tradition < 0.25) {
     return {
       shouldAct: false,
       reasoning: ["[Culture Agent] Skeptical oyakata sees no need for ritual expenditure"],
@@ -85,9 +85,9 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
     };
   }
 
-  const strongYakudoshiCase = best.yakudoshi !== "none" && tradition >= 50;
-  const observantCase = tradition >= 45 && best.score >= 80;
-  const backgroundPractice = tradition >= 60 && rng.next() < (tradition >= 80 ? 0.2 : 0.1);
+  const strongYakudoshiCase = best.yakudoshi !== "none" && tradition >= 0.5;
+  const observantCase = tradition >= 0.45 && best.score >= 80;
+  const backgroundPractice = tradition >= 0.6 && rng.next() < (tradition >= 0.8 ? 0.2 : 0.1);
   if (!strongYakudoshiCase && !observantCase && !backgroundPractice) {
     return {
       shouldAct: false,

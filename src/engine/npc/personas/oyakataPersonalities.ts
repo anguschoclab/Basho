@@ -3,12 +3,8 @@
 // Used to generate diverse and believing opponents.
 
 import { rngFromSeed, SeededRNG } from "@/engine/core/rng";
-import type { Oyakata, OyakataArchetype, OyakataTraits, OyakataMood } from "@/engine/types/oyakata";
+import type { Oyakata, OyakataArchetype, OyakataMood } from "@/engine/types/oyakata";
 import {
-  TRAIT_VARIANCE_RANGE,
-  TRAIT_VARIANCE_HALF_RANGE,
-  TRAIT_BLEND_VARIANCE_RANGE,
-  TRAIT_BLEND_VARIANCE_HALF_RANGE,
   LEGENDARY_YOKOZUNA_THRESHOLD,
   LEGENDARY_OZEKI_THRESHOLD,
   LEGENDARY_SANYAKU_THRESHOLD,
@@ -19,76 +15,18 @@ import {
   ESTABLISHED_OZEKI_THRESHOLD,
   ESTABLISHED_SANYAKU_THRESHOLD,
   ESTABLISHED_MAEGASHIRA_THRESHOLD,
-  QUIRK_COUNT_HIGH,
-  QUIRK_COUNT_BASE,
-  MAX_YEARS_IN_CHARGE,
-  WELFARE_HAWK_COMPASSION_THRESHOLD,
-  DISCIPLINE_HAWK_TRADITION_THRESHOLD,
-  PUBLICITY_HAWK_AMBITION_THRESHOLD,
   SAN_YAKU_BOOL_CHANCE,
-  ADAPTABILITY_TRADITION_INVERSE,
+  MAX_YEARS_IN_CHARGE,
   DEFAULT_HEYA_TIER,
 } from "@/constants/engine/npcStrategy";
-
-/** Canonical oyakata archetype identifiers. */
-export const OYAKATA_ARCHETYPES: Record<OyakataArchetype, OyakataTraits> = {
-  traditionalist: {
-    ambition: 50,
-    patience: 80,
-    risk: 20,
-    tradition: 90,
-    compassion: 40,
-  },
-  scientist: {
-    ambition: 70,
-    patience: 60,
-    risk: 40,
-    tradition: 10,
-    compassion: 70,
-  },
-  gambler: {
-    ambition: 90,
-    patience: 20,
-    risk: 90,
-    tradition: 30,
-    compassion: 20,
-  },
-  nurturer: {
-    ambition: 30,
-    patience: 90,
-    risk: 10,
-    tradition: 50,
-    compassion: 95,
-  },
-  tyrant: {
-    ambition: 100,
-    patience: 30,
-    risk: 70,
-    tradition: 80,
-    compassion: 5,
-  },
-  strategist: {
-    ambition: 80,
-    patience: 70,
-    risk: 30,
-    tradition: 40,
-    compassion: 50,
-  },
-  strict: {
-    ambition: 60,
-    patience: 40,
-    risk: 30,
-    tradition: 85,
-    compassion: 10,
-  },
-  indulgent: {
-    ambition: 20,
-    patience: 70,
-    risk: 10,
-    tradition: 30,
-    compassion: 90,
-  },
-};
+import {
+  generateAnchoredTraits,
+  applyCareerInheritance,
+  selectSuccessionArchetype,
+  rollManagerQuirks,
+  generateRivalrySensitivity,
+  type InheritanceEvidence,
+} from "@/engine/npc/cognition/managerGeneration";
 
 const ARCHETYPE_DESCRIPTIONS: Record<OyakataArchetype, string> = {
   traditionalist:
@@ -104,21 +42,6 @@ const ARCHETYPE_DESCRIPTIONS: Record<OyakataArchetype, string> = {
 
 const FORMER_SHIKONA_SUFFIXES = ["yama", "gawa", "fuji", "umi", "kuni", "hime", "maru", "ryu"];
 const FORMER_SHIKONA_PREFIXES = ["Taka", "Waka", "Koto", "Tochi", "Chiyo", "Hoku", "Asa", "Tera"];
-
-export const QUIRK_IDS = [
-  "Old-School Stickler",
-  "Gambler's Instinct",
-  "Welfare Hawk",
-  "Discipline Hawk",
-  "Media Operator",
-  "Sleeper Scout",
-  "Nepotist",
-  "Weight-Cutter",
-  "Keiko Romantic",
-  "Cold Pragmatist",
-  "Family First",
-  "Numbers Guy",
-] as const;
 
 /**
  * Pick unique items from a pool using RNG.
@@ -187,8 +110,12 @@ function generateRankByTier(rng: SeededRNG, tier: number): string {
 }
 
 /**
- * Generates an oyakata persona, optionally inheriting traits and identity from a retiring rikishi.
- * @param rikishiTraits - Optional rikishi traits to inherit from retiring rikishi.
+ * Generates an oyakata persona on the canonical 16-trait schema (C1/C1a).
+ * Career evidence — when supplied by conversion paths — shapes traits through
+ * the same inheritance deltas succession uses (C1b), so careers shape every
+ * manager canonically rather than only promoted insiders.
+ *
+ * @param inheritance - Optional career/predecessor evidence (C1b.2 deltas).
  * @param formerRank - Optional former rank (from retiring rikishi).
  * @param formerShikona - Optional former shikona (from retiring rikishi).
  * @param heyaTier - Optional heya tier for realistic rank distribution.
@@ -199,77 +126,30 @@ export function generateOyakata(
   name: string,
   age: number,
   archetype?: OyakataArchetype,
-  rikishiTraits?: {
-    aggression?: number;
-    experience?: number;
-    adaptability?: number;
-    momentum?: number;
-  },
+  inheritance?: InheritanceEvidence,
   formerRank?: string,
   formerShikona?: string,
   heyaTier?: number
 ): Oyakata {
   const rng = rngFromSeed(id, "oyakata", "personality");
-  // Determine archetype randomly if not provided
-  const keys = Object.keys(OYAKATA_ARCHETYPES) as OyakataArchetype[];
-  const type = archetype || (keys.length ? keys[rng.int(0, keys.length - 1)] : "traditionalist");
 
-  const baseTraits = OYAKATA_ARCHETYPES[type];
+  const type =
+    archetype ??
+    selectSuccessionArchetype(rng, undefined, {
+      injuryProne:
+        inheritance !== undefined &&
+        (inheritance.careerInjuries >= 3 ||
+          inheritance.retiringWithActiveInjury ||
+          inheritance.consecutiveKyujo >= 1),
+      peakIsYokozunaOrOzeki: inheritance?.peakIsYokozunaOrOzeki ?? false,
+      predecessorMajorScandals: inheritance?.predecessorTenure?.majorScandals ?? 0,
+    });
 
-  // Apply small random variance to traits (+/- 10)
-  const vary = (val: number) =>
-    Math.max(
-      0,
-      Math.min(100, val + (rng.next() * TRAIT_VARIANCE_RANGE - TRAIT_VARIANCE_HALF_RANGE))
-    );
+  const anchored = generateAnchoredTraits(rng, type);
+  const traits = inheritance ? applyCareerInheritance(anchored, inheritance) : anchored;
 
-  // If rikishi traits are provided, blend them with archetype traits (50/50 blend)
-  const blend = (base: number, rikishi?: number) => {
-    if (rikishi === undefined) return vary(base);
-    return Math.max(
-      0,
-      Math.min(
-        100,
-        (base + rikishi) / 2 +
-          (rng.next() * TRAIT_BLEND_VARIANCE_RANGE - TRAIT_BLEND_VARIANCE_HALF_RANGE)
-      )
-    );
-  };
-
-  // Map rikishi traits to oyakata traits
-  // aggression -> risk
-  // experience -> patience
-  // adaptability -> tradition (inverse: high adaptability = lower tradition)
-  // momentum -> ambition
-  const traits = {
-    ambition: blend(baseTraits.ambition, rikishiTraits?.momentum),
-    patience: blend(baseTraits.patience, rikishiTraits?.experience),
-    risk: blend(baseTraits.risk, rikishiTraits?.aggression),
-    tradition: blend(
-      baseTraits.tradition,
-      rikishiTraits?.adaptability !== undefined
-        ? ADAPTABILITY_TRADITION_INVERSE - rikishiTraits.adaptability
-        : undefined
-    ),
-    compassion: vary(baseTraits.compassion), // No direct rikishi mapping, keep random
-  };
-
-  // Generate quirks (same logic as ensurePersonaForOyakata)
-  const baseCount = type === "tyrant" || type === "gambler" ? QUIRK_COUNT_HIGH : QUIRK_COUNT_BASE;
-  const quirkIds = pickUnique(rng, QUIRK_IDS, baseCount);
-
-  // Generate manager flags based on quirks and traits
-  const flags = {
-    welfareHawk:
-      quirkIds.includes("Welfare Hawk") || traits.compassion >= WELFARE_HAWK_COMPASSION_THRESHOLD,
-    disciplineHawk:
-      quirkIds.includes("Discipline Hawk") ||
-      type === "tyrant" ||
-      traits.tradition >= DISCIPLINE_HAWK_TRADITION_THRESHOLD,
-    publicityHawk:
-      quirkIds.includes("Media Operator") || traits.ambition >= PUBLICITY_HAWK_AMBITION_THRESHOLD,
-    nepotist: quirkIds.includes("Nepotist"),
-  };
+  const rivalrySensitivity = generateRivalrySensitivity(rng, false);
+  const quirkIds = rollManagerQuirks(rng, type);
 
   // Initialize mood
   const mood: OyakataMood = "content";
@@ -298,8 +178,8 @@ export function generateOyakata(
     age,
     archetype: type,
     traits,
+    rivalrySensitivity,
     quirks: quirkIds,
-    managerFlags: flags,
     mood,
     memory,
     formerShikona: finalFormerShikona,

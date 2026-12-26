@@ -8,7 +8,8 @@ import {
   emitSponsorRecruitmentEvent,
   evaluateSponsorRecruitmentCommon,
 } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
-import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -234,33 +235,33 @@ describe("countSponsors", () => {
   });
 });
 
-describe("calculateRunwayMonths", () => {
-  it("computes funds divided by monthly burn (rikishi + facilities)", () => {
-    // burn = 2 * 150_000 + avg(60,30,60)=50 * 9_000 = 300_000 + 450_000 = 750_000
+describe("calculateRunwayMonths — exact canonical truth (L1)", () => {
+  it("matches the canonical calculateHeyaWeeklyFinances derivation exactly", () => {
     const heya = createHeyaFixture("h1", {
       funds: 3_900_000,
       rikishiIds: ["r1", "r2"],
       facilities: { training: 60, recovery: 30, nutrition: 60 },
     });
-    expect(calculateRunwayMonths(heya)).toBeCloseTo(5.2);
+    const world = createWorldFixture();
+    world.heyas.set("h1", heya);
+    world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "h1" }));
+    world.rikishi.set("r2", createRikishiFixture("r2", { heyaId: "h1" }));
+    const canonical = calculateHeyaWeeklyFinances(world.heyas.get("h1")!, world);
+    const expected = canonical.totalBurn * 4 > 0 ? 3_900_000 / (canonical.totalBurn * 4) : 999;
+    expect(calculateRunwayMonths(world, heya)).toBe(expected);
   });
 
-  it("returns 0 when monthly burn is zero (empty roster, zero facilities)", () => {
-    const heya = createHeyaFixture("h1", {
-      funds: 5_000_000,
-      rikishiIds: [],
-      facilities: { training: 0, recovery: 0, nutrition: 0 },
-    });
-    expect(calculateRunwayMonths(heya)).toBe(0);
-  });
 
-  it("returns 0 when the heya has no funds", () => {
+  it("returns 0 when the heya has no funds and positive burn", () => {
     const heya = createHeyaFixture("h1", {
       funds: 0,
       rikishiIds: ["r1"],
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
-    expect(calculateRunwayMonths(heya)).toBe(0);
+    const world = createWorldFixture();
+    world.heyas.set("h1", heya);
+    world.rikishi.set("r1", createRikishiFixture("r1", { heyaId: "h1" }));
+    expect(calculateRunwayMonths(world, heya)).toBe(0);
   });
 });
 
@@ -502,18 +503,23 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     relationshipStrength: 3 as const,
   };
 
-  function heyaWithFunds(funds: number): Heya {
-    return createHeyaFixture("h1", {
+  function heyaWithFunds(world: WorldState, funds: number): Heya {
+    // Exact-truth migration: the canonical assessment reads world.heyas —
+    // a detached fixture heya is invisible to it, so tests register here.
+    const heya = createHeyaFixture("h1", {
       funds,
       rikishiIds: ["r1"],
       facilities: { training: 50, recovery: 50, nutrition: 50 },
     });
+    world.heyas.set("h1", heya);
+    return heya;
   }
 
   it("returns an empty impact when the sponsor pool is missing", () => {
+    const bareWorld = createWorldFixture();
     const impact = evaluateSponsorRecruitmentCommon(
-      createWorldFixture(),
-      heyaWithFunds(50_000_000),
+      bareWorld,
+      heyaWithFunds(bareWorld, 50_000_000),
       oyakata,
       config
     );
@@ -523,11 +529,11 @@ describe("evaluateSponsorRecruitmentCommon", () => {
 
   it("runway-blocked heya can still sign cheap local tiers (T0/T1 escape valve)", () => {
     const world = worldWithSponsors([makeSponsor("s1", { tier: "T1" })]);
-    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(100), oyakata, config);
+    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(world, 100), oyakata, config);
     // funds 100 fails the 6-month runway but T1 is exempt; cash gate for T1
     // is 150k though — 100 can't cover it, so use just enough funds:
     const world2 = worldWithSponsors([makeSponsor("s1", { tier: "T1" })]);
-    const heya = heyaWithFunds(200_000);
+    const heya = heyaWithFunds(world2, 200_000);
     // burn for this small heya must still fail the runway for the test to mean anything;
     // with tiny roster burn ≈ 200k/6mo means runway is marginal — assert empirically
     const impact2 = evaluateSponsorRecruitmentCommon(world2, heya, oyakata, config);
@@ -536,13 +542,13 @@ describe("evaluateSponsorRecruitmentCommon", () => {
 
   it("runway-blocked heya still cannot sign T2+ corporate courtship", () => {
     const world = worldWithSponsors([makeSponsor("s1", { tier: "T2" })]);
-    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(100), oyakata, config);
+    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(world, 100), oyakata, config);
     expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 
   it("does nothing when runway is below the threshold", () => {
     const world = worldWithSponsors([makeSponsor("s1")]);
-    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(100), oyakata, config);
+    const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(world, 100), oyakata, config);
     expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
     expect(impact.events ?? []).toHaveLength(0);
   });
@@ -586,7 +592,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     const world = worldWithSponsors([related, s2]); // countSponsors = 2 >= threshold 2
     const impact = evaluateSponsorRecruitmentCommon(
       world,
-      heyaWithFunds(50_000_000),
+      heyaWithFunds(world, 50_000_000),
       oyakata,
       config
     );
@@ -597,7 +603,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     const world = worldWithSponsors([makeSponsor("s1", { active: false })]);
     const impact = evaluateSponsorRecruitmentCommon(
       world,
-      heyaWithFunds(50_000_000),
+      heyaWithFunds(world, 50_000_000),
       oyakata,
       config
     );
@@ -608,7 +614,11 @@ describe("evaluateSponsorRecruitmentCommon", () => {
   it("charges the tier-scaled recruitment cost, same as the player path", () => {
     // Parity pin: recruitSponsor (player) deducts SPONSOR_RECRUITMENT_COSTS[tier];
     // the NPC path must pay the same. T2 cost is 400k.
-    const heya = heyaWithFunds(50_000_000);
+    const heya = createHeyaFixture("h1", {
+      funds: 50_000_000,
+      rikishiIds: ["r1"],
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+    });
     const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
     const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
     const updatedHeya = impact.entities?.heyaUpdates?.get("h1");
@@ -620,7 +630,11 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     // stable whose liquid funds are below the courtship fee cannot sign.
     // Tiny roster → burn small enough that 300k clears the 6-month runway
     // while falling short of the T2 400k fee.
-    const heya = heyaWithFunds(300_000);
+    const heya = createHeyaFixture("h1", {
+      funds: 300_000,
+      rikishiIds: ["r1"],
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+    });
     const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
     const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
     expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
@@ -628,7 +642,11 @@ describe("evaluateSponsorRecruitmentCommon", () => {
   });
 
   it("recruits the highest-prestigeAffinity eligible sponsor and emits the event", () => {
-    const heya = heyaWithFunds(50_000_000);
+    const heya = createHeyaFixture("h1", {
+      funds: 50_000_000,
+      rikishiIds: ["r1"],
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+    });
     const world = worldWithSponsors(
       [
         makeSponsor("s-low", { prestigeAffinity: 10 }),
@@ -656,7 +674,11 @@ describe("evaluateSponsorRecruitmentCommon", () => {
   });
 
   it("falls back to the default reasoning when getReasoning is absent", () => {
-    const heya = heyaWithFunds(50_000_000);
+    const heya = createHeyaFixture("h1", {
+      funds: 50_000_000,
+      rikishiIds: ["r1"],
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+    });
     const world = worldWithSponsors([makeSponsor("s1")], [], {
       heyas: new Map([["h1", heya]]),
     });

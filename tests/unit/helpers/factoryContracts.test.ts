@@ -256,16 +256,16 @@ describe("canonical factory type-shape contracts", () => {
 
   it("engine mockOyakata produces the persistent Oyakata shape and deep-merges traits", () => {
     const oyakata = createOyakataFixture("oy-nested", {
-      traits: { ambition: 80 },
+      traits: { starBias: 0.8, riskTolerance: 0.5, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, identityRigidity: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5, welfareSensitivity: 0.5 },
     });
 
     expect(oyakata.id).toBe("oy-nested");
     expect(oyakata.heyaId).toBeTruthy();
     expect(oyakata.name).toBeTruthy();
     expect(oyakata.shikona).toBeTruthy();
-    expect(oyakata.traits.ambition).toBe(80);
-    expect(oyakata.traits.patience).toBe(50);
-    expect(oyakata.traits.compassion).toBe(50);
+    expect(oyakata.traits.starBias).toBe(0.8);
+    expect(oyakata.traits.patience).toBe(0.5);
+    expect(oyakata.traits.welfareSensitivity).toBe(0.5);
   });
 
   it("mockKeshoMawashi produces required identity fields and a schema-valid creation stamp", () => {

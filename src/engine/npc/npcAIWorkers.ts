@@ -74,7 +74,7 @@ export interface PersonnelWorkerContext {
   styleProfile?: OyakataStyleProfile;
   world: WorldState;
   pendingExhibitions?: PendingExhibition[];
-  riskTolerance?: number; // oyakata.traits.risk (0-100)
+  riskTolerance?: number; // oyakata.traits.riskTolerance (0-100)
 }
 
 export interface GlobalWorkerContext {
@@ -321,7 +321,7 @@ export function spawnGlobalWorker(ctx: GlobalWorkerContext): GlobalWorkerResult 
     rankMet = hasIdx >= reqIdx;
   }
 
-  if (rankMet && (ctx.ambition > 40 || invitation.prestige > 50)) {
+  if (rankMet && (ctx.ambition > 0.4 || invitation.prestige > 50)) {
     reasoning.push(
       `[Global Worker] Accepting ${invitation.region} exhibition for ${bestRikishi.shikona} (Style Match: ${invitation.dominantStyle === ctx.perception.styleBias})`
     );

@@ -54,25 +54,19 @@ function enforceMaxIntensity(
 
 function enforceMinReserve(
   finance: FinanceAgentResult,
-  perception: PerceptionSnapshot,
+  exactRunwayMonths: number,
   months: number,
   reasoning: string[]
 ): void {
-  const runwayBands: Record<string, number> = {
-    desperate: 0,
-    critical: 3,
-    tight: 6,
-    comfortable: 12,
-    secure: 24,
-  };
-  const currentMonths = runwayBands[perception.runwayBand] ?? 12;
-  if (currentMonths < months && finance.riskLevel !== "conservative") {
+  // C2 rule 4: the hardcoded band→months table is deleted — min_reserve plan
+  // constraints interpret against exact canonical runwayMonths directly.
+  if (exactRunwayMonths < months && finance.riskLevel !== "conservative") {
     finance.riskLevel = "conservative";
     finance.shouldBuildReserves = true;
     finance.shouldBuyMyoseki = false;
     finance.shouldInvestInFacilities = false;
     reasoning.push(
-      `[Plan Constraint] Forced conservative reserves: runway ${currentMonths}m < target ${months}m.`
+      `[Plan Constraint] Forced conservative reserves: runway ${exactRunwayMonths}m < target ${months}m.`
     );
   }
 }
@@ -131,7 +125,7 @@ function boostRecruitment(
 export function applyPlanConstraints(
   plan: AIPlan,
   input: CoordinationInput,
-  perception: PerceptionSnapshot,
+  exactRunwayMonths: number,
   reasoning: string[]
 ): void {
   reasoning.push(`[Strategic Plan] Active plan: ${plan.planId}`);
@@ -150,7 +144,7 @@ export function applyPlanConstraints(
         );
         break;
       case "min_reserve":
-        enforceMinReserve(input.financeResult, perception, Number(constraint.value), reasoning);
+        enforceMinReserve(input.financeResult, exactRunwayMonths, Number(constraint.value), reasoning);
         break;
       case "avoid_rival":
         if (constraint.value === true) {

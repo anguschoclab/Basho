@@ -59,8 +59,8 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     const ctx = makeCtx(
       { politicalCapital: 50 },
       {
-        traits: { ambition: 85, patience: 30, risk: 75, tradition: 30, compassion: 20 },
-        temperament: "Vindictive",
+        traits: { starBias: 0.85, patience: 0.3, riskTolerance: 0.75, identityRigidity: 0.3, welfareSensitivity: 0.2, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+        rivalrySensitivity: 0.9,
       }
     );
     // Add rival heya to world
@@ -78,7 +78,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
       { scandalScore: 8, politicalCapital: 20 },
       {
         archetype: "traditionalist",
-        traits: { ambition: 30, patience: 70, risk: 30, tradition: 80, compassion: 50 },
+        traits: { starBias: 0.3, patience: 0.7, riskTolerance: 0.3, identityRigidity: 0.8, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }
     );
     const impact = evaluateGovernanceStrategy(ctx);

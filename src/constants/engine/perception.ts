@@ -112,10 +112,10 @@ export const META_CONFIRMATIONS_REQUIRED: Record<string, number> = {
 };
 
 /** Identity rigidity threshold enabling counter-meta posture (canon §11). */
-export const META_COUNTER_RIGIDITY_TRADITION = 60;
+export const META_COUNTER_RIGIDITY_TRADITION = 0.6;
 
 /** Quirks that enable counter-meta posture independent of traits (§11). */
-export const META_COUNTER_QUIRKS = new Set(["Old-School Stickler", "Cold Pragmatist"]);
+export const META_COUNTER_QUIRKS: ReadonlySet<import("@/engine/types/oyakata").ManagerQuirkId> = new Set(["old_school_stickler", "cold_pragmatist"]);
 
 /** Bid multiplier bonus applied when a candidate matches the family bias. */
 export const META_BID_FAMILY_BONUS = 0.3;

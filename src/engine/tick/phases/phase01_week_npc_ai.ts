@@ -45,7 +45,6 @@ import {
   collectManagementDecisionEvents,
   collectStrategyShiftEvents,
 } from "@/engine/tick/phases/npc_ai/index";
-import { ensurePersonaForOyakata } from "@/engine/npc/personas/NPCPersonaService";
 import { assignMentor } from "@/engine/legacy/lineage";
 import { MentorshipService } from "@/engine/training/MentorshipService";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
@@ -187,11 +186,10 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
     const oyakata = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
 
     if (oyakata) {
-      // Lazily hydrate oyakata persona quirks/flags if not yet assigned
+      // Persona hydration is generation-time immutable since the canonical
+      // schema migration (L1) — no weekly quirk/flag writes remain. Memory
+      // consolidation is the only per-week persona maintenance.
       const nextOya = { ...oyakata };
-      const persona = ensurePersonaForOyakata(world, nextOya);
-      nextOya.quirks = persona.quirks;
-      nextOya.managerFlags = persona.managerFlags;
       nextOya.memory = consolidateOyakataMemoryPure(world, nextOya, perception);
 
       const aiCtx: AIContext = buildAIContext(
