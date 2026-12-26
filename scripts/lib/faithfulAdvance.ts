@@ -35,16 +35,48 @@ export function concludeBashoIfOver(w: WorldState): WorldState {
  * conclusion, no interactive halts. Chunked through advanceWithGates' 500-day
  * cap. Unlike runHoliday this does NOT stop at active_basho entry — long-horizon
  * probes need to play through tournaments, not wait at their gates.
+ *
+ * `opts.onDay` — read-only measurement observer, invoked exactly once per
+ * advanced day after advanceOneDay and the canonical concludeBashoIfOver
+ * transform, before the next day begins. The observer must not mutate
+ * world/RNG state; observer exceptions abort the caller as instrumentation
+ * failure rather than being swallowed.
+ *
+ * Freeze guard: `advanceOneDay` early-returns the unchanged world when
+ * `world.gameOver` is set — the day is NOT consumed — but advanceWithGates
+ * still counts the iteration and fires onProgress. A frozen world would
+ * therefore produce repeated callbacks with identical state and silently
+ * corrupt daily-resolution measurement. The guard below validates forward
+ * progress on every invocation — whether or not the caller supplied an
+ * observer — and throws an instrumentation error unless each advanced day's
+ * dayIndexGlobal is exactly previous + 1. It fires before the probe's own
+ * callback runs, and catches any future freeze mode as well.
  */
-export function advanceDaysFaithful(world: WorldState, days: number): WorldState {
+export function advanceDaysFaithful(
+  world: WorldState,
+  days: number,
+  opts?: { onDay?: (world: WorldState) => void }
+): WorldState {
   let current = world;
   let remaining = days;
+  let lastDayIndex = world.dayIndexGlobal;
   while (remaining > 0) {
     const chunk = Math.min(remaining, 490);
     const result = advanceWithGates(current, {
       maxDays: chunk,
       autonomous: true,
       transformWorld: concludeBashoIfOver,
+      onProgress: (_daysAdvanced, w) => {
+        if (w.dayIndexGlobal !== lastDayIndex + 1) {
+          throw new Error(
+            `faithfulAdvance instrumentation failure: frozen or non-incrementing world — ` +
+              `dayIndexGlobal ${w.dayIndexGlobal}, expected ${lastDayIndex + 1} ` +
+              `(gameOver freeze or pipeline halt consumes no day)`
+          );
+        }
+        lastDayIndex = w.dayIndexGlobal;
+        opts?.onDay?.(w);
+      },
     });
     current = result.world;
     // Safety: if the loop somehow cannot advance (halted every day), break

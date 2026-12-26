@@ -24,6 +24,18 @@ import type { Id } from "@/engine/types/common";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 
+/**
+ * T0 measurement instrumentation — monotonic in-process counter of
+ * drift-initiated regime shifts per heya. Purely observational: no feedback
+ * into simulation logic, no world state, no RNG, no save shape (the same
+ * precedent as WELFARE_DIAG in tick/phases/welfare/transitions.ts).
+ * Consumers treat values as monotonic counts across the process lifetime.
+ *
+ *   `regime_shift_initiated::<heyaId>` — a basho-feedback drift crossing
+ *   initiated a one-step culture regime transition for this heya
+ */
+export const TRAINING_CULTURE_DIAG: Record<string, number> = {};
+
 export function accumulateTrainingCultureFeedback(
   world: WorldState,
   basho: BashoState,
@@ -77,6 +89,8 @@ export function accumulateTrainingCultureFeedback(
     builder.updateHeya(heya.id, { trainingPhilosophy: next });
 
     if (regimeShiftInitiated) {
+      TRAINING_CULTURE_DIAG[`regime_shift_initiated::${heya.id}`] =
+        (TRAINING_CULTURE_DIAG[`regime_shift_initiated::${heya.id}`] ?? 0) + 1;
       builder.logEvent(
         "LIFECYCLE_EVENT",
         "narrative",

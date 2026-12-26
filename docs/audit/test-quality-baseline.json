@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1459
+    "fileCount": 1461
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 44,
+    "assertionNever": 45,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 30,
     "anyParameter": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 36,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20450,
+    "expectCalls": 20459,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 217
   },
@@ -18819,6 +18819,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/legacy/trainingCultureFeedback.diag.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 1,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/legacy/trainingCultureWiring.test.ts": {
       "assertionAny": 0,
       "assertionNever": 3,
@@ -33194,6 +33217,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/scripts/faithfulAdvance.observer.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 6,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/scripts/perf-gate-check.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -33586,5 +33632,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-25T21:07:40.789Z"
+  "generatedAt": "2026-12-26T17:11:59.411Z"
 }
