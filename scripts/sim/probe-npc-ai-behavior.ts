@@ -1,0 +1,413 @@
+/**
+ * probe-npc-ai-behavior.ts
+ * ========================
+ * NPC Manager Cognition Upgrade — L0 baseline measurement harness.
+ *
+ * Runs seeded NPC-only autosim horizons and measures the CURRENT decision
+ * architecture against the binding artifact schema (lib/npcProbeSchema.ts):
+ * plan lifecycles, execution domains, contradictory postures, recruitment
+ * channels, financial rescue behavior, rivalry handling, rotation cost.
+ *
+ * Measurement architecture:
+ *   - chained 1-basho runAutoSim calls (the repo's accepted chaining pattern);
+ *     events are scanned incrementally per basho with id-dedupe because the
+ *     live event log is a rolling 10k cap (~6.3k events/basho).
+ *   - internal decision points that leave no world-state trace are counted by
+ *     the non-behavioral telemetry in src/engine/npc/decisionDiagnostics.ts
+ *     plus the pre-existing INTAKE_DIAG counters in TalentPoolNPCRecruitment.
+ *   - plan lifecycle metrics derive from final-world oyakata memory
+ *     (planHistory is uncapped; decisionHistory is capped at 52 entries, so
+ *     statusQuoShare is a trailing-year ratio — representative by design).
+ *
+ * Usage:
+ *   bun scripts/sim/probe-npc-ai-behavior.ts [--seeds alpha,beta,gamma] [--years 5] [--out path]
+ *   bun scripts/sim/probe-npc-ai-behavior.ts --self-check   # determinism proof: 2 identical runs
+ */
+
+import { execSync } from "node:child_process";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { runAutoSim } from "@/engine/simulation/AutoSimService";
+import type { WorldState } from "@/engine/types/world";
+import type { EngineEvent } from "@/engine/types/events";
+import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
+import { NPC_DECISION_DIAG, resetNpcDecisionDiag } from "@/engine/npc/decisionDiagnostics";
+import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
+import {
+  NPC_PROBE_SCHEMA_VERSION,
+  createEmptySeedMetrics,
+  validateNpcProbeArtifact,
+  evaluateAssertion,
+  type NpcProbeArtifact,
+  type NpcProbeSeedMetrics,
+  type NpcProbeAssertion,
+  type NpcProbeAssertionOp,
+} from "./lib/npcProbeSchema";
+
+const { BardEngine } = await import("@/engine/bard/BardEngine");
+await BardEngine.loadDomains();
+
+// === Args =====================================================================
+
+interface ProbeArgs {
+  seeds: string[];
+  years: number;
+  out?: string;
+  selfCheck: boolean;
+}
+
+function parseArgs(): ProbeArgs {
+  const args = process.argv.slice(2);
+  const out: ProbeArgs = {
+    seeds: ["npc-cognition-alpha", "npc-cognition-beta", "npc-cognition-gamma"],
+    years: 5,
+    selfCheck: false,
+  };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--seeds") out.seeds = args[++i].split(",");
+    else if (args[i] === "--years") out.years = Number(args[++i]);
+    else if (args[i] === "--out") out.out = args[++i];
+    else if (args[i] === "--self-check") out.selfCheck = true;
+  }
+  if (out.selfCheck) {
+    out.seeds = ["npc-cognition-selfcheck"];
+    out.years = 1;
+  }
+  return out;
+}
+
+// === Measurement helpers ======================================================
+
+function computeGini(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const n = sorted.length;
+  // Gini for distributions that include negative funds: shift by the minimum
+  // so the measure stays in [0,1]-ish — documented baseline approximation.
+  const min = sorted[0];
+  const shifted = min < 0 ? sorted.map((v) => v - min) : sorted;
+  const shiftedSum = shifted.reduce((a, b) => a + b, 0);
+  if (shiftedSum === 0) return 0;
+  let weighted = 0;
+  for (let i = 0; i < n; i++) weighted += (i + 1) * shifted[i];
+  return (2 * weighted) / (n * shiftedSum) - (n + 1) / n;
+}
+
+interface SeedAccumulator {
+  metrics: NpcProbeSeedMetrics;
+  /** heyaKey `${heyaId}|${year}|${week}` → domains executed that week. */
+  weeklyDomains: Map<string, Set<string>>;
+  signingBidSum: number;
+  giniSamples: number[];
+  foreignOccupancySamples: number[];
+  pairCountSamples: number[];
+  moodCensus: Record<string, number>;
+}
+
+function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
+  const m = acc.metrics;
+  const data = (e.data ?? {}) as Record<string, unknown>;
+
+  if (e.type === "NPC_MANAGER_DECISION") {
+    if (typeof data.domain === "string") {
+      const domain = data.domain;
+      m.actionMetrics.executionsByDomain[domain] =
+        (m.actionMetrics.executionsByDomain[domain] ?? 0) + 1;
+      if (typeof data.heyaId === "string") {
+        const key = `${data.heyaId}|${e.year}|${e.week}`;
+        const set = acc.weeklyDomains.get(key) ?? new Set<string>();
+        set.add(domain);
+        acc.weeklyDomains.set(key, set);
+      }
+      if (domain === "rivalry") m.rivalryMetrics.escalations += 1;
+    }
+    if (typeof data.candidateId === "string") {
+      m.recruitmentMetrics.npcSigningsTotal += 1;
+      if (typeof data.bidAmount === "number") acc.signingBidSum += data.bidAmount;
+    }
+    return;
+  }
+
+  if (e.type === "FINANCIAL_ALERT") {
+    if (data.incident === "association_bridge_grant") m.financeMetrics.rescueEventsByType.bridge_grant += 1;
+    else if (data.incident === "emergency_sponsor_drive") m.financeMetrics.rescueEventsByType.sponsor_drive += 1;
+    else if (data.incident === "loan_issued") m.financeMetrics.insolvencyEvents += 1;
+    return;
+  }
+
+  if (e.type === "GOVERNANCE_RULING") {
+    if (data.incident === "faction_appeal") m.financeMetrics.rescueEventsByType.faction_appeal += 1;
+    else if (data.incident === "stable_merger") m.financeMetrics.mergers += 1;
+    else if (data.incident === "cumulative_scandal_closure") m.financeMetrics.closures += 1;
+    return;
+  }
+}
+
+function sampleState(acc: SeedAccumulator, world: WorldState): void {
+  const funds: number[] = [];
+  let foreignOccupied = 0;
+  let heyaCount = 0;
+  for (const heya of world.heyas.values()) {
+    heyaCount += 1;
+    funds.push(heya.funds);
+    let hasForeign = false;
+    for (const rid of heya.rikishiIds ?? []) {
+      const r = world.rikishi.get(rid);
+      if (r && countsAsForeign(r, world.year)) {
+        hasForeign = true;
+        break;
+      }
+    }
+    if (hasForeign) foreignOccupied += 1;
+  }
+  acc.giniSamples.push(computeGini(funds));
+  acc.foreignOccupancySamples.push(heyaCount > 0 ? foreignOccupied / heyaCount : 0);
+  acc.pairCountSamples.push(Object.keys(world.narrative?.rivalriesState?.pairs ?? {}).length);
+}
+
+function analyzeMemory(acc: SeedAccumulator, world: WorldState): void {
+  const m = acc.metrics;
+  const agesByPlan = new Map<string, number[]>();
+  let decisionEntries = 0;
+  let statusQuoEntries = 0;
+
+  for (const oyakata of world.oyakata.values()) {
+    const memory = oyakata.memory;
+    if (!memory) continue;
+
+    for (const h of memory.planHistory ?? []) {
+      m.planMetrics.startsByPlanId[h.planId] = (m.planMetrics.startsByPlanId[h.planId] ?? 0) + 1;
+      if (h.outcome === "success" || h.outcome === "partial") {
+        m.planMetrics.completionsByPlanId[h.planId] =
+          (m.planMetrics.completionsByPlanId[h.planId] ?? 0) + 1;
+      } else if (h.outcome === "abandoned") {
+        m.planMetrics.abandonsByPlanId[h.planId] =
+          (m.planMetrics.abandonsByPlanId[h.planId] ?? 0) + 1;
+      }
+      if (h.endedWeek !== undefined) {
+        const list = agesByPlan.get(h.planId) ?? [];
+        list.push(h.endedWeek - h.startedWeek);
+        agesByPlan.set(h.planId, list);
+      }
+    }
+    if (memory.activePlan) {
+      const pid = memory.activePlan.planId;
+      m.planMetrics.startsByPlanId[pid] = (m.planMetrics.startsByPlanId[pid] ?? 0) + 1;
+    }
+
+    for (const d of memory.decisionHistory ?? []) {
+      decisionEntries += 1;
+      if (d.planId === "status_quo") statusQuoEntries += 1;
+    }
+
+    m.cognitionMetrics.observationsWritten += memory.observations?.length ?? 0;
+    const mood = oyakata.mood ?? "content";
+    acc.moodCensus[mood] = (acc.moodCensus[mood] ?? 0) + 1;
+  }
+
+  m.planMetrics.statusQuoShare = decisionEntries > 0 ? statusQuoEntries / decisionEntries : 0;
+  for (const [planId, ages] of agesByPlan) {
+    if (ages.length >= 2) {
+      m.planMetrics.meanPlanAgeAtReplanWeeks[planId] =
+        ages.reduce((a, b) => a + b, 0) / ages.length;
+    }
+  }
+}
+
+function mergeTelemetry(acc: SeedAccumulator): void {
+  const m = acc.metrics;
+  let cooldownBlocks = 0;
+  let reserveBlocks = 0;
+  for (const [key, n] of Object.entries(NPC_DECISION_DIAG)) {
+    if (key.startsWith("cooldown_block:")) cooldownBlocks += n;
+    else if (key.startsWith("reserve_block:")) reserveBlocks += n;
+    else if (key === "stall_penalty") m.planMetrics.stallPenaltyEvents = n;
+    else if (key === "rotation_skip") m.cognitionMetrics.rotationSkips = n;
+    else if (key === "focus_rival_target") m.rivalryMetrics.targetTypeConfusionEvents = n;
+    else if (key === "myoseki_collision") m.actionMetrics.monthlyWeeklySpendCollisions = n;
+  }
+  m.actionMetrics.cooldownBlocks = cooldownBlocks;
+  m.actionMetrics.reserveBlocks = reserveBlocks;
+
+  const backfill = INTAKE_DIAG["sign_backfill"] ?? 0;
+  const organic = INTAKE_DIAG["sign_organic"] ?? 0;
+  const totalSigns = backfill + organic;
+  m.recruitmentMetrics.systemBackfillShare = totalSigns > 0 ? backfill / totalSigns : 0;
+}
+
+function finalize(acc: SeedAccumulator): void {
+  const m = acc.metrics;
+  // Contradictory postures: rescue + discretionary spend co-executing in the
+  // same heya-week (the baseline architecture has no shared portfolio).
+  let contradictions = 0;
+  for (const domains of acc.weeklyDomains.values()) {
+    if (
+      domains.has("rescue") &&
+      (domains.has("myoseki") || domains.has("facilities") || domains.has("academy") || domains.has("staff"))
+    ) {
+      contradictions += 1;
+    }
+  }
+  m.actionMetrics.contradictoryPostureEvents = contradictions;
+
+  m.recruitmentMetrics.meanSigningBidYen =
+    m.recruitmentMetrics.npcSigningsTotal > 0
+      ? acc.signingBidSum / m.recruitmentMetrics.npcSigningsTotal
+      : 0;
+
+  const mean = (xs: number[]) => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  m.financeMetrics.meanWealthGini = mean(acc.giniSamples);
+  m.recruitmentMetrics.foreignSlotOccupancyShare = mean(acc.foreignOccupancySamples);
+  m.rivalryMetrics.meanPairsConsideredPerReview = mean(acc.pairCountSamples);
+}
+
+// === Seed runner ==============================================================
+
+function runSeed(seed: string, years: number): SeedAccumulator {
+  resetNpcDecisionDiag();
+  // Zero rather than delete — the counter object is shared module state and
+  // zeroed keys are semantically identical for the probe's delta reads.
+  for (const key of Object.keys(INTAKE_DIAG)) INTAKE_DIAG[key] = 0;
+
+  let world = generateInitialWorld(seed);
+  world = { ...world, playerHeyaId: undefined };
+
+  const acc: SeedAccumulator = {
+    metrics: createEmptySeedMetrics(seed),
+    weeklyDomains: new Map(),
+    signingBidSum: 0,
+    giniSamples: [],
+    foreignOccupancySamples: [],
+    pairCountSamples: [],
+    moodCensus: {},
+  };
+
+  const seenEventIds = new Set<string>();
+  const bashoCount = years * 6;
+  for (let b = 0; b < bashoCount; b++) {
+    const result = runAutoSim(world, {
+      duration: { type: "basho", count: 1 },
+      stopConditions: [],
+      verbosity: "minimal",
+      delegationPolicy: "balanced",
+      observerMode: true,
+    });
+    world = result.finalWorld;
+
+    for (const e of world.narrative?.events?.log ?? []) {
+      if (seenEventIds.has(e.id)) continue;
+      seenEventIds.add(e.id);
+      processEvent(acc, e);
+    }
+    sampleState(acc, world);
+    if ((b + 1) % 6 === 0) {
+      console.log(`  seed=${seed} year ${(b + 1) / 6}/${years} done`);
+    }
+  }
+
+  analyzeMemory(acc, world);
+  mergeTelemetry(acc);
+  finalize(acc);
+  return acc;
+}
+
+// === Artifact =================================================================
+
+function gitCommit(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcProbeAssertion[] {
+  // Baseline-invariant documentation assertions. These pin what the CURRENT
+  // architecture is known to be incapable of (wakeups, scouting missions,
+  // mood movement) so later lanes visibly move the needle.
+  const spec: Array<{ key: string; op: NpcProbeAssertionOp; value: unknown }> = [];
+  for (let i = 0; i < artifact.perSeed.length; i++) {
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.wakeups`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.moodTransitionEvents`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.recruitmentMetrics.scoutMissionsDispatched`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.recruitmentMetrics.npcSigningsTotal`, op: "gt", value: 0 });
+  }
+  return spec.map((s) => ({
+    ...s,
+    pass: evaluateAssertion(artifact, s.key, s.op, s.value),
+  }));
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs();
+
+  if (args.selfCheck) {
+    console.log("self-check: running identical 1-year probe twice");
+    const a = runSeed(args.seeds[0], args.years);
+    const b = runSeed(args.seeds[0], args.years);
+    const ja = JSON.stringify(a.metrics);
+    const jb = JSON.stringify(b.metrics);
+    if (ja !== jb) {
+      let idx = 0;
+      while (idx < Math.min(ja.length, jb.length) && ja[idx] === jb[idx]) idx++;
+      console.error(`SELF-CHECK FAIL — probe metrics diverge at byte ${idx}`);
+      console.error(`  run1: ...${ja.slice(Math.max(0, idx - 80), idx + 80)}...`);
+      console.error(`  run2: ...${jb.slice(Math.max(0, idx - 80), idx + 80)}...`);
+      process.exit(1);
+    }
+    console.log("SELF-CHECK PASS — probe metrics byte-identical across double run");
+    return;
+  }
+
+  const t0 = Date.now();
+  const perSeed: NpcProbeSeedMetrics[] = [];
+  const censuses: Record<string, number>[] = [];
+  for (const seed of args.seeds) {
+    console.log(`seed ${seed}: ${args.years} years`);
+    const acc = runSeed(seed, args.years);
+    perSeed.push(acc.metrics);
+    censuses.push(acc.moodCensus);
+  }
+
+  const base = {
+    schemaVersion: NPC_PROBE_SCHEMA_VERSION,
+    generatedAt: new Date().toISOString(),
+    gitCommit: gitCommit(),
+    seeds: args.seeds,
+    horizonYears: args.years,
+    perSeed,
+  };
+  const artifact: NpcProbeArtifact = { ...base, assertions: buildAssertions(base) };
+
+  const validation = validateNpcProbeArtifact(artifact);
+  if (!validation.valid) {
+    console.error("artifact failed schema validation:");
+    for (const e of validation.errors) console.error(`  ${e}`);
+    process.exit(1);
+  }
+
+  const outPath = args.out ?? "docs/audit/npc-ai-behavior-baseline.json";
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify(artifact, null, 2));
+
+  const failedAssertions = artifact.assertions.filter((a) => !a.pass);
+  console.log(`\nwrote ${outPath} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  console.log(`mood census per seed: ${JSON.stringify(censuses)}`);
+  for (const m of perSeed) {
+    console.log(
+      `  ${m.seed}: signings=${m.recruitmentMetrics.npcSigningsTotal} backfillShare=${m.recruitmentMetrics.systemBackfillShare.toFixed(2)} ` +
+        `statusQuo=${m.planMetrics.statusQuoShare.toFixed(2)} contradictions=${m.actionMetrics.contradictoryPostureEvents} ` +
+        `rotationSkips=${m.cognitionMetrics.rotationSkips} stalls=${m.planMetrics.stallPenaltyEvents} ` +
+        `confusion=${m.rivalryMetrics.targetTypeConfusionEvents} gini=${m.financeMetrics.meanWealthGini.toFixed(2)}`
+    );
+  }
+  if (failedAssertions.length > 0) {
+    console.log(`assertions FAILED: ${failedAssertions.length}/${artifact.assertions.length}`);
+    for (const a of failedAssertions) console.log(`  ${a.key} ${a.op} ${JSON.stringify(a.value)}`);
+  } else {
+    console.log(`all ${artifact.assertions.length} baseline-invariant assertions pass`);
+  }
+}
+
+await main();

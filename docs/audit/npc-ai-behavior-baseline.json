@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T17:24:53.040Z",
+  "gitCommit": "c17eefc14",
+  "seeds": [
+    "npc-cognition-alpha",
+    "npc-cognition-beta",
+    "npc-cognition-gamma"
+  ],
+  "horizonYears": 5,
+  "perSeed": [
+    {
+      "seed": "npc-cognition-alpha",
+      "planMetrics": {
+        "startsByPlanId": {
+          "rivalry_suppression": 448,
+          "faction_ascension": 64,
+          "talent_pipeline": 298,
+          "recruitment_blitz": 372,
+          "yusho_defense": 16,
+          "kadoban_survival": 15,
+          "yokozuna_push": 38,
+          "rebuilding": 290,
+          "financial_consolidation": 172,
+          "status_quo": 894
+        },
+        "completionsByPlanId": {
+          "rivalry_suppression": 329,
+          "talent_pipeline": 68,
+          "recruitment_blitz": 91,
+          "kadoban_survival": 12,
+          "yokozuna_push": 1,
+          "rebuilding": 33,
+          "status_quo": 875,
+          "financial_consolidation": 56
+        },
+        "abandonsByPlanId": {
+          "rivalry_suppression": 112,
+          "faction_ascension": 62,
+          "recruitment_blitz": 272,
+          "talent_pipeline": 223,
+          "yusho_defense": 15,
+          "yokozuna_push": 35,
+          "rebuilding": 254,
+          "financial_consolidation": 107,
+          "kadoban_survival": 2
+        },
+        "meanPlanAgeAtReplanWeeks": {
+          "rivalry_suppression": 4.900226757369614,
+          "faction_ascension": 6.67741935483871,
+          "talent_pipeline": 4.9243986254295535,
+          "recruitment_blitz": 5.110192837465565,
+          "yusho_defense": 6.8,
+          "kadoban_survival": 8.714285714285714,
+          "yokozuna_push": 3.2777777777777777,
+          "rebuilding": 4.219512195121951,
+          "financial_consolidation": 8.306748466257668,
+          "status_quo": 1.8822857142857143
+        },
+        "statusQuoShare": 0.29745042492917845,
+        "stallPenaltyEvents": 1319
+      },
+      "actionMetrics": {
+        "executionsByDomain": {
+          "favor": 242,
+          "staff": 180,
+          "academy": 150,
+          "rescue": 853,
+          "meta_adaptation": 926,
+          "myoseki": 2,
+          "culture": 7
+        },
+        "cooldownBlocks": 3504,
+        "reserveBlocks": 676,
+        "contradictoryPostureEvents": 3,
+        "monthlyWeeklySpendCollisions": 0
+      },
+      "recruitmentMetrics": {
+        "npcSigningsTotal": 491,
+        "systemBackfillShare": 0.006109979633401222,
+        "scoutMissionsDispatched": 0,
+        "foreignSlotOccupancyShare": 0.7907912457912462,
+        "meanSigningBidYen": 8242202.836681668
+      },
+      "financeMetrics": {
+        "insolvencyEvents": 0,
+        "rescueEventsByType": {
+          "bridge_grant": 155,
+          "faction_appeal": 34,
+          "sponsor_drive": 664
+        },
+        "meanWealthGini": 0.5213746851435573,
+        "closures": 0,
+        "mergers": 1
+      },
+      "rivalryMetrics": {
+        "escalations": 0,
+        "meanPairsConsideredPerReview": 11010.2,
+        "targetTypeConfusionEvents": 0
+      },
+      "cognitionMetrics": {
+        "moodTransitionEvents": 0,
+        "observationsWritten": 541,
+        "rotationSkips": 2799,
+        "wakeups": 0
+      }
+    },
+    {
+      "seed": "npc-cognition-beta",
+      "planMetrics": {
+        "startsByPlanId": {
+          "rivalry_suppression": 443,
+          "recruitment_blitz": 391,
+          "talent_pipeline": 317,
+          "financial_consolidation": 188,
+          "rebuilding": 276,
+          "yokozuna_push": 52,
+          "kadoban_survival": 20,
+          "faction_ascension": 69,
+          "status_quo": 1159,
+          "yusho_defense": 11
+        },
+        "completionsByPlanId": {
+          "rivalry_suppression": 303,
+          "recruitment_blitz": 105,
+          "talent_pipeline": 56,
+          "rebuilding": 27,
+          "kadoban_survival": 14,
+          "status_quo": 1137,
+          "financial_consolidation": 58,
+          "yusho_defense": 2,
+          "yokozuna_push": 1
+        },
+        "abandonsByPlanId": {
+          "rivalry_suppression": 137,
+          "talent_pipeline": 253,
+          "recruitment_blitz": 280,
+          "financial_consolidation": 124,
+          "rebuilding": 245,
+          "yokozuna_push": 49,
+          "faction_ascension": 67,
+          "kadoban_survival": 4,
+          "yusho_defense": 8
+        },
+        "meanPlanAgeAtReplanWeeks": {
+          "rivalry_suppression": 4.945454545454545,
+          "recruitment_blitz": 4.932467532467532,
+          "talent_pipeline": 4.543689320388349,
+          "financial_consolidation": 8.32967032967033,
+          "rebuilding": 3.6948529411764706,
+          "yokozuna_push": 2.44,
+          "kadoban_survival": 8.61111111111111,
+          "faction_ascension": 6.417910447761194,
+          "status_quo": 1.575197889182058,
+          "yusho_defense": 8.7
+        },
+        "statusQuoShare": 0.3332145402708482,
+        "stallPenaltyEvents": 1498
+      },
+      "actionMetrics": {
+        "executionsByDomain": {
+          "staff": 165,
+          "academy": 141,
+          "favor": 240,
+          "rescue": 964,
+          "culture": 7,
+          "meta_adaptation": 869
+        },
+        "cooldownBlocks": 3745,
+        "reserveBlocks": 1018,
+        "contradictoryPostureEvents": 0,
+        "monthlyWeeklySpendCollisions": 0
+      },
+      "recruitmentMetrics": {
+        "npcSigningsTotal": 476,
+        "systemBackfillShare": 0.0273109243697479,
+        "scoutMissionsDispatched": 0,
+        "foreignSlotOccupancyShare": 0.776700336700337,
+        "meanSigningBidYen": 8464767.264473498
+      },
+      "financeMetrics": {
+        "insolvencyEvents": 0,
+        "rescueEventsByType": {
+          "bridge_grant": 141,
+          "faction_appeal": 21,
+          "sponsor_drive": 802
+        },
+        "meanWealthGini": 0.4867831639930548,
+        "closures": 0,
+        "mergers": 1
+      },
+      "rivalryMetrics": {
+        "escalations": 0,
+        "meanPairsConsideredPerReview": 11074.8,
+        "targetTypeConfusionEvents": 0
+      },
+      "cognitionMetrics": {
+        "moodTransitionEvents": 0,
+        "observationsWritten": 545,
+        "rotationSkips": 2799,
+        "wakeups": 0
+      }
+    },
+    {
+      "seed": "npc-cognition-gamma",
+      "planMetrics": {
+        "startsByPlanId": {
+          "talent_pipeline": 295,
+          "rivalry_suppression": 428,
+          "faction_ascension": 73,
+          "recruitment_blitz": 357,
+          "rebuilding": 293,
+          "yusho_defense": 13,
+          "financial_consolidation": 198,
+          "kadoban_survival": 15,
+          "yokozuna_push": 46,
+          "status_quo": 1258
+        },
+        "completionsByPlanId": {
+          "talent_pipeline": 54,
+          "rivalry_suppression": 300,
+          "rebuilding": 34,
+          "recruitment_blitz": 75,
+          "kadoban_survival": 10,
+          "financial_consolidation": 63,
+          "status_quo": 1232,
+          "yusho_defense": 3
+        },
+        "abandonsByPlanId": {
+          "rivalry_suppression": 119,
+          "faction_ascension": 72,
+          "recruitment_blitz": 275,
+          "talent_pipeline": 239,
+          "yusho_defense": 9,
+          "rebuilding": 258,
+          "kadoban_survival": 4,
+          "yokozuna_push": 46,
+          "financial_consolidation": 129
+        },
+        "meanPlanAgeAtReplanWeeks": {
+          "talent_pipeline": 4.460750853242321,
+          "rivalry_suppression": 4.322195704057279,
+          "faction_ascension": 6.222222222222222,
+          "recruitment_blitz": 4.6571428571428575,
+          "rebuilding": 3.8595890410958904,
+          "yusho_defense": 8.75,
+          "kadoban_survival": 8.785714285714286,
+          "financial_consolidation": 8.307291666666666,
+          "yokozuna_push": 2.4347826086956523,
+          "status_quo": 1.6006493506493507
+        },
+        "statusQuoShare": 0.3551646706586826,
+        "stallPenaltyEvents": 1617
+      },
+      "actionMetrics": {
+        "executionsByDomain": {
+          "favor": 239,
+          "rescue": 1060,
+          "staff": 154,
+          "academy": 127,
+          "culture": 9,
+          "meta_adaptation": 1257
+        },
+        "cooldownBlocks": 3817,
+        "reserveBlocks": 926,
+        "contradictoryPostureEvents": 0,
+        "monthlyWeeklySpendCollisions": 0
+      },
+      "recruitmentMetrics": {
+        "npcSigningsTotal": 514,
+        "systemBackfillShare": 0.01556420233463035,
+        "scoutMissionsDispatched": 0,
+        "foreignSlotOccupancyShare": 0.8189730639730644,
+        "meanSigningBidYen": 5649827.899956769
+      },
+      "financeMetrics": {
+        "insolvencyEvents": 0,
+        "rescueEventsByType": {
+          "bridge_grant": 152,
+          "faction_appeal": 22,
+          "sponsor_drive": 886
+        },
+        "meanWealthGini": 0.4850329964705587,
+        "closures": 0,
+        "mergers": 2
+      },
+      "rivalryMetrics": {
+        "escalations": 0,
+        "meanPairsConsideredPerReview": 11093.9,
+        "targetTypeConfusionEvents": 0
+      },
+      "cognitionMetrics": {
+        "moodTransitionEvents": 0,
+        "observationsWritten": 511,
+        "rotationSkips": 2799,
+        "wakeups": 0
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "key": "perSeed.0.cognitionMetrics.wakeups",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.0.cognitionMetrics.moodTransitionEvents",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.0.recruitmentMetrics.scoutMissionsDispatched",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.0.recruitmentMetrics.npcSigningsTotal",
+      "op": "gt",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.1.cognitionMetrics.wakeups",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.1.cognitionMetrics.moodTransitionEvents",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.1.recruitmentMetrics.scoutMissionsDispatched",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.1.recruitmentMetrics.npcSigningsTotal",
+      "op": "gt",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.2.cognitionMetrics.wakeups",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.2.cognitionMetrics.moodTransitionEvents",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.2.recruitmentMetrics.scoutMissionsDispatched",
+      "op": "eq",
+      "value": 0,
+      "pass": true
+    },
+    {
+      "key": "perSeed.2.recruitmentMetrics.npcSigningsTotal",
+      "op": "gt",
+      "value": 0,
+      "pass": true
+    }
+  ]
+}

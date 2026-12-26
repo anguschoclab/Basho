@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T17:26:34.326Z",
+  "machine": {
+    "platform": "darwin/arm64",
+    "cpu": "Apple M1 Pro",
+    "cores": 10
+  },
+  "settledWorld": {
+    "seed": "npc-cognition-perf-v1",
+    "year": 2026,
+    "npcHeyaCount": 45,
+    "rikishiCount": 701
+  },
+  "timings": {
+    "phase01_week_npc_ai": {
+      "runs": [
+        11.114916999999878,
+        10.665208999999777,
+        10.173334000000068,
+        10.148291000000427,
+        10.15612500000043
+      ],
+      "meanMs": 10.451575200000116,
+      "minMs": 10.148291000000427
+    },
+    "offSeasonWeeklyPipelineFull": {
+      "runs": [
+        68.55712499999936,
+        48.846958000000086,
+        45.91008299999976,
+        44.20716600000014,
+        52.767125000000306
+      ],
+      "meanMs": 52.05769139999993,
+      "minMs": 44.20716600000014
+    },
+    "bashoWeeklyPipelineFull": {
+      "runs": [
+        27.28979199999958,
+        27.7139159999997,
+        26.02325000000019,
+        26.411667000000307,
+        26.822457999999642
+      ],
+      "meanMs": 26.852216599999885,
+      "minMs": 26.02325000000019
+    },
+    "tickMonthlyNPC": {
+      "runs": [
+        2.0695840000007593,
+        1.4927499999994325,
+        1.4191670000000158,
+        1.5060410000005504,
+        1.4811250000002474
+      ],
+      "meanMs": 1.593733400000201,
+      "minMs": 1.4191670000000158
+    }
+  },
+  "notes": "Baseline for the NPC cognition perf budget (plan L0/L8): lanes L2/L4/L5 compare the same measurements via perf-delta.ts. NPC-phase isolation is measured as the pipeline total — the npc_ai phase dominates weekly cost and is itemized in the probe runs; tickMonthlyNPC is directly separable."
+}

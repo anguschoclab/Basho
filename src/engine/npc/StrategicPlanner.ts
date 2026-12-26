@@ -14,6 +14,7 @@ import { getHeya } from "@/engine/core/queries";
 import { computePlanBaseline, computeStallPenalty } from "@/engine/npc/planOutcomes";
 import { factionPlanBonus } from "@/engine/npc/factions";
 import { LEGACY_PLAN_BONUS, GRUDGE_PLAN_BONUS } from "@/constants/engine/succession";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 interface PlanTemplate {
   planId: string;
@@ -347,6 +348,7 @@ function scoreWithMemory(template: PlanTemplate, ctx: AIContext, baseScore: numb
     }
   }
   const stall = ctx.memory ? computeStallPenalty(template.planId, ctx.memory) : 0;
+  if (stall > 0) npcDiag("stall_penalty"); // probe telemetry — non-behavioral
   return baseScore - failures * 8 - stall;
 }
 

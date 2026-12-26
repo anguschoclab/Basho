@@ -19,6 +19,7 @@ import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 import { applyScandalPRSpend, SCANDAL_PR_COST } from "@/engine/governance/services/ScandalService";
 import { hireStaff } from "@/engine/economy/staff";
 import type { StaffRole } from "@/engine/types/staff";
@@ -88,7 +89,11 @@ function currentWeek(world: WorldState): number {
 function onCooldown(memory: Oyakata["memory"], domain: string, week: number): boolean {
   const last = memory?.lastExecutedAt?.[domain];
   const cd = DOMAIN_COOLDOWN_WEEKS[domain] ?? 1;
-  return last !== undefined && week - last < cd;
+  const cooling = last !== undefined && week - last < cd;
+  // Probe telemetry — non-behavioral. Upper bound: in composite conditions a
+  // few call sites evaluate this without certain positive intent.
+  if (cooling) npcDiag(`cooldown_block:${domain}`);
+  return cooling;
 }
 
 /** Spend-guarded facility upgrade — raises the weakest of the three tracks. */
@@ -116,7 +121,10 @@ function applyFacilityUpgrade(
   // the identical canonical function now, so player-NPC parity holds by
   // construction (the reserve gate above still applies on top).
   const cost = getUpgradeCostEstimate(heya, target, 1);
-  if (!canSpend(cost)) return false;
+  if (!canSpend(cost)) {
+    npcDiag("reserve_block:facilities"); // probe telemetry — non-behavioral
+    return false;
+  }
   const impact = investInFacility(world, heyaId, target, 1);
   if ((impact.entities?.heyaUpdates?.size ?? 0) === 0) return false;
   builder.merge(impact);
@@ -376,7 +384,10 @@ function tryCulturalAction(
     requestId: `npc-culture-${heyaId}-${week}`,
   };
   const quote = quoteCulturalAction(request);
-  if (!quote.ok || !canSpend(quote.costYen)) return false;
+  if (!quote.ok || !canSpend(quote.costYen)) {
+    if (quote.ok) npcDiag("reserve_block:culture"); // probe telemetry — non-behavioral
+    return false;
+  }
   const committed = commitCulturalAction(world, request);
   if (committed.result.status !== "applied") return false;
   builder.merge(committed.impact);

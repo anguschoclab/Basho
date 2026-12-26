@@ -19,6 +19,7 @@ import type { GovernanceAgentResult } from "@/engine/npc/agents/GovernanceAgent"
 import type { RecruitmentAgentResult } from "@/engine/npc/agents/RecruitmentAgent";
 import type { RivalryAgentResult } from "@/engine/npc/agents/RivalryAgent";
 import type { AgentDecisions, NPCWeeklyDecision } from "@/engine/npc/npcTypes";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 export interface CoordinationInput {
   trainingProposal: TrainingWorkerResult;
@@ -168,6 +169,7 @@ export function applyPlanConstraints(
         if (rivalHeya) {
           rivalTargetsSet ??= new Set(input.agentDecisions.rivalry.targetRivalForMatchmaking);
           if (!rivalTargetsSet.has(rivalHeya)) {
+            npcDiag("focus_rival_target"); // probe telemetry — raw heya id in pair-key channel
             rivalTargetsSet.add(rivalHeya);
             input.agentDecisions.rivalry.targetRivalForMatchmaking = [
               ...input.agentDecisions.rivalry.targetRivalForMatchmaking,

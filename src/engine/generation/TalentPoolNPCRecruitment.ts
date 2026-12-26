@@ -343,7 +343,8 @@ export function fillVacanciesForNPCWithBidding(
     foreignOccupied,
     foreignPursuit,
     tp,
-    builder
+    builder,
+    opts?.systemBackfill === true
   );
 
   builder.updateRecruitment({
@@ -423,7 +424,8 @@ function assignWinningBids(
   foreignOccupied: Map<Id, boolean>,
   foreignPursuit: Set<Id>,
   tp: NonNullable<import("@/engine/types/world").RecruitmentState["talentPool"]>,
-  builder: ReturnType<typeof createImpactBuilder>
+  builder: ReturnType<typeof createImpactBuilder>,
+  systemBackfill = false
 ): { nextCandidates: Record<string, TalentCandidate>; nextPools: typeof tp.pools } {
   const assignedCandidates = new Set<Id>();
   const rosterAdditions = new Map<string, string[]>();
@@ -530,6 +532,9 @@ function assignWinningBids(
 
     assignedCandidates.add(bid.candidateId);
     assignedHeyaSlots.set(bid.heyaId, heyaSlotsUsed + 1);
+    // Probe telemetry — non-behavioral: signing channel attribution for the
+    // NPC cognition baseline (systemBackfill share is invisible post-hoc).
+    diag(systemBackfill ? "sign_backfill" : "sign_organic");
     if (consumesSlot) {
       foreignOccupied.set(bid.heyaId, true);
       pursuitFulfilled.add(bid.heyaId);

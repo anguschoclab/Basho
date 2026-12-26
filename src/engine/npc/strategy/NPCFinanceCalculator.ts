@@ -28,6 +28,7 @@ import {
 } from "@/constants/engine/economy";
 import { WEIGHT_JOURNEY_STALL_THRESHOLD } from "@/engine/training/WeightJourney";
 import { getRikishi } from "@/engine/core/queries";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 function getSortedMyosekiStocks(world: StrategyContext["world"]) {
   if (!world.economy.myosekiMarket) return [];
@@ -71,6 +72,14 @@ const BUY_MYOSEKI_RULE: StrategyRule = {
     if (prioritized.length > 0) {
       const stock = prioritized[0];
       builder.merge(buyMyoseki(ctx.world, ctx.oyakata.id, ctx.heya.id, stock.id));
+      // Probe telemetry — non-behavioral. Collision = monthly-stack purchase
+      // within 5 weeks of a weekly-channel purchase by the same heya.
+      npcDiag("myoseki_monthly_buy");
+      const week = ctx.world.calendar?.currentWeek ?? ctx.world.week ?? 0;
+      const lastWeekly = ctx.oyakata.memory?.lastExecutedAt?.myoseki;
+      if (lastWeekly !== undefined && week - lastWeekly < 5) {
+        npcDiag("myoseki_collision");
+      }
     }
 
     return builder.build();

@@ -26,6 +26,7 @@ import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan, shouldReplan } from "@/engine/npc/StrategicPlanner";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 import {
   getMemory,
@@ -90,6 +91,9 @@ function selectNPCHeyasForWeek(world: WorldState, npcHeyas: Heya[]): Heya[] {
   const skipStart = skipGroup * groupSize;
   // The last group absorbs any remainder
   const skipEnd = skipGroup === NPC_AI_ROTATION_DIVISOR - 1 ? sorted.length : skipStart + groupSize;
+
+  const skipped = skipEnd - skipStart;
+  if (skipped > 0) npcDiag("rotation_skip", skipped); // probe telemetry — non-behavioral
 
   return sorted.filter((_, i) => i < skipStart || i >= skipEnd);
 }
