@@ -217,6 +217,11 @@ async function main(): Promise<void> {
     prevScandal = scandalNow;
     prevWelfare = welfareNow;
 
+    // Weekly forced GC — harness-only, behavior-transparent (D26 memprobe:
+    // JSC ratchets heap capacity to the high-water mark and never returns it;
+    // collecting weekly keeps the mark near live state and halves peak RSS).
+    (globalThis as { Bun?: { gc: (force: boolean) => void } }).Bun?.gc(true);
+
     const phase = world.cyclePhase;
     const isBashoEnd = phase === "post_basho" && priorSamplePhase !== "post_basho";
     sampleWeeklyRow(world, simWeek, isBashoEnd, reqDeltas, incDeltas);
