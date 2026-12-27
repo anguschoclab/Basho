@@ -14,6 +14,7 @@
  *    long sims accumulate chains without stalling on player gates.
  */
 
+import { emitMarriageAnnouncementCoverage } from "@/engine/media/marriageAnnouncement";
 import type { WorldState } from "@/engine/types/world";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
@@ -380,6 +381,12 @@ export function resolveChainStage(
       causalEventId: decisionId,
     }
   );
+
+  // W AB11 — marriage-announcement press coverage. Bard-only texture; the
+  // chain's effects blocks below are D25 migration inventory and untouched.
+  if (chain.chainId === "rikishi_marriage" && stage.id === "announcement") {
+    emitMarriageAnnouncementCoverage(world, chain.rikishiId, builder);
+  }
 
   if (effective.feeYen) applyEffects(world, builder, chain, { funds: -effective.feeYen });
   if (effective.effects) applyEffects(world, builder, chain, effective.effects);

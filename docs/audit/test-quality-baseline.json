@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1496
+    "fileCount": 1497
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 92,
+    "assertionNever": 101,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 43,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21172,
+    "expectCalls": 21180,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -16449,6 +16449,29 @@
       "expectCalls": 32,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
+    },
+    "tests/unit/engine/events/chains/marriageMedia.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 9,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 8,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
     },
     "tests/unit/engine/events/chains/registry.test.ts": {
       "assertionAny": 0,
@@ -34437,5 +34460,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T23:42:19.567Z"
+  "generatedAt": "2026-12-27T23:48:56.702Z"
 }

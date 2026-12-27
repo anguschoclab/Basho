@@ -373,5 +373,19 @@
       "%SHIKONA%'s topknot was cut today in a quiet ceremony — the end of a career, marked in the proper way.",
       "The danpatsu-shiki for %SHIKONA% was held this week, family and stablemates taking their turns with the scissors."
     ]
+  },
+  "marriage": {
+    "announcement": [
+      "%SHIKONA% announced his engagement today — the %HEYA% stable confirmed the news with a smile.",
+      "Wedding bells for %SHIKONA% — the sekitori confirmed he is to be married, and the stable could not be happier."
+    ],
+    "master_commentary": [
+      "\"He has found someone who understands the life,\" said %MASTER_NAME%. \"A rikishi fights better when his home is settled.\"",
+      "%MASTER_NAME% beamed at the news: \"I have known him since he was a boy. This is a good day for the stable.\""
+    ],
+    "in_law_reaction": [
+      "%INLAW_SHIKONA% was among the first to congratulate him — family inside the sport means the joy is shared twice over.",
+      "\"The family grows,\" said %INLAW_SHIKONA%, himself no stranger to the dohyo. \"He will make a good husband — and a better rikishi for it.\""
+    ]
   }
 }

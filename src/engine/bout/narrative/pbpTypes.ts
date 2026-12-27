@@ -93,6 +93,7 @@ export type PbpTag =
   | "keiko_report"
   | "minor_illness"
   | "danpatsu"
+  | "marriage_media"
   | "pledge"
   | "playoff"
   | "lower_division"
