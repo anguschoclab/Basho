@@ -15,7 +15,9 @@ import { sideTactics, type BoutContext, type SideTactics } from "@/engine/bout/b
 import type { BoutTactic } from "@/engine/types/combat";
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { clamp } from "@/engine/utils/math";
-import { HENKA_MOMENTUM_PENALTY, STAT_CLAMP_MIN, STAT_CLAMP_MAX } from "@/constants/engine/physics";
+import { STAT_CLAMP_MIN, STAT_CLAMP_MAX } from "@/constants/engine/physics";
+import { HENKA_MOMENTUM_PENALTY } from "@/constants/engine/bout";
+import { applyMomentumDelta } from "@/engine/utils/momentum";
 
 function aftermathForSide(
   rikishi: Rikishi,
@@ -34,11 +36,7 @@ function aftermathForSide(
   if (!tactic) {
     if (isWinner && wonByHenka) {
       update = {
-        momentum: clamp(
-          (rikishi.momentum ?? 50) - HENKA_MOMENTUM_PENALTY,
-          STAT_CLAMP_MIN,
-          STAT_CLAMP_MAX
-        ),
+        momentum: applyMomentumDelta(rikishi.momentum, -HENKA_MOMENTUM_PENALTY),
       };
     }
     return { update, injuryMultiplier };
@@ -56,10 +54,9 @@ function aftermathForSide(
 
   const momentumDelta = isWinner ? profile.momentumOnWin : profile.momentumOnLoss;
   if (momentumDelta !== 0) {
-    const currentMomentum = rikishi.momentum ?? 50;
     update = {
       ...update,
-      momentum: clamp(currentMomentum + momentumDelta, STAT_CLAMP_MIN, STAT_CLAMP_MAX),
+      momentum: applyMomentumDelta(rikishi.momentum, momentumDelta),
     };
   }
 
@@ -68,10 +65,9 @@ function aftermathForSide(
   // outright — it overrides the tactic profile's win momentum, spontaneous
   // or declared; the tactic-style win never happened.
   if (isWinner && (wonByHenka || (tactic === "HENKA" && update.momentum === undefined))) {
-    const currentMomentum = rikishi.momentum ?? 50;
     update = {
       ...update,
-      momentum: clamp(currentMomentum - HENKA_MOMENTUM_PENALTY, STAT_CLAMP_MIN, STAT_CLAMP_MAX),
+      momentum: applyMomentumDelta(rikishi.momentum, -HENKA_MOMENTUM_PENALTY),
     };
   }
 

@@ -11,6 +11,9 @@ import { describe, it, expect, vi } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { AGENCY_DIAG } from "@/engine/tick/phases/phase01_week_rikishi_agency";
 import { deriveDisposition, generateRequests } from "@/engine/npc/agency/RikishiAgencyService";
+import { applyRequestOutcome } from "@/engine/npc/agency/requests";
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { SeededRNG } from "@/engine/core/rng";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
@@ -162,7 +165,7 @@ describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
 
   it("increments request_generated::request_rest exactly once for an isolated rest fixture", () => {
     // Exact isolation fixture (D25.0 contract): fatigue 70 (at threshold),
-    // motivation 50, pre-migration momentum 50, stress 0, no mentor, age > 23,
+    // motivation 50, canonical-neutral momentum 0, stress 0, no mentor, age > 23,
     // no prior lastRequestWeek — no other request rule can fire:
     // satisfaction 50 (no transfer/retirement), restlessness 20 (no dispute),
     // motivation < 75 (no intensity), age > 23 (no mentor_request).
@@ -171,7 +174,7 @@ describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
       heyaId: "h-npc",
       fatigue: 70,
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       birthYear: 2000, // world.year 2025 fixture default — age 25 > 23, < 34
       behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
     });
@@ -190,7 +193,7 @@ describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
       heyaId: "h-npc",
       fatigue: 85,
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       birthYear: 2000,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
     });
@@ -211,7 +214,7 @@ describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
       id: "r-esc-diag",
       heyaId: "h-npc",
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       fatigue: 0,
       birthYear: 2000,
       behavior: { discipline, mediaSavvy: 50, stress: 80 },
@@ -281,5 +284,95 @@ describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
     } finally {
       spy2.mockRestore();
     }
+  });
+});
+
+describe("canonical momentum in agency outcomes (D25)", () => {
+  function grantWorld(momentumValue: number | undefined, type: "request_intensity" | "tactic_dispute") {
+    const r = createRikishiFixture("r-grant", {
+      id: "r-grant",
+      heyaId: "h-npc",
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
+    });
+    if (momentumValue === undefined) delete (r as Partial<Rikishi>).momentum;
+    else r.momentum = momentumValue;
+    const world = worldWith([r]);
+    const request = {
+      id: "req-grant",
+      rikishiId: "r-grant",
+      heyaId: "h-npc",
+      type,
+      createdWeek: 9,
+      reason: "test",
+    } as const;
+    return { world, request };
+  }
+
+  it("request_intensity and tactic_dispute grants move canonical momentum 0 to exactly +0.8", () => {
+    for (const type of ["request_intensity", "tactic_dispute"] as const) {
+      const { world, request } = grantWorld(0, type);
+      const builder = createImpactBuilder("test");
+      applyRequestOutcome(world, builder, { ...request } as RikishiRequest, true);
+      const next = resolveImpacts(world, [builder.build()]);
+      expect(next.rikishi.get("r-grant")?.momentum).toBeCloseTo(0.8, 9);
+    }
+  });
+
+  it("grants treat missing momentum as neutral — +0.8, never the legacy 58", () => {
+    const { world, request } = grantWorld(undefined, "request_intensity");
+    const builder = createImpactBuilder("test");
+    applyRequestOutcome(world, builder, { ...request } as RikishiRequest, true);
+    const next = resolveImpacts(world, [builder.build()]);
+    expect(next.rikishi.get("r-grant")?.momentum).toBeCloseTo(0.8, 9);
+  });
+});
+
+describe("tactic_dispute generation gate on the canonical scale (D25)", () => {
+  // Exact dispute fixture arithmetic (validated in the plan): stress 80,
+  // motivation 50, no mentor, no denial/grant history.
+  // momentum 0  → satisfaction exactly 20, restlessness exactly 68
+  // momentum -2.5 → satisfaction exactly 15, restlessness exactly 70
+  function disputeRikishi(momentumValue: number | undefined): Rikishi {
+    const r = createRikishiFixture("r-dispute", {
+      id: "r-dispute",
+      heyaId: "h-npc",
+      motivation: 50,
+      fatigue: 0,
+      birthYear: 2000,
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 80 },
+    });
+    if (momentumValue === undefined) delete (r as Partial<Rikishi>).momentum;
+    else r.momentum = momentumValue;
+    return r;
+  }
+
+  it("momentum 0 yields satisfaction 20 / restlessness 68 but NO tactic_dispute", () => {
+    const world = worldWith([disputeRikishi(0)]);
+    const r = world.rikishi.get("r-dispute")!;
+    const d = deriveDisposition(world, r);
+    expect(d.satisfaction).toBe(20);
+    expect(d.restlessness).toBe(68);
+    const generated = generateRequests(world, r, d, new Set());
+    expect(generated.some((q) => q.type === "tactic_dispute")).toBe(false);
+  });
+
+  it("missing momentum behaves exactly like neutral 0 — no dispute", () => {
+    const world = worldWith([disputeRikishi(undefined)]);
+    const r = world.rikishi.get("r-dispute")!;
+    const d = deriveDisposition(world, r);
+    expect(d.satisfaction).toBe(20);
+    expect(d.restlessness).toBe(68);
+    const generated = generateRequests(world, r, d, new Set());
+    expect(generated.some((q) => q.type === "tactic_dispute")).toBe(false);
+  });
+
+  it("momentum exactly −2.5 yields satisfaction 15 / restlessness 70 and DOES dispute", () => {
+    const world = worldWith([disputeRikishi(-2.5)]);
+    const r = world.rikishi.get("r-dispute")!;
+    const d = deriveDisposition(world, r);
+    expect(d.satisfaction).toBe(15);
+    expect(d.restlessness).toBe(70);
+    const generated = generateRequests(world, r, d, new Set());
+    expect(generated.some((q) => q.type === "tactic_dispute")).toBe(true);
   });
 });

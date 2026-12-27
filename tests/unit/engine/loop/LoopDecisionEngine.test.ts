@@ -64,7 +64,7 @@ function makeRikishi(id: string, rank: Rank, shikona: string): Rikishi {
     shikona,
     heyaId: "h1",
     nationality: "Mongolia",
-    momentum: 50,
+    momentum: 0,
     fatigue: 30,
     style: "yotsu",
     division: "makushita",
@@ -526,10 +526,10 @@ describe("applyDecisionEffect", () => {
     const builder = createImpactBuilder("test");
     applyDecisionEffect(world, builder, "pre_basho_readiness", "push");
     const impact = builder.build();
-    // push now boosts fatigue (+15) and momentum (+8) to accept injury risk
+    // push boosts fatigue (+15) and momentum (+0.8) to accept injury risk
     const upd = impact.entities?.rikishiUpdates?.get("r1");
     expect(upd?.fatigue).toBe(45); // 30 + 15
-    expect(upd?.momentum).toBe(58); // 50 + 8
+    expect(upd?.momentum).toBeCloseTo(0.8, 9); // 0 + 0.8
   });
 
   it("sets training intensity for weekly_training_emphasis", () => {
@@ -609,13 +609,13 @@ describe("autonomouslyResolveDecisions", () => {
   it("auto-resolves with the aggressive policy (push for pre_basho — boosts fatigue and momentum)", () => {
     const world = worldWithFatiguedRikishi();
     const impact = autonomouslyResolveDecisions(world, "aggressive");
-    // aggressive → push → fatigue +15, momentum +8 (accept injury risk)
+    // aggressive → push → fatigue +15, momentum +0.8 (accept injury risk)
     const upd =
       impact.entities?.rikishiUpdates instanceof Map
         ? impact.entities.rikishiUpdates.get("r1")
         : undefined;
     expect(upd?.fatigue).toBe(95); // 80 + 15, clamped to 100 max → 95
-    expect(upd?.momentum).toBe(58); // 50 + 8
+    expect(upd?.momentum).toBeCloseTo(0.8, 9); // 0 + 0.8
     // still logs an event
     const ev = (impact.events ?? []).find((e) => e.type === "DECISION_AUTO_RESOLVED");
     expect(typeof ev).toBe("object");
@@ -927,5 +927,71 @@ describe("resolved decision suppression", () => {
     const impact = resolveLoopDecision(world, "insolvency-s-y1-w5", "austerity");
     expect(impact.decisionsUpdates).toHaveProperty("pendingCrisis", undefined);
     expect(impact.decisionsUpdates?.resolvedDecisionIds).toContain("insolvency-s-y1-w5");
+  });
+});
+
+describe("pre_basho momentum on the canonical scale (D25)", () => {
+  function restWorld(momentumValue: number | undefined, fatigue = 80): WorldState {
+    const r = makeRikishi("r1", "makushita", "X");
+    r.fatigue = fatigue;
+    if (momentumValue === undefined) delete (r as Partial<Rikishi>).momentum;
+    else r.momentum = momentumValue;
+    return makeWorld({
+      playerHeyaId: "h1",
+      heyas: new Map([["h1", makeHeya("h1", ["r1"])]]),
+      rikishi: new Map([["r1", r]]),
+    });
+  }
+
+  function momentumAfter(world: WorldState, optionId: string): number | undefined {
+    const builder = createImpactBuilder("test");
+    applyDecisionEffect(world, builder, "pre_basho_readiness", optionId);
+    return builder.build().entities?.rikishiUpdates?.get("r1")?.momentum;
+  }
+
+  it("eligible rest (fatigue 61+) moves canonical momentum 0 to exactly −0.5", () => {
+    expect(momentumAfter(restWorld(0, 61), "rest")).toBeCloseTo(-0.5, 9);
+  });
+
+  it("eligible rest treats missing momentum as neutral — −0.5, never the legacy 45", () => {
+    expect(momentumAfter(restWorld(undefined, 80), "rest")).toBeCloseTo(-0.5, 9);
+  });
+
+  it("ineligible rest (fatigue 40, uninjured) leaves momentum unchanged", () => {
+    expect(momentumAfter(restWorld(0, 40), "rest")).toBeUndefined();
+  });
+
+  it("push moves canonical momentum 0 to exactly +0.8", () => {
+    expect(momentumAfter(restWorld(0), "push")).toBeCloseTo(0.8, 9);
+  });
+
+  it("clamps exactly at the canonical boundaries — 4.8 + 0.8 → 5 and −4.8 − 0.5 → −5", () => {
+    expect(momentumAfter(restWorld(4.8), "push")).toBe(5);
+    expect(momentumAfter(restWorld(-4.8, 80), "rest")).toBe(-5);
+  });
+
+  it("DECISION_RESOLVED copy cites the canonical delta — no stale −5 momentum claim", () => {
+    const r = makeRikishi("r1", "makushita", "Tired");
+    r.fatigue = 80;
+    const world = makeWorld({
+      seed: "s",
+      playerHeyaId: "h1",
+      heyas: new Map([["h1", makeHeya("h1", ["r1"])]]),
+      rikishi: new Map([["r1", r]]),
+      pendingDecisions: [
+        {
+          id: "pbr-1",
+          type: "pre_basho_readiness",
+          description: "x",
+          deadlineWeek: 2,
+          required: true,
+          options: [{ id: "rest", label: "Rest", impact: "x" }],
+        },
+      ],
+    });
+    const impact = resolveLoopDecision(world, "pbr-1", "rest");
+    const ev = (impact.events ?? []).find((e) => e.type === "DECISION_RESOLVED");
+    const summary = (ev as { data?: { summary?: string } }).data?.summary ?? "";
+    expect(summary).toBe("Rested 1 at-risk wrestler (−20 fatigue each, −0.5 momentum).");
   });
 });

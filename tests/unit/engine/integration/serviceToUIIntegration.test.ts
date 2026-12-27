@@ -58,7 +58,7 @@ describe("Service-to-UI Integration", () => {
       );
       const momentumLabel = NarrativeService.getMomentumLabel(
         rng,
-        NarrativeService.getMomentumBand(80)
+        NarrativeService.getMomentumBand(5)
       );
       expect(typeof statLabel).toBe("string");
       expect(typeof fatigueLabel).toBe("string");

@@ -197,3 +197,65 @@ describe("codec validation — fidelity, no silent mutation", () => {
     expect(ev?.data?.score).toBe(6);
   });
 });
+
+describe("momentum codec — canonical [-5,+5] range validation (D25)", () => {
+  it("boundary values exactly −5 and +5 round-trip", () => {
+    for (const m of [-5, 5, 0, -0.3, 1.234567]) {
+      const r = createRikishiFixture("r-mom", { momentum: m });
+      expect(encodeThenDecode(r).momentum).toBe(m);
+    }
+  });
+
+  it("out-of-band momentum rejects at BOTH encode and decode", () => {
+    for (const m of [5.000001, -5.000001, 50, -50]) {
+      const r = createRikishiFixture("r-mom-bad", { momentum: m });
+      expect(() => rikishiCodec.encode(r, "r")).toThrow(SaveValidationError);
+      const valid = createRikishiFixture("r-mom-wire", { momentum: 0 });
+      const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(valid, "r"))) as Record<
+        string,
+        unknown
+      >;
+      wire.momentum = m;
+      expect(() => rikishiCodec.decode(wire, "r")).toThrow(SaveValidationError);
+    }
+  });
+
+  it("malformed nested career-history momentum reports a path containing careerHistory and momentum", () => {
+    const r = createRikishiFixture("r-hist", {
+      careerHistory: [
+        {
+          id: "snap-1",
+          bashoId: "2025-1",
+          year: 2025,
+          month: 1,
+          bashoName: "hatsu",
+          rank: "maegashira",
+          division: "makuuchi",
+          rankNumber: 5,
+          side: "east",
+          wins: 8,
+          losses: 7,
+          absences: 0,
+          isYusho: false,
+          isJunYusho: false,
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 150,
+          momentum: 0,
+        },
+      ],
+    });
+    const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as {
+      careerHistory: Array<Record<string, unknown>>;
+    };
+    wire.careerHistory[0].momentum = 50; // legacy-corrupt nested value
+    let caught: unknown;
+    try {
+      rikishiCodec.decode(wire, "r");
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(SaveValidationError);
+    expect(String((caught as Error).message)).toMatch(/careerHistory/);
+    expect(String((caught as Error).message)).toMatch(/momentum/);
+  });
+});

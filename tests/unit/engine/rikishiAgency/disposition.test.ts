@@ -20,7 +20,7 @@ describe("deriveDisposition", () => {
     const world = createWorldFixture();
     const r = rikishi({
       motivation: 80,
-      momentum: 60,
+      momentum: 3,
       fatigue: 10,
       behavior: { discipline: 70, mediaSavvy: 50, stress: 10 },
     });
@@ -34,7 +34,7 @@ describe("deriveDisposition", () => {
     const world = createWorldFixture();
     const r = rikishi({
       motivation: 25,
-      momentum: 10,
+      momentum: -3,
       fatigue: 80,
       behavior: { discipline: 40, mediaSavvy: 50, stress: 85 },
       agency: {
@@ -77,7 +77,7 @@ describe("early-shikona motivation boost", () => {
     const world = createWorldFixture();
     const base = {
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       fatigue: 10,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 10 },
     };
@@ -96,7 +96,7 @@ describe("early-shikona motivation boost", () => {
     const world = createWorldFixture();
     const base = {
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       fatigue: 10,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 10 },
     };
@@ -109,5 +109,41 @@ describe("early-shikona motivation boost", () => {
     expect(deriveDisposition(world, early).satisfaction).toBe(
       deriveDisposition(world, plain).satisfaction
     );
+  });
+});
+
+describe("canonical satisfaction momentum coupling (D25)", () => {
+  // Exact contract fixture: motivation 50, stress 30 (below the harm
+  // threshold), no early-shikona boost, no mentor, no deny/grant history.
+  function neutralRikishi(momentumValue: number | undefined): Rikishi {
+    const r = rikishi({
+      motivation: 50,
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 30 },
+    });
+    if (momentumValue === undefined) delete (r as Partial<Rikishi>).momentum;
+    else r.momentum = momentumValue;
+    return r;
+  }
+
+  it("satisfaction is exactly 50 at neutral momentum 0", () => {
+    expect(deriveDisposition(createWorldFixture(), neutralRikishi(0)).satisfaction).toBe(50);
+  });
+
+  it("satisfaction is exactly 60 at momentum +5 — scale 2 per point", () => {
+    expect(deriveDisposition(createWorldFixture(), neutralRikishi(5)).satisfaction).toBe(60);
+  });
+
+  it("satisfaction is exactly 40 at momentum −5", () => {
+    expect(deriveDisposition(createWorldFixture(), neutralRikishi(-5)).satisfaction).toBe(40);
+  });
+
+  it("missing momentum is neutral exactly like 0 — never legacy-neutral 50", () => {
+    expect(deriveDisposition(createWorldFixture(), neutralRikishi(undefined)).satisfaction).toBe(50);
+  });
+
+  it("a corrupt legacy input 50 canonicalizes to saturated +5 — satisfaction exactly 60", () => {
+    // The corrupt base must saturate inside the canonical band BEFORE the
+    // scale-2 coupling — never a raw 50 × 2 contribution exploding off-domain.
+    expect(deriveDisposition(createWorldFixture(), neutralRikishi(50)).satisfaction).toBe(60);
   });
 });

@@ -42,6 +42,7 @@ export interface CareerSnapshot {
   };
 
   weight: number;
+  /** Canonical [-5,+5] momentum at basho end (career snapshot, pass-through). */
   momentum: number;
 
   /** Stat sheet at the moment this basho closed — drives CA progression

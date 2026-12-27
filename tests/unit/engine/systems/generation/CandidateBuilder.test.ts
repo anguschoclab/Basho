@@ -508,3 +508,20 @@ describe("CandidateBuilder — structural compatibility", () => {
     });
   });
 });
+
+describe("CandidateBuilder — canonical initial momentum (D25)", () => {
+  it("generated combat stats carry momentum exactly 0 — never the legacy 50", () => {
+    const rng = rngFromSeed("test", "candidate", "momentum-d25");
+    const r = generateFullRikishi({
+      id: "rikishi-momentum-d25",
+      rng,
+      currentYear: 2025,
+      rank: "maegashira",
+      division: "makuuchi",
+      side: "east",
+      rankNumber: 10,
+    });
+    expect(r.momentum).toBe(0);
+  });
+
+});

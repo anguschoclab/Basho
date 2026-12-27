@@ -12,15 +12,18 @@ describe("formatRadarData", () => {
 
     const radar = formatRadarData(r);
 
+    // Stat rows map genuine 0–100 zeros to tier 1; the spirit row reads the
+    // canonical momentum integrator where 0 is NEUTRAL form — tier 3.
     for (const entry of radar) {
-      expect(entry.A).toBe(1);
+      if (entry.subject === "Spirit") expect(entry.A).toBe(3);
+      else expect(entry.A).toBe(1);
     }
   });
 
   it("maps mid-range stats (~50) to tier 3", () => {
     const r = createRikishiFixture("mid-stats", {
       stats: { power: 50, speed: 50, technique: 50 },
-      momentum: 50,
+      momentum: 0,
       condition: 50,
     });
 
@@ -42,7 +45,7 @@ describe("formatRadarData", () => {
         aggression: 85,
         experience: 50,
       },
-      momentum: 50,
+      momentum: 0,
       condition: 50,
     });
 
@@ -200,5 +203,38 @@ describe("formatMetaTrends", () => {
 
     const result = formatMetaTrends(world);
     expect(result).toHaveLength(6);
+  });
+});
+
+describe("formatRadarData — canonical momentum spirit tiers (D25)", () => {
+  function spiritTier(momentumValue: number | undefined): number {
+    const r = createRikishiFixture("radar-m", {
+      stats: { power: 50, speed: 50, technique: 50 },
+      condition: 50,
+    });
+    if (momentumValue === undefined) delete (r as Partial<typeof r>).momentum;
+    else r.momentum = momentumValue;
+    const radar = formatRadarData(r);
+    const spirit = radar.find((e) => e.subject === "Spirit");
+    return spirit?.A ?? -1;
+  }
+
+  it("pins the exact boundary matrix", () => {
+    expect(spiritTier(3.5)).toBe(5);
+    expect(spiritTier(3.49)).toBe(4);
+    expect(spiritTier(1.5)).toBe(4);
+    expect(spiritTier(1.49)).toBe(3);
+    expect(spiritTier(-0.5)).toBe(3);
+    expect(spiritTier(-0.51)).toBe(2);
+    expect(spiritTier(-2.5)).toBe(2);
+    expect(spiritTier(-2.51)).toBe(1);
+  });
+
+  it("missing momentum canonicalizes to neutral 0 — tier 3, the legacy-50 visible tier", () => {
+    expect(spiritTier(undefined)).toBe(3);
+  });
+
+  it("a corrupt legacy input saturates inside the band — 50 → tier 5, never off-scale", () => {
+    expect(spiritTier(50)).toBe(5);
   });
 });

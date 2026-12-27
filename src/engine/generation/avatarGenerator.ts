@@ -33,6 +33,7 @@ import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
+import { AVATAR_CONFIDENT_MOMENTUM_MIN } from "@/constants/engine/avatar";
 
 // ---------------------------------------------------------------------------
 // Identity generation
@@ -252,7 +253,7 @@ function expressionFor(input: AvatarStageInput): AvatarExpression {
   if (input.expression) return input.expression;
   if (input.injured) return "worried";
   if ((input.aggression ?? 0) >= 70) return "intense";
-  if ((input.momentum ?? 0) >= 65) return "confident";
+  if ((input.momentum ?? 0) >= AVATAR_CONFIDENT_MOMENTUM_MIN) return "confident";
   return "neutral";
 }
 

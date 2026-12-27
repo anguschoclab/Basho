@@ -240,6 +240,9 @@ export const NATURALIZATION_CHANCE_PERCENTAGE = 5;
 /** Recruitment window duration in weeks */
 export const RECRUITMENT_WINDOW_WEEKS = 4;
 
+/** Canonical neutral momentum — the integrator's rest state. */
+export const MOMENTUM_NEUTRAL = 0;
+
 /** Momentum max value */
 export const MOMENTUM_MAX = 5;
 

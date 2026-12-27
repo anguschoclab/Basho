@@ -286,3 +286,86 @@ describe("RegistryService", () => {
     });
   });
 });
+
+describe("runCareerJournalUpdates — canonical momentum integrator (D25)", () => {
+  function worldFor(opts: {
+    momentum?: number;
+    wins?: number;
+    losses?: number;
+  }): WorldState {
+    const r = createRikishiFixture("rikishi-1", {
+      shikona: "Test Rikishi",
+      currentBashoWins: opts.wins ?? 0,
+      currentBashoLosses: opts.losses ?? 0,
+      careerRecord: { wins: 100, losses: 50, yusho: 0 },
+      division: "makuuchi",
+      rank: "maegashira",
+      side: "east",
+      ...(opts.momentum !== undefined ? { momentum: opts.momentum } : {}),
+    });
+    if (opts.momentum === undefined) delete (r as Partial<typeof r>).momentum;
+    return createWorldFixture({
+      activeRikishiIds: new Set(["rikishi-1"]),
+      rikishi: new Map([["rikishi-1", r]]),
+      history: {
+        ledger: [
+          {
+            id: "basho-1",
+            year: 2025,
+            bashoNumber: 1,
+            bashoName: "hatsu",
+            yusho: "someone-else",
+            junYusho: [],
+            playoffMatches: [],
+            prizes: {
+              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+              specialPrizes: jsaSanshoPrize(2026),
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  function momentumOut(world: WorldState): number | undefined {
+    return runCareerJournalUpdates(world).entities?.rikishiUpdates?.get("rikishi-1")?.momentum;
+  }
+
+  it("canonicalizes a corrupt legacy base even inside the deadband", () => {
+    // 8-7 (53.3%) is deadband — no threshold fires — but the corrupt 50
+    // base must still be canonicalized to the saturated +5 rather than
+    // passing through unclamped.
+    expect(momentumOut(worldFor({ momentum: 50, wins: 8, losses: 7 }))).toBe(5);
+  });
+
+  it("canonicalizes a corrupt legacy base on a zero-bout input", () => {
+    expect(momentumOut(worldFor({ momentum: 50, wins: 0, losses: 0 }))).toBe(5);
+  });
+
+  it("treats missing momentum as neutral 0 in the deadband", () => {
+    expect(momentumOut(worldFor({ wins: 8, losses: 7 }))).toBe(0);
+  });
+
+  it("integrates exact win-rate thresholds with strict/inclusive comparisons", () => {
+    // 15-bout records
+    expect(momentumOut(worldFor({ momentum: 0, wins: 8, losses: 7 }))).toBe(0); // 53.3% deadband
+    expect(momentumOut(worldFor({ momentum: 0, wins: 9, losses: 6 }))).toBe(1); // 60% → +1
+    expect(momentumOut(worldFor({ momentum: 0, wins: 7, losses: 8 }))).toBe(0); // 46.7% deadband
+    expect(momentumOut(worldFor({ momentum: 0, wins: 6, losses: 9 }))).toBe(-1); // 40% → −1
+    expect(momentumOut(worldFor({ momentum: 0, wins: 5, losses: 10 }))).toBe(-2); // 33.3% → −2
+  });
+
+  it("pins exact-boundary inclusivity strictly", () => {
+    expect(momentumOut(worldFor({ momentum: 0, wins: 7, losses: 3 }))).toBe(2); // .70 exactly → +2
+    expect(momentumOut(worldFor({ momentum: 0, wins: 11, losses: 9 }))).toBe(1); // .55 exactly → +1
+    // .35 exactly: high-loss comparison is strict <, so only the medium loss fires
+    expect(momentumOut(worldFor({ momentum: 0, wins: 7, losses: 13 }))).toBe(-1);
+    // .45 exactly: medium-loss comparison is strict <, so deadband
+    expect(momentumOut(worldFor({ momentum: 0, wins: 9, losses: 11 }))).toBe(0);
+  });
+
+  it("clamps the integrated result at the canonical boundaries", () => {
+    expect(momentumOut(worldFor({ momentum: 4.5, wins: 15, losses: 0 }))).toBe(5);
+    expect(momentumOut(worldFor({ momentum: -4.5, wins: 0, losses: 15 }))).toBe(-5);
+  });
+});

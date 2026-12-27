@@ -119,7 +119,7 @@ export const FATIGUE_BANDS: BandDef<FatigueBand>[] = [
   { band: "spent", min: FATIGUE_BAND_EXHAUSTED_MAX, max: Infinity },
 ];
 
-// === Momentum Bands (-5 to +5 or 0–100) ===
+// === Momentum Bands (canonical -5 to +5 integrator) ===
 export type MomentumBand = "on_fire" | "rising" | "steady" | "struggling" | "in_crisis";
 
 // === Rivalry Heat Bands (0–100) ===

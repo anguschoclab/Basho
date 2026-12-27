@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1481
+    "fileCount": 1483
   },
   "totals": {
     "assertionAny": 0,
@@ -15,15 +15,15 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2039,
+    "nonNullAssertion": 2042,
     "positiveBareToHaveBeenCalled": 9,
-    "negativeBareToHaveBeenCalled": 101,
+    "negativeBareToHaveBeenCalled": 103,
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
     "toBeDefined": 37,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20818,
+    "expectCalls": 20939,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -12398,7 +12398,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 46,
+      "expectCalls": 47,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12628,7 +12628,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 18,
+      "expectCalls": 28,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
@@ -16400,7 +16400,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 26,
+      "expectCalls": 32,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -16423,7 +16423,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 20,
+      "expectCalls": 21,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -19068,7 +19068,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 8,
+      "expectCalls": 22,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -19276,6 +19276,29 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 18,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/lifecycle/momentumScale.contract.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 20,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -19758,7 +19781,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 56,
+      "expectCalls": 63,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 3
     },
@@ -22495,7 +22518,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 8,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22518,7 +22541,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 7,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22656,7 +22679,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 19,
+      "expectCalls": 25,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22697,6 +22720,29 @@
       "nonNullAssertion": 2,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 4,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/persistence/saveloadVersionGate.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 2,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "invocationAnyMatcher": 0,
@@ -23691,7 +23737,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 10,
+      "expectCalls": 15,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -23798,7 +23844,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 2,
+      "nonNullAssertion": 5,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -23806,7 +23852,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 19,
+      "expectCalls": 30,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -24910,7 +24956,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 50,
+      "expectCalls": 51,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -25094,7 +25140,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 68,
+      "expectCalls": 70,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -25623,7 +25669,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 26,
+      "expectCalls": 38,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -30545,7 +30591,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 11,
+      "expectCalls": 14,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
@@ -33443,7 +33489,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 30,
+      "expectCalls": 41,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34092,5 +34138,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T14:35:32.867Z"
+  "generatedAt": "2026-12-27T16:00:02.448Z"
 }

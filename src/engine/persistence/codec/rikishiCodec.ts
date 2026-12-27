@@ -18,7 +18,10 @@ import {
   rec,
   str,
   union,
+  boundedNum,
+  type Codec,
 } from "@/engine/persistence/codec/core";
+import { MOMENTUM_MIN, MOMENTUM_MAX } from "@/constants/engine/generation";
 import {
   archetypeCodec,
   dietCodec,
@@ -143,6 +146,13 @@ const snapshotPrizesCodec = obj<CareerSnapshot["specialPrizes"]>()({
   ginosho: bool,
 });
 
+/**
+ * Canonical momentum codec — inclusive [-5,+5] range validation at BOTH encode
+ * and decode. Within save version 1.28.0 out-of-band momentum is corruption,
+ * not data to repair: rejects with the exact path, never clamps.
+ */
+const momentumValueCodec: Codec<number> = boundedNum(MOMENTUM_MIN, MOMENTUM_MAX);
+
 const careerSnapshotCodec = obj<CareerSnapshot>()({
   id: str,
   bashoId: str,
@@ -161,7 +171,7 @@ const careerSnapshotCodec = obj<CareerSnapshot>()({
   isJunYusho: bool,
   specialPrizes: snapshotPrizesCodec,
   weight: num,
-  momentum: num,
+  momentum: momentumValueCodec,
   stats: opt(rikishiStatsCodec),
   totalEarningsAtBasho: optNum,
   dayResults: opt(arr(dayResultCodec)),
@@ -409,7 +419,7 @@ export const rikishiCodec = obj<Rikishi>()({
   practicePartners: opt(arr(str)),
   height: num,
   weight: num,
-  momentum: num,
+  momentum: momentumValueCodec,
   fatigue: num,
   isRetired: optBool,
   retirementYear: optNum,

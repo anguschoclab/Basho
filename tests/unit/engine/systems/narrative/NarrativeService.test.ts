@@ -81,11 +81,11 @@ describe("NarrativeService", () => {
 
   describe("getMomentumBand", () => {
     it("returns 'on_fire' for very high momentum", () => {
-      expect(NarrativeService.getMomentumBand(80)).toBe("on_fire");
+      expect(NarrativeService.getMomentumBand(5)).toBe("on_fire");
     });
 
     it("returns 'in_crisis' for very low momentum", () => {
-      expect(NarrativeService.getMomentumBand(-80)).toBe("in_crisis");
+      expect(NarrativeService.getMomentumBand(-5)).toBe("in_crisis");
     });
 
     it("returns 'steady' for neutral momentum", () => {
@@ -161,5 +161,25 @@ describe("NarrativeService", () => {
         NarrativeService.getStatLabel(rng2, "exceptional")
       );
     });
+  });
+});
+
+describe("getMomentumBand — canonical exact matrix (D25)", () => {
+  it("pins exact boundaries with ordered comparisons", () => {
+    expect(NarrativeService.getMomentumBand(3)).toBe("on_fire");
+    expect(NarrativeService.getMomentumBand(1)).toBe("rising");
+    expect(NarrativeService.getMomentumBand(-3)).toBe("in_crisis");
+    expect(NarrativeService.getMomentumBand(-1)).toBe("struggling");
+    expect(NarrativeService.getMomentumBand(0)).toBe("steady");
+    expect(NarrativeService.getMomentumBand(2.9)).toBe("rising");
+    expect(NarrativeService.getMomentumBand(0.9)).toBe("steady");
+    expect(NarrativeService.getMomentumBand(-0.9)).toBe("steady");
+    expect(NarrativeService.getMomentumBand(-2.9)).toBe("struggling");
+  });
+
+  it("out-of-band input clamps rather than reinterpreting — 11 is on_fire, never in_crisis", () => {
+    expect(NarrativeService.getMomentumBand(11)).toBe("on_fire");
+    expect(NarrativeService.getMomentumBand(50)).toBe("on_fire");
+    expect(NarrativeService.getMomentumBand(-50)).toBe("in_crisis");
   });
 });

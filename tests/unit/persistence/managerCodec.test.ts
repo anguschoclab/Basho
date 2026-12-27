@@ -8,8 +8,8 @@
  *  2. Decode rejects out-of-range trait values (1.5) and untyped quirk ids.
  *  3. The legacy 5-trait shape (ambition/patience/risk/tradition/compassion)
  *     fails decode — strict shape versioning, zero back-compat.
- *  4. Save version "1.26.0" load rejects with the documented rejection
- *     message after the single planned bump to "1.27.0".
+ *  4. Save version "1.27.0" load rejects with the documented rejection
+ *     message after the D25 momentum-canonicalization bump to "1.28.0".
  */
 import { describe, it, expect } from "vitest";
 import { oyakataCodec } from "@/engine/persistence/codec/entities";
@@ -196,14 +196,14 @@ describe("save version bump — 1.26.0 rejected with documented message", () => 
     } as unknown as SaveGame;
   }
 
-  it("CURRENT_SAVE_VERSION is 1.27.0 after the single planned bump", () => {
-    expect(CURRENT_SAVE_VERSION).toBe("1.27.0");
+  it("CURRENT_SAVE_VERSION is 1.28.0 after the D25 momentum-canonicalization bump", () => {
+    expect(CURRENT_SAVE_VERSION).toBe("1.28.0");
   });
 
-  it("a 1.26.0 save rejects with the documented no-longer-supported message", () => {
-    const save = makeMinimalSave("1.26.0" as SaveVersion);
+  it("a 1.27.0 save rejects with the documented no-longer-supported message", () => {
+    const save = makeMinimalSave("1.27.0" as SaveVersion);
     expect(() => MigrationService.migrateSave(save)).toThrow(
-      "Save version 1.26.0 is no longer supported — start a new game (current: 1.27.0)."
+      "Save version 1.27.0 is no longer supported — start a new game (current: 1.28.0)."
     );
   });
 

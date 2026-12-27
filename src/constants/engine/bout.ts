@@ -45,15 +45,29 @@ export const FATIGUE_COST_OSHI = 3;
 export const FATIGUE_COST_LIGHT = 1;
 export const FATIGUE_COST_ALL_OUT = 8;
 
-// Momentum penalties/rewards
-export const MOMENTUM_WIN_YOTSU = 1;
-export const MOMENTUM_LOSS_YOTSU = -1;
-export const MOMENTUM_WIN_OSHI = 2;
-export const MOMENTUM_LOSS_OSHI = -2;
-export const MOMENTUM_WIN_HENKA = -3;
-export const MOMENTUM_LOSS_HENKA = -2;
-export const MOMENTUM_WIN_ALL_OUT = 4;
-export const MOMENTUM_LOSS_ALL_OUT = -4;
+// Momentum penalties/rewards — canonical [-5,+5] integrator scale. These
+// encode intentional style-specific volatility (yotsu stable, oshi swingier,
+// all-out violent, henka reputationally costly); the magnitudes are the
+// legacy 0-100 values divided by exactly 10, the same affine scale change as
+// the integrator itself — unscaled they would swamp the ±1-2 basho-end
+// integration. A 12-3 all-out run contributes +3.6 before basho-end
+// integration; yotsu contributes +0.9.
+export const MOMENTUM_WIN_YOTSU = 0.1;
+export const MOMENTUM_LOSS_YOTSU = -0.1;
+export const MOMENTUM_WIN_OSHI = 0.2;
+export const MOMENTUM_LOSS_OSHI = -0.2;
+export const MOMENTUM_WIN_HENKA = -0.3;
+export const MOMENTUM_LOSS_HENKA = -0.2;
+export const MOMENTUM_WIN_ALL_OUT = 0.4;
+export const MOMENTUM_LOSS_ALL_OUT = -0.4;
+
+/**
+ * Decisive-henka stigma on the canonical integrator: winning by sidestep
+ * overrides the tactic profile's win momentum entirely. Moved here from
+ * constants/engine/physics (where it was a legacy-scale 15) — the stigma is
+ * a bout-domain reputation consequence, not a physics constant.
+ */
+export const HENKA_MOMENTUM_PENALTY = 1.5;
 
 // ── Kinjite (forbidden technique DQ) constants ────────────────────────────────
 

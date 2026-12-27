@@ -16,7 +16,7 @@ function makeRikishi(id: string, shikona: string): Rikishi {
     heyaId: "h1",
     nationality: "Japan",
     birthYear: 1990,
-    momentum: 50,
+    momentum: 0,
     fatigue: 0,
     injured: false,
     rank: "maegashira",

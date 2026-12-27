@@ -129,7 +129,6 @@ export interface SerializedRecruitmentState {
   candidatePool?: TalentPoolWorldState;
   activeScoutMissions?: import("@/engine/types/world").RecruitmentState["activeScoutMissions"];
   staffCandidatePool?: import("@/engine/types/world").RecruitmentState["staffCandidatePool"];
-  npcScoutingPriorities?: import("@/engine/types/world").RecruitmentState["npcScoutingPriorities"];
   npcBidPolicies?: import("@/engine/types/world").RecruitmentState["npcBidPolicies"];
   playerKnowledge?: import("@/engine/types/world").RecruitmentState["playerKnowledge"];
 }
@@ -321,7 +320,8 @@ export type SaveVersion =
   | "1.24.0"
   | "1.25.0"
   | "1.26.0"
-  | "1.27.0";
+  | "1.27.0"
+  | "1.28.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -353,10 +353,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.25.0",
   "1.26.0",
   "1.27.0",
+  "1.28.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.27.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.28.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

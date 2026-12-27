@@ -18,6 +18,8 @@ import type { RikishiRequestType } from "@/engine/npc/agency/types";
 import { resolveChainStage } from "@/engine/events/chains/chainService";
 import { resolveKoenkaiDemand } from "@/engine/economy/koenkaiDemands";
 import { enqueueDecisions } from "@/engine/npc/decision/decisionQueue";
+import { applyMomentumDelta } from "@/engine/utils/momentum";
+import { PRE_BASHO_REST_MOMENTUM_DELTA, PRE_BASHO_PUSH_MOMENTUM_DELTA } from "@/constants/engine/loopDecisions";
 
 export interface LoopDecision {
   id: string;
@@ -375,14 +377,14 @@ export function applyDecisionEffect(
       if (optionId === "rest" && ((r.fatigue ?? 0) > 60 || r.injured)) {
         builder.updateRikishi(id, {
           fatigue: Math.max(0, (r.fatigue ?? 0) - 20),
-          momentum: Math.max(0, (r.momentum ?? 50) - 5),
+          momentum: applyMomentumDelta(r.momentum, PRE_BASHO_REST_MOMENTUM_DELTA),
         });
       } else if (optionId === "push") {
         // Accept injury risk: boost fatigue heading into the basho so per-bout
         // injury rolls are more likely to fire throughout the tournament.
         builder.updateRikishi(id, {
           fatigue: Math.min(100, (r.fatigue ?? 0) + 15),
-          momentum: Math.min(100, (r.momentum ?? 50) + 8),
+          momentum: applyMomentumDelta(r.momentum, PRE_BASHO_PUSH_MOMENTUM_DELTA),
         });
       }
     }
@@ -556,7 +558,7 @@ function decisionConsequenceSummary(
           n++;
         }
       }
-      return `Rested ${n} at-risk wrestler${n === 1 ? "" : "s"} (−20 fatigue each, −5 momentum).`;
+      return `Rested ${n} at-risk wrestler${n === 1 ? "" : "s"} (−20 fatigue each, −0.5 momentum).`;
     }
     case "insolvency_response":
       return optionId === "loan"

@@ -59,9 +59,9 @@ export interface TacticProfile {
   fatigueCost: number;
   /** Multiplier applied to the loser's post-bout injury chance. */
   injuryRiskMultiplier: number;
-  /** Momentum delta applied to the player rikishi on win. */
+  /** Momentum delta applied on win — canonical [-5,+5] integrator scale. */
   momentumOnWin: number;
-  /** Momentum delta applied to the player rikishi on loss. */
+  /** Momentum delta applied on loss — canonical [-5,+5] integrator scale. */
   momentumOnLoss: number;
 }
 

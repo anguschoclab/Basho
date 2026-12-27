@@ -75,6 +75,13 @@ import {
   getWinRateLabel,
 } from "@/engine/narrative/NarrativeProse";
 import type { CombatArchetype } from "@/engine/types/combat";
+import { canonicalMomentum } from "@/engine/utils/momentum";
+import {
+  MOMENTUM_BAND_ON_FIRE_MIN,
+  MOMENTUM_BAND_RISING_MIN,
+  MOMENTUM_BAND_STRUGGLING_MAX,
+  MOMENTUM_BAND_IN_CRISIS_MAX,
+} from "@/constants/engine/narrative";
 
 const HYSTERESIS_DELTA = 5;
 
@@ -226,12 +233,14 @@ export const NarrativeService = {
   },
 
   getMomentumBand(momentum: number): MomentumBand {
-    const v =
-      Math.abs(momentum) > 10 ? (clamp(momentum, 0, 100) - 50) / 10 : clamp(momentum, -5, 5);
-    if (v >= 3) return "on_fire";
-    if (v >= 1) return "rising";
-    if (v <= -3) return "in_crisis";
-    if (v <= -1) return "struggling";
+    // Canonical clamp only — out-of-band input saturates rather than being
+    // reinterpreted on the extinct 0-100 scale (the dual-scale heuristic
+    // inverted 11 into in_crisis while 10 read as on_fire).
+    const v = canonicalMomentum(momentum);
+    if (v >= MOMENTUM_BAND_ON_FIRE_MIN) return "on_fire";
+    if (v >= MOMENTUM_BAND_RISING_MIN) return "rising";
+    if (v <= MOMENTUM_BAND_IN_CRISIS_MAX) return "in_crisis";
+    if (v <= MOMENTUM_BAND_STRUGGLING_MAX) return "struggling";
     return "steady";
   },
 

@@ -141,3 +141,24 @@ describe("useRosterData", () => {
     expect(result.current.headerAction.label).toBe("All Rikishi");
   });
 });
+
+describe("roster ordering on canonical momentum (D25)", () => {
+  it("sorts raw canonical momentum descending — +2 → 0 → −3 exact order", () => {
+    const hot = makeRikishi("r-hot", { momentum: 2 });
+    const neutral = makeRikishi("r-neutral", { momentum: 0 });
+    const cold = makeRikishi("r-cold", { momentum: -3 });
+    mockUseGame(makeWorld([cold, hot, neutral]));
+    const { result } = renderHook(() => useRosterData());
+    const order = result.current.roster.map((r) => r.id);
+    expect(order.indexOf("r-hot")).toBeLessThan(order.indexOf("r-neutral"));
+    expect(order.indexOf("r-neutral")).toBeLessThan(order.indexOf("r-cold"));
+  });
+
+  it("passes canonical momentum through unchanged — no 0–100 normalization", () => {
+    const r = makeRikishi("r-passthrough", { momentum: -2.3 });
+    mockUseGame(makeWorld([r]));
+    const { result } = renderHook(() => useRosterData());
+    const entry = result.current.roster.find((e) => e.id === "r-passthrough");
+    expect(entry?.momentum).toBeCloseTo(-2.3, 9);
+  });
+});

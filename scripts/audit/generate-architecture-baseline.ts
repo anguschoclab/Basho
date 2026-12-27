@@ -554,7 +554,7 @@ function generate(): void {
           "ADR-006",
           "save schema is an explicit compile-enforced codec layer; corrupt input rejects honestly — no sanitizers, backfills, or silent repairs",
           "ACTIVE",
-          "persistence/codec exhaustiveness-by-construction; SaveValidationError paths; JSON-boundary collection tripwire; derived avatars/transientContext rebuilt at load; save v1.26.0",
+          "persistence/codec exhaustiveness-by-construction; SaveValidationError paths; JSON-boundary collection tripwire; derived avatars/transientContext rebuilt at load; save v1.28.0",
         ],
         [
           "ADR-007",

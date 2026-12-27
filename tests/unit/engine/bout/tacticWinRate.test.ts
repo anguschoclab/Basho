@@ -11,12 +11,12 @@ function eastWinRate(tactic: BoutTactic, n = 300): number {
   for (let day = 1; day <= n; day++) {
     const east = createRikishiFixture("r-east", {
       stats: { power: 60, speed: 60, balance: 60, technique: 60 },
-      momentum: 50,
+      momentum: 0,
       fatigue: 0,
     });
     const west = createRikishiFixture("r-west", {
       stats: { power: 60, speed: 60, balance: 60, technique: 60 },
-      momentum: 50,
+      momentum: 0,
       fatigue: 0,
     });
     const basho = createBashoFixture();

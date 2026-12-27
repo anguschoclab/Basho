@@ -127,3 +127,25 @@ describe("event chain registry", () => {
     expect(getChainDef("nope")).toBeUndefined();
   });
 });
+
+describe("chain registry canonical momentum invariant (D25)", () => {
+  it("every serialized effects.momentum is finite, within ±0.5, and expressed in tenths", () => {
+    const violations: string[] = [];
+    for (const def of EVENT_CHAIN_REGISTRY) {
+      for (const stage of def.stages) {
+        for (const opt of stage.options) {
+          const m = opt.effects?.momentum;
+          if (m === undefined) continue;
+          const ok =
+            Number.isFinite(m) &&
+            Math.abs(m) <= 0.5 &&
+            Math.abs(m * 10 - Math.round(m * 10)) < 1e-9;
+          if (!ok) {
+            violations.push(`${def.id}/${stage.id}/${opt.id}: momentum ${m}`);
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+});

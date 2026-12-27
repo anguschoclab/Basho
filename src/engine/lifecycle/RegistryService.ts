@@ -18,6 +18,7 @@ import {
   HOF_CAREER_WINS_THRESHOLD,
   CAREER_WIN_MILESTONES,
 } from "@/constants/engine/generation";
+import { canonicalMomentum } from "@/engine/utils/momentum";
 
 /**
  * Recruitment window — per Constitution, recruitment occurs at:
@@ -105,10 +106,13 @@ export function runCareerJournalUpdates(world: WorldState): StateImpact {
     // Update yusho count
     const newYushoCount = (r.careerRecord?.yusho ?? 0) + (lastBasho.yusho === r.id ? 1 : 0);
 
-    // Momentum update based on basho performance
+    // Momentum update based on basho performance. The base is canonicalized
+    // unconditionally — even inside the 45-55% deadband and on zero-bout
+    // inputs — so a corrupt legacy-scale remnant can never survive a basho-end
+    // integration pass: it saturates inside [-5,+5] on first contact.
     const bw = r.currentBashoWins ?? 0;
     const bl = r.currentBashoLosses ?? 0;
-    let newMomentum = r.momentum ?? 0;
+    let newMomentum = canonicalMomentum(r.momentum);
     if (bw + bl > 0) {
       const winRate = bw / (bw + bl);
       if (winRate >= WIN_RATE_HIGH_MOMENTUM_THRESHOLD)

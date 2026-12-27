@@ -31,7 +31,7 @@ export interface ChainEffects {
   morale?: number;
   /** Fatigue applied to every active rikishi of the heya. */
   rosterFatigue?: number;
-  /** Momentum delta on the chain's subject rikishi (if bound). */
+  /** Momentum delta on the chain's subject rikishi — canonical [-5,+5] scale, max magnitude ±0.5. */
   momentum?: number;
   /** Media heya-pressure delta on the bound heya. */
   heyaPressure?: number;

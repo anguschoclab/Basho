@@ -25,7 +25,9 @@ import {
   GRANT_MOTIVATION_DELTA,
   GRANT_STRESS_RELIEF,
   GRANT_SATISFACTION_DELTA,
+  AGENCY_GRANT_MOMENTUM_DELTA,
 } from "@/constants/engine/rikishiAgency";
+import { applyMomentumDelta } from "@/engine/utils/momentum";
 
 /** Deterministic archetype/trait answer to a pending request. */
 export function resolveNPCRequest(
@@ -176,7 +178,7 @@ export function applyRequestOutcome(
       break;
     case "request_intensity":
       grant.fatigue = clamp((r.fatigue ?? 0) + 10, 0, 100);
-      grant.momentum = clamp((r.momentum ?? 50) + 8, 0, 100);
+      grant.momentum = applyMomentumDelta(r.momentum, AGENCY_GRANT_MOMENTUM_DELTA);
       break;
     case "seek_transfer":
       grant.transferListed = true;
@@ -202,7 +204,7 @@ export function applyRequestOutcome(
       break;
     }
     case "tactic_dispute":
-      grant.momentum = clamp((r.momentum ?? 50) + 8, 0, 100);
+      grant.momentum = applyMomentumDelta(r.momentum, AGENCY_GRANT_MOMENTUM_DELTA);
       break;
   }
 

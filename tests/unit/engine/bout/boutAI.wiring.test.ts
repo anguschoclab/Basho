@@ -45,7 +45,7 @@ function makeRikishi(id: string, heyaId: string, overrides: Partial<Rikishi> = {
     rankNumber: 1,
     style: "oshi",
     fatigue: 0,
-    momentum: 50,
+    momentum: 0,
     stats: {
       power: 60,
       speed: 60,
@@ -205,8 +205,8 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
   it("wires a real spontaneous henka through aftermath — the winner keeps the momentum stigma", () => {
     // W N end-to-end: physics emits npc_spontaneous_henka + henka_success,
     // computeTacticAftermath reads the log, and the winner's rikishi update
-    // carries the −15 stigma (HENKA_MOMENTUM_PENALTY) even though no HENKA
-    // tactic was declared. The physics rng seeds from basho.id+day+ids —
+    // carries the canonical −1.5 stigma (HENKA_MOMENTUM_PENALTY) even though
+    // no HENKA tactic was declared. The physics rng seeds from basho.id+day+ids —
     // NOT world.seed — so the sweep varies basho.id to vary the bout stream.
     const tryBasho = (bashoId: string) => {
       const east = makeRikishi("east", "heya-a", {
@@ -285,9 +285,13 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
     expect(result.winner).toBe(henkaSide);
     const winnerId = result.winner === "east" ? "east" : "west";
     const winnerUpdate = impact.entities?.rikishiUpdates?.get(winnerId);
+    // D25 exact wiring pin: initial factory momentum is exactly 0, so the
+    // impact momentum must be exactly the canonical decisive penalty −1.5 —
+    // proving physics log → aftermath → rikishi impact propagation end-to-end,
+    // not merely "less than" some legacy-scale baseline.
     expect(
       winnerUpdate?.momentum,
       "a decisive sidestep earns the crowd stigma even without a declared HENKA tactic"
-    ).toBeLessThan(50);
+    ).toBeCloseTo(-1.5, 9);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildPerceptionSnapshot } from "@/engine/npc/perception";
-import { createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture, createRikishiFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import {
   HEAT_BLAZING_THRESHOLD,
   HEAT_HOT_THRESHOLD,
@@ -135,5 +135,25 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");
+  });
+});
+
+describe("momentum band projection on the canonical scale (D25)", () => {
+  function bandFor(momentum: number): string | undefined {
+    const heya = createHeyaFixture("heya1", { rikishiIds: ["r1"] });
+    const world = createWorldFixture({
+      heyas: new Map([["heya1", heya]]),
+    });
+    const r = createRikishiFixture("r1", { heyaId: "heya1", momentum });
+    world.rikishi.set("r1", r);
+    world.activeRikishiIds = new Set(["r1"]);
+    const snap = buildPerceptionSnapshot(world, "heya1");
+    return snap.rikishiPerceptions.find((p) => p.rikishiId === "r1")?.momentum;
+  }
+
+  it("+2 projects rising, −2 projects declining, 0 projects steady", () => {
+    expect(bandFor(2)).toBe("rising");
+    expect(bandFor(-2)).toBe("declining");
+    expect(bandFor(0)).toBe("steady");
   });
 });

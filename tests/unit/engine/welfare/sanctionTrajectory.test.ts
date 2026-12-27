@@ -77,7 +77,7 @@ function buildArchetypeWorld(opts: ArchetypeOpts): WorldState {
       heyaId: HEYA_ID,
       fatigue: opts.rosterFatigue,
       motivation: 50,
-      momentum: 50,
+      momentum: 0,
       injured,
       injuryStatus: injured
         ? {

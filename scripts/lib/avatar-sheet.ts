@@ -177,7 +177,7 @@ const VARIETY_CELLS: Cell[] = Array.from({ length: 24 }, (_, i) => {
       glasses: i % 11 === 0,
       injured: i % 13 === 0,
       aggression: (i * 29) % 100,
-      momentum: (i * 37) % 100,
+      momentum: ((i * 37) % 11) - 5,
     },
     nat
   );

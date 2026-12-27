@@ -42,6 +42,7 @@ import {
   PROFILE_BOOST_PRODIGY,
   PROFILE_BOOST_LATE_BLOOMER,
   PROFILE_BOOST_JOURNEYMAN,
+  MOMENTUM_NEUTRAL,
 } from "@/constants/engine/generation";
 import {
   DUAL_CITIZEN_RECRUIT_SHARE,
@@ -110,7 +111,7 @@ export function createCombatStats(
 
     experience: division === "makuuchi" ? 40 : 10,
 
-    momentum: 50,
+    momentum: MOMENTUM_NEUTRAL,
     fatigue: 0,
     condition: 100,
     motivation: 70,

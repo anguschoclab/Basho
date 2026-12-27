@@ -194,7 +194,7 @@ describe("deriveAvatarStage", () => {
       deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, aggression: 80 }).expression
     ).toBe("intense");
     expect(
-      deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, momentum: 80 }).expression
+      deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, momentum: 5 }).expression
     ).toBe("confident");
     expect(
       deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, injured: true }).expression
@@ -306,7 +306,7 @@ describe("entity stage-input helpers", () => {
       isKyujo: false,
       quirks: { glasses: { style: "round", acquiredBasho: "2025-1" } },
       stats: { aggression: 72 },
-      momentum: 60,
+      momentum: 3,
     });
     const input = rikishiStageInput(r, 2025);
     const s = deriveAvatarStage({ role: "rikishi", ...input });
@@ -335,5 +335,21 @@ describe("entity stage-input helpers", () => {
     expect(s.hairstyle).toBe("short");
     expect(s.attire).toBe("bare");
     expect(s.ageStage).toBe("teen");
+  });
+});
+
+describe("avatar confident threshold on the canonical scale (D25)", () => {
+  it("momentum exactly +1.5 yields confident with aggression controlled below intense", () => {
+    expect(
+      deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, aggression: 0, momentum: 1.5 })
+        .expression
+    ).toBe("confident");
+  });
+
+  it("momentum +1.49 does NOT yield confident", () => {
+    expect(
+      deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25, aggression: 0, momentum: 1.49 })
+        .expression
+    ).not.toBe("confident");
   });
 });

@@ -98,7 +98,7 @@ describe("resolveBout — fusensho (walkover)", () => {
 describe("resolveBout — henka momentum penalty", () => {
   it("winner's momentum decreases after successful henka", () => {
     const east = createRikishiFixture("r-east", {
-      momentum: 70,
+      momentum: 3,
       stats: {
         power: 50,
         speed: 90,
@@ -106,7 +106,7 @@ describe("resolveBout — henka momentum penalty", () => {
         balance: 70,
       },
     });
-    const west = createRikishiFixture("r-west", { momentum: 70, stats: { power: 80, speed: 40, balance: 50 },});
+    const west = createRikishiFixture("r-west", { momentum: 3, stats: { power: 80, speed: 40, balance: 50 },});
     const basho = createBashoFixture({ year: 2025 }); // fixed seed for deterministic momentum outcome
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
@@ -123,20 +123,20 @@ describe("resolveBout — henka momentum penalty", () => {
     }
 
     if (result.winner === "east") {
-      // Momentum must have been penalised from 70
-      expect(east.momentum).toBeLessThan(70);
-      expect(east.momentum).toBeLessThanOrEqual(67); // 70 - 3 (HENKA profile momentumOnWin)
+      // Momentum must have been penalised from +3 — at minimum the declared
+      // non-decisive HENKA win stigma −0.3, at most the decisive −1.5.
+      expect(east.momentum).toBeLessThan(3);
+      expect(east.momentum).toBeLessThanOrEqual(2.7); // 3 − 0.3 (HENKA profile momentumOnWin)
     } else {
-      // If west wins, no penalty applied to east (they didn't use henka successfully)
-      // Test still valid — structure is verified
-      expect(east.momentum).toBe(70);
+      // If west wins, east still eats the HENKA momentumOnLoss −0.2.
+      expect(east.momentum).toBeLessThanOrEqual(2.8);
     }
     expect(["east", "west"]).toContain(result.winner);
   });
 
-  it("momentum penalty does not drop below 0", () => {
+  it("momentum penalty does not drop below the canonical floor", () => {
     const east = createRikishiFixture("r-east", {
-      momentum: 5,
+      momentum: -4.8,
       stats: {
         power: 50,
         speed: 95,
@@ -144,27 +144,28 @@ describe("resolveBout — henka momentum penalty", () => {
         balance: 80,
       },
     });
-    const west = createRikishiFixture("r-west", { momentum: 50, stats: { power: 60, speed: 30, balance: 40 },});
+    const west = createRikishiFixture("r-west", { momentum: 0, stats: { power: 60, speed: 30, balance: 40 },});
     const basho = createBashoFixture();
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
     resolveBout(ctx, east, west, basho);
 
-    expect(east.momentum).toBeGreaterThanOrEqual(0);
+    expect(east.momentum).toBeGreaterThanOrEqual(-5);
   });
 
   it("no momentum change when STANDARD tactic is used", () => {
-    const east = createRikishiFixture("r-east", { momentum: 70 });
-    const west = createRikishiFixture("r-west", { momentum: 70 });
+    const east = createRikishiFixture("r-east", { momentum: 3 });
+    const west = createRikishiFixture("r-west", { momentum: 3 });
     const basho = createBashoFixture();
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "STANDARD" });
 
     resolveBout(ctx, east, west, basho);
 
-    // With STANDARD, no henka penalty — momentum only changes via other systems
-    // We just verify the bout resolves and momentum is not below 0
-    expect(east.momentum).toBeGreaterThanOrEqual(0);
-    expect(west.momentum).toBeGreaterThanOrEqual(0);
+    // With STANDARD, no tactic penalty — momentum only changes via other systems
+    // We just verify the bout resolves and momentum stays inside the canonical band
+    expect(east.momentum).toBeGreaterThanOrEqual(-5);
+    expect(east.momentum).toBeLessThanOrEqual(5);
+    expect(west.momentum).toBeGreaterThanOrEqual(-5);
   });
 });
 

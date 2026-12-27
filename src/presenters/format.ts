@@ -25,6 +25,13 @@ export {
   toRivalryHeatBand,
   toStatBand,
 } from "@/engine/narrative/descriptorBands";
+import { canonicalMomentum } from "@/engine/utils/momentum";
+import {
+  MOMENTUM_RADAR_TIER5_MIN,
+  MOMENTUM_RADAR_TIER4_MIN,
+  MOMENTUM_RADAR_TIER3_MIN,
+  MOMENTUM_RADAR_TIER2_MIN,
+} from "@/constants/ui/presenters";
 
 // ── Ability/potential star + band presentation ──────────────────────────────
 
@@ -110,6 +117,19 @@ export function formatRadarData(rikishi: Rikishi) {
     return 1;
   };
 
+  // Spirit reads the canonical [-5,+5] momentum integrator, not the 0-100
+  // stat ladder: missing input canonicalizes to neutral 0 (tier 3 — the same
+  // visible tier the legacy default 50 produced) and out-of-band input
+  // saturates inside the band rather than exploding off-scale.
+  const mapMomentumTier = (val: number | undefined) => {
+    const m = canonicalMomentum(val);
+    if (m >= MOMENTUM_RADAR_TIER5_MIN) return 5;
+    if (m >= MOMENTUM_RADAR_TIER4_MIN) return 4;
+    if (m >= MOMENTUM_RADAR_TIER3_MIN) return 3;
+    if (m >= MOMENTUM_RADAR_TIER2_MIN) return 2;
+    return 1;
+  };
+
   const rng = new SeededRNG(rikishi.id + "_radar");
   return [
     {
@@ -129,7 +149,7 @@ export function formatRadarData(rikishi: Rikishi) {
     },
     {
       subject: BardEngine.resolve(rng, "ui.labels.stats.spirit").text,
-      A: mapValue(rikishi.momentum ?? 50),
+      A: mapMomentumTier(rikishi.momentum),
       fullMark: 5,
     },
     {

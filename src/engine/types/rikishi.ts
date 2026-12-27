@@ -121,6 +121,7 @@ export interface Rikishi {
   height: number;
   weight: number;
 
+  /** Tournament-form integrator on the canonical [-5,+5] scale; neutral 0. */
   momentum: number;
   fatigue: number;
 

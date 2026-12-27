@@ -37,6 +37,7 @@ import type {
   ChainOption,
   EventChainDef,
 } from "@/engine/events/chains/types";
+import { applyMomentumDelta } from "@/engine/utils/momentum";
 
 /** Weekly probability that the chain trigger roll fires at all. */
 export const CHAIN_ROLL_PROBABILITY = 0.55;
@@ -283,10 +284,13 @@ function applyEffects(
     }
   }
   if (effects.momentum && chain.rikishiId) {
-    const r = world.rikishi.get(chain.rikishiId);
+    // Read the staged write, not the frozen base — a same-batch queued momentum
+    // write must compose rather than clobber (the exact defect class the
+    // mediaState write below already documents).
+    const r = builder.effectiveRikishi(world, chain.rikishiId);
     if (r) {
       builder.updateRikishi(chain.rikishiId, {
-        momentum: clampStat((r.momentum ?? 50) + effects.momentum),
+        momentum: applyMomentumDelta(r.momentum, effects.momentum),
       });
     }
   }

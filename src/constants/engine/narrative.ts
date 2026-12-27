@@ -305,3 +305,9 @@ export const YEAR_WINS_PACE_MIN = 72;
 
 // W AA15 — rare YDC agenda item on crowd etiquette.
 export const YDC_ETIQUETTE_CHANCE = 0.08;
+
+/** Canonical momentum band thresholds (ordered comparisons in NarrativeService.getMomentumBand). */
+export const MOMENTUM_BAND_ON_FIRE_MIN = 3;
+export const MOMENTUM_BAND_RISING_MIN = 1;
+export const MOMENTUM_BAND_STRUGGLING_MAX = -1;
+export const MOMENTUM_BAND_IN_CRISIS_MAX = -3;

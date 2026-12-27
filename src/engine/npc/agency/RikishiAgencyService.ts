@@ -34,8 +34,10 @@ import {
   FORM_STRESS_LOSS_THRESHOLD,
   FORM_STRESS_WIN_THRESHOLD,
   FORM_STRESS_MAX_DELTA,
+  SATISFACTION_MOMENTUM_SCALE,
 } from "@/constants/engine/rikishiAgency";
 import { getEarlyShikonaMotivationBoost } from "@/engine/generation/FightingNameEarly";
+import { canonicalMomentum } from "@/engine/utils/momentum";
 
 export { REQUEST_COOLDOWN_WEEKS };
 
@@ -44,7 +46,7 @@ export function deriveDisposition(world: WorldState, r: Rikishi): RikishiAgencyS
   const prev = r.agency;
   const motivation = (r.motivation ?? 50) + getEarlyShikonaMotivationBoost(r);
   const stress = r.behavior?.stress ?? 0;
-  const momentum = r.momentum ?? 50;
+  const momentum = canonicalMomentum(r.momentum);
   const granted = prev?.grantedCount ?? 0;
 
   // D23 — forgiveness decay: deniedCount is memory of RECENT treatment, not
@@ -69,7 +71,7 @@ export function deriveDisposition(world: WorldState, r: Rikishi): RikishiAgencyS
       50 +
         (motivation - 50) * 0.5 -
         Math.max(0, stress - 30) * 0.6 +
-        (momentum - 50) * 0.2 +
+        momentum * SATISFACTION_MOMENTUM_SCALE +
         (r.mentorId ? 8 : 0) -
         denied * 6 +
         granted * 4
@@ -178,7 +180,7 @@ const REQUEST_RULES: Array<{
     type: "tactic_dispute",
     reason: "losing_streak",
     when: (r, d) =>
-      (r.momentum ?? 50) <= DISPUTE_MOMENTUM_MAX &&
+      canonicalMomentum(r.momentum) <= DISPUTE_MOMENTUM_MAX &&
       d.restlessness >= DISPUTE_RESTLESSNESS_THRESHOLD,
   },
   {

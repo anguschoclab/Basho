@@ -83,3 +83,19 @@ describe("MigrationService — version gate", () => {
     });
   });
 });
+
+describe("MigrationService — D25 save version boundary (1.28.0)", () => {
+  it("pins CURRENT_SAVE_VERSION exactly at 1.28.0", () => {
+    expect(CURRENT_SAVE_VERSION).toBe("1.28.0");
+  });
+
+  it("KNOWN_SAVE_VERSIONS contains both 1.27.0 and 1.28.0 literals", () => {
+    expect(KNOWN_SAVE_VERSIONS).toContain("1.27.0");
+    expect(KNOWN_SAVE_VERSIONS).toContain("1.28.0");
+  });
+
+  it("rejects a 1.27.0 save with the standard unsupported-save error — no migration path", () => {
+    const save = makeMinimalSave("1.27.0");
+    expect(() => MigrationService.migrateSave(save)).toThrow(/no longer supported/i);
+  });
+});

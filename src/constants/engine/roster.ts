@@ -24,8 +24,6 @@ export const HIGH_NARRATIVE_COUNT = 12;
 export const MID_NARRATIVE_COUNT = 5;
 export const LOW_NARRATIVE_COUNT = 2;
 
-// Rivalry penalty
-export const MOMENTUM_RIVALRY_PENALTY = 15;
 export const RIVALRY_AGGRESSION_BOOST_MULTIPLIER = 0.15;
 
 // Facility merger ratio

@@ -483,7 +483,6 @@ export const GRIP_DEEPEN_TECHNIQUE_MARGIN = 15;
 // --- Bout resolution constants (from boutResolver.ts) ---
 export const CONTENTION_WINDOW = 2;
 export const FINAL_DAY = 15;
-export const HENKA_MOMENTUM_PENALTY = 15;
 export const KENSHO_BASE_COUNT_LOW = 2;
 export const KENSHO_BASE_COUNT_MID = 5;
 export const KENSHO_BASE_COUNT_HIGH = 12;
