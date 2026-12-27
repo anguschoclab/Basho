@@ -60,6 +60,8 @@ export interface AIPlan {
   constraints: AIConstraint[];
   estimatedWeeks: number;
   startedWeek: number;
+  /** C7 — one-shot horizon extension already consumed (+50%). */
+  extendedOnce?: boolean;
   reasoning: string[];
   /** Baseline snapshot captured when the plan was created. */
   baseline?: PlanBaseline;
@@ -162,6 +164,8 @@ export interface OyakataMemory {
   opponentModels: Record<Id, OpponentTacticModel>;
   /** Last week each agent-decision domain executed (cooldowns). */
   lastExecutedAt?: Record<string, number>;
+  /** C5/C6/C7 cognition kernel state — portfolio log, cadence, postures. */
+  cognitionState?: import("@/engine/npc/cognition/intents").CognitionState;
   /** Canon §8 meta-adaptation state (reaction lag + committed posture). */
   metaAdaptation?: {
     observedFamily?: "push" | "belt" | "speed" | "trick";

@@ -349,6 +349,8 @@ const custodyCodec = obj<NonNullable<Heya["custodyStatus"]>>()({
 const legacyModifierCodec = obj<NonNullable<Heya["legacyModifier"]>>()({
   planFamilyBias: optStr,
   bashoRemaining: num,
+  staffLoyaltyInertia: optNum,
+  culturalMomentum: optNum,
 });
 
 /**

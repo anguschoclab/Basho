@@ -24,9 +24,8 @@ import { dedupeIdList } from "@/engine/core/idIntegrity";
 import { buildPerceptionSnapshot } from "@/engine/npc/perception";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
-import { createPlan, shouldReplan } from "@/engine/npc/StrategicPlanner";
+import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
-import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 import {
   getMemory,
@@ -52,50 +51,23 @@ import { SparringService } from "@/engine/training/SparringService";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringChemistry, SparringPair, SparringState } from "@/engine/types/training";
 import {
-  NPC_AI_ROTATION_DIVISOR,
-  NPC_AI_ROTATION_MIN_FULL_SWEEP,
-} from "@/constants/engine/npcStrategy";
+  evaluateCadence,
+  evaluateWakeupTriggers,
+} from "@/engine/npc/cognition/cadence";
+import {
+  buildCadenceContext,
+  buildReplanContext,
+  evaluatePlanTransition,
+  projectHeyaPolicy,
+  arbitrateWeeklyReview,
+  updateCognitionState,
+} from "@/engine/npc/cognition/kernel";
+import { buildFinanceAssessment, L1_INTERIM_RESERVE_TARGET_MONTHS } from "@/engine/npc/cognition/stateAssessment";
+import { executeAgentDecisions } from "@/engine/npc/execution";
 import { resolveNPCRequest, applyRequestOutcome } from "@/engine/npc/agency/requests";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { electFactionPostures } from "@/engine/npc/factions";
 import type { IchimonName, FactionPosture } from "@/engine/types/economy";
-
-/**
- * Selects which NPC heyas should make decisions this week.
- *
- * Full sweep (all heyas) when:
- * - cyclePhase is "active_basho" (NPCs always decide during basho)
- * - monthBoundary is pending (institutional correctness)
- * - NPC heya count is at or below NPC_AI_ROTATION_MIN_FULL_SWEEP
- *
- * Otherwise, rotates which 1/3 of heyas are skipped each week using
- * a deterministic round-robin keyed by world.week.
- */
-function selectNPCHeyasForWeek(world: WorldState, npcHeyas: Heya[]): Heya[] {
-  // Full sweep during active basho
-  if (world.cyclePhase === "active_basho") return npcHeyas;
-
-  // Full sweep on monthly boundary
-  if (world.transientContext?.boundaries?.monthBoundary) return npcHeyas;
-
-  // Full sweep for small heya counts
-  if (npcHeyas.length <= NPC_AI_ROTATION_MIN_FULL_SWEEP) return npcHeyas;
-
-  // Rotation: sort IDs deterministically, skip one third per week
-  const sorted = [...npcHeyas].sort((a, b) => a.id.localeCompare(b.id));
-  const skipGroup = (world.week ?? 0) % NPC_AI_ROTATION_DIVISOR;
-  const groupSize = Math.floor(sorted.length / NPC_AI_ROTATION_DIVISOR);
-
-  // Determine the skip range for this week's group
-  const skipStart = skipGroup * groupSize;
-  // The last group absorbs any remainder
-  const skipEnd = skipGroup === NPC_AI_ROTATION_DIVISOR - 1 ? sorted.length : skipStart + groupSize;
-
-  const skipped = skipEnd - skipStart;
-  if (skipped > 0) npcDiag("rotation_skip", skipped); // probe telemetry — non-behavioral
-
-  return sorted.filter((_, i) => i < skipStart || i >= skipEnd);
-}
 
 /**
  * Fold an impact's segment-channel writes into an overlay world — copy-on-write,
@@ -164,7 +136,6 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   const leaguePerception = buildLeaguePerception(world);
 
   const allNpcHeyas = getNPCHeyas(world);
-  const heyasToProcess = selectNPCHeyasForWeek(world, allNpcHeyas);
 
   electAndPublishFactionPostures(world, leaguePerception, builder);
 
@@ -180,10 +151,21 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   const sparringMap = new Map(world.training?.sparringPairs ?? []);
   let sparringDirty = false;
 
-  for (const heya of heyasToProcess) {
+  for (const heya of allNpcHeyas) {
+    const oyakata = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
+    if (!oyakata) continue;
+
+    // C6 cadence — per-heya review scheduling replaces positional slicing.
+    // Full sweeps (active_basho / month boundary) are intrinsic to the
+    // cadence evaluation; wakeup triggers force review of rotation-skipped
+    // heyas. Skipped heyas cost nothing beyond this evaluation.
+    const cadenceCtx = buildCadenceContext(world, heya, oyakata);
+    const cadence = evaluateCadence(cadenceCtx);
+    if (!cadence.review) continue;
+    const crisisTriggerActive = evaluateWakeupTriggers(cadenceCtx);
+
     const perception = buildPerceptionSnapshot(world, heya.id);
     perceptionWrites[heya.id] = perception;
-    const oyakata = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
 
     if (oyakata) {
       // Persona hydration is generation-time immutable since the canonical
@@ -200,9 +182,19 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
         perception
       );
 
-      const currentPlan = resolveActivePlan(world, heya, nextOya, aiCtx, builder);
+      // C2/C4 — one exact finance assessment per review; the policy
+      // projection reads its runway/trajectory and the arbiter enforces the
+      // policy-derived reserve floor.
+      const financeAssessment = buildFinanceAssessment(world, heya.id, {
+        reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+      });
+      const policy = projectHeyaPolicy(world, heya, nextOya, financeAssessment, crisisTriggerActive);
 
-      const decision = makeNPCWeeklyDecision(overlay, heya.id, currentPlan);
+      const currentPlan = resolveActivePlan(world, heya, nextOya, aiCtx, builder, financeAssessment);
+
+      const decision = makeNPCWeeklyDecision(overlay, heya.id, currentPlan, {
+        deferAgentExecution: true,
+      });
 
       const adaptation = applyMetaAdaptation(world, heya, nextOya, decision);
       emitAdaptationCommit(heya.id, adaptation, builder);
@@ -219,7 +211,45 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
         builder
       );
 
+      // C5 — the cognition kernel arbitrates the evaluators' flagged
+      // decisions as ONE portfolio: nothing executes unless selected.
+      const incumbentIntensity = (
+        world.training as { heyaStates?: Map<string, { activeProfile?: { intensity?: typeof decision.trainingIntensity } }> }
+      ).heyaStates?.get(heya.id)?.activeProfile?.intensity;
+      const incumbentScouting = world.recruitment.npcScoutingPriorities?.[heya.id];
+      const review = arbitrateWeeklyReview({
+        world: overlay,
+        heya,
+        oyakata: nextOya,
+        decision,
+        finance: financeAssessment,
+        cadence,
+        policy,
+        incumbentIntensity,
+        incumbentScouting,
+        injuredShare: cadenceCtx.injuredShare,
+      });
+      // Posture persistence: unselected posture intents mean no change.
+      decision.trainingIntensity = review.trainingIntensity;
+      decision.scoutingPriority = review.scoutingPriority;
+
       applyNPCDecisionPure(world, builder, decision);
+
+      // Dispatch: only portfolio-selected agent decisions execute.
+      mergeAbsorb(builder, executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya));
+
+      // C5/C6 persistence — portfolio log, posture records, cadence anchor.
+      nextOya.memory = {
+        ...(nextOya.memory ?? getMemory(nextOya, world.week)),
+        cognitionState: updateCognitionState(
+          nextOya.memory?.cognitionState ?? oyakata.memory?.cognitionState,
+          review.portfolio,
+          cadence,
+          policy,
+          review.postureUpdates,
+          financeAssessment.trajectory
+        ),
+      };
 
       // The decision carries the agent-execution layer (myoseki purchases,
       // facility upgrades, scandal/favor actions, rivalry posture, academy/
@@ -295,10 +325,32 @@ function resolveActivePlan(
   heya: Heya,
   nextOya: Oyakata,
   aiCtx: AIContext,
-  builder: ReturnType<typeof createImpactBuilder>
+  builder: ReturnType<typeof createImpactBuilder>,
+  finance: ReturnType<typeof buildFinanceAssessment>
 ): AIPlan | undefined {
   const activePlan = nextOya.memory?.activePlan;
-  const needsReplan = shouldReplan(aiCtx, activePlan);
+
+  // C7 — horizon commitment replaces the 8-week blanket: plans run their
+  // estimated horizon, extend once under improvement, break early only on
+  // the enumerated interruption triggers.
+  const replanCtx = buildReplanContext(world, heya, nextOya, aiCtx, finance);
+  const { transition } = evaluatePlanTransition(replanCtx);
+
+  if (transition.action === "extend" && activePlan) {
+    const extended: AIPlan = {
+      ...activePlan,
+      estimatedWeeks: transition.newEstimatedWeeks,
+      extendedOnce: true,
+    };
+    nextOya.memory = setActivePlan(
+      nextOya.memory ?? getMemory(nextOya, world.week),
+      extended,
+      world.week
+    );
+    return extended;
+  }
+
+  const needsReplan = transition.action === "replan";
   let currentPlan = activePlan;
   if (needsReplan || !currentPlan) {
     if (activePlan) {

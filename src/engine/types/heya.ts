@@ -229,6 +229,10 @@ export interface Heya {
   legacyModifier?: {
     planFamilyBias?: string;
     bashoRemaining: number;
+    /** C1b.5 — staff continuity inertia [0,1] (predecessor yearsInCharge/15). */
+    staffLoyaltyInertia?: number;
+    /** C1b.5 — cultural momentum [0,1] (0.8 champion reigns, 0.4 otherwise). */
+    culturalMomentum?: number;
   };
 }
 

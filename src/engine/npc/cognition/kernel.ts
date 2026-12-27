@@ -1,0 +1,461 @@
+/**
+ * kernel.ts — the managerial cognition kernel driver
+ * (plan-d4440296c7a233a4 §4 L2).
+ *
+ * Wires the pure cognition modules into the live weekly loop: cadence inputs,
+ * policy projection, intent production, portfolio arbitration, dispatch
+ * filtering, posture persistence, and decision-record persistence. Heuristics
+ * inside the existing evaluators are unchanged — the kernel decides WHICH of
+ * their flagged decisions actually execute.
+ */
+import type { WorldState } from "@/engine/types/world";
+import type { Heya } from "@/engine/types/heya";
+import type { Oyakata } from "@/engine/types/oyakata";
+import type { AgentDecisions, NPCWeeklyDecision } from "@/engine/npc/npcTypes";
+import type { AIContext } from "@/engine/npc/types";
+import type { TrainingIntensity } from "@/engine/types/training";
+import { evaluateCadence, type CadenceContext, type CadenceDecision } from "@/engine/npc/cognition/cadence";
+import { evaluateReplan, type ReplanContext, type ReplanDecision } from "@/engine/npc/cognition/replanRules";
+import { projectPolicyProfile, type ManagerPolicyProfile } from "@/engine/npc/cognition/policyProfile";
+import { arbitratePortfolio, type ArbitrationInput } from "@/engine/npc/cognition/portfolioArbiter";
+import { produceActionIntents, producePostureIntents } from "@/engine/npc/cognition/intentProducers";
+import { PORTFOLIO_LOG_CAP, type CognitionState, type ManagerialIntent, type PortfolioDecision } from "@/engine/npc/cognition/intents";
+import type { FinanceAssessment } from "@/engine/npc/cognition/stateAssessment";
+import { getRikishi } from "@/engine/core/queries";
+import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
+import { evaluatePlanOutcome, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
+import { scorePlanTemplates } from "@/engine/npc/StrategicPlanner";
+import { REPLAN_EXTENSION_FRACTION, REPLAN_ROSTER_COLLAPSE_MARGIN } from "@/constants/engine/cognition";
+
+/* ── Cadence input derivation ──────────────────────────────────────────── */
+
+function injuredShareOfRoster(world: WorldState, heya: Heya): number {
+  const ids = heya.rikishiIds ?? [];
+  if (ids.length === 0) return 0;
+  let injured = 0;
+  for (const id of ids) {
+    const r = getRikishi(world, id);
+    if (r && !r.isRetired && (r.injured || r.isKyujo)) injured++;
+  }
+  return injured / ids.length;
+}
+
+function anyKadobanInRoster(world: WorldState, heya: Heya): boolean {
+  for (const id of heya.rikishiIds ?? []) {
+    if (world.competition.ozekiKadoban?.[id]?.isKadoban === true) return true;
+  }
+  return false;
+}
+
+function hasExpiringRequest(world: WorldState, heya: Heya): boolean {
+  const week = world.calendar?.currentWeek ?? world.week ?? 0;
+  for (const req of world.decisions.pendingRikishiRequests ?? []) {
+    if (req.heyaId !== heya.id) continue;
+    const deadline = (req as { deadlineWeek?: number }).deadlineWeek;
+    // Requests are inherently time-sensitive; absent an explicit deadline
+    // channel any pending request counts as expiring soon.
+    if (deadline === undefined || deadline - week <= 2) return true;
+  }
+  return false;
+}
+
+/** Derive the C6 cadence context for one heya — exact inputs where cheaply
+ *  computable, documented conservative baselines for exotic structural ones. */
+export function buildCadenceContext(world: WorldState, heya: Heya, oyakata: Oyakata): CadenceContext {
+  return {
+    week: world.calendar?.currentWeek ?? world.week ?? 0,
+    year: world.year,
+    cyclePhase: world.cyclePhase,
+    isMonthBoundary: world.transientContext?.boundaries?.monthBoundary === true,
+    nextReviewWeek: oyakata.memory?.cognitionState?.nextReviewWeek,
+    runwayBand: heya.runwayBand ?? "secure",
+    funds: heya.funds,
+    activeCrisisPresent: heya.activeCrisis !== undefined && heya.activeCrisis !== null,
+    governanceStatus: heya.governanceStatus ?? "good_standing",
+    // Baseline false — the sanctioned/probation steady-state trigger covers
+    // the dominant cases; the transient new-sanction nuance is L6 depth.
+    newSanctionSinceLastReview: false,
+    injuredShare: injuredShareOfRoster(world, heya),
+    anyKadoban: anyKadobanInRoster(world, heya),
+    // Baseline false — promotion windows live inside basho weeks, which are
+    // already full sweeps; rotation gaps never cover them.
+    ozekiPromotionWindow: false,
+    successionMandatory: oyakata.successionReadiness === "mandatory",
+    oyakataAge: oyakata.age ?? 50,
+    hasDesignatedSuccessor: oyakata.successorCandidateId !== undefined,
+    pendingRequestExpiringWithin2Weeks: hasExpiringRequest(world, heya),
+    foreignMaterializationSlotChange: false,
+  };
+}
+
+/** Evaluate cadence for one heya — exported for the phase loop. */
+export function evaluateHeyaCadence(world: WorldState, heya: Heya, oyakata: Oyakata): CadenceDecision {
+  return evaluateCadence(buildCadenceContext(world, heya, oyakata));
+}
+
+/* ── Policy projection input derivation ────────────────────────────────── */
+
+function governancePressureOf(heya: Heya): "none" | "watch" | "active" | "crisis" {
+  const scandal = heya.scandalScore ?? 0;
+  const status = heya.governanceStatus ?? "good_standing";
+  if (status === "sanctioned" || scandal >= 70) return "crisis";
+  if (status === "probation" || (scandal >= 40 && scandal <= 69)) return "active";
+  if (status === "warning" || (scandal >= 20 && scandal <= 39)) return "watch";
+  return "none";
+}
+
+function rivalryHeatPressure(world: WorldState, heya: Heya, oyakata: Oyakata): number {
+  let maxHeat = 0;
+  for (const p of Object.values(world.narrative.rivalriesState?.heyaRivalryPairs ?? {})) {
+    if ((p.heyaAId === heya.id || p.heyaBId === heya.id) && p.heat > maxHeat) {
+      maxHeat = p.heat;
+    }
+  }
+  return (maxHeat / 100) * (oyakata.rivalrySensitivity ?? 0.5);
+}
+
+function foreignPipelineOpen(world: WorldState, heya: Heya): boolean {
+  for (const id of heya.rikishiIds ?? []) {
+    const r = getRikishi(world, id);
+    if (r && !r.isRetired && r.citizenshipStatus === "foreign") return true;
+  }
+  return false;
+}
+
+/** Project the C4 policy profile for one heya's review. */
+export function projectHeyaPolicy(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  finance: FinanceAssessment,
+  crisisTriggerActive: boolean
+): ManagerPolicyProfile {
+  const cognition = oyakata.memory?.cognitionState;
+  return projectPolicyProfile({
+    traits: oyakata.traits,
+    archetype: oyakata.archetype,
+    mood: oyakata.mood ?? "content",
+    governancePressure: governancePressureOf(heya),
+    crisisTriggerActive,
+    runwayMonths: finance.runwayMonths,
+    runwayTrajectory: finance.trajectory,
+    decliningRunwayStreak: cognition?.decliningRunwayStreak ?? 0,
+    priorSpendingPosture: cognition?.spendingPosture,
+    pipelineOpen: foreignPipelineOpen(world, heya),
+    rivalryHeatPressure: rivalryHeatPressure(world, heya, oyakata),
+    legacyCulturalMomentum: heya.legacyModifier?.culturalMomentum,
+    legacyBashoRemaining: heya.legacyModifier?.bashoRemaining,
+  });
+}
+
+/* ── Replan input derivation (C7) ──────────────────────────────────────── */
+
+function primaryMetricImproved(world: WorldState, heya: Heya, oyakata: Oyakata): boolean {
+  const plan = oyakata.memory?.activePlan;
+  if (!plan) return false;
+  const history = oyakata.memory?.decisionHistory ?? [];
+  let baseline: number | undefined;
+  for (const entry of history) {
+    if (entry.planId === plan.planId && entry.metricOrdinal !== undefined) {
+      baseline = entry.metricOrdinal;
+      break;
+    }
+  }
+  if (baseline === undefined) return false;
+  return planPrimaryMetricOrdinal(world, heya.id, plan.planId) > baseline;
+}
+
+/** Build the exact C7 replan context for the active plan. */
+export function buildReplanContext(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  aiCtx: AIContext,
+  finance: FinanceAssessment
+): ReplanContext {
+  const plan = oyakata.memory?.activePlan;
+  const scores = scorePlanTemplates(aiCtx);
+  const rosterSize = (heya.rikishiIds ?? []).length;
+  const demographicFloor = getHeyaRosterTarget(heya);
+  return {
+    week: world.calendar?.currentWeek ?? world.week ?? 0,
+    activePlan: plan
+      ? {
+          planId: plan.planId,
+          estimatedWeeks: plan.estimatedWeeks,
+          startedWeek: plan.startedWeek,
+          extendedOnce: plan.extendedOnce === true,
+        }
+      : undefined,
+    primaryMetricImprovedWithinTrailing2Basho: primaryMetricImproved(world, heya, oyakata),
+    planGoalsUnmet: plan ? evaluatePlanOutcome(world, heya.id, plan).outcome !== "success" : true,
+    runwayCriticalOrDesperate: finance.band === "critical" || finance.band === "desperate",
+    sanctionedOrProbation:
+      heya.governanceStatus === "sanctioned" || heya.governanceStatus === "probation",
+    // Baseline false — core-subject tracking is attribution depth (L6 scope).
+    planCoreSubjectDeparted: false,
+    forcedSuccessionRisk: oyakata.successionReadiness === "mandatory",
+    rosterBelowDemographicFloor: rosterSize < demographicFloor - REPLAN_ROSTER_COLLAPSE_MARGIN,
+    statusQuoBestChallengerScore: scores.bestNonStatusQuoScore,
+    statusQuoIncumbentScore: scores.statusQuoScore,
+  };
+}
+
+export type PlanTransition =
+  | { action: "keep" }
+  | { action: "extend"; newEstimatedWeeks: number }
+  | { action: "replan" };
+
+/** Evaluate the C7 plan transition — replaces the 8-week blanket shouldReplan. */
+export function evaluatePlanTransition(ctx: ReplanContext): { decision: ReplanDecision; transition: PlanTransition } {
+  const decision = evaluateReplan(ctx);
+  if (decision.extendPlan && ctx.activePlan) {
+    const extension = Math.ceil(ctx.activePlan.estimatedWeeks * REPLAN_EXTENSION_FRACTION);
+    return {
+      decision,
+      transition: { action: "extend", newEstimatedWeeks: ctx.activePlan.estimatedWeeks + extension },
+    };
+  }
+  return { decision, transition: { action: decision.replan ? "replan" : "keep" } };
+}
+
+/* ── Portfolio arbitration ─────────────────────────────────────────────── */
+
+export interface KernelReviewResult {
+  portfolio: PortfolioDecision;
+  /** agent decisions filtered to the selected intents — execution input */
+  filteredAgentDecisions: AgentDecisions;
+  /** posture persistence: reverted values when posture intents were not selected */
+  trainingIntensity: TrainingIntensity;
+  scoutingPriority: "none" | "passive" | "active" | "aggressive";
+  /** updated posture records to fold into cognitionState.lastPostures */
+  postureUpdates: Record<string, { intentId: string; weekChanged: number; reevaluatedScore: number }>;
+}
+
+function adjustedScoreOf(intent: ManagerialIntent): number {
+  return intent.utility * (0.5 + intent.urgency / 200);
+}
+
+function selectedActionKinds(portfolio: PortfolioDecision): Set<string> {
+  const kinds = new Set<string>();
+  for (const s of portfolio.selected) kinds.add(s.intent.actionKind);
+  return kinds;
+}
+
+/** Filter the agent decisions to exactly what the portfolio selected. */
+export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<string>): AgentDecisions {
+  return {
+    finance: {
+      ...decisions.finance,
+      shouldBuyMyoseki: decisions.finance.shouldBuyMyoseki && kinds.has("buy_myoseki"),
+      shouldInvestInFacilities:
+        decisions.finance.shouldInvestInFacilities && kinds.has("upgrade_facility"),
+      shouldSeekRescue: decisions.finance.shouldSeekRescue === true && kinds.has("seek_rescue"),
+    },
+    governance: {
+      ...decisions.governance,
+      shouldReduceScandal: decisions.governance.shouldReduceScandal && kinds.has("reduce_scandal"),
+      shouldUsePoliticalFavor:
+        decisions.governance.shouldUsePoliticalFavor && kinds.has("use_favor"),
+    },
+    recruitment: { ...decisions.recruitment },
+    rivalry: {
+      ...decisions.rivalry,
+      escalateRivalry: decisions.rivalry.escalateRivalry && kinds.has("escalate"),
+      deescalateRivalry: decisions.rivalry.deescalateRivalry && kinds.has("deescalate"),
+    },
+    narrative: {
+      ...decisions.narrative,
+      shouldTriggerEvent: decisions.narrative.shouldTriggerEvent && kinds.has("narrative_event"),
+    },
+    culture: decisions.culture
+      ? { ...decisions.culture, shouldAct: decisions.culture.shouldAct && kinds.has("cultural_action") }
+      : undefined,
+    infrastructure: decisions.infrastructure
+      ? {
+          ...decisions.infrastructure,
+          shouldHireStaff: decisions.infrastructure.shouldHireStaff && kinds.has("hire_staff"),
+          shouldBuildAcademy:
+            decisions.infrastructure.shouldBuildAcademy && kinds.has("academy_invest"),
+          shouldUpgradeAcademy:
+            decisions.infrastructure.shouldUpgradeAcademy && kinds.has("academy_invest"),
+        }
+      : undefined,
+  };
+}
+
+/* ── Review orchestration ──────────────────────────────────────────────── */
+
+export interface WeeklyReviewInput {
+  world: WorldState;
+  heya: Heya;
+  oyakata: Oyakata;
+  decision: NPCWeeklyDecision;
+  finance: FinanceAssessment;
+  cadence: CadenceDecision;
+  policy: ManagerPolicyProfile;
+  incumbentIntensity: TrainingIntensity | undefined;
+  incumbentScouting: "none" | "passive" | "active" | "aggressive" | undefined;
+  injuredShare: number;
+}
+
+function buildArbitrationInput(
+  input: WeeklyReviewInput,
+  intents: ManagerialIntent[]
+): ArbitrationInput {
+  const { heya, oyakata, finance, policy, cadence } = input;
+  const week = input.world.calendar?.currentWeek ?? input.world.week ?? 0;
+  let foreignCount = 0;
+  for (const id of heya.rikishiIds ?? []) {
+    const r = getRikishi(input.world, id);
+    if (r && !r.isRetired && r.citizenshipStatus === "foreign") foreignCount++;
+  }
+  const scoutCount = (heya.staffIds ?? []).length; // baseline: staff count proxy
+  return {
+    heyaId: heya.id,
+    oyakataId: oyakata.id,
+    week,
+    year: input.world.year,
+    funds: heya.funds,
+    reserveFloorYen: finance.monthlyBurn * policy.reserveTargetMonths,
+    attentionBudget: policy.attentionBudget,
+    focusSlots: 0,
+    politicalCapital: heya.politicalCapital ?? 0,
+    foreignSlotOccupied: foreignCount > 0,
+    freeScoutCount: scoutCount,
+    riskBudget: policy.riskAppetite * 100,
+    intents,
+    cooldowns: oyakata.memory?.lastExecutedAt ?? {},
+    incumbentPostures: oyakata.memory?.cognitionState?.lastPostures ?? {},
+    rotationSkipped: cadence.rotationSkipped,
+  };
+}
+
+function postureSlotKeyOf(intent: ManagerialIntent): string {
+  return `${intent.domain}:${intent.targetRef ?? "heya"}`;
+}
+
+/**
+ * Arbitrate one weekly review: produce intents from the evaluators' flagged
+ * decisions plus posture divergences, run the portfolio, and return the
+ * dispatch-filtered decisions with posture persistence outcomes.
+ */
+export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewResult {
+  const { world, heya, decision, finance, cadence } = input;
+  const week = world.calendar?.currentWeek ?? world.week ?? 0;
+
+  const agentDecisions = decision.agentDecisions;
+  const actionIntents = agentDecisions
+    ? produceActionIntents(world, heya, agentDecisions, finance.band, week)
+    : [];
+  const postureIntents = producePostureIntents(
+    decision.trainingIntensity,
+    input.incumbentIntensity,
+    decision.scoutingPriority,
+    input.incumbentScouting,
+    input.injuredShare
+  );
+
+  const portfolio = arbitratePortfolio(
+    buildArbitrationInput(input, [...actionIntents, ...postureIntents])
+  );
+
+  const kinds = selectedActionKinds(portfolio);
+  const filtered = agentDecisions ? filterAgentDecisions(agentDecisions, kinds) : undefined;
+
+  // Posture persistence: an unselected posture intent means NO CHANGE — the
+  // incumbent value persists regardless of why the challenger fell away.
+  let trainingIntensity = decision.trainingIntensity;
+  if (
+    input.incumbentIntensity !== undefined &&
+    decision.trainingIntensity !== input.incumbentIntensity &&
+    !kinds.has("set_intensity")
+  ) {
+    trainingIntensity = input.incumbentIntensity;
+  }
+  let scoutingPriority = decision.scoutingPriority;
+  if (
+    input.incumbentScouting !== undefined &&
+    decision.scoutingPriority !== input.incumbentScouting &&
+    !kinds.has("set_scouting_posture")
+  ) {
+    scoutingPriority = input.incumbentScouting;
+  }
+
+  // Posture bookkeeping: selected posture intents become the incumbents.
+  const postureUpdates: KernelReviewResult["postureUpdates"] = {};
+  for (const s of portfolio.selected) {
+    if (s.intent.actionKind === "set_intensity" || s.intent.actionKind === "set_scouting_posture") {
+      postureUpdates[postureSlotKeyOf(s.intent)] = {
+        intentId: s.intent.intentId,
+        weekChanged: week,
+        reevaluatedScore: adjustedScoreOf(s.intent),
+      };
+    }
+  }
+  // Re-evaluation refresh: an incumbent posture still being recommended keeps
+  // its score current even when no change is emitted this review.
+  const lastPostures = input.oyakata.memory?.cognitionState?.lastPostures ?? {};
+  for (const intent of postureIntents) {
+    const slot = postureSlotKeyOf(intent);
+    const incumbent = lastPostures[slot];
+    if (incumbent && incumbent.intentId === intent.intentId && postureUpdates[slot] === undefined) {
+      postureUpdates[slot] = { ...incumbent, reevaluatedScore: adjustedScoreOf(intent) };
+    }
+  }
+
+  // cadence is echoed into the record via rotationSkipped — the wakeup flag
+  // itself lives in the cadence decision consumed by the phase.
+  void cadence;
+
+  return {
+    portfolio,
+    filteredAgentDecisions: filtered ?? emptyAgentDecisions(),
+    trainingIntensity,
+    scoutingPriority,
+    postureUpdates,
+  };
+}
+
+function emptyAgentDecisions(): AgentDecisions {
+  return {
+    finance: {
+      shouldBuyMyoseki: false,
+      shouldInvestInFacilities: false,
+      shouldBuildReserves: false,
+      riskLevel: "moderate",
+    },
+    governance: { shouldReduceScandal: false, shouldUsePoliticalFavor: false, shouldSabotageRival: false },
+    recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
+    rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
+    narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
+  };
+}
+
+/* ── Cognition-state persistence ───────────────────────────────────────── */
+
+/** Fold the review's outputs into the oyakata's persisted cognition state. */
+export function updateCognitionState(
+  prior: CognitionState | undefined,
+  portfolio: PortfolioDecision,
+  cadence: CadenceDecision,
+  policy: ManagerPolicyProfile,
+  postureUpdates: Record<string, { intentId: string; weekChanged: number; reevaluatedScore: number }>,
+  runwayTrajectory: "improving" | "stable" | "declining"
+): CognitionState {
+  const log = [...(prior?.portfolioLog ?? []), portfolio];
+  while (log.length > PORTFOLIO_LOG_CAP) log.shift();
+
+  const lastPostures = { ...(prior?.lastPostures ?? {}), ...postureUpdates };
+
+  const decliningRunwayStreak =
+    runwayTrajectory === "declining" ? (prior?.decliningRunwayStreak ?? 0) + 1 : 0;
+
+  return {
+    nextReviewWeek: cadence.nextReviewWeekAfter,
+    portfolioLog: log,
+    lastPostures,
+    spendingPosture: policy.spendingPosture,
+    decliningRunwayStreak,
+  };
+}

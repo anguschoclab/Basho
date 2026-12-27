@@ -323,7 +323,8 @@ export function buildWeeklyImpact(
   heyaId: Id,
   ctx: WeeklyContext,
   proposals: WorkerProposals,
-  agentDecisions: AgentDecisions | undefined
+  agentDecisions: AgentDecisions | undefined,
+  opts?: { deferAgentExecution?: boolean }
 ): StateImpact {
   const { oyakata } = ctx;
   const { globalProposal, personnelProposal } = proposals;
@@ -365,7 +366,7 @@ export function buildWeeklyImpact(
     }
   }
 
-  if (agentDecisions && oyakata) {
+  if (agentDecisions && oyakata && !opts?.deferAgentExecution) {
     builder.merge(executeAgentDecisions(world, heyaId, agentDecisions, oyakata));
   }
 

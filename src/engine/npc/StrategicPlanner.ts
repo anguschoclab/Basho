@@ -379,6 +379,33 @@ function scoreWithSituation(template: PlanTemplate, ctx: AIContext, baseScore: n
   return s;
 }
 
+/**
+ * Score every catalog template through the full composition (memory +
+ * situation) — exposes the exact inputs the C7 status_quo displacement rule
+ * needs: the best non-status-quo challenger score and the incumbent's
+ * re-evaluated score this review.
+ */
+export function scorePlanTemplates(ctx: AIContext): {
+  bestNonStatusQuoScore: number;
+  statusQuoScore: number;
+} {
+  const perception = ctx.perception;
+  const league = ctx.leaguePerception;
+  if (!perception || !league) return { bestNonStatusQuoScore: 0, statusQuoScore: 0 };
+  let bestNonStatusQuoScore = 0;
+  let statusQuoScore = 0;
+  for (const template of PLAN_CATALOG) {
+    const raw = template.score(ctx, perception, league);
+    const score = scoreWithSituation(template, ctx, scoreWithMemory(template, ctx, raw));
+    if (template.planId === "status_quo") {
+      statusQuoScore = score;
+    } else if (score > bestNonStatusQuoScore) {
+      bestNonStatusQuoScore = score;
+    }
+  }
+  return { bestNonStatusQuoScore, statusQuoScore };
+}
+
 /** Create a strategic plan from the current AI context. */
 export function createPlan(ctx: AIContext): AIPlan | undefined {
   const perception = ctx.perception;

@@ -412,3 +412,137 @@ export const SUCCESSION_WEIGHT_PREDECESSOR_ARCHETYPE = 2.0;
 export const SUCCESSION_WEIGHT_INJURY_NURTURER = 1.5;
 export const SUCCESSION_WEIGHT_STAR_TYRANT = 1.5;
 export const SUCCESSION_WEIGHT_SCANDAL_TRADITIONALIST = 1.5;
+
+/** Domain cooldown weeks (C5 — moved verbatim from execution.ts). */
+export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
+  myoseki: 12,
+  facilities: 8,
+  scandal: 2,
+  favor: 4,
+  rivalry: 2,
+  narrative: 4,
+  staff: 8,
+  academy: 12,
+  rescue: 4,
+  culture: 4,
+};
+
+/**
+ * Posture-class action kinds (C5 step 8) — the only intents subject to
+ * hysteresis: training intensity, diet, scouting posture, spending posture.
+ */
+export const POSTURE_ACTION_KINDS: ReadonlySet<string> = new Set([
+  "set_intensity",
+  "set_diet",
+  "set_scouting_posture",
+  "set_spending_posture",
+]);
+
+/** Hysteresis: challenger must beat incumbent re-evaluated score by this margin. */
+export const HYSTERESIS_SCORE_MARGIN = 15;
+/** Hysteresis: or this many weeks must have elapsed since the last posture change. */
+export const HYSTERESIS_WEEKS_ELAPSED = 4;
+/** Selection floor: utility strictly below this is never selected (C5 step 7). */
+export const UTILITY_SELECTION_FLOOR = 20;
+/** Urgency at or above this bypasses the attention budget (C5 step 9). */
+export const CRISIS_URGENCY_THRESHOLD = 90;
+
+/** Cadence: routine rotation divisor (C6). */
+export const ROTATION_DIVISOR_WEEKS = 3;
+/** Cadence: injured share of roster triggering a cluster wakeup (C6.4). */
+export const WAKEUP_INJURED_SHARE = 0.3;
+/** Cadence: succession-forcing oyakata age without a designated successor (C6.6). */
+export const WAKEUP_SUCCESSION_AGE = 64;
+/** Cadence: pending rikishi-request expiry window in weeks (C6.7). */
+export const WAKEUP_REQUEST_EXPIRY_WEEKS = 2;
+
+/** Replan: extension is one-shot per plan at +50% of estimatedWeeks (C7.2). */
+export const REPLAN_EXTENSION_FRACTION = 0.5;
+/** Replan: trailing-basho window for the extension improvement test (C7.2). */
+export const REPLAN_EXTENSION_IMPROVEMENT_BASHO = 2;
+/** Replan: a non-status-quo template must score at least this to displace status_quo (C7.4). */
+export const STATUS_QUO_DISPLACEMENT_SCORE = 25;
+/** Replan: commitment margin — challenger must outscore incumbent re-evaluation by this (C7). */
+export const PLAN_DISPLACEMENT_MARGIN = 10;
+/** Replan: roster-collapse structural trigger — demographic floor minus this (C7.3). */
+export const REPLAN_ROSTER_COLLAPSE_MARGIN = 4;
+
+/**
+ * Replan exemption classifications (C7.3): a crisis trigger does not interrupt
+ * a plan that already addresses that crisis.
+ */
+export const REPLAN_RUNWAY_EXEMPT_PLAN_IDS: ReadonlySet<string> = new Set([
+  "financial_consolidation",
+]);
+export const REPLAN_GOVERNANCE_ORIENTED_PLAN_IDS: ReadonlySet<string> = new Set([
+  "governance_rehabilitation",
+  "faction_ascension",
+]);
+
+/** Archetype roster-target bands (C1a final column — institutional target range). */
+export const ARCHETYPE_ROSTER_BANDS: Record<OyakataArchetype, { lo: number; hi: number }> = {
+  traditionalist: { lo: 12, hi: 18 },
+  scientist: { lo: 12, hi: 18 },
+  gambler: { lo: 14, hi: 20 },
+  nurturer: { lo: 16, hi: 24 },
+  tyrant: { lo: 10, hi: 16 },
+  strategist: { lo: 14, hi: 20 },
+  strict: { lo: 12, hi: 18 },
+  indulgent: { lo: 12, hi: 18 },
+};
+
+/** Roster-target derivation clamps (C3): lo never below the demographic floor. */
+export const ROSTER_TARGET_LO_FLOOR = 6;
+
+/** Governance pressure scores feeding reserveTargetMonths (C4). */
+export const GOVERNANCE_PRESSURE_SCORES: Record<string, number> = {
+  none: 0,
+  watch: 0.5,
+  active: 1,
+  crisis: 1.5,
+};
+
+/**
+ * L2 intent calibration baselines — utility/urgency per action kind where the
+ * existing evaluators emit boolean decisions without intrinsic scores. These
+ * are calibration STARTING points (lane L5 tunes quality); arbitration order
+ * of magnitude is what matters mechanically: crisis rescue dominates,
+ * governance/reactive actions sit mid-band, discretionary investment lower.
+ */
+export const INTENT_UTILITY = {
+  seek_rescue: 80,
+  reduce_scandal: 55,
+  use_favor: 40,
+  rivalry_shift: 45,
+  buy_myoseki: 45,
+  upgrade_facility: 40,
+  hire_staff: 35,
+  academy_invest: 40,
+  cultural_action: 30,
+  narrative_event: 25,
+  set_intensity: 40,
+  set_scouting_posture: 35,
+} as const;
+
+export const INTENT_URGENCY = {
+  seek_rescue_desperate: 95,
+  seek_rescue_critical: 80,
+  reduce_scandal_base: 40,
+  use_favor: 30,
+  rivalry_shift: 35,
+  rivalry_shift_vendetta_bonus: 10,
+  buy_myoseki: 10,
+  upgrade_facility: 15,
+  hire_staff: 10,
+  academy_invest: 10,
+  cultural_action: 10,
+  narrative_event: 10,
+  set_intensity: 30,
+  set_intensity_injury_cluster: 70,
+  set_scouting_posture: 20,
+} as const;
+
+/** Scandal urgency scales with score: urgency = base + scandalScore × this. */
+export const SCANDAL_URGENCY_PER_POINT = 0.5;
+/** Political-capital cost estimate carried on favor intents (ledger debit). */
+export const FAVOR_POLITICAL_CAPITAL_COST = 30;

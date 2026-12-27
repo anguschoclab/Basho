@@ -21,7 +21,8 @@ import { applyPromotionAwareness, applyInjuryRiskReduction } from "@/engine/npc/
 export function makeNPCWeeklyDecision(
   world: WorldState,
   heyaId: Id,
-  plan?: AIPlan
+  plan?: AIPlan,
+  opts?: { deferAgentExecution?: boolean }
 ): NPCWeeklyDecision {
   const ctx = buildWeeklyContext(world, heyaId);
   const { persona, perception, reasoning } = ctx;
@@ -38,7 +39,7 @@ export function makeNPCWeeklyDecision(
     );
   }
 
-  const impact = buildWeeklyImpact(world, heyaId, ctx, proposals, agentDecisions);
+  const impact = buildWeeklyImpact(world, heyaId, ctx, proposals, agentDecisions, opts);
 
   const decision: NPCWeeklyDecision = {
     heyaId,
