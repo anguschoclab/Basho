@@ -423,6 +423,16 @@ export const heyaSpec = {
   jungyoOptOut: optBool,
   consecutiveUnderperformanceBasho: optNum,
   legacyModifier: opt(legacyModifierCodec),
+  factionObligation: opt(
+    obj<NonNullable<Heya["factionObligation"]>>()({
+      capitalDebt: num,
+      amortizePerMonth: num,
+      monthsRemaining: num,
+      favorOwed: bool,
+      favorExpiresWeek: num,
+    })
+  ),
+  sponsorDriveFatigueMonthsRemaining: optNum,
 } as const;
 
 export const heyaCodec = obj<Heya>()({ ...heyaSpec });

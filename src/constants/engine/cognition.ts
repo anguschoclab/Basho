@@ -422,6 +422,7 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   rivalry: 2,
   narrative: 4,
   staff: 8,
+  staff_release: 8,
   academy: 12,
   rescue: 4,
   culture: 4,
@@ -429,6 +430,7 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   exodus: 4,
   sabotage: 8,
   sponsor: 12,
+  loan_prepayment: 12,
 };
 
 /**
@@ -532,6 +534,8 @@ export const INTENT_UTILITY = {
   force_retire: 30,
   insolvency_exodus: 70,
   recruit_sponsor: 45,
+  prepay_loan: 30,
+  fire_staff: 55,
 } as const;
 
 export const INTENT_URGENCY = {
@@ -554,6 +558,8 @@ export const INTENT_URGENCY = {
   sabotage_rival: 20,
   force_retire: 15,
   recruit_sponsor: 12,
+  prepay_loan: 15,
+  fire_staff: 70,
   insolvency_exodus_desperate: 88,
   insolvency_exodus_critical: 75,
 } as const;

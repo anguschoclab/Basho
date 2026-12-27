@@ -11,6 +11,14 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { rngForWorld } from "@/engine/core/rng";
+import {
+  modelAssociationBridgeLoan,
+  shouldOfferMergerSolicitation,
+} from "@/engine/npc/cognition/rescueObligations";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
+import { PREDATORY_LOAN_INTEREST, PREDATORY_LOAN_MONTHS } from "@/engine/npc/cognition/rescueObligations";
+import { applyCrisisRescue } from "@/engine/npc/execution";
+import { solicitMerger } from "@/engine/economy/mergers";
 import { stableSort } from "@/engine/utils/sort";
 import type { ActiveCrisis, CrisisType } from "@/engine/types/crises";
 import { isGovernancePlayerRelevant } from "@/engine/npc/eventSurfacing";
@@ -228,24 +236,80 @@ const STORED_CRISIS_OPTION_EFFECTS: Record<
       });
       return b.build();
     },
+    bridge_loan: (_world: WorldState, targetHeyaId?: string) => {
+      const b = createImpactBuilder("crisis_bridge_loan");
+      const h = targetHeyaId ? _world.heyas.get(targetHeyaId) : undefined;
+      if (h && targetHeyaId) {
+        applyCrisisRescue(_world, b, h, "bailout_loan");
+      }
+      b.logEvent("GOVERNANCE_RULING", "narrative", {
+        incident: "crisis_resolved",
+        choice: "bridge_loan",
+        resolutionSuccess: true,
+        narrativeText: "The Association extends a repayable bridge loan — the stable's books are now governance-watched.",
+      });
+      return b.build();
+    },
+    faction_solidarity: (_world: WorldState, targetHeyaId?: string) => {
+      const b = createImpactBuilder("crisis_faction_solidarity");
+      const h = targetHeyaId ? _world.heyas.get(targetHeyaId) : undefined;
+      if (h && targetHeyaId) {
+        applyCrisisRescue(_world, b, h, "faction_appeal");
+      }
+      b.logEvent("GOVERNANCE_RULING", "narrative", {
+        incident: "crisis_resolved",
+        choice: "faction_solidarity",
+        resolutionSuccess: true,
+        narrativeText: "The ichimon answers — cash now, capital owed, and a favor to be called.",
+      });
+      return b.build();
+    },
+    supporter_drive: (_world: WorldState, targetHeyaId?: string) => {
+      const b = createImpactBuilder("crisis_supporter_drive");
+      const h = targetHeyaId ? _world.heyas.get(targetHeyaId) : undefined;
+      if (h && targetHeyaId) {
+        applyCrisisRescue(_world, b, h, "sponsor_drive");
+      }
+      b.logEvent("GOVERNANCE_RULING", "narrative", {
+        incident: "crisis_resolved",
+        choice: "supporter_drive",
+        resolutionSuccess: true,
+        narrativeText: "The koenkai digs deep — but the donors' patience visibly thins.",
+      });
+      return b.build();
+    },
+    merger_solicitation: (_world: WorldState, targetHeyaId?: string) => {
+      const b = createImpactBuilder("crisis_merger_solicitation");
+      if (targetHeyaId) {
+        // Route through the canonical merger machinery — a real strategic
+        // outcome, not a death spiral of repeated grants.
+        b.merge(solicitMerger(_world, targetHeyaId));
+      }
+      b.logEvent("GOVERNANCE_RULING", "narrative", {
+        incident: "crisis_resolved",
+        choice: "merger_solicitation",
+        resolutionSuccess: true,
+        narrativeText: "The stable begins quiet talks about absorption — the era is ending.",
+      });
+      return b.build();
+    },
     emergency_loan: (_world: WorldState, targetHeyaId?: string) => {
       const b = createImpactBuilder("crisis_emergency_loan");
       const h = targetHeyaId ? _world.heyas.get(targetHeyaId) : undefined;
       if (h && targetHeyaId) {
-        // "Loan sharks at exorbitant interest rates" — the option copy promises
-        // a debt, so record one: previously this granted free funds with no
-        // repayable Loan entity (V18-S7-2).
+        // C12.4 — predatory terms exact: 30% interest, 12 months, private
+        // creditor. The debt is real and recorded (V18-S7-2).
         const rng = rngForWorld(_world, "economy", `crisis_loan_${targetHeyaId}_${_world.week}`);
         const loan = createLoanObject(
           _world,
           targetHeyaId,
           {
             loanType: "benefactor",
-            interestRate: 0.3,
+            interestRate: PREDATORY_LOAN_INTEREST,
             providerName: "Loan Sharks",
-            stringsAttached: ["loan_shark_terms"],
+            stringsAttached: ["loan_shark_terms", "private_creditor"],
             principal: 10_000_000,
-            months: 24,
+            months: PREDATORY_LOAN_MONTHS,
           },
           rng
         );
@@ -303,9 +367,22 @@ export function triggerCrisis(world: WorldState, heyaId: string, type: CrisisTyp
       generatedAtWeek: world.week,
       options: [
         {
-          id: "seek_pardon",
-          label: "Plead with JSA",
-          description: "Beg the JSA for a grace period. High risk of prestige loss and sanctions.",
+          id: "bridge_loan",
+          label: "Association Bridge Loan",
+          description:
+            "Borrow from the Sumo Association at 8% over 24 months — repayable, JSA-creditor, and failure-to-pay feeds governance review.",
+        },
+        {
+          id: "faction_solidarity",
+          label: "Ichimon Solidarity",
+          description:
+            "Appeal to your ichimon for ¥10,000,000 — they will owe you nothing less than political capital and a future favor.",
+        },
+        {
+          id: "supporter_drive",
+          label: "Emergency Supporter Drive",
+          description:
+            "Squeeze the koenkai for stopgap funds — donor fatigue and member erosion follow; the well runs dry for months.",
         },
         {
           id: "emergency_loan",
@@ -314,6 +391,34 @@ export function triggerCrisis(world: WorldState, heyaId: string, type: CrisisTyp
         },
       ],
     };
+
+    // C12.6 — merger-solicitation: when the stable is past the point where
+    // credit can save it, the honest exit is on the table. Exact predicate:
+    // desperate runway AND total obligations strictly over 24 months of burn
+    // AND no rescue path affordable (bridge loan unavailable under the
+    // mutual-exclusion rule).
+    const heya = world.heyas.get(heyaId);
+    if (heya && crisis) {
+      const weekly = calculateHeyaWeeklyFinances(heya, world);
+      const monthlyBurn = Math.max(1, weekly.expenses * 4);
+      const totalObligations = (heya.activeLoans ?? []).reduce((s, l) => s + l.remainingBalance, 0);
+      const bridgeEligible = modelAssociationBridgeLoan(heya.funds ?? 0, heya).eligible;
+      if (
+        shouldOfferMergerSolicitation({
+          runwayBand: heya.runwayBand ?? "comfortable",
+          monthlyBurn,
+          totalObligations,
+          anyRescueAffordable: bridgeEligible,
+        })
+      ) {
+        crisis.options.push({
+          id: "merger_solicitation",
+          label: "Solicit Merger",
+          description:
+            "Approach a stronger stable about absorption — the stable's debts and obligations have outrun any credible rescue.",
+        });
+      }
+    }
   }
 
   if (crisis) {

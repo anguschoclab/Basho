@@ -17,6 +17,13 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { impactHasEffects } from "@/engine/core/StateImpact";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
+import {
+  modelAssociationBridgeLoan,
+  modelFactionObligation,
+  modelSponsorDriveErosion,
+} from "@/engine/npc/cognition/rescueObligations";
+import { createLoanObject, prepayLoan } from "@/engine/economy/loans";
+import { fireStaff } from "@/engine/economy/staff";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
@@ -37,7 +44,6 @@ import { narrativeEventMap } from "@/engine/bard/narrativeEventMap";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngForWorld } from "@/engine/core/rng";
 import { getMemory } from "@/engine/npc/MemoryStore";
-import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { executeSponsorRecruitment } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { FACTION_BAILOUT_AMOUNT } from "@/constants/engine/economic";
@@ -67,6 +73,7 @@ const DOMAIN_SURFACE: Record<string, [string, string]> = {
   favor: ["governance", "Called in a political favor"],
   rivalry: ["rivalry", "Shifted posture toward a rival stable"],
   staff: ["strategy", "Hired new staff"],
+  staff_release: ["strategy", "Released non-essential staff"],
   academy: ["recruitment", "Invested in the youth academy"],
   narrative: ["media", "Issued a public statement"],
   rescue: ["economy", "Sought emergency financial rescue"],
@@ -427,6 +434,7 @@ function tryInfrastructure(
   if (
     infra.shouldHireStaff &&
     !onCooldown(oyakata.memory, "staff", week) &&
+    !onCooldown(oyakata.memory, "staff_release", week) &&
     hasReserveForSmallSpend
   ) {
     const impact = hireStaff(world, heyaId, (infra.staffRole ?? "scout") as StaffRole);
@@ -588,6 +596,53 @@ function persistCooldownsAndSurface(
   }
 }
 
+/** L3 austerity channels — staff release and loan prepayment, both through
+ *  their canonical player-parity machinery. Extracted from executeAgentDecisions
+ *  for the function-length budget; pushes telemetry domains on success. */
+function executeAusterityChannels(
+  world: WorldState,
+  heyaId: Id,
+  heya: Heya,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  canSpend: (cost: number) => boolean,
+  builder: ReturnType<typeof createImpactBuilder>,
+  executedDomains: string[]
+): void {
+  // Austerity staff release through the canonical fireStaff machinery.
+  // The staff hiring channel writes decisions.infrastructure; the fire intent
+  // carries its target ref — execution validates the target is still rostered.
+  const fireStaffTarget = decisions.personnel?.fireStaffId;
+  if (
+    fireStaffTarget &&
+    (heya.staffIds ?? []).includes(fireStaffTarget) &&
+    !onCooldown(oyakata.memory, "staff", week) &&
+    !onCooldown(oyakata.memory, "staff_release", week)
+  ) {
+    const impact = fireStaff(world, heyaId, fireStaffTarget);
+    if ((impact.entities?.heyaUpdates?.size ?? 0) > 0) {
+      builder.merge(impact);
+      // Distinct telemetry domain: a release is austerity, not discretionary
+      // spend — collapsing both into "staff" made rescue+release look like
+      // the rescue+investment contradiction the probe forbids.
+      executedDomains.push("staff_release");
+    }
+  }
+
+  // Loan prepayment through the canonical player-parity machinery.
+  if (decisions.finance.prepayLoanId && !onCooldown(oyakata.memory, "loan_prepayment", week)) {
+    const loan = (heya.activeLoans ?? []).find((l) => l.id === decisions.finance.prepayLoanId);
+    if (loan && canSpend(loan.remainingBalance)) {
+      const impact = prepayLoan(world, heyaId, loan.id);
+      if ((impact.entities?.heyaUpdates?.size ?? 0) > 0) {
+        builder.merge(impact);
+        executedDomains.push("loan_prepayment");
+      }
+    }
+  }
+}
+
 /**
  * Executes an NPC agent's queued decisions through the shared domain services and collects the resulting StateImpacts.
  */
@@ -631,6 +686,8 @@ export function executeAgentDecisions(
     applyCrisisRescue(world, builder, heya, decisions.finance.rescueMenu ?? "bailout_loan");
     executedDomains.push("rescue");
   }
+
+  executeAusterityChannels(world, heyaId, heya, decisions, oyakata, week, canSpend, builder, executedDomains);
 
   if (tryMyosekiPurchase(world, heyaId, decisions, oyakata, week, canSpend, builder)) {
     executedDomains.push("myoseki");
@@ -719,15 +776,21 @@ export function executeAgentDecisions(
 }
 
 /**
- * WS5 — apply a persona-chosen crisis rescue path (canon §14.8) through
- * canonical systems only:
- *   - bailout_loan    → issueBailoutLoanIfNeeded (real loan, real terms)
- *   - faction_appeal  → ichimon solidarity event + request for the
- *     basho-end benefactor path (marks the appeal; governance review
- *     resolves the actual gift)
- *   - sponsor_drive   → sponsor-seeking pressure: an immediate small cash
- *     injection representing an emergency koenkai drive, plus event.
- * All paths are deterministic; none grant free money without a trace.
+ * WS5/C12 — apply a persona-chosen crisis rescue path through canonical
+ * systems only. OBLIGATION-MODELED (L3): no free cash — every injection
+ * creates its modeled obligation:
+ *   - bailout_loan    → association bridge loan: a REAL loan entity through
+ *     the canonical loan machinery — principal min(¥10M, max(¥2M, −funds+¥2M)),
+ *     24 months, 8%, JSA creditor; mutually exclusive with any existing
+ *     canonical loan (one rescue per crisis window);
+ *   - faction_appeal  → ichimon solidarity cash ¥10M + a factionObligation
+ *     record: −15 political capital amortized −3/month ×5 (negative capital
+ *     blocks favor usage until repaid) plus a favor the ichimon may call
+ *     within 2 years;
+ *   - sponsor_drive   → scaled emergency koenkai drive + real donor cost:
+ *     member-count erosion −10% (rounded down, min −1) and a 6-month donor-
+ *     fatigue cooldown halving sponsor recruitment utility.
+ * All paths are deterministic; the gratis bridge grant is extinct.
  */
 export function applyCrisisRescue(
   world: WorldState,
@@ -735,40 +798,74 @@ export function applyCrisisRescue(
   heya: NonNullable<ReturnType<typeof getHeya>>,
   menu: "sponsor_drive" | "bailout_loan" | "faction_appeal"
 ): void {
+  const week = world.calendar?.currentWeek ?? world.week ?? 0;
+
   if (menu === "bailout_loan") {
-    const loanImpact = issueBailoutLoanIfNeeded(world, heya.id);
-    builder.merge(loanImpact);
-    // Dead band: the formal loan only issues below LOAN_ISSUANCE_THRESHOLD
-    // (-5M). A desperate stable in the [-5M, warn-line] band gets nothing,
-    // which is how insolvency WARNs recurred yearly with no rescue. The NPC
-    // rescue path exists precisely to catch stables before terminal debt, so
-    // cover the gap with a scaled association bridge grant.
-    const loanIssued = (loanImpact.entities?.heyaUpdates?.size ?? 0) > 0;
-    if (!loanIssued) {
-      const grant = Math.min(FACTION_BAILOUT_AMOUNT, Math.max(2_000_000, -heya.funds + 2_000_000));
-      builder.updateHeya(heya.id, { funds: heya.funds + grant });
+    const terms = modelAssociationBridgeLoan(heya.funds ?? 0, heya);
+    if (!terms.eligible) {
+      // Mutually exclusive per C12.1 — a stable already carrying canonical
+      // debt gets no stacked bridge loan; the crisis machinery escalates
+      // toward merger-solicitation instead of a grant treadmill.
       builder.logEvent(
         "FINANCIAL_ALERT",
         "economy",
         {
-          incident: "association_bridge_grant",
+          incident: "bridge_loan_refused_existing_debt",
           heyaId: heya.id,
-          money: grant,
-          reason: "Association bridge grant covers the operating deficit.",
+          reason: "Association declines bridge loan — existing canonical debt outstanding.",
           status: heya.runwayBand,
         },
         { heyaId: heya.id, importance: "notable" }
       );
+      return;
     }
+    const rng = rngForWorld(
+      world,
+      "economy",
+      `bridge_loan_${heya.id}_${world.year}_${week}_${heya.activeLoans?.length ?? 0}`
+    );
+    const loan = createLoanObject(
+      world,
+      heya.id,
+      {
+        loanType: "emergency",
+        interestRate: terms.interestRate,
+        providerName: "Sumo Association",
+        stringsAttached: ["jsa_creditor", "governance_review_on_default"],
+        principal: terms.principal,
+        months: terms.months,
+      },
+      rng
+    );
+    builder.updateHeya(heya.id, {
+      funds: (heya.funds ?? 0) + terms.principal,
+      activeLoans: [...(heya.activeLoans ?? []), loan],
+    });
+    builder.logEvent(
+      "FINANCIAL_ALERT",
+      "economy",
+      {
+        incident: "association_bridge_loan",
+        heyaId: heya.id,
+        money: terms.principal,
+        reason: "Association bridge loan issued — repayable, JSA-creditor, governance-reviewed.",
+        status: heya.runwayBand,
+      },
+      { heyaId: heya.id, importance: "major" }
+    );
     return;
   }
+
   if (menu === "faction_appeal") {
-    // Ichimon benefactor support — a real injection, not just a press release.
-    // Carries governance scrutiny (same terms as a supporter loan).
+    // Ichimon solidarity — real cash, real obligation. The ichimon's support
+    // is never a gift: political-capital debt amortizes over 5 months and a
+    // callable favor is tagged for up to 2 years.
+    const obligation = modelFactionObligation(week);
     builder.updateHeya(heya.id, {
-      funds: heya.funds + FACTION_BAILOUT_AMOUNT,
+      funds: (heya.funds ?? 0) + FACTION_BAILOUT_AMOUNT,
       reputation: Math.max(0, (heya.reputation ?? 50) - 10),
       scandalScore: Math.min(100, (heya.scandalScore ?? 0) + 10),
+      factionObligation: obligation,
     });
     builder.logEvent(
       "GOVERNANCE_RULING",
@@ -778,19 +875,38 @@ export function applyCrisisRescue(
         heyaId: heya.id,
         heyaname: heya.name,
         money: FACTION_BAILOUT_AMOUNT,
-        reason: "Stable appeals to its ichimon for emergency support.",
+        reason: "Stable appeals to its ichimon for emergency support — capital debt and a favor owed in return.",
         status: heya.runwayBand,
       },
       { heyaId: heya.id, importance: "notable" }
     );
     return;
   }
+
   // sponsor_drive: emergency koenkai drive — a modest injection scaled to
   // existing koenkai strength, never exceeding one month of operating burn.
-  const koenkaiMembers =
-    world.economy.sponsorPool?.koenkais.get(heya.koenkaiId ?? "")?.members.length ?? 100;
+  // C12.3: the drive costs the koenkai itself — donor fatigue is real.
+  const koenkai = world.economy.sponsorPool?.koenkais.get(heya.koenkaiId ?? "");
+  const koenkaiMembers = koenkai?.members.length ?? 100;
   const boost = Math.min(2_000_000, Math.max(250_000, Math.floor(koenkaiMembers * 2000)));
-  builder.updateHeya(heya.id, { funds: heya.funds + boost });
+  const erosion = modelSponsorDriveErosion(koenkaiMembers);
+  builder.updateHeya(heya.id, {
+    funds: (heya.funds ?? 0) + boost,
+    sponsorDriveFatigueMonthsRemaining: erosion.fatigueMonths,
+  });
+  // Member erosion: the weakest supporters drift away — deterministic order
+  // (strength ascending, then relId for stability).
+  if (koenkai && erosion.membersLost > 0 && world.economy.sponsorPool) {
+    const pool = world.economy.sponsorPool;
+    const sorted = [...koenkai.members].sort(
+      (a, b) => a.strength - b.strength || (a.relId < b.relId ? -1 : 1)
+    );
+    const dropped = new Set(sorted.slice(0, erosion.membersLost).map((m) => m.relId));
+    const survivors = koenkai.members.filter((m) => !dropped.has(m.relId));
+    const koenkais = new Map(pool.koenkais);
+    koenkais.set(koenkai.koenkaiId, { ...koenkai, members: survivors });
+    builder.updateEconomy({ sponsorPool: { ...pool, koenkais } });
+  }
   builder.logEvent(
     "FINANCIAL_ALERT",
     "economy",
@@ -798,7 +914,8 @@ export function applyCrisisRescue(
       incident: "emergency_sponsor_drive",
       heyaId: heya.id,
       money: boost,
-      reason: "Emergency supporter drive raises stopgap funds.",
+      membersLost: erosion.membersLost,
+      reason: "Emergency supporter drive raises stopgap funds — donor fatigue and member erosion follow.",
       status: heya.runwayBand,
     },
     { heyaId: heya.id, importance: "notable" }

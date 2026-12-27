@@ -260,6 +260,7 @@ export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<strin
       shouldInvestInFacilities:
         decisions.finance.shouldInvestInFacilities && kinds.has("upgrade_facility"),
       shouldSeekRescue: decisions.finance.shouldSeekRescue === true && kinds.has("seek_rescue"),
+      prepayLoanId: kinds.has("prepay_loan") ? decisions.finance.prepayLoanId : undefined,
     },
     governance: {
       ...decisions.governance,
@@ -274,6 +275,7 @@ export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<strin
           shouldForceRetire: decisions.personnel.shouldForceRetire && kinds.has("force_retire"),
           shouldInsolvencyExodus:
             decisions.personnel.shouldInsolvencyExodus && kinds.has("insolvency_exodus"),
+          fireStaffId: kinds.has("fire_staff") ? decisions.personnel.fireStaffId : undefined,
         }
       : undefined,
     sponsor: decisions.sponsor
@@ -368,14 +370,41 @@ function postureSlotKeyOf(intent: ManagerialIntent): string {
  * decisions plus posture divergences, run the portfolio, and return the
  * dispatch-filtered decisions with posture persistence outcomes.
  */
+/**
+ * Posture ACTIVATION (L3) — the spending-posture state machine landed in L2
+ * but consumed nothing; this predicate is the consumption point. Austerity
+ * blocks discretionary capital/expansion spends institutionally — they never
+ * enter the portfolio, so they can neither execute nor consume attention.
+ * Crisis-essential intents (rescue, welfare-critical) are never posture-
+ * gated: a melting-down stable does not solve anything by refusing credit.
+ * Consolidation/expansion block nothing — consolidation is the default
+ * posture and gating it would freeze ordinary operations.
+ */
+const AUSTERITY_BLOCKED_KINDS = new Set([
+  "upgrade_facility",
+  "buy_myoseki",
+  "recruit_sponsor",
+  "hire_staff",
+]);
+
+export function postureBlocksIntentKind(
+  posture: "austerity" | "consolidation" | "expansion",
+  actionKind: string
+): boolean {
+  if (actionKind === "seek_rescue") return false;
+  if (posture === "austerity") return AUSTERITY_BLOCKED_KINDS.has(actionKind);
+  return false;
+}
+
 export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewResult {
   const { world, heya, decision, finance } = input;
   const week = world.calendar?.currentWeek ?? world.week ?? 0;
 
   const agentDecisions = decision.agentDecisions;
-  const actionIntents = agentDecisions
-    ? produceActionIntents(world, heya, agentDecisions, finance.band, week)
-    : [];
+  const spendingPosture = input.policy.spendingPosture;
+  const actionIntents = (
+    agentDecisions ? produceActionIntents(world, heya, agentDecisions, finance.band, week) : []
+  ).filter((intent) => !postureBlocksIntentKind(spendingPosture, intent.actionKind));
   const postureIntents = producePostureIntents(
     decision.trainingIntensity,
     input.incumbentIntensity,

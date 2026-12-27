@@ -71,14 +71,18 @@ describe("resolveNPCCrisis", () => {
     ).toBeGreaterThan(-1000);
   });
 
-  it("a conservative oyakata pleads with the JSA and loses real reputation", () => {
+  it("a traditionalist oyakata leans on ichimon solidarity — cash plus a real faction obligation (C12.2)", () => {
     const { world } = worldWithCrisisHeya({ tradition: 0.8 });
     const triggered = triggerAndApply(world);
     const crisis = triggered.heyas.get("heya-a")!.activeCrisis!;
     const resolved = applyImpact(triggered, resolveNPCCrisis(triggered, "heya-a", crisis));
     const heya = resolved.heyas.get("heya-a")!;
-    expect(heya.reputation, "seek_pardon must cost reputation").toBeLessThan(60);
-    expect(heya.funds, "seek_pardon must not inject funds").toBe(-1000);
+    expect(heya.funds, "faction solidarity injects real cash").toBeGreaterThan(-1000);
+    const obligation = heya.factionObligation;
+    expect(obligation, "the ichimon's cash is never a gift").toBeDefined();
+    expect(obligation?.capitalDebt).toBe(-15);
+    expect(obligation?.monthsRemaining).toBe(5);
+    expect(obligation?.favorOwed).toBe(true);
   });
 
   it("never sets world.decisions.pendingCrisis (the player modal path stays player-only)", () => {

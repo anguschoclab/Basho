@@ -213,16 +213,40 @@ export function spawnCrisisAgent(ctx: CrisisAgentContext): CrisisAgentResult {
   reasoning.push(`[Crisis Agent] Evaluating ${crisis.title}`);
 
   // Base decision on personality — insolvency overrides archetype priority.
-  if (isRiskTaker && crisisId === "financial_insolvency") {
-    selectedChoiceId = "emergency_loan";
-    reasoning.push("[Crisis Agent] Risk-taker takes the predatory loan to survive");
-    reputationChange = -5;
-    politicalCapitalChange = -5;
-  } else if (crisisId === "financial_insolvency") {
-    selectedChoiceId = "seek_pardon";
-    reasoning.push("[Crisis Agent] Pleading with the JSA for a grace period");
-    reputationChange = -15;
-    politicalCapitalChange = -10;
+  // C12 obligation-modeled menu: every monetary path creates its obligation;
+  // seek_pardon is governance-relief and is NEVER an insolvency response.
+  // Persona shapes which obligation the oyakata is willing to carry.
+  if (crisisId === "financial_insolvency") {
+    const available = new Set(crisis.options.map((o) => o.id));
+    if (isRiskTaker && available.has("emergency_loan")) {
+      selectedChoiceId = "emergency_loan";
+      reasoning.push("[Crisis Agent] Risk-taker takes the predatory loan to survive");
+      reputationChange = -5;
+      politicalCapitalChange = -5;
+    } else if (oyakata.traits.identityRigidity > 0.7 && available.has("faction_solidarity")) {
+      selectedChoiceId = "faction_solidarity";
+      reasoning.push("[Crisis Agent] Traditionalist leans on ichimon solidarity");
+      politicalCapitalChange = -5;
+    } else if ((oyakata.traits.starBias ?? 0) > 0.7 && available.has("supporter_drive")) {
+      selectedChoiceId = "supporter_drive";
+      reasoning.push("[Crisis Agent] Ambitious oyakata squeezes the koenkai");
+    } else if (available.has("merger_solicitation") && !available.has("bridge_loan")) {
+      // No credit path remains — the honest exit.
+      selectedChoiceId = "merger_solicitation";
+      reasoning.push("[Crisis Agent] No credit can save the stable — soliciting merger");
+    } else if (available.has("bridge_loan")) {
+      selectedChoiceId = "bridge_loan";
+      reasoning.push("[Crisis Agent] Accepting the association bridge loan — repayable survival");
+    } else {
+      // Fallback ordering across whatever the menu actually carries.
+      for (const fallback of ["faction_solidarity", "supporter_drive", "emergency_loan", "merger_solicitation"]) {
+        if (available.has(fallback)) {
+          selectedChoiceId = fallback;
+          break;
+        }
+      }
+      reasoning.push(`[Crisis Agent] Resigned to the available rescue path: ${selectedChoiceId}`);
+    }
   } else {
     const archetypes: [string, boolean | undefined][] = [
       ["disciplined", oyakata.traits.governanceDeference >= 0.6 || oyakata.quirks.includes("discipline_hawk")],

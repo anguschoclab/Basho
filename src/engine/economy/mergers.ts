@@ -320,3 +320,18 @@ export function findMergerTarget(
   pool.sort((a, b) => b.funds - a.funds || stableTieBreak(a.id, b.id));
   return pool[rng.int(0, Math.min(pool.length - 1, 3))].id;
 }
+
+/**
+ * C12.6 — merger-solicitation: a desperate stable whose obligations outrun
+ * any credible rescue chooses absorption. Routed through the canonical
+ * machinery — find a target by ichimon/prestige/funds logic and execute the
+ * merger immediately with the insolvency reason. Returns an empty impact
+ * when no viable target exists (the death-spiral alternative is strictly
+ * worse than dissolution-through-custody, which the governance review
+ * handles separately).
+ */
+export function solicitMerger(world: WorldState, sourceHeyaId: Id): StateImpact {
+  const targetId = findMergerTarget(world, sourceHeyaId);
+  if (!targetId) return createImpactBuilder("solicitMerger").build();
+  return executeMerger(world, sourceHeyaId, targetId, "insolvency");
+}

@@ -37,6 +37,10 @@ const FORCE_RETIRE_AMBITION_THRESHOLD = 0.7;
 const FORCE_RETIRE_ROSTER_SIZE = 15;
 
 export interface PersonnelAgentContext {
+  /** Exact own-ledger assessment band, computed fresh per review (C2 rule 1).
+   *  Never read heya.runwayBand — that is the weekly-published fog channel
+   *  for cross-heya perception and lags the settled position. */
+  exactRunwayBand: string;
   world: WorldState;
   heya: Heya;
   oyakata: Oyakata;
@@ -47,6 +51,9 @@ export interface PersonnelAgentResult {
   forceRetireTargetId?: Id;
   shouldInsolvencyExodus: boolean;
   exodusTargetId?: Id;
+  /** L3 — austerity staff release: lowest-skill non-coach when wage drag is
+   *  survival-relevant. Coaches are the skeleton crew — never targeted. */
+  fireStaffId?: Id;
   reasoning: string[];
 }
 
@@ -120,5 +127,29 @@ export function spawnPersonnelAgent(ctx: PersonnelAgentContext): PersonnelAgentR
     }
   }
 
-  return { shouldForceRetire, forceRetireTargetId, shouldInsolvencyExodus, exodusTargetId, reasoning };
+  // ── Austerity staff release (L3) ──────────────────────────────────────
+  // Runway-critical stables shed non-essential wage drag. Coaches are the
+  // skeleton crew a functioning stable cannot operate without — never
+  // targeted. One per review at most; the staff cooldown spaces them further.
+  let fireStaffId: Id | undefined;
+  const runwayCritical = ctx.exactRunwayBand === "critical" || ctx.exactRunwayBand === "desperate";
+  if (runwayCritical && (heya.staffIds ?? []).length > 1) {
+    const staffers = (heya.staffIds ?? [])
+      .map((sid) => world.staff.get(sid))
+      .filter(
+        (s): s is NonNullable<typeof s> =>
+          s !== undefined && s.role !== "technique_coach" && s.role !== "conditioning_coach"
+      );
+    if (staffers.length > 0) {
+      const target = [...staffers].sort(
+        (a, b) => (a.skill ?? 5) - (b.skill ?? 5) || (a.id < b.id ? -1 : 1)
+      )[0];
+      fireStaffId = target.id;
+      reasoning.push(
+        `[Personnel Agent] Wage drag unsustainable — releasing ${target.name ?? target.id} (${target.role}).`
+      );
+    }
+  }
+
+  return { shouldForceRetire, forceRetireTargetId, shouldInsolvencyExodus, exodusTargetId, fireStaffId, reasoning };
 }

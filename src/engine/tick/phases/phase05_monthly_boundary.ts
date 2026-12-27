@@ -43,7 +43,6 @@ import {
 } from "@/engine/tick/phases/monthly/economics/index";
 import {
   processFacilitiesMaintenance,
-  processNpcAutoInvestment,
 } from "@/engine/tick/phases/monthly/facilities/index";
 import { processArchetypeDrift } from "@/engine/tick/phases/monthly/training/index";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -167,10 +166,7 @@ function processHeyaMonth(world: WorldState, heya: Heya, id: string, builder: Im
   processLoanRepayments(world, heya, heyaUpdates, builder);
 
   // -- Facilities Decay & Maintenance --
-  const maintenance = processFacilitiesMaintenance(world, heya, heyaUpdates, builder);
-
-  // -- NPC Auto-Investment (uses overhead-only burn, not JSA salaries) --
-  processNpcAutoInvestment(world, heya, maintenance, heyaUpdates, builder);
+  processFacilitiesMaintenance(world, heya, heyaUpdates, builder);
 
   // Runway Band Sync (overhead-only burn — JSA salaries don't leave heya.funds)
   // Runway band syncs from the canonical weekly burn (which now includes
@@ -185,6 +181,79 @@ function processHeyaMonth(world: WorldState, heya: Heya, id: string, builder: Im
   // Clamp funds to debt floor after overhead (mirrors weekly FinanceCalculator clamp)
   if (heyaUpdates.funds !== undefined) {
     heyaUpdates.funds = clampFundsToDebtLimit(heyaUpdates.funds);
+  }
+
+  // C12 — obligation amortization: faction capital debt ticks down monthly
+  // (negative capital is legal and blocks favor usage until repaid) and
+  // donor fatigue decays.
+  if (heya.factionObligation) {
+    const obligation = heya.factionObligation;
+    if (obligation.monthsRemaining > 0) {
+      const currentCapital = heyaUpdates.politicalCapital ?? heya.politicalCapital ?? 0;
+      heyaUpdates.politicalCapital = currentCapital + obligation.amortizePerMonth;
+      heyaUpdates.factionObligation = {
+        ...obligation,
+        monthsRemaining: obligation.monthsRemaining - 1,
+      };
+    } else if (obligation.capitalDebt < 0) {
+      // Schedule complete — the capital debt is discharged; the favor record
+      // persists until called or expired.
+      heyaUpdates.factionObligation = { ...obligation, capitalDebt: 0 };
+    }
+
+    // C12.2 — the ichimon calls its favor. Deterministic timing: the call
+    // comes once the capital debt has amortized (the ichimon waits for the
+    // stable to stand back up before asking) — at the latest as expiry
+    // approaches. Acceptance costs modest capital (the stable spends its
+    // own influence for the clan's benefit); refusal is the ugly path.
+    const obligationNow = heyaUpdates.factionObligation ?? heya.factionObligation;
+    if (obligationNow) {
+      const week = world.calendar?.currentWeek ?? world.week ?? 0;
+      if (
+        obligationNow.favorOwed &&
+        obligationNow.monthsRemaining === 0 &&
+        week < obligationNow.favorExpiresWeek
+      ) {
+        const oyakata = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
+        const defiant = (oyakata?.traits.governanceDeference ?? 0.5) < 0.5;
+        if (defiant) {
+          heyaUpdates.scandalScore = Math.min(100, (heyaUpdates.scandalScore ?? heya.scandalScore ?? 0) + 10);
+          heyaUpdates.reputation = Math.max(0, (heyaUpdates.reputation ?? heya.reputation ?? 50) - 10);
+          builder.logEvent(
+            "GOVERNANCE_RULING",
+            "economy",
+            {
+              incident: "faction_favor_refused",
+              heyaId: id,
+              heyaname: heya.name,
+              reason: "The ichimon calls in its favor — and the stable refuses. The clan does not forget.",
+            },
+            { heyaId: id, importance: "major" }
+          );
+        } else {
+          heyaUpdates.politicalCapital = (heyaUpdates.politicalCapital ?? heya.politicalCapital ?? 0) - 3;
+          builder.logEvent(
+            "GOVERNANCE_RULING",
+            "economy",
+            {
+              incident: "faction_favor_called",
+              heyaId: id,
+              heyaname: heya.name,
+              reason: "The ichimon calls in its favor — the stable lends its influence to the clan's cause.",
+            },
+            { heyaId: id, importance: "notable" }
+          );
+        }
+        heyaUpdates.factionObligation = { ...obligationNow, favorOwed: false };
+      } else if (obligationNow.favorOwed && week >= obligationNow.favorExpiresWeek) {
+        // Expired uncalled — the record lapses quietly.
+        heyaUpdates.factionObligation = { ...obligationNow, favorOwed: false };
+      }
+    }
+  }
+  const fatigue = heya.sponsorDriveFatigueMonthsRemaining ?? 0;
+  if (fatigue > 0) {
+    heyaUpdates.sponsorDriveFatigueMonthsRemaining = fatigue - 1;
   }
 
   builder.updateHeya(id, heyaUpdates);

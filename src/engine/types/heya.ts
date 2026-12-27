@@ -160,6 +160,19 @@ export interface Heya {
    */
   hadForeigner?: boolean;
   politicalCapital?: number;
+  /** C12.2 — faction solidarity obligation: the ichimon's rescue cash is
+   *  never a gift. While present, political capital amortizes downward
+   *  monthly and the ichimon holds a callable favor. */
+  factionObligation?: {
+    capitalDebt: number;
+    amortizePerMonth: number;
+    monthsRemaining: number;
+    favorOwed: boolean;
+    favorExpiresWeek: number;
+  };
+  /** C12.3 — donor fatigue: months remaining during which sponsor
+   *  recruitment utility halves after an emergency supporter drive. */
+  sponsorDriveFatigueMonthsRemaining?: number;
   location?: string;
 
   lineage: HistoricalOyakata[];

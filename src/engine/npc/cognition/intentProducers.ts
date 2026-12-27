@@ -20,6 +20,7 @@ import {
   SCANDAL_URGENCY_PER_POINT,
   FAVOR_POLITICAL_CAPITAL_COST,
 } from "@/constants/engine/cognition";
+import { sponsorPursuitUtility } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import { getUpgradeCostEstimate } from "@/engine/economy/facilities";
 import { quoteCulturalAction } from "@/engine/uranai/culturalActions";
@@ -225,12 +226,59 @@ function financeIntents(
     }
   }
 
+  // L3 — austerity staff release, evaluated in the PersonnelAgent. The
+  // intent is the arbitrated form of the decision; execution validates the
+  // target is still rostered at commit time.
+  if (decisions.personnel?.fireStaffId) {
+    const intent = baseIntent(
+      "personnel",
+      "fire_staff",
+      decisions.personnel.fireStaffId,
+      INTENT_UTILITY.fire_staff,
+      INTENT_URGENCY.fire_staff,
+      0,
+      ["Wage drag the stable cannot afford — releasing non-essential staff is survival arithmetic."]
+    );
+    intent.cooldownKey = "staff";
+    intent.reversibility = "low";
+    intents.push(intent);
+  }
+
+  if (decisions.finance.prepayLoanId) {
+    // The prepayment cost IS the remaining balance — the arbiter's reserve
+    // floor must see it or the intent would be free money in the ledger.
+    const targetLoan = (heya.activeLoans ?? []).find((l) => l.id === decisions.finance.prepayLoanId);
+    const payoffCost = targetLoan?.remainingBalance ?? 0;
+    const intent = baseIntent(
+      "finance",
+      "prepay_loan",
+      decisions.finance.prepayLoanId,
+      INTENT_UTILITY.prepay_loan,
+      INTENT_URGENCY.prepay_loan,
+      payoffCost,
+      ["Interest-bearing debt is a recurring drag — clearing it early is guaranteed return."]
+    );
+    intent.cooldownKey = "loan_prepayment";
+    intent.reversibility = "high";
+    intent.horizonWeeks = 26;
+    intents.push(intent);
+  }
+
   if (decisions.sponsor?.shouldRecruitSponsor) {
+    // L3 relationship-driven utility: donor fatigue halves the pursuit
+    // exactly; the sanctioned gate already blocks evaluation upstream.
+    const relationshipUtility = sponsorPursuitUtility({
+      tier: decisions.sponsor.sponsorTier ?? "T1",
+      relationshipStrength: decisions.sponsor.relationshipStrength ?? 1,
+      donorFatigueMonthsRemaining: heya.sponsorDriveFatigueMonthsRemaining ?? 0,
+      governanceStatus: heya.governanceStatus ?? "good_standing",
+    });
+    const utility = INTENT_UTILITY.recruit_sponsor + relationshipUtility;
     const intent = baseIntent(
       "finance",
       "recruit_sponsor",
       decisions.sponsor.sponsorId,
-      INTENT_UTILITY.recruit_sponsor,
+      utility,
       INTENT_URGENCY.recruit_sponsor,
       decisions.sponsor.costYen,
       ["A new patron relationship is recurring income the stable does not yet have."]

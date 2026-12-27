@@ -47,6 +47,42 @@ import type { StateImpact } from "@/engine/core/StateImpact";
  * overrides to the worker proposals, and enforces plan constraints.
  * Returns undefined when the heya has no oyakata (agents need a persona).
  */
+/** The narrative agent speaks for THIS stable — sample the heya's own
+ *  sekitori, not the global roster (a stable must not headline rivals). */
+function sampleOwnSekitori(world: WorldState, heya: Heya | undefined): Rikishi[] {
+  const topRikishi: Rikishi[] = [];
+  for (const rikishiId of heya?.rikishiIds ?? []) {
+    const r = getRikishi(world, rikishiId);
+    if (!r || r.isRetired) continue;
+    if (isSekitoriDivision(r.division)) {
+      topRikishi.push(r);
+      if (topRikishi.length >= TOP_RIKISHI_COUNT) break;
+    }
+  }
+  return topRikishi;
+}
+
+/** L2 convergence — sponsor courtship evaluates weekly through the same
+ *  archetype-strategy configs the monthly stack used; the kernel arbitrates
+ *  before any courtship fee is spent. */
+function evaluateSponsorChannel(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  reasoning: string[]
+) {
+  const sponsorResult = evaluateSponsorRecruitmentDry(
+    world,
+    heya,
+    oyakata,
+    getSponsorStrategy(oyakata.archetype).buildConfig(oyakata)
+  );
+  if (sponsorResult.shouldRecruit) {
+    reasoning.push(`[Sponsor Evaluation] ${sponsorResult.reasoning}`);
+  }
+  return sponsorResult;
+}
+
 export function runAgentLayer(
   world: WorldState,
   heyaId: Id,
@@ -76,6 +112,7 @@ export function runAgentLayer(
     runwayBand: financeAssessment?.band ?? perception.runwayBand,
     funds: heya?.funds || 0,
     monthlyBurn,
+    heya,
   };
   const financeResult = spawnFinanceAgent(financeCtx);
   reasoning.push(...financeResult.reasoning);
@@ -100,21 +137,9 @@ export function runAgentLayer(
   const rivalryResult = spawnRivalryAgent(rivalryCtx);
   reasoning.push(...rivalryResult.reasoning);
 
-  // The narrative agent speaks for THIS stable — sample the heya's own
-  // sekitori, not the global roster (a stable must not headline rivals).
-  const topRikishi: Rikishi[] = [];
-  for (const rikishiId of heya?.rikishiIds ?? []) {
-    const r = getRikishi(world, rikishiId);
-    if (!r || r.isRetired) continue;
-    if (isSekitoriDivision(r.division)) {
-      topRikishi.push(r);
-      if (topRikishi.length >= TOP_RIKISHI_COUNT) break;
-    }
-  }
-
   const narrativeCtx: NarrativeAgentContext = {
     oyakata,
-    topRikishi,
+    topRikishi: sampleOwnSekitori(world, heya),
     recentAchievements: [],
     currentBashoPhase: world.cyclePhase,
   };
@@ -126,21 +151,15 @@ export function runAgentLayer(
 
   // L2 convergence — roster-culling channels folded in from the retired
   // monthly stack: stagnation culling + insolvency exodus evaluate weekly now.
-  const personnelResult = spawnPersonnelAgent({ world, heya: heya as Heya, oyakata });
+  const personnelResult = spawnPersonnelAgent({
+    world,
+    heya: heya as Heya,
+    oyakata,
+    exactRunwayBand: financeAssessment?.band ?? perception.runwayBand,
+  });
   reasoning.push(...personnelResult.reasoning);
 
-  // L2 convergence — sponsor courtship evaluates weekly through the same
-  // archetype-strategy configs the monthly stack used; the kernel arbitrates
-  // before any courtship fee is spent.
-  const sponsorResult = evaluateSponsorRecruitmentDry(
-    world,
-    heya as Heya,
-    oyakata,
-    getSponsorStrategy(oyakata.archetype).buildConfig(oyakata)
-  );
-  if (sponsorResult.shouldRecruit) {
-    reasoning.push(`[Sponsor Evaluation] ${sponsorResult.reasoning}`);
-  }
+  const sponsorResult = evaluateSponsorChannel(world, heya as Heya, oyakata, reasoning);
 
   const recruitmentResult = runRecruitmentPass(world, heyaId, ctx, oyakata);
 
@@ -221,6 +240,7 @@ function assembleAgentDecisions(
       riskLevel: r.financeResult.riskLevel,
       shouldSeekRescue: r.financeResult.shouldSeekRescue,
       rescueMenu: r.financeResult.rescueMenu,
+      prepayLoanId: r.financeResult.prepayLoanId,
     },
     governance: {
       shouldReduceScandal: r.governanceResult.shouldReduceScandal,
@@ -238,6 +258,7 @@ function assembleAgentDecisions(
       forceRetireTargetId: r.personnelResult.forceRetireTargetId,
       shouldInsolvencyExodus: r.personnelResult.shouldInsolvencyExodus,
       exodusTargetId: r.personnelResult.exodusTargetId,
+      fireStaffId: r.personnelResult.fireStaffId,
     },
     sponsor: {
       shouldRecruitSponsor: r.sponsorResult.shouldRecruit,

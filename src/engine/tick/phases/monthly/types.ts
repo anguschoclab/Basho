@@ -15,4 +15,9 @@ export type HeyaUpdates = Partial<{
   facilities: { training: number; recovery: number; nutrition: number };
   facilitiesBand: FacilitiesBand;
   infrastructure: Heya["infrastructure"];
+  politicalCapital: number;
+  factionObligation: Heya["factionObligation"];
+  sponsorDriveFatigueMonthsRemaining: number;
+  scandalScore: number;
+  reputation: number;
 }>;

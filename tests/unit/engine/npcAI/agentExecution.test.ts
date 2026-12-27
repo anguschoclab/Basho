@@ -360,9 +360,9 @@ describe("executeAgentDecisions — crisis rescue", () => {
     expect(heya.scandalScore).toBe(10);
   });
 
-  it("bailout_loan covers the dead band above the formal loan threshold", () => {
-    // funds -2M: below the insolvency warn line but above LOAN_ISSUANCE_THRESHOLD
-    // (-5M) — issueBailoutLoanIfNeeded no-ops, so the bridge grant must fire.
+  it("bailout_loan issues a real obligation-modeled bridge loan with exact C12.1 terms", () => {
+    // funds −2M → principal min(10M, max(2M, −funds+2M)) = 4M — a REAL loan
+    // entity, 24 months, 8%, JSA creditor. The gratis bridge grant is extinct.
     const { world } = makeWorld({ heyaOverrides: { funds: -2_000_000, runwayBand: "desperate" } });
     const impact = executeAgentDecisions(
       world,
@@ -372,12 +372,36 @@ describe("executeAgentDecisions — crisis rescue", () => {
     );
     const resolved = applyImpact(world, impact);
     const heya = resolved.heyas.get("heya-a")!;
-    expect(heya.funds).toBe(2_000_000); // deficit covered + 2M buffer
-    expect(heya.activeLoans ?? []).toHaveLength(0); // grant, not a loan
+    expect(heya.funds).toBe(2_000_000); // −2M + 4M principal
+    const loans = heya.activeLoans ?? [];
+    expect(loans).toHaveLength(1);
+    expect(loans[0].principal).toBe(4_000_000);
+    expect(loans[0].providerName).toBe("Sumo Association");
+    expect(loans[0].stringsAttached).toContain("jsa_creditor");
   });
 
-  it("bailout_loan issues a real loan when below the loan threshold", () => {
-    const { world } = makeWorld({ heyaOverrides: { funds: -6_000_000, runwayBand: "desperate" } });
+  it("bailout_loan is mutually exclusive with existing canonical debt (C12.1)", () => {
+    // A stable already carrying a canonical loan gets NO stacked bridge loan —
+    // one rescue per crisis window; the crisis machinery escalates instead.
+    const { world } = makeWorld({
+      heyaOverrides: {
+        funds: -6_000_000,
+        runwayBand: "desperate",
+        activeLoans: [
+          {
+            id: "LN-existing",
+            type: "emergency",
+            principal: 3_000_000,
+            interestRate: 0,
+            remainingBalance: 3_000_000,
+            providerName: "Sumo Association",
+            monthlyPayment: 250_000,
+            issuedAtYear: 2000,
+            issuedAtMonth: 1,
+          },
+        ],
+      },
+    });
     const impact = executeAgentDecisions(
       world,
       "heya-a",
@@ -386,8 +410,8 @@ describe("executeAgentDecisions — crisis rescue", () => {
     );
     const resolved = applyImpact(world, impact);
     const heya = resolved.heyas.get("heya-a")!;
-    expect(heya.funds).toBeGreaterThan(-6_000_000);
-    expect((heya.activeLoans ?? []).length).toBe(1);
+    expect(heya.funds).toBe(-6_000_000); // no injection
+    expect((heya.activeLoans ?? []).length).toBe(1); // unchanged
   });
 
   it("sponsor_drive injects koenkai-scaled stopgap funds", () => {

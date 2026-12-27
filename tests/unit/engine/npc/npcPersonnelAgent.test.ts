@@ -13,6 +13,7 @@ import {
   createHeyaFixture,
   createWorldFixture,
   createOyakataFixture,
+  createStaff,
 } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
@@ -71,7 +72,7 @@ describe("PersonnelAgent — stagnation culling", () => {
     const { world, heya } = worldWithRoster(specs);
     const oyakata = ambitiousOyakata();
 
-    const result = spawnPersonnelAgent({ world, heya, oyakata });
+    const result = spawnPersonnelAgent({ world, heya, oyakata, exactRunwayBand: "secure" });
     expect(result.shouldForceRetire).toBe(false);
     expect(forceRetireCandidates(world, heya, oyakata)).toHaveLength(0);
   });
@@ -85,7 +86,7 @@ describe("PersonnelAgent — stagnation culling", () => {
     const { world, heya } = worldWithRoster(specs);
     const oyakata = ambitiousOyakata();
 
-    const result = spawnPersonnelAgent({ world, heya, oyakata });
+    const result = spawnPersonnelAgent({ world, heya, oyakata, exactRunwayBand: "secure" });
     expect(result.shouldForceRetire).toBe(true);
     expect(result.forceRetireTargetId).toBe("vet_weak");
   });
@@ -93,14 +94,14 @@ describe("PersonnelAgent — stagnation culling", () => {
   it("does not evaluate when ambition is below the 0.7 canonical-scale gate", () => {
     const specs = [...youngRosterSpec(15), { id: "vet", birthYear: 2010 }];
     const { world, heya } = worldWithRoster(specs);
-    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.69) });
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.69) , exactRunwayBand: "secure" });
     expect(result.shouldForceRetire).toBe(false);
   });
 
   it("does not evaluate when the roster is below the full-stable trigger", () => {
     const specs = [...youngRosterSpec(10), { id: "vet", birthYear: 2010 }];
     const { world, heya } = worldWithRoster(specs);
-    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata() });
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata() , exactRunwayBand: "secure" });
     expect(result.shouldForceRetire).toBe(false);
   });
 });
@@ -118,7 +119,7 @@ describe("PersonnelAgent — insolvency exodus", () => {
     const target = insolvencyExodusTarget(world, heya);
     expect(target?.id).toBe("old");
 
-    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.3) });
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.3) , exactRunwayBand: "secure" });
     expect(result.shouldInsolvencyExodus).toBe(true);
     expect(result.exodusTargetId).toBe("old");
   });
@@ -147,7 +148,7 @@ describe("PersonnelAgent — insolvency exodus", () => {
   it("does not evaluate when funds are above the critical tier", () => {
     const specs = [...youngRosterSpec(8).map((s, i) => ({ ...s, id: `c_${i}` }))];
     const { world, heya } = worldWithRoster(specs, { funds: LOAN_ISSUANCE_THRESHOLD + 1 });
-    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.3) });
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(0.3) , exactRunwayBand: "secure" });
     expect(result.shouldInsolvencyExodus).toBe(false);
   });
 });
@@ -222,5 +223,63 @@ describe("PersonnelAgent — dispatcher execution", () => {
     );
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.rikishi.get("old")?.isRetired).toBeFalsy();
+  });
+});
+
+describe("austerity staff release (L3)", () => {
+  function worldWithStaff(roles: { id: string; role: import("@/engine/types/staff").StaffRole; skill?: number }[], band = "critical") {
+    const world = createWorldFixture({ year: 2050 });
+    const ids: string[] = [];
+    for (const spec of roles) {
+      ids.push(spec.id);
+      world.staff.set(
+        spec.id,
+        createStaff(spec.id, {
+          role: spec.role,
+          skill: spec.skill ?? 5,
+          heyaId: "heya-1",
+        })
+      );
+    }
+    const heya = createHeyaFixture("heya-1", { staffIds: ids, oyakataId: "oyakata-1" });
+    world.heyas.set("heya-1", heya);
+    return { world, heya, band };
+  }
+
+  it("critical runway targets the lowest-skill non-coach", () => {
+    const { world, heya, band } = worldWithStaff([
+      { id: "s-coach", role: "technique_coach", skill: 2 },
+      { id: "s-admin", role: "administrator", skill: 3 },
+      { id: "s-scout", role: "scout", skill: 7 },
+    ]);
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(), exactRunwayBand: band });
+    expect(result.fireStaffId).toBe("s-admin");
+  });
+
+  it("coaches are never targeted even when weakest — the skeleton crew", () => {
+    const { world, heya, band } = worldWithStaff([
+      { id: "s-coach", role: "technique_coach", skill: 1 },
+      { id: "s-admin", role: "administrator", skill: 6 },
+    ]);
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(), exactRunwayBand: band });
+    expect(result.fireStaffId).toBe("s-admin");
+  });
+
+  it("secure runway never releases staff — austerity is distress-coupled", () => {
+    const { world, heya } = worldWithStaff([
+      { id: "s-admin", role: "administrator", skill: 3 },
+      { id: "s-scout", role: "scout", skill: 7 },
+    ]);
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(), exactRunwayBand: "secure" });
+    expect(result.fireStaffId).toBeUndefined();
+  });
+
+  it("an all-coach skeleton produces no target", () => {
+    const { world, heya, band } = worldWithStaff([
+      { id: "s-coach", role: "technique_coach", skill: 2 },
+      { id: "s-cond", role: "conditioning_coach", skill: 3 },
+    ]);
+    const result = spawnPersonnelAgent({ world, heya, oyakata: ambitiousOyakata(), exactRunwayBand: band });
+    expect(result.fireStaffId).toBeUndefined();
   });
 });

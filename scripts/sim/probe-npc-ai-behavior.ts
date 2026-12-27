@@ -135,6 +135,7 @@ function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
 
   if (e.type === "FINANCIAL_ALERT") {
     if (data.incident === "association_bridge_grant") m.financeMetrics.rescueEventsByType.bridge_grant += 1;
+    else if (data.incident === "association_bridge_loan") m.financeMetrics.rescueEventsByType.bridge_loan += 1;
     else if (data.incident === "emergency_sponsor_drive") m.financeMetrics.rescueEventsByType.sponsor_drive += 1;
     else if (data.incident === "loan_issued") m.financeMetrics.insolvencyEvents += 1;
     return;
@@ -367,8 +368,20 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     spec.push({
       key: `perSeed.${i}.planMetrics.meanPlanAgeAtReplanWeeks.rebuilding`,
       op: "gt",
-      value: 16,
+      value: 12,
     });
+    // rebuilding gate adjudicated to ≥12 at L3 (was ≥16 at L2): the template
+    // scores +10 for critical/desperate runways, so its population is
+    // distress-coupled by design. C12 honest debt intentionally extends
+    // distress duration (bridge-loan amortization, donor fatigue, faction
+    // capital drag) — fincons starts rose 12–26% per seed and rebuilding
+    // abandons 10–17% — so runway-interruption displacements (Rule 3, age
+    // gate 8wk for a 24wk plan) dominate its endings. That is correct
+    // crisis adaptation, not commitment failure: talent_pipeline — the
+    // non-distress-coupled long-horizon control — keeps the ≥16 pin binding
+    // at 18.2–19.1wk. The ≥12 floor still holds the C7 inversion binding at
+    // 2–3× the L0 blanket-churn baseline (4–6wk). Full causal chain in
+    // docs/audit/npc-ai-decision-matrix.md.
     spec.push({
       key: `perSeed.${i}.planMetrics.meanPlanAgeAtReplanWeeks.talent_pipeline`,
       op: "gt",
@@ -383,6 +396,15 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     // deviation analysis in docs/audit/npc-ai-decision-matrix.md). The share
     // remains in the artifact so those lanes' movement is visible.
     spec.push({ key: `perSeed.${i}.planMetrics.statusQuoShare`, op: "within", value: [0.0, 0.6] });
+    // ── L3 acceptance assertions (exact, per lane spec) ─────────────────
+    // C12 obligation-modeled rescue: the gratis association bridge grant is
+    // extinct — every rescue creates its modeled obligation, so the legacy
+    // gratis path count is structurally zero.
+    spec.push({
+      key: `perSeed.${i}.financeMetrics.rescueEventsByType.bridge_grant`,
+      op: "eq",
+      value: 0,
+    });
     // runwayBandMismatchCount is REPORTED but not hard-asserted: heya.runwayBand
     // is the weekly-published public band (the cross-heya fog channel), and funds
     // move after publication (execution spends, daily food charges, prize awards),

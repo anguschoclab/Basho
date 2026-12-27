@@ -95,6 +95,7 @@ describe("createEmptySeedMetrics", () => {
       bridge_grant: 0,
       faction_appeal: 0,
       sponsor_drive: 0,
+      bridge_loan: 0,
     });
     expect(m.rivalryMetrics.targetTypeConfusionEvents).toBe(0);
     expect(m.cognitionMetrics.rotationSkips).toBe(0);

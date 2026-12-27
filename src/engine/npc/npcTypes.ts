@@ -13,6 +13,7 @@ export interface AgentDecisions {
     shouldBuildReserves: boolean;
     riskLevel: "conservative" | "moderate" | "aggressive";
     shouldSeekRescue?: boolean;
+    prepayLoanId?: string;
     rescueMenu?: "sponsor_drive" | "bailout_loan" | "faction_appeal";
   };
   governance: {
@@ -28,7 +29,7 @@ export interface AgentDecisions {
   sponsor?: {
     shouldRecruitSponsor: boolean;
     sponsorId?: string;
-    sponsorTier?: string;
+    sponsorTier?: import("@/engine/types/sponsors").SponsorTier;
     sponsorDisplayName?: string;
     costYen: number;
     relationshipStrength: 1 | 2 | 3 | 4 | 5;
@@ -42,6 +43,9 @@ export interface AgentDecisions {
     forceRetireTargetId?: Id;
     shouldInsolvencyExodus: boolean;
     exodusTargetId?: Id;
+    /** L3 — austerity staff release target (lowest-skill non-coach), set only
+     *  when runway is critical-or-worse and the roster exceeds skeleton. */
+    fireStaffId?: Id;
   };
   recruitment: {
     maxBid: number;

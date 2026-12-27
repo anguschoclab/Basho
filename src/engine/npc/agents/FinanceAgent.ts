@@ -9,6 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import { stableSort } from "@/engine/utils/sort";
+import { L1_INTERIM_RESERVE_TARGET_MONTHS } from "@/engine/npc/cognition/stateAssessment";
 import { formatYen } from "@/lib/engineUtils";
 
 export interface FinanceAgentContext {
@@ -17,6 +18,8 @@ export interface FinanceAgentContext {
   runwayBand: string;
   funds: number;
   monthlyBurn: number;
+  /** Own-stable entity — loan books read here for the prepayment channel. */
+  heya?: import("@/engine/types/heya").Heya;
 }
 
 export interface FinanceAgentResult {
@@ -26,6 +29,10 @@ export interface FinanceAgentResult {
   facilityType?: string;
   shouldBuildReserves: boolean;
   reserveTarget: number;
+  /** L3 — loan prepayment: the canonical prepayLoan machinery is player-
+   *  reachable; NPCs evaluate it here. Target is the highest-interest active
+   *  loan, only when paying it off leaves the reserve floor intact. */
+  prepayLoanId?: string;
   /** WS5 — desperate stables proactively seek rescue rather than waiting for
    *  the basho-end governance review. */
   shouldSeekRescue: boolean;
@@ -179,6 +186,30 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
     );
   }
 
+  // L3 — loan prepayment: positive-interest debt is a recurring drag the
+  // canonical player path can clear early; NPCs evaluate it with the same
+  // arithmetic. Prepay only when the payoff leaves the reserve floor intact
+  // and runway is at least comfortable — never a distressed liquidation.
+  let prepayLoanId: string | undefined;
+  const interestLoans = (ctx.heya?.activeLoans ?? []).filter((l) => l.interestRate > 0);
+  if (
+    interestLoans.length > 0 &&
+    (runwayBand === "comfortable" || runwayBand === "secure")
+  ) {
+    const target = [...interestLoans].sort(
+      (a, b) => b.interestRate - a.interestRate || (a.id < b.id ? -1 : 1)
+    )[0];
+    // Same reserve floor the rest of the system derives from — the L1 interim
+    // target constant, not a local magic number.
+    const reserveFloor = monthlyBurn * L1_INTERIM_RESERVE_TARGET_MONTHS;
+    if (funds - target.remainingBalance >= reserveFloor) {
+      prepayLoanId = target.id;
+      reasoning.push(
+        `[Finance Agent] Prepaying ${target.providerName} loan — interest drag cleared while reserve holds`
+      );
+    }
+  }
+
   // WS5 — crisis rescue menu (canon §14.8): a desperate stable chooses how to
   // beg — persona determines the path. Deterministic, no rng.
   let shouldSeekRescue = false;
@@ -207,6 +238,7 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
     facilityType,
     shouldBuildReserves,
     reserveTarget,
+    prepayLoanId,
     shouldSeekRescue,
     rescueMenu,
     reasoning,

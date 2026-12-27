@@ -209,7 +209,7 @@ export interface SponsorRecruitmentConfig {
 export interface SponsorRecruitmentEvaluation {
   shouldRecruit: boolean;
   sponsorId?: string;
-  sponsorTier?: string;
+  sponsorTier?: import("@/engine/types/sponsors").SponsorTier;
   sponsorDisplayName?: string;
   costYen: number;
   relationshipStrength: 1 | 2 | 3 | 4 | 5;
@@ -229,6 +229,32 @@ const NO_SPONSOR_RECRUITMENT: SponsorRecruitmentEvaluation = {
  * side effects are deferred so the cognition kernel can arbitrate the intent
  * before anything executes (L2 monthly/weekly convergence).
  */
+/**
+ * L3 — sponsor pursuit as a relationship decision (C12 lane contract).
+ * Utility is driven by the existing relationship strength with the sponsor
+ * (warm relationships convert; cold ones cost more effort for less), scaled
+ * by donor fatigue — the C12.3 emergency-drive cost — and zeroed entirely
+ * for sanctioned heyas: no business lends public backing to a stable under
+ * JSA sanction (the visibility constraint).
+ */
+export function sponsorPursuitUtility(input: {
+  tier: import("@/engine/types/sponsors").SponsorTier;
+  relationshipStrength: 1 | 2 | 3 | 4 | 5;
+  donorFatigueMonthsRemaining: number;
+  governanceStatus: import("@/engine/types/economy").GovernanceStatus;
+}): number {
+  if (input.governanceStatus === "sanctioned") return 0;
+  // Base desirability by tier — higher tiers are richer but colder; the
+  // relationship does the real work either way.
+  const tierBase: Record<string, number> = { T0: 10, T1: 14, T2: 20, T3: 26, T4: 32, T5: 38 };
+  const base = tierBase[input.tier] ?? 10;
+  // Relationship strength is multiplicative on the base: strength 1 is a
+  // cold approach (half utility), strength 5 a warm conversion (1.5x).
+  const relationshipMultiplier = 0.5 + input.relationshipStrength * 0.2;
+  const fatigueMultiplier = input.donorFatigueMonthsRemaining > 0 ? 0.5 : 1;
+  return base * relationshipMultiplier * fatigueMultiplier;
+}
+
 export function evaluateSponsorRecruitmentDry(
   world: WorldState,
   heya: Heya,
@@ -240,6 +266,11 @@ export function evaluateSponsorRecruitmentDry(
 
   const currentSponsorCount = countSponsors(world, heya.id);
   if (currentSponsorCount >= config.recruitmentThreshold) return NO_SPONSOR_RECRUITMENT;
+
+  // L3 visibility constraint: no business lends public backing to a stable
+  // under JSA sanction — recruitment is institutionally impossible, not
+  // merely unattractive.
+  if (heya.governanceStatus === "sanctioned") return NO_SPONSOR_RECRUITMENT;
 
   const eligibleSponsors = filterEligibleSponsors(world, heya.id, config.filterOptions);
   if (eligibleSponsors.length === 0) return NO_SPONSOR_RECRUITMENT;

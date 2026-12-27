@@ -162,7 +162,7 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
     },
     financeMetrics: {
       insolvencyEvents: 0,
-      rescueEventsByType: { bridge_grant: 0, faction_appeal: 0, sponsor_drive: 0 },
+      rescueEventsByType: { bridge_grant: 0, faction_appeal: 0, sponsor_drive: 0, bridge_loan: 0 },
       meanWealthGini: 0,
       closures: 0,
       mergers: 0,

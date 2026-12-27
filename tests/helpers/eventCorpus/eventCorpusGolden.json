@@ -5,7 +5,7 @@
     "event-corpus-beta"
   ],
   "generatedAtNote": "Deterministic regeneration — content is a pure function of the seeds and engine code. Regenerate with UPDATE_EVENT_CORPUS=1.",
-  "totalEvents": 3686,
+  "totalEvents": 3688,
   "combos": {
     "AWARD_CONFERRED/kensho": {
       "count": 198,
@@ -694,8 +694,8 @@
       ]
     },
     "NPC_MANAGER_DECISION/-": {
-      "count": 18,
-      "chain": "7934e786",
+      "count": 20,
+      "chain": "7d7b75c7",
       "samples": [
         {
           "title": "Sakaigawa — front office",
