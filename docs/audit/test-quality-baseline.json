@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1492
+    "fileCount": 1493
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 69,
+    "assertionNever": 79,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -15,15 +15,15 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2063,
+    "nonNullAssertion": 2071,
     "positiveBareToHaveBeenCalled": 9,
     "negativeBareToHaveBeenCalled": 103,
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 38,
-    "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 21090,
+    "toBeDefined": 41,
+    "toBeDefinedRedundantNarrowing": 5,
+    "expectCalls": 21120,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -28318,6 +28318,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/training/practiceReports.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 10,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 8,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 3,
+      "toBeDefinedRedundantNarrowing": 2,
+      "expectCalls": 30,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/training/shikoDrill.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -34345,5 +34368,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T22:11:33.501Z"
+  "generatedAt": "2026-12-27T22:29:13.637Z"
 }

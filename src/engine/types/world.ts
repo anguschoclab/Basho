@@ -351,6 +351,12 @@ export interface TrainingState {
    * Overwritten (never appended) by each weekly training tick.
    */
   weeklyStatDeltas?: import("@/engine/types/training").WeeklyTrainingDelta[];
+  /**
+   * W AB6 — resolved practice-session reports, capped ring buffer
+   * (KEIKO_REPORT_CAP sessions). Wholesale-replace array per impact
+   * composition discipline — writers read, append, slice, rewrite.
+   */
+  keikoReports?: import("@/engine/types/training").KeikoReport[];
   bashoNpcPosture?: Record<Id, "conservative" | "standard" | "aggressive">;
   customKeshoConfigs?: Record<string, Partial<import("@/engine/types/keshoMawashi").KeshoMawashi>>;
 }

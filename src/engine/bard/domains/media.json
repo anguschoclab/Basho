@@ -345,5 +345,15 @@
       "%HEYA% has secured the signature of %SHIKONA%, one of the most talked-about prospects of this intake.",
       "The recruiting battle is won: %SHIKONA% signs with %HEYA%, a stable that fought hard for his papers."
     ]
+  },
+  "keiko": {
+    "report": [
+      "Word from %HEYA% keiko: %SHIKONA% went %WINS%-%LOSSES% against %OPPONENT% in practice this week — the form is honest even away from the dohyo lights.",
+      "Practice watchers at %HEYA% report %SHIKONA% trading blows with %OPPONENT%, the series finishing %WINS%-%LOSSES%. The work is real."
+    ],
+    "report_dominant": [
+      "One-sided traffic at %HEYA% keiko — %SHIKONA% steamrolled %OPPONENT% %WINS%-%LOSSES% in practice, and the stable is buzzing.",
+      "%SHIKONA% had no answer asked of him this week: a %WINS%-%LOSSES% rout of %OPPONENT% in %HEYA% practice that had the watchers murmuring."
+    ]
   }
 }

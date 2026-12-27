@@ -104,6 +104,28 @@ export interface SparringPair {
   establishedWeek: number;
 }
 
+/** W AB6 — one resolved practice-series pairing: who fought, how many
+ *  bouts, how many the `aId` side won. Cosmetic resolution only — no
+ *  stat/fatigue effects beyond degeiko's existing flat gains. */
+export interface KeikoPairing {
+  aId: Id;
+  bId: Id;
+  aWins: number;
+  bouts: number;
+}
+
+/** W AB6 — a persisted practice-session report. The honest substrate for
+ *  keiko media: scorelines are resolved by seeded sim and persisted BEFORE
+ *  any coverage exists, so the press can only report what actually happened.
+ *  `visitorHeyaId` null marks intra-heya keiko. */
+export interface KeikoReport {
+  week: number;
+  year: number;
+  hostHeyaId: Id;
+  visitorHeyaId: Id | null;
+  pairings: KeikoPairing[];
+}
+
 /** Defines the structure for sparring state at the heya level. */
 export interface SparringState {
   /** Heya ID for this sparring state */

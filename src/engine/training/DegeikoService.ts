@@ -21,6 +21,8 @@ import {
 } from "@/constants/engine/degeiko";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { queueInteractionResponse } from "@/engine/uranai/interactionResponses";
+import { recordDegeikoKeikoSession, KEIKO_REPORT_CAP } from "@/engine/training/practiceReports";
+import type { KeikoReport } from "@/engine/types/training";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { rngForWorld } from "@/engine/core/rng";
 import { getHeya, getRikishi } from "@/engine/core/queries";
@@ -160,6 +162,11 @@ export function applyWeeklyDegeiko(world: WorldState): StateImpact {
   const training = world.training?.heyaStates;
   if (!training) return builder.build();
 
+  // W AB6 — session practice series accumulate across the whole pass and
+  // land as ONE wholesale array write (intra-builder array writes clobber).
+  const keikoReports: KeikoReport[] = [...(world.training?.keikoReports ?? [])];
+  const keikoBaseline = keikoReports.length;
+
   for (const [heyaId, state] of training) {
     const session = state.pendingDegeiko;
     if (!session) continue;
@@ -167,11 +174,14 @@ export function applyWeeklyDegeiko(world: WorldState): StateImpact {
     // EntityCollection.getHeyaRoster is memoized per world+week and already
     // excludes retired members — replaces a full-world scan per session.
     const hosts = EntityCollection.getHeyaRoster(world, session.targetHeyaId);
-    applySession(builder, world, heyaId, session.targetHeyaId, session.rikishiIds, hosts);
+    applySession(builder, world, heyaId, session.targetHeyaId, session.rikishiIds, hosts, keikoReports);
     builder.updateTrainingState(heyaId, {
       ...state,
       pendingDegeiko: null,
     });
+  }
+  if (keikoReports.length !== keikoBaseline) {
+    builder.updateTraining({ keikoReports: keikoReports.slice(-KEIKO_REPORT_CAP) });
   }
   return builder.build();
 }
@@ -182,11 +192,22 @@ function applySession(
   heyaId: Id,
   targetHeyaId: Id,
   rikishiIds: Id[],
-  hosts: Rikishi[]
+  hosts: Rikishi[],
+  keikoReports?: KeikoReport[]
 ): void {
   const partners = [...hosts]
     .sort((a, b) => a.id.localeCompare(b.id))
     .slice(0, DEGEIKO_MAX_PARTNERS);
+  if (keikoReports) {
+    // W AB6 — resolve + record the practice series for this session. The
+    // scorelines are the honest substrate for any later media coverage.
+    recordDegeikoKeikoSession(world, keikoReports, {
+      hostHeyaId: targetHeyaId,
+      visitorHeyaId: heyaId,
+      visitorIds: rikishiIds,
+      partners,
+    });
+  }
   // U20: folklore compatibility consumed once per completed degeiko week for
   // each visitor against the bounded partner set — never an all-pairs matrix.
   for (const visitorId of rikishiIds) {

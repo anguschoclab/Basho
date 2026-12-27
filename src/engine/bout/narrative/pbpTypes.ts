@@ -90,6 +90,7 @@ export type PbpTag =
   | "sekitori_presser"
   | "banzuke_digest"
   | "signing"
+  | "keiko_report"
   | "pledge"
   | "playoff"
   | "lower_division"

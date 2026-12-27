@@ -36,6 +36,7 @@ import { BloodlineService } from "@/engine/legacy/BloodlineService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { applyWeeklySparring } from "@/engine/training/SparringService";
 import { applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
+import { generateIntraHeyaKeiko, emitKeikoMedia } from "@/engine/training/practiceReports";
 import {
   assignTsukebito,
   applyWeeklyTsukebitoBenefits,
@@ -82,6 +83,11 @@ export function phase01_week_training(world: WorldState): StateImpact {
     (w) => applyMentorshipBonuses(w),
     (w) => applyWeeklySparring(w),
     (w) => applyWeeklyDegeiko(w),
+    // W AB6 — practice-session resolution + coverage. Sequenced after
+    // degeiko so cross-stable sessions and intra-heya keiko land in one
+    // progressive world before the media pass reads this week's crop.
+    (w) => generateIntraHeyaKeiko(w),
+    (w) => emitKeikoMedia(w),
   ]);
 
   // Tsukebito / ototodeshi system (computed on the post-sparring world)
