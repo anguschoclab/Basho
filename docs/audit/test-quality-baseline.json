@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1495
+    "fileCount": 1496
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 87,
+    "assertionNever": 92,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 43,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21160,
+    "expectCalls": 21172,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -19739,6 +19739,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/lifecycle/tributeCoverage.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 5,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 12,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/lifecycle/v18BatchIntegrity.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -34414,5 +34437,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T23:22:02.345Z"
+  "generatedAt": "2026-12-27T23:42:19.567Z"
 }

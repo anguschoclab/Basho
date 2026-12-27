@@ -343,6 +343,26 @@
       "Stablemates carried %SHIKONA%'s mawashi to the dohyo one final time.",
       "%SHIKONA% is remembered at %HEYA% — a wrestler lost while still in active service."
     ],
+    "tribute_base": [
+      "The sumo world mourns %SHIKONA% — a career that shaped its era, ended far too soon.",
+      "Flags are lowered across the sumo world for %SHIKONA%. The dohyo will not see his like again soon."
+    ],
+    "tribute_chairman_cohort": [
+      "They came up together — %CHAIRMAN_SHIKONA% and %SHIKONA%, products of the same generation. The chairman is said to be shaken by the loss of one of his own.",
+      "For the generation that debuted alongside him, %SHIKONA%'s passing is personal. %CHAIRMAN_SHIKONA%, now the sport's chairman, came through the same years."
+    ],
+    "tribute_legacy_kinboshi": [
+      "Who could forget the kinboshi — the day %SHIKONA% struck down a yokozuna and the hall shook.",
+      "His kinboshi remains one of the sport's treasured memories — a golden win earned the hardest way."
+    ],
+    "tribute_legacy_yusho": [
+      "The championship he lifted will be remembered long after today — %SHIKONA% knew what it was to be the last man standing.",
+      "He leaves behind a champion's memory — the yusho that crowned a career."
+    ],
+    "tribute_legacy_upset": [
+      "He built his name on toppling the very best — the upsets that made crowds rise will be replayed for years.",
+      "The elite learned to fear him — %SHIKONA%'s giant-killing days are part of the sport's fabric now."
+    ],
     "retirement_career_summary": [
       "%SHIKONA% retires with %CAREER_WINS% career wins against %CAREER_LOSSES% losses across %BASHO_COUNT% basho.",
       "Over %YEARS_ACTIVE% years on the dohyo, %SHIKONA% amassed %CAREER_WINS% victories and %YUSHO_COUNT% yusho titles.",

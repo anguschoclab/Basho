@@ -21,7 +21,8 @@ interface RetirementNarrativeLine {
     | "oyakata_conversion"
     | "post_retirement_path"
     | "favorite_memory"
-    | "memorial";
+    | "memorial"
+    | "tribute";
 }
 
 /**
@@ -266,5 +267,95 @@ function emitMemorialLines(
   const mournsRes = BardEngine.resolve(rng, "events.narrative.memorial_stable_mourns", shared);
   if (mournsRes.text) {
     lines.push({ text: mournsRes.text, section: "memorial" });
+  }
+
+  emitExtendedTributeLines(world, rikishi, rng, lines, shared);
+}
+
+/**
+ * W AB10 — extended tribute coverage for notable deceased, emitted after
+ * the universal AA16 memorial lines. Notability: 200+ career wins or yusho
+ * evidence anywhere in the record (the elder-stock criterion in the plan
+ * is vacuous in this pipeline — active-service deaths never hold myoseki).
+ *
+ * Every variant is data-gated and silently absent when its chain does not
+ * resolve — nothing is invented. The base tribute is the floor when no
+ * variant fires, so a notable death is never textureless. The spec's
+ * master-tribute variant already ships universally in AA16 (above) and is
+ * deliberately not duplicated here.
+ */
+function emitExtendedTributeLines(
+  world: WorldState,
+  rikishi: Rikishi,
+  rng: Parameters<typeof BardEngine.resolve>[0],
+  lines: RetirementNarrativeLine[],
+  shared: Record<string, string>
+): void {
+  const yushoEvidence =
+    (rikishi.careerHistory ?? []).some((h) => h.isYusho) ||
+    (rikishi.careerHighlights ?? []).some((h) => h.type === "yusho" || h.type === "playoff_win");
+  const notable = (rikishi.careerWins ?? 0) >= 200 || yushoEvidence;
+  if (!notable) return;
+
+  let emitted = 0;
+
+  // Chairman-cohort texture — every link optional: seated board, chairman,
+  // his rikishi past, both debut years, within ±1. Absent data means no line.
+  const chairmanDirector = world.economy?.jsaBoard?.directors?.find((d) => d.isChairman);
+  const chairmanOya = chairmanDirector ? world.oyakata?.get(chairmanDirector.oyakataId) : undefined;
+  const chairmanPastId = chairmanOya?.formerRikishiId;
+  const chairmanPast = chairmanPastId
+    ? (world.historicalRikishi?.get(chairmanPastId) ?? world.rikishi.get(chairmanPastId))
+    : undefined;
+  const chairmanDebut = (chairmanPast as { debutYear?: number } | undefined)?.debutYear;
+  const chairmanShikona =
+    (chairmanPast as { shikona?: string } | undefined)?.shikona ?? chairmanOya?.formerShikona;
+  if (
+    chairmanDebut !== undefined &&
+    rikishi.debutYear !== undefined &&
+    Math.abs(chairmanDebut - rikishi.debutYear) <= 1 &&
+    chairmanShikona
+  ) {
+    // Literal keys only — a spread would make the object an opaque bag to
+    // the token-integrity audit. The template needs exactly these two.
+    const cohortRes = BardEngine.resolve(rng, "events.narrative.tribute_chairman_cohort", {
+      SHIKONA: shared.SHIKONA,
+      CHAIRMAN_SHIKONA: chairmanShikona,
+    });
+    if (cohortRes.text) {
+      lines.push({ text: cohortRes.text, section: "tribute" });
+      emitted++;
+    }
+  }
+
+  // Legacy recall — real career facts only, priority yusho > kinboshi > upset.
+  const highlights = rikishi.careerHighlights ?? [];
+  const legacyPath = highlights.some((h) => h.type === "yusho" || h.type === "playoff_win")
+    ? "events.narrative.tribute_legacy_yusho"
+    : highlights.some((h) => h.type === "kinboshi")
+      ? "events.narrative.tribute_legacy_kinboshi"
+      : highlights.some((h) => h.type === "upset_over_elite")
+        ? "events.narrative.tribute_legacy_upset"
+        : undefined;
+  if (legacyPath) {
+    // Literal-path resolution — the audit requires statically visible paths.
+    const legacyRes =
+      legacyPath === "events.narrative.tribute_legacy_yusho"
+        ? BardEngine.resolve(rng, "events.narrative.tribute_legacy_yusho", shared)
+        : legacyPath === "events.narrative.tribute_legacy_kinboshi"
+          ? BardEngine.resolve(rng, "events.narrative.tribute_legacy_kinboshi", shared)
+          : BardEngine.resolve(rng, "events.narrative.tribute_legacy_upset", shared);
+    if (legacyRes.text) {
+      lines.push({ text: legacyRes.text, section: "tribute" });
+      emitted++;
+    }
+  }
+
+  // Base tribute — the floor when no variant data existed.
+  if (emitted === 0) {
+    const baseRes = BardEngine.resolve(rng, "events.narrative.tribute_base", shared);
+    if (baseRes.text) {
+      lines.push({ text: baseRes.text, section: "tribute" });
+    }
   }
 }
