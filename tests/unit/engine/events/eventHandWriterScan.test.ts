@@ -64,7 +64,6 @@ describe("hand-written event text producer inventory", () => {
     { file: "engine/narrative/CrisisService.ts", keys: ["data.title"] },
     { file: "engine/npc/decision/LoopDecisionEngine.ts", keys: ["data.summary", "data.title"] },
     { file: "engine/npc/execution.ts", keys: ["data.summary", "data.title"] },
-    { file: "engine/npc/strategy/NPCGovernanceCalculator.ts", keys: ["data.title"] },
     { file: "engine/recruitment/scoutMissions.ts", keys: ["data.summary", "data.title"] },
     { file: "engine/recruitment/YouthAcademyService.ts", keys: ["data.title"] },
     { file: "engine/tick/phases/phase06_narrative.ts", keys: ["data.summary", "data.title"] },

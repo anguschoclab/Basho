@@ -38,6 +38,8 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngForWorld } from "@/engine/core/rng";
 import { getMemory } from "@/engine/npc/MemoryStore";
 import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
+import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
+import { executeSponsorRecruitment } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { FACTION_BAILOUT_AMOUNT } from "@/constants/engine/economic";
 import { repairCostFor, repairFacility } from "@/engine/economy/facilityWear";
 import { type FacilityId } from "@/engine/types/infrastructure";
@@ -46,20 +48,14 @@ import { NPC_FACILITY_REPAIR_THRESHOLD } from "@/constants/engine/facilities";
 import { commitCulturalAction, quoteCulturalAction } from "@/engine/uranai/culturalActions";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { getUpgradeCostEstimate, investInFacility } from "@/engine/economy/facilities";
+import { DOMAIN_COOLDOWN_WEEKS,
+  SABOTAGE_POLITICAL_CAPITAL_COST,
+} from "@/constants/engine/cognition";
 
-/** Minimum weeks between executions of the same domain for one heya. */
-const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
-  myoseki: 12,
-  facilities: 8,
-  scandal: 2,
-  favor: 4,
-  rivalry: 2,
-  narrative: 4,
-  staff: 8,
-  academy: 12,
-  rescue: 4,
-  culture: 4,
-};
+/** Minimum weeks between executions of the same domain for one heya —
+ *  canonical table in constants/engine/cognition, shared with the portfolio
+ *  arbiter's scheduling filter (single source since the L2 convergence). */
+const EXECUTION_COOLDOWN_WEEKS: Record<string, number> = DOMAIN_COOLDOWN_WEEKS;
 
 const RIVALRY_HEAT_DELTA = 6;
 
@@ -75,6 +71,10 @@ const DOMAIN_SURFACE: Record<string, [string, string]> = {
   narrative: ["media", "Issued a public statement"],
   rescue: ["economy", "Sought emergency financial rescue"],
   culture: ["culture", "Cultural observance for a rikishi"],
+  sabotage: ["governance", "Leaked damaging documents about a rival stable"],
+  retirement: ["strategy", "Forced a stagnant veteran into retirement"],
+  exodus: ["economy", "Released an unsalaried deshi the stable could not feed"],
+  sponsor: ["economy", "Recruited a new corporate sponsor"],
 };
 
 function currentWeek(world: WorldState): number {
@@ -83,7 +83,7 @@ function currentWeek(world: WorldState): number {
 
 function onCooldown(memory: Oyakata["memory"], domain: string, week: number): boolean {
   const last = memory?.lastExecutedAt?.[domain];
-  const cd = DOMAIN_COOLDOWN_WEEKS[domain] ?? 1;
+  const cd = EXECUTION_COOLDOWN_WEEKS[domain] ?? 1;
   const cooling = last !== undefined && week - last < cd;
   // Probe telemetry — non-behavioral. Upper bound: in composite conditions a
   // few call sites evaluate this without certain positive intent.
@@ -227,6 +227,120 @@ function tryPoliticalFavor(
     return true;
   }
   return false;
+}
+
+/** Governance: rival sabotage — the exact monthly-stack mechanics ported
+ *  unchanged: a flat political-capital debit plus the leaked-memo crisis
+ *  event against the evaluation-selected target. */
+function trySabotage(
+  world: WorldState,
+  heyaId: Id,
+  heya: Heya,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  if (!decisions.governance.shouldSabotageRival || onCooldown(oyakata.memory, "sabotage", week)) {
+    return false;
+  }
+  const cost = SABOTAGE_POLITICAL_CAPITAL_COST;
+  if ((heya.politicalCapital ?? 0) < cost) return false;
+  const targetId = decisions.governance.sabotageTargetId;
+  const target = targetId ? world.heyas.get(targetId) : undefined;
+  if (!target) return false;
+
+  builder.updateHeya(heyaId, { politicalCapital: (heya.politicalCapital ?? 0) - cost });
+  builder.logEvent(
+    "NARRATIVE_CRISIS_TRIGGERED",
+    "narrative",
+    {
+      heyaId: target.id,
+      title: "Leaked Internal Memo",
+      description: `An anonymous source from a rival stable has leaked damaging documents about ${target.name}'s internal conduct.`,
+    },
+    { importance: "major" }
+  );
+  return true;
+}
+
+/** Personnel: stagnation culling — forced retirement of the evaluation-
+ *  selected veteran. retireRikishiFully carries the full lifecycle cascade
+ *  (exact port of the monthly FORCE_RETIRE_STAGNANT execution). */
+function tryForceRetire(
+  world: WorldState,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const personnel = decisions.personnel;
+  if (!personnel?.shouldForceRetire || onCooldown(oyakata.memory, "retirement", week)) {
+    return false;
+  }
+  const targetId = personnel.forceRetireTargetId;
+  const target = targetId ? getRikishiAnywhere(world, targetId) : undefined;
+  if (!target || target.isRetired) return false;
+  retireRikishiFully(world, target, "Forced retirement due to stable restructuring", builder);
+  return true;
+}
+
+/** Personnel: insolvency exodus — oldest unsalaried deshi retires into
+ *  financial hardship (exact port of the monthly inline exodus). */
+function tryInsolvencyExodus(
+  world: WorldState,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const personnel = decisions.personnel;
+  if (!personnel?.shouldInsolvencyExodus || onCooldown(oyakata.memory, "exodus", week)) {
+    return false;
+  }
+  const targetId = personnel.exodusTargetId;
+  if (!targetId) return false;
+  const target = getRikishiAnywhere(world, targetId);
+  if (!target || target.isRetired) return false;
+  builder.retireRikishi(targetId, world.year, "Financial Hardship");
+  return true;
+}
+
+/** Finance: sponsor courtship — executes the kernel-selected dry evaluation
+ *  through the same writes the monthly stack used (fee debit, relationship +
+ *  koenkai mirror, surfacing event). Reserve-gated like other discretionary
+ *  spends; re-validates the sponsor is still unattached to this heya. */
+function trySponsorRecruitment(
+  world: WorldState,
+  heyaId: Id,
+  heya: Heya,
+  oyakata: Oyakata,
+  decisions: AgentDecisions,
+  week: number,
+  canSpend: (cost: number) => boolean,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const sponsor = decisions.sponsor;
+  if (!sponsor?.shouldRecruitSponsor || !sponsor.sponsorId) return false;
+  if (onCooldown(oyakata.memory, "sponsor", week)) return false;
+  if (!canSpend(sponsor.costYen)) return false;
+  const pool = world.economy.sponsorPool;
+  const target = pool?.sponsors?.get(sponsor.sponsorId);
+  if (!target || !target.active) return false;
+  if (target.relationships?.some((rel) => rel.targetId === heyaId)) return false;
+
+  builder.merge(
+    executeSponsorRecruitment(world, heya, oyakata, {
+      shouldRecruit: true,
+      sponsorId: sponsor.sponsorId,
+      sponsorTier: sponsor.sponsorTier,
+      sponsorDisplayName: sponsor.sponsorDisplayName,
+      costYen: sponsor.costYen,
+      relationshipStrength: sponsor.relationshipStrength,
+      reasoning: sponsor.reasoning ?? "Standard sponsor recruitment",
+    })
+  );
+  return true;
 }
 
 /** Rivalry: shift heat on the hottest heya rivalry involving this heya. */
@@ -530,6 +644,10 @@ export function executeAgentDecisions(
     executedDomains.push("facilities");
   }
 
+  if (trySponsorRecruitment(world, heyaId, heya, oyakata, decisions, week, canSpend, builder)) {
+    executedDomains.push("sponsor");
+  }
+
   // ── Governance ─────────────────────────────────────────────────────────
   if (tryScandalReduction(world, heyaId, heya, decisions, oyakata, week, canSpend, builder)) {
     executedDomains.push("scandal");
@@ -537,6 +655,19 @@ export function executeAgentDecisions(
 
   if (tryPoliticalFavor(world, heyaId, heya, decisions, oyakata, week, builder)) {
     executedDomains.push("favor");
+  }
+
+  if (trySabotage(world, heyaId, heya, decisions, oyakata, week, builder)) {
+    executedDomains.push("sabotage");
+  }
+
+  // ── Personnel: roster culling (L2 convergence — folded monthly stack) ──
+  if (tryForceRetire(world, decisions, oyakata, week, builder)) {
+    executedDomains.push("retirement");
+  }
+
+  if (tryInsolvencyExodus(world, decisions, oyakata, week, builder)) {
+    executedDomains.push("exodus");
   }
 
   // ── Rivalry ────────────────────────────────────────────────────────────

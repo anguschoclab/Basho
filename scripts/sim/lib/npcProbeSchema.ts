@@ -94,10 +94,10 @@ export interface NpcProbeCognitionMetrics {
   moodTransitionEvents: number;
   /** Memory observations written across all NPC oyakata. */
   observationsWritten: number;
-  /** Heya-weeks skipped by positional rotation slicing. */
+  /** Heya-weeks skipped by the per-heya cadence schedule. */
   rotationSkips: number;
-  /** Urgency-triggered reviews outside the rotation schedule (zero in the
-   *  baseline — no wakeup mechanism exists). */
+  /** Urgency-triggered reviews of rotation-skipped heyas (the C6 wakeup
+   *  mechanism; zero in the pre-L2 baseline, which had no wakeup mechanism). */
   wakeups: number;
 }
 

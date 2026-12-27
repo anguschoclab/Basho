@@ -1,10 +1,10 @@
 {
   "generatedAt": "2026-12-05T20:31:36.511Z",
   "summary": {
-    "total": 257,
-    "unreferencedExports": 245,
+    "total": 248,
+    "unreferencedExports": 237,
     "orphanRoutes": 0,
-    "untickedServices": 12,
+    "untickedServices": 11,
     "unusedComponents": 0,
     "writeOnlyState": 0
   },
@@ -2004,94 +2004,6 @@
       "id": "ORPH-0429",
       "file": "src/engine/npc/personas/oyakataStylePreferences.ts",
       "symbol": "scoreRecruitForOyakata",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0430",
-      "file": "src/engine/npc/strategy/NPCFinanceCalculator.ts",
-      "symbol": "getFinanceStrategy",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0431",
-      "file": "src/engine/npc/strategy/NPCGovernanceCalculator.ts",
-      "symbol": "getGovernanceStrategy",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0454",
-      "file": "src/engine/npc/strategy/NPCStrategyFramework.ts",
-      "symbol": "TraitCheck",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0450",
-      "file": "src/engine/npc/strategy/NPCStrategyFramework.ts",
-      "symbol": "evaluateRule",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0448",
-      "file": "src/engine/npc/strategy/NPCStrategyFramework.ts",
-      "symbol": "calculateMoodAdjustedThreshold",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0455",
-      "file": "src/engine/npc/strategy/NPCStrategyFramework.ts",
-      "symbol": "trySpendResource",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0447",
-      "file": "src/engine/npc/strategy/NPCStrategyFramework.ts",
-      "symbol": "adjustScore",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0433",
-      "file": "src/engine/npc/strategy/npcRetirementStrategy.ts",
-      "symbol": "DefaultRetirementStrategy",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",

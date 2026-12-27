@@ -101,6 +101,46 @@ describe("oyakataCodec — canonical manager schema round-trip", () => {
     expect(decoded.tenure?.startedWeek).toBe(3);
   });
 
+  it("round-trips cognitionState kernel bookkeeping through the opaque memory channel (C6/C7 persistence)", () => {
+    const original = canonicalOyakata();
+    (original as { memory?: unknown }).memory = {
+      week: 40,
+      cognitionState: {
+        nextReviewWeek: 43,
+        spendingPosture: "consolidation",
+        decliningRunwayStreak: 2,
+        portfolioLog: [
+          {
+            week: 40,
+            year: 2026,
+            heyaId: "heya-1",
+            oyakataId: "oya-1",
+            selected: [],
+            deferred: [{ intentId: "buy_myoseki:heya-1", reason: "cooldown" }],
+            vetoed: [],
+            reserveFloorYen: 12_000_000,
+            rotationSkipped: false,
+            correlationId: "heya-1:2026:40",
+          },
+        ],
+        lastPostures: {
+          "trainingIntensity:heya": { intentId: "training_intensity:high", weekChanged: 38, reevaluatedScore: 55 },
+        },
+      },
+    };
+    const encoded = oyakataCodec.encode(original, "oyakata");
+    const decoded = oyakataCodec.decode(encoded, "oyakata") as Oyakata;
+    const cs = decoded.memory?.cognitionState;
+    if (!cs) throw new Error("cognitionState must survive the codec round-trip");
+    expect(cs.nextReviewWeek).toBe(43);
+    expect(cs.spendingPosture).toBe("consolidation");
+    expect(cs.decliningRunwayStreak).toBe(2);
+    expect(cs.portfolioLog).toHaveLength(1);
+    expect(cs.portfolioLog[0].reserveFloorYen).toBe(12_000_000);
+    expect(cs.portfolioLog[0].correlationId).toBe("heya-1:2026:40");
+    expect(cs.lastPostures["trainingIntensity:heya"].weekChanged).toBe(38);
+  });
+
   it("rejects decode of an out-of-range trait (1.5)", () => {
     const encoded = oyakataCodec.encode(canonicalOyakata(), "oyakata") as Record<string, unknown>;
     const traits = { ...(encoded.traits as Record<string, unknown>), riskTolerance: 1.5 };

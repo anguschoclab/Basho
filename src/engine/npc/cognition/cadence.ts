@@ -76,7 +76,10 @@ export function evaluateCadence(ctx: CadenceContext): CadenceDecision {
   const fullSweep = ctx.cyclePhase === "active_basho" || ctx.isMonthBoundary;
   const triggerActive = evaluateWakeupTriggers(ctx);
 
-  const wakeup = rotationSkipped && triggerActive;
+  // A wakeup is a trigger-forced review that would NOT otherwise happen —
+  // full-sweep weeks review every heya regardless of rotation, so a trigger
+  // firing inside one is ordinary sweep business, not a wakeup.
+  const wakeup = rotationSkipped && triggerActive && !fullSweep;
   const review = scheduledReview || fullSweep || triggerActive;
 
   return {

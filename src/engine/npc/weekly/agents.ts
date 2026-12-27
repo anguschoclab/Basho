@@ -25,6 +25,7 @@ import {
   spawnRivalryAgent,
   spawnNarrativeAgent,
   spawnCulturalAgent,
+  spawnPersonnelAgent,
   type FinanceAgentContext,
   type GovernanceAgentContext,
   type RecruitmentAgentContext,
@@ -32,6 +33,8 @@ import {
   type NarrativeAgentContext,
 } from "@/engine/npc/agents/index";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
+import { evaluateSponsorRecruitmentDry, type SponsorRecruitmentEvaluation } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
+import { getSponsorStrategy } from "@/engine/npc/strategy/npcSponsorStrategy";
 import type { AIPlan } from "@/engine/npc/types";
 import { applyPlanConstraints } from "@/engine/npc/TacticalCoordinator";
 import { executeAgentDecisions } from "@/engine/npc/execution";
@@ -121,6 +124,24 @@ export function runAgentLayer(
   const culturalResult = spawnCulturalAgent({ world, heya: heya as Heya, oyakata });
   reasoning.push(...culturalResult.reasoning);
 
+  // L2 convergence — roster-culling channels folded in from the retired
+  // monthly stack: stagnation culling + insolvency exodus evaluate weekly now.
+  const personnelResult = spawnPersonnelAgent({ world, heya: heya as Heya, oyakata });
+  reasoning.push(...personnelResult.reasoning);
+
+  // L2 convergence — sponsor courtship evaluates weekly through the same
+  // archetype-strategy configs the monthly stack used; the kernel arbitrates
+  // before any courtship fee is spent.
+  const sponsorResult = evaluateSponsorRecruitmentDry(
+    world,
+    heya as Heya,
+    oyakata,
+    getSponsorStrategy(oyakata.archetype).buildConfig(oyakata)
+  );
+  if (sponsorResult.shouldRecruit) {
+    reasoning.push(`[Sponsor Evaluation] ${sponsorResult.reasoning}`);
+  }
+
   const recruitmentResult = runRecruitmentPass(world, heyaId, ctx, oyakata);
 
   const agentDecisions = assembleAgentDecisions(
@@ -131,6 +152,8 @@ export function runAgentLayer(
       rivalryResult,
       narrativeResult,
       culturalResult,
+      personnelResult,
+      sponsorResult,
     },
     heya?.governanceStatus
   );
@@ -184,6 +207,8 @@ function assembleAgentDecisions(
     rivalryResult: ReturnType<typeof spawnRivalryAgent>;
     narrativeResult: ReturnType<typeof spawnNarrativeAgent>;
     culturalResult: ReturnType<typeof spawnCulturalAgent>;
+    personnelResult: ReturnType<typeof spawnPersonnelAgent>;
+    sponsorResult: SponsorRecruitmentEvaluation;
   },
   governanceStatus: Heya["governanceStatus"] | undefined
 ): AgentDecisions {
@@ -206,6 +231,22 @@ function assembleAgentDecisions(
         r.governanceResult.shouldSabotageRival &&
         governanceStatus !== "sanctioned" &&
         governanceStatus !== "probation",
+      sabotageTargetId: r.governanceResult.rivalTarget,
+    },
+    personnel: {
+      shouldForceRetire: r.personnelResult.shouldForceRetire,
+      forceRetireTargetId: r.personnelResult.forceRetireTargetId,
+      shouldInsolvencyExodus: r.personnelResult.shouldInsolvencyExodus,
+      exodusTargetId: r.personnelResult.exodusTargetId,
+    },
+    sponsor: {
+      shouldRecruitSponsor: r.sponsorResult.shouldRecruit,
+      sponsorId: r.sponsorResult.sponsorId,
+      sponsorTier: r.sponsorResult.sponsorTier,
+      sponsorDisplayName: r.sponsorResult.sponsorDisplayName,
+      costYen: r.sponsorResult.costYen,
+      relationshipStrength: r.sponsorResult.relationshipStrength,
+      reasoning: r.sponsorResult.reasoning,
     },
     recruitment: {
       maxBid: r.recruitmentResult.maxBid,

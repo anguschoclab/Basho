@@ -5,10 +5,13 @@ import { createRikishiFixture, createHeyaFixture, createWorldFixture, createOyak
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
-import {
-  NPC_AI_ROTATION_DIVISOR,
-  NPC_AI_ROTATION_MIN_FULL_SWEEP,
-} from "@/constants/engine/npcStrategy";
+/**
+ * C6 cadence migration note: positional rotation slicing is gone. Review
+ * scheduling is per-heya via memory.cognitionState.nextReviewWeek — fresh
+ * memories review immediately (first-ever review), and steady-state worlds
+ * rotate ~1/3 of heyas per off-season week. The fixtures below seed
+ * cognitionState explicitly for steady-state pins.
+ */
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -37,6 +40,8 @@ function buildWorldWithNpcHeyas(
     monthBoundary?: boolean;
     playerHeyaId?: string;
     existingPriorities?: Record<string, "none" | "passive" | "active" | "aggressive">;
+    /** seed per-heya cognitionState.nextReviewWeek = week + (i % 3) — steady-state rotation */
+    steadyState?: boolean;
   } = {}
 ): WorldState {
   const heyas = new Map<string, Heya>();
@@ -54,6 +59,25 @@ function buildWorldWithNpcHeyas(
   for (let i = 0; i < npcCount; i++) {
     const id = `npc_${String(i).padStart(2, "0")}`;
     const { heya, oyakata: oy } = makeHeyaWithOyakata(id);
+    if (opts.steadyState) {
+      // Fixed epoch (week 1), NOT opts.week: cohort i%3 is due at week
+      // 1 + (i%3), so each cohort occupies a distinct rotation position
+      // regardless of which week the fixture simulates. (The fixture models
+      // rotation POSITIONS, not memory-carried time evolution.)
+      oy.memory = {
+        observations: [],
+        coreDirectives: [],
+        lastConsolidationTick: 0,
+        planHistory: [],
+        decisionHistory: [],
+        opponentModels: {},
+        cognitionState: {
+          nextReviewWeek: 1 + (i % 3),
+          portfolioLog: [],
+          lastPostures: {},
+        },
+      };
+    }
     heyas.set(id, heya);
     oyakata.set(oy.id, oy);
   }
@@ -96,8 +120,24 @@ function getScoutingMap(impact: ReturnType<typeof phase01_week_npc_ai>): Record<
 // ── Tests ───────────────────────────────────────────────────────────────────
 
 describe("NPC AI rotation", () => {
-  describe("R1: off-season selects ~2/3 of NPC heyas", () => {
-    it("selects approximately 2/3 of 43 NPC heyas in off-season non-boundary week", () => {
+  describe("R1: off-season rotation processes the due cohort only", () => {
+    it("steady-state: exactly the cohort whose nextReviewWeek has arrived reviews", () => {
+      const world = buildWorldWithNpcHeyas(43, {
+        cyclePhase: "interim",
+        week: 1,
+        monthBoundary: false,
+        steadyState: true,
+      });
+      const impact = phase01_week_npc_ai(world);
+      const processed = getProcessedHeyaIds(impact);
+
+      // Seeded nextReviewWeek = 1 + (i % 3): the i%3===0 cohort (15 heyas)
+      // is due this week; the rest are rotation-skipped.
+      expect(processed.size).toBe(15);
+      expect(processed.size).toBeLessThan(43);
+    });
+
+    it("fresh memory: every heya reviews (first-ever review)", () => {
       const world = buildWorldWithNpcHeyas(43, {
         cyclePhase: "interim",
         week: 1,
@@ -105,12 +145,7 @@ describe("NPC AI rotation", () => {
       });
       const impact = phase01_week_npc_ai(world);
       const processed = getProcessedHeyaIds(impact);
-
-      // 43 heyas / 3 groups → ~14 skipped, ~29 processed
-      const expectedSelected = 43 - Math.floor(43 / NPC_AI_ROTATION_DIVISOR);
-      expect(processed.size).toBeGreaterThanOrEqual(expectedSelected - 1);
-      expect(processed.size).toBeLessThanOrEqual(expectedSelected + 1);
-      expect(processed.size).toBeLessThan(43);
+      expect(processed.size).toBe(43);
     });
   });
 
@@ -151,6 +186,7 @@ describe("NPC AI rotation", () => {
           cyclePhase: "interim",
           week: w,
           monthBoundary: false,
+          steadyState: true,
         });
         const impact = phase01_week_npc_ai(world);
         const processed = getProcessedHeyaIds(impact);
@@ -181,54 +217,43 @@ describe("NPC AI rotation", () => {
   });
 
   describe("R6: skipped heyas retain scouting priority", () => {
-    it("skipped heya keeps its previous scouting priority in output", () => {
-      // Week 1: skipGroup = 1 % 3 = 1, groupSize = 14, skipStart = 14, skipEnd = 28
-      // Skipped heyas: npc_14 through npc_27
+    it("rotation-skipped heya keeps its previous scouting priority in output", () => {
+      // Steady-state seeding: i%3!==0 cohorts are rotation-skipped at week 1.
+      // npc_14 (14%3=2) and npc_20 (20%3=2) skip; their priorities carry forward.
       const world = buildWorldWithNpcHeyas(43, {
         cyclePhase: "interim",
         week: 1,
         monthBoundary: false,
+        steadyState: true,
         existingPriorities: {
           npc_14: "active",
           npc_20: "passive",
-          npc_27: "aggressive",
         },
       });
 
       const impact = phase01_week_npc_ai(world);
       const scoutingMap = getScoutingMap(impact);
 
-      // Skipped heyas should retain their previous priorities
       expect(scoutingMap["npc_14"]).toBe("active");
       expect(scoutingMap["npc_20"]).toBe("passive");
-      expect(scoutingMap["npc_27"]).toBe("aggressive");
     });
   });
 
-  describe("R7: small heya count triggers full sweep", () => {
-    it("processes all heyas when count <= MIN_FULL_SWEEP", () => {
-      const smallCount = NPC_AI_ROTATION_MIN_FULL_SWEEP; // exactly at threshold
-      const world = buildWorldWithNpcHeyas(smallCount, {
-        cyclePhase: "interim",
-        week: 1,
-        monthBoundary: false,
-      });
-      const impact = phase01_week_npc_ai(world);
-      const processed = getProcessedHeyaIds(impact);
-
-      expect(processed.size).toBe(smallCount);
-    });
-
-    it("processes all heyas when count < MIN_FULL_SWEEP", () => {
+  describe("R7: no small-count carve — rotation applies at every size", () => {
+    it("steady-state rotation applies even for small NPC populations", () => {
+      // The positional-slicing full-sweep carve for small counts is gone:
+      // cadence is per-heya regardless of population size.
       const world = buildWorldWithNpcHeyas(8, {
         cyclePhase: "interim",
         week: 1,
         monthBoundary: false,
+        steadyState: true,
       });
       const impact = phase01_week_npc_ai(world);
       const processed = getProcessedHeyaIds(impact);
 
-      expect(processed.size).toBe(8);
+      // i%3===0 cohort of 8 heyas: indices 0,3,6 → exactly 3 due.
+      expect(processed.size).toBe(3);
     });
   });
 
@@ -266,13 +291,14 @@ describe("NPC AI rotation", () => {
         cyclePhase: "pre_basho",
         week: 1,
         monthBoundary: false,
+        steadyState: true,
       });
       const impact = phase01_week_npc_ai(world);
       const processed = getProcessedHeyaIds(impact);
 
       // Should NOT be full sweep — rotation applies
       expect(processed.size).toBeLessThan(43);
-      expect(processed.size).toBeGreaterThan(20);
+      expect(processed.size).toBe(15);
     });
   });
 
@@ -322,6 +348,7 @@ describe("NPC AI rotation", () => {
         cyclePhase: "interim",
         week: 1,
         monthBoundary: false,
+        steadyState: true,
       });
       const impact = phase01_week_npc_ai(world);
       const processed = getProcessedHeyaIds(impact);

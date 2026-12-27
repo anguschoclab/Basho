@@ -19,6 +19,29 @@ export interface AgentDecisions {
     shouldReduceScandal: boolean;
     shouldUsePoliticalFavor: boolean;
     shouldSabotageRival: boolean;
+    /** Rival heya id the sabotage evaluation selected as the leak target. */
+    sabotageTargetId?: Id;
+  };
+  /** Sponsor courtship folded in from the retired monthly stack (L2
+   *  convergence): the archetype-strategy dry evaluation, arbitrated by the
+   *  kernel before any courtship fee is spent. */
+  sponsor?: {
+    shouldRecruitSponsor: boolean;
+    sponsorId?: string;
+    sponsorTier?: string;
+    sponsorDisplayName?: string;
+    costYen: number;
+    relationshipStrength: 1 | 2 | 3 | 4 | 5;
+    reasoning?: string;
+  };
+  /** Roster-culling channels folded in from the retired monthly stack (L2
+   *  monthly/weekly convergence): ambitious stagnation-culling and the
+   *  insolvency exodus. Evaluation is weekly now; execution is kernel-gated. */
+  personnel?: {
+    shouldForceRetire: boolean;
+    forceRetireTargetId?: Id;
+    shouldInsolvencyExodus: boolean;
+    exodusTargetId?: Id;
   };
   recruitment: {
     maxBid: number;

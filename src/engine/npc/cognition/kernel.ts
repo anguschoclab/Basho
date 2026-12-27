@@ -18,7 +18,7 @@ import { evaluateCadence, type CadenceContext, type CadenceDecision } from "@/en
 import { evaluateReplan, type ReplanContext, type ReplanDecision } from "@/engine/npc/cognition/replanRules";
 import { projectPolicyProfile, type ManagerPolicyProfile } from "@/engine/npc/cognition/policyProfile";
 import { arbitratePortfolio, type ArbitrationInput } from "@/engine/npc/cognition/portfolioArbiter";
-import { produceActionIntents, producePostureIntents } from "@/engine/npc/cognition/intentProducers";
+import { produceActionIntents, producePostureIntents, produceBidPostureIntent } from "@/engine/npc/cognition/intentProducers";
 import { PORTFOLIO_LOG_CAP, type CognitionState, type ManagerialIntent, type PortfolioDecision } from "@/engine/npc/cognition/intents";
 import type { FinanceAssessment } from "@/engine/npc/cognition/stateAssessment";
 import { getRikishi } from "@/engine/core/queries";
@@ -52,9 +52,18 @@ function hasExpiringRequest(world: WorldState, heya: Heya): boolean {
   for (const req of world.decisions.pendingRikishiRequests ?? []) {
     if (req.heyaId !== heya.id) continue;
     const deadline = (req as { deadlineWeek?: number }).deadlineWeek;
-    // Requests are inherently time-sensitive; absent an explicit deadline
-    // channel any pending request counts as expiring soon.
-    if (deadline === undefined || deadline - week <= 2) return true;
+    if (deadline !== undefined) {
+      if (deadline - week <= 2) return true;
+      continue;
+    }
+    // No explicit deadline channel exists — but "expiring" implies AGE, not
+    // mere existence. Requests are generated weekly upstream of this phase,
+    // so treating a same-week creation as expiring meant every restless
+    // rikishi instantly woke their heya and the rotation never engaged.
+    // A request becomes wakeup-worthy after sitting unhandled for a full
+    // week — fresh ones can wait for the scheduled review at worst one
+    // rotation cycle out.
+    if (week - (req.createdWeek ?? week) >= 1) return true;
   }
   return false;
 }
@@ -257,7 +266,23 @@ export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<strin
       shouldReduceScandal: decisions.governance.shouldReduceScandal && kinds.has("reduce_scandal"),
       shouldUsePoliticalFavor:
         decisions.governance.shouldUsePoliticalFavor && kinds.has("use_favor"),
+      shouldSabotageRival: decisions.governance.shouldSabotageRival && kinds.has("sabotage_rival"),
     },
+    personnel: decisions.personnel
+      ? {
+          ...decisions.personnel,
+          shouldForceRetire: decisions.personnel.shouldForceRetire && kinds.has("force_retire"),
+          shouldInsolvencyExodus:
+            decisions.personnel.shouldInsolvencyExodus && kinds.has("insolvency_exodus"),
+        }
+      : undefined,
+    sponsor: decisions.sponsor
+      ? {
+          ...decisions.sponsor,
+          shouldRecruitSponsor:
+            decisions.sponsor.shouldRecruitSponsor && kinds.has("recruit_sponsor"),
+        }
+      : undefined,
     recruitment: { ...decisions.recruitment },
     rivalry: {
       ...decisions.rivalry,
@@ -296,6 +321,9 @@ export interface WeeklyReviewInput {
   policy: ManagerPolicyProfile;
   incumbentIntensity: TrainingIntensity | undefined;
   incumbentScouting: "none" | "passive" | "active" | "aggressive" | undefined;
+  incumbentBidPolicy:
+    | { maxBid: number; shouldBid: boolean; bidStrategy: "aggressive" | "moderate" | "conservative" }
+    | undefined;
   injuredShare: number;
 }
 
@@ -341,7 +369,7 @@ function postureSlotKeyOf(intent: ManagerialIntent): string {
  * dispatch-filtered decisions with posture persistence outcomes.
  */
 export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewResult {
-  const { world, heya, decision, finance, cadence } = input;
+  const { world, heya, decision, finance } = input;
   const week = world.calendar?.currentWeek ?? world.week ?? 0;
 
   const agentDecisions = decision.agentDecisions;
@@ -355,6 +383,9 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
     input.incumbentScouting,
     input.injuredShare
   );
+  if (agentDecisions) {
+    postureIntents.push(...produceBidPostureIntent(agentDecisions.recruitment, input.incumbentBidPolicy));
+  }
 
   const portfolio = arbitratePortfolio(
     buildArbitrationInput(input, [...actionIntents, ...postureIntents])
@@ -381,11 +412,25 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
   ) {
     scoutingPriority = input.incumbentScouting;
   }
+  // Bid policy is posture-class state: an unselected set_bid_posture intent
+  // means the incumbent policy persists — never rewritten unfiltered.
+  let bidPolicy = agentDecisions?.recruitment;
+  if (
+    agentDecisions &&
+    input.incumbentBidPolicy !== undefined &&
+    !kinds.has("set_bid_posture")
+  ) {
+    bidPolicy = input.incumbentBidPolicy;
+  }
 
   // Posture bookkeeping: selected posture intents become the incumbents.
   const postureUpdates: KernelReviewResult["postureUpdates"] = {};
   for (const s of portfolio.selected) {
-    if (s.intent.actionKind === "set_intensity" || s.intent.actionKind === "set_scouting_posture") {
+    if (
+      s.intent.actionKind === "set_intensity" ||
+      s.intent.actionKind === "set_scouting_posture" ||
+      s.intent.actionKind === "set_bid_posture"
+    ) {
       postureUpdates[postureSlotKeyOf(s.intent)] = {
         intentId: s.intent.intentId,
         weekChanged: week,
@@ -404,13 +449,13 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
     }
   }
 
-  // cadence is echoed into the record via rotationSkipped — the wakeup flag
-  // itself lives in the cadence decision consumed by the phase.
-  void cadence;
+
+  const finalDecisions = filtered ?? emptyAgentDecisions();
+  if (bidPolicy) finalDecisions.recruitment = { ...bidPolicy };
 
   return {
     portfolio,
-    filteredAgentDecisions: filtered ?? emptyAgentDecisions(),
+    filteredAgentDecisions: finalDecisions,
     trainingIntensity,
     scoutingPriority,
     postureUpdates,
@@ -426,6 +471,15 @@ function emptyAgentDecisions(): AgentDecisions {
       riskLevel: "moderate",
     },
     governance: { shouldReduceScandal: false, shouldUsePoliticalFavor: false, shouldSabotageRival: false },
+    personnel: {
+      shouldForceRetire: false,
+      shouldInsolvencyExodus: false,
+    },
+    sponsor: {
+      shouldRecruitSponsor: false,
+      costYen: 0,
+      relationshipStrength: 1,
+    },
     recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
     rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
@@ -433,6 +487,15 @@ function emptyAgentDecisions(): AgentDecisions {
 }
 
 /* ── Cognition-state persistence ───────────────────────────────────────── */
+
+/** Deterministic per-heya stagger (0..2) — breaks the first-review convoy so
+ *  the rotation spread is cost-equivalent to positional slicing. Hash of the
+ *  heya id, no RNG. */
+function initialStaggerWeeks(heyaId: string): number {
+  let h = 0;
+  for (let i = 0; i < heyaId.length; i++) h = (h * 31 + heyaId.charCodeAt(i)) | 0;
+  return Math.abs(h) % 3;
+}
 
 /** Fold the review's outputs into the oyakata's persisted cognition state. */
 export function updateCognitionState(
@@ -451,8 +514,16 @@ export function updateCognitionState(
   const decliningRunwayStreak =
     runwayTrajectory === "declining" ? (prior?.decliningRunwayStreak ?? 0) + 1 : 0;
 
+  // First-ever review: stagger the initial anchor by heya id so the NPC
+  // population doesn't convoy onto identical review weeks. Later reviews
+  // anchor exactly at week + divisor per C6.
+  const firstReview = prior?.nextReviewWeek === undefined;
+  const anchor = cadence.nextReviewWeekAfter;
+  const nextReviewWeek =
+    firstReview && anchor !== undefined ? anchor + initialStaggerWeeks(portfolio.heyaId) : anchor;
+
   return {
-    nextReviewWeek: cadence.nextReviewWeekAfter,
+    nextReviewWeek,
     portfolioLog: log,
     lastPostures,
     spendingPosture: policy.spendingPosture,

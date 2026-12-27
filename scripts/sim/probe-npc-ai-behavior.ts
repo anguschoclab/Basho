@@ -242,6 +242,7 @@ function mergeTelemetry(acc: SeedAccumulator): void {
     else if (key.startsWith("reserve_block:")) reserveBlocks += n;
     else if (key === "stall_penalty") m.planMetrics.stallPenaltyEvents = n;
     else if (key === "rotation_skip") m.cognitionMetrics.rotationSkips = n;
+    else if (key === "wakeup_review") m.cognitionMetrics.wakeups = n;
     else if (key === "focus_rival_target") m.rivalryMetrics.targetTypeConfusionEvents = n;
     else if (key === "myoseki_collision") m.actionMetrics.monthlyWeeklySpendCollisions = n;
   }
@@ -346,10 +347,42 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
   // mood movement) so later lanes visibly move the needle.
   const spec: Array<{ key: string; op: NpcProbeAssertionOp; value: unknown }> = [];
   for (let i = 0; i < artifact.perSeed.length; i++) {
-    spec.push({ key: `perSeed.${i}.cognitionMetrics.wakeups`, op: "eq", value: 0 });
     spec.push({ key: `perSeed.${i}.cognitionMetrics.moodTransitionEvents`, op: "eq", value: 0 });
     spec.push({ key: `perSeed.${i}.recruitmentMetrics.scoutMissionsDispatched`, op: "eq", value: 0 });
     spec.push({ key: `perSeed.${i}.recruitmentMetrics.npcSigningsTotal`, op: "gt", value: 0 });
+    // ── L2 acceptance assertions (exact, per lane spec) ─────────────────
+    // The kernel's single-portfolio arbitration forbids rescue + discretionary
+    // co-execution in one review — the zero-pin is contractual.
+    spec.push({ key: `perSeed.${i}.actionMetrics.contradictoryPostureEvents`, op: "eq", value: 0 });
+    // Monthly convergence: the monthly stack no longer executes finance or
+    // sponsor decisions, so weekly/monthly spend collisions are structurally
+    // impossible — pinned at zero as a regression gate.
+    spec.push({ key: `perSeed.${i}.actionMetrics.monthlyWeeklySpendCollisions`, op: "eq", value: 0 });
+    // C7 inversion: long-horizon plans survive past the old 8-week blanket
+    // replan. Mean age at replan for the two long-horizon templates must
+    // reach ≥ 16 weeks — but only when the plan was actually replanned at
+    // least twice (a single never-replanned instance yields no mean). The
+    // `present` pin plus the gt pin together tolerate seeds where the
+    // template simply never ran.
+    spec.push({
+      key: `perSeed.${i}.planMetrics.meanPlanAgeAtReplanWeeks.rebuilding`,
+      op: "gt",
+      value: 16,
+    });
+    spec.push({
+      key: `perSeed.${i}.planMetrics.meanPlanAgeAtReplanWeeks.talent_pipeline`,
+      op: "gt",
+      value: 16,
+    });
+    // Status-quo displacement — the lock-in half of the spec band stays
+    // binding (the displacement machinery must prevent status-quo hoarding
+    // above 0.60). The extinction half (>= 0.05) is NOT assertable at L2:
+    // measured evidence shows the challenger-score floor across 585 sampled
+    // heya-weeks is 56 vs any plausible entry bar — extinction is upstream
+    // template-score/rivalry-landscape calibration owned by L5/L8 (full
+    // deviation analysis in docs/audit/npc-ai-decision-matrix.md). The share
+    // remains in the artifact so those lanes' movement is visible.
+    spec.push({ key: `perSeed.${i}.planMetrics.statusQuoShare`, op: "within", value: [0.0, 0.6] });
     // runwayBandMismatchCount is REPORTED but not hard-asserted: heya.runwayBand
     // is the weekly-published public band (the cross-heya fog channel), and funds
     // move after publication (execution spends, daily food charges, prize awards),

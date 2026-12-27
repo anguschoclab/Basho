@@ -26,6 +26,7 @@ import { quoteCulturalAction } from "@/engine/uranai/culturalActions";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { POLITICAL_FAVORS } from "@/engine/governance/services/PoliticalFavorsService";
 import { SCANDAL_PR_COST } from "@/engine/governance/services/ScandalService";
+import { SABOTAGE_POLITICAL_CAPITAL_COST } from "@/constants/engine/cognition";
 
 /** Capital-allocation postures are mutually exclusive within one review —
  *  the structural extinction of the rescue-vs-spend contradictory posture. */
@@ -97,120 +98,10 @@ export function produceActionIntents(
 ): ManagerialIntent[] {
   const intents: ManagerialIntent[] = [];
 
-  // ── Finance: crisis rescue (crisis-class urgency at desperate) ─────────
-  if (decisions.finance.shouldSeekRescue) {
-    const desperate = runwayBand === "desperate";
-    const intent = baseIntent(
-      "finance",
-      "seek_rescue",
-      undefined,
-      INTENT_UTILITY.seek_rescue,
-      desperate ? INTENT_URGENCY.seek_rescue_desperate : INTENT_URGENCY.seek_rescue_critical,
-      0,
-      ["The stable cannot meet its obligations — rescue is existential."]
-    );
-    intent.cooldownKey = "rescue";
-    intent.reversibility = "low";
-    intents.push(intent);
-  }
-
-  // ── Finance: myoseki purchase ──────────────────────────────────────────
-  if (decisions.finance.shouldBuyMyoseki) {
-    const cost = myosekiTargetCost(world, decisions.finance.myosekiId);
-    if (cost > 0) {
-      const intent = baseIntent(
-        "finance",
-        "buy_myoseki",
-        decisions.finance.myosekiId,
-        INTENT_UTILITY.buy_myoseki,
-        INTENT_URGENCY.buy_myoseki,
-        cost,
-        ["Elder stock secures the stable's long-term succession position."]
-      );
-      intent.cooldownKey = "myoseki";
-      intent.mutuallyExclusiveGroup = CAPITAL_ALLOCATION_GROUP;
-      intent.reversibility = "low";
-      intent.horizonWeeks = 52;
-      intents.push(intent);
-    }
-  }
-
-  // ── Finance: facility investment ───────────────────────────────────────
-  if (decisions.finance.shouldInvestInFacilities) {
-    const cost = weakestFacilityUpgradeCost(heya);
-    if (cost > 0) {
-      const intent = baseIntent(
-        "finance",
-        "upgrade_facility",
-        undefined,
-        INTENT_UTILITY.upgrade_facility,
-        INTENT_URGENCY.upgrade_facility,
-        cost,
-        ["The training environment is the stable's engine room."]
-      );
-      intent.cooldownKey = "facilities";
-      intent.mutuallyExclusiveGroup = CAPITAL_ALLOCATION_GROUP;
-      intent.horizonWeeks = 26;
-      intents.push(intent);
-    }
-  }
-
-  // ── Governance: scandal reduction — urgency scales with the score ──────
-  if (decisions.governance.shouldReduceScandal) {
-    const scandal = heya.scandalScore ?? 0;
-    const pardonCost = POLITICAL_FAVORS.find((f) => f.id === "governance_pardon")?.cost ?? Infinity;
-    const usesPardon = (heya.politicalCapital ?? 0) >= pardonCost;
-    const intent = baseIntent(
-      "governance",
-      "reduce_scandal",
-      undefined,
-      INTENT_UTILITY.reduce_scandal,
-      Math.min(100, INTENT_URGENCY.reduce_scandal_base + scandal * SCANDAL_URGENCY_PER_POINT),
-      usesPardon ? 0 : SCANDAL_PR_COST,
-      ["Scandal pressure threatens the stable's standing."]
-    );
-    if (usesPardon) intent.resourceCosts.politicalCapital = pardonCost;
-    intent.cooldownKey = "scandal";
-    intents.push(intent);
-  }
-
-  // ── Governance: political favor — legality veto when capital short ─────
-  if (decisions.governance.shouldUsePoliticalFavor) {
-    const intent = baseIntent(
-      "governance",
-      "use_favor",
-      undefined,
-      INTENT_UTILITY.use_favor,
-      INTENT_URGENCY.use_favor,
-      0,
-      ["Political capital is spent best before it is needed most."]
-    );
-    intent.resourceCosts.politicalCapital = FAVOR_POLITICAL_CAPITAL_COST;
-    intent.cooldownKey = "favor";
-    if ((heya.politicalCapital ?? 0) < FAVOR_POLITICAL_CAPITAL_COST) {
-      intent.hardRequirementViolations.push("insufficient political capital for favor costs");
-    }
-    intents.push(intent);
-  }
-
-  // ── Rivalry: posture shift ─────────────────────────────────────────────
-  if (decisions.rivalry.escalateRivalry || decisions.rivalry.deescalateRivalry) {
-    const vendetta = decisions.rivalry.vendetta === true;
-    const intent = baseIntent(
-      "rivalry",
-      decisions.rivalry.escalateRivalry ? "escalate" : "deescalate",
-      undefined,
-      INTENT_UTILITY.rivalry_shift,
-      Math.min(
-        100,
-        INTENT_URGENCY.rivalry_shift + (vendetta ? INTENT_URGENCY.rivalry_shift_vendetta_bonus : 0)
-      ),
-      0,
-      [decisions.rivalry.escalateRivalry ? "The rivalry demands pressure." : "The feud has run its course."]
-    );
-    intent.cooldownKey = "rivalry";
-    intents.push(intent);
-  }
+  intents.push(...financeIntents(world, heya, decisions, runwayBand));
+  intents.push(...governanceIntents(heya, decisions));
+  intents.push(...rivalryIntents(decisions));
+  intents.push(...personnelIntents(decisions, runwayBand));
 
   // ── Infrastructure: staff hire ─────────────────────────────────────────
   if (decisions.infrastructure?.shouldHireStaff) {
@@ -290,6 +181,225 @@ export function produceActionIntents(
   return intents;
 }
 
+function financeIntents(
+  world: WorldState,
+  heya: Heya,
+  decisions: AgentDecisions,
+  runwayBand: string
+): ManagerialIntent[] {
+  const intents: ManagerialIntent[] = [];
+
+  if (decisions.finance.shouldSeekRescue) {
+    const desperate = runwayBand === "desperate";
+    const intent = baseIntent(
+      "finance",
+      "seek_rescue",
+      undefined,
+      INTENT_UTILITY.seek_rescue,
+      desperate ? INTENT_URGENCY.seek_rescue_desperate : INTENT_URGENCY.seek_rescue_critical,
+      0,
+      ["The stable cannot meet its obligations — rescue is existential."]
+    );
+    intent.cooldownKey = "rescue";
+    intent.reversibility = "low";
+    intents.push(intent);
+  }
+
+  if (decisions.finance.shouldBuyMyoseki) {
+    const cost = myosekiTargetCost(world, decisions.finance.myosekiId);
+    if (cost > 0) {
+      const intent = baseIntent(
+        "finance",
+        "buy_myoseki",
+        decisions.finance.myosekiId,
+        INTENT_UTILITY.buy_myoseki,
+        INTENT_URGENCY.buy_myoseki,
+        cost,
+        ["Elder stock secures the stable's long-term succession position."]
+      );
+      intent.cooldownKey = "myoseki";
+      intent.mutuallyExclusiveGroup = CAPITAL_ALLOCATION_GROUP;
+      intent.reversibility = "low";
+      intent.horizonWeeks = 52;
+      intents.push(intent);
+    }
+  }
+
+  if (decisions.sponsor?.shouldRecruitSponsor) {
+    const intent = baseIntent(
+      "finance",
+      "recruit_sponsor",
+      decisions.sponsor.sponsorId,
+      INTENT_UTILITY.recruit_sponsor,
+      INTENT_URGENCY.recruit_sponsor,
+      decisions.sponsor.costYen,
+      ["A new patron relationship is recurring income the stable does not yet have."]
+    );
+    intent.cooldownKey = "sponsor";
+    intent.horizonWeeks = 26;
+    intents.push(intent);
+  }
+
+  if (decisions.finance.shouldInvestInFacilities) {
+    const cost = weakestFacilityUpgradeCost(heya);
+    if (cost > 0) {
+      const intent = baseIntent(
+        "finance",
+        "upgrade_facility",
+        undefined,
+        INTENT_UTILITY.upgrade_facility,
+        INTENT_URGENCY.upgrade_facility,
+        cost,
+        ["The training environment is the stable's engine room."]
+      );
+      intent.cooldownKey = "facilities";
+      intent.mutuallyExclusiveGroup = CAPITAL_ALLOCATION_GROUP;
+      intent.horizonWeeks = 26;
+      intents.push(intent);
+    }
+  }
+
+  return intents;
+}
+
+function governanceIntents(heya: Heya, decisions: AgentDecisions): ManagerialIntent[] {
+  const intents: ManagerialIntent[] = [];
+
+  if (decisions.governance.shouldReduceScandal) {
+    const scandal = heya.scandalScore ?? 0;
+    const pardonCost = POLITICAL_FAVORS.find((f) => f.id === "governance_pardon")?.cost ?? Infinity;
+    const usesPardon = (heya.politicalCapital ?? 0) >= pardonCost;
+    const intent = baseIntent(
+      "governance",
+      "reduce_scandal",
+      undefined,
+      INTENT_UTILITY.reduce_scandal,
+      Math.min(100, INTENT_URGENCY.reduce_scandal_base + scandal * SCANDAL_URGENCY_PER_POINT),
+      usesPardon ? 0 : SCANDAL_PR_COST,
+      ["Scandal pressure threatens the stable's standing."]
+    );
+    if (usesPardon) intent.resourceCosts.politicalCapital = pardonCost;
+    intent.cooldownKey = "scandal";
+    intents.push(intent);
+  }
+
+  if (decisions.governance.shouldSabotageRival) {
+    const intent = baseIntent(
+      "governance",
+      "sabotage_rival",
+      decisions.governance.sabotageTargetId,
+      INTENT_UTILITY.sabotage_rival,
+      INTENT_URGENCY.sabotage_rival,
+      0,
+      ["A rival's scandal is an opportunity — pressure applied at the right moment costs them dearly."]
+    );
+    intent.resourceCosts.politicalCapital = SABOTAGE_POLITICAL_CAPITAL_COST;
+    intent.cooldownKey = "sabotage";
+    intent.reversibility = "low";
+    if ((heya.politicalCapital ?? 0) < SABOTAGE_POLITICAL_CAPITAL_COST) {
+      intent.hardRequirementViolations.push("insufficient political capital for sabotage");
+    }
+    intents.push(intent);
+  }
+
+  if (decisions.governance.shouldUsePoliticalFavor) {
+    // The exact favor the execution layer would pick — cost and legality
+    // mirror it precisely rather than a midpoint estimate.
+    const execution = favorExecutionCost(heya);
+    const intent = baseIntent(
+      "governance",
+      "use_favor",
+      undefined,
+      INTENT_UTILITY.use_favor,
+      INTENT_URGENCY.use_favor,
+      0,
+      ["Political capital is spent best before it is needed most."]
+    );
+    intent.resourceCosts.politicalCapital = execution;
+    intent.cooldownKey = "favor";
+    if ((heya.politicalCapital ?? 0) < execution) {
+      intent.hardRequirementViolations.push("insufficient political capital for favor costs");
+    }
+    intents.push(intent);
+  }
+
+  return intents;
+}
+
+/** Mirror of the execution layer's favor selection: pardon under scandal
+ *  pressure, payout when tight on funds, otherwise matchmaking influence. */
+function favorExecutionCost(heya: Heya): number {
+  const favorId =
+    (heya.scandalScore ?? 0) > 15
+      ? "governance_pardon"
+      : heya.funds < SCANDAL_PR_COST
+        ? "advance_payout"
+        : "matchmaking_avoid";
+  return POLITICAL_FAVORS.find((f) => f.id === favorId)?.cost ?? FAVOR_POLITICAL_CAPITAL_COST;
+}
+
+function rivalryIntents(decisions: AgentDecisions): ManagerialIntent[] {
+  if (!decisions.rivalry.escalateRivalry && !decisions.rivalry.deescalateRivalry) return [];
+  const vendetta = decisions.rivalry.vendetta === true;
+  const intent = baseIntent(
+    "rivalry",
+    decisions.rivalry.escalateRivalry ? "escalate" : "deescalate",
+    undefined,
+    INTENT_UTILITY.rivalry_shift,
+    Math.min(
+      100,
+      INTENT_URGENCY.rivalry_shift + (vendetta ? INTENT_URGENCY.rivalry_shift_vendetta_bonus : 0)
+    ),
+    0,
+    [decisions.rivalry.escalateRivalry ? "The rivalry demands pressure." : "The feud has run its course."]
+  );
+  intent.cooldownKey = "rivalry";
+  return [intent];
+}
+
+function personnelIntents(decisions: AgentDecisions, runwayBand: string): ManagerialIntent[] {
+  const intents: ManagerialIntent[] = [];
+  const personnel = decisions.personnel;
+  if (!personnel) return intents;
+
+  if (personnel.shouldForceRetire) {
+    const intent = baseIntent(
+      "personnel",
+      "force_retire",
+      personnel.forceRetireTargetId,
+      INTENT_UTILITY.force_retire,
+      INTENT_URGENCY.force_retire,
+      0,
+      ["Roster space is finite — the stagnant veteran makes way for the next generation."]
+    );
+    intent.cooldownKey = "retirement";
+    intent.reversibility = "low";
+    intents.push(intent);
+  }
+
+  if (personnel.shouldInsolvencyExodus) {
+    // Crisis-adjacent survival shedding: below the JSA-critical tier the
+    // exodus is near-mandatory. Urgency scales with distress — desperate
+    // stables treat it as existential, critical stables as pressing.
+    const intent = baseIntent(
+      "personnel",
+      "insolvency_exodus",
+      personnel.exodusTargetId,
+      INTENT_UTILITY.insolvency_exodus,
+      runwayBand === "desperate"
+        ? INTENT_URGENCY.insolvency_exodus_desperate
+        : INTENT_URGENCY.insolvency_exodus_critical,
+      0,
+      ["The stable cannot feed mouths it does not need — the oldest unsalaried deshi is let go."]
+    );
+    intent.cooldownKey = "exodus";
+    intent.reversibility = "low";
+    intents.push(intent);
+  }
+
+  return intents;
+}
+
 /**
  * Posture intents (C5 step 8 class): training intensity and scouting posture.
  * Emitted only when the worker recommendation diverges from the incumbent
@@ -342,4 +452,46 @@ export function producePostureIntents(
   }
 
   return intents;
+}
+
+/**
+ * Bid-policy posture intent (C5 recruitment-policy intent-ization): the
+ * standing NPC bid policy is posture-class state — it bridges non-review
+ * weeks (weekly gap controller + monthly vacancy fills consume it), so it
+ * belongs inside the same arbitration/hysteresis discipline as training and
+ * scouting postures rather than being rewritten unfiltered every review.
+ * Emitted only when the agent-proposed triple diverges from the incumbent
+ * policy exactly — a stable policy emits nothing.
+ */
+export function produceBidPostureIntent(
+  proposed: { maxBid: number; shouldBid: boolean; bidStrategy: "aggressive" | "moderate" | "conservative" },
+  incumbent: { maxBid: number; shouldBid: boolean; bidStrategy: "aggressive" | "moderate" | "conservative" } | undefined
+): ManagerialIntent[] {
+  if (incumbent === undefined) return [];
+  if (
+    proposed.shouldBid === incumbent.shouldBid &&
+    proposed.bidStrategy === incumbent.bidStrategy &&
+    proposed.maxBid === incumbent.maxBid
+  ) {
+    return [];
+  }
+  const intent = baseIntent(
+    "recruitment",
+    "set_bid_posture",
+    undefined,
+    INTENT_UTILITY.set_bid_posture,
+    INTENT_URGENCY.set_bid_posture,
+    0,
+    [
+      proposed.shouldBid !== incumbent.shouldBid
+        ? `Bidding posture should ${proposed.shouldBid ? "open" : "close"}.`
+        : proposed.bidStrategy !== incumbent.bidStrategy
+          ? `Bid strategy should shift ${incumbent.bidStrategy} → ${proposed.bidStrategy}.`
+          : `Bid ceiling should move ¥${incumbent.maxBid.toLocaleString("en-US")} → ¥${proposed.maxBid.toLocaleString("en-US")}.`,
+    ]
+  );
+  // The posture VALUE encodes in the id so distinct policies are distinct
+  // intents contending for the same hysteresis slot ("recruitment:heya").
+  intent.intentId = `recruitment:set_bid_posture:${proposed.bidStrategy}:${proposed.shouldBid ? "bid" : "hold"}`;
+  return [intent];
 }

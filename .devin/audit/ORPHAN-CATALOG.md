@@ -106,7 +106,7 @@ come first, then domain and ORPH id.
 | ORPH-0593 | legacy | `mergeTenureDelta` | intentional | — | Internal helper invoked by applyBashoTenure and applyTenureDeltas; exported for unit testing |
 | ORPH-0662 | legacy | `transferElderStock` | intentional | — | Consumed by tests; production wiring pending |
 
-## P3 — 176 entries (20 genuine)
+## P3 — 168 entries (20 genuine)
 
 | ID | Domain | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|---|
@@ -246,14 +246,6 @@ come first, then domain and ORPH id.
 | ORPH-0420 | npc | `MAX_OPPONENT_MODELS` | intentional | — | Config constant for the opponent-model eviction cap |
 | ORPH-0424 | npc | `MediaHeatBand` | intentional | — | Live module surface — referenced outside its file (13 consumer(s) via deep path or type-position import the auditor cannot resolve) |
 | ORPH-0429 | npc | `scoreRecruitForOyakata` | intentional | — | Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0430 | npc | `getFinanceStrategy` | intentional | — | NPC finance strategy getter utility |
-| ORPH-0431 | npc | `getGovernanceStrategy` | intentional | — | NPC governance strategy getter utility |
-| ORPH-0433 | npc | `DefaultRetirementStrategy` | intentional | — | Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0447 | npc | `adjustScore` | intentional | — | Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0448 | npc | `calculateMoodAdjustedThreshold` | intentional | — | Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0450 | npc | `evaluateRule` | intentional | — | Live module surface — referenced outside its file (4 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0454 | npc | `TraitCheck` | intentional | — | Live module surface — referenced outside its file (4 consumer(s) via deep path or type-position import the auditor cannot resolve) |
-| ORPH-0455 | npc | `trySpendResource` | intentional | — | Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve) |
 | ORPH-0456 | npc | `CoordinationInput` | intentional | — | Parameter type of applyPlanConstraints; pinned by TacticalCoordinator tests |
 | ORPH-0563 | npc | `PENDING_DECISION_SOFT_CAP` | intentional | — | Internal constant consumed by decisionQueue; exported for unit testing |
 | ORPH-0664 | npc | `CulturalAgentContext` | intentional | — | Type contract exported for downstream typing |

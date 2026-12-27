@@ -63,6 +63,16 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
+    },
     "recruitment": {
       "maxBid": 0,
       "shouldBid": false,
@@ -152,6 +162,16 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
       "shouldReduceScandal": false,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
+    },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
     },
     "recruitment": {
       "maxBid": 0,
@@ -276,6 +296,16 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
+    },
     "recruitment": {
       "maxBid": 0,
       "shouldBid": false,
@@ -368,6 +398,16 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
       "shouldReduceScandal": false,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
+    },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
     },
     "recruitment": {
       "maxBid": 0,
@@ -492,6 +532,16 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
+    },
     "recruitment": {
       "maxBid": 0,
       "shouldBid": false,
@@ -585,6 +635,16 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
+    },
     "recruitment": {
       "maxBid": 0,
       "shouldBid": false,
@@ -677,6 +737,16 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
       "shouldReduceScandal": false,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
+    },
+    "personnel": {
+      "shouldForceRetire": false,
+      "shouldInsolvencyExodus": false
+    },
+    "sponsor": {
+      "shouldRecruitSponsor": false,
+      "costYen": 0,
+      "relationshipStrength": 1,
+      "reasoning": ""
     },
     "recruitment": {
       "maxBid": 0,

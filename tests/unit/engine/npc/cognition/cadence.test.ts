@@ -12,6 +12,12 @@ import {
   evaluateCadence,
   type CadenceContext,
 } from "@/engine/npc/cognition/cadence";
+import { buildCadenceContext } from "@/engine/npc/cognition/kernel";
+import {
+  createWorldFixture,
+  createHeyaFixture,
+  createOyakataFixture,
+} from "@tests/helpers/utils/factoryCore";
 
 function ctx(overrides: Partial<CadenceContext> = {}): CadenceContext {
   return {
@@ -107,6 +113,19 @@ describe("evaluateCadence — wakeup triggers", () => {
     expect(decision.wakeup).toBe(true);
   });
 
+  it("a trigger firing during a full-sweep week is NOT a wakeup — the review would happen anyway", () => {
+    // Regression pin: wakeup means "trigger-forced review that would not
+    // otherwise happen". Sweep weeks review every heya regardless of
+    // rotation, so triggers inside them are ordinary sweep business.
+    const sweepDecision = evaluateCadence(ctx({ runwayBand: "critical", cyclePhase: "active_basho" }));
+    expect(sweepDecision.review).toBe(true);
+    expect(sweepDecision.wakeup).toBe(false);
+
+    const monthDecision = evaluateCadence(ctx({ runwayBand: "critical", isMonthBoundary: true }));
+    expect(monthDecision.review).toBe(true);
+    expect(monthDecision.wakeup).toBe(false);
+  });
+
   it("trigger 3a: sanctioned governance status forces review", () => {
     expect(evaluateCadence(ctx({ governanceStatus: "sanctioned" })).wakeup).toBe(true);
   });
@@ -169,5 +188,57 @@ describe("evaluateCadence — wakeup scheduling", () => {
   it("rotation skip is recorded as context for attribution when a wakeup later occurs", () => {
     const skipped = evaluateCadence(ctx({ week: 10, nextReviewWeek: 12 }));
     expect(skipped.rotationSkipped).toBe(true);
+  });
+});
+
+describe("buildCadenceContext — expiring-request derivation", () => {
+  // The wakeup trigger means requests EXPIRING soon — mere existence is not
+  // urgency. Fresh same-week creations must not wake: upstream generates
+  // requests weekly immediately before this phase, so counting them meant
+  // every restless rikishi instantly bypassed the rotation (measured live:
+  // ~87% of skip situations woke, rotation effectively dead).
+  it("a same-week pending request does NOT count as expiring", () => {
+    const heya = createHeyaFixture("heya-req");
+    const oya = createOyakataFixture("oya-req");
+    const world = createWorldFixture({
+      week: 20,
+      pendingRikishiRequests: [
+        { id: "req-1", rikishiId: "rk-1", heyaId: "heya-req", type: "request_rest", createdWeek: 20, reason: "tired" },
+      ],
+    });
+    world.heyas.set(heya.id, heya);
+    world.oyakata.set(oya.id, oya);
+    const ctx = buildCadenceContext(world, heya, oya);
+    expect(ctx.pendingRequestExpiringWithin2Weeks).toBe(false);
+  });
+
+  it("a request pending for a full week counts as expiring", () => {
+    const heya = createHeyaFixture("heya-req");
+    const oya = createOyakataFixture("oya-req");
+    const world = createWorldFixture({
+      week: 20,
+      pendingRikishiRequests: [
+        { id: "req-1", rikishiId: "rk-1", heyaId: "heya-req", type: "request_rest", createdWeek: 19, reason: "tired" },
+      ],
+    });
+    world.heyas.set(heya.id, heya);
+    world.oyakata.set(oya.id, oya);
+    const ctx = buildCadenceContext(world, heya, oya);
+    expect(ctx.pendingRequestExpiringWithin2Weeks).toBe(true);
+  });
+
+  it("requests belonging to other heyas never wake this one", () => {
+    const heya = createHeyaFixture("heya-req");
+    const oya = createOyakataFixture("oya-req");
+    const world = createWorldFixture({
+      week: 20,
+      pendingRikishiRequests: [
+        { id: "req-1", rikishiId: "rk-1", heyaId: "heya-other", type: "request_rest", createdWeek: 10, reason: "tired" },
+      ],
+    });
+    world.heyas.set(heya.id, heya);
+    world.oyakata.set(oya.id, oya);
+    const ctx = buildCadenceContext(world, heya, oya);
+    expect(ctx.pendingRequestExpiringWithin2Weeks).toBe(false);
   });
 });

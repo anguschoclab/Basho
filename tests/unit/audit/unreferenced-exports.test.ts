@@ -96,10 +96,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Empty league perception factory utility",
 
   "src/engine/shikona/rankRules.ts:resolveRankTier": "Rank tier resolution utility",
-  "src/engine/npc/strategy/NPCFinanceCalculator.ts:getFinanceStrategy":
-    "NPC finance strategy getter utility",
-  "src/engine/npc/strategy/NPCGovernanceCalculator.ts:getGovernanceStrategy":
-    "NPC governance strategy getter utility",
   "src/engine/utils/random.ts:seededWeightedPick": "Random utility for seeded weighted picking",
   "src/engine/utils/asyncPool.ts:mapWithConcurrency":
     "Bounded-concurrency async mapper utility (retained API surface)",
@@ -328,18 +324,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
   "src/engine/npc/perception.ts:MediaHeatBand":
     "Live module surface — referenced outside its file (13 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/npc/personas/oyakataStylePreferences.ts:scoreRecruitForOyakata":
-    "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/NPCStrategyFramework.ts:TraitCheck":
-    "Live module surface — referenced outside its file (4 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/NPCStrategyFramework.ts:evaluateRule":
-    "Live module surface — referenced outside its file (4 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/NPCStrategyFramework.ts:calculateMoodAdjustedThreshold":
-    "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/NPCStrategyFramework.ts:trySpendResource":
-    "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/NPCStrategyFramework.ts:adjustScore":
-    "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/npc/strategy/npcRetirementStrategy.ts:DefaultRetirementStrategy":
     "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/persistence/storage/electronArchive.ts:ElectronArchiveService":
     "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",

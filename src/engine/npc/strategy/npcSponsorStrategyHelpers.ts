@@ -203,24 +203,46 @@ export interface SponsorRecruitmentConfig {
   getReasoning?: (oyakata: Oyakata) => string;
 }
 
+/** Dry-run result of sponsor-recruitment evaluation — everything the kernel
+ *  needs to arbitrate the intent and the execution layer needs to complete
+ *  the signing, with no side effects. */
+export interface SponsorRecruitmentEvaluation {
+  shouldRecruit: boolean;
+  sponsorId?: string;
+  sponsorTier?: string;
+  sponsorDisplayName?: string;
+  costYen: number;
+  relationshipStrength: 1 | 2 | 3 | 4 | 5;
+  reasoning: string;
+}
+
+const NO_SPONSOR_RECRUITMENT: SponsorRecruitmentEvaluation = {
+  shouldRecruit: false,
+  costYen: 0,
+  relationshipStrength: 1,
+  reasoning: "",
+};
+
 /**
- * Shared sponsor-recruitment evaluation — pool scan, eligibility filter, and pick for both weekly and strategy paths.
+ * Dry-run evaluation — pool scan, eligibility filter, gates, and pick. The
+ * heuristics are exactly the legacy evaluate-then-execute logic; only the
+ * side effects are deferred so the cognition kernel can arbitrate the intent
+ * before anything executes (L2 monthly/weekly convergence).
  */
-export function evaluateSponsorRecruitmentCommon(
+export function evaluateSponsorRecruitmentDry(
   world: WorldState,
   heya: Heya,
   oyakata: Oyakata,
   config: SponsorRecruitmentConfig
-): StateImpact {
-  const builder = createImpactBuilder("evaluateSponsorRecruitmentCommon");
+): SponsorRecruitmentEvaluation {
   const pool = world.economy.sponsorPool;
-  if (!pool || !pool.sponsors) return builder.build();
+  if (!pool || !pool.sponsors) return NO_SPONSOR_RECRUITMENT;
 
   const currentSponsorCount = countSponsors(world, heya.id);
-  if (currentSponsorCount >= config.recruitmentThreshold) return builder.build();
+  if (currentSponsorCount >= config.recruitmentThreshold) return NO_SPONSOR_RECRUITMENT;
 
   const eligibleSponsors = filterEligibleSponsors(world, heya.id, config.filterOptions);
-  if (eligibleSponsors.length === 0) return builder.build();
+  if (eligibleSponsors.length === 0) return NO_SPONSOR_RECRUITMENT;
 
   const selectedSponsor = eligibleSponsors[0];
 
@@ -231,38 +253,75 @@ export function evaluateSponsorRecruitmentCommon(
   // valve for a struggling stable. The cash gate below still applies to everyone.
   const runwayMonths = calculateRunwayMonths(world, heya);
   const cheapLocalTier = selectedSponsor.tier === "T0" || selectedSponsor.tier === "T1";
-  if (!cheapLocalTier && runwayMonths < config.runwayThreshold) return builder.build();
+  if (!cheapLocalTier && runwayMonths < config.runwayThreshold) return NO_SPONSOR_RECRUITMENT;
 
   // Parity with the player path (recruitSponsor in sponsorshipMutations):
   // courtship costs the same tier-scaled fee the player pays. Previously
   // the NPC path never charged — an npc-only cheat the parity audit exists
   // to catch. Same cash gate as the player: insufficient funds, no deal.
   const cost = SPONSOR_RECRUITMENT_COSTS[selectedSponsor.tier] ?? 0;
-  if (heya.funds < cost) return builder.build();
-
-  const relationship = createSponsorRelationship(
-    world,
-    selectedSponsor.sponsorId,
-    heya.id,
-    config.relationshipStrength
-  );
-
-  builder.updateHeya(heya.id, { funds: heya.funds - cost });
-  builder.merge(addSponsorRelationship(world, selectedSponsor.sponsorId, relationship));
+  if (heya.funds < cost) return NO_SPONSOR_RECRUITMENT;
 
   const reasoning = config.getReasoning
     ? config.getReasoning(oyakata)
     : "Standard sponsor recruitment";
 
+  return {
+    shouldRecruit: true,
+    sponsorId: selectedSponsor.sponsorId,
+    sponsorTier: selectedSponsor.tier,
+    sponsorDisplayName: selectedSponsor.displayName,
+    costYen: cost,
+    relationshipStrength: config.relationshipStrength,
+    reasoning,
+  };
+}
+
+/**
+ * Execute a dry-run sponsor recruitment — the exact writes of the legacy
+ * composed evaluator: courtship fee debit, relationship creation (with the
+ * koenkai mirror), and the player-relevance-gated surfacing event.
+ */
+export function executeSponsorRecruitment(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  evaluation: SponsorRecruitmentEvaluation
+): StateImpact {
+  const builder = createImpactBuilder("executeSponsorRecruitment");
+  if (!evaluation.shouldRecruit || !evaluation.sponsorId) return builder.build();
+
+  const relationship = createSponsorRelationship(
+    world,
+    evaluation.sponsorId,
+    heya.id,
+    evaluation.relationshipStrength
+  );
+
+  builder.updateHeya(heya.id, { funds: heya.funds - evaluation.costYen });
+  builder.merge(addSponsorRelationship(world, evaluation.sponsorId, relationship));
+
   builder.merge(
     emitSponsorRecruitmentEvent(
       heya.id,
       oyakata.archetype,
-      selectedSponsor.displayName,
-      selectedSponsor.tier,
-      reasoning
+      evaluation.sponsorDisplayName ?? "",
+      evaluation.sponsorTier ?? "",
+      evaluation.reasoning
     )
   );
 
   return builder.build();
+}
+
+/**
+ * Shared sponsor-recruitment evaluation — pool scan, eligibility filter, and pick for both weekly and strategy paths.
+ */
+export function evaluateSponsorRecruitmentCommon(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  config: SponsorRecruitmentConfig
+): StateImpact {
+  return executeSponsorRecruitment(world, heya, oyakata, evaluateSponsorRecruitmentDry(world, heya, oyakata, config));
 }

@@ -41,12 +41,16 @@ import {
 } from "@/constants/engine/economic";
 
 interface SponsorStrategy {
+  /** The archetype's recruitment configuration — extracted so the weekly
+   *  cognition path can dry-evaluate the identical heuristics without the
+   *  monthly execution wrapper (L2 convergence). */
+  buildConfig: (oyakata: Oyakata) => SponsorRecruitmentConfig;
   evaluateSponsorRecruitment: (world: WorldState, heya: Heya, oyakata: Oyakata) => StateImpact;
 }
 
 // @keep-export DefaultSponsorStrategy — live via same-file/dispatch call or public API contract
 export const DefaultSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world: WorldState, heya: Heya, oyakata: Oyakata) {
+  buildConfig(oyakata) {
     const isAmbitious = oyakata.traits.starBias > TRAIT_AMBITION_HIGH_THRESHOLD;
     const isPublicityHawk = oyakata.quirks.includes("media_operator");
     const isNepotist = oyakata.quirks.includes("nepotist");
@@ -81,7 +85,8 @@ export const DefaultSponsorStrategy: SponsorStrategy = {
       filterOptions.includeTiers = ["T3", "T2", "T1"];
     }
 
-    const config: SponsorRecruitmentConfig = {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_DEFAULT,
       recruitmentThreshold,
       relationshipStrength: RELATIONSHIP_STRENGTH_DEFAULT,
@@ -95,20 +100,22 @@ export const DefaultSponsorStrategy: SponsorStrategy = {
               ? "Nepotist oyakata recruited sponsor for network connections"
               : "Standard sponsor recruitment",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export TraditionalistSponsorStrategy — live via same-file/dispatch call or public API contract
 export const TraditionalistSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
+  buildConfig(oyakata) {
     const isPublicityHawk = oyakata.quirks.includes("media_operator");
     const recruitmentThreshold = isPublicityHawk
       ? RECRUITMENT_THRESHOLD_TRADITIONALIST + 1
       : RECRUITMENT_THRESHOLD_TRADITIONALIST;
 
-    const config: SponsorRecruitmentConfig = {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_PUBLICITY_HAWK,
       recruitmentThreshold,
       relationshipStrength: RELATIONSHIP_STRENGTH_PUBLICITY_HAWK,
@@ -117,15 +124,17 @@ export const TraditionalistSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Traditionalist recruited established sponsor for long-term partnership",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export ScientistSponsorStrategy — live via same-file/dispatch call or public API contract
 export const ScientistSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_DEFAULT,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_SCIENTIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_SCIENTIST,
@@ -134,14 +143,15 @@ export const ScientistSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Scientist recruited sponsor for research and training benefits",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export GamblerSponsorStrategy — live via same-file/dispatch call or public API contract
 export const GamblerSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
+  buildConfig(oyakata) {
     const isRiskTaker = oyakata.traits.riskTolerance > TRAIT_RISK_HIGH_THRESHOLD;
     const recruitmentThreshold = isRiskTaker
       ? RECRUITMENT_THRESHOLD_RISK_TAKER
@@ -152,7 +162,8 @@ export const GamblerSponsorStrategy: SponsorStrategy = {
       runwayThreshold = RUNWAY_THRESHOLD_GAMBLER;
     }
 
-    const config: SponsorRecruitmentConfig = {
+    return {
+
       runwayThreshold,
       recruitmentThreshold,
       relationshipStrength: RELATIONSHIP_STRENGTH_RISK_TAKER,
@@ -161,15 +172,17 @@ export const GamblerSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Gambler recruited sponsor for high-risk, high-reward relationship",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export NurturerSponsorStrategy — live via same-file/dispatch call or public API contract
 export const NurturerSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_TRADITIONALIST,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_TRADITIONALIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_TRADITIONALIST,
@@ -178,15 +191,17 @@ export const NurturerSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Nurturer recruited sponsor for rikishi welfare benefits",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export TyrantSponsorStrategy — live via same-file/dispatch call or public API contract
 export const TyrantSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_NEPOSTIST,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_NEPOSTIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_NEPOSTIST,
@@ -195,15 +210,17 @@ export const TyrantSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Tyrant recruited high-tier sponsor for prestige",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export StrategistSponsorStrategy — live via same-file/dispatch call or public API contract
 export const StrategistSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_DEFAULT,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_NEPOSTIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_NEPOSTIST,
@@ -212,15 +229,17 @@ export const StrategistSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Strategist recruited sponsor for diversified portfolio",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export StrictSponsorStrategy — live via same-file/dispatch call or public API contract
 export const StrictSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_TRADITIONALIST,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_SCIENTIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_SCIENTIST,
@@ -229,15 +248,17 @@ export const StrictSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Strict recruited reputable sponsor to avoid controversy",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 
 // @keep-export IndulgentSponsorStrategy — live via same-file/dispatch call or public API contract
 export const IndulgentSponsorStrategy: SponsorStrategy = {
-  evaluateSponsorRecruitment(world, heya, oyakata) {
-    const config: SponsorRecruitmentConfig = {
+  buildConfig() {
+    return {
+
       runwayThreshold: RUNWAY_THRESHOLD_GAMBLER + 3,
       recruitmentThreshold: RECRUITMENT_THRESHOLD_SCIENTIST,
       relationshipStrength: RELATIONSHIP_STRENGTH_SCIENTIST,
@@ -246,8 +267,9 @@ export const IndulgentSponsorStrategy: SponsorStrategy = {
       },
       getReasoning: () => "Indulgent recruited sponsor for friendly relationship",
     };
-
-    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+  },
+  evaluateSponsorRecruitment(world, heya, oyakata) {
+    return evaluateSponsorRecruitmentCommon(world, heya, oyakata, this.buildConfig(oyakata));
   },
 };
 

@@ -415,8 +415,11 @@ export function createPlan(ctx: AIContext): AIPlan | undefined {
   const archetype = ctx.oyakata?.archetype ?? "traditionalist";
   const week = ctx.world.week;
 
+  // The status_quo fallback is not a competitor — it is the resting state the
+  // heya occupies when no campaign is compelling. Exclude it from the race.
   let best: { template: PlanTemplate; score: number } | undefined;
   for (const template of PLAN_CATALOG) {
+    if (template.planId === "status_quo") continue;
     const raw = template.score(ctx, perception, league);
     const score = scoreWithSituation(template, ctx, scoreWithMemory(template, ctx, raw));
     if (!best || score > best.score) {
@@ -425,7 +428,11 @@ export function createPlan(ctx: AIContext): AIPlan | undefined {
   }
 
   const statusQuo = PLAN_CATALOG[PLAN_CATALOG.length - 1];
-  const chosen = best && best.score > 10 ? best.template : statusQuo;
+  // C7 scale coherence: entering a new campaign from rest must meet the same
+  // compellingness bar that displaces a resting state (rule 4 — challenger
+  // score >= 25). The legacy bar of 10 let weakly-justified campaigns launch
+  // that could never have interrupted a rest — an asymmetric hysteresis hole.
+  const chosen = best && best.score >= 25 ? best.template : statusQuo;
   // Single pass manual loop replaces Math.max(...array.filter().map()) for performance
   let runnerUpScore = 0;
   for (const p of PLAN_CATALOG) {
@@ -455,37 +462,3 @@ export function createPlan(ctx: AIContext): AIPlan | undefined {
   };
 }
 
-/**
- * Determine whether the current plan should be refreshed.
- * Replan when no plan exists, when the current week exceeds the plan horizon,
- * or when a major state shift occurs (financial emergency, yusho win, etc.).
- */
-export function shouldReplan(
-  ctx: AIContext,
-  currentPlan?: { planId: string; startedWeek: number }
-): boolean {
-  if (!currentPlan) return true;
-
-  const planAge = ctx.world.week - currentPlan.startedWeek;
-  if (planAge >= 8) return true;
-
-  const perception = ctx.perception;
-  if (!perception) return false;
-
-  if (
-    currentPlan.planId !== "financial_consolidation" &&
-    (perception.runwayBand === "desperate" || perception.runwayBand === "critical")
-  ) {
-    return true;
-  }
-
-  if (
-    currentPlan.planId !== "yokozuna_push" &&
-    ctx.leaguePerception?.yushoRace.isClinched &&
-    hasYushoLeaderInHeya(ctx, ctx.leaguePerception)
-  ) {
-    return true;
-  }
-
-  return false;
-}

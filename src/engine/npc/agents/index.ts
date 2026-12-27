@@ -12,3 +12,4 @@ export * from "@/engine/npc/agents/MediaAgent";
 export * from "@/engine/npc/agents/RecruitmentAgent";
 export * from "@/engine/npc/agents/RivalryAgent";
 export * from "@/engine/npc/agents/NarrativeAgent";
+export * from "@/engine/npc/agents/PersonnelAgent";

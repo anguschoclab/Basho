@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
-import { createPlan, shouldReplan } from "@/engine/npc/StrategicPlanner";
+import { createPlan } from "@/engine/npc/StrategicPlanner";
 import type { AIContext } from "@/engine/npc/types";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -152,26 +152,3 @@ describe("createPlan", () => {
   });
 });
 
-describe("shouldReplan", () => {
-  it("returns true when no active plan exists", () => {
-    const ctx = buildCtx();
-    expect(shouldReplan(ctx, undefined)).toBe(true);
-  });
-
-  it("returns true when the plan is older than 8 weeks", () => {
-    const world = createWorldFixture({ week: 10 });
-    const ctx = buildCtx({ world });
-    expect(shouldReplan(ctx, { planId: "status_quo", startedWeek: 1 })).toBe(true);
-  });
-
-  it("returns true when finances become desperate under a non-financial plan", () => {
-    const ctx = buildCtx({}, { runwayBand: "desperate" });
-    expect(shouldReplan(ctx, { planId: "yokozuna_push", startedWeek: 2 })).toBe(true);
-  });
-
-  it("returns false for a recent plan with stable signals", () => {
-    const world = createWorldFixture({ week: 5 });
-    const ctx = buildCtx({ world }, { runwayBand: "comfortable" });
-    expect(shouldReplan(ctx, { planId: "yokozuna_push", startedWeek: 2 })).toBe(false);
-  });
-});

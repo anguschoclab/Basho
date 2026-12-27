@@ -34,6 +34,72 @@ export interface FinanceAgentResult {
   riskLevel: "conservative" | "moderate" | "aggressive";
 }
 
+/** Myoseki purchase evaluation — prestige-tier, clan-caucus, and cheapness
+ *  scoring over affordable available stock. Extracted module-level for the
+ *  function-length budget; behavior identical to the legacy inline block.
+ *  NB: the retired monthly stack's "style alignment" heuristic is deliberately
+ *  NOT ported — generateMyosekiMarket never populates bonusType, so no real
+ *  stock ever carried one and the term was vacuous in production. */
+function evaluateMyosekiPurchase(
+  world: FinanceAgentContext["world"],
+  oyakata: FinanceAgentContext["oyakata"],
+  funds: number,
+  runwayMonths: number,
+  riskLevel: "conservative" | "moderate" | "aggressive",
+  isRiskTaker: boolean,
+  isAmbitious: boolean,
+  reasoning: string[]
+): { shouldBuy: boolean; prioritized: MyosekiStock[] } {
+  if (!world.economy.myosekiMarket || riskLevel === "conservative") {
+    reasoning.push("[Finance Agent] Conservative stance or no market available - skipping myoseki");
+    return { shouldBuy: false, prioritized: [] };
+  }
+  const minRunwayMonths = isRiskTaker ? 6 : 12;
+  if (runwayMonths <= minRunwayMonths || !isAmbitious) {
+    reasoning.push("[Finance Agent] Insufficient runway or ambition for myoseki purchase");
+    return { shouldBuy: false, prioritized: [] };
+  }
+  const stocks = stableSort(Object.values(world.economy.myosekiMarket.stocks), (x) => x.id);
+
+  // Filter and prioritize stocks
+  const affordableStocks = stocks.filter(
+    (s) => s.status === "available" && s.askingPrice && s.askingPrice < funds * 0.5
+  );
+
+  // Clan-quota elections: a share tagged to the buyer's own ichimon
+  // grows that clan's electorate AND counts toward the stable's own
+  // slate score — the only stock that helps both races. Value it more
+  // in the run-up to the biennial vote (elections resolve even years).
+  const myClan = world.heyas.get(oyakata.heyaId)?.ichimon;
+  const electionCycleBonus = world.year % 2 === 1 ? 10 : 20;
+  const prioritized = affordableStocks.sort((a, b) => {
+    let scoreA = 0;
+    let scoreB = 0;
+    // Prefer elite stocks for ambitious oyakata
+    if (a.prestigeTier === "elite") scoreA += 30;
+    if (b.prestigeTier === "elite") scoreB += 30;
+    if (a.prestigeTier === "respected") scoreA += 15;
+    if (b.prestigeTier === "respected") scoreB += 15;
+    // Same-clan tags feed the caucus vote that seats the board.
+    if (a.ichimon && a.ichimon === myClan) scoreA += electionCycleBonus;
+    if (b.ichimon && b.ichimon === myClan) scoreB += electionCycleBonus;
+    // Prefer cheaper options for moderate
+    scoreA += (funds - (a.askingPrice || 0)) / 1000000;
+    scoreB += (funds - (b.askingPrice || 0)) / 1000000;
+    return scoreB - scoreA;
+  });
+
+  if (prioritized.length > 0) {
+    const selected = prioritized[0];
+    reasoning.push(
+      `[Finance Agent] Targeting myoseki: ${selected.id} (${formatYen(selected.askingPrice || 0)})`
+    );
+    return { shouldBuy: true, prioritized };
+  }
+  reasoning.push("[Finance Agent] No affordable myoseki available");
+  return { shouldBuy: false, prioritized };
+}
+
 /**
  * Finance Worker: Handles financial investment decisions
  * Evaluates runway, ambition, and risk appetite to determine financial strategy
@@ -48,12 +114,10 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
   const isScientist = oyakata.archetype === "scientist";
 
   let riskLevel: "conservative" | "moderate" | "aggressive";
-  let shouldBuyMyoseki = false;
   let shouldInvestInFacilities = false;
   let shouldBuildReserves = false;
   let facilityType: string | undefined;
   let reserveTarget: number;
-  let prioritized: MyosekiStock[] = [];
 
   // Determine risk level based on personality and runway
   if (runwayBand === "desperate" || runwayBand === "critical") {
@@ -74,55 +138,17 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
   const runwayMonths = monthlyBurn > 0 ? funds / monthlyBurn : 999;
 
   // Myoseki purchase decision
-  if (world.economy.myosekiMarket && riskLevel !== "conservative") {
-    const minRunwayMonths = isRiskTaker ? 6 : 12;
-
-    if (runwayMonths > minRunwayMonths && isAmbitious) {
-      const stocks = stableSort(Object.values(world.economy.myosekiMarket.stocks), (x) => x.id);
-
-      // Filter and prioritize stocks
-      const affordableStocks = stocks.filter(
-        (s) => s.status === "available" && s.askingPrice && s.askingPrice < funds * 0.5
-      );
-
-      // Clan-quota elections: a share tagged to the buyer's own ichimon
-      // grows that clan's electorate AND counts toward the stable's own
-      // slate score — the only stock that helps both races. Value it more
-      // in the run-up to the biennial vote (elections resolve even years).
-      const myClan = world.heyas.get(oyakata.heyaId)?.ichimon;
-      const electionCycleBonus = world.year % 2 === 1 ? 10 : 20;
-      prioritized = affordableStocks.sort((a, b) => {
-        let scoreA = 0;
-        let scoreB = 0;
-        // Prefer elite stocks for ambitious oyakata
-        if (a.prestigeTier === "elite") scoreA += 30;
-        if (b.prestigeTier === "elite") scoreB += 30;
-        if (a.prestigeTier === "respected") scoreA += 15;
-        if (b.prestigeTier === "respected") scoreB += 15;
-        // Same-clan tags feed the caucus vote that seats the board.
-        if (a.ichimon && a.ichimon === myClan) scoreA += electionCycleBonus;
-        if (b.ichimon && b.ichimon === myClan) scoreB += electionCycleBonus;
-        // Prefer cheaper options for moderate
-        scoreA += (funds - (a.askingPrice || 0)) / 1000000;
-        scoreB += (funds - (b.askingPrice || 0)) / 1000000;
-        return scoreB - scoreA;
-      });
-
-      if (prioritized.length > 0) {
-        shouldBuyMyoseki = true;
-        const selected = prioritized[0];
-        reasoning.push(
-          `[Finance Agent] Targeting myoseki: ${selected.id} (${formatYen(selected.askingPrice || 0)})`
-        );
-      } else {
-        reasoning.push("[Finance Agent] No affordable myoseki available");
-      }
-    } else {
-      reasoning.push("[Finance Agent] Insufficient runway or ambition for myoseki purchase");
-    }
-  } else {
-    reasoning.push("[Finance Agent] Conservative stance or no market available - skipping myoseki");
-  }
+  const myosekiEval = evaluateMyosekiPurchase(
+    world,
+    oyakata,
+    funds,
+    runwayMonths,
+    riskLevel,
+    isRiskTaker,
+    isAmbitious,
+    reasoning
+  );
+  const { shouldBuy: shouldBuyMyoseki, prioritized } = myosekiEval;
 
   // Facility investment decision
   if (runwayMonths > 12 && (isScientist || isAmbitious)) {

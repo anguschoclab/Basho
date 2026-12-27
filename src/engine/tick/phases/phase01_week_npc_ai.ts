@@ -68,6 +68,7 @@ import { resolveNPCRequest, applyRequestOutcome } from "@/engine/npc/agency/requ
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { electFactionPostures } from "@/engine/npc/factions";
 import type { IchimonName, FactionPosture } from "@/engine/types/economy";
+import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 /**
  * Fold an impact's segment-channel writes into an overlay world — copy-on-write,
@@ -161,132 +162,37 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
     // heyas. Skipped heyas cost nothing beyond this evaluation.
     const cadenceCtx = buildCadenceContext(world, heya, oyakata);
     const cadence = evaluateCadence(cadenceCtx);
-    if (!cadence.review) continue;
+    // Probe telemetry — non-behavioral. rotation_skip counts heya-weeks the
+    // cadence skips; wakeup_review counts trigger-forced reviews of
+    // rotation-skipped heyas (the C6 mechanism the baseline lacked).
+    if (!cadence.review) {
+      npcDiag("rotation_skip");
+      continue;
+    }
+    if (cadence.wakeup) npcDiag("wakeup_review");
     const crisisTriggerActive = evaluateWakeupTriggers(cadenceCtx);
 
     const perception = buildPerceptionSnapshot(world, heya.id);
     perceptionWrites[heya.id] = perception;
 
-    if (oyakata) {
-      // Persona hydration is generation-time immutable since the canonical
-      // schema migration (L1) — no weekly quirk/flag writes remain. Memory
-      // consolidation is the only per-week persona maintenance.
-      const nextOya = { ...oyakata };
-      nextOya.memory = consolidateOyakataMemoryPure(world, nextOya, perception);
-
-      const aiCtx: AIContext = buildAIContext(
+    sparringDirty =
+      processReviewingHeya(
         world,
-        heya.id,
-        nextOya,
-        leaguePerception,
-        perception
-      );
-
-      // C2/C4 — one exact finance assessment per review; the policy
-      // projection reads its runway/trajectory and the arbiter enforces the
-      // policy-derived reserve floor.
-      const financeAssessment = buildFinanceAssessment(world, heya.id, {
-        reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
-      });
-      const policy = projectHeyaPolicy(world, heya, nextOya, financeAssessment, crisisTriggerActive);
-
-      const currentPlan = resolveActivePlan(world, heya, nextOya, aiCtx, builder, financeAssessment);
-
-      const decision = makeNPCWeeklyDecision(overlay, heya.id, currentPlan, {
-        deferAgentExecution: true,
-      });
-
-      const adaptation = applyMetaAdaptation(world, heya, nextOya, decision);
-      emitAdaptationCommit(heya.id, adaptation, builder);
-
-      // WS4 — the oyakata answers pending rikishi requests by archetype
-      // BEFORE the decision applies, so granted rest feeds the protect list.
-      resolveAgencyRequests(
-        world,
-        heya,
-        nextOya,
-        decision,
-        agencyRequests,
-        resolvedRequestIds,
-        builder
-      );
-
-      // C5 — the cognition kernel arbitrates the evaluators' flagged
-      // decisions as ONE portfolio: nothing executes unless selected.
-      const incumbentIntensity = (
-        world.training as { heyaStates?: Map<string, { activeProfile?: { intensity?: typeof decision.trainingIntensity } }> }
-      ).heyaStates?.get(heya.id)?.activeProfile?.intensity;
-      const incumbentScouting = world.recruitment.npcScoutingPriorities?.[heya.id];
-      const review = arbitrateWeeklyReview({
-        world: overlay,
-        heya,
-        oyakata: nextOya,
-        decision,
-        finance: financeAssessment,
-        cadence,
-        policy,
-        incumbentIntensity,
-        incumbentScouting,
-        injuredShare: cadenceCtx.injuredShare,
-      });
-      // Posture persistence: unselected posture intents mean no change.
-      decision.trainingIntensity = review.trainingIntensity;
-      decision.scoutingPriority = review.scoutingPriority;
-
-      applyNPCDecisionPure(world, builder, decision);
-
-      // Dispatch: only portfolio-selected agent decisions execute.
-      mergeAbsorb(builder, executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya));
-
-      // C5/C6 persistence — portfolio log, posture records, cadence anchor.
-      nextOya.memory = {
-        ...(nextOya.memory ?? getMemory(nextOya, world.week)),
-        cognitionState: updateCognitionState(
-          nextOya.memory?.cognitionState ?? oyakata.memory?.cognitionState,
-          review.portfolio,
-          cadence,
-          policy,
-          review.postureUpdates,
-          financeAssessment.trajectory
-        ),
-      };
-
-      // The decision carries the agent-execution layer (myoseki purchases,
-      // facility upgrades, scandal/favor actions, rivalry posture, academy/
-      // staff investment, narrative events, npcBidPolicies, exhibition and
-      // kyujo handling). Without this merge everything executeAgentDecisions
-      // computed is silently discarded each week.
-      mergeAbsorb(builder, decision.impact);
-
-      overlayBidPolicyBias(overlay, heya.id, adaptation, decision, builder);
-
-      foldExecutionCooldowns(world, nextOya, decision);
-
-      applyPostDecisionBookkeeping(
         overlay,
         heya,
-        nextOya,
-        currentPlan,
-        decision,
+        oyakata,
+        perception,
+        leaguePerception,
+        cadence,
+        cadenceCtx.injuredShare,
+        crisisTriggerActive,
+        agencyRequests,
+        resolvedRequestIds,
         scoutingMap,
+        sparringMap,
         builder,
         mergeAbsorb
-      );
-
-      writeOyakataMinimalPatch(builder, nextOya, oyakata);
-
-      // Member list is shared by mentors + sparring assignment — build once
-      // per heya instead of twice (dedupeIdList + a map.get per member).
-      const members: Rikishi[] = [];
-      for (const id of dedupeIdList(heya.rikishiIds ?? []) ?? []) {
-        const r = getRikishi(world, id);
-        if (r) members.push(r);
-      }
-
-      maybeAssignNPCMentors(world, heya, members, builder);
-      sparringDirty =
-        maybeAssignNPCSparringPairs(world, heya, members, builder, sparringMap) || sparringDirty;
-    }
+      ) || sparringDirty;
   }
 
   // Sparring assignments were accumulated into one map across heyas — a
@@ -314,6 +220,169 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   builder.updateRecruitment({ npcScoutingPriorities: scoutingMap });
 
   return builder.build();
+}
+
+/**
+ * Per-heya weekly processing after the cadence gate: memory consolidation,
+ * the kernel-mediated review, decision-impact merge, bookkeeping, and the
+ * mentor/sparring maintenance passes. Returns whether sparring state changed.
+ */
+function processReviewingHeya(
+  world: WorldState,
+  overlay: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  perception: ReturnType<typeof buildPerceptionSnapshot>,
+  leaguePerception: ReturnType<typeof buildLeaguePerception>,
+  cadence: ReturnType<typeof evaluateCadence>,
+  injuredShare: number,
+  crisisTriggerActive: boolean,
+  agencyRequests: RikishiRequest[],
+  resolvedRequestIds: Set<string>,
+  scoutingMap: Record<Id, "none" | "passive" | "active" | "aggressive">,
+  sparringMap: Map<Id, SparringState>,
+  builder: ReturnType<typeof createImpactBuilder>,
+  mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void
+): boolean {
+  // Persona hydration is generation-time immutable since the canonical
+  // schema migration (L1) — no weekly quirk/flag writes remain. Memory
+  // consolidation is the only per-week persona maintenance.
+  const nextOya = { ...oyakata };
+  nextOya.memory = consolidateOyakataMemoryPure(world, nextOya, perception);
+
+  const aiCtx: AIContext = buildAIContext(world, heya.id, nextOya, leaguePerception, perception);
+
+  const { decision, adaptation, currentPlan } = runKernelReview(
+    world,
+    overlay,
+    heya,
+    oyakata,
+    nextOya,
+    aiCtx,
+    cadence,
+    injuredShare,
+    crisisTriggerActive,
+    agencyRequests,
+    resolvedRequestIds,
+    builder,
+    mergeAbsorb
+  );
+
+  // The decision carries the side-effect layer (npcBidPolicies, exhibition
+  // and kyujo handling, diet, degeiko) — agent execution itself is deferred
+  // and dispatched inside the kernel review.
+  mergeAbsorb(builder, decision.impact);
+
+  overlayBidPolicyBias(overlay, heya.id, adaptation, decision, builder);
+
+  foldExecutionCooldowns(world, nextOya, decision);
+
+  applyPostDecisionBookkeeping(
+    overlay,
+    heya,
+    nextOya,
+    currentPlan,
+    decision,
+    scoutingMap,
+    builder,
+    mergeAbsorb
+  );
+
+  writeOyakataMinimalPatch(builder, nextOya, oyakata);
+
+  // Member list is shared by mentors + sparring assignment — build once
+  // per heya instead of twice (dedupeIdList + a map.get per member).
+  const members: Rikishi[] = [];
+  for (const id of dedupeIdList(heya.rikishiIds ?? []) ?? []) {
+    const r = getRikishi(world, id);
+    if (r) members.push(r);
+  }
+
+  maybeAssignNPCMentors(world, heya, members, builder);
+  return maybeAssignNPCSparringPairs(world, heya, members, builder, sparringMap);
+}
+
+/**
+ * One heya's kernel-mediated weekly review: finance assessment → policy
+ * projection → plan transition → decision building (deferred execution) →
+ * portfolio arbitration → posture persistence → filtered dispatch → cognition
+ * state write-back. Returns the decision for downstream bookkeeping.
+ */
+function runKernelReview(
+  world: WorldState,
+  overlay: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  nextOya: Oyakata,
+  aiCtx: AIContext,
+  cadence: ReturnType<typeof evaluateCadence>,
+  injuredShare: number,
+  crisisTriggerActive: boolean,
+  agencyRequests: RikishiRequest[],
+  resolvedRequestIds: Set<string>,
+  builder: ReturnType<typeof createImpactBuilder>,
+  mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void
+): { decision: NPCWeeklyDecision; adaptation: MetaAdaptation; currentPlan: AIPlan | undefined } {
+  // C2/C4 — one exact finance assessment per review; the policy projection
+  // reads its runway/trajectory and the arbiter enforces the policy floor.
+  const financeAssessment = buildFinanceAssessment(world, heya.id, {
+    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+  });
+  const policy = projectHeyaPolicy(world, heya, nextOya, financeAssessment, crisisTriggerActive);
+
+  const currentPlan = resolveActivePlan(world, heya, nextOya, aiCtx, builder, financeAssessment);
+
+  const decision = makeNPCWeeklyDecision(overlay, heya.id, currentPlan, {
+    deferAgentExecution: true,
+  });
+
+  const adaptation = applyMetaAdaptation(world, heya, nextOya, decision);
+  emitAdaptationCommit(heya.id, adaptation, builder);
+
+  // WS4 — the oyakata answers pending rikishi requests by archetype BEFORE
+  // the decision applies, so granted rest feeds the protect list.
+  resolveAgencyRequests(world, heya, nextOya, decision, agencyRequests, resolvedRequestIds, builder);
+
+  // C5 — the cognition kernel arbitrates the evaluators' flagged decisions
+  // as ONE portfolio: nothing executes unless selected.
+  const incumbentIntensity = world.training?.heyaStates?.get(heya.id)?.activeProfile?.intensity;
+  const incumbentScouting = world.recruitment.npcScoutingPriorities?.[heya.id];
+  const incumbentBidPolicy = world.recruitment.npcBidPolicies?.[heya.id];
+  const review = arbitrateWeeklyReview({
+    world: overlay,
+    heya,
+    oyakata: nextOya,
+    decision,
+    finance: financeAssessment,
+    cadence,
+    policy,
+    incumbentIntensity,
+    incumbentScouting,
+    incumbentBidPolicy,
+    injuredShare,
+  });
+  // Posture persistence: unselected posture intents mean no change.
+  decision.trainingIntensity = review.trainingIntensity;
+  decision.scoutingPriority = review.scoutingPriority;
+
+  applyNPCDecisionPure(world, builder, decision);
+
+  // Dispatch: only portfolio-selected agent decisions execute.
+  mergeAbsorb(builder, executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya));
+
+  // C5/C6 persistence — portfolio log, posture records, cadence anchor.
+  nextOya.memory = {
+    ...(nextOya.memory ?? getMemory(nextOya, world.week)),
+    cognitionState: updateCognitionState(
+      nextOya.memory?.cognitionState ?? oyakata.memory?.cognitionState,
+      review.portfolio,
+      cadence,
+      policy,
+      review.postureUpdates,
+      financeAssessment.trajectory
+    ),
+  };
+  return { decision, adaptation, currentPlan };
 }
 
 /**

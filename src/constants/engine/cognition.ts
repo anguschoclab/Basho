@@ -425,6 +425,10 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   academy: 12,
   rescue: 4,
   culture: 4,
+  retirement: 4,
+  exodus: 4,
+  sabotage: 8,
+  sponsor: 12,
 };
 
 /**
@@ -435,6 +439,7 @@ export const POSTURE_ACTION_KINDS: ReadonlySet<string> = new Set([
   "set_intensity",
   "set_diet",
   "set_scouting_posture",
+  "set_bid_posture",
   "set_spending_posture",
 ]);
 
@@ -522,6 +527,11 @@ export const INTENT_UTILITY = {
   narrative_event: 25,
   set_intensity: 40,
   set_scouting_posture: 35,
+  set_bid_posture: 30,
+  sabotage_rival: 35,
+  force_retire: 30,
+  insolvency_exodus: 70,
+  recruit_sponsor: 45,
 } as const;
 
 export const INTENT_URGENCY = {
@@ -540,9 +550,19 @@ export const INTENT_URGENCY = {
   set_intensity: 30,
   set_intensity_injury_cluster: 70,
   set_scouting_posture: 20,
+  set_bid_posture: 15,
+  sabotage_rival: 20,
+  force_retire: 15,
+  recruit_sponsor: 12,
+  insolvency_exodus_desperate: 88,
+  insolvency_exodus_critical: 75,
 } as const;
 
 /** Scandal urgency scales with score: urgency = base + scandalScore × this. */
 export const SCANDAL_URGENCY_PER_POINT = 0.5;
 /** Political-capital cost estimate carried on favor intents (ledger debit). */
 export const FAVOR_POLITICAL_CAPITAL_COST = 30;
+
+/** Political-capital debit for the sabotage channel — the exact
+ *  monthly-stack cost, ported unchanged (L2 convergence). */
+export const SABOTAGE_POLITICAL_CAPITAL_COST = 30;
