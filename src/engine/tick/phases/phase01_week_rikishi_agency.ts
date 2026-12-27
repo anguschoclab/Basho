@@ -37,6 +37,16 @@ import {
   INCIDENT_MOTIVATION_DELTA,
 } from "@/constants/engine/rikishiAgency";
 
+/**
+ * D25.0 measurement diagnostic — behavior-neutral counters. Incremented at
+ * the exact production branch points only: `request_generated::<type>` when a
+ * request is queued into newRequests/pendingKeys in the phase loop (never in
+ * pure rule evaluation), `incident_escalated::scandal`/`::welfare` at the
+ * escalation arm selection after the incident-probability decision. Plain
+ * object, no rng/world/save interaction — invisible to game behavior.
+ */
+export const AGENCY_DIAG: Record<string, number> = {};
+
 export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_rikishi_agency");
   const week = world.week ?? world.calendar?.currentWeek ?? 0;
@@ -80,6 +90,8 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
     for (const req of generated) {
       newRequests.push(req);
       pendingKeys.add(pendingRequestKey(req));
+      const reqKey = `request_generated::${req.type}`;
+      AGENCY_DIAG[reqKey] = (AGENCY_DIAG[reqKey] ?? 0) + 1;
     }
 
     // Escalation: ignored misery surfaces through canonical governance/welfare
@@ -88,6 +100,8 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
       const rng = rngForWorld(world, "rikishiAgency", `${rid}:${week}`);
       if (rng.next() < INCIDENT_PROBABILITY) {
         if ((r.behavior?.discipline ?? 50) < INCIDENT_DISCIPLINE_SCANDAL_MAX) {
+          AGENCY_DIAG["incident_escalated::scandal"] =
+            (AGENCY_DIAG["incident_escalated::scandal"] ?? 0) + 1;
           // Compose same-heya repeats inside this batch: reportScandal computes
           // the new scandalScore and rebuilds mediaState.headlines off its
           // INPUT world, so N escalations would land as one +5 write and one
@@ -112,6 +126,8 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
             )
           );
         } else {
+          AGENCY_DIAG["incident_escalated::welfare"] =
+            (AGENCY_DIAG["incident_escalated::welfare"] ?? 0) + 1;
           const heya = getHeya(world, r.heyaId);
           if (heya) {
             // Compose same-heya escalations in this batch: read the queued

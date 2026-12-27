@@ -7,8 +7,11 @@
  * `world.decisions.pendingRikishiRequests`, and never mutates outside ImpactBuilder.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
+import { AGENCY_DIAG } from "@/engine/tick/phases/phase01_week_rikishi_agency";
+import { deriveDisposition, generateRequests } from "@/engine/npc/agency/RikishiAgencyService";
+import { SeededRNG } from "@/engine/core/rng";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import { readSrcFile } from "@tests/helpers/fsScan";
@@ -145,5 +148,138 @@ describe("request generation", () => {
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     const agency = next.rikishi.get("r1")!.agency;
     expect(["loyal", "wavering", "restless", "discontent"]).toContain(assertDefined(agency).loyaltyBand);
+  });
+});
+
+describe("AGENCY_DIAG measurement diagnostics (D25.0)", () => {
+  // Module-global counters are cumulative across tests — every assertion is
+  // a delta around the phase invocation, never an absolute value.
+  function diagDelta(key: string, fn: () => void): number {
+    const before = AGENCY_DIAG[key] ?? 0;
+    fn();
+    return (AGENCY_DIAG[key] ?? 0) - before;
+  }
+
+  it("increments request_generated::request_rest exactly once for an isolated rest fixture", () => {
+    // Exact isolation fixture (D25.0 contract): fatigue 70 (at threshold),
+    // motivation 50, pre-migration momentum 50, stress 0, no mentor, age > 23,
+    // no prior lastRequestWeek — no other request rule can fire:
+    // satisfaction 50 (no transfer/retirement), restlessness 20 (no dispute),
+    // motivation < 75 (no intensity), age > 23 (no mentor_request).
+    const r = createRikishiFixture("r-rest-iso", {
+      id: "r-rest-iso",
+      heyaId: "h-npc",
+      fatigue: 70,
+      motivation: 50,
+      momentum: 50,
+      birthYear: 2000, // world.year 2025 fixture default — age 25 > 23, < 34
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
+    });
+    const world = worldWith([r]);
+    const delta = diagDelta("request_generated::request_rest", () => {
+      resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
+    });
+    expect(delta).toBe(1);
+  });
+
+  it("does not increment counters inside pure generateRequests evaluation", () => {
+    // The counter belongs at the phase-loop queue point only — pure rule
+    // evaluation through the helper must never move it.
+    const r = createRikishiFixture("r-rest-pure", {
+      id: "r-rest-pure",
+      heyaId: "h-npc",
+      fatigue: 85,
+      motivation: 50,
+      momentum: 50,
+      birthYear: 2000,
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
+    });
+    const world = worldWith([r]);
+    const delta = diagDelta("request_generated::request_rest", () => {
+      const disposition = deriveDisposition(world, r);
+      const generated = generateRequests(world, r, disposition, new Set());
+      expect(generated.some((q) => q.type === "request_rest")).toBe(true);
+    });
+    expect(delta).toBe(0);
+  });
+
+  // Shared escalation fixture (D25.0 contract): satisfaction exactly 14,
+  // restlessness exactly 82, same-week denial preserved (no decay), incident
+  // probability forced to fire by mocking rng output to 0 (< 0.3).
+  function escalationRikishi(discipline: number): Rikishi {
+    return createRikishiFixture("r-esc-diag", {
+      id: "r-esc-diag",
+      heyaId: "h-npc",
+      motivation: 50,
+      momentum: 50,
+      fatigue: 0,
+      birthYear: 2000,
+      behavior: { discipline, mediaSavvy: 50, stress: 80 },
+      agency: {
+        satisfaction: 50,
+        restlessness: 50,
+        loyaltyBand: "wavering",
+        deniedCount: 1,
+        grantedCount: 0,
+        lastDeniedWeek: 10, // worldWith uses week: 10 — same-week denial preserved
+      },
+    });
+  }
+
+  it("escalation fixture yields exactly satisfaction 14 / restlessness 82", () => {
+    const world = worldWith([escalationRikishi(50)]);
+    const r = world.rikishi.get("r-esc-diag")!;
+    const d = deriveDisposition(world, r);
+    expect(d.satisfaction).toBe(14);
+    expect(d.restlessness).toBe(82);
+    expect(d.deniedCount).toBe(1); // same-week denial preserved, not decayed
+  });
+
+  it("discipline 39 selects incident_escalated::scandal exactly once", () => {
+    const spy = vi.spyOn(SeededRNG.prototype, "next").mockReturnValue(0);
+    try {
+      const world = worldWith([escalationRikishi(39)]);
+      const scandalDelta = diagDelta("incident_escalated::scandal", () => {
+        resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
+      });
+      expect(scandalDelta).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+    // welfare arm must not have moved in the same run — re-run for the
+    // independent delta measurement of the other key.
+    const spy2 = vi.spyOn(SeededRNG.prototype, "next").mockReturnValue(0);
+    try {
+      const world = worldWith([escalationRikishi(39)]);
+      const welfareDelta = diagDelta("incident_escalated::welfare", () => {
+        resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
+      });
+      expect(welfareDelta).toBe(0);
+    } finally {
+      spy2.mockRestore();
+    }
+  });
+
+  it("discipline 40 selects incident_escalated::welfare exactly once", () => {
+    const spy = vi.spyOn(SeededRNG.prototype, "next").mockReturnValue(0);
+    try {
+      const world = worldWith([escalationRikishi(40)]);
+      const welfareDelta = diagDelta("incident_escalated::welfare", () => {
+        resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
+      });
+      expect(welfareDelta).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+    const spy2 = vi.spyOn(SeededRNG.prototype, "next").mockReturnValue(0);
+    try {
+      const world = worldWith([escalationRikishi(40)]);
+      const scandalDelta = diagDelta("incident_escalated::scandal", () => {
+        resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
+      });
+      expect(scandalDelta).toBe(0);
+    } finally {
+      spy2.mockRestore();
+    }
   });
 });
