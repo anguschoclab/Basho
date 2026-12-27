@@ -88,6 +88,7 @@ export type PbpTag =
   | "ydc_accountability"
   | "post_basho_press"
   | "sekitori_presser"
+  | "banzuke_digest"
   | "pledge"
   | "playoff"
   | "lower_division"

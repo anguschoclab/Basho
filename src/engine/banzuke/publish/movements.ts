@@ -10,6 +10,8 @@ import { generateBanzukeMovementNarrative } from "@/engine/banzuke/banzukeMoveme
 import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import { assignYokozunaAttendants } from "@/engine/governance/ceremonies/yokozunaAttendants";
 import { emitSekitoriPresser } from "@/engine/banzuke/publish/sekitoriPresser";
+import { emitDebutMilestones } from "@/engine/banzuke/publish/debutMilestones";
+import { emitBanzukeDigest } from "@/engine/media/banzukeDigest";
 
 type Builder = ReturnType<typeof createImpactBuilder>;
 type BanzukeResult = ReturnType<typeof updateBanzuke>;
@@ -118,6 +120,16 @@ export function applyMovementEvents(
 
   // W AA11 — sekitori promotion press conferences (makushita → juryo).
   emitSekitoriPresser(world, result.events, builder);
+
+  // W AB2 — write-once fastest-rise/pace counters (makuuchi + sekitori debuts).
+  emitDebutMilestones(world, newBanzukeByRikishiId, builder);
+
+  // W AB1/AB8 — banzuke-day analysis digest. Runs after the debut-milestone
+  // writes so record_watch/debutant lines see this publish's first-time
+  // entrants through the builder's effective reads.
+  emitBanzukeDigest(world, result.events, newBanzukeByRikishiId, builder, {
+    bashoId: `${lastBasho.bashoName}-${world.year}`,
+  });
 
   // Banzuke committee commentary: surface deliberation notes for movers whose
   // cases involved exercised discretion (merit/demerit/faction nudge) or a

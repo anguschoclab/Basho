@@ -375,6 +375,10 @@ export function recordBashoPerformance(
     consecutiveKachiKoshi: tracked.consecutiveKachiKoshi,
     consecutiveKyujo: tracked.consecutiveKyujo,
     consecutiveBashoFought,
+    // W AB2 — lifetime basho counter: absence-inclusive, never resets.
+    // Incremented here in the same per-rikishi publish block as the
+    // division-specific counters below.
+    careerBashoCount: (rikishi.careerBashoCount ?? 0) + 1,
     pressureScore: tracked.pressureScore,
     councilWarnings: tracked.councilWarnings,
     stats: nextStats,

@@ -75,6 +75,7 @@ describe("LegacyService", () => {
         kinboshiConceded: [],
         oldestMakuuchiKachiKoshi: [],
         mostWinsInYear: [],
+        fewestBashoToMakuuchi: [],
       },
       active: {
         careerWins: [],
@@ -88,6 +89,7 @@ describe("LegacyService", () => {
         kinboshiConceded: [],
         oldestMakuuchiKachiKoshi: [],
         mostWinsInYear: [],
+        fewestBashoToMakuuchi: [],
       },
     };
     const rng = new SeededRNG("test");

@@ -434,6 +434,7 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
         "oldestMakuuchiKachiKoshi": [],
+        "fewestBashoToMakuuchi": [],
         "mostWinsInYear": []
       },
       "active": {
@@ -447,6 +448,7 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
         "oldestMakuuchiKachiKoshi": [],
+        "fewestBashoToMakuuchi": [],
         "mostWinsInYear": []
       }
     }
@@ -715,6 +717,7 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
         "oldestMakuuchiKachiKoshi": [],
+        "fewestBashoToMakuuchi": [],
         "mostWinsInYear": []
       },
       "active": {
@@ -728,6 +731,7 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
         "oldestMakuuchiKachiKoshi": [],
+        "fewestBashoToMakuuchi": [],
         "mostWinsInYear": []
       }
     }

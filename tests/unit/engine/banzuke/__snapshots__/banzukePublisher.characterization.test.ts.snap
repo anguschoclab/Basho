@@ -35,6 +35,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -189,6 +190,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -343,6 +345,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -521,6 +524,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -637,6 +641,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 1,
             "councilWarnings": 0,
             "stats": {
@@ -1342,6 +1347,41 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
     },
     {
       "type": "BASHO_STATUS",
+      "category": "banzuke_digest",
+      "data": {
+        "status": "banzuke_digest",
+        "incident": "Banzuke-Day Analysis",
+        "narrative": [
+          {
+            "text": "[[rikishi:r_ozeki:Wrestler-r_ozeki]] rises to a career-best yokozuna — uncharted territory on the new sheet.",
+            "id": "digest-r_ozeki-0",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "[[rikishi:r_m5:Wrestler-r_m5]] rises to a career-best ozeki — uncharted territory on the new sheet.",
+            "id": "digest-r_m5-1",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "[[rikishi:r_m10:Wrestler-r_m10]] rises to a career-best ozeki — uncharted territory on the new sheet.",
+            "id": "digest-r_m10-2",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          }
+        ]
+      },
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
       "category": "banzuke_committee",
       "data": {
         "status": "committee_deliberation",
@@ -1442,6 +1482,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -1596,6 +1637,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -1750,6 +1792,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -1864,6 +1907,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -1980,6 +2024,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 1,
             "councilWarnings": 0,
             "stats": {
@@ -2638,6 +2683,41 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
     },
     {
       "type": "BASHO_STATUS",
+      "category": "banzuke_digest",
+      "data": {
+        "status": "banzuke_digest",
+        "incident": "Banzuke-Day Analysis",
+        "narrative": [
+          {
+            "text": "[[rikishi:r_m5:Wrestler-r_m5]] rises to a career-best ozeki — uncharted territory on the new sheet.",
+            "id": "digest-r_m5-0",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "[[rikishi:r_m10:Wrestler-r_m10]] rises to a career-best sekiwake — uncharted territory on the new sheet.",
+            "id": "digest-r_m10-1",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "At 140kg, [[rikishi:r_yoko:Wrestler-r_yoko]] ties with Wrestler-r_ozeki as the heaviest man in the paid ranks.",
+            "id": "digest-r_yoko-2",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          }
+        ]
+      },
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
       "category": "banzuke_committee",
       "data": {
         "status": "committee_deliberation",
@@ -2694,6 +2774,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -2848,6 +2929,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -3002,6 +3084,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
             "consecutiveKachiKoshi": 1,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -3116,6 +3199,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 0,
             "councilWarnings": 0,
             "stats": {
@@ -3232,6 +3316,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
             "consecutiveKachiKoshi": 0,
             "consecutiveKyujo": 0,
             "consecutiveBashoFought": 1,
+            "careerBashoCount": 1,
             "pressureScore": 1,
             "councilWarnings": 0,
             "stats": {
@@ -3886,6 +3971,41 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
       },
       "heyaId": "heya-r_m10",
       "rikishiId": "r_m10",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "banzuke_digest",
+      "data": {
+        "status": "banzuke_digest",
+        "incident": "Banzuke-Day Analysis",
+        "narrative": [
+          {
+            "text": "[[rikishi:r_m5:Wrestler-r_m5]] rises to a career-best ozeki — uncharted territory on the new sheet.",
+            "id": "digest-r_m5-0",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "[[rikishi:r_m10:Wrestler-r_m10]] rises to a career-best sekiwake — uncharted territory on the new sheet.",
+            "id": "digest-r_m10-1",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          },
+          {
+            "text": "At 140kg, [[rikishi:r_yoko:Wrestler-r_yoko]] ties with Wrestler-r_ozeki as the heaviest man in the paid ranks.",
+            "id": "digest-r_yoko-2",
+            "phase": "post_bout",
+            "tags": [
+              "banzuke_digest"
+            ]
+          }
+        ]
+      },
       "importance": "notable"
     },
     {

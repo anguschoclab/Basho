@@ -91,8 +91,12 @@ export function emitSekitoriPresser(
         "sibling"
       );
       // Brother pace — how many basho the sibling took to reach sekitori.
-      const brotherBasho = sekitoriSiblings[0].careerHistory?.length;
-      if (brotherBasho && brotherBasho > 0) {
+      // W AB0: read the write-once debut counter — careerHistory is a
+      // 6-entry window and silently undercounts any veteran sibling.
+      // When the counter is absent (legacy-generated rikishi) the line is
+      // suppressed entirely: never emit a wrong number.
+      const brotherBasho = sekitoriSiblings[0].sekitoriDebutBashoCount;
+      if (brotherBasho !== undefined) {
         push(
           BardEngine.resolve(rng, "events.narrative.sekitori_presser.brother_pace", {
             ...tokens,

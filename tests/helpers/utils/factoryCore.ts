@@ -440,6 +440,7 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
     kinboshiConceded: [],
     oldestMakuuchiKachiKoshi: [],
     mostWinsInYear: [],
+    fewestBashoToMakuuchi: [],
   });
   return {
     ledger: [],

@@ -234,6 +234,28 @@ export interface Rikishi {
   consecutiveJungyoAbsences?: number;
   /** Consecutive basho contested with zero absences — the "Iron Man" streak. */
   consecutiveBashoFought?: number;
+  /**
+   * W AB2 — lifetime count of professional basho entered, absence-inclusive
+   * (kyujo tournaments count — matches real "tournaments since debut"
+   * record-keeping). Incremented once per publish alongside the iron-man
+   * streak but never resets. Absent on legacy/generated veterans — treated
+   * as zero from first increment forward, so lifetime records built on it
+   * are populated going forward only.
+   */
+  careerBashoCount?: number;
+  /**
+   * W AB2 — careerBashoCount at FIRST makuuchi entry, written once at
+   * banzuke publish (never overwritten). Drives the fewestBashoToMakuuchi
+   * record board. Absent for worldgen veterans and anyone who entered
+   * makuuchi before the counter existed.
+   */
+  makuuchiDebutBashoCount?: number;
+  /**
+   * W AB2 — careerBashoCount at FIRST sekitori (juryo or makuuchi) entry,
+   * write-once. Powers honest "my brother took N basho" pace comparisons —
+   * the 6-entry careerHistory window cannot answer this for veterans.
+   */
+  sekitoriDebutBashoCount?: number;
   /** Set at banzuke publish when this rikishi is the first from his origin to
    *  reach makuuchi or san'yaku — powers the origin-first pre-bout beat. */
   firstFromOriginThisBasho?: boolean;

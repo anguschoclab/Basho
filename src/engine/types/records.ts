@@ -117,6 +117,8 @@ export interface RecordBoards {
   oldestMakuuchiKachiKoshi: RecordEntry[];
   /** W AA14 — most wins in a single calendar year (6-basho totals). */
   mostWinsInYear: RecordEntry[];
+  /** W AB2 — fastest rise to makuuchi in basho entered (ascending: fewer is better). */
+  fewestBashoToMakuuchi: RecordEntry[];
 }
 
 export interface WorldRecords {

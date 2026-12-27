@@ -232,6 +232,12 @@ export interface Heya {
   jungyoOptOut?: boolean;
 
   /** Consecutive basho of underperformance (no sekitori kachi-koshi). Used for non-financial merger. */
+  /** W AB3 — consecutive-basho makuuchi-debutant production streak.
+   *  Updated at every banzuke publish: increments when this basho and the
+   *  immediately preceding one both produced a first-time makuuchi entrant,
+   *  resets otherwise. Cleared entirely when a publish produces nothing. */
+  makuuchiDebutStreak?: { count: number; lastBashoId: string };
+
   consecutiveUnderperformanceBasho?: number;
 
   /**

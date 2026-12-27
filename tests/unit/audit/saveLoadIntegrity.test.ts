@@ -59,6 +59,7 @@ function emptyRecordBoards() {
     kinboshiConceded: [],
     oldestMakuuchiKachiKoshi: [],
     mostWinsInYear: [],
+    fewestBashoToMakuuchi: [],
   };
 }
 

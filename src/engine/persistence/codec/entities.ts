@@ -433,6 +433,12 @@ export const heyaSpec = {
     })
   ),
   sponsorDriveFatigueMonthsRemaining: optNum,
+  makuuchiDebutStreak: opt(
+    obj<NonNullable<Heya["makuuchiDebutStreak"]>>()({
+      count: num,
+      lastBashoId: str,
+    })
+  ),
 } as const;
 
 export const heyaCodec = obj<Heya>()({ ...heyaSpec });

@@ -223,5 +223,99 @@
         "Commentators called it the wildest day of the tournament so far."
       ]
     }
+  },
+  "banzuke_digest": {
+    "hat_trick_watch": [
+      "%SHIKONA% arrives with back-to-back titles in hand — a third consecutive yusho would write a new chapter.",
+      "Two championships in a row. Now %SHIKONA% chases the hat-trick, and the whole sumo world knows it.",
+      "The question hanging over the new sheet: can anyone stop %SHIKONA% from a third straight title?"
+    ],
+    "kadoban_math": [
+      "%SHIKONA% needs %N% wins to clear kadoban — anything less and the ozeki rank is gone.",
+      "The arithmetic is simple for %SHIKONA%: %N% wins or demotion. Kadoban spare no one.",
+      "Kadoban for the first time, %SHIKONA% must reach %N% victories to keep the ozeki rank."
+    ],
+    "ozeki_run": [
+      "%SHIKONA% has strung together %N% consecutive double-digit win totals — the ozeki conversation is no longer premature.",
+      "Another double-digit score and the case becomes undeniable: %SHIKONA% now has %N% in a row.",
+      "The promotion math has begun: %SHIKONA% posted a %N%th straight double-digit winning record."
+    ],
+    "record_watch": [
+      "%SHIKONA% completes a blistering rise — makuuchi in only his %N%th tournament as a professional.",
+      "Barely %N% tournaments into a professional career, %SHIKONA% is already a top-division man.",
+      "The new sheet confirms it: %SHIKONA% reached makuuchi in his %N%th tournament, a rarefied climb."
+    ],
+    "career_high_risers": [
+      "%SHIKONA% rises to a career-best %NEWRANK% — uncharted territory on the new sheet.",
+      "Never higher: %SHIKONA% climbs to %NEWRANK%, the best rank of his career.",
+      "The climb continues for %SHIKONA%, now at a career-high %NEWRANK%."
+    ],
+    "dark_horse_return": [
+      "%SHIKONA% is back in %TIER% after %N% tournaments away — the long climb is complete.",
+      "After %N% basho in the wilderness, %SHIKONA% returns to %TIER%.",
+      "The comeback is real: %SHIKONA% re-enters %TIER% following a %N%-tournament absence."
+    ],
+    "debutants": [
+      "%SHIKONA% makes a long-awaited makuuchi debut — a first taste of the top division.",
+      "A new face in makuuchi: %SHIKONA% earns his first top-division cap.",
+      "The top division welcomes %SHIKONA%, a debutant on the new sheet."
+    ],
+    "plummet_positions": [
+      "%SHIKONA% pays a brutal price — down %N% places on the new sheet.",
+      "No mercy for %SHIKONA%: a %N%-place plunge, the steepest fall on the sheet.",
+      "The sheet shows no sentiment — %SHIKONA% drops a full %N% positions."
+    ],
+    "plummet_division_exit": [
+      "%N% losses proved too much to survive — %SHIKONA% tumbles out of the division.",
+      "%SHIKONA%'s %N%-loss collapse ends the stay at this level — demotion was unavoidable.",
+      "The fall is official: %SHIKONA% drops out of the division after a %N%-loss tournament."
+    ],
+    "lucky_escape": [
+      "%SHIKONA% survives despite %N% losses — fortune favored him on the new sheet.",
+      "A reprieve for %SHIKONA%: %N% losses but no great fall. He knows how lucky he is.",
+      "Somehow, %SHIKONA% holds his ground after a %N%-loss tournament — the math broke his way."
+    ],
+    "physique_drift_gain": [
+      "%SHIKONA% has added %N%kg since last tournament — the scale tells its own story.",
+      "The weight is going on: %SHIKONA% is %N%kg heavier than he was last basho."
+    ],
+    "physique_drift_loss": [
+      "%SHIKONA% is %N%kg lighter than last tournament — a visibly leaner frame.",
+      "Down %N%kg on the scale, %SHIKONA% arrives in changed shape."
+    ],
+    "physique_heaviest": [
+      "At %N%kg, %SHIKONA% is the heaviest man in the paid ranks.",
+      "The scales top out at %SHIKONA% — %N%kg, the heaviest sekitori on the sheet."
+    ],
+    "physique_heaviest_tie": [
+      "At %N%kg, %SHIKONA% ties with %OTHER% as the heaviest man in the paid ranks.",
+      "%SHIKONA% and %OTHER% share the title of heaviest sekitori at %N%kg apiece."
+    ],
+    "physique_lightest": [
+      "At just %N%kg, %SHIKONA% remains the lightest man in the paid ranks.",
+      "%SHIKONA% gives away size to everyone — %N%kg, the lightest sekitori on the sheet."
+    ],
+    "physique_lightest_tie": [
+      "At just %N%kg, %SHIKONA% ties with %OTHER% as the lightest in the paid ranks.",
+      "%SHIKONA% and %OTHER% share the lightest frame in the paid ranks at %N%kg."
+    ],
+    "physique_tallest": [
+      "%SHIKONA% towers over the paid ranks at %N%cm.",
+      "The tallest sekitori on the sheet is %SHIKONA% at %N%cm."
+    ],
+    "physique_tallest_tie": [
+      "At %N%cm, %SHIKONA% ties with %OTHER% as the tallest in the paid ranks.",
+      "%SHIKONA% and %OTHER% stand level as the tallest sekitori at %N%cm."
+    ],
+    "nationality_milestone": [
+      "%SHIKONA% is only the %ORDINAL% rikishi from %NATIONALITY% to reach makuuchi.",
+      "A milestone for %NATIONALITY% sumo: %SHIKONA% becomes the %ORDINAL% man from his homeland in the top division.",
+      "The flag of %NATIONALITY% rises over makuuchi again — %SHIKONA% is the %ORDINAL% to get there."
+    ],
+    "stable_production": [
+      "%HEYA% stable celebrates a makuuchi debutant for the %ORDINAL% consecutive tournament — the production line is humming.",
+      "Another one through the %HEYA% pipeline: a top-division debutant for the %ORDINAL% straight basho.",
+      "The %HEYA% stable system is bearing fruit — %ORDINAL% consecutive tournaments with a new makuuchi man."
+    ]
   }
 }

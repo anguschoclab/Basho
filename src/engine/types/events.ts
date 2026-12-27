@@ -106,6 +106,7 @@ export type EventCategory =
   | "ai_plan_change" // AI strategic plan change events
   | "ai_rival_posture" // AI rival posture / intelligence events
   | "banzuke_committee" // Banzuke committee deliberation events
+  | "banzuke_digest" // Banzuke-day analysis digest events
   | "misc" // Miscellaneous events
   | "culture"; // Uranai, ritual, birthday, and observance events
 

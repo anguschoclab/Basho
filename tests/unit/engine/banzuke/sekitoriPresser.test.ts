@@ -108,4 +108,65 @@ describe("emitSekitoriPresser — W AA11", () => {
       .join("\n");
     expect(text).toMatch(/Brofuji|sibling|brother/i);
   });
+
+  it("emits brother_pace with the exact sekitoriDebutBashoCount — not the window-capped careerHistory length (W AB0)", () => {
+    const bro = createRikishiFixture("sib1", {
+      division: "juryo",
+      shikona: "Brofuji",
+      sekitoriDebutBashoCount: 11,
+    });
+    const r = createRikishiFixture("r1", { division: "juryo", siblingIds: ["sib1"] });
+    const world = createWorldFixture({
+      rikishi: new Map([
+        ["r1", r],
+        ["sib1", bro],
+      ]),
+    });
+    const text = (run(world)[0].data!.narrative as { text: string }[])
+      .map((l) => l.text)
+      .join("\n");
+    expect(text).toMatch(/11 basho|took 11/);
+  });
+
+  it("suppresses brother_pace entirely when the sibling's debut count is absent — never a wrong number", () => {
+    const bro = createRikishiFixture("sib1", {
+      division: "juryo",
+      shikona: "Brofuji",
+      careerHistory: [
+        {
+          id: "c1",
+          bashoId: "hatsu-2025",
+          month: 1,
+          bashoName: "hatsu",
+          year: 2025,
+          isYusho: false,
+          isJunYusho: false,
+          division: "juryo",
+          wins: 8,
+          losses: 7,
+          absences: 0,
+          rank: "juryo",
+          rankNumber: 10,
+          side: "east",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 140,
+          momentum: 0,
+        },
+      ],
+    });
+    const r = createRikishiFixture("r1", { division: "juryo", siblingIds: ["sib1"] });
+    const world = createWorldFixture({
+      rikishi: new Map([
+        ["r1", r],
+        ["sib1", bro],
+      ]),
+    });
+    const text = (run(world)[0].data!.narrative as { text: string }[])
+      .map((l) => l.text)
+      .join("\n");
+    // sibling_pair line still fires, but the pace comparison must not —
+    // careerHistory length is window-capped at 6 and would be a wrong number.
+    expect(text).toMatch(/Brofuji/);
+    expect(text).not.toMatch(/took \d+ basho|\d+ basho to get here/);
+  });
 });

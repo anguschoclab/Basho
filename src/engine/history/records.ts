@@ -88,6 +88,81 @@ function updateLeaderboard(
 }
 
 /**
+ * W AB2 — ascending variant of updateLeaderboard for fewer-is-better boards
+ * (fastest-rise). Keeps the 10 SMALLEST values, list ordered ascending.
+ * Same-rikishi re-insertion at an equal-or-worse value is a no-op, so
+ * immutable write-once inputs re-attempted every basho never duplicate.
+ */
+function updateLeaderboardAscending(
+  list: RecordEntry[],
+  rikishi: Rikishi,
+  value: number,
+  year: number,
+  month: number
+) {
+  if (value <= 0) return;
+
+  const len = list.length;
+  // fast path bailout — cannot displace the worst-kept entry.
+  if (len === 10 && value >= list[9].value) {
+    return;
+  }
+
+  let existingIndex = -1;
+  for (let i = len - 1; i >= 0; i--) {
+    if (list[i].rikishiId === rikishi.id) {
+      existingIndex = i;
+      break;
+    }
+  }
+
+  if (existingIndex !== -1) {
+    // Ascending improvement means a SMALLER value; equal-or-larger is a no-op.
+    if (value >= list[existingIndex].value) {
+      return;
+    }
+    const item = { ...list[existingIndex], value };
+    if (item.achievedDate) {
+      item.achievedDate = { ...item.achievedDate, year, month };
+    }
+    // Bubble down toward the front (ascending order).
+    let curr = existingIndex;
+    while (curr > 0 && list[curr - 1].value > value) {
+      list[curr] = list[curr - 1];
+      curr--;
+    }
+    list[curr] = item;
+    return;
+  }
+
+  // Find insertion point — first position whose kept value is larger.
+  let insertAt = 0;
+  while (insertAt < len && value >= list[insertAt].value) {
+    insertAt++;
+  }
+
+  const newItem = {
+    rikishiId: rikishi.id,
+    shikona: rikishi.shikona,
+    value,
+    achievedDate: { year, month },
+  };
+
+  if (len < 10) {
+    list.push(newItem);
+    for (let i = len; i > insertAt; i--) {
+      list[i] = list[i - 1];
+    }
+    list[insertAt] = newItem;
+  } else {
+    for (let i = 9; i > insertAt; i--) {
+      list[i] = list[i - 1];
+    }
+    list[insertAt] = newItem;
+  }
+}
+
+/**
  * Called at the end of every tournament to incrementally update records.
  * Returns StateImpact describing records updates instead of mutating state directly.
  */
@@ -112,6 +187,7 @@ export function onBashoEnded(world: WorldState): StateImpact {
     consecutiveAppearances: [...(b.consecutiveAppearances ?? [])],
     kinboshiConceded: [...(b.kinboshiConceded ?? [])],
     oldestMakuuchiKachiKoshi: [...(b.oldestMakuuchiKachiKoshi ?? [])],
+    fewestBashoToMakuuchi: [...(b.fewestBashoToMakuuchi ?? [])],
     mostWinsInYear: [...(b.mostWinsInYear ?? [])],
   });
   const updatedRecords = {
@@ -217,6 +293,26 @@ function updateRikishiBoards(
     const age = year - rikishi.birthYear;
     if (age > 0) both("oldestMakuuchiKachiKoshi", age);
   }
+
+  // W AB2 — fastest-rise board: the write-once debut count, ascending.
+  // Re-attempted every basho; the equal-value no-op guard inside
+  // updateLeaderboardAscending keeps this idempotent.
+  if (rikishi.makuuchiDebutBashoCount !== undefined) {
+    updateLeaderboardAscending(
+      updatedRecords.allTime.fewestBashoToMakuuchi,
+      rikishi,
+      rikishi.makuuchiDebutBashoCount,
+      year,
+      month
+    );
+    updateLeaderboardAscending(
+      updatedRecords.active.fewestBashoToMakuuchi,
+      rikishi,
+      rikishi.makuuchiDebutBashoCount,
+      year,
+      month
+    );
+  }
 }
 
 /**
@@ -253,6 +349,7 @@ export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact 
     consecutiveAppearances: [...(b.consecutiveAppearances ?? [])],
     kinboshiConceded: [...(b.kinboshiConceded ?? [])],
     oldestMakuuchiKachiKoshi: [...(b.oldestMakuuchiKachiKoshi ?? [])],
+    fewestBashoToMakuuchi: [...(b.fewestBashoToMakuuchi ?? [])],
     mostWinsInYear: [...(b.mostWinsInYear ?? [])],
   });
   const updatedRecords = {
@@ -273,6 +370,7 @@ export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact 
     updatedRecords.active.kinboshiConceded,
     updatedRecords.active.oldestMakuuchiKachiKoshi,
     updatedRecords.active.mostWinsInYear,
+    updatedRecords.active.fewestBashoToMakuuchi,
   ]) {
     removeActiveRecord(board, rikishiId);
   }
@@ -313,6 +411,7 @@ export function createDefaultRecords(): WorldRecords {
     consecutiveAppearances: [],
     kinboshiConceded: [],
     oldestMakuuchiKachiKoshi: [],
+    fewestBashoToMakuuchi: [],
     mostWinsInYear: [],
   });
   return { allTime: boards(), active: boards() };
