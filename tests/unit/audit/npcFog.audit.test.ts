@@ -57,4 +57,32 @@ describe("NPC-fog audit — hidden talent truth never reaches agent decisions or
   it("no .talentSeed / .potentialStats / .potential. reads in npc/**, presenters/**, components/**", () => {
     expect(violations()).toEqual([]);
   });
+
+  // L4A extension — NPC scouting/recruitment visibility: the recruitment
+  // decision surface lives in engine/generation (outside the audited dirs,
+  // which exempt world-physics code that legitimately reads hidden truth),
+  // but these specific files implement AGENT DECISIONS — bidding,
+  // attention-portfolio ranking, mission coverage assessment. They must
+  // evaluate candidates through the identical perceived* fog channel the
+  // player's UI reads. World-physics materialization (hidden truth) belongs
+  // in the pool-maintenance/rookie-factory modules, not here.
+  it("NPC recruitment decision files in engine/generation read only the fog channel", () => {
+    const DECISION_FILES = [
+      join(SRC, "engine", "generation", "TalentPoolNPCRecruitment.ts"),
+      join(SRC, "engine", "npc", "cognition", "scoutMissionCognition.ts"),
+    ];
+    const hits: string[] = [];
+    for (const file of DECISION_FILES) {
+      const src = readFileSync(file, "utf8");
+      src.split("\n").forEach((line, i) => {
+        for (const re of FORBIDDEN) {
+          if (re.test(line)) {
+            hits.push(`${normalizePathSlashes(file)}:${i + 1}  ${line.trim().slice(0, 100)}`);
+            break;
+          }
+        }
+      });
+    }
+    expect(hits).toEqual([]);
+  });
 });

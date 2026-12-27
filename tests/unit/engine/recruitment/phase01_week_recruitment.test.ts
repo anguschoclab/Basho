@@ -91,10 +91,14 @@ function buildWorldWithPool(opts: {
 }
 
 describe("phase01_week_recruitment — controller-driven replacement", () => {
-  it("recruits outside interim when active < live population target (above 800)", () => {
-    // 34 heyas = 1 player + 33 NPC → live target 990; active 900 > 800 threshold → gap 90
+  it("recruits when population is catastrophic (< 90% of live target)", () => {
+    // L4A organic/backfill separation: the weekly controller backstop fires
+    // ONLY in catastrophe — 800/990 = 80.8% of the live target is clearly
+    // below the 90% catastrophic line, so backfill signings must occur.
+    // (The pre-L4A version of this test pinned 900/990 = 90.9%, which is
+    // now correctly organic-only territory — the inversion this lane killed.)
     const world = buildWorldWithPool({
-      activeCount: 900,
+      activeCount: 800,
       populationTarget: 1000,
       visibleCandidates: 50,
       heyaCount: 34,
@@ -102,7 +106,7 @@ describe("phase01_week_recruitment — controller-driven replacement", () => {
     });
 
     const before = world.activeRikishiIds.size;
-    expect(before).toBe(900);
+    expect(before).toBe(800);
     expect(world.cyclePhase).toBe("pre_basho");
 
     const impact = phase01_week_recruitment(world);

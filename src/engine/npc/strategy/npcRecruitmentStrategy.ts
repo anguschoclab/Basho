@@ -5,6 +5,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import { MONTHS_PER_YEAR } from "@/constants/engine/calendar";
+import { rosterTargetBandOf } from "@/engine/npc/cognition/policyProfile";
 import {
   buildFinanceAssessment,
   L1_INTERIM_RESERVE_TARGET_MONTHS,
@@ -14,16 +15,11 @@ import {
   RECRUITMENT_AMBITION_THRESHOLD_RISK,
   RECRUITMENT_RISK_THRESHOLD_RISK,
   RECRUITMENT_RISK_TAKER_BONUS,
-  RECRUITMENT_AMBITION_THRESHOLD_SIZE,
-  RECRUITMENT_AMBITIOUS_SIZE_BONUS,
-  RECRUITMENT_TRADITION_THRESHOLD_SIZE,
-  RECRUITMENT_TRADITIONALIST_SIZE_BONUS,
   RECRUITMENT_BASE_MULTIPLIER,
   RECRUITMENT_SPITE_PREMIUM_MULTIPLIER,
   RECRUITMENT_MIN_BID,
 } from "@/constants/engine/economy";
 import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
-import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 interface RecruitmentStrategy {
   evaluateVacancies: (
@@ -86,14 +82,13 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
     const freezeWeeks = heya.welfareState?.sanctions?.recruitmentFreezeWeeks ?? 0;
     if (freezeWeeks > 0) return { impact: builder.build(), count: 0 };
 
-    // Organic appetite aims at the stable's own roster target (real-2026
-    // per-heya size), nudged by personality — ambitious masters overreach,
-    // traditionalist masters carry a couple extra deshi.
-    let targetSize = getHeyaRosterTarget(heya);
-    if (oyakata.traits.starBias > RECRUITMENT_AMBITION_THRESHOLD_SIZE)
-      targetSize += RECRUITMENT_AMBITIOUS_SIZE_BONUS;
-    if (oyakata.traits.identityRigidity > RECRUITMENT_TRADITION_THRESHOLD_SIZE)
-      targetSize += RECRUITMENT_TRADITIONALIST_SIZE_BONUS;
+    // L4A — organic appetite is the TRAIT-DERIVED roster target (C4 band
+    // midpoint over the archetype band, pipeline/star-bias shifted), not the
+    // structural capacity ceiling: the band is what the manager actually
+    // wants. Prospect hoarders inflate the target — quirk reachability.
+    const band = rosterTargetBandOf(oyakata.archetype, oyakata.traits);
+    let targetSize = Math.round((band.lo + band.hi) / 2);
+    if (oyakata.quirks?.includes("prospect_hoarder")) targetSize += 2;
 
     const currentSize = (heya.rikishiIds ?? []).length;
 

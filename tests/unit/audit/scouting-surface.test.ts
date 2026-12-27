@@ -36,16 +36,32 @@ describe("FogOfWarService — reachability", () => {
   });
 });
 
-describe("NPC ScoutingWorker — weekly decision wiring", () => {
-  it("spawnScoutingWorker is imported and called by weekly workers module", () => {
-    const weekly = readSrcFile("engine/npc/weekly/workers.ts");
-    expect(weekly).toContain("spawnScoutingWorker");
-    expect(weekly).toMatch(/spawnScoutingWorker\s*\(/);
+describe("NPC scout missions — canonical cognition wiring (L4A)", () => {
+  // The write-only npcScoutingPriorities channel and its ScoutingWorker are
+  // extinct. The real scouting surface is mission dispatch: evaluation in
+  // the weekly agent layer, a dispatch_scout intent through kernel
+  // arbitration, and canonical sendScout execution.
+  it("evaluateScoutMissionDispatch is called by the weekly agent layer", () => {
+    const agents = readSrcFile("engine/npc/weekly/agents.ts");
+    expect(agents).toContain("evaluateScoutMissionDispatch");
+    expect(agents).toMatch(/evaluateScoutMissionDispatch\s*\(/);
   });
 
-  it("spawnScoutingWorker is exported from npcAIWorkers.ts", () => {
+  it("dispatch_scout intents are produced for kernel arbitration", () => {
+    const producers = readSrcFile("engine/npc/cognition/intentProducers.ts");
+    expect(producers).toContain('"dispatch_scout"');
+  });
+
+  it("selected scout intents execute through the canonical sendScout path", () => {
+    const execution = readSrcFile("engine/npc/execution.ts");
+    expect(execution).toContain("sendScout");
+  });
+
+  it("the write-only npcScoutingPriorities channel stays extinct", () => {
+    const world = readSrcFile("engine/types/world.ts");
+    expect(world).not.toContain("npcScoutingPriorities");
     const workers = readSrcFile("engine/npc/npcAIWorkers.ts");
-    expect(workers).toContain("export function spawnScoutingWorker");
+    expect(workers).not.toContain("spawnScoutingWorker");
   });
 });
 

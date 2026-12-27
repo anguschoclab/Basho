@@ -7,7 +7,6 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
   "trainingIntensity": "punishing",
   "trainingFocus": "speed",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
@@ -15,7 +14,6 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "[Training Worker] Oyakata's emotional state is driving punishing demands on the roster.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 6,600,000 reserve target",
@@ -32,13 +30,141 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
-    "[Culture Agent] No rikishi available for cultural observance"
+    "[Culture Agent] No rikishi available for cultural observance",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (14) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture"
   ],
   "mood": "furious",
   "impact": {
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-fury",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -48,7 +174,22 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -92,7 +233,8 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -107,7 +249,6 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
   "trainingIntensity": "balanced",
   "trainingFocus": "speed",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
@@ -115,7 +256,6 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 6,600,000 reserve target",
@@ -132,13 +272,141 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
-    "[Culture Agent] No rikishi available for cultural observance"
+    "[Culture Agent] No rikishi available for cultural observance",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (14) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture"
   ],
   "mood": "content",
   "impact": {
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -148,7 +416,22 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -192,7 +475,8 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -207,15 +491,13 @@ exports[`makeNPCWeeklyDecision — golden master > heya without oyakata → work
   "trainingIntensity": "balanced",
   "trainingFocus": "technique",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Developing roster — building technique fundamentals",
-    "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting"
+    "[Recovery Worker] Healthy roster — minimal recovery allocation"
   ],
   "mood": "content",
   "impact": {
@@ -234,7 +516,6 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
   "trainingIntensity": "conservative",
   "trainingFocus": "speed",
   "recovery": "high",
-  "scoutingPriority": "aggressive",
   "individualProtects": [
     "r-hr1",
     "r-hr2",
@@ -247,7 +528,6 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "[Training Worker] Stabilizing the roster — 4 wrestlers worn/fragile; reducing intensity to prevent injuries.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Critical health situation — maximum recovery",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Personnel Worker] Protecting 4 wrestler(s) due to health concerns",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
@@ -265,13 +545,141 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "[Narrative Agent] Top rikishi: 4, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
-    "[Culture Agent] No canonical person identity available for the roster"
+    "[Culture Agent] No canonical person identity available for the roster",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (10) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture"
   ],
   "mood": "content",
   "impact": {
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -281,7 +689,22 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -325,7 +748,8 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -340,7 +764,6 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
   "trainingIntensity": "balanced",
   "trainingFocus": "speed",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [
     "r-kad"
   ],
@@ -350,7 +773,6 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 9,474,000 reserve target",
@@ -368,6 +790,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
     "[Culture Agent] No canonical person identity available for the roster",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (13) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture",
     "[PromotionAwareness] Kadoban is Kadoban — added to protect list"
   ],
   "mood": "content",
@@ -375,6 +798,133 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -384,7 +934,22 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -428,7 +993,8 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -443,15 +1009,13 @@ exports[`makeNPCWeeklyDecision — golden master > missing heya → minimal deci
   "trainingIntensity": "balanced",
   "trainingFocus": "technique",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Developing roster — building technique fundamentals",
-    "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting"
+    "[Recovery Worker] Healthy roster — minimal recovery allocation"
   ],
   "mood": "content",
   "impact": {
@@ -470,7 +1034,6 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
   "trainingIntensity": "intensive",
   "trainingFocus": "speed",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [
     "r-oz"
@@ -482,7 +1045,6 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 9,474,000 reserve target",
@@ -500,6 +1062,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
     "[Culture Agent] No canonical person identity available for the roster",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (13) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture",
     "[PromotionAwareness] Ozeki in stable — raised training intensity to 'intensive' for Yokozuna run",
     "[PromotionAwareness] Ozesho is Ozeki — added to push list for Yokozuna run"
   ],
@@ -509,6 +1072,133 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
+    },
     "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
@@ -517,7 +1207,22 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -561,7 +1266,8 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -576,7 +1282,6 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
   "trainingIntensity": "balanced",
   "trainingFocus": "speed",
   "recovery": "low",
-  "scoutingPriority": "aggressive",
   "individualProtects": [],
   "individualDevelops": [
     "r-sek",
@@ -587,7 +1292,6 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 10,248,000 reserve target",
@@ -604,13 +1308,141 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "[Narrative Agent] Top rikishi: 2, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
-    "[Culture Agent] No canonical person identity available for the roster"
+    "[Culture Agent] No canonical person identity available for the roster",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (12) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture"
   ],
   "mood": "content",
   "impact": {
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -620,7 +1452,22 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -664,7 +1511,8 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }
@@ -679,7 +1527,6 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
   "trainingIntensity": "balanced",
   "trainingFocus": "speed",
   "recovery": "high",
-  "scoutingPriority": "aggressive",
   "individualProtects": [
     "r-yoko"
   ],
@@ -689,7 +1536,6 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Elevated welfare concern — high recovery",
-    "[Scouting Worker] Roster needs rebuilding — aggressive scouting",
     "[Finance Agent] Balanced financial approach",
     "[Finance Agent] Conservative stance or no market available - skipping myoseki",
     "[Finance Agent] Maintaining 10,524,000 reserve target",
@@ -707,6 +1553,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
     "[Culture Agent] No canonical person identity available for the roster",
+    "[Staff] Recruitment pipeline unmanned: vacancy projection (13) outruns visible supply (0) with no scout employed; Amateur pools are unscouted — no reliable intake picture",
     "[PromotionAwareness] Yokoyama has 2 YDC warning(s) — added to protect list"
   ],
   "mood": "content",
@@ -714,6 +1561,133 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "metadata": {
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
+    },
+    "entities": {
+      "heyaUpdates": {
+        "__map": [
+          [
+            "heya-1",
+            {
+              "funds": 499500000,
+              "staffIds": [
+                "ST-B751EA3B"
+              ],
+              "staffHireSeq": 1
+            }
+          ]
+        ]
+      },
+      "oyakataUpdates": {
+        "__map": [
+          [
+            "oya-1",
+            {
+              "memory": {
+                "observations": [],
+                "coreDirectives": [
+                  "Maintain the excellence of stable",
+                  "Prioritize strategist values"
+                ],
+                "lastConsolidationTick": 6,
+                "planHistory": [],
+                "decisionHistory": [],
+                "opponentModels": {},
+                "lastExecutedAt": {
+                  "staff": 6
+                }
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "collections": {
+      "staffToAdd": [
+        {
+          "id": "ST-B751EA3B",
+          "heyaId": "heya-1",
+          "name": "Staff Member 951",
+          "role": "scout",
+          "age": 57,
+          "careerPhase": "declining",
+          "reputationBand": "renowned",
+          "loyaltyBand": "wavering",
+          "competenceBands": {
+            "primary": "dominant"
+          },
+          "fatigue": 9,
+          "morale": 95,
+          "scandalExposure": 3,
+          "yearsAtBeya": 29,
+          "priorAffiliations": [],
+          "avatarConfig": {
+            "version": 2,
+            "seed": "ST-B751EA3B",
+            "role": "staff",
+            "headShape": "broad",
+            "eyes": "narrow",
+            "brows": "arched",
+            "browThickness": 2,
+            "nose": "broad",
+            "mouth": "neutral",
+            "ears": "medium",
+            "skinTone": "#E8B89D",
+            "hairColor": "#1a1a1a",
+            "mark": "none",
+            "facialHair": "none"
+          },
+          "successorEligible": false,
+          "personId": "person:staff:ST-B751EA3B"
+        }
+      ]
+    },
+    "personIdentityUpserts": {
+      "__map": [
+        [
+          "person:staff:ST-B751EA3B",
+          {
+            "id": "person:staff:ST-B751EA3B",
+            "birthDate": {
+              "year": 1969,
+              "month": 6,
+              "day": 8
+            },
+            "birthTime": {
+              "precision": "exact",
+              "hour": 11,
+              "minute": 46
+            },
+            "birthPlace": {
+              "country": "Japan",
+              "region": "Oita",
+              "timeZoneOffsetMinutes": 540,
+              "precision": "region",
+              "weight": 14
+            },
+            "birthPlacePrecision": "region",
+            "sex": "unspecified",
+            "bloodType": "A",
+            "culturalProfile": {
+              "belief": {
+                "eto": 14,
+                "nineStarKi": 36,
+                "fourPillars": 83,
+                "western": 30,
+                "sukuyo": 1,
+                "rokuyo": 33,
+                "yakudoshi": 40,
+                "omikuji": 63,
+                "bloodType": 90
+              },
+              "ritualAffinity": 23,
+              "omenSensitivity": 84,
+              "reassuranceResponse": 0,
+              "socialConformity": 97
+            },
+            "provenance": "generated"
+          }
+        ]
+      ]
     },
     "recruitmentUpdates": {
       "npcBidPolicies": {
@@ -723,7 +1697,22 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
           "bidStrategy": "conservative"
         }
       }
-    }
+    },
+    "events": [
+      {
+        "type": "NPC_MANAGER_DECISION",
+        "category": "ai_decision",
+        "data": {
+          "heyaId": "heya-1",
+          "category": "strategy",
+          "decision": "Hired new staff",
+          "domain": "staff",
+          "executed": true,
+          "archetype": "strategist"
+        },
+        "heyaId": "heya-1"
+      }
+    ]
   },
   "agentDecisions": {
     "finance": {
@@ -767,7 +1756,8 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
       "shouldAct": false
     },
     "infrastructure": {
-      "shouldHireStaff": false,
+      "shouldHireStaff": true,
+      "staffRole": "scout",
       "shouldBuildAcademy": false,
       "shouldUpgradeAcademy": false
     }

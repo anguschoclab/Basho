@@ -81,6 +81,20 @@ async function main(): Promise<void> {
     runPipeline(world, offSeasonPipeline);
   }, REPS);
 
+  // L4A — recruitment-scan isolation: the attention-portfolio cap (≤8
+  // candidates evaluated per heya per week, replacing the every-visible-
+  // candidate scan) lives in this phase. The lane spec's perf gate targets
+  // it directly; measured tree-vs-tree since the L0 artifact predates the
+  // metric.
+  const recruitmentPhase = offSeasonPipeline.find((p) =>
+    (p.name ?? "").includes("phase01_week_recruitment")
+  );
+  const recruitmentWeekly = recruitmentPhase
+    ? timeRepeated(() => {
+        runPipeline(world, [recruitmentPhase]);
+      }, REPS)
+    : null;
+
   // --- Monthly NPC stack ----------------------------------------------------
   // Direct call — returns a StateImpact, world unchanged (measurement-only).
   const monthlyNpc = timeRepeated(() => {
@@ -113,6 +127,7 @@ async function main(): Promise<void> {
     },
     timings: {
       phase01_week_npc_ai: npcWeekly,
+      phase01_week_recruitment: recruitmentWeekly,
       offSeasonWeeklyPipelineFull: fullWeekly,
       bashoWeeklyPipelineFull: bashoWeekly,
       tickMonthlyNPC: monthlyNpc,
@@ -128,6 +143,9 @@ async function main(): Promise<void> {
   writeFileSync(outPath, JSON.stringify(artifact, null, 2));
 
   console.log(`\nphase01_week_npc_ai:       mean ${npcWeekly.meanMs.toFixed(1)}ms  min ${npcWeekly.minMs.toFixed(1)}ms`);
+  if (recruitmentWeekly) {
+    console.log(`phase01_week_recruitment:  mean ${recruitmentWeekly.meanMs.toFixed(1)}ms  min ${recruitmentWeekly.minMs.toFixed(1)}ms`);
+  }
   console.log(`offSeason weekly pipeline: mean ${fullWeekly.meanMs.toFixed(1)}ms  min ${fullWeekly.minMs.toFixed(1)}ms`);
   console.log(`basho weekly pipeline:     mean ${bashoWeekly.meanMs.toFixed(1)}ms  min ${bashoWeekly.minMs.toFixed(1)}ms`);
   console.log(`tickMonthlyNPC:            mean ${monthlyNpc.meanMs.toFixed(1)}ms  min ${monthlyNpc.minMs.toFixed(1)}ms`);

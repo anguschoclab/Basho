@@ -87,7 +87,6 @@ function makeInput(): Parameters<typeof applyPlanConstraints>[1] {
   };
   return {
     trainingProposal,
-    scoutingProposal,
     personnelProposal,
     financeResult,
     governanceResult,
@@ -162,16 +161,15 @@ describe("applyPlanConstraints", () => {
     expect(input.agentDecisions.rivalry.escalateRivalry).toBe(false);
   });
 
-  it("boosts scouting and bidding for recruitment_blitz", () => {
+  it("authorizes bidding for recruitment_blitz", () => {
     const input = makeInput();
-    input.scoutingProposal.priority = "passive";
     input.recruitmentResult.shouldBid = false;
     const plan = makePlan({
       planId: "recruitment_blitz",
       constraints: [],
     });
     applyPlanConstraints(plan, input, 8, []);
-    expect(input.scoutingProposal.priority).toBe("active");
+    // L4A: scouting-priority mutation extinct — bid authorization remains.
     expect(input.recruitmentResult.shouldBid).toBe(true);
     expect(input.agentDecisions.recruitment.shouldBid).toBe(true);
   });
@@ -185,7 +183,6 @@ describe("coordinateDecision", () => {
       trainingIntensity: "punishing",
       trainingFocus: "neutral",
       recovery: "normal",
-      scoutingPriority: "none",
       individualProtects: [],
       individualDevelops: [],
       individualPushes: [],

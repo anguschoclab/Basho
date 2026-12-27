@@ -131,9 +131,6 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
     absorbSegmentChannels(overlay, impact);
   };
 
-  const scoutingMap: Record<Id, "none" | "passive" | "active" | "aggressive"> = {
-    ...(world.recruitment.npcScoutingPriorities || {}),
-  };
   const leaguePerception = buildLeaguePerception(world);
 
   const allNpcHeyas = getNPCHeyas(world);
@@ -188,7 +185,6 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
         crisisTriggerActive,
         agencyRequests,
         resolvedRequestIds,
-        scoutingMap,
         sparringMap,
         builder,
         mergeAbsorb
@@ -217,7 +213,6 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
     },
   });
 
-  builder.updateRecruitment({ npcScoutingPriorities: scoutingMap });
 
   return builder.build();
 }
@@ -239,7 +234,6 @@ function processReviewingHeya(
   crisisTriggerActive: boolean,
   agencyRequests: RikishiRequest[],
   resolvedRequestIds: Set<string>,
-  scoutingMap: Record<Id, "none" | "passive" | "active" | "aggressive">,
   sparringMap: Map<Id, SparringState>,
   builder: ReturnType<typeof createImpactBuilder>,
   mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void
@@ -283,7 +277,6 @@ function processReviewingHeya(
     nextOya,
     currentPlan,
     decision,
-    scoutingMap,
     builder,
     mergeAbsorb
   );
@@ -346,7 +339,6 @@ function runKernelReview(
   // C5 — the cognition kernel arbitrates the evaluators' flagged decisions
   // as ONE portfolio: nothing executes unless selected.
   const incumbentIntensity = world.training?.heyaStates?.get(heya.id)?.activeProfile?.intensity;
-  const incumbentScouting = world.recruitment.npcScoutingPriorities?.[heya.id];
   const incumbentBidPolicy = world.recruitment.npcBidPolicies?.[heya.id];
   const review = arbitrateWeeklyReview({
     world: overlay,
@@ -357,13 +349,11 @@ function runKernelReview(
     cadence,
     policy,
     incumbentIntensity,
-    incumbentScouting,
     incumbentBidPolicy,
     injuredShare,
   });
   // Posture persistence: unselected posture intents mean no change.
   decision.trainingIntensity = review.trainingIntensity;
-  decision.scoutingPriority = review.scoutingPriority;
 
   applyNPCDecisionPure(world, builder, decision);
 
@@ -634,11 +624,6 @@ function applyMetaAdaptation(
   if (adaptation.recoveryOverride) {
     decision.recovery = adaptation.recoveryOverride;
   }
-  if (adaptation.scoutingBoost && decision.scoutingPriority !== "aggressive") {
-    const ladder = ["none", "passive", "active", "aggressive"] as const;
-    const idx = ladder.indexOf(decision.scoutingPriority);
-    decision.scoutingPriority = ladder[Math.min(idx + 1, ladder.length - 1)];
-  }
   nextOya.memory = {
     ...(nextOya.memory ?? getMemory(nextOya, world.week)),
     metaAdaptation: metaAdaptState,
@@ -778,7 +763,6 @@ function applyPostDecisionBookkeeping(
   nextOya: Oyakata,
   currentPlan: AIPlan | undefined,
   decision: NPCWeeklyDecision,
-  scoutingMap: Record<Id, "none" | "passive" | "active" | "aggressive">,
   builder: ReturnType<typeof createImpactBuilder>,
   mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void
 ): void {
@@ -787,7 +771,7 @@ function applyPostDecisionBookkeeping(
       nextOya.memory ?? getMemory(nextOya, world.week),
       world.year,
       world.week,
-      `Plan ${currentPlan.planId}: intensity ${decision.trainingIntensity}, scouting ${decision.scoutingPriority}`,
+      `Plan ${currentPlan.planId}: intensity ${decision.trainingIntensity}`,
       currentPlan.planId,
       planPrimaryMetricOrdinal(world, heya.id, currentPlan.planId)
     );
@@ -795,7 +779,6 @@ function applyPostDecisionBookkeeping(
 
   const newMood = processOyakataMood(nextOya, decision, heya.id, builder);
   nextOya.mood = newMood;
-  scoutingMap[heya.id] = decision.scoutingPriority;
   collectManagementDecisionEvents(heya.id, decision, builder);
   collectStrategyShiftEvents(heya.id, decision, builder);
 

@@ -1,11 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   spawnTrainingWorker,
-  spawnScoutingWorker,
   spawnPersonnelWorker,
   spawnGlobalWorker,
   type TrainingWorkerContext,
-  type ScoutingWorkerContext,
   type PersonnelWorkerContext,
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
@@ -241,95 +239,6 @@ describe("spawnTrainingWorker", () => {
     expect(result.reasoning[0]).toContain("[Training Worker]");
     expect(result.reasoning[1]).toContain("[Focus Worker]");
     expect(result.reasoning[2]).toContain("[Recovery Worker]");
-  });
-});
-
-// ── spawnScoutingWorker ────────────────────────────────────────────────────
-
-describe("spawnScoutingWorker", () => {
-  it("returns 'none' priority when runway is desperate", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "desperate",
-      rosterSize: 10,
-      rosterStrengthBand: "competitive",
-      ambition: 0.8,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("none");
-    expect(result.reason).toContain("[Scouting Worker]");
-  });
-
-  it("returns 'none' priority when runway is critical", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "critical",
-      rosterSize: 10,
-      rosterStrengthBand: "competitive",
-      ambition: 0.8,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("none");
-  });
-
-  it("returns 'aggressive' when roster is small", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "comfortable",
-      rosterSize: 3,
-      rosterStrengthBand: "competitive",
-      ambition: 0.5,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("aggressive");
-  });
-
-  it("returns 'aggressive' when roster strength is weak", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "comfortable",
-      rosterSize: 10,
-      rosterStrengthBand: "weak",
-      ambition: 0.5,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("aggressive");
-  });
-
-  it("returns 'active' when hasSleeperScout is true", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "comfortable",
-      rosterSize: 10,
-      rosterStrengthBand: "competitive",
-      ambition: 0.5,
-      hasSleeperScout: true,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("active");
-  });
-
-  it("returns 'active' when ambition >= 75 and roster not dominant", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "comfortable",
-      rosterSize: 10,
-      rosterStrengthBand: "strong",
-      ambition: 0.8,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("active");
-  });
-
-  it("returns 'passive' when roster is dominant", () => {
-    const ctx: ScoutingWorkerContext = {
-      runwayBand: "comfortable",
-      rosterSize: 15,
-      rosterStrengthBand: "dominant",
-      ambition: 0.5,
-      hasSleeperScout: false,
-    };
-    const result = spawnScoutingWorker(ctx);
-    expect(result.priority).toBe("passive");
   });
 });
 

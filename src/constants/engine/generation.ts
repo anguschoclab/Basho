@@ -1148,6 +1148,23 @@ export const ROSTER_TARGET_BY_STATURE: Record<StatureBand, number> = {
 /** Fallback target for a heya missing `rosterTarget` entirely (≈ league mean). */
 export const DEFAULT_ROSTER_TARGET = 13;
 
+/**
+ * L4A organic/backfill separation (plan-d4440296c7a233a4 §4 L4A): the
+ * system-backfill population backstop fires ONLY when the active population
+ * drops strictly below this ratio of `computePopulationTarget` — everything
+ * above it is organic recruitment that honors each stable's own bid policy.
+ * The backstop exists for catastrophic demographic protection, not as a
+ * weekly force-feed bypass of managerial intent (the pre-L4A inversion).
+ */
+export const POPULATION_BACKFILL_TRIGGER_RATIO = 0.9;
+
+/**
+ * Per-heya rescue floor: a stable below this roster size receives rescue
+ * intake regardless of global demographic health — a skeleton roster is a
+ * local catastrophe even in a healthy league.
+ */
+export const HEYA_RESCUE_ROSTER_FLOOR = 6;
+
 // W AA12 — makushita → juryo (sekitori debut) is the most common real-world
 // rename threshold; it uses its own probability, not the makuuchi base.
 export const SHIKONA_CHANGE_SEKITORI_PROBABILITY = 0.45;

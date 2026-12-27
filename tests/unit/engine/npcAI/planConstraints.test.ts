@@ -13,7 +13,6 @@ describe("applyPlanConstraints", () => {
         recovery: "normal",
         reasoning: [],
       },
-      scoutingProposal: { priority: "passive", reason: "" },
       personnelProposal: {
         protectIds: [],
         individualProtects: [],
@@ -113,7 +112,7 @@ describe("applyPlanConstraints", () => {
     expect(reasoning.some((r) => r.includes("protected development list"))).toBe(true);
   });
 
-  it("boosts scouting and recruitment when active plan is recruitment_blitz", () => {
+  it("authorizes bidding when active plan is recruitment_blitz", () => {
     const input = makeInput();
     const plan: AIPlan = {
       ...makePlan([]),
@@ -122,7 +121,8 @@ describe("applyPlanConstraints", () => {
     };
     const reasoning: string[] = [];
     applyPlanConstraints(plan, input, 8, reasoning);
-    expect(input.scoutingProposal.priority).toBe("active");
+    // L4A: the scouting-priority mutation is extinct with the write-only
+    // channel — the blitz's residual real directive is bid authorization.
     expect(input.recruitmentResult.shouldBid).toBe(true);
     expect(input.agentDecisions.recruitment.shouldBid).toBe(true);
   });

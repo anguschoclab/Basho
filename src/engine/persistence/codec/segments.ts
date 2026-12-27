@@ -181,7 +181,6 @@ export const recruitmentCodec: Codec<Recruitment> = obj<Recruitment>()({
   candidatePool: opt(opaque()),
   activeScoutMissions: opt(arr(opaque())),
   staffCandidatePool: opt(opaque()),
-  npcScoutingPriorities: opt(opaque()),
   npcBidPolicies: opt(opaque()),
   playerKnowledge: opt(opaque()),
   perceptionCache: excluded("derivable perception cache — rebuilt on demand, never persisted"),

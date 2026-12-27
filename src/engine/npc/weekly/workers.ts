@@ -3,12 +3,10 @@ import type { Id } from "@/engine/types/common";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import {
   spawnTrainingWorker,
-  spawnScoutingWorker,
   spawnPersonnelWorker,
   spawnGlobalWorker,
   rpPerception,
   type TrainingWorkerContext,
-  type ScoutingWorkerContext,
   type PersonnelWorkerContext,
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
@@ -17,7 +15,6 @@ import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophySer
 
 export interface WorkerProposals {
   trainingProposal: ReturnType<typeof spawnTrainingWorker>;
-  scoutingProposal: ReturnType<typeof spawnScoutingWorker>;
   personnelProposal: ReturnType<typeof spawnPersonnelWorker>;
   globalProposal: ReturnType<typeof spawnGlobalWorker>;
 }
@@ -51,16 +48,6 @@ export function runWeeklyWorkers(
   const trainingProposal = spawnTrainingWorker(trainingCtx);
   reasoning.push(...trainingProposal.reasoning);
 
-  const scoutingCtx: ScoutingWorkerContext = {
-    runwayBand: perception.runwayBand,
-    rosterSize: perception.rosterSize,
-    rosterStrengthBand: perception.rosterStrengthBand,
-    ambition: persona.traits.starBias,
-    hasSleeperScout: persona.quirks.includes("sleeper_scout"),
-  };
-  const scoutingProposal = spawnScoutingWorker(scoutingCtx);
-  reasoning.push(scoutingProposal.reason);
-
   const personnelCtx: PersonnelWorkerContext = {
     rikishiPerceptions: perception.rikishiPerceptions,
     welfareDiscipline: persona.welfareDiscipline,
@@ -82,5 +69,5 @@ export function runWeeklyWorkers(
   const globalProposal = spawnGlobalWorker(globalCtx);
   reasoning.push(...globalProposal.reasoning);
 
-  return { trainingProposal, scoutingProposal, personnelProposal, globalProposal };
+  return { trainingProposal, personnelProposal, globalProposal };
 }

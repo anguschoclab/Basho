@@ -13,12 +13,10 @@ import {
   decideTrainingIntensity,
   decideTrainingFocus,
   decideRecovery,
-  decideScoutingPriority,
   identifyProtects,
   type TrainingIntensityResult,
   type TrainingFocusResult,
   type RecoveryResult,
-  type ScoutingPriorityResult,
   type ProtectResult,
 } from "@/engine/npc/strategy/NPCStrategyService";
 import { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
@@ -53,19 +51,6 @@ export interface TrainingWorkerResult {
   trainingFocus: TrainingFocus;
   recovery: RecoveryEmphasis;
   reasoning: string[];
-}
-
-export interface ScoutingWorkerContext {
-  runwayBand: string;
-  rosterSize: number;
-  rosterStrengthBand: string;
-  ambition: number;
-  hasSleeperScout: boolean;
-}
-
-export interface ScoutingWorkerResult {
-  priority: "none" | "passive" | "active" | "aggressive";
-  reason: string;
 }
 
 export interface PersonnelWorkerContext {
@@ -134,25 +119,6 @@ export function spawnTrainingWorker(ctx: TrainingWorkerContext): TrainingWorkerR
       `[Focus Worker] ${focus.reason}`,
       `[Recovery Worker] ${recovery.reason}`,
     ],
-  };
-}
-
-/**
- * Worker: Scouting Sub-Agent
- */
-export function spawnScoutingWorker(ctx: ScoutingWorkerContext): ScoutingWorkerResult {
-  const decision: ScoutingPriorityResult = decideScoutingPriority(
-    {
-      runwayBand: ctx.runwayBand,
-      rosterSize: ctx.rosterSize,
-      rosterStrengthBand: ctx.rosterStrengthBand,
-    },
-    ctx.ambition,
-    ctx.hasSleeperScout
-  );
-  return {
-    priority: decision.priority,
-    reason: `[Scouting Worker] ${decision.reason}`,
   };
 }
 

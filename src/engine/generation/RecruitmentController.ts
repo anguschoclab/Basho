@@ -14,7 +14,11 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { DEFAULT_ROSTER_TARGET } from "@/constants/engine/generation";
+import {
+  DEFAULT_ROSTER_TARGET,
+  POPULATION_BACKFILL_TRIGGER_RATIO,
+  HEYA_RESCUE_ROSTER_FLOOR,
+} from "@/constants/engine/generation";
 
 /**
  * The stable's effective roster target: the organic base stamped at
@@ -70,6 +74,46 @@ export function computePopulationTarget(world: WorldState): number {
 export function computeReplacementGap(world: WorldState): number {
   const target = computePopulationTarget(world);
   return Math.max(0, target - world.activeRikishiIds.size);
+}
+
+/**
+ * L4A catastrophic-population gate: true when the active population drops
+ * strictly below `POPULATION_BACKFILL_TRIGGER_RATIO` (0.9) of the live
+ * demographic target. Only then may the system-backfill backstop force-fill
+ * vacancies — every healthier state is organic recruitment territory where
+ * each stable's own bid policy governs (the pre-L4A weekly force-feed
+ * inversion is extinct).
+ */
+export function isPopulationCatastrophic(world: WorldState): boolean {
+  const target = computePopulationTarget(world);
+  if (target <= 0) return false;
+  return world.activeRikishiIds.size < target * POPULATION_BACKFILL_TRIGGER_RATIO;
+}
+
+/**
+ * L4A per-heya rescue floor: NPC stables below `HEYA_RESCUE_ROSTER_FLOOR`
+ * (6) roster receive rescue intake regardless of global demographic health.
+ * Returns the vacancies needed to reach the floor per starving heya —
+ * `{ [heyaId]: floor − rosterCount }`, non-zero entries only. The player
+ * heya and sanctioned/frozen stables are excluded on the same logic as
+ * `allocateVacancies` (a stable that cannot legally sign cannot be rescued).
+ */
+export function computeRescueVacancies(world: WorldState): Record<string, number> {
+  const result: Record<string, number> = {};
+  for (const heya of world.heyas.values()) {
+    if (heya.id === world.playerHeyaId) continue;
+    if (heya.welfareState?.complianceState === "sanctioned") continue;
+    if ((heya.welfareState?.sanctions?.recruitmentFreezeWeeks ?? 0) > 0) continue;
+    const currentCount = (heya.rikishiIds ?? []).length;
+    // Capped at headroom: a small-target stable (new/fragile stature) is
+    // rescued toward ITS OWN ceiling, never beyond it.
+    const headroom = Math.max(0, getHeyaRosterTarget(heya) - currentCount);
+    const rescueNeed = Math.min(HEYA_RESCUE_ROSTER_FLOOR - currentCount, headroom);
+    if (currentCount < HEYA_RESCUE_ROSTER_FLOOR && rescueNeed > 0) {
+      result[heya.id] = rescueNeed;
+    }
+  }
+  return result;
 }
 
 /**

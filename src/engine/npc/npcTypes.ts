@@ -52,6 +52,17 @@ export interface AgentDecisions {
     shouldBid: boolean;
     bidStrategy: "aggressive" | "moderate" | "conservative";
   };
+  /** L4A — scouting-mission dispatch evaluation (C9): populated when the
+   *  mission utility is positive under the heya's vacancy/coverage/foreign
+   *  posture. The kernel arbitrates it as a dispatch_scout intent; execution
+   *  is the canonical sendScout path. */
+  scouting?: {
+    missionTier?: import("@/engine/recruitment/scoutMissions").ScoutMissionTier;
+    missionScoutStaffId?: Id;
+    missionCostYen?: number;
+    missionUtility?: number;
+    missionUrgency?: number;
+  };
   rivalry: {
     escalateRivalry: boolean;
     deescalateRivalry: boolean;
@@ -89,7 +100,6 @@ export interface NPCWeeklyDecision {
   trainingIntensity: TrainingIntensity;
   trainingFocus: TrainingFocus;
   recovery: RecoveryEmphasis;
-  scoutingPriority: "none" | "passive" | "active" | "aggressive";
   individualProtects: Id[];
   individualDevelops: Id[];
   individualPushes: Id[];

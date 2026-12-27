@@ -70,3 +70,40 @@ describe("perceivedTalentSeed", () => {
     expect(scoutingNoiseSpread(50, true)).toBeGreaterThanOrEqual(PERCEPTION_NOISE_FLOOR);
   });
 });
+
+describe("perceivedTalentSeed derivation memo", () => {
+  it("serves identical values on repeat calls within a spread epoch", () => {
+    const world = worldWith(["h1"]);
+    const c = candidate("c-memo", 72);
+    const first = perceivedTalentSeed(world, "h1", c, 10);
+    for (let i = 0; i < 20; i++) {
+      expect(perceivedTalentSeed(world, "h1", c, 10)).toBe(first);
+    }
+  });
+
+  it("recomputes when the spread changes — stale memo values must never survive a scouting-investment shift", () => {
+    const world = worldWith(["h1"]);
+    const c = candidate("c-memo2", 72);
+    const wideSpread = perceivedTalentSeed(world, "h1", c, 20);
+    const narrowSpread = perceivedTalentSeed(world, "h1", c, 4);
+    // The memo keys on spread: the narrow-spread read must not serve the
+    // wide-spread value. Values may coincide by chance with probability
+    // spread/100 — pin the structural relationship instead: noise magnitude
+    // is bounded by the active spread, so the narrow read sits within ±4 of
+    // truth while the memo for ±20 is a distinct epoch.
+    expect(Math.abs(narrowSpread - 72)).toBeLessThanOrEqual(4);
+    expect(Math.abs(wideSpread - 72)).toBeLessThanOrEqual(20);
+    // …and a repeat of the original spread returns its own epoch's value.
+    expect(perceivedTalentSeed(world, "h1", c, 20)).toBe(wideSpread);
+  });
+
+  it("memoization is content-transparent — a structurally identical candidate object computes the same value", () => {
+    const world = worldWith(["h1"]);
+    const c1 = candidate("c-memo3", 65);
+    const c2 = candidate("c-memo3", 65);
+    // Different object identity → independent memo entries — but the pure
+    // function of contents must agree. This is the property that makes the
+    // memo safe across world-clone boundaries.
+    expect(perceivedTalentSeed(world, "h1", c1, 10)).toBe(perceivedTalentSeed(world, "h1", c2, 10));
+  });
+});

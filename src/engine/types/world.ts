@@ -288,7 +288,6 @@ export interface RecruitmentState {
   /** Derivable perception cache — NOT persisted, rebuilt on load. */
   perceptionCache?: Record<Id, PerceptionSnapshot>;
 
-  npcScoutingPriorities?: Record<Id, "none" | "passive" | "active" | "aggressive">;
   /** Standing recruitment bid policies written by weekly NPC AI (WS4). */
   npcBidPolicies?: Record<Id, NpcBidPolicy>;
 

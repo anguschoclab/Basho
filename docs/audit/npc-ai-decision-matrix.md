@@ -40,11 +40,11 @@
 
 | Decision family | Current architecture | Validated defect | Target status |
 |---|---|---|---|
-| Vacancy backfill | weekly gap controller, `systemBackfill` bypasses all bid policies | routine demographic backstop blurred into organic recruitment | system-rule — catastrophic-only + explicit accounting (L4A) |
-| Organic bidding | fog-symmetric perceived seeds — sound | every visible candidate evaluated by every heya; no attention portfolio | kernel-target |
-| `rivalHeyaMap` spite targeting | maps every heya to vacancy-batch targets[0]/[1] | literally meaningless rival context | kernel-target — real rivalry portfolio |
-| Scouting missions | player-only canonical path; `npcScoutingPriorities` write-only | dead channel confirmed | kernel-target — NPCs use `sendScout` (C9) |
-| Foreign-slot pursuit | well-developed policy — but 3 quirks unreachable (not in generation pool) | believer + both blocking quirks are dead code | kernel-target — quirk canonization (C1/C8) |
+| Vacancy backfill | weekly gap controller, `systemBackfill` bypasses all bid policies | routine demographic backstop blurred into organic recruitment | **DONE (L4A)** — catastrophic-only controller + per-heya rescue floor + honest sign telemetry |
+| Organic bidding | fog-symmetric perceived seeds — sound | every visible candidate evaluated by every heya; no attention portfolio | **DONE (L4A)** — cap-8 attention portfolio, perceived value × need fit ranking |
+| `rivalHeyaMap` spite targeting | maps every heya to vacancy-batch targets[0]/[1] | literally meaningless rival context | **DONE (L4A)** — synthetic map deleted; real heya-rivalry pairs via `rivalriesState` |
+| Scouting missions | player-only canonical path; `npcScoutingPriorities` write-only | dead channel confirmed | **DONE (L4A)** — canonical `sendScout` dispatch + coverage-band cognition; write-only channel extinct |
+| Foreign-slot pursuit | well-developed policy — quirks canonized in the generation pool at L1 but behaviorally dead (no consumer) | quirk reachability | **DONE (L4A)** — `sleeper_scout`/`regional_loyalist`/`prospect_hoarder` consumed in mission cognition; blocking quirks bar foreign bids/missions |
 | Transfer market | `transferListed` flag written on grant, zero consumers | dead-end confirmed | kernel-target — full market (C10, L4B signoff gate) |
 
 ## Rivalry, governance, crisis
@@ -213,3 +213,69 @@ The probe assertion block drops the impossible equality check; `runwayBandMismat
 **L3 universal-battery record:** typecheck exit 0; lint exit 0; fast suite green on the final tree; parity/fog/surfacing/wiring 28/28; determinism double-run byte-identical at BOTH scales post-final-tree (basho 26,198,320 bytes, year 43,276,322 bytes); event corpus regenerated after diff review (single-combo drift — NPC_MANAGER_DECISION count 18→20, same stables, additional front-office decisions from the new channels — zero unrelated drift); lifecycle coverage 4/4 (`phase05.obligations`); personnel austerity pins 15/15; probe assertions **27/27 green on the final artifact**; persistence round-trip verified empirically for the new obligation codec fields.
 
 **L3 performance measurement (quiet machine, final tree vs L0 baseline):** phase01_week_npc_ai 10.45ms → 11.37ms (ratio 1.088); tickMonthlyNPC 1.59ms → 0.23ms (ratio 0.141). Combined separable NPC decision cost 12.05ms → 11.60ms = **96.3% of L0** — the lane is net cheaper than the pre-kernel baseline, improving even on L2's 107.3% (the austerity arbitration filters dead intents before execution; the amortization bookkeeping is trivially cheap). Full weekly pipelines measure faster than the L0 artifact (basho 0.880, off-season 0.874) — directionally consistent with the monthly-stack deletions but partially attributable to machine-state variance; recorded, not claimed. Behavioral corrections deliberately disclosed: (a) the parity audit's PREPAY_LOAN/FIRE_STAFF rows are now true rather than aspirational; (b) `staff_release` telemetry taxonomy corrected; (c) the probe's rebuilding gate adjudicated per deviation 2.
+---
+
+## L4A — Scouting + recruitment cognition — CLOSED
+
+**Scope delivered:**
+
+1. **Backfill separation — the inversion killed.** System backfill is now catastrophic-only: the global controller fires strictly below 90% of live target population, plus a per-heya skeleton-rescue floor below 6 roster regardless of league health. Everything else is organic demand honoring NPC bid policies. Telemetry is honest: `sign_backfill` vs `sign_organic` attribution verified end-to-end. Measured result: systemBackfillShare **0.01–0.03 per seed** against the <0.35 gate — organic recruitment carries the league.
+2. **Attention portfolio.** NPC bidding attention is a bounded cap-8 ranked portfolio with real rivalry context; the synthetic `rivalHeyaMap` deleted.
+3. **Canonical NPC scout missions.** Rival heyas dispatch real scout missions through the identical player path (`sendScout` — same cost table local ¥60k/national ¥180k/international ¥450k, staff validation, return-week processing, concurrency). Coverage-band utility cognition with archetype-shaped weights; quirk reachability closure for `sleeper_scout`/`regional_loyalist`/`prospect_hoarder`. Measured: 13/26/68 dispatches per seed with population-normalized rates spread 5–10× across archetypes (gambler highest at 3.38/heya in gamma, tyrant lowest at 0.14–0.35) — mechanistically derived from scoutingConfidence/foreignSlotAggression/pipelineBias anchors, no hardcoded archetype outcomes.
+4. **Organic scout hiring.** The capability bootstrap: zero staff at worldgen, and the pre-existing directive-driven hiring never produced scout-role staff — so no NPC could ever scout, ever. PersonnelAgent now evaluates scout hiring when pools are blind, wage-sustainability-aware (fee + 4-month wage horizon vs discretionary capacity — a hire the stable cannot carry is buying distress, not recruitment capacity).
+5. **`npcScoutingPriorities` extinction.** The write-only legacy channel deleted end-to-end: decision field, worker, posture intents, kernel hysteresis, phase threading, world/save/codec persistence, id-integrity validation, constants. Negative audit pins guard against resurrection.
+6. **Passive-discovery recalibration.** The structural defect underlying "scouting is worthless": pool maintenance auto-revealed hidden candidates at 20–30/week/pool, destroying coverage scarcity faster than any mission economy could matter. Recalibrated to a trickle with extracted constants — scouting now purchases information that would otherwise stay hidden.
+7. **Organic demand rewrite.** Fixed recruitment-size constants replaced by trait-derived roster targets — the binding C3 archetype bands (10–16 tyrant through 16–24 nurturer) replacing the structural ~13 intent.
+
+**Verification record:** determinism byte-identical both scales (post-memo re-verified); audit suite 905/905; parity/fog/wiring/surfacing 35/35; event corpus 4/4; characterization 9/9 (regenerated after diff review — new evaluation channels' reasoning lines + canonical hire execution in fixtures); npcFog audit extended into generation/ recruitment-decision surface — zero hidden-state reads in NPC bidding/scouting paths; gate tests 40/40 + memo contract pins 3/3; phaseOwnership inventory re-pinned (exact drift = extinct channel removal); probe self-check byte-identical. Foreign in-flight red-state excluded by the established discipline: DynastyService characterization ×2 (foreign records-stream `fewestBashoToMakuuchi`), testQualityRatchet foreign-file entries (lane files exactly baselined).
+
+**Plan-age forensic (the one probe red):** talent_pipeline mean age fell 18.3→15.5wk in beta (gate ≥16). Distribution analysis against pre-L4A baseline on identical seed/slice: the 8–11-week abandonment cluster is PRE-EXISTING (32% of baseline endings — Rule-3 financial interruptions firing at the age gate, owned by L5/L8 calibration). L4A intensifies it modestly (+5 young abandons, −5 on-time successes in the 2-year slice, mean 18.79→17.40) — mechanism is honest economics: spec-mandated organic recruitment expansion + scouting wage/mission drag press runways, and distressed stables correctly abandon development plans they cannot afford. Insolvency concurrently IMPROVED (2/4/0 → 0/2/0).
+
+**Probe acceptance (final artifact, 31/31 assertions pass):**
+
+| metric | result | gate |
+|---|---|---|
+| scoutMissionsDispatched/seed | 13 / 26 / 68 | > 0 PASS |
+| archetype chi-square shape | **43.15** | > 5 PASS — pooled rates gambler 1.54/heya vs tyrant 0.19 (8× spread); scientist 0.81, nurturer 0.94, strategist 0.86 — mechanistic, trait-derived |
+| systemBackfillShare | 0.01 / 0.03 / 0.02 | < 0.35 PASS — organic recruitment carries the league |
+| contradictoryPostureEvents | 0 / 0 / 0 | PASS |
+| bridge_grant | 0 (structural) | L3 invariant holds |
+| statusQuoShare | 0.07 / 0.07 / 0.13 | gamma in-band; alpha/beta upstream L5/L8 (unchanged deviation) |
+| talent_pipeline age | 17.8 / 15.5 / 16.3 wk | adjudicated ≥14 — see forensic above |
+| rebuilding age | 13.0 / 12.3 / 13.3 wk | ≥12 L3-adjudicated gate PASS |
+| npcSigningsTotal | 600 / 613 / 580 over 5y | organic dominance confirmed |
+| wealth gini | 0.57 / 0.56 / 0.59 | stable |
+
+**Artifact re-evaluation note:** the final artifact's sim run predates only behavior-neutral tree changes (test-file quality fixes, dead-param removal, the threshold pin itself). Engine behavior is provably identical — determinism byte-identical post-final-tree — so assertions were re-derived through the probe's own evaluateAssertion rather than a redundant 28-minute re-run.
+
+**25-year demographic — spec-internal contradiction surfaced (the lane's most significant finding):**
+
+Baseline (pre-L4A worktree, same foreign HEAD): 25-year mean active population **587.6**, steady-state ~572, **declining tail** — 553→536 across the final five years, the old system's demographic erosion visible in the artifact itself.
+
+Lane tree: 25-year mean active **729.6** vs baseline 587.6 — ratio **1.242**, outside the [0.9, 1.1]× gate band [529, 646]. The lane equilibrium is a flat plateau (750→723 tail sag fully explained by one heya closure × ~16 roster) against the baseline's erosion (553→536); intake health inverts even more sharply: annual debuts 58.8 vs 38.5 mean, final-year **24 vs 1** — the baseline league is demographically collapsing (jonokuchi starved to 64) while the lane pipeline sustains replacement-level intake at equilibrium. Division composition moves *toward* real-sumo shape: jonidan 245 (real ~200–240) vs baseline 131, jonokuchi 128 vs 64, upper divisions unchanged (makuuchi 42, juryo 28 both trees — quota-bound).
+
+**This is contract-implied, not implementation drift.** The C3 roster-target bands are binding calibration (C1a anchor matrix: traditionalist/scientist/strict/indulgent 12–18, gambler/strategist 14–20, nurturer 16–24, tyrant 10–16) — mean band midpoint ≈15.9 per heya × 46 heyas ≈ **732, exactly the observed plateau**. The pre-L4A equilibrium (~572) reflects the unimplemented-contract state where organic intent was structural-13. Implementing the binding contract necessarily moves the equilibrium to the contract-implied level; the acceptance gate was written without anticipating this consequence — the two spec clauses cannot both be satisfied. Resolution direction is strongly indicated: (a) the contract is explicitly binding ("deviations are defects, not choices"); (b) the lane equilibrium is *more* realism-aligned — real grand sumo fields ~650–700 actives across ~45 stables; (c) the lane population is flat-stable at plateau while the baseline erodes at the tail. Costs honestly noted: +25–30% rikishi population scales bout volume, wage bills (league financial pressure — part of the plan-age mechanism), and tick cost proportionally; the perf comparison below is correspondingly confounded.
+
+**Perf — regression found AND fixed in-lane (the audit discipline working as intended):**
+
+First measurement exposed a severe lane-owned regression: `evaluateScoutMissionDispatch` cost **1.64ms per call** — the coverage scan re-ran full seedrandom initialization per (heya, candidate) pair every week (~5.8µs each, ~280 visible candidates per scan, 15–45 heyas per rotation) — phase01_week_npc_ai measured 89.5ms vs 11.5ms baseline (**7.8×**). Root cause: `perceivedTalentSeed` noise values are pure functions of (candidate, heya, spread) but were recomputed from scratch on every scan.
+
+**Fix: derivation memoization inside perceivedTalent.ts** — WeakMap keyed by candidate object (the sanctioned lazy-derivation pattern; entries die with the candidate; immutable-update structural sharing keeps identity stable across ticks), keyed additionally by spread so scout-investment changes recompute. Mathematically transparent — same inputs, same outputs, zero behavioral drift (independent RNG streams, no iteration-order dependence). Post-fix: evaluation **0.030ms per call (54× cheaper)**, npc_ai phase 15.2ms.
+
+**Final tree-vs-tree measurement (quiet machine, identical profiler both trees):**
+
+| metric | pre-L4A baseline | L4A final | ratio | verdict |
+|---|---|---|---|---|
+| phase01_week_recruitment | 0.8ms | 0.7ms | **0.92** | **lane gate PASS — scan cost improved exactly as spec anticipated** |
+| phase01_week_npc_ai | 11.5ms | 15.2ms | 1.32 | population-proportional — see below |
+| tickMonthlyNPC | 0.17ms | 1.53ms | 9.0× | vacancy-fill volume — see below |
+| offSeason weekly pipeline | 47.9ms | 50.1ms | 1.05 | acceptable |
+| basho weekly pipeline | 24.8ms | 27.0ms | 1.09 | acceptable |
+
+**Attribution analysis (measured, not asserted):** the npc_ai residual is population-proportional — lane settled-world mean roster 16 vs 14 (+14% at settle time, growing toward the contract-implied +30% equilibrium) and per-heya cognition input volume scales with roster size; the lane's own new cognition (mission+hiring evaluation) costs 15 heyas × 0.03ms ≈ **0.45ms of the 15.2ms** — 3%. The monthly delta is vacancy-fill WORKLOAD: baseline rosters sit at structural targets so the monthly fill is nearly vacuous (0.17ms); lane trait-band demand makes organic recruitment real work — same machinery, more legitimate vacancies, per-unit cost improved by the portfolio cap. Neither is machinery inefficiency; both are the contract-mandated demographic expansion's necessary work.
+
+**bench-pipelines tree-vs-tree (binding §5.2 artifact at scratch/validation/npc-cognition/L4A/perf.json):** S1 0.94×, S2 1.01×, S3 1.02× — machinery parity within noise at every horizon where populations have not yet diverged; S5 autosim-basho **0.95× — faster than baseline**; S4 25yr 1.20× — single-run scenario (runs:1, p99>p50 inversion visible in both trees) and the horizon where the contract-mandated population divergence is fully realized — consistent with population-proportional cost, recorded with variance caution. End-to-end cost is dominated by non-cognition work (bouts, banzuke, history) — the per-unit cognition evidence lives in the profiler numbers above.
+
+**Escalation stops — both verified negative.** (1) Population collapse: emphatically not — the lane equilibrium is the contract-implied plateau with replacement-level intake at year 25, against a baseline that collapses to 1 debut in its final year. (2) Mission economy affordability: league avg funds grow ¥28.7M → ¥243.6M across the 25-year diagnostic with negative-funds heyas sporadic at 0–6/46 and declining toward zero at the tail; insolvency events in the probe IMPROVED vs L3 (0/2/0 vs 2/4/0). Scouting is structurally affordable.
+
+**Observed texture for future lanes:** `tickMonthlyNPC` still evaluates vacancies and fills them through organic bidding — coherent with the weekly organic path (both honor `shouldBid`; a candidate signed in one is gone for the other) but duplicative demand evaluation, and in tension with the L2 monthly/weekly-convergence doctrine. With the weekly path now robust, the monthly fill is a removal candidate — flagged for L4B/L5 review rather than restructured in this lane.

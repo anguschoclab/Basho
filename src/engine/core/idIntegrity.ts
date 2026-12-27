@@ -550,7 +550,6 @@ function auditRecordKeyed(ctx: AuditCtx): void {
   checkRecordKeys("boutTactics", world.competition.boutTactics, sets.rikishiIds);
   checkRecordKeys("ozekiKadoban", world.competition.ozekiKadoban, sets.rikishiIds);
   checkRecordKeys("perceptionCache", world.recruitment.perceptionCache, sets.heyaIds);
-  checkRecordKeys("npcScoutingPriorities", world.recruitment.npcScoutingPriorities, sets.heyaIds);
   checkRecordKeys("npcBidPolicies", world.recruitment.npcBidPolicies, sets.heyaIds);
   checkRecordKeys("bashoNpcPosture", world.training?.bashoNpcPosture, sets.heyaIds);
   checkRecordKeys("customKeshoConfigs", world.training?.customKeshoConfigs, sets.rikishiIds);

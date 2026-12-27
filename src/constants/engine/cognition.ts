@@ -431,6 +431,7 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   sabotage: 8,
   sponsor: 12,
   loan_prepayment: 12,
+  scouting: 2,
 };
 
 /**
@@ -440,7 +441,6 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
 export const POSTURE_ACTION_KINDS: ReadonlySet<string> = new Set([
   "set_intensity",
   "set_diet",
-  "set_scouting_posture",
   "set_bid_posture",
   "set_spending_posture",
 ]);
@@ -516,6 +516,34 @@ export const GOVERNANCE_PRESSURE_SCORES: Record<string, number> = {
  * of magnitude is what matters mechanically: crisis rescue dominates,
  * governance/reactive actions sit mid-band, discretionary investment lower.
  */
+/**
+ * C9 scouting-mission utility baselines (plan-d4440296c7a233a4 §3 C9 —
+ * exact): the NPC mission-dispatch utility composes from these terms and is
+ * then scaled by `(0.5 + 0.5 × scoutingConfidence)`.
+ */
+export const SCOUT_UTILITY_VACANCY_SUPPLY_GAP = 40;
+export const SCOUT_UTILITY_FOREIGN_PURSUIT = 25;
+export const SCOUT_UTILITY_UNCOVERED_POOL = 15;
+
+/**
+ * Coverage-band calibration: a visible+available candidate counts as
+ * quality supply at or above this heya-perceived talent bar; a pool with
+ * zero quality-visible candidates is UNCOVERED, 1–2 is thin, 3+ is covered.
+ */
+/** Planning expectation of a minted scout's monthly wage (canonical mint:
+ *  40k + skill×30k + up-to-20k variance — mid-skill lands 200-250k). Used
+ *  for hire-affordability evaluation, never for execution arithmetic. */
+export const SCOUT_EXPECTED_MONTHLY_WAGE_YEN = 220_000;
+/** Months of expected wage commitment the hiring evaluation requires the
+ *  stable to carry inside discretionary capacity before employing a scout. */
+export const SCOUT_HIRE_WAGE_HORIZON_MONTHS = 4;
+export const SCOUT_COVERAGE_QUALITY_BAR = 55;
+export const SCOUT_COVERAGE_COVERED_COUNT = 3;
+
+/** Retirement-projection age floor for projectVacancies12mo — active
+ *  rikishi at or above this age count as expected 12-month attrition. */
+export const SCOUT_AGING_VACANCY_AGE = 33;
+
 export const INTENT_UTILITY = {
   seek_rescue: 80,
   reduce_scandal: 55,
@@ -528,7 +556,6 @@ export const INTENT_UTILITY = {
   cultural_action: 30,
   narrative_event: 25,
   set_intensity: 40,
-  set_scouting_posture: 35,
   set_bid_posture: 30,
   sabotage_rival: 35,
   force_retire: 30,
@@ -536,6 +563,7 @@ export const INTENT_UTILITY = {
   recruit_sponsor: 45,
   prepay_loan: 30,
   fire_staff: 55,
+  dispatch_scout: 35,
 } as const;
 
 export const INTENT_URGENCY = {
@@ -553,13 +581,13 @@ export const INTENT_URGENCY = {
   narrative_event: 10,
   set_intensity: 30,
   set_intensity_injury_cluster: 70,
-  set_scouting_posture: 20,
   set_bid_posture: 15,
   sabotage_rival: 20,
   force_retire: 15,
   recruit_sponsor: 12,
   prepay_loan: 15,
   fire_staff: 70,
+  dispatch_scout: 20,
   insolvency_exodus_desperate: 88,
   insolvency_exodus_critical: 75,
 } as const;

@@ -35,6 +35,28 @@ export function getRivalry(state: RivalriesState, aId: Id, bId: Id): RivalryPair
 }
 
 /**
+ * The heya-level rival with the highest heat involving this stable, or
+ * undefined when no heya-level rivalry pair names it. Ties resolve to the
+ * first pair in iteration order (insertion-ordered record — deterministic
+ * for a given state). This is the ONLY legitimate rival context for
+ * rivalry-sensitive NPC decisions — the pre-L4A recruitment code
+ * fabricated a synthetic "rival" out of whichever other heya happened to
+ * be recruiting, which made the spite premium noise rather than signal.
+ */
+export function topRivalHeyaId(state: RivalriesState | undefined, heyaId: Id): Id | undefined {
+  let rival: Id | undefined;
+  let maxHeat = -Infinity;
+  for (const pair of Object.values(state?.heyaRivalryPairs ?? {})) {
+    if (pair.heyaAId !== heyaId && pair.heyaBId !== heyaId) continue;
+    if (pair.heat > maxHeat) {
+      maxHeat = pair.heat;
+      rival = pair.heyaAId === heyaId ? pair.heyaBId : pair.heyaAId;
+    }
+  }
+  return rival;
+}
+
+/**
  * Handle bout resolution for rivalries (Legacy wrapper).
  * Returns StateImpact describing rivalry updates.
  */

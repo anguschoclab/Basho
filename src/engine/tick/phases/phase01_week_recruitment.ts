@@ -20,6 +20,8 @@ import { getHeya, getRikishi } from "@/engine/core/queries";
 import {
   computeReplacementGap,
   allocateVacancies,
+  isPopulationCatastrophic,
+  computeRescueVacancies,
 } from "@/engine/generation/RecruitmentController";
 
 export function phase01_week_recruitment(world: WorldState): StateImpact {
@@ -78,23 +80,35 @@ export function phase01_week_recruitment(world: WorldState): StateImpact {
     }
   }
 
-  // 4. NPC Replacement Recruitment — runs EVERY weekly tick via gap controller.
-  // The controller computes a global replacement target from active population vs
-  // the live equilibrium target (Σ of NPC per-heya rosterTargets, ~585), then
-  // allocates vacancies across eligible NPC stables by depletion. This runs
-  // outside interim and above the 450 emergency floor.
-  const gap = computeReplacementGap(world);
-  if (gap > 0) {
-    const vacancies = allocateVacancies(world, gap);
-    if (Object.keys(vacancies).length > 0) {
-      // System backfill: these vacancies are the population backstop, not an
-      // organic recruiting decision — bypass per-heya bid policies so a
-      // "don't recruit" stance can't starve the controller (the persistent-
-      // deficit stall). Organic paths (monthly NPC tick) still honor them.
-      builder.merge(
-        talentpool.fillVacanciesForNPCWithBidding(world, vacancies, { systemBackfill: true })
-      );
+  // 4. NPC catastrophic backfill — L4A organic/backfill separation. The
+  // system backstop fires ONLY under catastrophic demographic conditions:
+  //   (a) global population strictly below 90% of the live target — the
+  //       gap controller allocates league-wide as before; and/or
+  //   (b) any stable below the 6-rikishi rescue floor — local catastrophe,
+  //       rescued regardless of global health.
+  // Everything else is organic recruitment (monthly NPC tick) governed by
+  // each stable's own bid policy — the pre-L4A inversion where the weekly
+  // controller force-fed every headroom heya every week is extinct.
+  const backfillVacancies: Record<string, number> = {};
+  if (isPopulationCatastrophic(world)) {
+    const gap = computeReplacementGap(world);
+    if (gap > 0) {
+      for (const [heyaId, count] of Object.entries(allocateVacancies(world, gap))) {
+        backfillVacancies[heyaId] = count;
+      }
     }
+  }
+  for (const [heyaId, rescueCount] of Object.entries(computeRescueVacancies(world))) {
+    backfillVacancies[heyaId] = Math.max(backfillVacancies[heyaId] ?? 0, rescueCount);
+  }
+  if (Object.keys(backfillVacancies).length > 0) {
+    // System backfill: these vacancies are the catastrophic backstop, not an
+    // organic recruiting decision — bypass per-heya bid policies so a
+    // collapsing population or a skeleton roster is never hostage to a
+    // "don't recruit" stance. Organic paths (monthly NPC tick) honor them.
+    builder.merge(
+      talentpool.fillVacanciesForNPCWithBidding(world, backfillVacancies, { systemBackfill: true })
+    );
   }
 
   // 5. Finalize signed candidates into full Rikishi — run against the world

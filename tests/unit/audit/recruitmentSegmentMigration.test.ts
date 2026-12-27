@@ -7,8 +7,8 @@ import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
  * incremental WorldState segmentation slice, following the runtime template.
  * RED before the migration lands; must pass unmodified after.
  *
- * The eight recruitment fields move from flat WorldState keys into the
- * `recruitment` substructure. Seven are persisted truth (talent/candidate
+ * The recruitment fields move from flat WorldState keys into the
+ * `recruitment` substructure. Six are persisted truth (talent/candidate
  * pools, NPC AI posture, scout missions, staff candidates, player fog-of-war
  * knowledge); `perceptionCache` is deliberately non-persisted (derivable
  * cache) — the migration must preserve that asymmetry exactly.
@@ -17,7 +17,6 @@ const RECRUITMENT_FIELDS = [
   "talentPool",
   "candidatePool",
   "activeScoutMissions",
-  "npcScoutingPriorities",
   "npcBidPolicies",
   "staffCandidatePool",
   "perceptionCache",
@@ -32,8 +31,8 @@ describe("WorldState recruitment segment — structural contract", () => {
 
   it("recruitment fields are readable through world.recruitment", () => {
     const world = createWorldFixture({ seed: "recruitment-segment-test" });
-    world.recruitment.npcScoutingPriorities = { h1: "aggressive" };
-    expect(world.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
+    world.recruitment.npcBidPolicies = { h1: { shouldBid: true, maxBid: 500000, bidStrategy: "moderate" } };
+    expect(world.recruitment.npcBidPolicies?.h1?.maxBid).toBe(500000);
   });
 
   it("flat legacy recruitment fields no longer exist on the world object", () => {

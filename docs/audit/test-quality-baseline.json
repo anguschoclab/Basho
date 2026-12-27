@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1483
+    "fileCount": 1486
   },
   "totals": {
     "assertionAny": 0,
     "assertionNever": 60,
     "assertionUnknown": 0,
-    "unknownDoubleAssertion": 32,
+    "unknownDoubleAssertion": 34,
     "anyParameter": 0,
     "anyVariableOrProperty": 0,
     "anyReturn": 0,
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2042,
+    "nonNullAssertion": 2059,
     "positiveBareToHaveBeenCalled": 9,
     "negativeBareToHaveBeenCalled": 103,
     "cardinalityOnlyInvocation": 177,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 37,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 20939,
+    "expectCalls": 21005,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -2692,7 +2692,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 22,
+      "expectCalls": 21,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -2715,7 +2715,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 1,
+      "expectCalls": 2,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -3198,7 +3198,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 11,
+      "expectCalls": 14,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -8787,7 +8787,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 1,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -15089,7 +15089,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 61,
+      "expectCalls": 60,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -21391,7 +21391,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 46,
+      "expectCalls": 38,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -21668,6 +21668,75 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 5,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/npc/scouting/attentionPortfolio.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 7,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 15,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/npc/scouting/backfillSeparation.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 7,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 19,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/npc/scouting/npcMissions.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 2,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 3,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 37,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22173,7 +22242,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 16,
+      "expectCalls": 15,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22265,7 +22334,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 13,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22380,7 +22449,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 1,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -23369,7 +23438,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 19,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34138,5 +34207,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T16:00:02.448Z"
+  "generatedAt": "2026-12-27T18:35:22.827Z"
 }

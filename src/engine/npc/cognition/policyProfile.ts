@@ -106,11 +106,7 @@ export function projectPolicyProfile(input: PolicyProfileInput): ManagerPolicyPr
   const attentionBudget = 2 + (input.crisisTriggerActive ? 1 : 0) - (moodDepressed ? 1 : 0);
 
   // roster target — C3 exact rule over the archetype band.
-  const band = ARCHETYPE_ROSTER_BANDS[input.archetype];
-  const lo = band.lo + Math.round(4 * (t.pipelineBias - 0.5));
-  const hi = band.hi + Math.round(6 * (t.pipelineBias - 0.5)) - Math.round(4 * (t.starBias - 0.5));
-  const rosterTargetLo = Math.max(ROSTER_TARGET_LO_FLOOR, lo);
-  const rosterTargetHi = Math.max(rosterTargetLo, hi);
+  const { lo: rosterTargetLo, hi: rosterTargetHi } = rosterTargetBandOf(input.archetype, t);
 
   // trainingRiskPosture — mood adjustment (+0.15 furious/obsessed) before clamp.
   const furiousMood = input.mood === "furious" || input.mood === "obsessed";
@@ -123,7 +119,7 @@ export function projectPolicyProfile(input: PolicyProfileInput): ManagerPolicyPr
   );
 
   // foreignPursuit — replaces the dead quirk/trait mashup.
-  const foreignPursuit = clamp01(t.foreignSlotAggression + 0.2 * t.dualCitizenPreference * (input.pipelineOpen ? 1 : 0));
+  const foreignPursuit = foreignPursuitOf(t, input.pipelineOpen === true);
 
   // metaReactivity — mood adjustment (+0.2 inspired, −0.2 defeated) before clamp.
   const metaReactivity = clamp01(
@@ -156,4 +152,37 @@ export function projectPolicyProfile(input: PolicyProfileInput): ManagerPolicyPr
     loyaltyWeight: t.loyalty,
     legacyInfluence,
   };
+}
+
+/**
+ * The trait-derived foreign-pursuit posture — single source for both the
+ * policy projection and the L4A mission/recruitment evaluation callsites.
+ * `pipelineOpen` doubles the dual-citizen preference term: a live foreign
+ * pipeline makes dual-citizen fluency actionable.
+ */
+export function foreignPursuitOf(
+  traits: Pick<ManagerTraits, "foreignSlotAggression" | "dualCitizenPreference">,
+  pipelineOpen: boolean
+): number {
+  return clamp01(
+    traits.foreignSlotAggression + 0.2 * traits.dualCitizenPreference * (pipelineOpen ? 1 : 0)
+  );
+}
+
+/**
+ * The trait-derived roster-target band — single source for the policy
+ * projection and the L4A organic-demand/mission intent generation. C3 exact
+ * rule over the archetype band: pipeline bias widens both ends, star bias
+ * trims the ceiling.
+ */
+export function rosterTargetBandOf(
+  archetype: OyakataArchetype,
+  traits: Pick<ManagerTraits, "pipelineBias" | "starBias">
+): { lo: number; hi: number } {
+  const band = ARCHETYPE_ROSTER_BANDS[archetype];
+  const lo = band.lo + Math.round(4 * (traits.pipelineBias - 0.5));
+  const hi =
+    band.hi + Math.round(6 * (traits.pipelineBias - 0.5)) - Math.round(4 * (traits.starBias - 0.5));
+  const rosterTargetLo = Math.max(ROSTER_TARGET_LO_FLOOR, lo);
+  return { lo: rosterTargetLo, hi: Math.max(rosterTargetLo, hi) };
 }

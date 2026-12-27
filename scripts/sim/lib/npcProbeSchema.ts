@@ -48,6 +48,15 @@ export interface NpcProbeRecruitmentMetrics {
   systemBackfillShare: number;
   /** Scouting missions dispatched by NPC heyas (zero in the baseline). */
   scoutMissionsDispatched: number;
+  /** Dispatches keyed by the actor oyakata's archetype at event time —
+   *  the L4A archetype-variance evidence channel. */
+  scoutMissionsByArchetype: Record<string, number>;
+  /** Dispatches per mean-census heya keyed by archetype — population-
+   *  normalized variance measure (counts alone are population-confounded). */
+  scoutMissionRatePerHeyaByArchetype: Record<string, number>;
+  /** Mean NPC heya census per archetype across basho samples — the
+   *  population denominators backing the dispatch rates. */
+  meanNpcCensusByArchetype: Record<string, number>;
   /** Share of NPC heyas with an occupied foreign slot, sampled per basho. */
   foreignSlotOccupancyShare: number;
   /** Mean winning-bid amount in yen across observed NPC signings. */
@@ -131,6 +140,19 @@ export interface NpcProbeArtifact {
   horizonYears: number;
   perSeed: NpcProbeSeedMetrics[];
   assertions: NpcProbeAssertion[];
+  /** L4A cross-seed archetype-variance evidence — pooled because per-seed
+   *  dispatch counts are sparse (the spec's seeded-tolerance anticipation). */
+  crossSeedMetrics: {
+    /** Chi-square SHAPE statistic of pooled dispatches vs the census-
+     *  proportional null — "chi-square-ish" exactly as the lane spec phrases
+     *  it, not a rigorous multinomial test (repeat dispatches per heya are
+     *  not independent draws). */
+    archetypeDispatchChiSquare: number;
+    /** Pooled dispatches per pooled census-heya, keyed by archetype. */
+    pooledDispatchRateByArchetype: Record<string, number>;
+    /** Raw pooled dispatch counts keyed by archetype. */
+    pooledDispatchesByArchetype: Record<string, number>;
+  };
 }
 
 // === Factories ================================================================
@@ -157,6 +179,9 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
       npcSigningsTotal: 0,
       systemBackfillShare: 0,
       scoutMissionsDispatched: 0,
+      scoutMissionsByArchetype: {},
+      scoutMissionRatePerHeyaByArchetype: {},
+      meanNpcCensusByArchetype: {},
       foreignSlotOccupancyShare: 0,
       meanSigningBidYen: 0,
     },
@@ -335,6 +360,8 @@ export function validateNpcProbeArtifact(input: unknown): { valid: boolean; erro
         num(f, "npcSigningsTotal", path, errors);
         num(f, "systemBackfillShare", path, errors);
         num(f, "scoutMissionsDispatched", path, errors);
+        checkNumberRecord(f.scoutMissionsByArchetype, `${path}.scoutMissionsByArchetype`, errors);
+        checkNumberRecord(f.scoutMissionRatePerHeyaByArchetype, `${path}.scoutMissionRatePerHeyaByArchetype`, errors);
         num(f, "foreignSlotOccupancyShare", path, errors);
         num(f, "meanSigningBidYen", path, errors);
       }, errors);

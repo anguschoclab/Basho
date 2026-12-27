@@ -115,40 +115,40 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // recruitment fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
     const i1 = createImpactBuilder("t1")
-      .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
+      .updateRecruitment({ npcBidPolicies: { h1: { shouldBid: true, maxBid: 500000, bidStrategy: "moderate" } } })
       .build();
     const i2 = createImpactBuilder("t2")
       .updateRecruitment({ activeScoutMissions: [] })
       .build();
     const merged = mergeImpacts([i1, i2]);
-    expect(merged.recruitmentUpdates?.npcScoutingPriorities?.h1).toBe("active");
+    expect(merged.recruitmentUpdates?.npcBidPolicies?.h1?.maxBid).toBe(500000);
     expect(merged.recruitmentUpdates?.activeScoutMissions).toEqual([]);
   });
 
   it("recruitmentUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
     const world = createWorldFixture();
-    world.recruitment.npcScoutingPriorities = { h1: "passive" };
+    world.recruitment.npcBidPolicies = { h1: { shouldBid: true, maxBid: 300000, bidStrategy: "moderate" } };
     world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
 
     const i1 = createImpactBuilder("t1")
-      .updateRecruitment({ npcScoutingPriorities: { h1: "aggressive" } })
+      .updateRecruitment({ npcBidPolicies: { h1: { shouldBid: true, maxBid: 800000, bidStrategy: "aggressive" } } })
       .build();
     const out = resolveImpacts(world, [i1]);
     // The written subfield updates; the untouched sibling survives.
-    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
+    expect(out.recruitment.npcBidPolicies?.h1?.maxBid).toBe(800000);
     expect(out.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
   });
 
   it("recruitmentUpdates last-write-wins per key across a batch", () => {
     const world = createWorldFixture();
     const i1 = createImpactBuilder("t1")
-      .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
+      .updateRecruitment({ npcBidPolicies: { h1: { shouldBid: true, maxBid: 500000, bidStrategy: "moderate" } } })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRecruitment({ npcScoutingPriorities: { h1: "none" } })
+      .updateRecruitment({ npcBidPolicies: { h1: { shouldBid: false, maxBid: 0, bidStrategy: "conservative" } } })
       .build();
     const out = resolveImpacts(world, [i1, i2]);
-    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("none");
+    expect(out.recruitment.npcBidPolicies?.h1?.shouldBid).toBe(false);
   });
 
   it("economyUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {

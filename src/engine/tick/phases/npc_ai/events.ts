@@ -22,7 +22,6 @@ export function collectManagementDecisionEvents(
       intensity: decision.trainingIntensity,
       focus: decision.trainingFocus,
       recovery: decision.recovery,
-      scouting: decision.scoutingPriority,
       protectedCount: decision.individualProtects.length,
       reasoningLog: decision.reasoning.join(" | "),
     },

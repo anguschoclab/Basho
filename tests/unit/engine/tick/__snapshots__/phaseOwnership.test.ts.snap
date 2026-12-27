@@ -12,7 +12,6 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
   ],
   "phase01_week_health": [],
   "phase01_week_npc_ai": [
-    "recruitmentUpdates.npcScoutingPriorities",
     "recruitmentUpdates.perceptionCache",
   ],
   "phase01_week_recruitment": [],

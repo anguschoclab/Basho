@@ -17,7 +17,6 @@ import {
   FRAGILE_RATIO_SAFE_THRESHOLD,
   KOSHI_PRECIPICE_LOSSES,
   KACHIKOSHI_PRECIPICE_WINS,
-  ROSTER_SIZE_WEAK_THRESHOLD,
   WELFARE_DISCIPLINE_BALANCED_THRESHOLD,
 } from "@/constants/engine/npcStrategy";
 import {
@@ -33,13 +32,6 @@ import {
   TRADITION_CRISIS_THRESHOLD_MODIFIER,
   TRANSITION_TARGET_LEAD_PROGRESS,
 } from "@/constants/engine/trainingCulture";
-
-/** Observation interface for scouting decisions. */
-interface OyakataScoutingObservation {
-  runwayBand: string;
-  rosterSize: number;
-  rosterStrengthBand: string;
-}
 
 /** Observation interface for personnel decisions. */
 interface OyakataPersonnelObservation {
@@ -58,11 +50,6 @@ export interface TrainingFocusResult {
 
 export interface RecoveryResult {
   recovery: RecoveryEmphasis;
-  reason: string;
-}
-
-export interface ScoutingPriorityResult {
-  priority: "none" | "passive" | "active" | "aggressive";
   reason: string;
 }
 
@@ -345,60 +332,6 @@ export function decideBoutTacticOverride(
   if (rivalryHeat > 50 && record.wins < 5) return "OSHI_THRUST"; // behind in basho, moderate rivalry
   if (record.losses >= 6 && record.wins >= 6) return "DEFENSIVE_PULL"; // balanced record, play safe
   return undefined;
-}
-
-/**
- * Decide scouting priority from runway, prestige, roster size.
- */
-export function decideScoutingPriority(
-  observation: OyakataScoutingObservation,
-  ambition: number,
-  hasSleeperScoutQuirk: boolean,
-  providedRng?: SeededRNG
-): ScoutingPriorityResult {
-  const rng = seededRng(providedRng);
-  if (observation.runwayBand === "desperate" || observation.runwayBand === "critical") {
-    return {
-      priority: "none",
-      reason: BardEngine.resolve(rng, "npc.strategy.scouting.suspended").text,
-    };
-  }
-
-  if (
-    observation.rosterSize < ROSTER_SIZE_WEAK_THRESHOLD ||
-    observation.rosterStrengthBand === "weak"
-  ) {
-    return {
-      priority: "aggressive",
-      reason: BardEngine.resolve(rng, "npc.strategy.scouting.aggressive").text,
-    };
-  }
-
-  if (hasSleeperScoutQuirk) {
-    return {
-      priority: "active",
-      reason: BardEngine.resolve(rng, "npc.strategy.scouting.active_sleeper").text,
-    };
-  }
-
-  if (ambition >= 0.75 && observation.rosterStrengthBand !== "dominant") {
-    return {
-      priority: "active",
-      reason: BardEngine.resolve(rng, "npc.strategy.scouting.active_ambitious").text,
-    };
-  }
-
-  if (observation.rosterStrengthBand === "dominant") {
-    return {
-      priority: "passive",
-      reason: BardEngine.resolve(rng, "npc.strategy.scouting.passive_dominant").text,
-    };
-  }
-
-  return {
-    priority: "passive",
-    reason: BardEngine.resolve(rng, "npc.strategy.scouting.passive_standard").text,
-  };
 }
 
 /**

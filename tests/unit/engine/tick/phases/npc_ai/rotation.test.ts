@@ -94,7 +94,18 @@ function buildWorldWithNpcHeyas(
         yearBoundary: false,
       },
     },
-    recruitment: { npcScoutingPriorities: opts.existingPriorities ?? {} },
+    recruitment: {
+      npcBidPolicies: Object.fromEntries(
+        Object.entries(opts.existingPriorities ?? {}).map(([heyaId, v]) => [
+          heyaId,
+          {
+            shouldBid: v !== "none",
+            maxBid: v === "aggressive" ? 900000 : v === "active" ? 500000 : v === "passive" ? 200000 : 0,
+            bidStrategy: v === "aggressive" ? "aggressive" : v === "none" ? "conservative" : "moderate",
+          },
+        ])
+      ),
+    },
     economy: {},
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
@@ -113,8 +124,13 @@ function getProcessedHeyaIds(impact: ReturnType<typeof phase01_week_npc_ai>): Se
   return processed;
 }
 
-function getScoutingMap(impact: ReturnType<typeof phase01_week_npc_ai>): Record<string, string> {
-  return (impact.recruitmentUpdates?.npcScoutingPriorities ?? {});
+/** Posture persistence observable (L4A): the extinct write-only scouting
+ *  channel used to be wholesale-rewritten weekly; bid policies instead
+ *  persist through ABSENCE of writes — a skipped heya's policy survives in
+ *  the resolved world state because nothing touches it. */
+function getBidPolicyMap(world: WorldState, impact: ReturnType<typeof phase01_week_npc_ai>) {
+  const resolved = resolveImpacts(world, [impact]);
+  return resolved.recruitment.npcBidPolicies ?? {};
 }
 
 // ── Tests ───────────────────────────────────────────────────────────────────
@@ -216,8 +232,8 @@ describe("NPC AI rotation", () => {
     });
   });
 
-  describe("R6: skipped heyas retain scouting priority", () => {
-    it("rotation-skipped heya keeps its previous scouting priority in output", () => {
+  describe("R6: skipped heyas retain their bid posture", () => {
+    it("rotation-skipped heya keeps its previous bid policy in the resolved world", () => {
       // Steady-state seeding: i%3!==0 cohorts are rotation-skipped at week 1.
       // npc_14 (14%3=2) and npc_20 (20%3=2) skip; their priorities carry forward.
       const world = buildWorldWithNpcHeyas(43, {
@@ -232,10 +248,10 @@ describe("NPC AI rotation", () => {
       });
 
       const impact = phase01_week_npc_ai(world);
-      const scoutingMap = getScoutingMap(impact);
+      const policies = getBidPolicyMap(world, impact);
 
-      expect(scoutingMap["npc_14"]).toBe("active");
-      expect(scoutingMap["npc_20"]).toBe("passive");
+      expect(policies["npc_14"]?.maxBid).toBe(500000);
+      expect(policies["npc_20"]?.maxBid).toBe(200000);
     });
   });
 
@@ -257,7 +273,7 @@ describe("NPC AI rotation", () => {
     });
   });
 
-  describe("R8: scoutingMap carries forward all existing priorities", () => {
+  describe("R8: bid policies carry forward for every heya", () => {
     it("all pre-existing priorities present even when most heyas are skipped", () => {
       // With 43 heyas and rotation, ~14 are skipped. Set priorities for 3 heyas
       // that span different rotation groups.
@@ -275,13 +291,16 @@ describe("NPC AI rotation", () => {
       });
 
       const impact = phase01_week_npc_ai(world);
-      const scoutingMap = getScoutingMap(impact);
+      const policies = getBidPolicyMap(world, impact);
 
-      // Every priority should be present — skipped ones carry forward, processed ones get new values
+      // Every heya's policy should be present in the resolved world —
+      // skipped ones persist structurally, processed ones hold posture state.
+      const missing: string[] = [];
       for (let i = 0; i < 43; i++) {
         const id = `npc_${String(i).padStart(2, "0")}`;
-        expect(typeof scoutingMap[id]).toBe("string");
+        if (!policies[id]) missing.push(id);
       }
+      expect(missing).toEqual([]);
     });
   });
 
@@ -375,7 +394,7 @@ describe("NPC AI rotation", () => {
   });
 
   describe("R12: sim hash stable across runs with rotation", () => {
-    it("produces identical scouting map for same seed + week on independent calls", () => {
+    it("produces identical posture updates for same seed + week on independent calls", () => {
       const world1 = buildWorldWithNpcHeyas(43, {
         cyclePhase: "interim",
         week: 7,
@@ -390,14 +409,8 @@ describe("NPC AI rotation", () => {
       const impact1 = phase01_week_npc_ai(world1);
       const impact2 = phase01_week_npc_ai(world2);
 
-      const map1 = JSON.stringify(
-        getScoutingMap(impact1),
-        Object.keys(getScoutingMap(impact1)).sort()
-      );
-      const map2 = JSON.stringify(
-        getScoutingMap(impact2),
-        Object.keys(getScoutingMap(impact2)).sort()
-      );
+      const map1 = JSON.stringify([impact1.recruitmentUpdates ?? null, impact1.trainingUpdates ?? null]);
+      const map2 = JSON.stringify([impact2.recruitmentUpdates ?? null, impact2.trainingUpdates ?? null]);
 
       expect(map1).toBe(map2);
     });

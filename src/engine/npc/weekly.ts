@@ -28,7 +28,7 @@ export function makeNPCWeeklyDecision(
   const { persona, perception, reasoning } = ctx;
 
   const proposals = runWeeklyWorkers(world, heyaId, ctx);
-  const { trainingProposal, scoutingProposal, personnelProposal } = proposals;
+  const { trainingProposal, personnelProposal } = proposals;
 
   const agentDecisions = runAgentLayer(world, heyaId, ctx, proposals, plan);
 
@@ -47,7 +47,6 @@ export function makeNPCWeeklyDecision(
     trainingIntensity: trainingProposal.trainingIntensity,
     trainingFocus: trainingProposal.trainingFocus,
     recovery: trainingProposal.recovery,
-    scoutingPriority: scoutingProposal.priority,
     individualProtects: personnelProposal.individualProtects,
     individualDevelops: personnelProposal.individualDevelops,
     individualPushes: personnelProposal.individualPushes,

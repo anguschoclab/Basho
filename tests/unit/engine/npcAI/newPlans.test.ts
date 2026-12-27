@@ -95,7 +95,6 @@ function coordInput(agentDecisions: AgentDecisions): CoordinationInput {
       recovery: "normal",
       reasoning: [],
     },
-    scoutingProposal: { priority: "passive", reason: "" },
     personnelProposal: {
       protectIds: [],
       individualProtects: [],

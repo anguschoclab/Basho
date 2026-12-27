@@ -123,7 +123,7 @@ function rivalryHeatPressure(world: WorldState, heya: Heya, oyakata: Oyakata): n
   return (maxHeat / 100) * (oyakata.rivalrySensitivity ?? 0.5);
 }
 
-function foreignPipelineOpen(world: WorldState, heya: Heya): boolean {
+export function foreignPipelineOpen(world: WorldState, heya: Heya): boolean {
   for (const id of heya.rikishiIds ?? []) {
     const r = getRikishi(world, id);
     if (r && !r.isRetired && r.citizenshipStatus === "foreign") return true;
@@ -236,7 +236,6 @@ export interface KernelReviewResult {
   filteredAgentDecisions: AgentDecisions;
   /** posture persistence: reverted values when posture intents were not selected */
   trainingIntensity: TrainingIntensity;
-  scoutingPriority: "none" | "passive" | "active" | "aggressive";
   /** updated posture records to fold into cognitionState.lastPostures */
   postureUpdates: Record<string, { intentId: string; weekChanged: number; reevaluatedScore: number }>;
 }
@@ -286,6 +285,15 @@ export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<strin
         }
       : undefined,
     recruitment: { ...decisions.recruitment },
+    scouting: decisions.scouting
+      ? {
+          ...decisions.scouting,
+          missionTier: kinds.has("dispatch_scout") ? decisions.scouting.missionTier : undefined,
+          missionScoutStaffId: kinds.has("dispatch_scout")
+            ? decisions.scouting.missionScoutStaffId
+            : undefined,
+        }
+      : undefined,
     rivalry: {
       ...decisions.rivalry,
       escalateRivalry: decisions.rivalry.escalateRivalry && kinds.has("escalate"),
@@ -322,7 +330,6 @@ export interface WeeklyReviewInput {
   cadence: CadenceDecision;
   policy: ManagerPolicyProfile;
   incumbentIntensity: TrainingIntensity | undefined;
-  incumbentScouting: "none" | "passive" | "active" | "aggressive" | undefined;
   incumbentBidPolicy:
     | { maxBid: number; shouldBid: boolean; bidStrategy: "aggressive" | "moderate" | "conservative" }
     | undefined;
@@ -340,7 +347,23 @@ function buildArbitrationInput(
     const r = getRikishi(input.world, id);
     if (r && !r.isRetired && r.citizenshipStatus === "foreign") foreignCount++;
   }
-  const scoutCount = (heya.staffIds ?? []).length; // baseline: staff count proxy
+  // C9 exact resource: free scout-role staff — deployed scouts are spoken
+  // for; non-scout staff never were scouting capacity (the staffIds proxy
+  // counted coaches and nutritionists toward it).
+  const deployedScoutIds = new Set(
+    (input.world.recruitment.activeScoutMissions ?? []).map((m) => m.scoutStaffId)
+  );
+  let scoutCount = 0;
+  for (const staff of input.world.staff?.values?.() ?? []) {
+    if (
+      staff.heyaId === heya.id &&
+      staff.role === "scout" &&
+      staff.careerPhase !== "retired" &&
+      !deployedScoutIds.has(staff.id)
+    ) {
+      scoutCount++;
+    }
+  }
   return {
     heyaId: heya.id,
     oyakataId: oyakata.id,
@@ -408,8 +431,6 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
   const postureIntents = producePostureIntents(
     decision.trainingIntensity,
     input.incumbentIntensity,
-    decision.scoutingPriority,
-    input.incumbentScouting,
     input.injuredShare
   );
   if (agentDecisions) {
@@ -433,14 +454,6 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
   ) {
     trainingIntensity = input.incumbentIntensity;
   }
-  let scoutingPriority = decision.scoutingPriority;
-  if (
-    input.incumbentScouting !== undefined &&
-    decision.scoutingPriority !== input.incumbentScouting &&
-    !kinds.has("set_scouting_posture")
-  ) {
-    scoutingPriority = input.incumbentScouting;
-  }
   // Bid policy is posture-class state: an unselected set_bid_posture intent
   // means the incumbent policy persists — never rewritten unfiltered.
   let bidPolicy = agentDecisions?.recruitment;
@@ -457,7 +470,6 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
   for (const s of portfolio.selected) {
     if (
       s.intent.actionKind === "set_intensity" ||
-      s.intent.actionKind === "set_scouting_posture" ||
       s.intent.actionKind === "set_bid_posture"
     ) {
       postureUpdates[postureSlotKeyOf(s.intent)] = {
@@ -486,7 +498,6 @@ export function arbitrateWeeklyReview(input: WeeklyReviewInput): KernelReviewRes
     portfolio,
     filteredAgentDecisions: finalDecisions,
     trainingIntensity,
-    scoutingPriority,
     postureUpdates,
   };
 }

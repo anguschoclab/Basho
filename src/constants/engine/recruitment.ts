@@ -69,6 +69,15 @@ export const DUAL_CITIZEN_BID_PREFERENCE = 0.25; // dual citizens are exempt —
 /** Real scouting prefers youth at equal ability — a 16-year-old posting the
  *  same amateur results is the better prospect. Bounded multipliers keep the
  *  debut-age median honest without letting raw children outbid proven men. */
+/**
+ * L4A attention portfolio (plan-d4440296c7a233a4 §4 L4A): an NPC stable
+ * evaluates at most this many candidates per recruitment pass, ranked by
+ * perceived value × need fit. Bounded attention is the realism contract —
+ * no stable scours the entire visible pool every week — and it caps the
+ * heya×candidate bid-computation scan cost.
+ */
+export const NPC_ATTENTION_PORTFOLIO_CAP = 8;
+
 export const NPC_BID_YOUTH_BONUS_U17 = 0.15;
 export const NPC_BID_YOUTH_BONUS_U18 = 0.05;
 export const BASE_SCOUT_COST = 50000;

@@ -139,9 +139,6 @@ export const ADJUST_SCORE_DEFAULT_MAX = 100;
 export const KOSHI_PRECIPICE_LOSSES = 7;
 export const KACHIKOSHI_PRECIPICE_WINS = 7;
 
-// Roster thresholds
-export const ROSTER_SIZE_WEAK_THRESHOLD = 8;
-
 // Risk appetite high thresholds
 export const RISK_APPETITE_HIGH_THRESHOLD = 0.85;
 export const RISK_APPETITE_MODERATE_THRESHOLD = 0.7;

@@ -12,6 +12,8 @@ import {
   CANDIDATE_WITHDRAW_P_SOFT,
   CANDIDATE_WITHDRAW_P_MID,
   CANDIDATE_WITHDRAW_P_HARD,
+  PASSIVE_DISCOVERY_MIN,
+  PASSIVE_DISCOVERY_MAX,
 } from "@/constants/engine/recruitmentExtended";
 import { NEW_APPRENTICE_MAX_AGE } from "@/constants/engine/recruitment";
 import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
@@ -38,7 +40,7 @@ function revealHiddenCandidates(
       candidatesVisible: [...(nextPools[pt].candidatesVisible ?? [])],
     };
     if (pool.candidatesHidden.length > 0) {
-      const baseline = rng.int(20, 30);
+      const baseline = rng.int(PASSIVE_DISCOVERY_MIN, PASSIVE_DISCOVERY_MAX);
       const count = Math.max(baseline, perPoolFloor);
       const bounded = Math.min(count, pool.candidatesHidden.length);
       for (let i = 0; i < bounded; i++) {

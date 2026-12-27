@@ -24,7 +24,9 @@ import {
   NPC_BID_YOUTH_BONUS_U17,
   NPC_BID_YOUTH_BONUS_U18,
   FOREIGN_PIPELINE_BONUS_MULT,
+  NPC_ATTENTION_PORTFOLIO_CAP,
 } from "@/constants/engine/recruitment";
+import { topRivalHeyaId } from "@/engine/narrative/rivalry/rivalriesState";
 
 /**
  * Diagnostic counters for the NPC intake funnel — read/diffed by sim probes
@@ -222,6 +224,52 @@ export function fillVacanciesForNPC(
 }
 
 /**
+ * L4A attention-portfolio ranking (plan-d4440296c7a233a4 §4 L4A): orders
+ * candidates for one stable's bounded evaluation attention by
+ * **perceived value × need fit**:
+ *
+ *   score = perceivedTalentSeed × fitMultiplier
+ *   fitMultiplier = 1
+ *     + youth bonus        (U17 +NPC_BID_YOUTH_BONUS_U17, U18 +…_U18)
+ *     + dual-citizen pref  (+DUAL_CITIZEN_BID_PREFERENCE — slot-exempt
+ *                           recruits are always attractive)
+ *     + pipeline pursuit   (+FOREIGN_PIPELINE_BONUS_MULT − 1 when the
+ *                           candidate consumes the foreign slot and the
+ *                           heya's pipeline is live — `hadForeigner`)
+ *
+ * The multipliers deliberately mirror the bid modifiers so the attention
+ * ranking predicts the stable's own bidding preference — attention is
+ * spent exactly where the stable's interest is strongest. Deterministic:
+ * ties break by candidateId ascending. Exported for the contract tests;
+ * production callers pass the hoisted per-heya noise spread.
+ */
+export function rankAttentionPortfolio(
+  world: WorldState,
+  heya: NonNullable<ReturnType<typeof getHeya>>,
+  candidates: TalentCandidate[],
+  noiseSpread?: number
+): TalentCandidate[] {
+  const spread = noiseSpread ?? scoutNoiseSpreadForHeya(world, heya.id);
+  const scored = candidates.map((c) => {
+    const perceived = perceivedTalentSeed(world, heya.id, c, spread);
+    let fit = 1;
+    const age = world.year - c.birthYear;
+    if (age <= 17) fit += NPC_BID_YOUTH_BONUS_U17;
+    else if (age <= 18) fit += NPC_BID_YOUTH_BONUS_U18;
+    if (c.dualCitizen) fit += DUAL_CITIZEN_BID_PREFERENCE;
+    if (candidateConsumesForeignSlot(c) && heya.hadForeigner) {
+      fit += FOREIGN_PIPELINE_BONUS_MULT - 1;
+    }
+    return { c, score: perceived * fit };
+  });
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.c.candidateId < b.c.candidateId ? -1 : a.c.candidateId > b.c.candidateId ? 1 : 0;
+  });
+  return scored.map((s) => s.c);
+}
+
+/**
  * Automates recruitment for NPC stables with competitive bidding.
  *
  * `opts.systemBackfill` (weekly gap-controller path): bypasses the organic
@@ -257,13 +305,6 @@ export function fillVacanciesForNPCWithBidding(
   const foreignPursuit = new Set<Id>();
   const targetHeyaIds = Object.keys(targetHeyas);
 
-  // Precompute rival heya map and balance multipliers to avoid O(H²) scans inside the loop.
-  const rivalHeyaMap = new Map<Id, Id | undefined>();
-  const first = targetHeyaIds[0];
-  const second = targetHeyaIds[1];
-  for (const hid of targetHeyaIds) {
-    rivalHeyaMap.set(hid, (hid === first ? second : first));
-  }
   const balanceMap = recruitmentBalanceMultipliers(world, targetHeyaIds);
   // §5.4: heya whose single foreign slot is already consumed (roster or a
   // signed-pending foreign candidate) may not bid on slot-consuming recruits.
@@ -285,7 +326,9 @@ export function fillVacanciesForNPCWithBidding(
 
     const bidPolicy = world.recruitment.npcBidPolicies?.[heyaId];
     if (!opts?.systemBackfill && bidPolicy && !bidPolicy.shouldBid) continue;
-    const rivalHeyaId = rivalHeyaMap.get(heyaId);
+    // L4A: rival context is a REAL heya-level rivalry pair or nothing —
+    // the synthetic first/second-target swap is extinct.
+    const rivalHeyaId = topRivalHeyaId(world.narrative?.rivalriesState, heyaId);
     const balanceMult = balanceMap.get(heyaId) ?? 1;
     const slotOccupied = foreignOccupied.get(heyaId) ?? false;
     const slotAggression = foreignSlotBidAggression(oyakata, {
@@ -294,6 +337,10 @@ export function fillVacanciesForNPCWithBidding(
     const recruitmentStrat = getRecruitmentStrategy(oyakata.archetype);
     // Candidate-independent scouting terms hoist out of the H×C bid loop.
     const noiseSpread = scoutNoiseSpreadForHeya(world, heyaId);
+
+    // Legality filters run BEFORE attention allocation — a candidate the
+    // stable cannot sign never consumes attention.
+    const eligibleCandidates: TalentCandidate[] = [];
     for (const candidate of allVisibleCandidates) {
       // §5.4 hard gate: slot occupied → slot-consuming candidates are invisible.
       // Dual citizens are exempt and may always appear.
@@ -306,6 +353,20 @@ export function fillVacanciesForNPCWithBidding(
         if (isForeign({ nationality: candidate.nationality })) diag("b_skip_age");
         continue;
       }
+      eligibleCandidates.push(candidate);
+    }
+
+    // L4A attention portfolio: at most NPC_ATTENTION_PORTFOLIO_CAP (8)
+    // candidates evaluated per heya per pass, ranked by perceived value ×
+    // need fit — no stable scours the entire visible pool every week.
+    const portfolio = rankAttentionPortfolio(
+      world,
+      heya,
+      eligibleCandidates,
+      noiseSpread
+    ).slice(0, NPC_ATTENTION_PORTFOLIO_CAP);
+
+    for (const candidate of portfolio) {
       const consumesSlot = candidateConsumesForeignSlot(candidate);
       const bidAmount = computeNpcBid(
         world,

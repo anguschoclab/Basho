@@ -46,6 +46,7 @@ import { rngForWorld } from "@/engine/core/rng";
 import { getMemory } from "@/engine/npc/MemoryStore";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { executeSponsorRecruitment } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
+import { sendScout } from "@/engine/recruitment/scoutMissions";
 import { FACTION_BAILOUT_AMOUNT } from "@/constants/engine/economic";
 import { repairCostFor, repairFacility } from "@/engine/economy/facilityWear";
 import { type FacilityId } from "@/engine/types/infrastructure";
@@ -350,6 +351,37 @@ function trySponsorRecruitment(
   return true;
 }
 
+/**
+ * L4A/C9 — dispatch the portfolio-selected scouting mission through the
+ * canonical `sendScout` mechanics: identical cost table, staff validation,
+ * and return-week processing as the player path. The kernel already debited
+ * attention; sendScout itself enforces funds sufficiency and per-scout
+ * uniqueness, so execution is a thin canonical pass-through.
+ */
+function tryScoutMissionDispatch(
+  world: WorldState,
+  heyaId: Id,
+  oyakata: Oyakata,
+  decisions: AgentDecisions,
+  week: number,
+  canSpend: (cost: number) => boolean,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const scouting = decisions.scouting;
+  if (!scouting?.missionTier || !scouting.missionScoutStaffId) return false;
+  if (onCooldown(oyakata.memory, "scouting", week)) return false;
+  if (!canSpend(scouting.missionCostYen ?? 0)) return false;
+  const impact = sendScout(world, heyaId, scouting.missionScoutStaffId, scouting.missionTier);
+  // sendScout no-ops (empty impact) when its own validation fails — the
+  // scout left the heya, a duplicate mission is in flight, or funds moved
+  // since evaluation. Detect the enqueue rather than assuming it.
+  const missionCount = impact.recruitmentUpdates?.activeScoutMissions?.length ?? 0;
+  const priorCount = (world.recruitment.activeScoutMissions ?? []).length;
+  if (missionCount <= priorCount) return false;
+  builder.merge(impact);
+  return true;
+}
+
 /** Rivalry: shift heat on the hottest heya rivalry involving this heya. */
 function tryRivalryShift(
   world: WorldState,
@@ -590,7 +622,7 @@ function persistCooldownsAndSurface(
     builder.logEvent(
       "NPC_MANAGER_DECISION",
       "ai_decision",
-      { heyaId, category, decision, domain: d, executed: true },
+      { heyaId, category, decision, domain: d, executed: true, archetype: oyakata.archetype },
       { heyaId }
     );
   }
@@ -703,6 +735,11 @@ export function executeAgentDecisions(
 
   if (trySponsorRecruitment(world, heyaId, heya, oyakata, decisions, week, canSpend, builder)) {
     executedDomains.push("sponsor");
+  }
+
+  // ── Scouting: mission dispatch (L4A — canonical sendScout path) ──────
+  if (tryScoutMissionDispatch(world, heyaId, oyakata, decisions, week, canSpend, builder)) {
+    executedDomains.push("scouting");
   }
 
   // ── Governance ─────────────────────────────────────────────────────────

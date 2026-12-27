@@ -34,6 +34,13 @@ import {
 } from "@/engine/npc/agents/index";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { evaluateSponsorRecruitmentDry, type SponsorRecruitmentEvaluation } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
+import { STAFF_HIRE_COST } from "@/constants/engine/economy";
+import {
+  evaluateScoutMissionDispatch,
+  evaluateScoutHiringNeed,
+} from "@/engine/npc/cognition/scoutMissionCognition";
+import { foreignPursuitOf, rosterTargetBandOf } from "@/engine/npc/cognition/policyProfile";
+import { foreignPipelineOpen } from "@/engine/npc/cognition/kernel";
 import { getSponsorStrategy } from "@/engine/npc/strategy/npcSponsorStrategy";
 import type { AIPlan } from "@/engine/npc/types";
 import { applyPlanConstraints } from "@/engine/npc/TacticalCoordinator";
@@ -93,7 +100,7 @@ export function runAgentLayer(
   const { persona, perception, heya, oyakata, reasoning } = ctx;
   if (!oyakata) return undefined;
 
-  const { trainingProposal, scoutingProposal, personnelProposal } = proposals;
+  const { trainingProposal, personnelProposal } = proposals;
 
   // L1 unified financial truth: one exact assessment per heya per review
   // (C2 rule 1) — finance context burn and plan-constraint runway both read it.
@@ -163,6 +170,14 @@ export function runAgentLayer(
 
   const recruitmentResult = runRecruitmentPass(world, heyaId, ctx, oyakata);
 
+  const { missionEvaluation, scoutHiringEvaluation } = evaluateScoutingChannels(
+    world,
+    heya,
+    oyakata,
+    financeAssessment,
+    reasoning
+  );
+
   const agentDecisions = assembleAgentDecisions(
     {
       financeResult,
@@ -173,6 +188,8 @@ export function runAgentLayer(
       culturalResult,
       personnelResult,
       sponsorResult,
+      missionEvaluation,
+      scoutHiringEvaluation,
     },
     heya?.governanceStatus
   );
@@ -201,7 +218,6 @@ export function runAgentLayer(
       plan,
       {
         trainingProposal,
-        scoutingProposal,
         personnelProposal,
         financeResult,
         governanceResult,
@@ -228,6 +244,8 @@ function assembleAgentDecisions(
     culturalResult: ReturnType<typeof spawnCulturalAgent>;
     personnelResult: ReturnType<typeof spawnPersonnelAgent>;
     sponsorResult: SponsorRecruitmentEvaluation;
+    missionEvaluation: ReturnType<typeof evaluateScoutMissionDispatch>;
+    scoutHiringEvaluation: ReturnType<typeof evaluateScoutHiringNeed> | null;
   },
   governanceStatus: Heya["governanceStatus"] | undefined
 ): AgentDecisions {
@@ -274,6 +292,15 @@ function assembleAgentDecisions(
       shouldBid: r.recruitmentResult.shouldBid,
       bidStrategy: r.recruitmentResult.bidStrategy,
     },
+    scouting: r.missionEvaluation
+      ? {
+          missionTier: r.missionEvaluation.tier,
+          missionScoutStaffId: r.missionEvaluation.scoutStaffId,
+          missionCostYen: r.missionEvaluation.costYen,
+          missionUtility: r.missionEvaluation.utility,
+          missionUrgency: r.missionEvaluation.urgency,
+        }
+      : undefined,
     rivalry: {
       escalateRivalry: r.rivalryResult.escalateRivalry,
       deescalateRivalry: r.rivalryResult.deescalateRivalry,
@@ -295,11 +322,70 @@ function assembleAgentDecisions(
       reason: r.culturalResult.reason,
     },
     infrastructure: {
-      shouldHireStaff: false,
+      shouldHireStaff: r.scoutHiringEvaluation?.shouldHire === true,
+      staffRole: r.scoutHiringEvaluation?.shouldHire === true ? "scout" : undefined,
       shouldBuildAcademy: false,
       shouldUpgradeAcademy: false,
     },
   };
+}
+
+/**
+ * L4A scouting channels — mission dispatch evaluation plus the scout-hiring
+ * evaluation that makes the mission economy reachable at all. Extracted from
+ * runAgentLayer for the function-length budget.
+ *
+ * Missions: C9 vacancy-projection vs coverage utility, arbitrated by the
+ * kernel as a dispatch_scout intent and executed through canonical sendScout.
+ * Trait-derived roster target (C4 band lo) drives the vacancy projection —
+ * managerial appetite, not the structural capacity ceiling.
+ *
+ * Hiring: worldgen seeds no staff league-wide (the same from-scratch
+ * progression the player faces), so a stable with recruitment need and no
+ * scout employs one through the canonical hire path. Runs regardless of the
+ * mission outcome — the evaluator's own gates (zero active scouts, need,
+ * affordability) decide.
+ */
+function evaluateScoutingChannels(
+  world: WorldState,
+  heya: Heya | undefined,
+  oyakata: Oyakata,
+  financeAssessment: { discretionaryCapacityYen?: number } | undefined,
+  reasoning: string[]
+): {
+  missionEvaluation: ReturnType<typeof evaluateScoutMissionDispatch>;
+  scoutHiringEvaluation: ReturnType<typeof evaluateScoutHiringNeed> | null;
+} {
+  const missionEvaluation = heya
+    ? evaluateScoutMissionDispatch({
+        world,
+        heya,
+        oyakata,
+        foreignPursuit: foreignPursuitOf(oyakata.traits, foreignPipelineOpen(world, heya)),
+        discretionaryCapacityYen: financeAssessment?.discretionaryCapacityYen ?? 0,
+        rosterTargetOverride: rosterTargetBandOf(oyakata.archetype, oyakata.traits).lo,
+      })
+    : null;
+  if (missionEvaluation) {
+    reasoning.push(
+      `[Scout Mission] ${missionEvaluation.tier} mission utility ${missionEvaluation.utility.toFixed(1)} — ${missionEvaluation.rationale.join("; ") || "coverage-driven"}`
+    );
+  }
+
+  const scoutHiringEvaluation = heya
+    ? evaluateScoutHiringNeed({
+        world,
+        heya,
+        oyakata,
+        discretionaryCapacityYen: financeAssessment?.discretionaryCapacityYen ?? 0,
+        hireCostYen: STAFF_HIRE_COST,
+        rosterTargetOverride: rosterTargetBandOf(oyakata.archetype, oyakata.traits).lo,
+      })
+    : null;
+  if (scoutHiringEvaluation?.shouldHire) {
+    reasoning.push(`[Staff] ${scoutHiringEvaluation.rationale.join("; ")}`);
+  }
+  return { missionEvaluation, scoutHiringEvaluation };
 }
 
 // V14-B10 — must return a FRESH object each call. TacticalCoordinator's

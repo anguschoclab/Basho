@@ -104,10 +104,6 @@ describe("NPC workers — npcAIWorkers", () => {
     expect(workers).toContain("spawnTrainingWorker");
   });
 
-  it("exports spawnScoutingWorker", () => {
-    expect(workers).toContain("spawnScoutingWorker");
-  });
-
   it("exports spawnPersonnelWorker", () => {
     expect(workers).toContain("spawnPersonnelWorker");
   });

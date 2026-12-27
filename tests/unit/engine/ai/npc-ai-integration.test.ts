@@ -38,7 +38,6 @@ describe("NPC AI integration", () => {
       expect(["conservative", "balanced", "intensive", "punishing"]).toContain(
         decision.trainingIntensity
       );
-      expect(["none", "passive", "active", "aggressive"]).toContain(decision.scoutingPriority);
     }
   });
 });

@@ -11,7 +11,6 @@ import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import type { TrainingIntensity } from "@/engine/types/training";
 import type {
   TrainingWorkerResult,
-  ScoutingWorkerResult,
   PersonnelWorkerResult,
 } from "@/engine/npc/npcAIWorkers";
 import type { FinanceAgentResult } from "@/engine/npc/agents/FinanceAgent";
@@ -23,7 +22,6 @@ import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 export interface CoordinationInput {
   trainingProposal: TrainingWorkerResult;
-  scoutingProposal: ScoutingWorkerResult;
   personnelProposal: PersonnelWorkerResult;
   financeResult: FinanceAgentResult;
   governanceResult: GovernanceAgentResult;
@@ -104,16 +102,14 @@ function protectRikishi(
 }
 
 function boostRecruitment(
-  scouting: ScoutingWorkerResult,
   recruitment: RecruitmentAgentResult,
   agentDecisions: AgentDecisions,
   reasoning: string[]
 ): void {
-  const priorityOrder = { none: 0, passive: 1, active: 2, aggressive: 3 };
-  if (priorityOrder[scouting.priority] < priorityOrder["active"]) {
-    scouting.priority = "active";
-    reasoning.push(`[Plan Directive] Raised scouting priority to active for recruitment push.`);
-  }
+  // L4A: the scouting-priority write this directive used to make is extinct
+  // with the write-only channel — recruitment urgency now expresses itself
+  // through real mission dispatch (vacancy-driven utility) and this bid
+  // authorization.
   if (!recruitment.shouldBid) {
     recruitment.shouldBid = true;
     agentDecisions.recruitment.shouldBid = true;
@@ -201,12 +197,7 @@ export function applyPlanConstraints(
 
   // Plan-specific directives that are not expressed as hard constraints.
   if (plan.planId === "recruitment_blitz") {
-    boostRecruitment(
-      input.scoutingProposal,
-      input.recruitmentResult,
-      input.agentDecisions,
-      reasoning
-    );
+    boostRecruitment(input.recruitmentResult, input.agentDecisions, reasoning);
   }
 
   // Rebuild derived agent decisions from the coordinated results.

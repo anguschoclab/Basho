@@ -101,7 +101,7 @@ describe("tickWeekTalentPool — gap-aware supply", () => {
     expect(visible).toBeGreaterThanOrEqual(150);
   });
 
-  it("still reveals at least 20-30 per pool when at target (baseline)", () => {
+  it("still reveals the ambient trickle per pool when at target (baseline)", () => {
     const world = buildWorldWithHiddenPool({
       activeCount: 860,
       populationTarget: 860,
@@ -111,8 +111,12 @@ describe("tickWeekTalentPool — gap-aware supply", () => {
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    // At target, gap=0, so baseline 20-30 per pool → at least 20*3=60
-    expect(countVisibleCandidates(resolved)).toBeGreaterThanOrEqual(60);
+    // L4A passive-discovery repair: at target (gap=0) the ambient baseline is
+    // 1-3 per pool per week, NOT the pre-L4A 20-30 that saturated visibility
+    // inside one basho and made scout missions structurally worthless. The
+    // initial visible stock (seeded by buildWorldWithHiddenPool) plus at
+    // least 1x3 fresh trickle reveals must be present.
+    expect(countVisibleCandidates(resolved)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -264,6 +264,27 @@ function financeIntents(
     intents.push(intent);
   }
 
+  if (decisions.scouting?.missionTier && decisions.scouting.missionScoutStaffId) {
+    // L4A/C9 — the mission utility is already composed and confidence-scaled
+    // by the evaluation layer; the arbiter sees the exact canonical cost.
+    const intent = baseIntent(
+      "scouting",
+      "dispatch_scout",
+      decisions.scouting.missionScoutStaffId,
+      decisions.scouting.missionUtility ?? INTENT_UTILITY.dispatch_scout,
+      decisions.scouting.missionUrgency ?? INTENT_URGENCY.dispatch_scout,
+      decisions.scouting.missionCostYen ?? 0,
+      decisions.scouting.missionUtility !== undefined
+        ? ["Vacancy projection outruns visible supply — the stable sends its scout out."]
+        : ["Scouting mission dispatch."]
+    );
+    intent.resourceCosts = { scoutCapacity: 1 };
+    intent.cooldownKey = "scouting";
+    intent.reversibility = "high";
+    intent.horizonWeeks = 8;
+    intents.push(intent);
+  }
+
   if (decisions.sponsor?.shouldRecruitSponsor) {
     // L3 relationship-driven utility: donor fatigue halves the pursuit
     // exactly; the sanctioned gate already blocks evaluation upstream.
@@ -456,8 +477,6 @@ function personnelIntents(decisions: AgentDecisions, runwayBand: string): Manage
 export function producePostureIntents(
   proposedIntensity: TrainingIntensity,
   incumbentIntensity: TrainingIntensity | undefined,
-  proposedScouting: "none" | "passive" | "active" | "aggressive",
-  incumbentScouting: "none" | "passive" | "active" | "aggressive" | undefined,
   injuredShare: number
 ): ManagerialIntent[] {
   const intents: ManagerialIntent[] = [];
@@ -485,19 +504,6 @@ export function producePostureIntents(
     intents.push(intent);
   }
 
-  if (incumbentScouting !== undefined && proposedScouting !== incumbentScouting) {
-    const intent = baseIntent(
-      "scouting",
-      "set_scouting_posture",
-      undefined,
-      INTENT_UTILITY.set_scouting_posture,
-      INTENT_URGENCY.set_scouting_posture,
-      0,
-      [`Scouting posture should shift ${incumbentScouting} → ${proposedScouting}.`]
-    );
-    intent.intentId = `scouting:set_scouting_posture:${proposedScouting}`;
-    intents.push(intent);
-  }
 
   return intents;
 }

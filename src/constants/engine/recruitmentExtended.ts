@@ -29,6 +29,21 @@ export const CANDIDATE_WITHDRAW_P_SOFT = 0.003;
 export const CANDIDATE_WITHDRAW_P_MID = 0.009;
 export const CANDIDATE_WITHDRAW_P_HARD = 0.03;
 
+/**
+ * Passive weekly discovery inflow per pool (hidden → visible). L4A repair:
+ * the pre-L4A baseline rng.int(20,30) drained each pool's entire hidden
+ * reserve in 13-19 weeks — visibility saturated within one basho of
+ * worldgen, which made scout missions structurally worthless for every
+ * actor (player included) and rendered the C9 coverage-band utility model
+ * dead-on-arrival. The trickle below models ambient amateur-circuit
+ * publicity: names surface on their own, but slowly enough that missions
+ * are the dominant reveal channel and coverage bands stay meaningful.
+ * Demographic protection is unchanged — the gap-driven perPoolFloor bump
+ * and the catastrophic emergency full-dump both remain in force.
+ */
+export const PASSIVE_DISCOVERY_MIN = 1;
+export const PASSIVE_DISCOVERY_MAX = 3;
+
 /** Interim duration in days */
 export const INTERIM_DURATION_DAYS = 42;
 

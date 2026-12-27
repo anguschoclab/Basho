@@ -390,18 +390,6 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
     ).toBe(true);
   });
 
-  it("flags an npcScoutingPriorities key that is not a known heya", () => {
-    const world = makeCleanWorld();
-    world.recruitment.npcScoutingPriorities = { ghost: "active" };
-    expect(
-      hasViolation(
-        validateWorldIdIntegrity(world),
-        "dangling_ref",
-        "npcScoutingPriorities",
-        "ghost"
-      )
-    ).toBe(true);
-  });
 
   it("flags a factions record whose id does not match its key", () => {
     const world = makeCleanWorld();

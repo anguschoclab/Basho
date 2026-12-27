@@ -42,19 +42,4 @@ describe("makeNPCWeeklyDecision plan-aware", () => {
     expect(decision.trainingIntensity).not.toBe("punishing");
   });
 
-  it("uses plan goals to raise scouting priority for recruitment blitz", () => {
-    const world = setupWorld("strategist");
-    const plan: AIPlan = {
-      heyaId: "h1",
-      archetype: "strategist",
-      planId: "recruitment_blitz",
-      goals: [{ domain: "recruitment", target: "sign_2_sekitori", priority: 9 }],
-      constraints: [],
-      estimatedWeeks: 4,
-      startedWeek: 1,
-      reasoning: [],
-    };
-    const decision = makeNPCWeeklyDecision(world, "h1", plan);
-    expect(["active", "aggressive"]).toContain(decision.scoutingPriority);
-  });
 });

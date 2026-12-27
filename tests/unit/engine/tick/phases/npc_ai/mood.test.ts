@@ -21,7 +21,6 @@ function makeDecision(mood?: NPCWeeklyDecision["mood"]): NPCWeeklyDecision {
     trainingIntensity: "balanced",
     trainingFocus: "neutral",
     recovery: "normal",
-    scoutingPriority: "passive",
     individualProtects: [],
     individualDevelops: [],
     individualPushes: [],

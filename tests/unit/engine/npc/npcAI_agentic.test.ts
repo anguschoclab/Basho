@@ -28,7 +28,6 @@ describe("NPC AI Agentic Refactor", () => {
   const world = createWorldFixture({
     week: 1,
     year: 1990,
-    recruitment: { npcScoutingPriorities: {} },
     economy: {},
   });
 
