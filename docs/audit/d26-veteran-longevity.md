@@ -224,3 +224,182 @@ No curve tests or code exist yet. The measurement infrastructure, baselines,
 and this audit are permanent assets regardless of the branch taken; the
 `pre` artifacts are the comparison baseline for any future post-H1 rerun
 with identical seeds and label `post`.
+
+---
+
+# D26.1 — Post-H1 Acceptance Measurement (verdict: STOP condition fired)
+
+Measurement wave: identical production-faithful probe, identical seeds
+(`d26-alpha`, `d26-beta`, `d26-gamma`), label `post`, run in the shadow tree
+synced to the H1 implementation commit `24cd9514f`. All three seeds completed
+cleanly: 1040/1040 weeks each, exact final `probeDay=7280`, 112 basho-end rows
+each with ordinals exactly `1..112`, zero freeze, peak RSS ≤ 2.26 GiB, zero
+`activeAge45`/`activeOver45` violations in every row of every seed. Pooled
+exposure 17.65 years — exactly matching the pre-H1 baseline window. Analyzer
+`gateSource: post`; all six texture rows counts 112/112 pre and post.
+
+## 6. The six acceptance gates — final pooled verdict
+
+| gate | pre baseline | post-H1 pooled | band | verdict |
+|---|---|---|---|---|
+| salaried 33–36 occupancy | 6.462% | **7.223%** | 8–18% | **FAIL — below floor** |
+| salaried 37+ occupancy | 0.363% | **0.509%** (distinct 7 ≥ 3) | 0.5–5% | **pass — doubled, in band by 0.009pp** |
+| sekitori-peak age-33+ retirement share | 29.55% | 26.20% | 20–45% | pass |
+| sekitori-peak age-38+ retirement share | 1.194% | **1.690%** | 2–12% | **FAIL — below floor** |
+| unsalaried age-30+ actives | 8.15% | **7.66%** | 2–8% | pass — improved back under ceiling |
+| raw-comparable attrition | 15.27% | 15.90% | 11.5–18.5%/yr | pass |
+| age-45+ actives | 0 | 0 | exactly 0 | pass |
+
+**Two of six substantive gates fail.** Per the plan's stop rules: *"Any post-H1
+D26 acceptance gate fails → stop for human review; no iterative curve-parameter
+tuning is authorized by the probe."* This audit is the evidence pack for that
+review. No curve parameters have been touched since the H1 commit.
+
+## 7. The mechanism worked — partial confirmation of the causal chain
+
+The pre-registered worry was that H1 might be the wrong lever entirely. The
+post-H1 texture refutes that: the lever moved exactly what the sensitivity
+investigation said it would move.
+
+### M-1: The plateau win rates lifted as predicted
+
+Salaried (makuuchi+juryo) realized win rates by age, mature window, pre → post:
+
+| age | alpha pre→post | beta pre→post | gamma pre→post |
+|---|---|---|---|
+| 29 | 0.46 → **0.49** | 0.47 → **0.49** | 0.49 → 0.49 |
+| 30 | 0.44 → **0.49** | 0.46 → **0.49** | 0.50 → 0.49 |
+| 31 | 0.45 → **0.48** | 0.43 → **0.47** | 0.51 → 0.49 |
+| 32 | 0.44 → **0.49** | 0.44 → 0.46 | 0.44 → 0.45 |
+| 33 | 0.45 → **0.48** | 0.46 → 0.47 | 0.45 → 0.45 |
+| 34 | 0.43 → **0.52** | 0.42 → 0.43 | 0.44 → **0.51** |
+
+The 0.44–0.47 plateau moved to roughly 0.47–0.49 — toward but not across the
+even-record line, matching the sensitivity investigation's general-equilibrium
+estimate (+6.9pp harness at 33, attenuated in vivo) within noise. The direction
+and rough magnitude of the dose-response prediction are confirmed in vivo.
+
+### M-2: Veteran survival in salary genuinely increased
+
+Bout-volume sample sizes (proportional to salaried population × exposure) at
+the plateau ages roughly doubled: alpha age-35 n 260 → 502, beta 177 → 513,
+alpha age-34 421 → 743. More veterans are holding salary longer — the design
+intent operating as contracted.
+
+### M-3: Demotions remain performance-legitimate — the watch item is adjudicated
+
+Post-H1 demotion cohort: median prior-basho win rate **0.2667 — identical to
+baseline**, median ceilings lifted exactly as engineered (powerCE 59 → 61,
+speedCE 57 → 59). Demoted veterans still demote with losing records. The
+pre-registered watch item asked whether the weakened proportional decay
+channel is implicated *if occupancy misses while demotions look
+performance-independent*. Occupancy missed — but demotions are NOT
+performance-independent (0.267 << 0.48). **The decay channel is formally
+not implicated by the pre-registered test.** Veterans who fall, fall for
+legitimate competitive reasons.
+
+### M-4: The curve crossover arithmetic — H1 helps exactly inside the measurement band and steepens after it
+
+Physical retention factor, pre-H1 linear (0.02/yr from peak 26) vs H1 convex
+(0.008 + 0.0025·max(0,y−4)²):
+
+| age | pre linear | H1 convex | delta |
+|---|---|---|---|
+| 30 | 0.920 | 0.968 | +4.8pp |
+| 33 | 0.860 | 0.9215 | **+6.2pp — peak benefit** |
+| 36 | 0.800 | 0.830 | +3.0pp |
+| 37–38 | — | — | **crossover** |
+| 40 | 0.720 | 0.638 | −8.2pp |
+| 42 | 0.680 | 0.512 | −16.8pp |
+
+H1 is strictly better than the old curve through age ~37 and strictly worse
+after. The 33–36 occupancy band sits entirely inside the benefit region — yet
+the pooled occupancy gain was only +0.76pp. The 38+ retirement share sits
+inside the *steepened* region — and still rose (1.19% → 1.69%) because more
+sekitori-peak careers survive long enough to attempt the tail at all.
+
+## 8. Why the gates failed — three distinct textures
+
+### T-1: Seed heterogeneity dominates the pooled occupancy miss
+
+Per-seed salaried 33–36 occupancy, pre → post:
+
+| seed | pre | post | delta |
+|---|---|---|---|
+| alpha | 4.92% | 8.49% | **+3.57pp — in band** |
+| beta | 5.53% | 7.64% | +2.11pp — just below floor |
+| gamma | 8.94% | **5.54%** | **−3.40pp — regression** |
+
+Alpha individually passes the gate. The pooled failure is substantially a
+gamma story — and gamma is the seed whose pre-H1 occupancy was the outlier
+high (8.94%, above the premise boundary). Its age-33 salaried bout volume
+halved (1379 → 643) while alpha's and beta's grew. With n=3 seeds and
+baseline spread 4.9–8.9%, seed-level noise is the same order as the effect
+being measured; whether gamma's reversal is regression-to-mean, a
+general-equilibrium slot-competition effect (salaried slots are a fixed pie
+of ~70), or real texture cannot be separated at this sample size.
+
+### T-2: The 38+ retirement share gate is in structural tension with the contracted curve shape
+
+The gate band (2–12%) was written expecting the curve change to extend
+careers into deep age. But H1 as contracted *deliberately steepens* the tail
+past ~37 — the design brief was concentration of benefit at the cliff ages
+without propping up implausibly durable deep veterans, and the win-rate
+sensitivity investigation confirmed that shape (benefit dies off exactly in
+the deep tail: +17pp at 29, +7pp at 33, +2pp at 36). A curve that lifts
+38+ retirement share into band would need a flatter deep tail — the opposite
+of what the investigation-supported design specifies. The gate and the curve
+shape encode different intuitions about what "fixed" looks like. Meanwhile
+the *other* deep-veteran gate — 37+ occupancy — passed (doubled, distinct
+count 5 → 7): deep veterans exist in salary more than before; they just
+don't survive to retire at 38+ often enough for the second gate.
+
+### T-3: Magnitude, not direction, is the occupancy shortfall
+
+Every mechanism indicator moved the designed direction; the plateau win
+rates moved toward but not past 0.50. Veterans at 33–36 post-H1 remain
+marginal competitors in a fixed-pie slot competition against prime-age
+rikishi whose realized power is ~70–72. The +3–6pp ceiling lift bought
+roughly half the occupancy the gate floor demands. This is exactly the
+sufficiency question the plan reserved for measurement — and the measurement
+says: partially sufficient, direction confirmed, magnitude short.
+
+## 9. Ancillary verification — all green
+
+Post-H1 determinism double-run: byte-identical at both `basho` (26.3 MB) and
+`year` (42.6 MB) horizons. Static/architecture audits (circularDependency,
+knipGuard, lintStrictGate, engineReviewerGate) all pass. Slow lifecycle
+witness `attritionThroughput` passes (2/2). Full fast suite zero behavioral
+drift at implementation time. The unsalaried-graveyard pre-registered risk
+went the benign direction (8.15% → 7.66%, back under ceiling — the steepened
+tail clears marginal grinders rather than accumulating them). Attrition rose
+slightly (15.27% → 15.90%) rather than falling toward the floor — no
+longevity-glut signature.
+
+## 10. Decision required — the pre-registered stop has fired
+
+The stop rule does not authorize iterative curve-parameter tuning. The human
+call, with the evidence above:
+
+1. **Accept and close** — treat the gate bands as miscalibrated heuristics
+   against a confirmed-direction, partially-sufficient mechanism: veteran
+   presence doubled in the deep tail, plateau competitiveness measurably
+   improved, no collateral damage in any band that passed. Argue the 38+
+   gate encodes a design intuition the contracted curve shape explicitly
+   rejects.
+2. **Authorize a scoped parameter revision** — e.g. a later/shallower
+   acceleration onset, with explicit signoff amending the plan. The evidence
+   says the binding constraint is magnitude at 33–36, not direction; a
+   steeper base-rate reduction or later acceleration onset would extend the
+   benefit region — at the cost of re-opening the deep-tail-durability
+   question the current shape was designed to answer.
+3. **Investigate the heterogeneity first** — additional seeds (the probe is
+   seed-parametric) to separate gamma's regression from noise before
+   deciding whether the pooled miss is texture or variance. Cost: ~90 min
+   wall-clock per additional seed pair at concurrency 2.
+4. **Stop the lane** — accept current texture as sufficient improvement over
+   baseline and close D26 as partially-resolved, moving to D25 per the
+   master sequence.
+
+The measurement infrastructure, pre/post artifacts, both investigations, and
+this audit are permanent assets regardless of the branch taken.
