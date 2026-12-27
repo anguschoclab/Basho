@@ -137,3 +137,99 @@ confirms every premise the migration is built on:
 migration commit), exactly as sequenced: inventory freeze → contract/fixture
 test migration with red capture → atomic production migration → verification
 → post-migration probe wave on identical seeds.
+
+---
+
+# Part II — Post-Migration Measurement (atomic commit `a0b1330be`)
+
+**The migration landed and all six pre-registered acceptance gates pass.**
+Wave: identical seeds `d25-alpha`, `d25-beta`, `d25-gamma`, 4 years each,
+label `post`, run in a shadow tree at exactly `a0b1330be` (the atomic
+migration commit). All three seeds completed cleanly: 208/208 weekly rows
+each, first row simWeek exactly 1, contiguous ordering, zero schema or
+invariant violations. Probe memory texture transformed by the GC mitigation:
+year-1 RSS ~235 MiB vs ~930 MiB pre-mitigation; no seed approached the guard.
+
+## 7. Gate verdicts — six of six pass
+
+| gate | pre-registered criterion | measured | verdict |
+|---|---|---|---|
+| 1 zeroCorruptSamples | post corrupt samples exactly 0 | **0** (pre: 97,724) | **PASS** |
+| 2 bashoEndMedianInBand | pooled post basho-end median in [−1, +1] | **+0.456** | **PASS** |
+| 3 dynamismGte10pct | ≥10% of post basho-end samples at \|momentum\| ≥ 0.5 | **89.6%** (40,509/45,186) | **PASS** |
+| 4 saturationWithinCaps | basho-end ±5 rail shares ≤ 20%; intra-basho ≤ 30% | +5: 17.3%, −5: 12.7%; intra +13.7%/−9.6% | **PASS** |
+| 5 incidentVolumeBounded | post incidents ≤ 1.25×pre + 2 per year | post 0.0/yr vs pre 0.0/yr (cap 2.0) | **PASS** |
+| 6 tacticDisputesAlive | post generated tactic disputes > 0 | **13,075** across 12 seed-years | **PASS** |
+
+## 8. The corruption is gone — the scale now means one thing everywhere
+
+The pooled basho-end momentum distribution moved from the corrupted shape
+(pre: median **5.79**, mean 9.02, per-row medians reaching **43** — legacy
+magnitude samples polluting outright, physically impossible on the canonical
+scale) to a centered canonical distribution (post: median **+0.456**, mean
++0.380, per-row medians tightly bounded in [0, 1]). The mild positive lean is
+honest selection texture: wrestlers who win more populate the measurement
+window longer because weakness exits the career population.
+
+Dynamism is the strongest evidence of repair: **89.6%** of basho-end samples
+sit at |momentum| ≥ 0.5 against a 10% floor — the integrator is alive
+everywhere, not niche. Saturation passes within caps but is the texture most
+worth watching: 17.3% of basho-end samples pin at the +5 rail (cap 20%).
+Win-streaks saturate the integrator exactly as designed; the share is high
+because the canonical ±1/2-per-basho deltas reach the rail within a few
+tournaments. This is registered as measurement texture, not a defect — the
+caps are the pre-registered verdict and they pass.
+
+## 9. The intended-correction signatures fired exactly as pre-registered
+
+The validation pass pre-registered two upward stress/incident pressures as
+*intended correction texture*, and both are visible:
+
+- **Stress roughly doubled**: basho-end median 0.0 → 5.66, mean 16.1 → 32.4.
+  This is the relief-valve removal: pre-migration, legacy momentum ~50
+  permanently satisfied the canonical form-stress reader's `>= +2` hot-streak
+  branch, granting every rikishi −2 stress/week forever. Post-migration,
+  momentum centered near zero hits neither branch — relief is now earned by
+  genuine form only. The doubling is the correct-scale equilibrium, not a
+  regression.
+- **Tactic disputes rose** 9,922 → 13,075 (+32%) and **seek_transfer nearly
+  doubled** 9,478 → 18,218. Validation explicitly disproved the
+  strict-decrease prediction: the canonical integrator reaches the dispute
+  gate within a few tournaments where the corrupted scale almost never could.
+  Elevated restlessness texture in a higher-stress world lifts transfer
+  seeking. Both volumes are diagnostic evidence of live features, not
+  direction gates — and gate 6's dead-feature test passes decisively.
+- **Satisfaction is scale-stable**: median 90.2 → 93.4, mean 71.8 → 70.3.
+  The `deriveDisposition` canonicalization (corrupt input treated as
+  saturated +5, never raw-50×scale) holds the disposition surface inside its
+  domain exactly as pinned.
+
+## 10. The incident machine remains dead — downstream-relevant texture
+
+Gate 5 passes trivially (0.0/yr post vs 0.0/yr pre, cap 2.0/yr), but the
+deeper texture deserves honest registration: **doubling league-wide stress
+did not produce a single incident in 12 seed-years.** The escalation
+conjunction (restlessness ≥ 80 ∧ stress ≥ 80 ∧ same-week denial ≥ 1) remains
+too narrow for the elevated-stress equilibrium to ever reach. The migration
+repaired the scale; it was never scoped to revive the incident pathway. This
+is load-bearing evidence for the downstream T0/W6.5 culture lane: agency
+incidents are an input to the welfare/sanction feedback loop, and that input
+is empirically inert in vivo — any culture-feedback measurement must treat
+the incident channel as absent texture, not as a signal source.
+
+## 11. What the post-migration measurement authorizes
+
+1. **The D25 lane's behavior work is complete.** Corruption eliminated
+   (gate 1), scale centered (gate 2), integrator dynamically alive (gate 3),
+   saturation bounded (gate 4), no incident regression (gate 5), dispute
+   feature live (gate 6). All gates evaluated on pooled post rows over
+   identical seeds against the pre-registered criteria — no criterion moved.
+2. **The canonical momentum scale is now the single meaning** across
+   writers, readers, persistence, and display, enforced at the codec
+   boundary (save 1.28.0 rejects out-of-band momentum) and by the contract
+   test suite landed in the atomic commit.
+3. **Downstream lanes inherit honest baselines**: the T0 post-D25
+   confirmation run measures culture texture against a world where momentum,
+   stress, and satisfaction mean what they say. The dead incident channel
+   (§10) is registered texture the W6.5 verdict matrix must not misread as
+   a tuning target.
