@@ -117,3 +117,117 @@ oscillator, not a convergent one.
    churn composition, succession seeding (`evolveForSuccessor` target
    overwrite/reset behavior) is the texture to inspect first — it is the
    majority mechanism.
+
+---
+
+# Part II — Post-D25 Confirmation (verdict: NEGATIVE — W6.5 lane closes)
+
+**Confirmation measurement complete. The positive baseline verdict did NOT
+reproduce: the pre-registered matrix closes the W6.5 tuning lane as
+upstream-resolved. Per the plan, the lane is deleted, not executed by
+inertia.** Method identical to baseline: same probe, same seeds
+(`w65-alpha/beta/gamma`), 10 years each, run in a shadow tree at exactly
+`a0b1330be` — the post-D25 atomic migration commit — writing to
+`scratch/measure/w65-postd25/`. All three seeds completed 520/520 weeks with
+exact probeDay 3640, schema validation green, zero cross-check failures.
+
+## 7. Confirmation matrix — full adjudication
+
+| row | baseline | post-D25 | matrix read |
+|---|---|---|---|
+| entries/yr (mature, pooled) | 2.19 — in band [1,3] | **0.76** — below floor | human judgment: too sparse, not automatically a defect |
+| ever-exit completion | 97.2%, zero long-open | **78.9%** — below 80%, 1 long-open | **incomplete — escalation texture fires** |
+| watch prevalence (mature) | 36.8% — low | 38.7% — low | close_low, no escalation |
+| transition churn | starts 86, emergence **27.9%**, share 68.6% | starts 90, emergence **22.2%**, share 60.2% | **openTuning_churn FALSE — form B dead** |
+| succession-dominated churn | not fired (emergence 27.9% > 25% saved it) | **FIRED** — succession 77.8% > 50%, emergence ≤ 25%, starts 90 ≥ 12 | escalation texture — but see §9 |
+| succession artifact | not fired | not fired (ratio 0%, 2 known rows) | — |
+| negligence concentration | not concentrated | insufficient evidence (2 negligence-involved entries) | entries too sparse to evaluate |
+| emergence drift evidence | p50 **−0.479** | p50 **−0.288** | mildness attractor measurably weaker |
+
+**Form A**: dead in both worlds (entries never high).
+**Form B**: met at baseline, **dead post-D25** — the triple test fails on the
+emergence-share clause (22.2% ≤ 25% boundary) while starts (90 ≥ 12) and
+in-transition prevalence (60.2% > 20%) still fire.
+
+**Matrix verdict: positive → negative — the lane closes as upstream-resolved.**
+No attribution branch is required (attribution is only pre-registered for the
+negative→positive regression direction). The tuneable evidence that justified
+the conditional lane — emergence-driven grueling churn — no longer meets the
+pre-registered classification threshold in the post-D25 world.
+
+## 8. Honest texture — the boundary flip rides on seed-level variance
+
+The same noise-floor discipline the D26 heterogeneity investigation
+established applies here, and honesty requires it on record: emergence share
+is a small-count statistic with wild per-seed variance in BOTH worlds.
+
+| seed | baseline emergence share | post-D25 emergence share |
+|---|---|---|
+| alpha | 13% (3/23) | **30%** (8/27) |
+| beta | 29% (7/24) | 26% (6/23) |
+| gamma | 25% (6/24) | **4%** (1/25) |
+
+Alpha's emergence share *rose* and beta held roughly flat while gamma
+collapsed 25% → 4%; the pooled crossing of the 25% boundary (27.9% → 22.2%)
+is a swing of 4 emergence starts in a pooled sample of ~90. The verdict
+stands exactly as written — the matrix is pre-registered and does not
+adjudicate statistical power — but this is a classification flip at
+noise-scale margins, not strong evidence that emergence pressure
+systematically subsided. The one texture corroboration of real change: the
+mature drift-mean p50 weakened −0.479 → −0.288, i.e. oyakata intensity drift
+toward mildness is genuinely slower in the post-D25 world, consistent with
+the D25 correction removing corrupt positive-momentum inflation from the
+culture feedback inputs.
+
+## 9. The escalation textures are real findings — none are culture-tunable
+
+Three adverse textures fire in the post-D25 measurement. Each is registered
+for the backlog; **none authorizes culture-constant tuning** (the matrix is
+explicit that adverse textures are never tuning authorization), and none
+reopens the lane:
+
+1. **Succession-dominated churn** (77.8% succession starts, escalation triple
+   test met): total mature churn volume did not subside — starts *rose* 86 →
+   90 — but its composition shifted further toward oyakata-turnover-driven
+   transition seeding, which the matrix classifies as artifact texture
+   outside the culture-tuning levers by design. "Upstream-resolved" is the
+   correct matrix label precisely because the remaining churn is not the
+   tuneable kind.
+2. **Ever-exit completion degraded to 78.9% with poverty-trap concentration**:
+   all 4 open-at-end episodes are desperate-runway stables (funds at entry
+   −11.7M to −20.5M yen, runway "desperate" in every case — Kataonami,
+   Kokonoe, Nishonoseki, Musashigawa). This is the exact signature the matrix
+   routes to human judgment ("long tail concentrated only in poverty-trap
+   stables"). It is economy texture — stables too broke to satisfy
+   sanction-exit conditions — not culture texture, and it plausibly couples
+   to the foreign NPC-rescue-economy lane (L3 obligation-modeling landed
+   between baseline and confirmation). Small denominators apply (19 distinct
+   episodes post vs 72 baseline, because entries collapsed).
+3. **Sanction entries collapsed 2.19 → 0.76/yr — below the sparse floor.**
+   Same cause family as baseline (serious welfare incidents dominate entry
+   causes in both worlds) at roughly one-third the volume. The direction is
+   counter-intuitive against the naive D25 mechanism prediction (stress
+   doubling plus honest low morale should push welfare pressure *up*), and
+   the sample is small; registered as unexplained sparse texture for human
+   awareness, not as a defect and not as evidence of resolution.
+
+## 10. What the confirmation closes and what it leaves open
+
+**Closed — deleted per the plan**: the W6.5 culture-maturity tuning lane.
+The positive baseline verdict did not reproduce; the matrix admits no tuning
+authorization from any other evidence shape, and the lane is not executed by
+inertia.
+
+**Registered for the backlog, outside this lane**:
+- Poverty-trap sanction persistence (§9.2) — economy-layer texture, candidate
+  input to the NPC-finance/rescue-economy workstream.
+- Sparse sanction entries (§9.3) — the sanction system fires rarely enough in
+  long-horizon play that its episode statistics are noise-dominated; any
+  future sanction-system measurement must design around small counts.
+- Succession-driven transition volume (§9.1) — if transition churn is ever
+  re-measured, the succession/emergence decomposition must be designed-in
+  from the start; the pooled share alone is noise-scale at these counts.
+
+**Confirmation artifacts**: `scratch/measure/w65-postd25/` (raw JSONL +
+`culture-maturity-summary.json`, analyzer validation green, zero malformed
+rows).
