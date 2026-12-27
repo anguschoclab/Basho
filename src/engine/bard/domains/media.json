@@ -354,6 +354,10 @@
     "report_dominant": [
       "One-sided traffic at %HEYA% keiko — %SHIKONA% steamrolled %OPPONENT% %WINS%-%LOSSES% in practice, and the stable is buzzing.",
       "%SHIKONA% had no answer asked of him this week: a %WINS%-%LOSSES% rout of %OPPONENT% in %HEYA% practice that had the watchers murmuring."
+    ],
+    "illness": [
+      "%SHIKONA% is battling a bout of illness days before the tournament — the stable says he will be fit for day 1, but the preparation is disrupted.",
+      "A worry out of the %SHIKONA% camp: illness in the final week before the basho. His training has been curtailed at the worst possible time."
     ]
   }
 }

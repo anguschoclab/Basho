@@ -114,6 +114,13 @@ const seriousIllnessCodec = obj<NonNullable<Rikishi["seriousIllness"]>>()({
   terminal: opt(literal(true)),
 });
 
+const minorIllnessCodec = obj<NonNullable<Rikishi["minorIllness"]>>()({
+  type: str,
+  weeksRemaining: num,
+  onsetYear: num,
+  onsetMonth: num,
+});
+
 const medicalCertificateCodec = obj<NonNullable<Rikishi["medicalCertificate"]>>()({
   injury: str,
   severity: str,
@@ -435,6 +442,7 @@ export const rikishiCodec = obj<Rikishi>()({
   kyujoReason: opt(enumOf(["voluntary", "injury", "personal", "illness", "intai"] as const)),
   pendingIntaiReason: optStr,
   seriousIllness: opt(seriousIllnessCodec),
+  minorIllness: opt(minorIllnessCodec),
   deceased: opt(literal(true)),
   deceasedYear: optNum,
   medicalCertificate: opt(medicalCertificateCodec),

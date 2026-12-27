@@ -27,6 +27,7 @@ import { getRikishi } from "@/engine/core/queries";
 import { recordGomenfuda } from "@/engine/governance/services/GomenfudaService";
 import { hasActiveCouncilPolicy } from "@/engine/governance/services/RikishiCouncilService";
 import { tickSeriousIllness } from "@/engine/health/SeriousIllnessService";
+import { tickMinorIllness } from "@/engine/health/MinorIllnessService";
 
 interface CurrentInjury {
   id: string;
@@ -75,6 +76,13 @@ export function phase01_week_health(world: WorldState): StateImpact {
     // diagnoses land mid-basho too (the Kaizen precedent), and the illness
     // kyujo is reconciled off the remaining card by the day-of logic.
     if (tickSeriousIllness(world, r, builder)) {
+      changed = true;
+    }
+
+    // W AB7 — seasonal minor illness: onset/decrement/expiry. Runs off the
+    // same weekly cadence; never interacts with the injury or serious-
+    // illness channels (the service itself enforces no-stacking).
+    if (tickMinorIllness(world, r, builder)) {
       changed = true;
     }
 

@@ -91,6 +91,7 @@ export type PbpTag =
   | "banzuke_digest"
   | "signing"
   | "keiko_report"
+  | "minor_illness"
   | "pledge"
   | "playoff"
   | "lower_division"

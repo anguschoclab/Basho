@@ -183,6 +183,17 @@ export interface Rikishi {
     weeksSinceOnset: number;
     terminal?: true;
   };
+  /**
+   * W AB7 — seasonal minor illness. Never forces kyujo, never touches bout
+   * resolution; the only v1 effect is training-growth suspension while
+   * weeksRemaining > 0. Cleared entirely (explicit undefined) at expiry.
+   */
+  minorIllness?: {
+    type: string;
+    weeksRemaining: number;
+    onsetYear: number;
+    onsetMonth: number;
+  };
   /** Set when the rikishi died in active service — skips oyakata conversion. */
   deceased?: true;
   deceasedYear?: number;

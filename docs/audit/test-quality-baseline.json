@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1493
+    "fileCount": 1494
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 79,
+    "assertionNever": 81,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -21,9 +21,9 @@
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 41,
+    "toBeDefined": 42,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21120,
+    "expectCalls": 21136,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -18106,6 +18106,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/health/minorIllness.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 2,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 16,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/health/physioPurchase.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -34368,5 +34391,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T22:29:13.637Z"
+  "generatedAt": "2026-12-27T23:01:04.661Z"
 }

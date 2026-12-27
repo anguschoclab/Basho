@@ -105,3 +105,15 @@ export const AGGRAVATION_CHANCE_BY_SEVERITY: Record<string, number> = {
 
 /** Extra recovery weeks an aggravation event adds (uniform 1..max). */
 export const AGGRAVATION_EXTRA_WEEKS_MAX = 2;
+
+/** W AB7 — weekly contraction chance for seasonal minor illness
+ *  (≈1 in 5 rikishi-years: 0.004 × 52 ≈ 0.21). */
+export const MINOR_ILLNESS_WEEKLY_CHANCE = 0.004;
+
+/** W AB7 — winter multiplier for basho months Nov–Feb — cold season in the
+ *  unheated stable texture. */
+export const MINOR_ILLNESS_WINTER_MULT = 2.0;
+
+/** W AB7 — training stat-growth multiplier while ill. Zero is exact:
+ *  the fever-misses-training texture, growth fully suspended. */
+export const MINOR_ILLNESS_TRAINING_MULT = 0.0;

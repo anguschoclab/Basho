@@ -512,6 +512,10 @@ function applyGrowthStep(
   ctx: HeyaWeekContext
 ): import("@/engine/types/training").WeeklyTrainingDelta | null {
   if (rikishi.injured || updates.injured) return null;
+  // W AB7 — minor illness suspends the week's growth entirely
+  // (MINOR_ILLNESS_TRAINING_MULT = 0.0 — the fever-misses-training texture).
+  // Fatigue/drill bookkeeping upstream is untouched: only growth stops.
+  if ((rikishi.minorIllness?.weeksRemaining ?? 0) > 0) return null;
 
   const finalGrowth = computeFinalGrowth(
     rikishi,
