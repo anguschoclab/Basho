@@ -317,5 +317,33 @@
       "Another one through the %HEYA% pipeline: a top-division debutant for the %ORDINAL% straight basho.",
       "The %HEYA% stable system is bearing fruit — %ORDINAL% consecutive tournaments with a new makuuchi man."
     ]
+  },
+  "signing": {
+    "family_legacy": [
+      "%SHIKONA% has sumo in his blood — his %RELATION% %FIGURE% once wore %HEYA%'s colors, and now the family returns to the same stable.",
+      "The name rings a bell at %HEYA%: %SHIKONA% is the %RELATION% of %FIGURE%, who fought out of this very stable. The pipeline of blood runs deep.",
+      "%HEYA% welcomes a familiar lineage — %SHIKONA%, whose %RELATION% %FIGURE% made his name here, has signed his first papers."
+    ],
+    "sibling_in_stable": [
+      "%SHIKONA% joins his brother %FIGURE% at %HEYA% — kyodai under one roof, chasing the same ladder.",
+      "Brothers in the same stable: %SHIKONA% has signed with %HEYA%, where %FIGURE% is already climbing. The elder shows the way; the younger means to follow.",
+      "%HEYA% keeps it in the family — %SHIKONA% signs on alongside his brother %FIGURE%."
+    ],
+    "school_alumni": [
+      "The %SCHOOL% pipeline delivers again — %SHIKONA% follows %FIGURE% to %HEYA%, continuing the school's line into the stable.",
+      "%SHIKONA% is the latest %SCHOOL% product to join %HEYA%, where %FIGURE% blazed the trail before him."
+    ],
+    "master_prediction": [
+      "“He has the frame and the fire,” says %HEYA% stablemaster %OYAKATA% of new recruit %SHIKONA%. “I expect him in the salaried ranks before long.”",
+      "%OYAKATA% does not praise lightly, but of %SHIKONA% the %HEYA% master is plain: “This one is worth building around.”"
+    ],
+    "recruit_goal": [
+      "“I want to reach makuuchi as fast as I can,” says new %HEYA% recruit %SHIKONA%. “That is the only goal.”",
+      "“I will not waste a single day,” %SHIKONA% says as he joins %HEYA%. “I came here to fight the best.”"
+    ],
+    "signing": [
+      "%HEYA% has secured the signature of %SHIKONA%, one of the most talked-about prospects of this intake.",
+      "The recruiting battle is won: %SHIKONA% signs with %HEYA%, a stable that fought hard for his papers."
+    ]
   }
 }

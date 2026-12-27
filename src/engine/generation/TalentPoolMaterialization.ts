@@ -2,6 +2,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
+import type { Rikishi } from "@/engine/types/rikishi";
 import { TalentPoolType, TalentCandidate, TalentPoolState } from "@/engine/types/talent";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
@@ -13,6 +14,7 @@ import {
   isCandidateAgeEligible,
 } from "@/engine/generation/talentPoolReads";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
+import { emitSigningAnnouncement } from "@/engine/media/signingAnnouncement";
 import { queueRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { publicOriginForBirthplace } from "@/engine/generation/birthplaceDistribution";
@@ -21,6 +23,42 @@ import {
   MAKUSHITA_TSUKEDASHI_RANK,
   SANDANME_TSUKEDASHI_RANK,
 } from "@/constants/engine/recruitment";
+
+
+/** Debut placement for a freshly converted rikishi: tsukedashi credential
+ *  holders enter the banzuke directly at their credential slot; everyone
+ *  else is unranked until the maezumo preliminary next basho. Mutates the
+ *  in-construction rikishi BEFORE addRikishi. */
+function applyDebutPlacement(
+  rikishi: Rikishi,
+  candidate: TalentCandidate,
+  world: WorldState
+): void {
+  if (candidate.tsukedashi) {
+    // Tsukedashi debut: qualified amateurs enter the banzuke directly —
+    // Ms60 (makushita) or Sd80 (sandanme), no maezumo prelims. The
+    // `isMaezumo && maezumoCompleted` pair marks a credential holder
+    // awaiting debut: excluded from the running card and the prelims,
+    // graduated at the next publish into his TD slot (real debut is
+    // always next basho, never mid-card).
+    const isMakushita = candidate.tsukedashi === "makushita";
+    rikishi.division = isMakushita ? "makushita" : "sandanme";
+    rikishi.rank = rikishi.division;
+    rikishi.rankNumber = isMakushita ? MAKUSHITA_TSUKEDASHI_RANK : SANDANME_TSUKEDASHI_RANK;
+    rikishi.maezumoCompleted = true;
+    rikishi.isMaezumo = true;
+  } else {
+    // Apply maezumo assessment to determine initial jonokuchi rankNumber
+    const maezumoResult = assessMaezumo(rikishi, world.seed ?? "default");
+    if (maezumoResult.rankNumber !== undefined) {
+      rikishi.rankNumber = maezumoResult.rankNumber;
+    }
+    // §3 maezumo — the shin-deshi is unranked until he fights his
+    // preliminary next basho and graduates onto the jonokuchi banzuke.
+    rikishi.isMaezumo = true;
+    rikishi.maezumoCompleted = false;
+  }
+}
 
 /**
  * Internal helper for materialization that tracks state updates during a loop.
@@ -91,30 +129,7 @@ export function materializeCandidateToRikishiInternal(
       rikishi.name = uniqueName;
     }
 
-    if (candidate.tsukedashi) {
-      // Tsukedashi debut: qualified amateurs enter the banzuke directly —
-      // Ms60 (makushita) or Sd80 (sandanme), no maezumo prelims. The
-      // `isMaezumo && maezumoCompleted` pair marks a credential holder
-      // awaiting debut: excluded from the running card and the prelims,
-      // graduated at the next publish into his TD slot (real debut is
-      // always next basho, never mid-card).
-      const isMakushita = candidate.tsukedashi === "makushita";
-      rikishi.division = isMakushita ? "makushita" : "sandanme";
-      rikishi.rank = rikishi.division;
-      rikishi.rankNumber = isMakushita ? MAKUSHITA_TSUKEDASHI_RANK : SANDANME_TSUKEDASHI_RANK;
-      rikishi.maezumoCompleted = true;
-      rikishi.isMaezumo = true;
-    } else {
-      // Apply maezumo assessment to determine initial jonokuchi rankNumber
-      const maezumoResult = assessMaezumo(rikishi, world.seed ?? "default");
-      if (maezumoResult.rankNumber !== undefined) {
-        rikishi.rankNumber = maezumoResult.rankNumber;
-      }
-      // §3 maezumo — the shin-deshi is unranked until he fights his
-      // preliminary next basho and graduates onto the jonokuchi banzuke.
-      rikishi.isMaezumo = true;
-      rikishi.maezumoCompleted = false;
-    }
+    applyDebutPlacement(rikishi, candidate, world);
 
     const { familyAnchorBirthYear, familyBirthPlace } = mintFamilyBonds(
       world,
@@ -145,6 +160,20 @@ export function materializeCandidateToRikishiInternal(
         // (NPC bid, direct pick, player offer), the amateur-network
         // pipeline is now live — see `Heya.hadForeigner`.
         ...(candidateConsumesForeignSlot(candidate) ? { hadForeigner: true } : {}),
+      });
+    }
+
+    // W AB4 — signing-announcement coverage. Emitted at materialization so
+    // player and NPC signings surface identically; the frequency gate inside
+    // keeps ordinary jonokuchi entrants silent. The `person` object in scope
+    // pre-dates this materialization's family-network build — its edges are
+    // exactly the established-family substrate the legacy scan reads.
+    if (heya) {
+      emitSigningAnnouncement(world, builder, {
+        rikishi,
+        candidate,
+        heya,
+        preexistingPerson: person,
       });
     }
   }
