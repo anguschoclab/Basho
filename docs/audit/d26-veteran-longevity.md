@@ -526,3 +526,45 @@ The decision space is thereby transformed:
   (zero collateral damage, confirmed operative, directionally positive
   everywhere measurable) and close the lane — or revert it on the grounds
   that unmeasurable benefit is unproven benefit.
+
+---
+
+# D26.3 — Final adjudication: lane CLOSED, H1 accepted (2026-12-27)
+
+Human decision: **accept and close**. The pre-registered stop condition fired
+at the post-H1 gate review; the option-3 heterogeneity investigation it
+triggered is complete and documented in §11–15. The lane closes with the
+following final accounting:
+
+**What ships:** the H1 convex veteran decline curve (commit `24cd9514f`),
+justified by mechanism-level evidence that is not noise-dominated: consistent
+u25 win-rate suppression across all five ecologies (zero-sum signature of the
+treatment operating), veteran-youth gap closure of 3.6–5pp where veteran
+cohorts exist, and the bout-level dose-response established in the win-rate
+sensitivity investigation. Collateral texture is neutral-to-positive in every
+measurable band: unsalaried-30+ graveyard improved (8.15% → 7.66%), attrition
+in band, deep-veteran (37+) presence doubled with distinct count up 5 → 7,
+zero age-45+ actives, determinism byte-identical at both horizons, all static
+and slow gates green.
+
+**What the measurement could not verdict:** the salaried 33–36 occupancy gate
+and the age-38+ retirement share gate. The investigation established that the
+occupancy instrument's noise floor (within-run ecological swings to 4.8pp)
+exceeds the effect the gate was written to detect (+1.5pp) — a criterion
+miscalibration discovered by measurement, not a curve failure. The best
+available point estimate (+1.32pp across five paired seeds) leans positive at
+exactly the designed magnitude. The 38+ retirement-share gate additionally
+encodes a deep-tail career-extension intuition that the contracted,
+investigation-supported convex shape explicitly rejects; the two deep-veteran
+gates contradicted each other and the passing one (37+ occupancy) is the one
+that measures presence rather than exit timing.
+
+**Permanent assets regardless:** the measurement probe, analyzer, pre/post
+artifacts for five seeds, the baseline audit, the win-rate sensitivity
+investigation, and the noise-floor calibration — the last being a portable
+fact about this testbed that any future acceptance-gate design must respect:
+texture metrics in the 15–20 year window carry ±2–5pp ecological noise at
+seed level, and acceptance bands below that floor are unverifiable by
+construction.
+
+D26 is closed. No curve parameters change after `24cd9514f`.
