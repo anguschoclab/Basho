@@ -428,6 +428,19 @@ export interface NarrativeState {
     }>;
     globalCups?: GlobalCupHistoryEntry[];
   };
+  /**
+   * W AB9 — scheduled danpatsu-shiki (retirement hair-cutting ceremonies).
+   * Keyed by rikishiId so multi-retirement batches compose under deep
+   * merge (a wholesale array would clobber intra-builder writes). Entries
+   * fire months after retirement and are cleared by explicit undefined.
+   */
+  pendingDanpatsu?: Record<Id, {
+    rikishiId: Id;
+    personId?: string;
+    scheduledYear: number;
+    scheduledMonth: number;
+    prestige: "yokozuna" | "ozeki" | "sekitori" | "popular";
+  }>;
   rivalriesState?: RivalriesState;
   culture?: CulturalWorldState;
 }

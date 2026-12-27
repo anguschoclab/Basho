@@ -17,6 +17,8 @@
 
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { mergeImpacts } from "@/engine/core/impactMerge";
+import { fireDueDanpatsu } from "@/engine/lifecycle/danpatsu";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { CrisisService } from "@/engine/narrative/CrisisService";
@@ -47,8 +49,21 @@ const SUBJECT_BY_EVENT_TYPE: Record<string, string> = {
 
 export function phase06_narrative(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase06_narrative");
+  // W AB9 — scheduled danpatsu ceremonies fire on the weekly cadence,
+  // independent of whether this week produced transient deltas. Runs
+  // before the deltas early-return by design. When no ceremony is due —
+  // the overwhelmingly common case — the phase attribution is preserved
+  // rather than degenerating to "merged".
+  const danpatsuImpact = fireDueDanpatsu(world);
+  const danpatsuActive =
+    (danpatsuImpact.events?.length ?? 0) > 0 ||
+    danpatsuImpact.narrativeUpdates !== undefined;
+  const compose = (base: StateImpact): StateImpact =>
+    danpatsuActive ? mergeImpacts([base, danpatsuImpact]) : base;
   const deltas = world.transientContext?.deltas;
-  if (!deltas) return builder.build();
+  if (!deltas) {
+    return compose(builder.build());
+  }
 
   // ── Injury headlines ──────────────────────────────────────────────────────
   for (const rId of deltas.injuriesSustained) {
@@ -145,7 +160,7 @@ export function phase06_narrative(world: WorldState): StateImpact {
             narrativeResult.rikishiId ?? subjects[SUBJECT_BY_EVENT_TYPE[narrativeResult.eventType]];
           const subject = subjectId ? getRikishiAnywhere(world, subjectId) : undefined;
           const heya = getHeya(world, world.playerHeyaId);
-          if (!subject || !heya) return builder.build();
+          if (!subject || !heya) return compose(builder.build());
           const ctx: NarrativeContext = {
             shikona: subject.shikona,
             rikishiId: subject.id,
@@ -176,7 +191,7 @@ export function phase06_narrative(world: WorldState): StateImpact {
     }
   }
 
-  return builder.build();
+  return compose(builder.build());
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

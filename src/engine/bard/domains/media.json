@@ -359,5 +359,19 @@
       "%SHIKONA% is battling a bout of illness days before the tournament — the stable says he will be fit for day 1, but the preparation is disrupted.",
       "A worry out of the %SHIKONA% camp: illness in the final week before the basho. His training has been curtailed at the worst possible time."
     ]
+  },
+  "danpatsu": {
+    "main_elite": [
+      "The scissors came out for %SHIKONA% today — the former %RANK_LABEL%'s topknot fell before a packed hall, closing a career in the manner it deserved.",
+      "%SHIKONA% said his final farewell to the ring. One by one the great and good of the sumo world took their turn with the scissors, and the former %RANK_LABEL%'s mage was gone."
+    ],
+    "guest_texture": [
+      "Stablemasters past and present, old rivals, and the men who shared his heyday — the queue of dignitaries waiting to take a snip stretched the length of the hall.",
+      "His ichimon turned out in force, and the stable that raised him provided the venue — a measure of what the man meant to the sport."
+    ],
+    "main": [
+      "%SHIKONA%'s topknot was cut today in a quiet ceremony — the end of a career, marked in the proper way.",
+      "The danpatsu-shiki for %SHIKONA% was held this week, family and stablemates taking their turns with the scissors."
+    ]
   }
 }

@@ -26,6 +26,7 @@
  *   7. LegacyService bloodline trait for accomplished retirees
  */
 
+import { scheduleDanpatsuForRetiree } from "@/engine/lifecycle/danpatsu";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -130,6 +131,10 @@ function retireRikishiInternal(
   builder.retireRikishi(id, world.year, reason);
   if (deceased) {
     builder.updateRikishi(id, { deceased: true, deceasedYear: world.year });
+  } else {
+    // W AB9 — the living get a ceremony, scheduled months out. The dead
+    // have no hair to cut.
+    scheduleDanpatsuForRetiree(world, rikishi, builder);
   }
 
   // WS-4 — a grandfathered foreign-slot exception decays when the

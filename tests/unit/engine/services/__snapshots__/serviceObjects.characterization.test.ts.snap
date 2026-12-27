@@ -452,6 +452,16 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
         "mostWinsInYear": []
       }
     }
+  },
+  "narrativeUpdates": {
+    "pendingDanpatsu": {
+      "r-sec": {
+        "rikishiId": "r-sec",
+        "scheduledYear": 2026,
+        "scheduledMonth": 3,
+        "prestige": "sekitori"
+      }
+    }
   }
 }"
 `;

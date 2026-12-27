@@ -92,6 +92,7 @@ export type PbpTag =
   | "signing"
   | "keiko_report"
   | "minor_illness"
+  | "danpatsu"
   | "pledge"
   | "playoff"
   | "lower_division"

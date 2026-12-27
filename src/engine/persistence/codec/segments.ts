@@ -112,6 +112,7 @@ export const narrativeCodec: Codec<Narrative> = obj<Narrative>()({
   chronicle: opt(opaque()),
   rivalriesState: opt(opaque()),
   culture: opt(opaque()),
+  pendingDanpatsu: opt(rec(opaque())),
 });
 
 type Competition = WorldState["competition"];
