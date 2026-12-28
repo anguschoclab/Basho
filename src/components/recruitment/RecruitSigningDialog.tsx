@@ -48,11 +48,17 @@ interface RecruitSigningDialogProps {
     perceivedSeed?: number;
     /** Scouting familiarity level 0–3 — gates how trustworthy the ★s are. */
     scoutLevel?: number;
+    /** Dual/native citizens are exempt from the foreign slot entirely. */
+    dualCitizen?: boolean;
   } | null;
   playerHeyaName?: string;
   rosterSize?: number;
   /** The stable's organic size goal — appetite gauge, not a legal cap. */
   rosterTarget?: number;
+  /** W AB5/DF2 — the stable's single foreign slot is already occupied. */
+  foreignSlotFull?: boolean;
+  /** Trainees already waiting for the slot to open. */
+  traineeQueueDepth?: number;
 }
 
 const POOL_ICONS: Record<string, React.ReactNode> = {
@@ -72,6 +78,8 @@ export function RecruitSigningDialog({
   playerHeyaName,
   rosterSize,
   rosterTarget,
+  foreignSlotFull,
+  traineeQueueDepth,
 }: RecruitSigningDialogProps) {
   const [offerType, setOfferType] = useState<"standard" | "aggressive">("standard");
   const [interest, setInterest] = useState<"low" | "medium" | "high" | "all_in">("medium");
@@ -84,6 +92,15 @@ export function RecruitSigningDialog({
       : candidate.shikona || candidate.candidateId.slice(0, 8);
 
   const poolLabel = candidate.poolType?.replace("_", " ") ?? "recruit";
+
+  // W AB5/DF2 — mirror the engine's slot semantics: a foreign signing with
+  // the slot occupied is never rejected; the recruit joins as a trainee.
+  const countsAsForeign =
+    Boolean(candidate.nationality) &&
+    candidate.nationality !== "Japan" &&
+    candidate.nationality !== "Japanese" &&
+    !candidate.dualCitizen;
+  const queuesAsTrainee = countsAsForeign && foreignSlotFull === true;
 
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onCancel()}>
@@ -188,6 +205,19 @@ export function RecruitSigningDialog({
                   Stable roster: {rosterSize}
                   {rosterTarget !== undefined && ` of ~${rosterTarget}`} rikishi. Negotiation may
                   take 1-2 weeks.
+                </p>
+              )}
+
+              {queuesAsTrainee && (
+                <p
+                  data-testid="trainee-queue-notice"
+                  className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 p-2 rounded"
+                >
+                  Your stable's foreign slot is occupied. If {name} signs, he joins as a{" "}
+                  <strong>trainee</strong> — he trains at half rate and cannot enter maezumo until
+                  the slot opens.
+                  {(traineeQueueDepth ?? 0) > 0 &&
+                    ` ${traineeQueueDepth} trainee${traineeQueueDepth === 1 ? " is" : "s are"} already waiting.`}
                 </p>
               )}
             </div>

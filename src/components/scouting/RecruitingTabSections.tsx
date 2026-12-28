@@ -139,9 +139,13 @@ export function QuotaFilterRow({ state }: { state: State }) {
           Foreign Quota: {state.foreignUsage}/{FOREIGN_RIKISHI_LIMIT_PER_HEYA}
         </div>
         {state.limitReached && (
-          <div className="flex items-center gap-1.5 text-[10px] text-destructive font-medium animate-pulse">
+          <div
+            className="flex items-center gap-1.5 text-[10px] text-amber-700 dark:text-amber-400 font-medium"
+            title="Your single foreign slot is occupied. Foreign signings are never rejected — they join as trainees until the slot opens."
+          >
             <AlertCircle className="h-3 w-3" />
-            Stable is at its foreign limit
+            Foreign slot occupied — new signings join as trainees
+            {(state.traineeCount ?? 0) > 0 && ` (${state.traineeCount} waiting)`}
           </div>
         )}
         {/* Roster size — no legal cap, display the honest count */}
@@ -340,9 +344,6 @@ export function CandidateCard({ c, state }: { c: CandidateDigestEntry; state: St
                 <Button
                   variant="default"
                   size="sm"
-                  disabled={
-                    state.limitReached && c.nationality !== "Japan" && c.nationality !== "Japanese"
-                  }
                   className="h-7 text-xs gap-1"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -373,6 +374,8 @@ export function RecruitingDialogs({ state }: { state: State }) {
         playerHeyaName={state.playerHeya?.name}
         rosterSize={state.playerHeya?.rikishiIds?.length}
         rosterTarget={state.playerHeya?.rosterTarget}
+        foreignSlotFull={state.limitReached}
+        traineeQueueDepth={state.traineeCount}
       />
 
       <Dialog open={state.showCompare} onOpenChange={state.setShowCompare}>

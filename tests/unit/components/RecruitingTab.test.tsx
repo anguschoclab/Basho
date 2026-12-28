@@ -29,8 +29,9 @@ vi.mock("@/presenters/uiDigest", () => ({
   resolveRegistryLabel: (_registry: string, value: string) => value,
 }));
 
+let mockForeignUsage = 0;
 vi.mock("@/engine/utils/citizenshipUtils", () => ({
-  getHeyaForeignUsage: () => 0,
+  getHeyaForeignUsage: () => mockForeignUsage,
 }));
 
 vi.mock("@/engine/core/queries", () => ({
@@ -253,5 +254,50 @@ describe("RecruitingTab sorting", () => {
     const order = getCardOrder();
     // desc age: 20, 18, 16 → Bravo, Charlie, Alpha
     expect(order).toEqual(["Bravo", "Charlie", "Alpha"]);
+  });
+});
+
+describe("DF2 — foreign-slot trainee queueing UI honesty", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mockCandidates = [
+      makeCandidate("fx", {
+        name: "Foreigner",
+        nationality: "Mongolia",
+        poolType: "foreign",
+        availabilityState: "available",
+      }),
+    ];
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vi.clearAllMocks();
+    mockForeignUsage = 0;
+  });
+
+  it("offer button stays enabled for foreign candidates when the slot is occupied (queueing, not blocking)", () => {
+    mockForeignUsage = 1;
+    mockUseGame({ playerHeyaId: "h1" });
+    render(
+      <TooltipProvider>
+        <RecruitingTab playerHeyaId="h1" />
+      </TooltipProvider>
+    );
+    const offer = screen.getByRole("button", { name: /^offer$/i });
+    expect((offer as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("quota row previews the trainee-queue reality instead of implying a hard block", () => {
+    mockForeignUsage = 1;
+    mockUseGame({ playerHeyaId: "h1" });
+    render(
+      <TooltipProvider>
+        <RecruitingTab playerHeyaId="h1" />
+      </TooltipProvider>
+    );
+    expect(screen.getByText(/new signings join as trainees/i)).toBeTruthy();
+    expect(screen.queryByText(/stable is at its foreign limit/i)).toBeNull();
   });
 });

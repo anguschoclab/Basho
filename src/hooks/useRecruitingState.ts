@@ -60,6 +60,13 @@ export function useRecruitingState(playerHeyaId: string | null) {
     return getHeyaForeignUsage(rikishi, world.year);
   }, [world, playerHeyaId]);
 
+  // W AB5/DF2 — trainees waiting for the foreign slot to open. Surfaced so
+  // the offer flow can preview queueing instead of implying a hard block.
+  const traineeCount = useMemo(() => {
+    if (!world || !playerHeyaId) return 0;
+    return getHeyaRoster(world, playerHeyaId).filter((r) => r.isTrainee === true).length;
+  }, [world, playerHeyaId]);
+
   const limitReached = foreignUsage >= FOREIGN_RIKISHI_LIMIT_PER_HEYA;
 
   const { handleScoutPool, handleScoutCandidate, handleOfferClick, handleConfirmSigning } =
@@ -114,6 +121,7 @@ export function useRecruitingState(playerHeyaId: string | null) {
     setSigningCandidate,
     digest,
     foreignUsage,
+    traineeCount,
     limitReached,
     handleScoutPool,
     handleScoutCandidate,
