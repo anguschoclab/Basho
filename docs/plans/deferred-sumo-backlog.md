@@ -1026,7 +1026,7 @@ in all three files, `scanTestQualitySource` exact-match against the committed
 baseline, fixture contract test `tests/unit/helpers/makeMatchRowData.test.ts`
 present. No work remained — register was simply never updated.
 
-### D20 — Mutation-testing stage-3 PR gate 🔶 OPEN — P4 test infrastructure
+### D20 — Mutation-testing stage-3 PR gate ✅ RESOLVED 2026-12-24 — plumbing-validated + register catch-up 2026-12-28
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
 (Phase 5D). Stages 1–2 are live: observe-only pilot
@@ -1069,6 +1069,27 @@ classic compiler API is banned repo-wide). Stryker currently warns rather
 than fails because no checkers are configured — but the reference is dead
 weight and violates the zero-TS6 invariant in spirit. Removing/replacing it
 is the first task of any stage-3 work, before the mutator-filtering pilot.
+
+**RESOLUTION 2026-12-28 (register catch-up):** the lane was in fact executed
+2026-12-24 — full evidence in `docs/audit/mutation-stage3-pr-gate.md`:
+blocking mutator-filtering implemented exactly per the measured design
+(BLOCKING_MUTATORS = the spec'd five), range-scoped bout-shard pilot wired
+blocking from day one, first-run cost measured (2m46s worst-positioned
+module vs ~2.5h full-shard extrapolation), first live remediation cycle
+completed same-day (two blocking survivors on integrateArmLock → one
+pinning test → 100% mutation score). The checker-plugin reference the
+addendum worried about is already gone (plugins list carries only
+vitest-runner, checkers empty). Independently verified this session:
+mutation-gate contract suite 54/54 green, actionlint clean, and the
+never-exercised workflow glue validated locally end-to-end on a real
+bout-shard diff (emit-diff → scope-rewrite exact shard filtering → gate
+evaluation). Two findings registered in the audit addendum: (1)
+blast-radius test composition, not count, determines dry-run viability —
+timeoutMS is load-bearing for which modules are gateable; (2) **stage-2
+follow-up (open): the weekly rotation reports green even when the dry run
+refuses against a red baseline** — green is indistinguishable between
+"coverage refreshed" and "never ran"; surface the refusal as a distinct
+visible status.
 
 ### D22 — Long-horizon state-retention policy ✅ RESOLVED 2026-12-25 — decision matrix executed, pruning shipped
 

@@ -172,3 +172,60 @@ the D18 bout-physics PRs themselves — will produce real survivors requiring
 remediation or reasoned suppression. This is the policy working as
 intended, not gate malfunction; the first remediation cycle should be
 documented here as the pilot's effectiveness evidence.
+
+## Plumbing validation + operational findings (2026-12-28, local end-to-end)
+
+The one open evidence item — the workflow glue never exercised (zero
+PR-triggered runs exist, because engine development here is direct-push;
+the only post-gate PRs are dependabot) — validated locally end-to-end
+against a real bout-shard diff (the D18-tail commit `5c6b05421`):
+
+1. **emit-pr-diff.ts**: `git diff --unified=0` piped through the emitter
+   produced correct per-file changed-line structure for all three touched
+   files (kimarite.ts constants, kimariteStrategies, KimariteSelectionEngine).
+2. **write-mutation-scope.ts**: rewrote the mutate array to exactly 6
+   range entries across the 2 in-shard files; the constants file correctly
+   excluded (outside `src/engine/bout/**`); range syntax correct (single
+   lines `N-N`, disjoint ranges as separate entries — matching the two
+   upstream constraints).
+3. **check-mutation-gate.ts**: exit algebra and suppression registry
+   exercised in the contract suite (54/54 mutation-gate tests green on
+   current main).
+4. **actionlint** clean on the workflow itself.
+
+The remaining unvalidated surface is only the GitHub-runner-specific
+YAML glue (cache restore keys, GITHUB_OUTPUT plumbing) — low-risk,
+and untriggerable in practice until a bout-shard PR exists.
+
+### Operational finding: blast-radius composition dominates dry-run viability
+
+A second range-scoped measurement attempt (KimariteSelectionEngine.ts +
+kimariteStrategies.ts ranges — 41 mutants, 1,499 related tests) FAILED to
+complete the dry run: "Initial test run timed out" after ~5 minutes, where
+the battleShared measurement (1,484 tests) completed in 1m57s. The delta is
+not test count but composition: the selection engine's transitive radius
+pulls heavyweight integration suites whose per-test cost under coverage
+instrumentation exceeds the 20s timeoutMS. Consequence for gate operations:
+the 30-minute CI timeout headroom is correctly sized for this variance, but
+per-test timeoutMS=20000 is a load-bearing constraint on which shard modules
+are gateable in practice — modules whose radius includes long-sim integration
+tests may need either timeout bumps or test-tier hygiene (slow integration
+tests do not belong in the mutation-config surface). This is texture, not a
+gate-design defect: the remediation path is radius hygiene, not mechanism
+change.
+
+### Rotation-health finding (stage 2, adjacent discovery)
+
+The weekly shard rotation run of 2026-12-27 completed green in 1m29s —
+not because mutation testing ran, but because the dry run correctly refused
+to mutate against a then-red test baseline (foreign cognition-lane NPC
+rotation failures: "expected 43 to be less than or equal to 30") and the
+observe-only workflow swallows the refusal as success. The baseline has
+since healed (rotation tests green on current main, verified). Design
+weakness registered: a green rotation checkmark is indistinguishable
+between "mutation coverage refreshed" and "mutation testing never ran" —
+the observe-only design should surface the refusal as a distinct visible
+status (job-summary annotation or a failing-but-expected check), else the
+program is theater during exactly the periods the suite is red. Registered
+to the backlog as a stage-2 follow-up; not implemented here (out of the
+D20 stage-3 scope).
