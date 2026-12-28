@@ -282,3 +282,79 @@ decision), everything else noise. R1/R2/R3 are registered in the backlog as a si
 retention-policy workstream with the measured evidence inline; the pruning shipped in
 this document stands confirmed as the correct template — consumer-proven, substrate-
 preserving, exact.
+
+## Post-fix measurement confirmation (2026-12-28, probe at 70d32a9cf)
+
+The R1/R3 fixes were verified in-vivo with the same decomposition probe and seed,
+run in a clean worktree at `70d32a9cf` (R1 + R3 both landed) for 5.8 faithful years
+against the pre-fix 4-year baseline. Cross-run caveat: foreign engine commits between
+the runs diverge same-seed worlds — durable-event production in the after-run is
+~8% higher (foreign-lane texture), so absolute cross-run mass comparisons are
+confounded; the structural verdicts rest on envelope shapes, which texture cannot fake.
+
+### R3 ledger hot window — CONFIRMED working as designed
+
+The trim fires mechanically at every year boundary. Evidence is the sawtooth the
+pre-fix run never shows: post-trim minimums at wk169/221/273 (1.38M / 1.51M / 1.58M
+chars), intra-year peaks at wk208/260/299 (2.07M / 1.89M / 2.00M). The peak-to-trough
+object-count ratio 1.47 matches the theoretical 18/12 exactly (12-entry window plus
+6 intra-year appends before the next trim). Secular comparison: pre-fix grew
+monotonically +0.64M chars/yr with no sawtooth; post-fix peaks are flat year-over-year
+(2.07M → 1.89M). Counterfactual divergence at year 5 is ~1M chars (pre-extrapolated
+~2.9M vs actual 1.89M) and widens linearly forever. One honest nuance: post-trim
+minimums drift +0.07–0.13M chars/yr — per-entry keyBouts composition texture as the
+world matures, not count growth (object counts prove 12-entry floors). The oscillation
+envelope itself is inherent to year-boundary trimming: 12-entry floor, up to 18
+entries pre-trim.
+
+### R1 durable-events aging — CONFIRMED firing in-vivo
+
+The first aging pass is directly visible: durable hot-log count went 24,668 (wk260) →
+22,399 (wk273) — net −2,269 in a quarter whose production is +1.2–1.5k, implying a
+~3.6k-event 2026 cohort archived in one pass. Growth then resumes at production pace
+until the next boundary. The hot log is now bounded at ~4 calendar years of production
+rather than growing linearly forever.
+
+**Ordering finding (reported to the foreign lane, their call):** effective retention
+is 4 calendar years, not the nominal `DURABLE_EVENT_HOT_HORIZON_YEARS = 3`. The year
+increment in `phase06_yearly_boundary` is a *queued* write (`builder.updateWorldField`),
+so `ageDurableEvents` reads the pre-increment year; at the pass ending year Y the
+cutoff is Y−3 evaluated against a year still valued Y−1's successor, and events from
+Y−3 survive. Structurally harmless — it shifts the steady-state envelope by one
+cohort — but the constant's documented intent and the effective semantics differ by
+one year. Separately: the first pass in a fresh campaign cannot fire before the
+boundary crossing into year 6 of play, so saves younger than ~5 years see no aging
+at all — inherent to any multi-year horizon, worth knowing for support reasoning.
+
+### Heap and string mass — deceleration visible, attribution honestly mixed
+
+Post-fix steady state shows heap-string count plateauing across the post-aging rows
+(6.37M peak → 5.84M flat across wk273–286) and heap growth decelerating hard
+(+95 MiB in year 4 → +19 MiB in year 5). Attribution caveat: the same deceleration
+shape appears pre-fix (the almanac caps saturate — the largest single mass class is
+structurally self-limiting), so heap-level deceleration cannot be cleanly credited
+to the fixes from this measurement. The clean fix-attributable evidence is the two
+envelope shapes above. Cross-run heap comparison is additionally texture-confounded
+(foreign lanes produce ~8% more events), yet the after-run still ends year 5 at
+465–522 MiB against a pre-fix year-5 extrapolation of ~520–530 MiB while carrying
+that extra event mass.
+
+### Anomaly flagged for the next measurement round
+
+The final row (wk299) shows walker-attributed string chars jumping +21M in a single
+quarter (70.9M → 92.0M) — 5–10x the typical quarterly increment, unexplained by any
+segment the audit has priced. Candidate: a mass-retirement cohort carrying full
+records in `historicalRikishi` in the weeks before year-end summarization compacts
+them, which would make it benign intra-year oscillation rather than growth. Needs a
+segment-resolved look at that quarter before conclusions; registered here so the
+next retention measurement knows to look.
+
+### Instrumentation notes for future runs
+
+- Multi-year horizons bind late by design: R1's first pass fires at the boundary
+  crossing into sim-year 6. A retention probe meaningfully testing aging must run
+  ≥5.5 years — the initially-planned 4-year window missed the first pass entirely
+  (caught before analysis, rerun at 5.8).
+- `scripts/measure/analyze-d27-postfix.py` aligns before/after rows by simWeek;
+  run artifacts live in `scratch/measure/d22/` (pre: `retention-decomp.jsonl`,
+  post: `postfix-decomp.jsonl`).
