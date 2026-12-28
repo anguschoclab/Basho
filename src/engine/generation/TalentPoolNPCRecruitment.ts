@@ -17,7 +17,7 @@ import {
   candidateConsumesForeignSlot,
   isCandidateAgeEligible,
 } from "@/engine/generation/talentPoolReads";
-import { foreignSlotBidAggression, foreignSlotOccupied } from "@/engine/npc/ForeignSlotPolicy";
+import { foreignSlotBidAggression, foreignSlotOccupied, npcQueueCapableHeya } from "@/engine/npc/ForeignSlotPolicy";
 import { getForeignCountsByHeya } from "@/engine/generation/talentPoolReads";
 import {
   DUAL_CITIZEN_BID_PREFERENCE,
@@ -25,6 +25,7 @@ import {
   NPC_BID_YOUTH_BONUS_U18,
   FOREIGN_PIPELINE_BONUS_MULT,
   NPC_ATTENTION_PORTFOLIO_CAP,
+  NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT,
 } from "@/constants/engine/recruitment";
 import { topRivalHeyaId } from "@/engine/narrative/rivalry/rivalriesState";
 
@@ -338,6 +339,12 @@ export function fillVacanciesForNPCWithBidding(
     // Candidate-independent scouting terms hoist out of the H×C bid loop.
     const noiseSpread = scoutNoiseSpreadForHeya(world, heyaId);
 
+    // DF3 — queue-capable stables (high prestige, genuine foreign-talent
+    // posture, no trainee already waiting) may consider ONE exceptional
+    // slot-consuming prospect per pass despite the occupied slot.
+    const queueCapable = slotOccupied && npcQueueCapableHeya(world, heya, oyakata);
+    let queueCandidateAdmitted = false;
+
     // Legality filters run BEFORE attention allocation — a candidate the
     // stable cannot sign never consumes attention.
     const eligibleCandidates: TalentCandidate[] = [];
@@ -345,8 +352,18 @@ export function fillVacanciesForNPCWithBidding(
       // §5.4 hard gate: slot occupied → slot-consuming candidates are invisible.
       // Dual citizens are exempt and may always appear.
       if (slotOccupied && candidateConsumesForeignSlot(candidate)) {
-        diag("b_skip_slot");
-        continue;
+        if (
+          queueCapable &&
+          !queueCandidateAdmitted &&
+          perceivedTalentSeed(world, heyaId, candidate) >= NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT &&
+          isCandidateAgeEligible(world, candidate)
+        ) {
+          queueCandidateAdmitted = true;
+          diag("b_queue_consider");
+        } else {
+          diag("b_skip_slot");
+          continue;
+        }
       }
       // Age gate (V20-E15): NPCs can't bid on over-age candidates.
       if (!isCandidateAgeEligible(world, candidate)) {
@@ -498,6 +515,11 @@ function assignWinningBids(
 
   let currentCandidates = { ...tp.candidates };
   let currentPools = { ...tp.pools };
+  // DF3 — occupancy ENTERING the batch. The slot void below exists to stop
+  // same-batch double consumption (two foreigners won in one resolution);
+  // pre-existing occupancy is exactly the case queue-capable stables are
+  // allowed to sign into, and must not void their bids.
+  const preOccupied = new Map(foreignOccupied);
 
   for (const bid of bids) {
     if (assignedCandidates.has(bid.candidateId)) {
@@ -530,7 +552,9 @@ function assignWinningBids(
 
     // §5.4 batch enforcement: a slot-consuming foreigner won earlier in this
     // same resolution consumes the heya's slot — later foreign wins are void.
-    if (consumesSlot && foreignOccupied.get(bid.heyaId)) {
+    // DF3: occupancy that predates the batch is the queue-cognition case —
+    // the bid was deliberately placed into the trainee queue and stands.
+    if (consumesSlot && foreignOccupied.get(bid.heyaId) && !preOccupied.get(bid.heyaId)) {
       diag("b_void_slot");
       continue;
     }
@@ -599,7 +623,9 @@ function assignWinningBids(
     if (consumesSlot) {
       foreignOccupied.set(bid.heyaId, true);
       pursuitFulfilled.add(bid.heyaId);
-      diag("b_win_foreign");
+      // DF3 — a foreign win into a pre-occupied slot materializes as a
+      // trainee queue signing, not a registered foreigner.
+      diag(preOccupied.get(bid.heyaId) ? "b_win_trainee" : "b_win_foreign");
     } else if (candidate.dualCitizen) {
       diag("b_win_dual");
     } else {

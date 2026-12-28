@@ -45,7 +45,7 @@ import {
 } from "@/constants/engine/cognition";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { perceivedTalentSeed, scoutNoiseSpreadForHeya } from "@/engine/recruitment/perceivedTalent";
-import { foreignSlotOccupied } from "@/engine/npc/ForeignSlotPolicy";
+import { foreignSlotOccupied, npcQueueCapableHeya } from "@/engine/npc/ForeignSlotPolicy";
 import { FOREIGN_BID_BLOCKING_QUIRKS } from "@/constants/engine/recruitment";
 import { getRikishi } from "@/engine/core/queries";
 
@@ -180,7 +180,10 @@ export function evaluateScoutMissionDispatch(input: {
   const slotOpen = !foreignSlotOccupied(world, heya.id);
   const pipelineLive = heya.hadForeigner === true;
   const domesticNeed = vacancyGap;
-  const foreignNeed = slotOpen && (foreignPursuit >= 0.5 || pipelineLive);
+  // DF3 — queue-capable stables keep watching the foreign pool even with
+  // the slot occupied: the next exceptional prospect is worth warehousing.
+  const queueCapable = !slotOpen && npcQueueCapableHeya(world, heya, input.oyakata);
+  const foreignNeed = (slotOpen && (foreignPursuit >= 0.5 || pipelineLive)) || queueCapable;
 
   const rationale: string[] = [];
   const tierUtility = (tier: ScoutMissionTier): number | null => {
@@ -195,7 +198,7 @@ export function evaluateScoutMissionDispatch(input: {
     if (international && FOREIGN_BID_BLOCKING_QUIRKS.some((q) => input.oyakata.quirks?.includes(q))) {
       return null;
     }
-    if (international && !(foreignPursuit >= 0.5 || (slotOpen && pipelineLive))) return null;
+    if (international && !(foreignPursuit >= 0.5 || (slotOpen && pipelineLive) || queueCapable)) return null;
 
     let base = 0;
     if (vacancyGap) base += SCOUT_UTILITY_VACANCY_SUPPLY_GAP;

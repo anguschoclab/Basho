@@ -75,6 +75,14 @@ export const FOREIGN_SLOT_BELIEVER_QUIRK_BONUS = 0.35;
  *  durability). Multiplies the aggression score for open-slot pursuit. */
 export const FOREIGN_PIPELINE_BONUS_MULT = 1.25;
 export const DUAL_CITIZEN_BID_PREFERENCE = 0.25; // dual citizens are exempt — always attractive
+/** DF3 — NPC trainee-queue cognition gates. High-prestige stables with
+ *  genuine foreign-talent posture may deliberately sign an exceptional
+ *  foreign prospect into the trainee queue even with the slot occupied —
+ *  the Miyagino/Isegahama pattern of warehousing a foreign prospect worth
+ *  waiting for. One trainee deep at most. */
+export const NPC_TRAINEE_QUEUE_MIN_REPUTATION = 70;
+export const NPC_TRAINEE_QUEUE_MIN_AGGRESSION = 1.15;
+export const NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT = 75;
 /** Real scouting prefers youth at equal ability — a 16-year-old posting the
  *  same amateur results is the better prospect. Bounded multipliers keep the
  *  debut-age median honest without letting raw children outbid proven men. */

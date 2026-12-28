@@ -31,6 +31,8 @@ import {
   FOREIGN_BID_BLOCKING_QUIRKS,
   FOREIGN_BID_TAPER_START_AGE,
   FOREIGN_BID_TAPER_END_AGE,
+  NPC_TRAINEE_QUEUE_MIN_REPUTATION,
+  NPC_TRAINEE_QUEUE_MIN_AGGRESSION,
 } from "@/constants/engine/recruitment";
 
 export { candidateConsumesForeignSlot };
@@ -101,4 +103,34 @@ export function foreignRetentionMultiplier(
   currentYear: number
 ): number {
   return countsAsForeign(rikishi, currentYear) ? FOREIGN_SUNK_COST_RETENTION_MULT : 1;
+}
+
+/**
+ * DF3 — whether this NPC stable deliberately uses the trainee queue: it may
+ * sign a foreign prospect even with the slot occupied, warehousing him as a
+ * trainee until the slot opens. Reserved for high-prestige stables whose
+ * master genuinely believes in foreign talent — the real-world pattern of
+ * destination stables queueing a prospect worth waiting years for.
+ *
+ * One-deep: a stable already carrying a trainee never queues a second.
+ * Prospect quality is gated separately by the caller (only exceptional
+ * perceived talent justifies pipeline years).
+ */
+export function npcQueueCapableHeya(
+  world: WorldState,
+  heya: { id: Id; reputation?: number; hadForeigner?: boolean },
+  oyakata: Oyakata
+): boolean {
+  if ((heya.reputation ?? 0) < NPC_TRAINEE_QUEUE_MIN_REPUTATION) return false;
+  if (
+    foreignSlotBidAggression(oyakata, { heyaHadForeigner: heya.hadForeigner }) <
+    NPC_TRAINEE_QUEUE_MIN_AGGRESSION
+  ) {
+    return false;
+  }
+  for (const id of world.activeRikishiIds) {
+    const r = world.rikishi.get(id);
+    if (r && r.heyaId === heya.id && r.isTrainee === true) return false;
+  }
+  return true;
 }
