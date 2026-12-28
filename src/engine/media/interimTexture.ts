@@ -226,7 +226,9 @@ export function emitTrophyPresentation(world: WorldState, builder: ImpactBuilder
 export function emitYearTurnTexture(world: WorldState, builder: ImpactBuilder): void {
   const historical = world.historicalRikishi;
   if (!(historical instanceof Map) || historical.size === 0) return;
-  const rng = rngForWorld(world, "media", `year_turn_${world.year}`);
+  // Year-scoped by design: the emitter fires exactly once per year inside
+  // the yearly-boundary cadence, so the stream cannot collide.
+  const rng = rngForWorld(world, "media", `year_turn_${world.year}`); // @rng-fixed
   const lines: PbpLine[] = [];
 
   const museumCandidates: Array<{ shikona: string; id: string }> = [];
