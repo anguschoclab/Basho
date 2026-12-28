@@ -277,3 +277,45 @@ describe("W AB6 — keiko media emitter", () => {
     expect(narrative[0].text.toLowerCase()).not.toMatch(/one-sided|no answer|steamroll|rout/);
   });
 });
+
+describe("keiko cross-writer composition invariant (DF1)", () => {
+  /**
+   * The degeiko session recorder and the intra-heya scanner each
+   * read-modify-write `world.training.keikoReports` WHOLESALE. If both fire
+   * in one weekly batch under flat merge semantics, array wholesale-replace
+   * drops one writer's entries. The phase wiring prevents this by running
+   * both inside `sequenceImpacts` (progressive resolution) — this test pins
+   * that wiring: both writers' sessions MUST survive in the final array.
+   */
+  function worldWithBothWriters(): WorldState {
+    const base = worldWithSparringPair();
+    // Degeiko: guest heya with a pending session targeting host heya-h.
+    const guest = createRikishiFixture("guest-a", { heyaId: "heya-g" });
+    const host = createRikishiFixture("host-a", { heyaId: "heya-h" });
+    base.rikishi.set("guest-a", guest);
+    base.rikishi.set("host-a", host);
+    base.heyas.set("heya-g", createHeyaFixture("heya-g", { name: "Guestbe", rikishiIds: ["guest-a"] }));
+    base.heyas.set("heya-h", createHeyaFixture("heya-h", { name: "Hostbe", rikishiIds: ["host-a"] }));
+    (base.training as { heyaStates: Map<string, unknown> }).heyaStates.set("heya-g", {
+      heyaId: "heya-g",
+      pendingDegeiko: { targetHeyaId: "heya-h", week: base.week, rikishiIds: ["guest-a"] },
+    });
+    return base;
+  }
+
+  it("both writers' session entries survive the weekly phase composition", async () => {
+    const { phase01_week_training } = await import("@/engine/tick/phases/phase01_week_training");
+    const world = worldWithBothWriters();
+    const impact = phase01_week_training(world);
+    const resolved = resolveImpacts(world, [impact]);
+    const reports = resolved.training?.keikoReports ?? [];
+    const hasDegeiko = reports.some(
+      (r) => r.hostHeyaId === "heya-h" && r.visitorHeyaId === "heya-g"
+    );
+    const hasIntra = reports.some(
+      (r) => r.hostHeyaId === "heya-1" && r.visitorHeyaId === null
+    );
+    expect(hasDegeiko).toBe(true);
+    expect(hasIntra).toBe(true);
+  });
+});
