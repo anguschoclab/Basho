@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1501
+    "fileCount": 1510
   },
   "totals": {
     "assertionAny": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 50,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21280,
+    "expectCalls": 21293,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -13503,6 +13503,29 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 5,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/bout/kimedashiLockConversion.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 13,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34552,5 +34575,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T05:16:48.965Z"
+  "generatedAt": "2026-12-28T05:50:03.846Z"
 }

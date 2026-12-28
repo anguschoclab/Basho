@@ -53,7 +53,9 @@ import {
   KIMARITE_MIDFIGHT_ATTEMPT_RATE,
   KIMARITE_FREQUENCY_WEIGHT_SCALE,
   KIMARITE_DEFAULT_STAT,
+  KIMEDASHI_LOCK_FORMATION_THRESHOLD,
 } from "@/constants/engine/kimarite";
+import { ARM_LOCK_CAP } from "@/constants/engine/physics";
 
 type KimariteMeta = { tone: string; drift: Record<string, number> };
 type SideTactics = import("@/engine/bout/boutUtils").SideTactics;
@@ -504,6 +506,32 @@ function applyOshitaoshiLeanGraduation(
   return out;
 }
 
+/** D18-tail kimedashi lock-conditional conversion: the clamp IS what makes
+ * the throw high-percentage. Flat difficulty pricing is physically backwards
+ * for a lock-driven finish — once the victim's arms are pinned against their
+ * torso there is no defense left to beat, so execution difficulty stops being
+ * the conversion bottleneck; a marginal inside touch converts no better than
+ * the raw belt drive it physically is. The shape is interpolation toward the
+ * system success cap rather than a multiplier: control quality is read off
+ * the same arm-lock integrator the selection escalation keys on, linear in
+ * establishment depth above the formation threshold (below which the arm
+ * still moves freely and conversion is exactly the flat difficulty-priced
+ * value — no dishonest penalty, no dishonest lift). Pure: no rng, no mutation,
+ * so draw counts and ordering are invariant. */
+function applyKimedashiLockGraduation(
+  successProb: number,
+  side: "east" | "west",
+  ctx: SpatialBoutContext
+): number {
+  const lock = side === "east" ? ctx.eastArmLock ?? 0 : ctx.westArmLock ?? 0;
+  if (lock <= KIMEDASHI_LOCK_FORMATION_THRESHOLD) return successProb;
+  const span = ARM_LOCK_CAP - KIMEDASHI_LOCK_FORMATION_THRESHOLD;
+  const t = (lock - KIMEDASHI_LOCK_FORMATION_THRESHOLD) / span;
+  const out = successProb + (KIMARITE_SUCCESS_MAX - successProb) * t;
+  bumpEndingDiag(`kdconv_${t < 0.2 ? "marginal" : t < 0.6 ? "formed" : "clamped"}`);
+  return out;
+}
+
 function evaluateSideAttempt(
   side: "east" | "west",
   east: Rikishi,
@@ -590,6 +618,9 @@ function evaluateSideAttempt(
   }
   if (selected.id === "oshitaoshi") {
     successProb = applyOshitaoshiLeanGraduation(successProb, side, ctx, defender);
+  }
+  if (selected.id === "kimedashi") {
+    successProb = applyKimedashiLockGraduation(successProb, side, ctx);
   }
 
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;

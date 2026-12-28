@@ -186,12 +186,15 @@ export const KIMEDASHI_ESCALATION_CAP = 500;
 export const KIMEDASHI_ESCALATION_EXPONENT = 2;
 
 /** Lock formation threshold: below this the victim's arm still moves freely —
- * physically there is no clamp — so escalation is exactly neutral. D18.4
+ * physically there is no clamp — so both lock-state consumers (selection
+ * escalation, conversion scaling) are exactly neutral. D18.4
  * iteration 4: the pure cubic both lacked the threshold (a 5% lock produced
  * nonzero lift) and under-lifted the census-dominant mid-establishment band.
  * The thresholded quadratic normalizes t over [threshold, 1] so full
- * establishment still yields the full cap. */
-export const KIMEDASHI_ESCALATION_LOCK_THRESHOLD = 0.1;
+ * establishment still yields the full cap. Renamed from
+ * KIMEDASHI_ESCALATION_LOCK_THRESHOLD when the conversion channel became a
+ * second consumer — the threshold is a property of the lock itself. */
+export const KIMEDASHI_LOCK_FORMATION_THRESHOLD = 0.1;
 /** abisetaoshi escalation cap at full victim arch. The crush-family static
  * gap is small (kimetaoshi 40 vs abisetaoshi 25 — 1.6x) so the cap sits an
  * order below kimedashi's. D18.4 iteration 2: the initial 80x overshot
