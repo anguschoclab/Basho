@@ -202,6 +202,56 @@ export class ElectronArchiveService implements ArchiveService {
     }
   }
 
+  public async archiveEvents(
+    season: number,
+    events: import("@/engine/types/events").EngineEvent[]
+  ): Promise<void> {
+    if (!this.isElectron) {
+      warn("ElectronArchiveService not available in web build", "ElectronArchive");
+      return;
+    }
+
+    try {
+      const dirPath = `season_${season}/events`;
+      await this.ensureDir(dirPath);
+
+      // Merge-dedupe by event id — a reloaded pre-aging save can re-archive
+      // overlapping batches for the same source year.
+      const existing = await this.retrieveEvents(season);
+      const seen = new Set(existing.map((e) => e.id));
+      const merged = [...existing, ...events.filter((e) => !seen.has(e.id))];
+
+      const filePath = `${this.baseDir}/${dirPath}/events.json`;
+      const content = JSON.stringify(merged);
+      await this.getElectronAPI().fs.writeFile(filePath, content);
+    } catch (err) {
+      error(`Failed to archive events for season ${season}`, "ElectronArchive", err);
+    }
+  }
+
+  public async retrieveEvents(
+    season: number
+  ): Promise<import("@/engine/types/events").EngineEvent[]> {
+    if (!this.isElectron) {
+      warn("ElectronArchiveService not available in web build", "ElectronArchive");
+      return [];
+    }
+
+    try {
+      const filePath = `${this.baseDir}/season_${season}/events/events.json`;
+      const content = await this.getElectronAPI().fs.readFile(filePath);
+
+      if (content) {
+        const parsed = destr<import("@/engine/types/events").EngineEvent[]>(content);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+      return [];
+    } catch (err) {
+      error(`Failed to retrieve events for season ${season}`, "ElectronArchive", err);
+      return [];
+    }
+  }
+
   public async archiveBanzuke(
     season: number,
     bashoNumber: number,

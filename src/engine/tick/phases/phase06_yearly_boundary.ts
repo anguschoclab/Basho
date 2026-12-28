@@ -39,6 +39,7 @@ import {
 } from "@/engine/governance/ceremonies/kanrekiCeremony";
 import { getRikishi } from "@/engine/core/queries";
 import { boundHistoryArrays } from "@/engine/tick/phases/boundHistoryArrays";
+import { ageDurableEvents } from "@/engine/events/durableEventAging";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
 import { evaluateObjectives, issueYearlyObjectives } from "@/engine/objectives/ObjectivesService";
 import { checkYearlyAchievements } from "@/engine/achievements/AchievementService";
@@ -157,6 +158,13 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
 
   // Bound history arrays to prevent unbounded growth (B2.5)
   boundArrays(builder, world);
+
+  // D27-R1 — age durable events past the hot horizon into cold storage.
+  // The tail is write-only accumulation (consumer audit: every hot reader
+  // uses small recent windows; the one unbounded-scan consumer — kanreki
+  // uniqueness — is denormalized inside the aging pass). Fires exactly once
+  // per year inside the yearBoundary gate.
+  ageDurableEvents(world, builder);
 
   // Retired-rikishi summarization: convert full Rikishi in historicalRikishi to
   // compact RetiredRikishiSummary entries at the year boundary. This fires in

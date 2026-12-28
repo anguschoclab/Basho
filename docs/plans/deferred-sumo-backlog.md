@@ -1179,13 +1179,31 @@ quantitatively (zero dead pairs at all 17 quarterly samples; population growth
 noise-scale at +11k chars/yr). The corrections are registered as workstream
 **D27** below.
 
-### D27 — Retention-policy workstream: write-only tails + hot-window calibration 📋 REGISTERED 2026-12-28 — measured, unscheduled
+### D27 — Retention-policy workstream: write-only tails + hot-window calibration 🔶 R1+R3 LANDED 2026-12-28 — R2 awaits product call
 
 Registered from the D22 measured revisit (full evidence:
 `docs/audit/d22-retention-policy.md` revisit section). Three independent
 slices, in measured priority order:
 
-**R1 — durable-events write-only tail** (largest unbounded world-graph
+**R1 — durable-events write-only tail** ✅ LANDED 2026-12-28.
+Implemented as year-end cold-archival with a 3-year hot horizon
+(`DURABLE_EVENT_HOT_HORIZON_YEARS`, `src/engine/events/durableEventAging.ts`,
+wired into `phase06_yearly_boundary` alongside `boundArrays`). Aged events
+are merge-dedupe-archived to cold storage per source year
+(`archiveEvents`/`retrieveEvents` on both archive services) — nothing is
+deleted. The one unbounded-scan consumer discovered in implementation
+(`hasHadKanrekiCeremony` — missed by the original audit because it lives in
+governance/ceremonies, not the audited lanes) is denormalized:
+`kanrekiDohyoIriPerformed` is written at ceremony time, extracted by the
+aging pass for pre-flag saves, and read flag-first with log-scan fallback.
+Composition hazards pinned by test: same-batch logged events survive aging;
+the dedupe record is copied to prevent frozen-base mutation leaks. In-sim
+verification (6-year retention decomposition probe, seed "memprobe"):
+durable count drops ~3.3k gross at exactly the year-5→6 boundary week and
+the tail transitions from linear-forever to a sawtooth plateau at 3–4 years
+of accumulation. Determinism double-run byte-identical at year horizon
+(40,578,106 bytes) with aging in the loop. Original registration text
+follows for provenance: (largest unbounded world-graph
 channel, +1.3M chars/yr accelerating): durability semantics exempt
 headline + career/basho/milestone/discipline/promotion events from all
 trimming; the tail grows linearly forever and no consumer reads it (every

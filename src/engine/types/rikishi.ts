@@ -316,6 +316,11 @@ export interface Rikishi {
    *  snapshots for the final 6 basho, so the career-peak ability for
    *  retiree verdicts must be tracked incrementally. */
   careerPeakCA?: number;
+  /** D27-R1 — denormalized record that the kanreki dohyo-iri ceremony has
+   *  been performed for this rikishi. Written at ceremony time (and by the
+   *  durable-event aging pass for pre-flag saves) so the ceremony-uniqueness
+   *  check survives the ceremony event aging out of the hot log. */
+  kanrekiDohyoIriPerformed?: boolean;
   milestones?: Milestone[];
   shikonaHistory?: Array<{ shikona: string; fromYear: number; toYear?: number }>;
   /** W AA12 — the donor shikona this name was inherited from (e.g. the

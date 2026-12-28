@@ -495,6 +495,7 @@ export const rikishiCodec = obj<Rikishi>()({
   makuuchiBashoCount: optNum,
   sekitoriBashoCount: optNum,
   careerPeakCA: optNum,
+  kanrekiDohyoIriPerformed: optBool,
   milestones: opt(arr(milestoneCodec)),
   shikonaHistory: opt(arr(shikonaHistoryEntryCodec)),
   shikonaInheritedFrom: optStr,

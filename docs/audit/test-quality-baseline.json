@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1518
+    "fileCount": 1519
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 180,
+    "assertionNever": 190,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -15,15 +15,15 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2094,
+    "nonNullAssertion": 2096,
     "positiveBareToHaveBeenCalled": 9,
-    "negativeBareToHaveBeenCalled": 106,
-    "cardinalityOnlyInvocation": 179,
-    "argumentCheckedInvocation": 315,
+    "negativeBareToHaveBeenCalled": 107,
+    "cardinalityOnlyInvocation": 180,
+    "argumentCheckedInvocation": 317,
     "invocationAnyMatcher": 0,
     "toBeDefined": 55,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21669,
+    "expectCalls": 21697,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -16565,6 +16565,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/events/durableEventAging.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 5,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 1,
+      "cardinalityOnlyInvocation": 1,
+      "argumentCheckedInvocation": 2,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 22,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/events/eventCensus.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -17579,7 +17602,7 @@
     },
     "tests/unit/engine/governance/GovernanceService.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 0,
+      "assertionNever": 5,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -17588,7 +17611,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 24,
+      "nonNullAssertion": 26,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -17596,7 +17619,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 26,
+      "expectCalls": 33,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -21834,7 +21857,7 @@
     },
     "tests/unit/engine/npc/meta/adaptationLevers.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 2,
+      "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -21851,7 +21874,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 27,
+      "expectCalls": 26,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22271,7 +22294,7 @@
     },
     "tests/unit/engine/npc/succession/anticipation.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 2,
+      "assertionNever": 3,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -34943,5 +34966,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T18:52:03.706Z"
+  "generatedAt": "2026-12-28T19:07:51.969Z"
 }

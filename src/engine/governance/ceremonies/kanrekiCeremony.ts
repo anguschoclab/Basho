@@ -31,9 +31,13 @@ export function isEligibleForKanreki(rikishi: Rikishi, world: WorldState): boole
 
 /**
  * Check if a kanreki ceremony has already been performed for this rikishi.
- * Uses the event log to find prior kanreki events.
+ * Reads the denormalized entity flag first (D27-R1 — durable events age out
+ * of the hot log, so the log cannot be the sole record); falls back to the
+ * event-log scan for saves written before the flag existed.
  */
 export function hasHadKanrekiCeremony(world: WorldState, rikishiId: string): boolean {
+  if (world.rikishi.get(rikishiId)?.kanrekiDohyoIriPerformed) return true;
+
   const log = world.narrative.events?.log;
   if (!log) return false;
 
@@ -61,14 +65,23 @@ export function performKanrekiCeremony(world: WorldState, yokozuna: Rikishi): St
     return builder.build();
   }
 
+  // Denormalize the ceremony fact onto the entity — D27-R1 ages durable
+  // events out of the hot log, so the log cannot be the only record that
+  // the ceremony already happened. Merged into the same entity update as
+  // the popularity boost when both apply.
+  const flagPatch = { kanrekiDohyoIriPerformed: true };
+
   // Apply popularity boost via economics
   if (yokozuna.economics) {
     builder.updateRikishi(yokozuna.id, {
+      ...flagPatch,
       economics: {
         ...yokozuna.economics,
         popularity: Math.min(100, yokozuna.economics.popularity + KANREKI_POPULARITY_BOOST),
       },
     });
+  } else {
+    builder.updateRikishi(yokozuna.id, flagPatch);
   }
 
   const style = yokozuna.dohyoIriStyle ?? "unryu";

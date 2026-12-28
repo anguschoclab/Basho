@@ -155,6 +155,12 @@ export interface ArchiveService {
   retrieveBanzuke: (season: number, bashoNumber: number) => Promise<AlmanacSnapshot | null>;
   archiveFullRikishiRecord: (rikishiId: string, rikishi: Rikishi) => Promise<void>;
   retrieveFullRikishiRecord: (rikishiId: string) => Promise<Rikishi | null>;
+  /** D27-R1 — durable events aged out of the hot log, grouped by source year.
+   *  Writes merge-dedupe by event id: reloading a pre-aging save can re-run
+   *  the year-end pass over overlapping input, and re-archival must not lose
+   *  the earlier batch. */
+  archiveEvents: (season: number, events: import("@/engine/types/events").EngineEvent[]) => Promise<void>;
+  retrieveEvents: (season: number) => Promise<import("@/engine/types/events").EngineEvent[]>;
 }
 
 export class OPFSArchiveService extends OPFSFileSystem implements ArchiveService {
@@ -345,6 +351,63 @@ export class OPFSArchiveService extends OPFSFileSystem implements ArchiveService
       const contents = await file.text();
       const parsed = destr<unknown>(contents, { strict: true });
       return validateAwards(parsed);
+    } catch {
+      return [];
+    }
+  }
+
+  // --- DURABLE EVENTS (D27-R1) ---
+
+  public async archiveEvents(
+    season: number,
+    events: import("@/engine/types/events").EngineEvent[]
+  ): Promise<void> {
+    const writeKey = `events:${season}`;
+    await enqueueWrite(writeKey, async () => {
+      let dir: FileSystemDirectoryHandle | null;
+      try {
+        dir = await this.getDirectoryPath([`season_${season}`], { throwOnError: true });
+      } catch (e) {
+        this.handleQuotaError(e);
+        return;
+      }
+      if (!dir) return;
+
+      try {
+        // Merge-dedupe by event id — a reloaded pre-aging save can re-archive
+        // overlapping batches for the same source year.
+        const existing = await this.retrieveEvents(season);
+        const seen = new Set(existing.map((e) => e.id));
+        const merged = [...existing, ...events.filter((e) => !seen.has(e.id))];
+
+        const fileHandle = await dir.getFileHandle("events.json", {
+          create: true,
+        });
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(merged));
+        await writable.close();
+      } catch (e) {
+        this.handleQuotaError(e);
+      }
+    });
+  }
+
+  public async retrieveEvents(
+    season: number
+  ): Promise<import("@/engine/types/events").EngineEvent[]> {
+    const dir = await this.getDirectoryPath([`season_${season}`]);
+    if (!dir) return [];
+
+    try {
+      const fileHandle = await dir.getFileHandle("events.json", {
+        create: false,
+      });
+      const file = await fileHandle.getFile();
+      const contents = await file.text();
+      const parsed = destr<import("@/engine/types/events").EngineEvent[]>(contents, {
+        strict: true,
+      });
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
