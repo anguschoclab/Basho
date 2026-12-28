@@ -1179,7 +1179,7 @@ quantitatively (zero dead pairs at all 17 quarterly samples; population growth
 noise-scale at +11k chars/yr). The corrections are registered as workstream
 **D27** below.
 
-### D27 — Retention-policy workstream: write-only tails + hot-window calibration 🔶 R1+R3 LANDED 2026-12-28 — R2 awaits product call
+### D27 — Retention-policy workstream: write-only tails + hot-window calibration ✅ CLOSED 2026-12-28 — R1+R3 landed, R2 declined as accepted texture cost
 
 Registered from the D22 measured revisit (full evidence:
 `docs/audit/d22-retention-policy.md` revisit section). Three independent
@@ -1214,12 +1214,17 @@ year-end alongside basho archival — the exact retention horizon is a
 product decision (folk-memory depth) but the write-only finding means any
 horizon beyond the year scale is currently indistinguishable from infinity.
 
-**R2 — notableBouts narrativeLines structural mass** (dominant static mass:
-~39M chars plateau, ~2/3 of world string mass): ephemeral PBP narrative is
-copied into permanent records and the `excitementScore > 30` notability leg
-passes nearly every bout. Levers: gate tightening, per-bout line caps, cap
-reduction — gameplay-texture decisions needing a product call, not pure
-retention policy.
+**R2 — notableBouts narrativeLines structural mass** ❌ DECLINED
+2026-12-28 — user decision closing D27. The mass is structural, not growth
+(per-rikishi caps plateau the active roster; retirement summarization drops
+the field entirely), and the levers all cost real texture density — the
+plateau is accepted as the price of the notable-bout record. The measured
+facts are preserved here in case save-weight pressure ever reopens the
+question: dominant static mass at ~39M chars plateau, ~2/3 of world string
+mass; ephemeral PBP narrative copied into permanent records with the
+`excitementScore > 30` notability leg passing nearly every bout. Documented
+levers, in increasing texture cost: per-bout line caps, gate tightening,
+cap reduction.
 
 **R3 — basho ledger hot window ✅ RESOLVED 2026-12-28** — shipped as
 `LEDGER_HOT_WINDOW_ENTRIES = 12` (two full basho years, double the deepest
