@@ -114,7 +114,7 @@ fixture repair — they had never populated the active rikishi map, which produc
 
 Verification: typecheck clean; fast suite green on owned files; determinism byte-identical
 both horizons (basho 23.1MB, year 41.7MB); zero slow/perf-test exposure to rivalriesState
-(grep-verified); the full-suite failure set is entirely foreign in-flight lanes
+(scan-verified); the full-suite failure set is entirely foreign in-flight lanes
 (transfers/recruitment/cognition — each failure individually attributed: npcWeekly snapshot
 drift in recruitment sections, functionLengthBudget all four in foreign files, lintConfigDrift
 foreign `transfers` subdir, designBible foreign palette violations, factoryDiscipline foreign
