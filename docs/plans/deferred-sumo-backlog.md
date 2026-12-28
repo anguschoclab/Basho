@@ -29,7 +29,7 @@ resolved; the residual structural finding lives on as **D23**.
 | Tier | Items | Why |
 | --- | --- | --- |
 | **P0** — gate-health triage lane ✅ RESOLVED 2026-12-24 | slow-suite red signals triaged | Verdicts: (1) advanceCalendarDays = test-design defect — retired, replaced by unit-tier controlled-fixture equivalence matrix; (2) sanction ratchet = engine defect — phantom-injury deep-merge survival in the recovery clear path, fixed in `RecoveryService` (canonical-shape consolidation across all three clearing paths), gate green; (3) attrition = stale evidence; (4) cultural perf = noise; (5) knipGuard = one-line allowlist. Residual exit-margin thinness registered as **D23**. Full evidence: `docs/audit/slow-suite-triage-2026-12-24.md`. |
-| **P1** — gameplay mechanism | D18-tail | ✅ core RESOLVED 2026-12-24 — state-conditional finish escalation shipped (kimedashi 0.3x→0.8x, abisetaoshi converged 1.2x). Residual: lock-conditional conversion scaling (kimedashi conversion 79% vs yorikiri 91% — the clamp IS what makes the throw high-percentage) — the one implementable mechanism item left in the family; the window-sharing ceiling and difficulty-filter components are honest physics, not defects. |
+| **P1** — gameplay mechanism | D18-tail | ✅ FULLY RESOLVED 2026-12-25 — escalation shipped 2026-12-24 (kimedashi 0.3x→0.8x, abisetaoshi converged 1.2x) plus the conversion-scaling residual 2026-12-25 (`5c6b05421`: lock-conditional conversion interpolation — measured conversion 79%→84.3% in vivo, gap vs yorikiri narrowed ~12pp→~8.4pp, guardrails unchanged). The remaining production ceiling is honest physics (window-sharing; yorikiri itself runs 8.6% vs 29.6% target in the same windows), not a defect. Family closed. |
 | **P2** — product decision | D22 | ✅ RESOLVED 2026-12-25 — decision matrix + rivalry-pair pruning shipped (`docs/audit/d22-retention-policy.md`). Verdicts: cold rivalry pairs PRUNED at member retirement (zero consumers proven — exact behavioral equivalence over 313 weeks; substrate preserved in cold-storage h2h); permanent population RETAINED as structural; durable events RETAINED as already-bounded. Residual masses are structural, not mechanical. **Measurement correction 2026-12-27** (D26 probe-infrastructure memprobe, `scratch/memprobe.ts`, 4-year anatomy): live-heap growth measured 40–122 MiB/yr in years 1–4, decelerating but well above the ~10MB/yr projection — the projection understated; however JSC heap-capacity ratcheting dominates RSS and weekly forced `Bun.gc` halves it (year-4: 1716 vs 2874 MiB control), so faithful 20-year probes fit in the 4 GiB guard. Revisit the retention-policy decision with the measured numbers, not the projection. |
 | **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
 | **P4** — test infrastructure | D20 | Mutation stage-3 PR gate — first repair the stale `@stryker-mutator/typescript-checker` plugin reference in `stryker.config.mjs` (package removed in the zero-TS6 migration), then mutator filtering + bout-shard pilot. |
@@ -987,7 +987,7 @@ driving forward — where oshidashi applies on both sides simultaneously and
 the weighted side-pick is genuinely exercised. 11/11 physicsFixes green;
 non-vacuous by construction (both attempts>0 and westWins>0 asserted).
 
-### D19 — Test type-erasure migration tail 🔶 OPEN — P3 cheap enabling
+### D19 — Test type-erasure migration tail ✅ RESOLVED 2026-12-24 — independently verified 2026-12-25
 
 Registered 2026-12-22 from the archived test-honesty consolidated plan
 (`docs/plans/archive/plan-2b0769737ef2baa5.md`, Phase 1B). The type-erasure
@@ -1014,6 +1014,17 @@ strict test-first invariant; HEAD-pinned ratchet rebaseline
 (`scanTestQualitySource` procedure in AGENTS.md) after. When all three are
 dispositioned, update the floor doc — the "tracked migration targets"
 table should empty into either migrated or sanctioned-with-reason.
+
+**VERIFIED COMPLETE 2026-12-25** — the migrations landed in the 2026-12-24
+wave (floor doc `docs/audit/test-type-erasure-floor.md` already documents all
+three dispositions: canonical `makeMatchRowData` fixture + heatBand
+type-dishonesty harvest corrected, tooltip seam narrowed to a structural union
++ type guard exactly as planned, mainSecurity vi.fn constructor cargo
+replaced with Object.assign). Independent verification this session: zero
+erasures of every class (assertionUnknown/Never/Any/unknownDoubleAssertion)
+in all three files, `scanTestQualitySource` exact-match against the committed
+baseline, fixture contract test `tests/unit/helpers/makeMatchRowData.test.ts`
+present. No work remained — register was simply never updated.
 
 ### D20 — Mutation-testing stage-3 PR gate 🔶 OPEN — P4 test infrastructure
 
@@ -1328,7 +1339,7 @@ beware intake/throughput feedback loops. Also consider whether the dead
 agency-misery has no retirement expression at all, which is arguably a
 realism gap in itself (real sumo loses rikishi to stable abuse).
 
-### D25 — Momentum scale-confusion cluster 🔶 OPEN — P2 measurement-first lane
+### D25 — Momentum scale-confusion cluster ✅ RESOLVED 2026-12-27 — canonical migration + all six gates green
 
 Registered 2026-12-26 from the W4 stress-activation in-flight calibration catch
 (evidence: plan-7be69376677f027a ledger, F5b section).
