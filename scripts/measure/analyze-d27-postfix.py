@@ -27,6 +27,22 @@ def seg(row, key):
     return row["segments"].get(key, [0, 0, 0, 0, 0])
 
 
+def basho_chars(row):
+    return row["segments"].get("competition.basho", [0, 0, 0, 0, 0])[3]
+
+
+def transient_note(row):
+    chars = basho_chars(row)
+    if chars > 1e6:
+        day = row.get("bashoDay", "?")
+        return f" [TRANSIENT: mid-basho day {day}, {chars/1e6:.1f}M live-basho chars]"
+    return ""
+
+
+def persistent_chars(row):
+    return row["walkerStringChars"] - basho_chars(row)
+
+
 def main():
     before = load(BEFORE)
     after = load(AFTER)
@@ -74,6 +90,16 @@ def main():
     hb = before[last]["heapSizeMiB"] if last in before else -1
     ha = a_last["heapSizeMiB"]
     print(f"heap at wk{last}: {hb} → {ha} MiB ({ha-hb:+d})")
+
+    # transient-state warnings — walker mass comparisons across rows with
+    # mismatched basho-phase state are noise-dominated (±15-18M chars of
+    # live tournament state; see the D27 post-fix audit section)
+    for tag, rows in (("before", before), ("after", after)):
+        r = rows.get(last)
+        if r is not None and basho_chars(r) > 1e6:
+            print(f"WARNING: {tag} wk{last} row is mid-basho{transient_note(r)}")
+            print(f"  persistent walker chars: {persistent_chars(r)/1e6:.1f}M "
+                  f"(total {r['walkerStringChars']/1e6:.1f}M)")
 
 
 if __name__ == "__main__":

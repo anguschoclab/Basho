@@ -339,15 +339,29 @@ envelope shapes above. Cross-run heap comparison is additionally texture-confoun
 465–522 MiB against a pre-fix year-5 extrapolation of ~520–530 MiB while carrying
 that extra event mass.
 
-### Anomaly flagged for the next measurement round
+### Anomaly resolved (2026-12-28, same day): the +21M was a measurement artifact, not mass
 
-The final row (wk299) shows walker-attributed string chars jumping +21M in a single
-quarter (70.9M → 92.0M) — 5–10x the typical quarterly increment, unexplained by any
-segment the audit has priced. Candidate: a mass-retirement cohort carrying full
-records in `historicalRikishi` in the weeks before year-end summarization compacts
-them, which would make it benign intra-year oscillation rather than growth. Needs a
-segment-resolved look at that quarter before conclusions; registered here so the
-next retention measurement knows to look.
+The wk299 single-quarter jump (+21M walker chars) was segment-resolved the same day
+and is **fully explained as transient live-basho state**, not retention of any kind.
+`competition.basho` holds 15–18.6M chars while a tournament is active — per completed
+bout roughly 5.5k chars of structured `log` plus 7.3k chars of `pbpLines`, times
+~1,250+ completed bouts by day 8 — and zero outside it. Across all 24 quarterly rows
+the segment oscillates 0 ↔ 15–18.6M in exact lockstep with the basho calendar (5 rows
+mid-basho, 19 empty); wk299 simply landed inside the tournament. The initial
+mass-retirement-cohort hypothesis was wrong. Crucially, this mass is the *accepted
+cost* the D4 closure priced and affirmed (2026-12-23, user decision: exact historical
+prose is part of the game's soul — frozen text ~4–5KB/bout vs ~22KB/bout for bit-exact
+input capture) — visible here in transient form before the basho-conclusion cascade
+copies keyBouts into the (now-windowed) ledger and drops the rest. It is not a
+retention channel, not a leak, and not fixable without re-litigating a decided
+product call; the retirement-cohort texture hypothesis is dead.
+
+**Instrumentation fix shipped with this correction** so the artifact cannot recur:
+probe rows now carry `cyclePhase`/`bashoDay` annotations, and
+`scripts/measure/analyze-d27-postfix.py` warns when a compared row is mid-basho and
+reports persistent walker chars excluding the transient segment. Future retention
+measurement must attribute growth only to rows in matching basho-cycle states (or
+subtract `competition.basho` before comparing).
 
 ### Instrumentation notes for future runs
 

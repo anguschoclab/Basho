@@ -218,6 +218,12 @@ function snapshot(world: WorldState, simWeek: number): void {
   const row = {
     tag: "quarterly",
     simWeek,
+    // Transient-state annotation: competition.basho mass is live tournament
+    // state (accepted cost — D4 closure ruled frozen prose the game's soul),
+    // present only when the snapshot lands inside active_basho. Retention
+    // attribution must treat that segment as transient noise, not growth.
+    cyclePhase: (world as { cyclePhase?: string }).cyclePhase ?? "unknown",
+    bashoDay: ((world as { competition?: { basho?: { day?: number } } }).competition?.basho?.day) ?? 0,
     rssMiB: Math.round(process.memoryUsage().rss / 1048576),
     heapSizeMiB: Math.round(hs.heapSize / 1048576),
     heapCapacityMiB: Math.round(hs.heapCapacity / 1048576),
