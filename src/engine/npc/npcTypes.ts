@@ -63,6 +63,19 @@ export interface AgentDecisions {
     missionUtility?: number;
     missionUrgency?: number;
   };
+  /** L4B — transfer market channels (C10): buyer interest in the active
+   *  market, proactive listing of expendable/miserable rikishi, cold-feet
+   *  withdrawal of a granted seek_transfer pending conversion. The kernel
+   *  arbitrates buyer pursuit as a transfer_offer intent; execution is the
+   *  canonical market machinery shared with the player commands. */
+  transfers?: {
+    offerListingId?: string;
+    offerRikishiId?: Id;
+    offerAmountYen?: number;
+    offerUtility?: number;
+    proactiveListRikishiId?: Id;
+    coldFeetWithdrawRikishiId?: Id;
+  };
   rivalry: {
     escalateRivalry: boolean;
     deescalateRivalry: boolean;

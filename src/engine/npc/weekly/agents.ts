@@ -40,6 +40,11 @@ import {
   evaluateScoutHiringNeed,
 } from "@/engine/npc/cognition/scoutMissionCognition";
 import { foreignPursuitOf, rosterTargetBandOf } from "@/engine/npc/cognition/policyProfile";
+import {
+  evaluateColdFeetWithdrawal,
+  evaluateProactiveListing,
+  evaluateTransferBuyerInterest,
+} from "@/engine/npc/cognition/transferCognition";
 import { foreignPipelineOpen } from "@/engine/npc/cognition/kernel";
 import { getSponsorStrategy } from "@/engine/npc/strategy/npcSponsorStrategy";
 import type { AIPlan } from "@/engine/npc/types";
@@ -178,6 +183,14 @@ export function runAgentLayer(
     reasoning
   );
 
+  const transferEvaluation = evaluateTransferChannels(
+    world,
+    heya,
+    oyakata,
+    financeAssessment,
+    reasoning
+  );
+
   const agentDecisions = assembleAgentDecisions(
     {
       financeResult,
@@ -190,6 +203,7 @@ export function runAgentLayer(
       sponsorResult,
       missionEvaluation,
       scoutHiringEvaluation,
+      transferEvaluation,
     },
     heya?.governanceStatus
   );
@@ -246,6 +260,7 @@ function assembleAgentDecisions(
     sponsorResult: SponsorRecruitmentEvaluation;
     missionEvaluation: ReturnType<typeof evaluateScoutMissionDispatch>;
     scoutHiringEvaluation: ReturnType<typeof evaluateScoutHiringNeed> | null;
+    transferEvaluation: ReturnType<typeof evaluateTransferChannels>;
   },
   governanceStatus: Heya["governanceStatus"] | undefined
 ): AgentDecisions {
@@ -301,6 +316,7 @@ function assembleAgentDecisions(
           missionUrgency: r.missionEvaluation.urgency,
         }
       : undefined,
+    transfers: r.transferEvaluation ?? undefined,
     rivalry: {
       escalateRivalry: r.rivalryResult.escalateRivalry,
       deescalateRivalry: r.rivalryResult.deescalateRivalry,
@@ -618,4 +634,66 @@ function applyNpcDietManagement(
   builder.updateHeya(heyaId, {
     welfareState: { ...welfare, activeDiet: target },
   });
+}
+
+/**
+ * L4B transfer channels (C10) — buyer interest in the active market,
+ * proactive listing of expendable/miserable rikishi, and cold-feet
+ * withdrawal of pending agency conversions. All three evaluations share
+ * the trait-derived roster-target band (L4A) and the finance assessment's
+ * exact discretionary capacity; distress gating per canonical runway bands.
+ */
+function evaluateTransferChannels(
+  world: WorldState,
+  heya: Heya | undefined,
+  oyakata: Oyakata,
+  financeAssessment: { discretionaryCapacityYen?: number; band?: string } | undefined,
+  reasoning: string[]
+): {
+  offerListingId?: string;
+  offerRikishiId?: string;
+  offerAmountYen?: number;
+  offerUtility?: number;
+  proactiveListRikishiId?: string;
+  coldFeetWithdrawRikishiId?: string;
+} {
+  if (!heya) return {};
+  const band = rosterTargetBandOf(oyakata.archetype, oyakata.traits);
+  const distressed = financeAssessment?.band === "critical" || financeAssessment?.band === "desperate";
+  const input = {
+    world,
+    heya,
+    oyakata,
+    discretionaryCapacityYen: financeAssessment?.discretionaryCapacityYen ?? 0,
+    rosterTargetLo: band.lo,
+    rosterTargetHi: band.hi,
+    runwayDistressed: distressed,
+  };
+
+  const out: ReturnType<typeof evaluateTransferChannels> = {};
+
+  const buyer = evaluateTransferBuyerInterest(input);
+  if (buyer) {
+    out.offerListingId = buyer.listingId;
+    out.offerRikishiId = buyer.rikishiId;
+    out.offerAmountYen = buyer.amountYen;
+    out.offerUtility = buyer.utility;
+    reasoning.push(
+      `[Transfers] Market pursuit — utility ${buyer.utility.toFixed(1)}, sealed offer ¥${buyer.amountYen.toLocaleString("en-US")}`
+    );
+  }
+
+  const proactive = evaluateProactiveListing(input);
+  if (proactive) {
+    out.proactiveListRikishiId = proactive;
+    reasoning.push(`[Transfers] Proactive listing evaluation — shopping ${proactive}`);
+  }
+
+  const coldFeet = evaluateColdFeetWithdrawal(input);
+  if (coldFeet) {
+    out.coldFeetWithdrawRikishiId = coldFeet;
+    reasoning.push(`[Transfers] Cold feet — blocking the departure of ${coldFeet} at cost`);
+  }
+
+  return out;
 }

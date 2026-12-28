@@ -67,6 +67,36 @@ function presentLifecycle(data: NarrativeContext): EventPresentation | null {
   const name = shikona ?? "A rikishi";
 
   switch (status) {
+    // ── Transfer market (C10) — rumor-tier text: state and scale, never exact terms ──
+    case "transfer_listed":
+    case "transfer_agency_conversion": {
+      return {
+        title: `${name} — On the Market`,
+        summary: `${name} of ${heyaName ?? "their stable"} is available for transfer. Terms are private; the market hears only rumors of scale.`,
+      };
+    }
+    case "transfer_withdrawn":
+      return {
+        title: `${name} — Withdrawn`,
+        summary: `${name} is no longer on the transfer market.`,
+      };
+    case "transfer_blocked":
+      return {
+        title: `${name} — Departure Refused`,
+        summary: `${name} asked to leave, and the answer — after everything — is no.`,
+      };
+    case "transfer_consent_refused":
+      return {
+        title: `${name} — Refuses to Leave`,
+        summary: `${name} rejects being put on the market. Word of the row leaks; the stable denies everything.`,
+      };
+    case "transfer_completed": {
+      const buyerName = snapshotName(data, data.toHeyaId) ?? "another stable";
+      return {
+        title: `${name} — Transfers Stables`,
+        summary: `${name} leaves ${heyaName ?? "their stable"} for ${buyerName}. The fee is undisclosed.`,
+      };
+    }
     case "mentor_assigned": {
       const mentorName = snapshotName(data, data.mentorId) ?? "a senior stablemate";
       return {

@@ -49,6 +49,7 @@ const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const StaffPage = lazy(() => import("@/pages/StaffPage"));
 const TrendsPage = lazy(() => import("@/pages/TrendsPage"));
 const ScoutingPage = lazy(() => import("@/pages/ScoutingPage"));
+const TransferMarketPage = lazy(() => import("@/pages/TransferMarketPage"));
 const GovernancePage = lazy(() => import("@/pages/GovernancePage"));
 const MyosekiMarketPage = lazy(() => import("@/pages/MyosekiMarketPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -246,6 +247,11 @@ const officeScoutingNestedRoute = createRoute({
   getParentRoute: () => officeBaseRoute,
   path: "/scouting",
   component: () => withWorldGuard(ScoutingPage),
+});
+const officeTransfersNestedRoute = createRoute({
+  getParentRoute: () => officeBaseRoute,
+  path: "/transfers",
+  component: () => withWorldGuard(TransferMarketPage),
 });
 const sponsorsRedirectRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -519,6 +525,7 @@ const routeTree = rootRoute.addChildren([
   officeBaseRoute.addChildren([
     officeFinancesNestedRoute,
     officeScoutingNestedRoute,
+    officeTransfersNestedRoute,
     officeSponsorsNestedRoute,
     officeFacilitiesRoute,
   ]),

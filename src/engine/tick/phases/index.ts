@@ -24,6 +24,7 @@ export * from "@/engine/tick/phases/phase01_week_scouting";
 export * from "@/engine/tick/phases/phase01_week_talent_pool";
 export * from "@/engine/tick/phases/phase01_week_candidate_pool";
 export * from "@/engine/tick/phases/phase01_week_recruitment";
+export * from "@/engine/tick/phases/phase01_week_transfers";
 export * from "@/engine/tick/phases/phase01_week_academy";
 
 export * from "@/engine/tick/phases/phase02_context";

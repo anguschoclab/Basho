@@ -16,6 +16,7 @@ export const OFFICE_TABS = [
   { id: "facilities", label: "Facilities", href: "/office/facilities" },
   { id: "sponsors", label: "Sponsors", href: "/office/sponsors" },
   { id: "scouting", label: "Scouting", href: "/office/scouting" },
+  { id: "transfers", label: "Transfers", href: "/office/transfers" },
   { id: "prospects", label: "Talent Pool", href: "/jsa/talent" },
 ];
 

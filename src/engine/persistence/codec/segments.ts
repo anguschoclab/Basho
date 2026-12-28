@@ -150,6 +150,7 @@ export const economyCodec: Codec<Economy> = obj<Economy>()({
   mediaState: opt(opaque()),
   rikishiCouncil: opt(opaque()),
   encouragementLog: opt(arr(opaque())),
+  transferMarket: opt(opaque()),
 });
 
 type Training = WorldState["training"];

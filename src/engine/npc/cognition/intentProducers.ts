@@ -285,6 +285,56 @@ function financeIntents(
     intents.push(intent);
   }
 
+  if (decisions.transfers?.offerListingId && decisions.transfers.offerAmountYen) {
+    // L4B/C10 — market pursuit: the cost IS the sealed offer, debited at
+    // execution only if the seller accepts; the arbiter reserves it because
+    // acceptance is the base case the stable must afford.
+    const intent = baseIntent(
+      "recruitment",
+      "transfer_offer",
+      decisions.transfers.offerRikishiId ?? decisions.transfers.offerListingId,
+      // Raw utility units compose need+value+fit−pressure; 2.0 is a glaring
+      // hole plus a prime asset. ×20 maps: strong pursuit 40 (competes with
+      // scouting), opportunistic 20, marginal <10 self-filters in arbitration.
+      (decisions.transfers.offerUtility ?? 0.5) * 20,
+      INTENT_URGENCY.transfer_offer,
+      decisions.transfers.offerAmountYen,
+      ["A marketable rikishi fills a roster need the intake pipeline cannot — the stable enters the market."]
+    );
+    intent.cooldownKey = "transfer_offer";
+    intent.reversibility = "low";
+    intent.horizonWeeks = 26;
+    intents.push(intent);
+  }
+
+  if (decisions.transfers?.proactiveListRikishiId) {
+    const intent = baseIntent(
+      "recruitment",
+      "transfer_list",
+      decisions.transfers.proactiveListRikishiId,
+      INTENT_UTILITY.transfer_list,
+      INTENT_URGENCY.transfer_list,
+      0,
+      ["An expendable or miserable rikishi is worth more as a sale than as a roster place."]
+    );
+    intent.reversibility = "medium";
+    intents.push(intent);
+  }
+
+  if (decisions.transfers?.coldFeetWithdrawRikishiId) {
+    const intent = baseIntent(
+      "personnel",
+      "transfer_withdraw",
+      decisions.transfers.coldFeetWithdrawRikishiId,
+      INTENT_UTILITY.transfer_withdraw,
+      INTENT_URGENCY.transfer_withdraw,
+      0,
+      ["The squad cannot spare this departure — the manager reconsiders the grant, at a cost."]
+    );
+    intent.reversibility = "high";
+    intents.push(intent);
+  }
+
   if (decisions.sponsor?.shouldRecruitSponsor) {
     // L3 relationship-driven utility: donor fatigue halves the pursuit
     // exactly; the sanctioned gate already blocks evaluation upstream.

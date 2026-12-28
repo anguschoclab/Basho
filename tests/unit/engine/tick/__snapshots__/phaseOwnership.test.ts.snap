@@ -30,6 +30,7 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
     "entities.rikishiUpdates",
     "trainingUpdates.weeklyStatDeltas",
   ],
+  "phase01_week_transfers": [],
   "phase01_week_welfare": [
     "entities.heyaUpdates",
   ],

@@ -294,6 +294,20 @@ export function filterAgentDecisions(decisions: AgentDecisions, kinds: Set<strin
             : undefined,
         }
       : undefined,
+    transfers: decisions.transfers
+      ? {
+          ...decisions.transfers,
+          offerListingId: kinds.has("transfer_offer") ? decisions.transfers.offerListingId : undefined,
+          offerRikishiId: kinds.has("transfer_offer") ? decisions.transfers.offerRikishiId : undefined,
+          offerAmountYen: kinds.has("transfer_offer") ? decisions.transfers.offerAmountYen : undefined,
+          proactiveListRikishiId: kinds.has("transfer_list")
+            ? decisions.transfers.proactiveListRikishiId
+            : undefined,
+          coldFeetWithdrawRikishiId: kinds.has("transfer_withdraw")
+            ? decisions.transfers.coldFeetWithdrawRikishiId
+            : undefined,
+        }
+      : undefined,
     rivalry: {
       ...decisions.rivalry,
       escalateRivalry: decisions.rivalry.escalateRivalry && kinds.has("escalate"),

@@ -2,7 +2,7 @@ import type { WorldState } from "@/engine/types/world";
 import { DEFAULT_START_YEAR, BASHO_DAYS } from "@/constants/engine/calendar";
 import { POST_BASHO_DAYS } from "@/constants/engine/npcStrategy";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { BashoSimResult, BanzukeUpdateHook, BashoName } from "@/engine/types/basho";
+import type { AwardLogEntry, BashoSimResult, BanzukeUpdateHook, BashoName } from "@/engine/types/basho";
 import { getBashoNumber } from "@/engine/calendar/calendar";
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { advanceWithGates } from "@/engine/tick/advanceWithGates";
@@ -349,6 +349,40 @@ function publishBanzukeForSim(
           ...(attendanceSummary ? { attendance: attendanceSummary } : {}),
         },
       ],
+      // awardLog parity — interactive writes these in recordBashoHistory at
+      // endBasho, which the headless loop bypasses; without them the log only
+      // ever carries bout-level kinboshi entries and every award-reading
+      // system (sansho-sweep board, press-corps awards, trophy presentation)
+      // is dark in measurement lanes. Kinboshi entries already flow from the
+      // per-bout write in both paths, so only basho-end types append here.
+      awardLog: [
+        ...(currentWorld.history.awardLog ?? []),
+        { bashoName, year: currentWorld.year, type: "yusho" as const, winnerId: bashoResult.yushoWinner.id },
+        ...(bashoResult.junYusho ?? []).map((id) => ({
+          bashoName,
+          year: currentWorld.year,
+          type: "junYusho" as const,
+          winnerId: id,
+        })),
+        ...(bashoResult.shukunsho ?? []).map((id) => ({
+          bashoName,
+          year: currentWorld.year,
+          type: "shukunsho" as const,
+          winnerId: id,
+        })),
+        ...(bashoResult.kantosho ?? []).map((id) => ({
+          bashoName,
+          year: currentWorld.year,
+          type: "kantosho" as const,
+          winnerId: id,
+        })),
+        ...(bashoResult.ginoSho ?? []).map((id) => ({
+          bashoName,
+          year: currentWorld.year,
+          type: "ginoSho" as const,
+          winnerId: id,
+        })),
+      ] as AwardLogEntry[],
     },
   };
 

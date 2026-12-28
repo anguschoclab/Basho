@@ -35,6 +35,7 @@ export const offSeasonPipeline: PipelinePhase[] = [
   phases.phase01_week_talent_pool, // Reveal candidates before recruitment
   phases.phase01_week_candidate_pool, // NPC watchlist: simulate interest + maintenance
   phases.phase01_week_recruitment,
+  phases.phase01_week_transfers, // C10 transfer market — after npc_ai cognition execution
   phases.phase01_week_rivalries,
   phases.phase01_week_world_circuit, // Apply style drift from overseas exhibition influence
   phases.phase01_week_academy, // Youth academy weekly prospect development

@@ -21,9 +21,9 @@
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 52,
+    "toBeDefined": 53,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21511,
+    "expectCalls": 21521,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 216
   },
@@ -28912,7 +28912,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 43,
+      "expectCalls": 46,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -30313,9 +30313,9 @@
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
+      "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 32,
+      "expectCalls": 35,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34087,7 +34087,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 18,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34805,5 +34805,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T06:27:46.522Z"
+  "generatedAt": "2026-12-28T07:19:17.731Z"
 }

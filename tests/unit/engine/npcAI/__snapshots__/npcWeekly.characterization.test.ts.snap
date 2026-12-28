@@ -219,6 +219,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -461,6 +462,7 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -734,6 +736,7 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -979,6 +982,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -1252,6 +1256,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -1497,6 +1502,7 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
@@ -1742,6 +1748,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
       "shouldBid": false,
       "bidStrategy": "conservative"
     },
+    "transfers": {},
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,

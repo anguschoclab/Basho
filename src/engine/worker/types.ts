@@ -68,6 +68,9 @@ export type EngineCommand =
   | { type: "RENEW_SPONSOR"; relationshipId: string; sponsorId: string }
   | { type: "REQUEST_BAILOUT"; heyaId: string }
   | { type: "PREPAY_LOAN"; heyaId: string; loanId: string }
+  | { type: "LIST_FOR_TRANSFER"; heyaId: string; rikishiId: string }
+  | { type: "MAKE_TRANSFER_OFFER"; heyaId: string; listingId: string; amountYen: number }
+  | { type: "WITHDRAW_TRANSFER"; heyaId: string; listingId: string }
   | { type: "HIRE_STAFF"; heyaId: string; role: import("@/engine/types/staff").StaffRole }
   | { type: "FIRE_STAFF"; heyaId: string; staffId: string }
   | { type: "TRIGGER_SUCCESSION"; heyaId: string; successorId: string }

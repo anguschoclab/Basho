@@ -432,6 +432,7 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   sponsor: 12,
   loan_prepayment: 12,
   scouting: 2,
+  transfer_offer: 3,
 };
 
 /**
@@ -564,6 +565,9 @@ export const INTENT_UTILITY = {
   prepay_loan: 30,
   fire_staff: 55,
   dispatch_scout: 35,
+  transfer_offer: 40,
+  transfer_list: 30,
+  transfer_withdraw: 25,
 } as const;
 
 export const INTENT_URGENCY = {
@@ -588,6 +592,9 @@ export const INTENT_URGENCY = {
   prepay_loan: 15,
   fire_staff: 70,
   dispatch_scout: 20,
+  transfer_offer: 18,
+  transfer_list: 12,
+  transfer_withdraw: 30,
   insolvency_exodus_desperate: 88,
   insolvency_exodus_critical: 75,
 } as const;

@@ -273,6 +273,8 @@ export interface EconomyState {
   encouragementLog?: Array<{ from: string; to: string; basho: string }>;
   /** §3 Rikishi-kai / Rikishi-ken (力士会, Sekitori Wrestlers' Council) state. */
   rikishiCouncil?: import("@/engine/types/rikishiCouncil").RikishiCouncilState;
+  /** C10 transfer market state — listings, offers, completion log (L4B). */
+  transferMarket?: import("@/engine/transfers/stateMachine").TransferMarketState;
 }
 
 export interface RecruitmentState {

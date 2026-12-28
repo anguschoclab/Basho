@@ -47,6 +47,11 @@ import { getMemory } from "@/engine/npc/MemoryStore";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { executeSponsorRecruitment } from "@/engine/npc/strategy/npcSponsorStrategyHelpers";
 import { sendScout } from "@/engine/recruitment/scoutMissions";
+import {
+  createTransferListing,
+  makeTransferOffer,
+} from "@/engine/transfers/stateMachine";
+import { TRANSFER_WITHDRAW_RESTLESSNESS } from "@/constants/engine/transfers";
 import { FACTION_BAILOUT_AMOUNT } from "@/constants/engine/economic";
 import { repairCostFor, repairFacility } from "@/engine/economy/facilityWear";
 import { type FacilityId } from "@/engine/types/infrastructure";
@@ -347,6 +352,99 @@ function trySponsorRecruitment(
       relationshipStrength: sponsor.relationshipStrength,
       reasoning: sponsor.reasoning ?? "Standard sponsor recruitment",
     })
+  );
+  return true;
+}
+
+/**
+ * L4B/C10 — transfer market execution. All three channels are thin canonical
+ * pass-throughs over the shared market machinery the player commands use:
+ * validation is identical in both directions by construction.
+ */
+function tryTransferOffer(
+  world: WorldState,
+  heyaId: Id,
+  oyakata: Oyakata,
+  decisions: AgentDecisions,
+  week: number,
+  canSpend: (cost: number) => boolean,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const transfers = decisions.transfers;
+  if (!transfers?.offerListingId || !transfers.offerAmountYen) return false;
+  if (onCooldown(oyakata.memory, "transfer_offer", week)) return false;
+  if (!canSpend(transfers.offerAmountYen)) return false;
+  const res = makeTransferOffer(world, transfers.offerListingId, heyaId, transfers.offerAmountYen);
+  if (!res.ok) return false;
+  builder.merge(res.impact);
+  return true;
+}
+
+function tryProactiveTransferListing(
+  world: WorldState,
+  heyaId: Id,
+  decisions: AgentDecisions,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const transfers = decisions.transfers;
+  if (!transfers?.proactiveListRikishiId) return false;
+  const target = world.rikishi.get(transfers.proactiveListRikishiId);
+  if (!target || target.heyaId !== heyaId) return false;
+  const market = world.economy?.transferMarket ?? { listings: [], completedLog: [] };
+  const res = createTransferListing(world, transfers.proactiveListRikishiId, market, {
+    consentPreGranted: false,
+  });
+  if (!res.ok) {
+    // Consent-refusal incidents carry their cost intrinsically — merge it
+    // even though the listing itself failed.
+    if (res.impact) builder.merge(res.impact);
+    return false;
+  }
+  builder.merge(res.impact);
+  return true;
+}
+
+/**
+ * Cold-feet withdrawal — the granted seek_transfer is preempted BEFORE it
+ * converts: clear the pending flag and apply the contract's exact cost
+ * (restlessness +10, loyalty drop one band). No listing ever exists.
+ */
+function tryColdFeetWithdrawal(
+  world: WorldState,
+  heyaId: Id,
+  decisions: AgentDecisions,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const transfers = decisions.transfers;
+  if (!transfers?.coldFeetWithdrawRikishiId) return false;
+  const rikishi = world.rikishi.get(transfers.coldFeetWithdrawRikishiId);
+  if (!rikishi?.transferListed || rikishi.heyaId !== heyaId) return false;
+  const agency = rikishi.agency;
+  const ladder = ["loyal", "wavering", "restless", "discontent"] as const;
+  const idx = agency ? ladder.indexOf(agency.loyaltyBand) : 1;
+  builder.updateRikishi(rikishi.id, {
+    transferListed: false,
+    ...(agency
+      ? {
+          agency: {
+            ...agency,
+            restlessness: Math.min(100, agency.restlessness + TRANSFER_WITHDRAW_RESTLESSNESS),
+            loyaltyBand: ladder[Math.min(ladder.length - 1, idx + 1)],
+          },
+        }
+      : {}),
+  });
+  builder.logEvent(
+    "LIFECYCLE_EVENT",
+    "career",
+    {
+      rikishiId: rikishi.id,
+      heyaId,
+      shikona: rikishi.shikona || rikishi.name,
+      status: "transfer_blocked",
+      reason: "The oyakata reconsidered — the departure is refused after all",
+    },
+    { rikishiId: rikishi.id, heyaId, importance: "notable" }
   );
   return true;
 }
@@ -740,6 +838,17 @@ export function executeAgentDecisions(
   // ── Scouting: mission dispatch (L4A — canonical sendScout path) ──────
   if (tryScoutMissionDispatch(world, heyaId, oyakata, decisions, week, canSpend, builder)) {
     executedDomains.push("scouting");
+  }
+
+  // ── Transfers: market pursuit / proactive listing / cold feet (L4B/C10) ──
+  if (tryTransferOffer(world, heyaId, oyakata, decisions, week, canSpend, builder)) {
+    executedDomains.push("transfers");
+  }
+  if (tryProactiveTransferListing(world, heyaId, decisions, builder)) {
+    executedDomains.push("transfers");
+  }
+  if (tryColdFeetWithdrawal(world, heyaId, decisions, builder)) {
+    executedDomains.push("transfers");
   }
 
   // ── Governance ─────────────────────────────────────────────────────────
