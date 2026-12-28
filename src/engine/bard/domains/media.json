@@ -384,6 +384,44 @@
       "A new belt for a new era — %SHIKONA% unveils the tsuna of a yokozuna at Kokugikan for the first time."
     ]
   },
+  "season_presser": {
+    "committee_lead": [
+      "The wrestlers' committee gathered as the season turned — kaicho %DELEGATE% presiding over a full room.",
+      "Kaicho %DELEGATE% called the committee to order — the season-turn meeting drawing every salaried man."
+    ],
+    "injury_transparency": [
+      "%SHIKONA% was honest about his body: \"I will not know until I step up there. All I can do is prepare and listen to the doctors.\"",
+      "\"It is not one hundred percent,\" %SHIKONA% admitted. \"But a rikishi answers the bell if he possibly can.\""
+    ],
+    "resolve_yokozuna_yusho": [
+      "%SHIKONA% did not mince words: \"The championship. Nothing else is why a yokozuna enters.\"",
+      "\"I fight for the cup,\" said %SHIKONA%. \"Anything less is a failure at this rank.\""
+    ],
+    "resolve_yokozuna_perfect": [
+      "\"I want the perfect score,\" said %SHIKONA%. \"Fifteen wins. That is the standard I hold myself to.\"",
+      "%SHIKONA% spoke of perfection: \"Not one loss. That is the only target worth naming.\""
+    ],
+    "resolve_ozeki_yusho": [
+      "\"I am tired of almost,\" said %SHIKONA%. \"This time I fight for the yusho.\"",
+      "%SHIKONA% set the target plainly: \"The cup. That is what an ozeki is for.\""
+    ],
+    "resolve_ozeki_perfect": [
+      "%SHIKONA% set the target plainly: \"Double digits, then more. I want to be perfect out there.\"",
+      "\"Fifteen and zero is not impossible,\" said %SHIKONA%. \"Someone has to believe it.\""
+    ],
+    "veteran_time": [
+      "%SHIKONA% reflected on the years: \"I do not have many basho left. Each one has to mean something now.\"",
+      "\"The young ones remind me what I used to be,\" %SHIKONA% smiled. \"I am not done yet, but I can hear the clock.\""
+    ],
+    "media_dismissal": [
+      "%SHIKONA% waved off the press corps' narratives: \"You write your stories. I fight. We will see which one matters.\"",
+      "\"Predictions?\" %SHIKONA% snorted. \"The dohyo does not read newspapers.\""
+    ],
+    "initiation": [
+      "The committee welcomed its newest member — %SHIKONA%, newly salaried, taking his seat among the sekitori for the first time.",
+      "%SHIKONA% attended his first committee gathering as a salaried man — the newest face in the room, and proud of it."
+    ]
+  },
   "marriage": {
     "announcement": [
       "%SHIKONA% announced his engagement today — the %HEYA% stable confirmed the news with a smile.",

@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1498
+    "fileCount": 1499
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 103,
+    "assertionNever": 107,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -21,9 +21,9 @@
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 43,
+    "toBeDefined": 44,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21195,
+    "expectCalls": 21219,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -20705,6 +20705,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/media/seasonTurnPresser.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 4,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 24,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/media/signingAnnouncement.test.ts": {
       "assertionAny": 0,
       "assertionNever": 6,
@@ -34483,5 +34506,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T00:01:38.267Z"
+  "generatedAt": "2026-12-28T00:07:53.682Z"
 }

@@ -324,7 +324,11 @@ export interface Rikishi {
   shikonaInheritedFrom?: string;
   /** W AA13 — a public promotion pledge ("I will make sekitori this year").
    *  Honored or expired, it is cleared at the next banzuke publish. */
-  pledge?: { goal: "sekitori"; madeYear: number; madeBasho: string };
+  pledge?: {
+    goal: "sekitori" | "yusho" | "perfect_score";
+    madeYear: number;
+    madeBasho: string;
+  };
 
   /** Phase 5: Alumni & Legacy tracking */
   heyaHistory: Array<{ heyaId: string; joinWeek: number; leaveWeek?: number }>;

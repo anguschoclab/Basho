@@ -21,6 +21,7 @@ import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { fireDueDanpatsu } from "@/engine/lifecycle/danpatsu";
 import { emitYokozunaBeltCoverage } from "@/engine/media/yokozunaBelt";
+import { emitSeasonTurnPresser } from "@/engine/media/seasonTurnPresser";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { CrisisService } from "@/engine/narrative/CrisisService";
@@ -63,7 +64,12 @@ export function phase06_narrative(world: WorldState): StateImpact {
   const beltBuilder = createImpactBuilder("yokozunaBelt");
   emitYokozunaBeltCoverage(world, beltBuilder);
   const beltImpact = beltBuilder.build();
-  const mediaImpacts = [danpatsuImpact, beltImpact].filter(
+  // W AB14 — the season-turn committee presser fires in the same
+  // exactly-one-tick windows (post_basho and pre_basho each span 7 days).
+  const presserBuilder = createImpactBuilder("seasonTurnPresser");
+  emitSeasonTurnPresser(world, presserBuilder);
+  const presserImpact = presserBuilder.build();
+  const mediaImpacts = [danpatsuImpact, beltImpact, presserImpact].filter(
     (imp) => (imp.events?.length ?? 0) > 0 || imp.narrativeUpdates !== undefined
   );
   const compose = (base: StateImpact): StateImpact =>

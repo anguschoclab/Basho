@@ -212,7 +212,7 @@ const shikonaHistoryEntryCodec = obj<
 });
 
 const pledgeCodec = obj<NonNullable<Rikishi["pledge"]>>()({
-  goal: enumOf(["sekitori"] as const),
+  goal: enumOf(["sekitori", "yusho", "perfect_score"] as const),
   madeYear: num,
   madeBasho: str,
 });
