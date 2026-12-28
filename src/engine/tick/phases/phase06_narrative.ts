@@ -22,6 +22,7 @@ import { mergeImpacts } from "@/engine/core/impactMerge";
 import { fireDueDanpatsu } from "@/engine/lifecycle/danpatsu";
 import { emitYokozunaBeltCoverage } from "@/engine/media/yokozunaBelt";
 import { emitSeasonTurnPresser } from "@/engine/media/seasonTurnPresser";
+import { emitInterimTexture } from "@/engine/media/interimTexture";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { CrisisService } from "@/engine/narrative/CrisisService";
@@ -69,7 +70,12 @@ export function phase06_narrative(world: WorldState): StateImpact {
   const presserBuilder = createImpactBuilder("seasonTurnPresser");
   emitSeasonTurnPresser(world, presserBuilder);
   const presserImpact = presserBuilder.build();
-  const mediaImpacts = [danpatsuImpact, beltImpact, presserImpact].filter(
+  // DF6-8 — post-basho reflection texture (sophomore adjustment,
+  // press-corps awards, sansho-sweep board) in the same single-tick window.
+  const textureBuilder = createImpactBuilder("interimTexture");
+  emitInterimTexture(world, textureBuilder);
+  const textureImpact = textureBuilder.build();
+  const mediaImpacts = [danpatsuImpact, beltImpact, presserImpact, textureImpact].filter(
     (imp) => (imp.events?.length ?? 0) > 0 || imp.narrativeUpdates !== undefined
   );
   const compose = (base: StateImpact): StateImpact =>

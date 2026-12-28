@@ -323,7 +323,6 @@
       "After %YEARS% years waiting for the foreign slot to open, %SHIKONA% is finally registered — the long apprenticeship is over.",
       "%YEARS% years a trainee, never once on the banzuke — %SHIKONA% gets his chance at last."
     ],
-
     "family_legacy": [
       "%SHIKONA% has sumo in his blood — his %RELATION% %FIGURE% once wore %HEYA%'s colors, and now the family returns to the same stable.",
       "The name rings a bell at %HEYA%: %SHIKONA% is the %RELATION% of %FIGURE%, who fought out of this very stable. The pipeline of blood runs deep.",
@@ -439,6 +438,28 @@
     "in_law_reaction": [
       "%INLAW_SHIKONA% was among the first to congratulate him — family inside the sport means the joy is shared twice over.",
       "\"The family grows,\" said %INLAW_SHIKONA%, himself no stranger to the dohyo. \"He will make a good husband — and a better rikishi for it.\""
+    ]
+  },
+  "interim_texture": {
+    "sophomore_slump": [
+      "A year ago %SHIKONA% arrived in the salaried ranks full of promise. The second year is proving harder — the league has read him now, and the adjustment is his to make.",
+      "The sophomore wall is real, and %SHIKONA% is pressing against it. Last year's easy wins are this year's studied losses.",
+      "They say the second year tells you more than the first. For %SHIKONA%, the league's notebook is out — and the results have cooled."
+    ],
+    "sophomore_surge": [
+      "The second-year leap is the one that matters, and %SHIKONA% is making it — stronger, calmer, and plainly ahead of last year's version of himself.",
+      "Whatever was raw in %SHIKONA%'s first year has been planed smooth. His second season is a different class of sumo.",
+      "Coaches watch the sophomore year closest. %SHIKONA% has answered every question the league asked of him."
+    ],
+    "press_corps_award": [
+      "The official prizes went elsewhere, but the press corps noticed: %SHIKONA%'s %WINS% wins were the quiet achievement of the basho.",
+      "No sansho parchment for %SHIKONA%, but the writers' room was unanimous — a %WINS%-win tournament like that does not pass unremarked.",
+      "Unofficial but sincere: the ringside press gave its nod to %SHIKONA%, whose %WINS% wins outshone several of the actual prize-winners."
+    ],
+    "sansho_sweep": [
+      "%SHIKONA% leaves with both arms full — a multi-prize sweep that brings his season tally to %SEASON_COUNT% sansho. The special prizes are becoming a habit.",
+      "Another sweep for %SHIKONA%. The sansho committee might as well engrave his name in advance — %SEASON_COUNT% prizes already this season.",
+      "They hand out three prizes and %SHIKONA% collected two of them — the season tally already at %SEASON_COUNT%, and the year is not done."
     ]
   }
 }

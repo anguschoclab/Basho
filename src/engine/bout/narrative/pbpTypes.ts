@@ -96,6 +96,7 @@ export type PbpTag =
   | "marriage_media"
   | "yokozuna_belt"
   | "season_presser"
+  | "interim_texture"
   | "committee"
   | "injury_transparency"
   | "season_resolve"
