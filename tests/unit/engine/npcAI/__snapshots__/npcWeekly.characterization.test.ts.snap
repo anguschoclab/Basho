@@ -23,9 +23,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -223,7 +221,6 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -266,9 +263,7 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -466,7 +461,6 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -540,9 +534,7 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 4, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -740,7 +732,6 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -785,9 +776,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -986,7 +975,6 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -1058,9 +1046,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -1260,7 +1246,6 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -1306,9 +1291,7 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 2, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -1506,7 +1489,6 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {
@@ -1551,9 +1533,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "[Governance Agent] Scandal score: 0, Political capital: 50, Status: good_standing",
     "[Governance Agent] Final strategy determined",
     "[Rivalry Agent] Evaluating rivalry portfolio",
-    "[Rivalry Agent] Active rivalries: 0",
-    "[Rivalry Agent] High heat: 0, Medium heat: 0, Low heat: 0",
-    "[Rivalry Agent] Final rivalry strategy determined",
+    "[Rivalry Agent] Scoped portfolio: 0 rikishi pairs, 0 heya pairs",
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
@@ -1752,7 +1732,6 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "targetRivalForMatchmaking": [],
       "vendetta": false
     },
     "narrative": {

@@ -41,7 +41,6 @@ function worldWithAgingMaster(opts: {
     oyakataId: "oya_A",
     funds: opts.funds ?? 30_000_000,
     rikishiIds: [],
-    ownedShares: opts.hasElderStock ? [{ stockId: "kabu-1" }] : [],
   } as never);
   const world = createWorldFixture({
     year: 2030,
@@ -49,6 +48,23 @@ function worldWithAgingMaster(opts: {
     heyas: new Map([["heya_A", heya]]),
     oyakata: new Map([["oya_A", oya]]),
   });
+  if (opts.hasElderStock) {
+    // The canonical ownership record: the myoseki market, keyed by the
+    // oyakata's id — never a heya-side field.
+    world.economy.myosekiMarket = {
+      stocks: {
+        "kabu-1": {
+          id: "kabu-1",
+          name: "Kabu One",
+          prestigeTier: "modest",
+          ownerId: "oya_A",
+          holderId: "oya_A",
+          status: "active",
+        },
+      },
+      history: [],
+    } as never;
+  }
   if (opts.heirCandidate) {
     const heir = createRikishiFixture("heir_1", {
       heyaId: "heya_A",
@@ -140,25 +156,39 @@ describe("anticipation intents", () => {
 });
 
 describe("C1b.5 legacy modifier — exact write arithmetic", () => {
-  it("staffLoyaltyInertia = predecessor yearsInCharge / 15 exactly", () => {
+  it("staffLoyaltyInertia = min(1, predecessor yearsInCharge / 15) exactly", () => {
     const mod = buildSuccessionLegacyModifier({
-      predecessorYearsInCharge: 24,
-      tenureProducedYusho: false,
+      predecessorYearsInCharge: 12,
+      tenureChampionships: 0,
       predecessorPlanFamily: undefined,
     });
-    expect(mod.staffLoyaltyInertia).toBeCloseTo(24 / 15, 6);
+    expect(mod.staffLoyaltyInertia).toBeCloseTo(12 / 15, 6);
+    // Canon §16.4 exact: clamped at 1 — long reigns never exceed unit inertia.
+    const long_reign = buildSuccessionLegacyModifier({
+      predecessorYearsInCharge: 24,
+      tenureChampionships: 0,
+      predecessorPlanFamily: undefined,
+    });
+    expect(long_reign.staffLoyaltyInertia).toBe(1);
   });
 
-  it("culturalMomentum = 0.8 for champion reigns, 0.4 otherwise", () => {
+  it("culturalMomentum = 0.8 at exactly 3+ championships, 0.4 below — the boundary pinned", () => {
     const champion = buildSuccessionLegacyModifier({
       predecessorYearsInCharge: 10,
-      tenureProducedYusho: true,
+      tenureChampionships: 3,
       predecessorPlanFamily: undefined,
     });
     expect(champion.culturalMomentum).toBe(0.8);
+    // Two championships is NOT a champion reign — canon §16.4 exact boundary.
+    const almostChampion = buildSuccessionLegacyModifier({
+      predecessorYearsInCharge: 10,
+      tenureChampionships: 2,
+      predecessorPlanFamily: undefined,
+    });
+    expect(almostChampion.culturalMomentum).toBe(0.4);
     const plain = buildSuccessionLegacyModifier({
       predecessorYearsInCharge: 10,
-      tenureProducedYusho: false,
+      tenureChampionships: 0,
       predecessorPlanFamily: undefined,
     });
     expect(plain.culturalMomentum).toBe(0.4);
@@ -167,13 +197,87 @@ describe("C1b.5 legacy modifier — exact write arithmetic", () => {
   it("the legacy modifier carries the decay clock field consumers read", () => {
     const mod = buildSuccessionLegacyModifier({
       predecessorYearsInCharge: 15,
-      tenureProducedYusho: false,
+      tenureChampionships: 0,
       predecessorPlanFamily: "rebuilding",
     });
     // bashoRemaining drives the legacyInfluence decay in policyProfile —
     // consumers read momentum × bashoRemaining/3.
     expect(mod.bashoRemaining).toBe(3);
     expect(mod.planFamilyBias).toBe("rebuilding");
+  });
+});
+
+describe("C1b.5 consumers — measurable bias on successor early planning", () => {
+  it("staff-continuity shield: inertia × bashoRemaining/3 ≥ 0.5 suppresses austerity staff release", async () => {
+    const { spawnPersonnelAgent } = await import("@/engine/npc/agents/PersonnelAgent");
+    const { createStaff } = await import("../../../../helpers/utils/factoryCore");
+    const world = createWorldFixture({ year: 2030, week: 10 });
+    // A fresh 15-year predecessor legacy: inertia 1.0, 3 basho remaining —
+    // shield factor 1.0 ≥ 0.5: staff release suppressed despite desperation.
+    const heya = createHeyaFixture("heya_A", {
+      funds: 1,
+      staffIds: ["st-1", "st-2"],
+      legacyModifier: {
+        staffLoyaltyInertia: 1,
+        culturalMomentum: 0.4,
+        bashoRemaining: 3,
+      },
+    } as never);
+    const oya = createOyakataFixture("oya_A", { heyaId: "heya_A" });
+    world.heyas.set("heya_A", heya);
+    world.oyakata.set("oya_A", oya);
+    world.staff.set(
+      "st-1",
+      createStaff("st-1", { heyaId: "heya_A", role: "scout" } as never)
+    );
+    world.staff.set(
+      "st-2",
+      createStaff("st-2", { heyaId: "heya_A", role: "scout" } as never)
+    );
+
+    const ctx = {
+      world,
+      heya,
+      oyakata: oya,
+      exactRunwayBand: "desperate",
+    } as never;
+    const shielded = spawnPersonnelAgent(ctx);
+    expect(shielded.fireStaffId).toBeUndefined();
+
+    // One basho short of shield strength: 1.0 × 1/3 = 0.33 < 0.5 — release fires.
+    heya.legacyModifier = { staffLoyaltyInertia: 1, culturalMomentum: 0.4, bashoRemaining: 1 };
+    const unshielded = spawnPersonnelAgent(ctx);
+    expect(unshielded.fireStaffId).toBeDefined();
+  });
+
+  it("drift resistance ladder: fresh champion culture holds entirely; plain reign snaps focus only", async () => {
+    const { TrainingPhilosophyService } = await import("@/engine/legacy/TrainingPhilosophyService");
+    const successor = createOyakataFixture("oya_new", { archetype: "scientist" });
+    const current = {
+      focusBias: "power",
+      intensityBias: "grueling",
+      recruitmentBias: "domestic",
+    } as never;
+
+    // Fresh champion legacy: r = 0.8 × 3/3 = 0.8 ≥ 2/3 — no snap at all.
+    const held = TrainingPhilosophyService.evolveForSuccessor(current, successor, {
+      culturalMomentum: 0.8,
+      bashoRemaining: 3,
+    });
+    expect(held.targetFocusBias).toBeUndefined();
+
+    // Plain reign fresh legacy: r = 0.4 × 3/3 = 0.4 ≥ 1/3 — focus snaps,
+    // deep intensity habit holds at the inherited culture.
+    const partial = TrainingPhilosophyService.evolveForSuccessor(current, successor, {
+      culturalMomentum: 0.4,
+      bashoRemaining: 3,
+    });
+    expect(partial.targetFocusBias).toBe("technique"); // scientist shift
+    expect(partial.targetIntensityBias).toBe("grueling"); // held — NOT scientist's "scientific"
+
+    // No legacy: full snap, as pre-L5.
+    const full = TrainingPhilosophyService.evolveForSuccessor(current, successor);
+    expect(full.targetIntensityBias).toBe("scientific");
   });
 });
 
@@ -235,7 +339,8 @@ describe("succession memory partition — exact boundary (end-to-end)", () => {
     // Institutional side — the legacy modifier now carries C1b.5 writes.
     const legacy = next.heyas.get("heya_A")?.legacyModifier;
     expect(legacy).toBeTruthy();
-    expect(legacy!.staffLoyaltyInertia).toBeCloseTo(24 / 15, 6);
+    // 24-year reign → min(1, 24/15) = exactly 1.0 per canon §16.4.
+    expect(legacy!.staffLoyaltyInertia).toBe(1);
     expect([0.4, 0.8]).toContain(legacy!.culturalMomentum);
     expect(legacy!.bashoRemaining).toBe(3);
 

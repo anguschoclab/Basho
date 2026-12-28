@@ -280,6 +280,34 @@ export interface GomenfudaProjection {
  * Project gomenfuda state for a heya. Reads the real event log and
  * countGomenfudaForHeya from GomenfudaService.
  */
+/**
+ * C11.4 — the player-facing influence target options: heya-level rivalries
+ * involving the player's own stable, ordered hottest-first. The player's own
+ * rivalry sheet is direct-experience visibility, not fog-restricted intel.
+ */
+export interface InfluenceTargetOption {
+  heyaId: string;
+  heyaName: string;
+  heat: number;
+}
+
+export function projectInfluenceTargets(world: WorldState, heyaId: string): InfluenceTargetOption[] {
+  const pairs = world.narrative.rivalriesState?.heyaRivalryPairs;
+  if (!pairs) return [];
+  const out: InfluenceTargetOption[] = [];
+  for (const p of Object.values(pairs)) {
+    if (p.heyaAId !== heyaId && p.heyaBId !== heyaId) continue;
+    const rivalId = p.heyaAId === heyaId ? p.heyaBId : p.heyaAId;
+    out.push({
+      heyaId: rivalId,
+      heyaName: world.heyas.get(rivalId)?.name ?? rivalId,
+      heat: p.heat,
+    });
+  }
+  out.sort((a, b) => (b.heat !== a.heat ? b.heat - a.heat : a.heyaId < b.heyaId ? -1 : 1));
+  return out;
+}
+
 export function projectGomenfuda(world: WorldState, heyaId: string): GomenfudaProjection {
   const year = world.year;
   const log = world.narrative.events?.log ?? [];

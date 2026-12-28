@@ -33,6 +33,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent } from "@/engine/types/events";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { NPC_DECISION_DIAG, resetNpcDecisionDiag } from "@/engine/npc/decisionDiagnostics";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import {
   buildFinanceAssessment,
   L1_INTERIM_RESERVE_TARGET_MONTHS,
@@ -157,6 +158,11 @@ function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
     else if (data.incident === "cumulative_scandal_closure") m.financeMetrics.closures += 1;
     return;
   }
+
+  if (e.type === "SCHEDULING_WHISPERS") {
+    m.rivalryMetrics.influenceRegistrations += 1;
+    return;
+  }
 }
 
 function sampleState(acc: SeedAccumulator, world: WorldState): void {
@@ -195,9 +201,24 @@ function analyzeMemory(acc: SeedAccumulator, world: WorldState): void {
   let decisionEntries = 0;
   let statusQuoEntries = 0;
 
+  const rosterBands = new Set<string>();
   for (const oyakata of world.oyakata.values()) {
     const memory = oyakata.memory;
     if (!memory) continue;
+
+    // L5 — meta-adaptation census: committed postures and the roster-band
+    // diversity they produce (the six-lever measurability read).
+    const posture = memory.metaAdaptation?.committedPosture;
+    if (posture === "embrace_meta") m.metaMetrics.committedEmbraceCount += 1;
+    if (posture === "counter_meta") m.metaMetrics.committedCounterCount += 1;
+    if (posture === "embrace_meta" || posture === "counter_meta") {
+      const directives = metaLeverDirectives(posture, memory.metaAdaptation?.committedFamily);
+      // Keyed on the SHIFT alone — not the archetype — so the count measures
+      // lever positions attributable to the committed posture itself, never
+      // archetype-baseline diversity. Embrace (+1) and counter (−1) produce
+      // distinct entries; a league with both postures reads 2.
+      rosterBands.add(String(directives.rosterTargetShift));
+    }
 
     for (const h of memory.planHistory ?? []) {
       m.planMetrics.startsByPlanId[h.planId] = (m.planMetrics.startsByPlanId[h.planId] ?? 0) + 1;
@@ -251,6 +272,7 @@ function analyzeMemory(acc: SeedAccumulator, world: WorldState): void {
     if (heya.runwayBand !== assessment.band) mismatches += 1;
   }
   acc.metrics.financeMetrics.runwayBandMismatchCount = mismatches;
+  m.metaMetrics.distinctRosterBands = rosterBands.size;
 }
 function mergeTelemetry(acc: SeedAccumulator): void {
   const m = acc.metrics;
@@ -402,6 +424,22 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     // sponsor decisions, so weekly/monthly spend collisions are structurally
     // impossible — pinned at zero as a regression gate.
     spec.push({ key: `perSeed.${i}.actionMetrics.monthlyWeeklySpendCollisions`, op: "eq", value: 0 });
+    // ── L5 acceptance assertions ────────────────────────────────────────
+    // C11.2 closure: the type-confusion channel (raw heya ids in the
+    // matchmaking-target channel) is structurally closed — zero-pin.
+    spec.push({ key: `perSeed.${i}.rivalryMetrics.targetTypeConfusionEvents`, op: "eq", value: 0 });
+    // C11.4: torikumi influence registrations fire across a 5-year horizon —
+    // heated rivalries exist league-wide and aggressive/anxious masters act.
+    spec.push({ key: `perSeed.${i}.rivalryMetrics.influenceRegistrations`, op: "gt", value: 0 });
+    // §9 six-lever measurability: committed meta postures exist and lever
+    // positions diversify — at least one committed posture league-wide and
+    // more than one distinct roster-band position across committed heyas.
+    spec.push({
+      key: `perSeed.${i}.metaMetrics.committedEmbraceCount`,
+      op: "present",
+      value: undefined,
+    });
+    spec.push({ key: `perSeed.${i}.metaMetrics.distinctRosterBands`, op: "gt", value: 1 });
     // C7 inversion: long-horizon plans survive past the old 8-week blanket
     // replan. Mean age at replan for the two long-horizon templates must
     // reach ≥ 16 weeks — but only when the plan was actually replanned at

@@ -42,13 +42,38 @@ export const TrainingPhilosophyService = {
   /**
    * Evolves the philosophy when a new Oyakata takes charge.
    * Phase 5 Depth: Instead of snapping, we set target biases.
+   *
+   * C1b.5 consumer — cultural-momentum drift resistance (L5 exact ladder):
+   * the predecessor's cultural momentum decays linearly across the legacy
+   * window; the resistance factor r = culturalMomentum × bashoRemaining/3
+   * determines how much of the succession snap the inherited culture
+   * resists:
+   *   r ≥ 2/3 → the culture holds entirely — no target snap at all;
+   *   r ≥ 1/3 → the deep habits hold (intensity/recruitment stay at the
+   *     current culture) and only the focus target snaps;
+   *   r < 1/3 → full snap, as before.
+   * A fresh champion reign (0.8 × 3/3 = 0.8) resists completely; a plain
+   * reign (0.4 × 3/3 = 0.4) resists the deep habits only. Measurable and
+   * monotone in momentum.
    */
-  evolveForSuccessor(current: TrainingPhilosophy, incomingOyakata: Oyakata): TrainingPhilosophy {
+  evolveForSuccessor(
+    current: TrainingPhilosophy,
+    incomingOyakata: Oyakata,
+    legacy?: { culturalMomentum?: number; bashoRemaining: number }
+  ): TrainingPhilosophy {
     const shifts = ARCHETYPE_SHIFTS[incomingOyakata.archetype] ?? {};
+    const resistance = ((legacy?.culturalMomentum ?? 0) * ((legacy?.bashoRemaining ?? 0) / 3));
+    if (resistance >= 2 / 3) {
+      // The culture holds entirely — transition never begins.
+      return { ...current, transitionProgress: 0 };
+    }
+    const deepHabitsHold = resistance >= 1 / 3;
     return {
       ...current,
       targetFocusBias: shifts.focusBias || current.focusBias,
-      targetIntensityBias: shifts.intensityBias || current.intensityBias,
+      targetIntensityBias: deepHabitsHold
+        ? current.intensityBias
+        : shifts.intensityBias || current.intensityBias,
       transitionProgress: 0,
     };
   },

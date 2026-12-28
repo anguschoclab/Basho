@@ -96,6 +96,21 @@ export interface NpcProbeRivalryMetrics {
   /** Weeks where a raw heya id entered the matchmaking-target channel
    *  (type-confused with pair keys) — derived from focus_rival plan weeks. */
   targetTypeConfusionEvents: number;
+  /** L5 — torikumi influence registrations (SCHEDULING_WHISPERS events). */
+  influenceRegistrations: number;
+}
+
+/** L5 — meta-adaptation lever measurements. */
+export interface NpcProbeMetaMetrics {
+  /** NPC oyakata holding a committed embrace_meta posture at end-of-sim. */
+  committedEmbraceCount: number;
+  /** NPC oyakata holding a committed counter_meta posture at end-of-sim. */
+  committedCounterCount: number;
+  /** Distinct roster-target SHIFT positions across committed heyas — keyed
+   *  on the lever shift alone, so archetype baselines never confound the
+   *  read. A league holding both postures measures 2 (+1 embrace, −1
+   *  counter); one posture measures 1; no commitments measure 0. */
+  distinctRosterBands: number;
 }
 
 export interface NpcProbeCognitionMetrics {
@@ -118,6 +133,7 @@ export interface NpcProbeSeedMetrics {
   financeMetrics: NpcProbeFinanceMetrics;
   rivalryMetrics: NpcProbeRivalryMetrics;
   cognitionMetrics: NpcProbeCognitionMetrics;
+  metaMetrics: NpcProbeMetaMetrics;
 }
 
 // === Artifact =================================================================
@@ -197,6 +213,12 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
       escalations: 0,
       meanPairsConsideredPerReview: 0,
       targetTypeConfusionEvents: 0,
+      influenceRegistrations: 0,
+    },
+    metaMetrics: {
+      committedEmbraceCount: 0,
+      committedCounterCount: 0,
+      distinctRosterBands: 0,
     },
     cognitionMetrics: {
       moodTransitionEvents: 0,
@@ -381,6 +403,13 @@ export function validateNpcProbeArtifact(input: unknown): { valid: boolean; erro
         num(f, "escalations", path, errors);
         num(f, "meanPairsConsideredPerReview", path, errors);
         num(f, "targetTypeConfusionEvents", path, errors);
+        num(f, "influenceRegistrations", path, errors);
+      }, errors);
+
+      checkFamily(seedEntry, "metaMetrics", (f, path) => {
+        num(f, "committedEmbraceCount", path, errors);
+        num(f, "committedCounterCount", path, errors);
+        num(f, "distinctRosterBands", path, errors);
       }, errors);
 
       checkFamily(seedEntry, "cognitionMetrics", (f, path) => {

@@ -220,37 +220,84 @@ describe("V18 — advance_payout cannot mint repeatable funds", () => {
 });
 
 /**
- * V22-47 hardening — matchmaking_avoid is Day-1-scoped: once a basho is
- * active its day-1 torikumi is already posted, so a purchase can never apply
- * and strict expiry kills it at the next day advance. Buying it mid-basho is
- * a guaranteed 15-capital waste for player and NPC alike — the favor must be
- * refused outright, mirroring the insufficient-capital no-op convention.
+ * C11.4 — the matchmaking favor is the player surface of the canonical
+ * torikumi-influence mechanism. Registration reorders FUTURE days' pairing
+ * preference, so a purchase is meaningful any time before the senshuraku
+ * weekend; once only exempt days remain it is a guaranteed waste and must
+ * be refused, mirroring the insufficient-capital no-op convention. The cost
+ * is exact: 8 political capital per requested bout, debited at registration.
  */
-describe("V22-47 — matchmaking_avoid refused during active_basho", () => {
-  it("spends no capital and writes no override when the basho is active", () => {
+describe("C11.4 — matchmaking influence favor through canonical registration", () => {
+  it("refuses at the senshuraku weekend — no capital spent, no registration", () => {
     const world = makeWorld("h1");
     world.heyas.get("h1")!.politicalCapital = 100;
     world.cyclePhase = "active_basho";
+    world.competition.basho = { ...(world.competition.basho ?? {}), day: 13 } as never;
+    // A rivalry must exist for the default target resolution.
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {},
+      heyaRivalryPairs: {
+        "h1|h2": { id: "h1|h2", heyaAId: "h1", heyaBId: "h2", heat: 50, aWins: 1, bWins: 1 },
+      },
+    } as never;
 
     const impact = PoliticalFavorsService.requestFavor(world, "h1", "matchmaking_avoid");
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.heyas.get("h1")!.politicalCapital).toBe(100);
-    expect(updated.competition.matchmakingOverride).toBeUndefined();
+    expect(updated.competition.torikumiInfluence?.registrations ?? []).toHaveLength(0);
   });
 
-  it("still sells the favor outside active_basho (pre-basho purchase is the intended use)", () => {
+  it("registers mid-basho before the weekend — influence applies to future days", () => {
     const world = makeWorld("h1");
     world.heyas.get("h1")!.politicalCapital = 100;
-    world.cyclePhase = "pre_basho";
+    world.cyclePhase = "active_basho";
+    world.competition.basho = { ...(world.competition.basho ?? {}), day: 5 } as never;
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {},
+      heyaRivalryPairs: {
+        "h1|h2": { id: "h1|h2", heyaAId: "h1", heyaBId: "h2", heat: 50, aWins: 1, bWins: 1 },
+      },
+    } as never;
 
     const impact = PoliticalFavorsService.requestFavor(world, "h1", "matchmaking_avoid");
     const updated = resolveImpacts(world, [impact]);
 
-    expect(updated.heyas.get("h1")!.politicalCapital).toBe(85);
-    expect(updated.competition.matchmakingOverride).toEqual({
-      type: "avoid_rival",
-      requesterId: "h1",
+    // Exact cost: one bout × 8 capital, debited at registration.
+    expect(updated.heyas.get("h1")!.politicalCapital).toBe(92);
+    const regs = updated.competition.torikumiInfluence?.registrations ?? [];
+    expect(regs).toHaveLength(1);
+    expect(regs[0].heyaId).toBe("h1");
+    expect(regs[0].direction).toBe("avoid");
+    // The legacy day-1 override channel is NOT written — the favor now
+    // flows exclusively through canonical registration.
+    expect(updated.competition.matchmakingOverride).toBeUndefined();
+  });
+
+  it("a two-bout registration debits exactly 16 capital", () => {
+    const world = makeWorld("h1");
+    world.heyas.get("h1")!.politicalCapital = 100;
+    world.cyclePhase = "pre_basho";
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {},
+      heyaRivalryPairs: {
+        "h1|h2": { id: "h1|h2", heyaAId: "h1", heyaBId: "h2", heat: 50, aWins: 1, bWins: 1 },
+      },
+    } as never;
+
+    const impact = PoliticalFavorsService.requestFavor(world, "h1", "matchmaking_avoid", {
+      direction: "attract",
+      boutsTotal: 2,
     });
+    const updated = resolveImpacts(world, [impact]);
+
+    expect(updated.heyas.get("h1")!.politicalCapital).toBe(84);
+    const regs = updated.competition.torikumiInfluence?.registrations ?? [];
+    expect(regs).toHaveLength(1);
+    expect(regs[0].direction).toBe("attract");
+    expect(regs[0].boutsTotal).toBe(2);
   });
 });

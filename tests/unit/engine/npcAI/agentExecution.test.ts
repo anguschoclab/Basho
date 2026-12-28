@@ -539,6 +539,7 @@ describe("executeAgentDecisions — rivalry", () => {
         rivalry: {
           escalateRivalry: true,
           deescalateRivalry: false,
+          target: { kind: "heya", heyaId: "heya-b" },
         },
       }),
       world.oyakata.get("oya-a")!
@@ -557,6 +558,7 @@ describe("executeAgentDecisions — rivalry", () => {
         rivalry: {
           escalateRivalry: false,
           deescalateRivalry: true,
+          target: { kind: "heya", heyaId: "heya-b" },
         },
       }),
       world.oyakata.get("oya-a")!

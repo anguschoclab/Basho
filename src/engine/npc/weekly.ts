@@ -6,7 +6,11 @@ import { coordinateDecision } from "@/engine/npc/TacticalCoordinator";
 import { buildWeeklyContext } from "@/engine/npc/weekly/context";
 import { runWeeklyWorkers } from "@/engine/npc/weekly/workers";
 import { runAgentLayer, buildWeeklyImpact } from "@/engine/npc/weekly/agents";
-import { applyPromotionAwareness, applyInjuryRiskReduction } from "@/engine/npc/weekly/postPasses";
+import {
+  applyPromotionAwareness,
+  applyInjuryRiskReduction,
+  applySuccessionAnticipation,
+} from "@/engine/npc/weekly/postPasses";
 
 /**
  * Weekly NPC decision orchestrator.
@@ -57,6 +61,7 @@ export function makeNPCWeeklyDecision(
   };
 
   applyPromotionAwareness(world, heyaId, decision);
+  applySuccessionAnticipation(world, heyaId, decision);
   applyInjuryRiskReduction(world, heyaId, decision);
 
   // The post-passes above can raise intensity (e.g., Ozeki yokozuna-run push)

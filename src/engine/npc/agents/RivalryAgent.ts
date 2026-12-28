@@ -69,39 +69,43 @@ function otherHeyaId(pair: HeyaPair, heyaId: string): string {
  * Rivalry Worker: evaluates the scoped portfolio, personality, and strategic
  * texture; picks at most one typed escalation/de-escalation target.
  */
-export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult {
-  const reasoning: string[] = [];
-  const { oyakata, scopedPairs, scopedHeyaPairs, heyaId, currentMood } = ctx;
+interface EscalationCourse {
+  escalateRivalry: boolean;
+  deescalateRivalry: boolean;
+  escalatedViaGrudge: boolean;
+  target: RivalryTarget | undefined;
+  escalateStrategy: "aggressive" | "calculated" | "defensive";
+  targetHeat: number | undefined;
+}
 
+/**
+ * The escalation-course decision: vendetta-first, then ambition-driven
+ * strategic escalation, compassionate de-escalation under overheating, and
+ * the mood overrides. Pure portfolio reasoning — no influence appetite.
+ */
+function decideEscalationCourse(
+  ctx: RivalryAgentContext,
+  scoped: {
+    highHeatPairs: string[];
+    mediumHeatPairs: string[];
+    highHeyaPairs: HeyaPair[];
+    mediumHeyaPairs: HeyaPair[];
+    heyaPairsByHeat: HeyaPair[];
+  },
+  reasoning: string[]
+): EscalationCourse {
+  const { oyakata, scopedPairs, scopedHeyaPairs, heyaId, currentMood } = ctx;
   const isAmbitious = oyakata.traits.starBias > 0.6;
   const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
   const isTraditionalist = oyakata.traits.identityRigidity > 0.7;
   const isCompassionate = oyakata.traits.welfareSensitivity > 0.6;
+  const { highHeatPairs, mediumHeatPairs, highHeyaPairs, mediumHeyaPairs, heyaPairsByHeat } = scoped;
 
   let escalateRivalry = false;
   let escalatedViaGrudge = false;
   let target: RivalryTarget | undefined;
   let escalateStrategy: "aggressive" | "calculated" | "defensive" = "calculated";
   let deescalateRivalry = false;
-
-  reasoning.push("[Rivalry Agent] Evaluating rivalry portfolio");
-  reasoning.push(
-    `[Rivalry Agent] Scoped portfolio: ${Object.keys(scopedPairs).length} rikishi pairs, ${Object.keys(scopedHeyaPairs).length} heya pairs`
-  );
-
-  // Bucket rikishi-level pairs by heat.
-  const highHeatPairs: string[] = [];
-  const mediumHeatPairs: string[] = [];
-  for (const [key, pair] of Object.entries(scopedPairs)) {
-    if (pair.heat >= 70) highHeatPairs.push(key);
-    else if (pair.heat >= 40) mediumHeatPairs.push(key);
-  }
-  // Bucket heya-level pairs by heat.
-  const heyaPairsByHeat = Object.values(scopedHeyaPairs).sort((a, b) =>
-    b.heat !== a.heat ? b.heat - a.heat : a.id < b.id ? -1 : 1
-  );
-  const mediumHeyaPairs = heyaPairsByHeat.filter((p) => p.heat >= 40 && p.heat < 70);
-  const highHeyaPairs = heyaPairsByHeat.filter((p) => p.heat >= 70);
 
   // Strategic target preference: the hottest medium-heat HEYA pair — the
   // institution-to-institution escalation the pre-L5 execution approximated,
@@ -185,29 +189,6 @@ export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult 
     );
   }
 
-  // C11.4 — influence registration appetite. The master considers pulling
-  // strings when a heya-level rivalry is heated+ (heat ≥ 40): aggressive
-  // masters want the bout, anxious/compassionate ones want it avoided.
-  // boutsTotal is 2 for the strongly committed, 1 otherwise.
-  let influenceRegistration: RivalryAgentResult["influenceRegistration"];
-  const heatedHeya = heyaPairsByHeat.find((p) => p.heat >= 40);
-  if (heatedHeya) {
-    const rivalId = otherHeyaId(heatedHeya, heyaId);
-    const wantsAvoid =
-      currentMood === "anxious" ||
-      (isCompassionate && !isRiskTaker) ||
-      heatedHeya.heat >= 80;
-    const stronglyCommitted = isRiskTaker || currentMood === "furious" || currentMood === "obsessed";
-    influenceRegistration = {
-      direction: wantsAvoid ? "avoid" : "attract",
-      target: { kind: "heya", heyaId: rivalId },
-      boutsTotal: stronglyCommitted ? 2 : 1,
-    };
-    reasoning.push(
-      `[Rivalry Agent] Torikumi influence: ${influenceRegistration.direction} ${rivalId} (${influenceRegistration.boutsTotal} bout${influenceRegistration.boutsTotal > 1 ? "s" : ""})`
-    );
-  }
-
   const targetHeat =
     target?.kind === "heya"
       ? Object.values(scopedHeyaPairs).find(
@@ -222,10 +203,86 @@ export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult 
   return {
     escalateRivalry,
     deescalateRivalry,
-    target,
-    targetHeat,
     escalatedViaGrudge,
+    target,
     escalateStrategy,
+    targetHeat,
+  };
+}
+
+/**
+ * C11.4 — influence registration appetite. The master considers pulling
+ * strings when a heya-level rivalry is heated+ (heat ≥ 40): aggressive
+ * masters want the bout, anxious/compassionate ones want it avoided.
+ * boutsTotal is 2 for the strongly committed, 1 otherwise.
+ */
+function evaluateInfluenceAppetite(
+  ctx: RivalryAgentContext,
+  heyaPairsByHeat: HeyaPair[],
+  reasoning: string[]
+): RivalryAgentResult["influenceRegistration"] {
+  const { oyakata, heyaId, currentMood } = ctx;
+  const isRiskTaker = oyakata.traits.riskTolerance > 0.6;
+  const isCompassionate = oyakata.traits.welfareSensitivity > 0.6;
+
+  const heatedHeya = heyaPairsByHeat.find((p) => p.heat >= 40);
+  if (!heatedHeya) return undefined;
+
+  const rivalId = otherHeyaId(heatedHeya, heyaId);
+  const wantsAvoid =
+    currentMood === "anxious" ||
+    (isCompassionate && !isRiskTaker) ||
+    heatedHeya.heat >= 80;
+  const stronglyCommitted = isRiskTaker || currentMood === "furious" || currentMood === "obsessed";
+  const registration = {
+    direction: (wantsAvoid ? "avoid" : "attract") as "attract" | "avoid",
+    target: { kind: "heya" as const, heyaId: rivalId },
+    boutsTotal: (stronglyCommitted ? 2 : 1) as 1 | 2,
+  };
+  reasoning.push(
+    `[Rivalry Agent] Torikumi influence: ${registration.direction} ${rivalId} (${registration.boutsTotal} bout${registration.boutsTotal > 1 ? "s" : ""})`
+  );
+  return registration;
+}
+
+export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult {
+  const reasoning: string[] = [];
+  const { scopedPairs, scopedHeyaPairs } = ctx;
+
+  reasoning.push("[Rivalry Agent] Evaluating rivalry portfolio");
+  reasoning.push(
+    `[Rivalry Agent] Scoped portfolio: ${Object.keys(scopedPairs).length} rikishi pairs, ${Object.keys(scopedHeyaPairs).length} heya pairs`
+  );
+
+  // Bucket rikishi-level pairs by heat.
+  const highHeatPairs: string[] = [];
+  const mediumHeatPairs: string[] = [];
+  for (const [key, pair] of Object.entries(scopedPairs)) {
+    if (pair.heat >= 70) highHeatPairs.push(key);
+    else if (pair.heat >= 40) mediumHeatPairs.push(key);
+  }
+  // Bucket heya-level pairs by heat.
+  const heyaPairsByHeat = Object.values(scopedHeyaPairs).sort((a, b) =>
+    b.heat !== a.heat ? b.heat - a.heat : a.id < b.id ? -1 : 1
+  );
+  const mediumHeyaPairs = heyaPairsByHeat.filter((p) => p.heat >= 40 && p.heat < 70);
+  const highHeyaPairs = heyaPairsByHeat.filter((p) => p.heat >= 70);
+
+  const course = decideEscalationCourse(
+    ctx,
+    { highHeatPairs, mediumHeatPairs, highHeyaPairs, mediumHeyaPairs, heyaPairsByHeat },
+    reasoning
+  );
+  const influenceRegistration = evaluateInfluenceAppetite(ctx, heyaPairsByHeat, reasoning);
+
+  return {
+    escalateRivalry: course.escalateRivalry,
+    deescalateRivalry: course.deescalateRivalry,
+    target: course.target,
+    targetHeat: course.targetHeat,
+    escalatedViaGrudge: course.escalatedViaGrudge,
+    escalateStrategy: course.escalateStrategy,
+    influenceRegistration,
     reasoning,
   };
 }

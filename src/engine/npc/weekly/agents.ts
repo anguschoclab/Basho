@@ -19,6 +19,7 @@ import { TOP_RIKISHI_COUNT,
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { perceivedTalentSeed, scoutNoiseSpreadForHeya } from "@/engine/recruitment/perceivedTalent";
 import { buildRelationshipAssessment } from "@/engine/npc/cognition/relationshipAssessment";
+import { evaluateSuccessionAnticipation } from "@/engine/npc/succession/anticipation";
 import {
   spawnFinanceAgent,
   spawnGovernanceAgent,
@@ -222,6 +223,18 @@ export function runAgentLayer(
     financeAssessment?.runwayMonths ?? 999,
     reasoning
   );
+
+  // L5 — succession anticipation: an aging master's stable prepares the
+  // handover. Elder-stock urgency engages the canonical myoseki purchase
+  // channel (heir development is modulated at the weekly-decision layer
+  // in postPasses). This modulates the assembled decision — never
+  // overriding safety constraints (the finance agent's runway logic still
+  // gates the actual purchase execution downstream).
+  const anticipation = evaluateSuccessionAnticipation(world, heyaId);
+  if (anticipation.secureElderStock) {
+    agentDecisions.finance.shouldBuyMyoseki = true;
+    reasoning.push("[Succession] Master nearing mandatory retirement — securing elder stock.");
+  }
 
   return agentDecisions;
 }

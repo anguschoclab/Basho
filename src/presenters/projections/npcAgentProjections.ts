@@ -235,6 +235,14 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
         reasoning: "",
       };
     }
+    case "SCHEDULING_WHISPERS":
+      // C11.4 — minor visibility by design: the whisper reaches the news
+      // without naming the target stable or the direction's object.
+      return {
+        category: "rivalry",
+        decision: txt(data.summary) || "Whispers in the torikumi office.",
+        reasoning: "",
+      };
     case "GOVERNANCE_RULING":
       return surfaceGovernanceRuling(data);
     case "LIFECYCLE_EVENT":

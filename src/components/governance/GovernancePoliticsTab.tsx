@@ -16,7 +16,10 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { SortMenu, type SortOption } from "@/components/ui/SortMenu";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import type { StatItem } from "@/components/layout/page-shell/index";
-import { POLITICAL_FAVORS } from "@/presenters/projections/governanceProjections";
+import {
+  POLITICAL_FAVORS,
+  projectInfluenceTargets,
+} from "@/presenters/projections/governanceProjections";
 import type { IchimonName } from "@/engine/types/economy";
 import { ICHIMON_DEFECTION_CAPITAL_COST } from "@/constants/engine/governance";
 import { RikishiCouncilPanel } from "@/components/governance/RikishiCouncilPanel";
@@ -52,7 +55,7 @@ export function GovernancePoliticsTab({ world, heya, derived }: Props) {
       <JsaBoardPanel derived={derived} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <PoliticalStanding heya={heya} />
-        <PoliticalFavorsList heya={heya} />
+        <PoliticalFavorsList heya={heya} world={world} />
         <RikishiCouncilPanel heyaId={heya.id} council={derived.rikishiCouncil} />
         <IchimonRankings world={world} heya={heya} derived={derived} />
       </div>
@@ -195,8 +198,17 @@ function PoliticalStanding({ heya }: { heya: Heya }) {
   );
 }
 
-function PoliticalFavorsList({ heya }: { heya: Heya }) {
+function PoliticalFavorsList({ heya, world }: { heya: Heya; world: WorldState }) {
   const sendCommand = useGameStore((s) => s.sendCommand);
+  // C11.4 — the influence favor is fully configurable: direction, target,
+  // bout count — identical capability to the NPC portfolio path.
+  const influenceTargets = useMemo(() => projectInfluenceTargets(world, heya.id), [world, heya.id]);
+  const [direction, setDirection] = useState<"attract" | "avoid">("avoid");
+  const [targetHeyaId, setTargetHeyaId] = useState<string | undefined>(undefined);
+  const [boutsTotal, setBoutsTotal] = useState<1 | 2>(1);
+  const influenceCost = boutsTotal * 8;
+  const effectiveTarget = targetHeyaId ?? influenceTargets[0]?.heyaId;
+
   return (
     <div className="space-y-4">
       <SectionHeader eyebrow="FAVORS" title="JSA Political Favors" />
@@ -208,6 +220,8 @@ function PoliticalFavorsList({ heya }: { heya: Heya }) {
               : favor.id === "advance_payout"
                 ? Coins
                 : Scale;
+          const isInfluence = favor.id === "matchmaking_avoid";
+          const cost = isInfluence ? influenceCost : favor.cost;
           return (
             <Card
               key={favor.id}
@@ -229,24 +243,35 @@ function PoliticalFavorsList({ heya }: { heya: Heya }) {
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="text-[11px] font-mono font-bold text-primary">
-                    {favor.cost} CAP
-                  </div>
+                  <div className="text-[11px] font-mono font-bold text-primary">{cost} CAP</div>
                   <Button
                     variant="outline"
                     size="sm"
                     className="h-7 px-3 text-[10px] uppercase font-black tracking-tighter border-primary/20 hover:border-primary/50 transition-all"
-                    disabled={(heya.politicalCapital ?? 0) < favor.cost}
+                    disabled={
+                      (heya.politicalCapital ?? 0) < cost || (isInfluence && !effectiveTarget)
+                    }
                     tooltip={
-                      (heya.politicalCapital ?? 0) < favor.cost
-                        ? `Not enough Political Capital (need ${favor.cost})`
-                        : undefined
+                      (heya.politicalCapital ?? 0) < cost
+                        ? `Not enough Political Capital (need ${cost})`
+                        : isInfluence && !effectiveTarget
+                          ? "No rivalry exists to influence yet"
+                          : undefined
                     }
                     onClick={() => {
                       sendCommand({
                         type: "REQUEST_POLITICAL_FAVOR",
                         heyaId: heya.id,
                         favorId: favor.id,
+                        ...(isInfluence
+                          ? {
+                              influenceSpec: {
+                                direction,
+                                targetHeyaId: effectiveTarget,
+                                boutsTotal,
+                              },
+                            }
+                          : {}),
                       });
                     }}
                   >
@@ -254,6 +279,53 @@ function PoliticalFavorsList({ heya }: { heya: Heya }) {
                   </Button>
                 </div>
               </CardContent>
+              {isInfluence && influenceTargets.length > 0 && (
+                <div className="px-3.5 pb-3 flex flex-wrap items-center gap-2 text-[10px]">
+                  <div className="flex rounded overflow-hidden border border-border/40">
+                    {(["avoid", "attract"] as const).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        className={`px-2 py-1 uppercase font-black tracking-tighter transition-colors ${
+                          direction === d
+                            ? "bg-primary/20 text-primary"
+                            : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
+                        }`}
+                        onClick={() => setDirection(d)}
+                      >
+                        {d === "avoid" ? "Avoid" : "Seek"}
+                      </button>
+                    ))}
+                  </div>
+                  <select
+                    className="h-7 rounded border border-border/40 bg-background px-1.5 text-[10px]"
+                    value={effectiveTarget ?? ""}
+                    onChange={(e) => setTargetHeyaId(e.target.value)}
+                  >
+                    {influenceTargets.map((t) => (
+                      <option key={t.heyaId} value={t.heyaId}>
+                        {t.heyaName} (heat {t.heat})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex rounded overflow-hidden border border-border/40">
+                    {([1, 2] as const).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`px-2 py-1 font-black transition-colors ${
+                          boutsTotal === n
+                            ? "bg-primary/20 text-primary"
+                            : "bg-muted/30 text-muted-foreground hover:bg-muted/50"
+                        }`}
+                        onClick={() => setBoutsTotal(n)}
+                      >
+                        {n} bout{n > 1 ? "s" : ""}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </Card>
           );
         })}

@@ -23,6 +23,8 @@ import { PORTFOLIO_LOG_CAP, type CognitionState, type ManagerialIntent, type Por
 import type { FinanceAssessment } from "@/engine/npc/cognition/stateAssessment";
 import { getRikishi } from "@/engine/core/queries";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
+import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { evaluatePlanOutcome, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { scorePlanTemplates } from "@/engine/npc/StrategicPlanner";
 import { REPLAN_EXTENSION_FRACTION, REPLAN_ROSTER_COLLAPSE_MARGIN } from "@/constants/engine/cognition";
@@ -123,6 +125,16 @@ function rivalryHeatPressure(world: WorldState, heya: Heya, oyakata: Oyakata): n
   return (maxHeat / 100) * (oyakata.rivalrySensitivity ?? 0.5);
 }
 
+/** C11.5 — any heya-level rivalry at heated+ (heat ≥ 40). */
+function heatedRivalryActive(world: WorldState, heya: Heya): boolean {
+  for (const p of Object.values(world.narrative.rivalriesState?.heyaRivalryPairs ?? {})) {
+    if ((p.heyaAId === heya.id || p.heyaBId === heya.id) && p.heat >= RIVALRY_HEAT_SIMMERING_MAX) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function foreignPipelineOpen(world: WorldState, heya: Heya): boolean {
   for (const id of heya.rikishiIds ?? []) {
     const r = getRikishi(world, id);
@@ -152,6 +164,11 @@ export function projectHeyaPolicy(
     priorSpendingPosture: cognition?.spendingPosture,
     pipelineOpen: foreignPipelineOpen(world, heya),
     rivalryHeatPressure: rivalryHeatPressure(world, heya, oyakata),
+    heatedRivalryActive: heatedRivalryActive(world, heya),
+    metaRosterTargetShift: metaLeverDirectives(
+      oyakata.memory?.metaAdaptation?.committedPosture,
+      oyakata.memory?.metaAdaptation?.committedFamily
+    ).rosterTargetShift,
     legacyCulturalMomentum: heya.legacyModifier?.culturalMomentum,
     legacyBashoRemaining: heya.legacyModifier?.bashoRemaining,
   });

@@ -35,6 +35,7 @@ import { StateImpact } from "@/engine/core/StateImpact";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 import { deriveLegacyTier } from "@/engine/legacy/legacyTiers";
 import { buildRetirementDynastyRecord } from "@/engine/legacy/successionAging";
+import { buildSuccessionLegacyModifier } from "@/engine/npc/succession/anticipation";
 import { isSummary, computeHighestRank } from "@/engine/legacy/successionEligibility";
 import { getHeya, getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { adjustBrandForOyakata } from "@/engine/keshoMawashi/HeyaBrandGenerator";
@@ -47,7 +48,6 @@ import { rngForWorld, rngFromSeed } from "@/engine/core/rng";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
 import {
-  LEGACY_MODIFIER_DURATION_BASHO,
   SUCCESSION_CLOSURE_MAX_ROSTER,
   SUCCESSION_COLLAPSE_MAX_ROSTER,
   FOUNDING_GRACE_YEARS,
@@ -246,6 +246,74 @@ export function transferElderStock(
  * Retires the current Oyakata and promotes the designated successor.
  * Writes a DynastyRecord and mutates the stable's TrainingPhilosophy.
  */
+/**
+ * C1b.5 — compose the succession legacy modifier: the predecessor's active
+ * plan family (conditional) plus the institutional residue that ALWAYS
+ * writes — staff loyalty inertia scaled by tenure, cultural momentum keyed
+ * on whether the reign produced a yusho for this stable.
+ */
+function composeSuccessionLegacyModifier(
+  world: WorldState,
+  heyaId: Id,
+  currentOyakata: Oyakata
+): ReturnType<typeof buildSuccessionLegacyModifier> {
+  const predecessorPlanId = currentOyakata.memory?.activePlan?.planId;
+  const reignFrom = world.year - (currentOyakata.yearsInCharge ?? 0);
+  // Count the reign's championships — canon §16.4 keys champion-reign
+  // momentum at exactly 3+; a single lucky yusho does not make a champion era.
+  let tenureChampionships = 0;
+  for (const summary of Object.values(world.history.historyIndex?.basho ?? {})) {
+    if (summary.year < reignFrom || summary.year > world.year) continue;
+    if (!summary.yusho) continue;
+    const winnerHeya =
+      world.rikishi.get(summary.yusho)?.heyaId ??
+      world.historicalRikishi.get(summary.yusho)?.heyaId;
+    if (winnerHeya === heyaId) {
+      tenureChampionships += 1;
+    }
+  }
+  return buildSuccessionLegacyModifier({
+    predecessorYearsInCharge: currentOyakata.yearsInCharge ?? 0,
+    tenureChampionships,
+    predecessorPlanFamily: predecessorPlanId,
+  });
+}
+
+/**
+ * WS-7 — ichimon migration at succession. If the inherited share belongs to
+ * another clan, the new master MAY realign (seeded — migration is a choice,
+ * and real realignments are rare). The stock transfer already ran, so read
+ * the queued market snapshot for the lineage.
+ */
+function applyIchimonMigration(
+  world: WorldState,
+  builder: ImpactBuilder,
+  heya: Heya,
+  heyaId: string,
+  newOyakataId: string
+): void {
+  const stock = Object.values(
+    worldWithQueuedFields(world, builder).economy.myosekiMarket?.stocks ?? {}
+  ).find((s) => s.holderId === newOyakataId);
+  if (stock?.ichimon && stock.ichimon !== heya.ichimon) {
+    const roll = rngForWorld(world, "governance", `ichimon_migration_${heyaId}`).bool(
+      ICHIMON_MIGRATION_CHANCE
+    );
+    if (roll) {
+      builder.updateHeya(heyaId, { ichimon: stock.ichimon });
+      builder.logEvent(
+        "GOVERNANCE_RULING",
+        "discipline",
+        {
+          incident: "ichimon_migration",
+          description: `${heya.name} realigns from ${heya.ichimon ?? "unaffiliated"} to the ${stock.ichimon} ichimon under its new master — the clan lineage of his elder stock.`,
+        },
+        { heyaId, importance: "notable" }
+      );
+    }
+  }
+}
+
 export function triggerSuccession(
   world: WorldState,
   heyaId: string,
@@ -270,11 +338,10 @@ export function triggerSuccession(
   // 1. Write the dynasty record for the retiring Oyakata
   const record = buildRetirementDynastyRecord(world, heya, currentOyakata);
 
-  // 2. Evolve the Training Philosophy under the successor's archetype
-  const evolvedPhilosophy = TrainingPhilosophyService.evolveForSuccessor(
-    heya.trainingPhilosophy ?? TrainingPhilosophyService.getDefault(),
-    currentOyakata
-  );
+  // The legacy modifier composes first — the philosophy evolution below
+  // reads it for cultural-momentum drift resistance (C1b.5).
+  const legacyModifier = composeSuccessionLegacyModifier(world, heyaId, currentOyakata);
+
 
   // 3. Update legacy tier
   const newEra = record.era;
@@ -295,11 +362,21 @@ export function triggerSuccession(
   upsertSuccessorIdentity(builder, world, successorRikishi);
   builder.addOyakata(newOyakata);
 
-  // The predecessor's active plan biases the successor's early planning.
-  const predecessorPlanId = currentOyakata.memory?.activePlan?.planId;
-  const legacyModifier = predecessorPlanId
-    ? { planFamilyBias: predecessorPlanId, bashoRemaining: LEGACY_MODIFIER_DURATION_BASHO }
-    : undefined;
+  // 2. Evolve the Training Philosophy under the SUCCESSOR's archetype.
+  // Pre-L5 defect: this call ran before the successor existed and received
+  // the PREDECESSOR — the philosophy "evolved" toward the outgoing master's
+  // own archetype, a near-no-op that made succession culturally inert. The
+  // evolution now reads the successor's archetype and the freshly-composed
+  // legacy modifier for cultural-momentum drift resistance (C1b.5).
+  const evolvedPhilosophy = TrainingPhilosophyService.evolveForSuccessor(
+    heya.trainingPhilosophy ?? TrainingPhilosophyService.getDefault(),
+    newOyakata,
+    legacyModifier
+  );
+
+  // The predecessor's active plan biases the successor's early planning —
+  // the modifier was composed above, before the philosophy evolution that
+  // consumes it.
 
   // 5. Full retirement cascade for the successor (only if still active):
   // retireRikishiFully handles archival + career events + roster sync.
@@ -340,32 +417,8 @@ export function triggerSuccession(
   });
 
   // 7b. WS-7 — ichimon migration: a heya's clan follows the lineage of the
-  // elder stock its master holds. If the inherited share belongs to another
-  // clan, the new master MAY realign (seeded — migration is a choice, and
-  // real realignments are rare). The stock transfer above already ran, so
-  // read the queued market snapshot for the lineage.
-  {
-    const stock = Object.values(
-      worldWithQueuedFields(world, builder).economy.myosekiMarket?.stocks ?? {}
-    ).find((s) => s.holderId === newOyakataId);
-    if (stock?.ichimon && stock.ichimon !== heya.ichimon) {
-      const roll = rngForWorld(world, "governance", `ichimon_migration_${heyaId}`).bool(
-        ICHIMON_MIGRATION_CHANCE
-      );
-      if (roll) {
-        builder.updateHeya(heyaId, { ichimon: stock.ichimon });
-        builder.logEvent(
-          "GOVERNANCE_RULING",
-          "discipline",
-          {
-            incident: "ichimon_migration",
-            description: `${heya.name} realigns from ${heya.ichimon ?? "unaffiliated"} to the ${stock.ichimon} ichimon under its new master — the clan lineage of his elder stock.`,
-          },
-          { heyaId, importance: "notable" }
-        );
-      }
-    }
-  }
+  // elder stock its master holds.
+  applyIchimonMigration(world, builder, heya, heyaId, newOyakataId);
 
   // 8. The stable's brand identity drifts toward the new master's temperament
   // — a succession under a traditionalist pulls traditionLevel up, a

@@ -127,6 +127,7 @@ vi.mock("@/engine/core/queries", () => ({
 }));
 
 vi.mock("@/presenters/projections/governanceProjections", () => ({
+  projectInfluenceTargets: () => [],
   projectGovernanceDerived: (_world: unknown, _heya: unknown) => ({
     status: "good_standing",
     scandal: 0,

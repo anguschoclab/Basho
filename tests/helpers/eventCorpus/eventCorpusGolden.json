@@ -5,7 +5,7 @@
     "event-corpus-beta"
   ],
   "generatedAtNote": "Deterministic regeneration — content is a pure function of the seeds and engine code. Regenerate with UPDATE_EVENT_CORPUS=1.",
-  "totalEvents": 3703,
+  "totalEvents": 3771,
   "combos": {
     "AWARD_CONFERRED/kensho": {
       "count": 198,
@@ -513,28 +513,28 @@
         {
           "title": "Takasago — training direction",
           "summary": "Takasago sets a balanced / technique training direction.",
-          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"intensity\":\"balanced\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Scientific method cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Building reserves to 45,240,000 for safety | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 5.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 4, Medium heat: 360, Low heat: 591 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 360 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.375; no sufficiently pressing cultural concern this week | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"stableId\":\"HY-11B26F66\"}",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"intensity\":\"balanced\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Scientific method cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Building reserves to 45,240,000 for safety | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 5.7 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Scoped portfolio: 90 rikishi pairs, 33 heya pairs | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Escalating — target heya:HY-14B2741F | [Rivalry Agent] Torikumi influence: attract HY-14B2741F (2 bouts) | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.375; no sufficiently pressing cultural concern this week | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: rivalry_suppression | [Plan Directive] Rivalry focus mandated by active plan. | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"stableId\":\"HY-11B26F66\"}",
           "heyaId": "HY-11B26F66",
           "importance": "minor"
         },
         {
           "title": "Sakaigawa — training direction",
           "summary": "Sakaigawa sets a conservative / technique training direction.",
-          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"intensity\":\"conservative\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] The stable way cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 18,930,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 6.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 4, Medium heat: 360, Low heat: 591 | [Rivalry Agent] Compassionate oyakata de-escalates overheated rivalry | [Rivalry Agent] Targeting 360 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.426; no sufficiently pressing cultural concern this week | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"stableId\":\"HY-12B270F9\"}",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"intensity\":\"conservative\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] The stable way cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 18,930,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 6.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Scoped portfolio: 85 rikishi pairs, 33 heya pairs | [Rivalry Agent] Torikumi influence: avoid HY-10B26DD3 (1 bout) | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.426; no sufficiently pressing cultural concern this week | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
           "importance": "notable"
         },
         {
           "title": "Tamanoi — training direction",
           "summary": "Tamanoi sets a intensive / technique training direction.",
-          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"intensity\":\"intensive\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Grueling house tradition cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 19,110,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 6.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 4, Medium heat: 360, Low heat: 591 | [Rivalry Agent] Compassionate oyakata de-escalates overheated rivalry | [Rivalry Agent] Targeting 360 rivalries for matchmaking | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 5, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamasei is in a main yakudoshi year — arranging yakubarai | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"stableId\":\"HY-13B2728C\"}",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"archetype\":\"nurturer\",\"focus\":\"technique\",\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"intensity\":\"intensive\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] Grueling house tradition cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Elevated welfare concern — high recovery | [Finance Agent] Balanced financial approach | [Finance Agent] Insufficient runway or ambition for myoseki purchase | [Finance Agent] Maintaining 19,110,000 reserve target | [Finance Agent] Final strategy: moderate risk level | [Finance Agent] Current runway: 6.6 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Scoped portfolio: 87 rikishi pairs, 32 heya pairs | [Rivalry Agent] Torikumi influence: avoid HY-2AE2FAC6 (1 bout) | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 5, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tamasei is in a main yakudoshi year — arranging yakubarai | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: talent_pipeline | [Plan Directive] Talent pipeline: investing in academy and scouting staff. | [Strategic Plan] Active plan: talent_pipeline\",\"recovery\":\"high\",\"stableId\":\"HY-13B2728C\"}",
           "heyaId": "HY-13B2728C",
           "importance": "minor"
         },
         {
           "title": "Nishonoseki — training direction",
           "summary": "Nishonoseki sets a intensive / technique training direction.",
-          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"intensity\":\"intensive\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] The stable way cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Finance Agent] High risk appetite with comfortable runway enables aggression | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 18,138,000 reserve target | [Finance Agent] Final strategy: aggressive risk level | [Finance Agent] Current runway: 7.0 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Active rivalries: 955 | [Rivalry Agent] High heat: 4, Medium heat: 360, Low heat: 591 | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Targeting 360 rivalries for matchmaking | [Rivalry Agent] Targeting low-heat rivalries for development | [Rivalry Agent] Final rivalry strategy determined | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.367; no sufficiently pressing cultural concern this week | [Personnel Agent] Ambitious oyakata clearing roster space for high-potential talent pool recruits. | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: rivalry_suppression | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"stableId\":\"HY-14B2741F\"}",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\"},\"archetype\":\"gambler\",\"focus\":\"technique\",\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"intensity\":\"intensive\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"protectedCount\":0,\"reasoningLog\":\"[Training Worker] The stable way cycle — maintaining steady upward trajectory. | [Focus Worker] Developing roster — building technique fundamentals | [Recovery Worker] Healthy roster — minimal recovery allocation | [Finance Agent] High risk appetite with comfortable runway enables aggression | [Finance Agent] No affordable myoseki available | [Finance Agent] Maintaining 18,138,000 reserve target | [Finance Agent] Final strategy: aggressive risk level | [Finance Agent] Current runway: 7.0 months | [Governance Agent] Evaluating political situation | [Governance Agent] Scandal score: 0, Political capital: 100, Status: good_standing | [Governance Agent] Using matchmaking favor for competitive advantage | [Governance Agent] Final strategy determined | [Rivalry Agent] Evaluating rivalry portfolio | [Rivalry Agent] Scoped portfolio: 83 rikishi pairs, 31 heya pairs | [Rivalry Agent] Risk-taker chooses aggressive escalation | [Rivalry Agent] Escalating — target heya:HY-12B270F9 | [Rivalry Agent] Torikumi influence: attract HY-12B270F9 (2 bouts) | [Narrative Agent] Evaluating narrative opportunities | [Narrative Agent] Top rikishi: 4, Recent achievements: 0 | [Narrative Agent] Basho phase: active_basho | [Narrative Agent] No narrative trigger conditions met | [Culture Agent] Tradition 0.367; no sufficiently pressing cultural concern this week | [Personnel Agent] Ambitious oyakata clearing roster space for high-potential talent pool recruits. | [Staff] Amateur pools are unscouted — no reliable intake picture | [Strategic Plan] Active plan: rivalry_suppression | [Plan Directive] Rivalry focus mandated by active plan. | [Strategic Plan] Active plan: rivalry_suppression\",\"recovery\":\"low\",\"stableId\":\"HY-14B2741F\"}",
           "heyaId": "HY-14B2741F",
           "importance": "minor"
         }
@@ -694,35 +694,35 @@
       ]
     },
     "NPC_MANAGER_DECISION/-": {
-      "count": 30,
-      "chain": "9f00c4e5",
+      "count": 64,
+      "chain": "623079a",
       "samples": [
+        {
+          "title": "Takasago — front office",
+          "summary": "Takasago: Shifted posture toward a rival stable.",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"archetype\":\"gambler\",\"category\":\"rivalry\",\"decision\":\"Shifted posture toward a rival stable\",\"domain\":\"rivalry\",\"executed\":true,\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"stableId\":\"HY-11B26F66\"}",
+          "heyaId": "HY-11B26F66",
+          "importance": "minor"
+        },
+        {
+          "title": "Takasago — front office",
+          "summary": "Takasago: Acted on torikumi_influence.",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"archetype\":\"gambler\",\"category\":\"strategy\",\"decision\":\"Acted on torikumi_influence\",\"domain\":\"torikumi_influence\",\"executed\":true,\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"stableId\":\"HY-11B26F66\"}",
+          "heyaId": "HY-11B26F66",
+          "importance": "minor"
+        },
+        {
+          "title": "Sakaigawa — front office",
+          "summary": "Sakaigawa: Acted on torikumi_influence.",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"archetype\":\"nurturer\",\"category\":\"strategy\",\"decision\":\"Acted on torikumi_influence\",\"domain\":\"torikumi_influence\",\"executed\":true,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\"}",
+          "heyaId": "HY-12B270F9",
+          "importance": "minor"
+        },
         {
           "title": "Sakaigawa — front office",
           "summary": "Sakaigawa: Invested in the youth academy.",
           "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"archetype\":\"nurturer\",\"category\":\"recruitment\",\"decision\":\"Invested in the youth academy\",\"domain\":\"academy\",\"executed\":true,\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\"}",
           "heyaId": "HY-12B270F9",
-          "importance": "minor"
-        },
-        {
-          "title": "Tamanoi — front office",
-          "summary": "Tamanoi: Invested in the youth academy.",
-          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"archetype\":\"nurturer\",\"category\":\"recruitment\",\"decision\":\"Invested in the youth academy\",\"domain\":\"academy\",\"executed\":true,\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"stableId\":\"HY-13B2728C\"}",
-          "heyaId": "HY-13B2728C",
-          "importance": "minor"
-        },
-        {
-          "title": "Oitekaze — front office",
-          "summary": "Oitekaze: Hired new staff.",
-          "dataJson": "{\"_names\":{\"HY-15B275B2\":\"Oitekaze\"},\"archetype\":\"strategist\",\"category\":\"strategy\",\"decision\":\"Hired new staff\",\"domain\":\"staff\",\"executed\":true,\"heya\":\"Oitekaze\",\"heyaId\":\"HY-15B275B2\",\"heyaname\":\"Oitekaze\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-994A8127\",\"stableId\":\"HY-15B275B2\"}",
-          "heyaId": "HY-15B275B2",
-          "importance": "minor"
-        },
-        {
-          "title": "Oitekaze — front office",
-          "summary": "Oitekaze: Invested in the youth academy.",
-          "dataJson": "{\"_names\":{\"HY-15B275B2\":\"Oitekaze\"},\"archetype\":\"strategist\",\"category\":\"recruitment\",\"decision\":\"Invested in the youth academy\",\"domain\":\"academy\",\"executed\":true,\"heya\":\"Oitekaze\",\"heyaId\":\"HY-15B275B2\",\"heyaname\":\"Oitekaze\",\"oyakata\":\"Kasugano\",\"oyakataId\":\"OY-994A8127\",\"stableId\":\"HY-15B275B2\"}",
-          "heyaId": "HY-15B275B2",
           "importance": "minor"
         }
       ]
@@ -783,6 +783,40 @@
         }
       ]
     },
+    "RIVAL_POSTURE/-": {
+      "count": 18,
+      "chain": "51f6cf89",
+      "samples": [
+        {
+          "title": "Rival Posture",
+          "summary": "Rival Posture.",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"HY-14B2741F\":\"Nishonoseki\"},\"heat\":55,\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"posture\":\"aggressive\",\"rivalHeyaId\":\"HY-14B2741F\",\"stableId\":\"HY-11B26F66\",\"targetKind\":\"heya\",\"vendetta\":false}",
+          "heyaId": "HY-11B26F66",
+          "importance": "minor"
+        },
+        {
+          "title": "Rival Posture",
+          "summary": "Rival Posture.",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\",\"HY-14B2741F\":\"Nishonoseki\"},\"heat\":62,\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"posture\":\"aggressive\",\"rivalHeyaId\":\"HY-12B270F9\",\"stableId\":\"HY-14B2741F\",\"targetKind\":\"heya\",\"vendetta\":false}",
+          "heyaId": "HY-14B2741F",
+          "importance": "minor"
+        },
+        {
+          "title": "Rival Posture",
+          "summary": "Rival Posture.",
+          "dataJson": "{\"_names\":{\"HY-10B26DD3\":\"Isegahama\",\"HY-17B278D8\":\"Takadagawa\"},\"heat\":57,\"heya\":\"Takadagawa\",\"heyaId\":\"HY-17B278D8\",\"heyaname\":\"Takadagawa\",\"oyakata\":\"Oguruma\",\"oyakataId\":\"OY-8F4A7169\",\"posture\":\"aggressive\",\"rivalHeyaId\":\"HY-10B26DD3\",\"stableId\":\"HY-17B278D8\",\"targetKind\":\"heya\",\"vendetta\":false}",
+          "heyaId": "HY-17B278D8",
+          "importance": "minor"
+        },
+        {
+          "title": "Rival Posture",
+          "summary": "Rival Posture.",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\",\"HY-18B27A6B\":\"Kise\"},\"heat\":54,\"heya\":\"Kise\",\"heyaId\":\"HY-18B27A6B\",\"heyaname\":\"Kise\",\"oyakata\":\"Tokitsukaze\",\"oyakataId\":\"OY-8E4A6FD6\",\"posture\":\"aggressive\",\"rivalHeyaId\":\"HY-11B26F66\",\"stableId\":\"HY-18B27A6B\",\"targetKind\":\"heya\",\"vendetta\":false}",
+          "heyaId": "HY-18B27A6B",
+          "importance": "minor"
+        }
+      ]
+    },
     "RIVALRY_HEAT_SPIKE/-": {
       "count": 16,
       "chain": "b620705f",
@@ -810,6 +844,40 @@
           "summary": "The Chiyoho–Wakakumo rivalry intensifies.",
           "dataJson": "{\"heat\":72.8,\"loser\":\"Wakakumo\",\"rival\":\"Wakakumo\",\"shikona\":\"Chiyoho\",\"threshold\":50,\"winner\":\"Chiyoho\"}",
           "importance": "notable"
+        }
+      ]
+    },
+    "SCHEDULING_WHISPERS/-": {
+      "count": 16,
+      "chain": "1ea6d5f9",
+      "samples": [
+        {
+          "title": "Scheduling Whispers",
+          "summary": "Whispers in the torikumi office — someone is eager for a particular pairing.",
+          "dataJson": "{\"_names\":{\"HY-11B26F66\":\"Takasago\"},\"direction\":\"attract\",\"heya\":\"Takasago\",\"heyaId\":\"HY-11B26F66\",\"heyaname\":\"Takasago\",\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-954A7ADB\",\"stableId\":\"HY-11B26F66\",\"summary\":\"Whispers in the torikumi office — someone is eager for a particular pairing.\"}",
+          "heyaId": "HY-11B26F66",
+          "importance": "minor"
+        },
+        {
+          "title": "Scheduling Whispers",
+          "summary": "Whispers in the torikumi office — someone would rather not meet a particular foe.",
+          "dataJson": "{\"_names\":{\"HY-12B270F9\":\"Sakaigawa\"},\"direction\":\"avoid\",\"heya\":\"Sakaigawa\",\"heyaId\":\"HY-12B270F9\",\"heyaname\":\"Sakaigawa\",\"oyakata\":\"Dewanoumi\",\"oyakataId\":\"OY-944A7948\",\"stableId\":\"HY-12B270F9\",\"summary\":\"Whispers in the torikumi office — someone would rather not meet a particular foe.\"}",
+          "heyaId": "HY-12B270F9",
+          "importance": "minor"
+        },
+        {
+          "title": "Scheduling Whispers",
+          "summary": "Whispers in the torikumi office — someone would rather not meet a particular foe.",
+          "dataJson": "{\"_names\":{\"HY-13B2728C\":\"Tamanoi\"},\"direction\":\"avoid\",\"heya\":\"Tamanoi\",\"heyaId\":\"HY-13B2728C\",\"heyaname\":\"Tamanoi\",\"oyakata\":\"Takasago\",\"oyakataId\":\"OY-9B4A844D\",\"stableId\":\"HY-13B2728C\",\"summary\":\"Whispers in the torikumi office — someone would rather not meet a particular foe.\"}",
+          "heyaId": "HY-13B2728C",
+          "importance": "minor"
+        },
+        {
+          "title": "Scheduling Whispers",
+          "summary": "Whispers in the torikumi office — someone is eager for a particular pairing.",
+          "dataJson": "{\"_names\":{\"HY-14B2741F\":\"Nishonoseki\"},\"direction\":\"attract\",\"heya\":\"Nishonoseki\",\"heyaId\":\"HY-14B2741F\",\"heyaname\":\"Nishonoseki\",\"oyakata\":\"Isegahama\",\"oyakataId\":\"OY-9A4A82BA\",\"stableId\":\"HY-14B2741F\",\"summary\":\"Whispers in the torikumi office — someone is eager for a particular pairing.\"}",
+          "heyaId": "HY-14B2741F",
+          "importance": "minor"
         }
       ]
     },

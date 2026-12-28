@@ -140,7 +140,12 @@ function politicalGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
           ? null
           : "command is only available for a player-owned heya",
       impacts: (world, cmd) =>
-        PoliticalFavorsService.requestFavor(world, cmd.heyaId, cmd.favorId as FavorType),
+        PoliticalFavorsService.requestFavor(
+          world,
+          cmd.heyaId,
+          cmd.favorId as FavorType,
+          cmd.influenceSpec
+        ),
     }),
     PROPOSE_COUNCIL_MOTION: standardCommand(rt, {
       gate: (world, cmd) =>

@@ -83,13 +83,15 @@ describe("gambler commitment window — the flip-flop regression pin", () => {
    * every fresh commit was an independent coin flip, so a gambler could hold
    * embrace one week and counter the next on the same uninterrupted signal.
    */
-  it("a committed gambler posture is not re-rolled while within its commitment window", () => {
-    // Behavioral pin: an oyakata whose memory carries a committed posture
-    // inside its commitment window reads that SAME posture back from the
-    // weekly evaluation — the evaluation never re-rolls inside the window.
-    // Pre-L5 the gambler roll was seeded by the current week, so posture
-    // flipped week to week on identical evidence.
-    const world = createWorldFixture({ year: 2030, week: 104 });
+  /**
+   * Strong pin shape: the observation must be OLD enough that the lag gate
+   * passes (elapsed ≥ gambler lag of 9 weeks) — otherwise evaluation never
+   * reaches the commit branch and the test passes vacuously through the
+   * preserve path. Observation starts week 92; commitment was taken week
+   * 101 with window to week 110 (commit week + 9-week gambler lag).
+   */
+  function buildCommittedGamblerWorld(week: number) {
+    const world = createWorldFixture({ year: 2030, week });
     world.meta.history = [
       { year: 2028, tone: "explosive", familyShares: { push: 0.55, belt: 0.2, speed: 0.15, trick: 0.1 } },
       { year: 2029, tone: "explosive", familyShares: { push: 0.6, belt: 0.15, speed: 0.15, trick: 0.1 } },
@@ -101,53 +103,37 @@ describe("gambler commitment window — the flip-flop regression pin", () => {
       lastConsolidationTick: 0,
       metaAdaptation: {
         observedFamily: "push",
-        sinceWeek: 100,
-        confirmations: 4,
+        sinceWeek: 92,
+        confirmations: 13,
         committedPosture: "counter_meta",
         committedFamily: "push",
-        committedUntilWeek: 109,
-      },
-    } as never;
-    world.oyakata.set("oya_A", oya);
-    const heya = createHeyaFixture("heya_A", { oyakataId: "oya_A" });
-    world.heyas.set("heya_A", heya);
-
-    const { adaptation } = evaluateAdaptation(world, "heya_A");
-    // The committed counter-meta posture persists — identical inputs within
-    // the window never produce a fresh coin flip.
-    expect(adaptation.posture).toBe("counter_meta");
-
-    // And deterministically: repeated evaluation of identical state is identical.
-    const again = evaluateAdaptation(world, "heya_A");
-    expect(again.adaptation.posture).toBe("counter_meta");
-  });
-
-  it("the commitment survives a week advance inside the window — no weekly re-roll", () => {
-    const world = createWorldFixture({ year: 2030, week: 108 });
-    world.meta.history = [
-      { year: 2028, tone: "explosive", familyShares: { push: 0.55, belt: 0.2, speed: 0.15, trick: 0.1 } },
-      { year: 2029, tone: "explosive", familyShares: { push: 0.6, belt: 0.15, speed: 0.15, trick: 0.1 } },
-    ];
-    const oya = createOyakataFixture("oya_A", { archetype: "gambler" });
-    oya.memory = {
-      observations: [],
-      coreDirectives: [],
-      lastConsolidationTick: 0,
-      metaAdaptation: {
-        observedFamily: "push",
-        sinceWeek: 100,
-        confirmations: 4,
-        committedPosture: "counter_meta",
-        committedFamily: "push",
-        committedUntilWeek: 109,
+        committedUntilWeek: 110,
       },
     } as never;
     world.oyakata.set("oya_A", oya);
     world.heyas.set("heya_A", createHeyaFixture("heya_A", { oyakataId: "oya_A" }));
-    // Week 108 vs the commitment starting week 100 — inside the 9-week window.
-    // Pre-fix this evaluation re-rolled because the seed included week 108.
-    const { adaptation } = evaluateAdaptation(world, "heya_A");
-    expect(adaptation.posture).toBe("counter_meta");
+    return world;
+  }
+
+  it("the committed posture holds across EVERY in-window week — the re-roll killer", () => {
+    // Weeks 101–109 are all inside the window (week < 110) AND all pass the
+    // lag gate (elapsed ≥ 9), so every one of them reaches the commit branch.
+    // Pre-fix each week independently re-rolled the gambler coin — across 9
+    // weeks a flip was near-certain. Post-fix the committed posture is reused
+    // verbatim on every single in-window week.
+    for (let week = 101; week <= 109; week++) {
+      const world = buildCommittedGamblerWorld(week);
+      const { adaptation } = evaluateAdaptation(world, "heya_A");
+      expect(adaptation.posture, `week ${week} must hold the commitment`).toBe("counter_meta");
+    }
+  });
+
+  it("an in-window reuse never extends the window — no ratchet-to-forever", () => {
+    const world = buildCommittedGamblerWorld(105);
+    const { state } = evaluateAdaptation(world, "heya_A");
+    // The window stays at its committed value — reuse must not refresh it,
+    // or the commitment would never expire.
+    expect(state.committedUntilWeek).toBe(110);
   });
 });
 

@@ -46,6 +46,10 @@ export interface PolicyProfileInput {
   pipelineOpen: boolean;
   /** hottest own-rivalry heat/100 weighted by rivalrySensitivity, 0..1 */
   rivalryHeatPressure: number;
+  /** C11.5 — a heya-level rivalry at heat ≥ 40 distorts variance acceptance. */
+  heatedRivalryActive?: boolean;
+  /** L5 meta-lever 2 — committed-posture roster contraction/expansion shift. */
+  metaRosterTargetShift?: number;
   legacyCulturalMomentum?: number;
   legacyBashoRemaining?: number;
 }
@@ -97,16 +101,23 @@ export function projectPolicyProfile(input: PolicyProfileInput): ManagerPolicyPr
     10
   );
 
-  // riskAppetite.
-  const riskAppetite = clamp01(0.6 * t.riskTolerance + 0.25 * t.upsideChasing - 0.15 * t.varianceAversion);
+  // riskAppetite. C11.5 — heated+ rivalries distort variance acceptance:
+  // effective upsideChasing +0.1 while the feud burns (documented exact
+  // position in the canonical formula).
+  const upsideEffective = t.upsideChasing + (input.heatedRivalryActive ? 0.1 : 0);
+  const riskAppetite = clamp01(0.6 * t.riskTolerance + 0.25 * upsideEffective - 0.15 * t.varianceAversion);
 
   // attentionBudget — additive composition on base 2 (reconciles C4/C8):
   // +1 crisis trigger, −1 anxious/defeated.
   const moodDepressed = input.mood === "defeated" || input.mood === "anxious";
   const attentionBudget = 2 + (input.crisisTriggerActive ? 1 : 0) - (moodDepressed ? 1 : 0);
 
-  // roster target — C3 exact rule over the archetype band.
-  const { lo: rosterTargetLo, hi: rosterTargetHi } = rosterTargetBandOf(input.archetype, t);
+  // roster target — C3 exact rule over the archetype band, shifted by the
+  // L5 committed-posture lever: embrace expands (+1), counter contracts (−1).
+  const band = rosterTargetBandOf(input.archetype, t);
+  const shift = input.metaRosterTargetShift ?? 0;
+  const rosterTargetLo = Math.max(1, band.lo + shift);
+  const rosterTargetHi = Math.max(rosterTargetLo, band.hi + shift);
 
   // trainingRiskPosture — mood adjustment (+0.15 furious/obsessed) before clamp.
   const furiousMood = input.mood === "furious" || input.mood === "obsessed";

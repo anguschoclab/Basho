@@ -232,4 +232,11 @@ export const SPARRING_INITIAL_HEAT_MAX = 60;
 
 // Heya heat gain from bouts
 export const HEYA_HEAT_GAIN_TITLE_STAKES = 8;
+/**
+ * Flat weekly cooling for heya-level rivalry heat (L5). Equilibrium
+ * arithmetic: a pair of stables whose rikishi meet ~2–4 times per basho
+ * gains 6–12/basho ≈ 36–72/year; 52 weeks × 1.25 ≈ 65/year decay — active
+ * pairs stabilize mid-band, marginal pairs cool out, title-stakes friction
+ * (+8/bout) is what holds the fierce band. */
+export const HEYA_HEAT_WEEKLY_DECAY = 1.25;
 export const HEYA_HEAT_GAIN_NORMAL = 3;

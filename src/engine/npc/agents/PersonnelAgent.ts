@@ -25,6 +25,7 @@ import type { Id } from "@/engine/types/common";
 import { getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { foreignRetentionMultiplier } from "@/engine/npc/ForeignSlotPolicy";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 
 /** Skeleton-crew floor for the insolvency exodus — matches the intake-rescue
@@ -68,14 +69,39 @@ export function forceRetireCandidates(
   heya: Heya,
   oyakata: Oyakata
 ): Rikishi[] {
+  // L5 meta-lever 6 — release/retention policy. A committed posture makes
+  // the ordering STYLE-DIFFERENTIAL (a uniform shift would reorder nothing):
+  // embrace_meta churns off-style veterans — rikishi whose dominant family
+  // is not the meta family sort earlier; counter_meta retains identity —
+  // rikishi of the counter family sort later. The shift is scaled into
+  // power units so it contests but does not dominate the skill term.
+  const directives = metaLeverDirectives(
+    oyakata.memory?.metaAdaptation?.committedPosture,
+    oyakata.memory?.metaAdaptation?.committedFamily
+  );
+  const targetFamily = directives.recruitFamilyBias;
+  const shiftScale = directives.releaseThresholdShift * 20;
+
+  const releaseKey = (r: Rikishi): number => {
+    let key = (r.stats.power ?? 50) * foreignRetentionMultiplier(r, oyakata, world.year);
+    if (targetFamily && shiftScale !== 0) {
+      const fp = r.combatProfile?.familyPreferences;
+      if (fp) {
+        const dominant = (Object.entries(fp) as [string, number][]).sort((x, y) => y[1] - x[1])[0];
+        const onFamily = dominant && dominant[0] === targetFamily;
+        // Negative shift (embrace churn) penalizes OFF-family rikishi;
+        // positive shift (counter retention) protects ON-family rikishi.
+        if (shiftScale < 0 && !onFamily) key += shiftScale;
+        if (shiftScale > 0 && onFamily) key += shiftScale;
+      }
+    }
+    return key;
+  };
+
   return [...new Set(heya.rikishiIds ?? [])]
     .map((id) => getRikishi(world, id))
     .filter((r): r is Rikishi => !!r && world.year - r.birthYear > 32)
-    .sort(
-      (a, b) =>
-        (a.stats.power ?? 50) * foreignRetentionMultiplier(a, oyakata, world.year) -
-        (b.stats.power ?? 50) * foreignRetentionMultiplier(b, oyakata, world.year)
-    );
+    .sort((a, b) => releaseKey(a) - releaseKey(b));
 }
 
 /**
@@ -133,7 +159,18 @@ export function spawnPersonnelAgent(ctx: PersonnelAgentContext): PersonnelAgentR
   // targeted. One per review at most; the staff cooldown spaces them further.
   let fireStaffId: Id | undefined;
   const runwayCritical = ctx.exactRunwayBand === "critical" || ctx.exactRunwayBand === "desperate";
-  if (runwayCritical && (heya.staffIds ?? []).length > 1) {
+  // C1b.5 consumer — staff-continuity intent weighting (L5 exact formula):
+  // the predecessor's staff loyalty inertia decays linearly across the
+  // legacy window; while inertia × bashoRemaining/3 ≥ 0.5 the inherited
+  // staff hold — austerity staff release is suppressed entirely. A 15-year
+  // predecessor's full legacy (1.0 × 3/3 = 1.0) shields the first basho
+  // completely, half-shields the second (1.0 × 2/3 = 0.67), and releases
+  // the third (1.0 × 1/3 = 0.33) — measurable, decaying continuity.
+  const legacy = heya.legacyModifier;
+  const staffContinuityShield =
+    legacy !== undefined &&
+    (legacy.staffLoyaltyInertia ?? 0) * (legacy.bashoRemaining / 3) >= 0.5;
+  if (runwayCritical && !staffContinuityShield && (heya.staffIds ?? []).length > 1) {
     const staffers = (heya.staffIds ?? [])
       .map((sid) => world.staff.get(sid))
       .filter(

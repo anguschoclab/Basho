@@ -34,7 +34,9 @@ import {
   recordDecision,
 } from "@/engine/npc/MemoryStore";
 import { evaluatePlanOutcome, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
-import { evaluateAdaptation } from "@/engine/npc/ArchetypeAdaptation";
+import { evaluateAdaptation, COUNTER_FAMILY } from "@/engine/npc/ArchetypeAdaptation";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
+import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
 import type { AIContext, AIPlan } from "@/engine/npc/types";
 import { handleNPCMediaEvent, resolveNPCCrisis } from "@/engine/npc/handlers";
 import {
@@ -693,6 +695,53 @@ function electAndPublishFactionPostures(
 }
 
 /**
+ * C11.5 — the heated-rivalry counter-style distortion. When a heya-level
+ * rivalry runs heated+ (heat ≥ 40), recruitment bids skew toward candidates
+ * whose style counters the RIVAL STABLE's dominant family at ×1.3 — the
+ * grudge-armament channel. Returns undefined when no heated rivalry exists
+ * or the rival's style texture is unreadable.
+ */
+function rivalryCounterBiasFor(
+  world: WorldState,
+  heyaId: Id
+): { family: "push" | "belt" | "speed" | "trick"; weight: number } | undefined {
+  const pairs = world.narrative.rivalriesState?.heyaRivalryPairs;
+  if (!pairs) return undefined;
+  let rivalId: Id | undefined;
+  let maxHeat = RIVALRY_HEAT_SIMMERING_MAX - 1;
+  for (const p of Object.values(pairs)) {
+    if ((p.heyaAId === heyaId || p.heyaBId === heyaId) && p.heat > maxHeat) {
+      maxHeat = p.heat;
+      rivalId = p.heyaAId === heyaId ? p.heyaBId : p.heyaAId;
+    }
+  }
+  if (!rivalId) return undefined;
+  // Rival stable's dominant family across its active sekitori — established
+  // rikishi fight in public; style texture is observational, not fog-covered.
+  const rival = world.heyas.get(rivalId);
+  if (!rival) return undefined;
+  const totals: Record<string, number> = { push: 0, belt: 0, speed: 0, trick: 0 };
+  let counted = 0;
+  for (const rid of rival.rikishiIds ?? []) {
+    const r = world.rikishi.get(rid);
+    if (!r || r.isRetired) continue;
+    if (r.division !== "makuuchi" && r.division !== "juryo") continue;
+    const fp = r.combatProfile?.familyPreferences;
+    if (!fp) continue;
+    const dominant = (Object.entries(fp) as [string, number][]).sort((a, b) => b[1] - a[1])[0];
+    if (dominant) {
+      totals[dominant[0]] = (totals[dominant[0]] ?? 0) + 1;
+      counted++;
+    }
+  }
+  if (counted === 0) return undefined;
+  const rivalFamily = (
+    Object.entries(totals) as ["push" | "belt" | "speed" | "trick", number][]
+  ).sort((a, b) => b[1] - a[1])[0][0];
+  return { family: COUNTER_FAMILY[rivalFamily], weight: 0.3 };
+}
+
+/**
  * Overlay the meta-adaptation family bias onto the heya's standing bid
  * policy. worldFields is last-write-wins, so this runs after the merge;
  * the bias is cleared when the posture lapses.
@@ -710,13 +759,31 @@ function overlayBidPolicyBias(
       {}),
   };
   const cur = policies[heyaId];
-  if (cur && adaptation.bidFamilyBias) {
-    policies[heyaId] = { ...cur, familyBias: adaptation.bidFamilyBias };
-    builder.updateRecruitment({ npcBidPolicies: policies });
-    overlay.recruitment.npcBidPolicies = policies;
-  } else if (cur?.familyBias && !adaptation.bidFamilyBias) {
-    const next = { ...cur };
-    delete next.familyBias;
+  if (!cur) return;
+  // Compose the bias channels in one pass: the meta-adaptation family bias
+  // (WS2), the C11.5 heated-rivalry counter-style distortion, and the L5
+  // foreign-slot usage strategy. Each fades the week its driver lapses.
+  const counterBias = rivalryCounterBiasFor(overlay, heyaId);
+  // L5 meta-lever 4 — derive the foreign-style target from the committed
+  // posture through the single derivation point.
+  const heya = overlay.heyas.get(heyaId);
+  const oya = heya?.oyakataId ? overlay.oyakata.get(heya.oyakataId) : undefined;
+  const foreignTarget = metaLeverDirectives(
+    oya?.memory?.metaAdaptation?.committedPosture,
+    oya?.memory?.metaAdaptation?.committedFamily
+  ).foreignStyleTarget;
+  const next = { ...cur };
+  if (adaptation.bidFamilyBias) next.familyBias = adaptation.bidFamilyBias;
+  else delete next.familyBias;
+  if (counterBias) next.rivalryCounterBias = counterBias;
+  else delete next.rivalryCounterBias;
+  if (foreignTarget) next.foreignStyleTarget = foreignTarget;
+  else delete next.foreignStyleTarget;
+  if (
+    JSON.stringify(next.familyBias ?? null) !== JSON.stringify(cur.familyBias ?? null) ||
+    JSON.stringify(next.rivalryCounterBias ?? null) !== JSON.stringify(cur.rivalryCounterBias ?? null) ||
+    next.foreignStyleTarget !== cur.foreignStyleTarget
+  ) {
     policies[heyaId] = next;
     builder.updateRecruitment({ npcBidPolicies: policies });
     overlay.recruitment.npcBidPolicies = policies;

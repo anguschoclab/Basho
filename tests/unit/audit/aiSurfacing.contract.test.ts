@@ -157,6 +157,9 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
       rivalry: {
         escalateRivalry: true,
         deescalateRivalry: false,
+        // C11.2 — execution requires the typed target; the grudge path
+        // addresses the rival stable here.
+        target: { kind: "heya", heyaId: "h-b" },
         vendetta: true,
       },
     } as AgentDecisions;

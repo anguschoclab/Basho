@@ -210,7 +210,9 @@ export function decideTrainingFocus(
   styleBias: Style | "neutral",
   tradition: number,
   philosophy?: RecruitmentPhilosophy,
-  providedRng?: SeededRNG
+  providedRng?: SeededRNG,
+  /** L5 meta-lever 5 — committed-posture focus override (family-mapped). */
+  metaFocusOverride?: TrainingFocus
 ): TrainingFocusResult {
   const rng = seededRng(providedRng);
   if (philosophy === "size_matters") {
@@ -239,6 +241,17 @@ export function decideTrainingFocus(
     return {
       focus: "power",
       reason: BardEngine.resolve(rng, "npc.strategy.focus.traditionalist_power").text,
+    };
+  }
+
+  // L5 meta-lever 5 — a committed meta posture narrows focus allocation onto
+  // the committed family's stat track. Sits below philosophy/tradition
+  // identity rules but above generic roster-strength logic: the adaptation
+  // is a deliberate strategic commitment, not a mood.
+  if (metaFocusOverride && metaFocusOverride !== "neutral") {
+    return {
+      focus: metaFocusOverride,
+      reason: `[Meta] Committed posture narrows training focus to ${metaFocusOverride}.`,
     };
   }
 

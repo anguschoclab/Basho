@@ -173,6 +173,8 @@ export interface OyakataMemory {
     confirmations: number;
     committedPosture?: "none" | "embrace_meta" | "counter_meta";
     committedFamily?: "push" | "belt" | "speed" | "trick";
+    /** L5 — commitment window floor: posture never re-rolls while week < this. */
+    committedUntilWeek?: number;
   };
 }
 

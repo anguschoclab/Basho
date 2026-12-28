@@ -57,6 +57,11 @@ describe("hand-written event text producer inventory", () => {
     { file: "engine/banzuke/BanzukePublisher.ts", keys: ["data.summary", "data.title"] },
     { file: "engine/banzuke/publish/movements.ts", keys: ["data.summary", "data.title"] },
     { file: "engine/events/chains/chainService.ts", keys: ["data.summary"] },
+    // L5 conscious acceptance: the torikumi-influence whisper is producer-
+    // generated narrative prose from the canonical registration module
+    // (minor-visibility rumor text, no factual interpolation) — same class
+    // as the accepted npc/execution content above.
+    { file: "engine/governance/services/PoliticalFavorsService.ts", keys: ["data.summary"] },
     { file: "engine/governance/services/RikishiCouncilService.ts", keys: ["data.title"] },
     { file: "engine/health/InjuredEncouragement.ts", keys: ["data.title"] },
     { file: "engine/health/physioPurchase.ts", keys: ["data.summary", "data.title"] },

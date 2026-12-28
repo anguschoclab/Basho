@@ -24,7 +24,8 @@ import {
 } from "@/engine/npc/cognition/rescueObligations";
 import { createLoanObject, prepayLoan } from "@/engine/economy/loans";
 import { fireStaff } from "@/engine/economy/staff";
-import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { createImpactBuilder, worldWithQueuedFields } from "@/engine/core/ImpactBuilder";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
@@ -33,6 +34,10 @@ import {
   applyRivalryEscalation,
   validateRivalryTarget,
 } from "@/engine/narrative/rivalry/targets";
+import {
+  registerTorikumiInfluence,
+  torikumiBashoKey,
+} from "@/engine/matchmaking/torikumiInfluence";
 import {
   buildFinanceAssessment,
   L1_INTERIM_RESERVE_TARGET_MONTHS,
@@ -115,16 +120,34 @@ function applyFacilityUpgrade(
   heya: Heya,
   heyaId: Id,
   canSpend: (cost: number) => boolean,
-  builder: ReturnType<typeof createImpactBuilder>
+  builder: ReturnType<typeof createImpactBuilder>,
+  oyakata?: Oyakata
 ): boolean {
   const keys = ["training", "recovery", "nutrition"] as const;
+  // L5 meta-lever 3 — facility investment priority: a committed posture
+  // steers investment toward its priority track when that track still has
+  // headroom; otherwise the default lowest-level logic applies. Directive
+  // mapping: "training"→training, "medical"→recovery; "scouting" has no
+  // facility-track mapping (scouting investment flows through staff, not
+  // infrastructure) and falls through to the default ordering.
+  const priority = metaLeverDirectives(
+    oyakata?.memory?.metaAdaptation?.committedPosture,
+    oyakata?.memory?.metaAdaptation?.committedFamily
+  ).facilityPriority;
+  const priorityTrack =
+    priority === "training" ? ("training" as const) : priority === "medical" ? ("recovery" as const) : undefined;
+
   let target: (typeof keys)[number] | undefined;
-  let minLevel = Infinity;
-  for (const k of keys) {
-    const lvl = heya.facilities[k];
-    if (lvl < MAX_FACILITY_LEVEL && lvl < minLevel) {
-      minLevel = lvl;
-      target = k;
+  if (priorityTrack && heya.facilities[priorityTrack] < MAX_FACILITY_LEVEL) {
+    target = priorityTrack;
+  } else {
+    let minLevel = Infinity;
+    for (const k of keys) {
+      const lvl = heya.facilities[k];
+      if (lvl < MAX_FACILITY_LEVEL && lvl < minLevel) {
+        minLevel = lvl;
+        target = k;
+      }
     }
   }
   if (!target) return false;
@@ -230,12 +253,17 @@ function tryPoliticalFavor(
   if (!decisions.governance.shouldUsePoliticalFavor || onCooldown(oyakata.memory, "favor", week)) {
     return false;
   }
+  // C11.4 reconciliation — NPC torikumi influence now flows through the
+  // dedicated rivalry-domain intent (richer: direction + target + bout
+  // count), never the favor fallback. The favor keeps its pardon/payout
+  // roles; with neither pressure present there is no favor to call in.
   const favorId =
     (heya.scandalScore ?? 0) > 15
       ? "governance_pardon"
       : heya.funds < SCANDAL_PR_COST
         ? "advance_payout"
-        : "matchmaking_avoid";
+        : undefined;
+  if (!favorId) return false;
   const impact = PoliticalFavorsService.requestFavor(world, heyaId, favorId);
   // Only count it as executed if the favor actually went through
   // (requestFavor returns an empty impact when capital is insufficient).
@@ -486,6 +514,70 @@ function tryScoutMissionDispatch(
 }
 
 /**
+ * C11.4 — torikumi influence registration. Executes the canonical
+ * registration (the ONLY implementation — player favor and NPC intent share
+ * it): exact capital debit, basho-scoped registration write, whisper event.
+ * The memory cooldown is stamped only on success — rejection is free, so a
+ * heya blocked by the basho cooldown simply stops re-proposing through the
+ * registration state's own rejection.
+ */
+function tryTorikumiInfluence(
+  world: WorldState,
+  heyaId: Id,
+  heya: Heya,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const reg = decisions.rivalry.influenceRegistration;
+  if (!reg || onCooldown(oyakata.memory, "torikumi_influence", week)) return false;
+
+  const result = registerTorikumiInfluence(world, heyaId, {
+    direction: reg.direction,
+    target: reg.target,
+    boutsTotal: reg.boutsTotal,
+  });
+  if (!result.ok || !result.registration) return false;
+
+  // Capital debit — exact, at registration.
+  builder.updateHeya(heyaId, {
+    politicalCapital: (heya.politicalCapital ?? 0) + (result.capitalDelta ?? 0),
+  });
+
+  // Registration write — read the EFFECTIVE view: two heyas registering in
+  // one weekly batch must compose (arrays wholesale-replace across impacts,
+  // so a frozen-base read here would lose the first registration). Replaces
+  // any stale prior-basho state wholesale — registrations are basho-scoped.
+  const prior = worldWithQueuedFields(world, builder).competition?.torikumiInfluence;
+  const registrations =
+    prior && prior.bashoId === torikumiBashoKey(world)
+      ? [...prior.registrations, result.registration]
+      : [result.registration];
+  builder.updateCompetition({
+    torikumiInfluence: {
+      bashoId: torikumiBashoKey(world),
+      registrations,
+    },
+  });
+
+  // The scheduling-whispers event — minor visibility, always emitted.
+  if (result.whisperEvent) {
+    builder.logEvent(
+      "SCHEDULING_WHISPERS",
+      "basho",
+      {
+        heyaId,
+        direction: reg.direction,
+        summary: result.whisperEvent.summary,
+      },
+      { heyaId, importance: "minor" }
+    );
+  }
+  return true;
+}
+
+/**
  * Rivalry: shift heat on EXACTLY the typed target the agent addressed (C11.2).
  * The pre-L5 execution re-selected "the hottest heya rivalry involving this
  * heya" — discarding the agent's choice entirely. Now the decision carries
@@ -527,7 +619,7 @@ function tryRivalryShift(
   });
 
   // Surfacing: read the post-shift heat of the exact target for the event.
-  let postHeat = 0;
+  let postHeat: number;
   let rivalHeyaId: Id | undefined;
   if (target.kind === "heya") {
     const key = makeRivalryKey(heyaId, target.heyaId);
@@ -841,7 +933,7 @@ export function executeAgentDecisions(
   if (
     decisions.finance.shouldInvestInFacilities &&
     !onCooldown(oyakata.memory, "facilities", week) &&
-    applyFacilityUpgrade(world, heya, heyaId, canSpend, builder)
+    applyFacilityUpgrade(world, heya, heyaId, canSpend, builder, oyakata)
   ) {
     executedDomains.push("facilities");
   }
@@ -891,6 +983,10 @@ export function executeAgentDecisions(
   // ── Rivalry ────────────────────────────────────────────────────────────
   if (tryRivalryShift(world, heyaId, decisions, oyakata, week, builder)) {
     executedDomains.push("rivalry");
+  }
+
+  if (tryTorikumiInfluence(world, heyaId, heya, decisions, oyakata, week, builder)) {
+    executedDomains.push("torikumi_influence");
   }
 
   // ── Infrastructure: staff + youth academy ──────────────────────────────

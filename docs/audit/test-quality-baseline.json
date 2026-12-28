@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1519
+    "fileCount": 1520
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 190,
+    "assertionNever": 202,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -15,15 +15,15 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2096,
+    "nonNullAssertion": 2103,
     "positiveBareToHaveBeenCalled": 9,
     "negativeBareToHaveBeenCalled": 107,
     "cardinalityOnlyInvocation": 180,
-    "argumentCheckedInvocation": 317,
+    "argumentCheckedInvocation": 318,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 55,
-    "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21697,
+    "toBeDefined": 57,
+    "toBeDefinedRedundantNarrowing": 6,
+    "expectCalls": 21725,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -6378,7 +6378,7 @@
     },
     "tests/unit/components/governance/GovernancePoliticsTab.test.tsx": {
       "assertionAny": 0,
-      "assertionNever": 0,
+      "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -6391,11 +6391,11 @@
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
+      "argumentCheckedInvocation": 1,
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -21349,6 +21349,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/narrative/rivalryBoutHook.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 3,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 5,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 1,
+      "expectCalls": 6,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/narrative/rivalryDeltaAccumulation.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -22202,7 +22225,7 @@
     },
     "tests/unit/engine/npc/rivalry/torikumiInfluence.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 2,
+      "assertionNever": 5,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -22211,7 +22234,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 1,
+      "nonNullAssertion": 3,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -22219,7 +22242,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 34,
+      "expectCalls": 39,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -22294,7 +22317,7 @@
     },
     "tests/unit/engine/npc/succession/anticipation.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 3,
+      "assertionNever": 8,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -22309,9 +22332,9 @@
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
+      "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 22,
+      "expectCalls": 30,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34966,5 +34989,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T19:07:51.969Z"
+  "generatedAt": "2026-12-28T19:46:27.966Z"
 }

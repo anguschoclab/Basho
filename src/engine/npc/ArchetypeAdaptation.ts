@@ -38,6 +38,13 @@ export interface MetaAdaptationState {
   confirmations: number;
   committedPosture?: MetaPosture;
   committedFamily?: MetaFamily;
+  /**
+   * L5 — the commitment window: while week < committedUntilWeek the
+   * committed posture stands and is NEVER re-rolled. Written at commit time
+   * as week + the archetype's lag window — the persistence floor canon
+   * requires ("persists at least through its lag window").
+   */
+  committedUntilWeek?: number;
 }
 
 /** The actionable output — real levers applied to the weekly decision. */
@@ -55,7 +62,7 @@ export interface MetaAdaptation {
 const NO_ADAPTATION: MetaAdaptation = { posture: "none", reasoning: [] };
 
 /** Canon §11 counter-meta map: which family punishes the dominant one. */
-const COUNTER_FAMILY: Record<MetaFamily, MetaFamily> = {
+export const COUNTER_FAMILY: Record<MetaFamily, MetaFamily> = {
   push: "belt", // belt grapplers neutralize pushers
   belt: "trick", // trips/throws punish committed belt men
   speed: "push", // raw pressure overwhelms lateral speed
@@ -126,7 +133,9 @@ export function updateMetaAdaptation(
   quirks: readonly ManagerQuirkId[],
   meta: MetaPerception,
   week: number,
-  heyaId: Id = "unknown"
+  heyaId: Id = "unknown",
+  /** C11.5 — losses to heated rivals dominate the heya's recent evidence. */
+  rivalryPressure = false
 ): { state: MetaAdaptationState; adaptation: MetaAdaptation } {
   const reasoning: string[] = [];
 
@@ -149,6 +158,7 @@ export function updateMetaAdaptation(
       confirmations: 0,
       committedPosture: prev?.committedPosture,
       committedFamily: prev?.committedFamily,
+      committedUntilWeek: prev?.committedUntilWeek,
     };
   } else if (prev?.observedFamily === observed) {
     state = { ...prev, observedFamily: observed, confirmations: prev.confirmations + 1 };
@@ -168,7 +178,14 @@ export function updateMetaAdaptation(
   // ── Lag + confirmation gate (§8.1–8.2). ──
   const elapsed = week - state.sinceWeek;
   const lagOk = elapsed >= lagWeeksFor(archetype);
-  const confirmed = state.confirmations >= confirmationsRequiredFor(archetype);
+  // C11.5 — losses to heated rivals dominate the evidence: the manager
+  // reacts one confirmation faster. Rivalry pressure never reduces the
+  // requirement below zero and never shortens the lag window itself.
+  const confirmationsRequired = Math.max(
+    0,
+    confirmationsRequiredFor(archetype) - (rivalryPressure ? 1 : 0)
+  );
+  const confirmed = state.confirmations >= confirmationsRequired;
 
   // Gambler exception: may act on "emerging" band (short-window noise);
   // all others require an established dominance signal.
@@ -198,11 +215,31 @@ export function updateMetaAdaptation(
   }
 
   // ── Commit a posture. ──
-  const posture = postureFor(archetype, traits, quirks, observed, heyaId, week);
+  // L5 commitment window: an in-window commitment on the SAME family is
+  // reused verbatim — never re-rolled. The pre-L5 defect ran postureFor
+  // every week once the gates passed, and the gambler's week-seeded roll
+  // flipped posture weekly on identical evidence.
+  const inWindowCommitment =
+    prev?.committedPosture &&
+    prev.committedPosture !== "none" &&
+    prev.committedFamily === observed &&
+    prev.committedUntilWeek !== undefined &&
+    week < prev.committedUntilWeek
+      ? prev.committedPosture
+      : undefined;
+
+  const posture = inWindowCommitment ?? postureFor(archetype, traits, quirks, observed, heyaId, week);
   state.committedPosture = posture;
   state.committedFamily = observed;
+  // The window is written at commit time and refreshes only on a FRESH
+  // commit — an in-window reuse never extends it (no ratchet-to-forever).
+  state.committedUntilWeek = inWindowCommitment
+    ? prev?.committedUntilWeek
+    : week + lagWeeksFor(archetype);
   reasoning.push(
-    `[Meta] Committed ${posture} on ${observed} meta after ${elapsed}w (${archetype}).`
+    inWindowCommitment
+      ? `[Meta] Holding committed ${posture} on ${observed} — inside commitment window.`
+      : `[Meta] Committed ${posture} on ${observed} meta after ${elapsed}w (${archetype}).`
   );
 
   return {
@@ -249,6 +286,21 @@ export function evaluateAdaptation(
     };
   }
 
+  // C11.5 — losses-to-rivals-dominate: a heated+ heya rivalry (heat ≥ 40)
+  // in which the rival leads the win balance. The evidence pressure that
+  // accelerates the meta reaction by one confirmation.
+  let rivalryPressure = false;
+  for (const p of Object.values(world.narrative.rivalriesState?.heyaRivalryPairs ?? {})) {
+    if (p.heyaAId !== heyaId && p.heyaBId !== heyaId) continue;
+    if (p.heat < 40) continue;
+    const ownWins = p.heyaAId === heyaId ? p.aWins : p.bWins;
+    const rivalWins = p.heyaAId === heyaId ? p.bWins : p.aWins;
+    if (rivalWins > ownWins) {
+      rivalryPressure = true;
+      break;
+    }
+  }
+
   return updateMetaAdaptation(
     world,
     oyakata.memory,
@@ -257,6 +309,7 @@ export function evaluateAdaptation(
     oyakata.quirks,
     meta,
     world.week,
-    heyaId
+    heyaId,
+    rivalryPressure
   );
 }

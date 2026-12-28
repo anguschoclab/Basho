@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import {
   createBashoFixture,
   createHeyaFixture,
+  createOyakataFixture,
   createRikishiFixture,
   createWorldFixture,
 } from "../../../../helpers/utils/factoryCore";
@@ -432,6 +433,103 @@ describe("hard-rule invariants — influence can never create an illegal pairing
     expect(total).toBeGreaterThanOrEqual(1);
     expect(total).toBeLessThanOrEqual(2);
     // And influenced pairings prefer rival-heya opponents for heya_inf rikishi.
+  });
+});
+
+describe("batch composition — the frozen-base invariant", () => {
+  it("two heyas registering through the weekly overlay accumulation both land", async () => {
+    // The real composition path: phase01_week_npc_ai executes each heya
+    // against an overlay world that has already absorbed prior heyas' segment
+    // writes. This pin reproduces that loop exactly: execute A against the
+    // frozen base, fold A's competition write into the overlay, execute B
+    // against the overlay — both registrations must survive. If execution
+    // ever reads the frozen base instead of the effective view, B's write
+    // wholesale-replaces A's array and this pin fails.
+    const { executeAgentDecisions } = await import("@/engine/npc/execution");
+    const { registerTorikumiInfluence } = await import("@/engine/matchmaking/torikumiInfluence");
+
+    const world = createWorldFixture({ year: 2030, week: 9 });
+    for (const [hid, oid] of [["heya_A", "oya_A"], ["heya_B", "oya_B"]] as const) {
+      const heya = createHeyaFixture(hid, { politicalCapital: 60 });
+      world.heyas.set(hid, heya);
+      world.oyakata.set(oid, createOyakataFixture(oid, { heyaId: hid }));
+    }
+    // Validation requires the rivalry to exist — registration targets must be
+    // genuine in-portfolio pairs.
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {},
+      heyaRivalryPairs: {
+        "heya_A|heya_B": {
+          id: "heya_A|heya_B",
+          heyaAId: "heya_A",
+          heyaBId: "heya_B",
+          heat: 55,
+          aWins: 2,
+          bWins: 1,
+        },
+      },
+    } as never;
+    const decisionsFor = (targetHeyaId: string) =>
+      ({
+        finance: {
+          shouldBuyMyoseki: false,
+          shouldInvestInFacilities: false,
+          shouldBuildReserves: true,
+          riskLevel: "moderate",
+        },
+        governance: {
+          shouldReduceScandal: false,
+          shouldUsePoliticalFavor: false,
+          shouldSabotageRival: false,
+        },
+        recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
+        rivalry: {
+          escalateRivalry: false,
+          deescalateRivalry: false,
+          influenceRegistration: {
+            direction: "attract",
+            target: { kind: "heya", heyaId: targetHeyaId },
+            boutsTotal: 1,
+          },
+        },
+        narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
+      }) as never;
+
+    // Heya A executes against the frozen base.
+    const impactA = executeAgentDecisions(
+      world,
+      "heya_A",
+      decisionsFor("heya_B"),
+      world.oyakata.get("oya_A")!
+    );
+    const regsA = impactA.competitionUpdates?.torikumiInfluence?.registrations ?? [];
+    expect(regsA).toHaveLength(1);
+
+    // Fold A's competition write into the overlay exactly as the phase does.
+    const overlay = { ...world };
+    if (impactA.competitionUpdates) {
+      overlay.competition = {
+        ...(overlay.competition ?? {}),
+        ...impactA.competitionUpdates,
+      } as never;
+    }
+
+    // Heya B executes against the overlay.
+    const impactB = executeAgentDecisions(
+      overlay,
+      "heya_B",
+      decisionsFor("heya_A"),
+      overlay.oyakata.get("oya_B")!
+    );
+    const regsB = impactB.competitionUpdates?.torikumiInfluence?.registrations ?? [];
+    // THE composition invariant: B's write carries A's registration forward.
+    expect(regsB).toHaveLength(2);
+    expect(regsB.map((r) => r.heyaId).sort()).toEqual(["heya_A", "heya_B"]);
+
+    // Both debited exactly 8 capital for 1 bout.
+    expect(impactA.entities?.heyaUpdates?.get("heya_A")?.politicalCapital).toBe(52);
+    expect(impactB.entities?.heyaUpdates?.get("heya_B")?.politicalCapital).toBe(52);
   });
 });
 

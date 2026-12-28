@@ -12,7 +12,7 @@
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { type RivalryPairState } from "@/constants/engine/rivalry";
+import { HEYA_HEAT_WEEKLY_DECAY, type RivalriesState, type RivalryPairState } from "@/constants/engine/rivalry";
 import { deriveTone } from "@/engine/narrative/RivalryHeatService";
 import { clamp } from "@/engine/utils/math";
 import {
@@ -27,6 +27,30 @@ import {
   MAX_RIVALRY_CLOSENESS,
   MAX_RIVALRY_SPITE,
 } from "@/constants/engine/bout";
+
+/**
+ * L5 — heya-pair heat decays too. Before the C11 lane activated the
+ * heya-rivalry channel (the bout hook's winner-stable derivation fix),
+ * heyaRivalryPairs was a permanently empty map, so the missing decay was
+ * invisible. With the channel live, undecaying +3-per-bout gains saturate
+ * every pair at 100 within a few years — heat would carry no information
+ * and every heat-gated channel (C11 influence appetite, distortion rules,
+ * training harmony) would fire universally. Flat weekly cooling yields an
+ * informative equilibrium: rarely-meeting pairs cool out and cull at zero;
+ * active cross-stable competition stabilizes mid-band; sustained
+ * title-stakes friction holds fierce.
+ */
+function decayHeyaRivalryPairs(
+  heyaRivalryPairs: RivalriesState["heyaRivalryPairs"] | undefined
+): NonNullable<RivalriesState["heyaRivalryPairs"]> {
+  const next: NonNullable<RivalriesState["heyaRivalryPairs"]> = {};
+  for (const [hKey, hPair] of Object.entries(heyaRivalryPairs ?? {})) {
+    const cooled = clamp(hPair.heat - HEYA_HEAT_WEEKLY_DECAY, 0, MAX_RIVALRY_HEAT);
+    // heat-0 pairs cull — dead entries never accumulate unbounded.
+    if (cooled > 0) next[hKey] = { ...hPair, heat: cooled };
+  }
+  return next;
+}
 
 export function phase01_week_rivalries(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_rivalries");
@@ -78,10 +102,15 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
       nextPairs[key] = nextPair;
     }
 
+    const nextHeyaPairs = decayHeyaRivalryPairs(
+      world.narrative.rivalriesState.heyaRivalryPairs
+    );
+
     builder.updateNarrative({
       rivalriesState: {
         ...world.narrative.rivalriesState,
         pairs: nextPairs,
+        heyaRivalryPairs: nextHeyaPairs,
       },
     });
   }

@@ -241,6 +241,11 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
             },
             "legacyTier": "emerging",
             "oyakataId": "oyakata_promoted_r-sec",
+            "legacyModifier": {
+              "bashoRemaining": 3,
+              "staffLoyaltyInertia": 0.3333333333333333,
+              "culturalMomentum": 0.4
+            },
             "consecutiveUnderperformanceBasho": 0
           }
         ]
@@ -527,12 +532,17 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
               "focusBias": "balanced",
               "intensityBias": "moderate",
               "recruitmentBias": "domestic",
-              "targetFocusBias": "balanced",
+              "targetFocusBias": "technique",
               "targetIntensityBias": "moderate",
               "transitionProgress": 0
             },
             "legacyTier": "emerging",
             "oyakataId": "oyakata_promoted_r-mak",
+            "legacyModifier": {
+              "bashoRemaining": 3,
+              "staffLoyaltyInertia": 0.3333333333333333,
+              "culturalMomentum": 0.4
+            },
             "consecutiveUnderperformanceBasho": 0
           }
         ]

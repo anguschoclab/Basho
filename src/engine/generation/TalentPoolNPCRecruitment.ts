@@ -27,6 +27,11 @@ import {
   NPC_ATTENTION_PORTFOLIO_CAP,
   NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT,
 } from "@/constants/engine/recruitment";
+import {
+  META_FOREIGN_STYLE_BID_WEIGHT,
+  META_SCOUTING_TARGET_FIT_BONUS,
+} from "@/constants/engine/cognition";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { topRivalHeyaId } from "@/engine/narrative/rivalry/rivalriesState";
 
 /**
@@ -251,6 +256,16 @@ export function rankAttentionPortfolio(
   noiseSpread?: number
 ): TalentCandidate[] {
   const spread = noiseSpread ?? scoutNoiseSpreadForHeya(world, heya.id);
+  // L5 meta-lever 1/7 — scouting style targets: a committed posture steers
+  // the attention portfolio toward candidates of the target family — the
+  // scoutingBoost resurrection made concrete. Attention is scouting-channel
+  // behavior: which candidates the stable examines closely, distinct from
+  // the bid-multiplier channel.
+  const oya = heya.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
+  const scoutingTarget = metaLeverDirectives(
+    oya?.memory?.metaAdaptation?.committedPosture,
+    oya?.memory?.metaAdaptation?.committedFamily
+  ).scoutingTargetFamily;
   const scored = candidates.map((c) => {
     const perceived = perceivedTalentSeed(world, heya.id, c, spread);
     let fit = 1;
@@ -260,6 +275,13 @@ export function rankAttentionPortfolio(
     if (c.dualCitizen) fit += DUAL_CITIZEN_BID_PREFERENCE;
     if (candidateConsumesForeignSlot(c) && heya.hadForeigner) {
       fit += FOREIGN_PIPELINE_BONUS_MULT - 1;
+    }
+    if (scoutingTarget) {
+      const fp = c.combatProfile?.familyPreferences;
+      if (fp) {
+        const dominant = (Object.entries(fp) as [string, number][]).sort((a, b) => b[1] - a[1])[0];
+        if (dominant && dominant[0] === scoutingTarget) fit += META_SCOUTING_TARGET_FIT_BONUS;
+      }
     }
     return { c, score: perceived * fit };
   });
@@ -489,6 +511,30 @@ function computeNpcBid(
       const dominant = (Object.entries(fp) as [string, number][]).sort((a, b) => b[1] - a[1])[0];
       if (dominant && dominant[0] === bidPolicy.familyBias.family) {
         bidAmount = Math.round(bidAmount * (1 + bidPolicy.familyBias.weight));
+      }
+    }
+  }
+  // C11.5 — heated-rivalry counter-style distortion, stacking multiplicatively
+  // with the meta family bias when both match (documented composition).
+  if (bidPolicy?.rivalryCounterBias) {
+    const fp = candidate.combatProfile?.familyPreferences;
+    if (fp) {
+      const dominant = (Object.entries(fp) as [string, number][]).sort((a, b) => b[1] - a[1])[0];
+      if (dominant && dominant[0] === bidPolicy.rivalryCounterBias.family) {
+        bidAmount = Math.round(bidAmount * (1 + bidPolicy.rivalryCounterBias.weight));
+      }
+    }
+  }
+  // L5 meta-lever 4 — foreign-slot usage strategy: foreign recruits whose
+  // style serves the committed posture draw an additional multiplier. This
+  // is the deliberate foreign-armament channel — distinct from the generic
+  // family bias because it is gated on slot consumption.
+  if (bidPolicy?.foreignStyleTarget && candidateConsumesForeignSlot(candidate)) {
+    const fp = candidate.combatProfile?.familyPreferences;
+    if (fp) {
+      const dominant = (Object.entries(fp) as [string, number][]).sort((a, b) => b[1] - a[1])[0];
+      if (dominant && dominant[0] === bidPolicy.foreignStyleTarget) {
+        bidAmount = Math.round(bidAmount * (1 + META_FOREIGN_STYLE_BID_WEIGHT));
       }
     }
   }

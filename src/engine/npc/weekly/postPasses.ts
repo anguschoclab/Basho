@@ -9,6 +9,34 @@ import {
 } from "@/constants/engine/npcStrategy";
 import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
 import { isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
+import { evaluateSuccessionAnticipation } from "@/engine/npc/succession/anticipation";
+
+/**
+ * L5 — succession anticipation at the weekly-decision layer: the heir
+ * candidate joins the development list so the chair has a successor ready.
+ * Pure addition — never displaces protect/push decisions (a protected or
+ * pushed heir is already receiving attention).
+ */
+export function applySuccessionAnticipation(
+  world: WorldState,
+  heyaId: string,
+  decision: NPCWeeklyDecision
+): void {
+  const anticipation = evaluateSuccessionAnticipation(world, heyaId);
+  if (!anticipation.developHeir || !anticipation.heirRikishiId) return;
+  const heirId = anticipation.heirRikishiId;
+  if (
+    decision.individualDevelops.includes(heirId) ||
+    decision.individualPushes.includes(heirId) ||
+    decision.individualProtects.includes(heirId)
+  ) {
+    return;
+  }
+  decision.individualDevelops = [...decision.individualDevelops, heirId];
+  decision.reasoning.push(
+    "[Succession] Heir development focus — the chair must have a successor."
+  );
+}
 
 /**
  * Adjusts NPC training pressure for rikishi approaching promotion thresholds.

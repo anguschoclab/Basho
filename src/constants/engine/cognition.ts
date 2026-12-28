@@ -420,6 +420,9 @@ export const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   scandal: 2,
   favor: 4,
   rivalry: 2,
+  // C11.4 — the canonical cooldown is the basho-scoped registration state;
+  // this memory cooldown only damps weekly re-execution spam after success.
+  torikumi_influence: 4,
   narrative: 4,
   staff: 8,
   staff_release: 8,
@@ -607,3 +610,16 @@ export const FAVOR_POLITICAL_CAPITAL_COST = 30;
 /** Political-capital debit for the sabotage channel — the exact
  *  monthly-stack cost, ported unchanged (L2 convergence). */
 export const SABOTAGE_POLITICAL_CAPITAL_COST = 30;
+
+/**
+ * L5 meta-lever 4 — foreign-slot usage strategy bid weight: foreign
+ * recruits whose dominant family matches the committed posture's target
+ * draw this bid multiplier bonus (×1.3).
+ */
+export const META_FOREIGN_STYLE_BID_WEIGHT = 0.3;
+/**
+ * L5 — scouting-target family fit bonus in the NPC attention portfolio:
+ * candidates of the committed posture target family rank measurably higher
+ * in scouting attention (additive fit, same scale as the youth bonuses).
+ */
+export const META_SCOUTING_TARGET_FIT_BONUS = 0.2;

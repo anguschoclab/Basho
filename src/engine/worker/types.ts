@@ -79,7 +79,17 @@ export type EngineCommand =
       heyaId: string;
       trainingState: import("@/engine/types/training").HeyaTrainingState;
     }
-  | { type: "REQUEST_POLITICAL_FAVOR"; heyaId: string; favorId: string }
+  | {
+      type: "REQUEST_POLITICAL_FAVOR";
+      heyaId: string;
+      favorId: string;
+      /** C11.4 — torikumi influence spec (matchmaking_avoid favor only). */
+      influenceSpec?: {
+        direction?: "attract" | "avoid";
+        targetHeyaId?: string;
+        boutsTotal?: number;
+      };
+    }
   | {
       type: "CHANGE_ICHIMON";
       heyaId: string;

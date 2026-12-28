@@ -12,6 +12,7 @@ import {
 } from "@/engine/npc/npcAIWorkers";
 import type { WeeklyContext } from "@/engine/npc/weekly/context";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
+import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 
 export interface WorkerProposals {
   trainingProposal: ReturnType<typeof spawnTrainingWorker>;
@@ -44,6 +45,24 @@ export function runWeeklyWorkers(
     trainingPhilosophy,
     yearsInCharge: oyakata?.yearsInCharge ?? 0,
     intensityDrift: trainingPhilosophy.intensityDrift ?? 0,
+    // L5 meta-lever 5 — the committed posture narrows focus allocation onto
+    // the committed family's stat track: push→power, speed→speed,
+    // belt→balance, trick→technique.
+    metaFocusOverride: (() => {
+      const directives = metaLeverDirectives(
+        oyakata?.memory?.metaAdaptation?.committedPosture,
+        oyakata?.memory?.metaAdaptation?.committedFamily
+      );
+      const fam = directives.focusFamilyBias?.family;
+      if (!fam) return undefined;
+      return fam === "push"
+        ? ("power" as const)
+        : fam === "speed"
+          ? ("speed" as const)
+          : fam === "belt"
+            ? ("balance" as const)
+            : ("technique" as const);
+    })(),
   };
   const trainingProposal = spawnTrainingWorker(trainingCtx);
   reasoning.push(...trainingProposal.reasoning);

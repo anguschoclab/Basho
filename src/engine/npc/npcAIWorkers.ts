@@ -44,6 +44,8 @@ export interface TrainingWorkerContext {
   trainingPhilosophy: TrainingPhilosophy;
   yearsInCharge: number;
   intensityDrift?: number;
+  /** L5 meta-lever 5 — committed-posture focus override (family-mapped). */
+  metaFocusOverride?: TrainingFocus;
 }
 
 export interface TrainingWorkerResult {
@@ -106,7 +108,9 @@ export function spawnTrainingWorker(ctx: TrainingWorkerContext): TrainingWorkerR
     ctx.perception,
     ctx.styleBias ?? "neutral",
     ctx.tradition,
-    ctx.philosophy
+    ctx.philosophy,
+    undefined,
+    ctx.metaFocusOverride
   );
   const recovery: RecoveryResult = decideRecovery(ctx.perception, ctx.welfareDiscipline);
 

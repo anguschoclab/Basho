@@ -140,8 +140,18 @@ export function onBoutResolved(
   // With an accumulator the hook writes key-level deltas (O(1)) and the day
   // loop flushes one merged copy at day end; without one the legacy
   // full-copy impact is preserved verbatim for non-batch callers.
-  const heyaAId = result.winnerHeyaId || "";
-  const heyaBId = result.loserHeyaId || "";
+  // L5 fix — winnerHeyaId/loserHeyaId on BoutResult were never populated by
+  // any bout-resolution path (the optional fields existed but no writer
+  // ever set them), so the heya-pair channel below never fired: heya-level
+  // rivalries could never form in the running game, and every consumer
+  // keyed on them (training harmony, torikumi favor, the C11 influence
+  // channel) read a permanently empty map. Derive the stables from the
+  // participant entities the hook already loads — same semantics the
+  // never-written fields intended.
+  const winnerR = result.winnerRikishiId === existing.aId ? rA : rB;
+  const loserR = result.winnerRikishiId === existing.aId ? rB : rA;
+  const heyaAId = winnerR?.heyaId || "";
+  const heyaBId = loserR?.heyaId || "";
 
   if (accumulator) {
     accumulator.pairs[key] = next;
@@ -156,7 +166,7 @@ export function onBoutResolved(
         hKey,
         sortedA,
         sortedB,
-        result.winnerHeyaId,
+        heyaAId, // the winner's stable — derived above, never the unwritten bout field
         !!result.isTitleStakes
       );
     }
@@ -180,7 +190,7 @@ export function onBoutResolved(
       hKey,
       sortedA,
       sortedB,
-      result.winnerHeyaId,
+      heyaAId, // the winner's stable — derived above, never the unwritten bout field
       !!result.isTitleStakes
     );
   }

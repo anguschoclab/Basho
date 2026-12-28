@@ -237,6 +237,18 @@ export interface NpcBidPolicy {
    * get their bid multiplied by (1 + weight).
    */
   familyBias?: { family: "push" | "belt" | "speed" | "trick"; weight: number };
+  /**
+   * C11.5 rivalry distortion: when a heya-level rivalry runs heated+,
+   * candidates whose style counters the RIVAL STABLE's dominant family get
+   * their bid multiplied by (1 + weight) — the ×1.3 counter-style utility.
+   */
+  rivalryCounterBias?: { family: "push" | "belt" | "speed" | "trick"; weight: number };
+  /**
+   * L5 meta-lever 4 — foreign-slot usage strategy: foreign recruits whose
+   * dominant family matches the committed posture's target draw a bid
+   * multiplier. Written weekly from the oyakata's committed adaptation.
+   */
+  foreignStyleTarget?: "push" | "belt" | "speed" | "trick";
 }
 
 /**

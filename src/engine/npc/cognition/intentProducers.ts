@@ -14,6 +14,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { ManagerialIntent } from "@/engine/npc/cognition/intents";
 import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
+import { TORIKUMI_INFLUENCE_COST_PER_BOUT } from "@/engine/matchmaking/torikumiInfluence";
 import type { TrainingIntensity } from "@/engine/types/training";
 import {
   INTENT_UTILITY,
@@ -162,6 +163,7 @@ export function produceActionIntents(
   intents.push(...financeIntents(world, heya, decisions, runwayBand));
   intents.push(...governanceIntents(heya, decisions));
   intents.push(...rivalryIntents(decisions));
+  intents.push(...torikumiInfluenceIntents(decisions));
   intents.push(...personnelIntents(decisions, runwayBand));
   intents.push(...transferIntents(decisions));
 
@@ -493,6 +495,35 @@ function rivalryIntents(decisions: AgentDecisions): ManagerialIntent[] {
     [decisions.rivalry.escalateRivalry ? "The rivalry demands pressure." : "The feud has run its course."]
   );
   intent.cooldownKey = "rivalry";
+  return [intent];
+}
+
+/**
+ * C11.4 — torikumi influence registration: a rivalry-domain portfolio intent
+ * with basho cooldown. Cost is exact — 8 political capital per requested
+ * bout — and the arbiter sees it as a resourceCost like any other.
+ */
+function torikumiInfluenceIntents(decisions: AgentDecisions): ManagerialIntent[] {
+  const reg = decisions.rivalry.influenceRegistration;
+  if (!reg) return [];
+  const targetRef =
+    reg.target.kind === "heya" ? `heya:${reg.target.heyaId}` : `pair:${reg.target.pairKey}`;
+  const cost = reg.boutsTotal * TORIKUMI_INFLUENCE_COST_PER_BOUT;
+  const intent = baseIntent(
+    "rivalry",
+    "influence_torikumi",
+    targetRef,
+    INTENT_UTILITY.rivalry_shift,
+    INTENT_URGENCY.rivalry_shift,
+    0,
+    [
+      reg.direction === "attract"
+        ? "The committee can be persuaded — let the bout happen."
+        : "The committee can be persuaded — keep them apart.",
+    ]
+  );
+  intent.resourceCosts = { politicalCapital: cost };
+  intent.cooldownKey = "torikumi_influence";
   return [intent];
 }
 
