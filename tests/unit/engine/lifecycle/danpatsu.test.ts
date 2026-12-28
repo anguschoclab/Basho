@@ -9,7 +9,8 @@
  */
 import { describe, it, expect } from "vitest";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
-import { fireDueDanpatsu } from "@/engine/lifecycle/danpatsu";
+import { fireDueDanpatsu, scheduleDanpatsuForRetiree } from "@/engine/lifecycle/danpatsu";
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { narrativeCodec } from "@/engine/persistence/codec/segments";
 import {
@@ -251,5 +252,48 @@ describe("W AB9 — codec round-trip", () => {
     expect(entry?.scheduledMonth).toBe(2);
     expect(entry?.prestige).toBe("ozeki");
     expect(entry?.rikishiId).toBe("r-1");
+  });
+});
+
+describe("W AB9 — segment-channel persistence regression (year-sim crash)", () => {
+  it("entries scheduled in separate batches BOTH survive — wholesale-replace semantics", () => {
+    // The narrative segment applies by one-level key merge: pendingDanpatsu
+    // is wholesale-replaced by every write. A scheduling write that carries
+    // only its own key silently destroys earlier entries — the exact defect
+    // the year-horizon determinism run exposed. Both writes must carry the
+    // full effective record.
+    const world = createWorldFixture({ year: 2032 });
+    const r1 = createRikishiFixture("r-one", { rank: "ozeki", division: "makuuchi" } as never);
+    const r2 = createRikishiFixture("r-two", { rank: "ozeki", division: "makuuchi" } as never);
+
+    const b1 = createImpactBuilder("test");
+    scheduleDanpatsuForRetiree(world, r1, b1);
+    const after1 = resolveImpacts(world, [b1.build()]);
+    expect(Object.keys(after1.narrative?.pendingDanpatsu ?? {})).toContain("r-one");
+
+    const b2 = createImpactBuilder("test");
+    scheduleDanpatsuForRetiree(after1, r2, b2);
+    const after2 = resolveImpacts(after1, [b2.build()]);
+    const keys = Object.keys(after2.narrative?.pendingDanpatsu ?? {});
+    expect(keys).toContain("r-one");
+    expect(keys).toContain("r-two");
+  });
+
+  it("firing removes ONLY the due entries — survivors persist without tombstones", () => {
+    // Seed the record directly: one due entry, one future entry.
+    const world = createWorldFixture({ year: 2032, week: 10 });
+    world.narrative = {
+      ...(world.narrative ?? {}),
+      pendingDanpatsu: {
+        "r-due": { rikishiId: "r-due", scheduledYear: 2030, scheduledMonth: 1, prestige: "ozeki" },
+        "r-later": { rikishiId: "r-later", scheduledYear: 2099, scheduledMonth: 1, prestige: "sekitori" },
+      },
+    } as never;
+    const impact = fireDueDanpatsu(world);
+    const after = resolveImpacts(world, [impact]);
+    const record = after.narrative?.pendingDanpatsu ?? {};
+    expect(Object.keys(record)).toEqual(["r-later"]);
+    // No undefined tombstones — the crash class itself.
+    for (const v of Object.values(record)) expect(v).toBeDefined();
   });
 });

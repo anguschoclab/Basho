@@ -60,8 +60,16 @@ export function scheduleDanpatsuForRetiree(
   const rng = rngForWorld(world, "lifecycle", `danpatsu_${rikishi.id}`);
   const civil = getWorldCivilDate(world);
   const target = offsetMonth(civil.year, civil.month, rng.int(2, 6));
+  // Wholesale read-modify-write: the narrative segment applies ONE level
+  // deep, so pendingDanpatsu is REPLACED by every write — a keys-only patch
+  // would silently destroy entries scheduled in earlier batches (the exact
+  // defect the year-horizon determinism run exposed). Within one builder,
+  // foldSegmentChannel's deep merge unions disjoint retiree keys across the
+  // batch, so multi-retirement phases still compose correctly.
+  const existing = world.narrative?.pendingDanpatsu ?? {};
   builder.updateNarrative({
     pendingDanpatsu: {
+      ...existing,
       [rikishi.id]: {
         rikishiId: rikishi.id,
         ...(rikishi.personId !== undefined ? { personId: rikishi.personId } : {}),
@@ -78,7 +86,10 @@ function dueEntries(world: WorldState) {
   const civil = getWorldCivilDate(world);
   const nowIndex = civil.year * 12 + (civil.month - 1);
   return Object.values(pending).filter(
-    (entry) => entry.scheduledYear * 12 + (entry.scheduledMonth - 1) <= nowIndex
+    (entry) =>
+      entry !== undefined &&
+      entry !== null &&
+      entry.scheduledYear * 12 + (entry.scheduledMonth - 1) <= nowIndex
   );
 }
 
@@ -149,13 +160,18 @@ export function fireDueDanpatsu(world: WorldState): StateImpact {
       );
     }
 
-    // Clear the entry — explicit undefined is the only deletion that
-    // survives deep-merge composition. The channel type is the populated
-    // Record, so the deletion patch needs a documented narrow cast.
-    const clearPatch = { [entry.rikishiId]: undefined } as unknown as NonNullable<
-      WorldState["narrative"]["pendingDanpatsu"]
-    >;
-    builder.updateNarrative({ pendingDanpatsu: clearPatch });
   }
+
+  // Wholesale replacement carries deletion implicitly: write the survivors
+  // only. No undefined tombstones — they literally persist through the
+  // shallow apply and crash the next scan (the year-sim defect).
+  const firedIds = new Set(sorted.map((e) => e.rikishiId));
+  const survivors: NonNullable<WorldState["narrative"]["pendingDanpatsu"]> = {};
+  for (const [key, value] of Object.entries(world.narrative?.pendingDanpatsu ?? {})) {
+    if (value !== undefined && value !== null && !firedIds.has(key)) {
+      survivors[key] = value;
+    }
+  }
+  builder.updateNarrative({ pendingDanpatsu: survivors });
   return builder.build();
 }
