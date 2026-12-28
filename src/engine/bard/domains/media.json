@@ -374,6 +374,16 @@
       "The danpatsu-shiki for %SHIKONA% was held this week, family and stablemates taking their turns with the scissors."
     ]
   },
+  "yokozuna_belt": {
+    "renewal": [
+      "The white tsuna has been rewoven for %SHIKONA% — stablemates took up the strands in the belt-making ceremony ahead of the Tokyo basho.",
+      "Fresh hemp for the grand champion: %SHIKONA%'s new belt was woven at the stable this week, as it is before every Tokyo tournament."
+    ],
+    "unveiling": [
+      "%SHIKONA%'s first belt as yokozuna was unveiled before the Tokyo basho — the white tsuna, hand-woven by his stablemates, carried into the ring for the first time.",
+      "A new belt for a new era — %SHIKONA% unveils the tsuna of a yokozuna at Kokugikan for the first time."
+    ]
+  },
   "marriage": {
     "announcement": [
       "%SHIKONA% announced his engagement today — the %HEYA% stable confirmed the news with a smile.",

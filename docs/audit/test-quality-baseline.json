@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1497
+    "fileCount": 1498
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 101,
+    "assertionNever": 103,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 0,
     "toBeDefined": 43,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21180,
+    "expectCalls": 21195,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -20728,6 +20728,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/media/yokozunaBelt.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 2,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 15,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/meta/eraDrift.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -34460,5 +34483,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-27T23:48:56.702Z"
+  "generatedAt": "2026-12-28T00:01:38.267Z"
 }

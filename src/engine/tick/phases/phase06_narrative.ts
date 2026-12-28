@@ -17,8 +17,10 @@
 
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { fireDueDanpatsu } from "@/engine/lifecycle/danpatsu";
+import { emitYokozunaBeltCoverage } from "@/engine/media/yokozunaBelt";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { CrisisService } from "@/engine/narrative/CrisisService";
@@ -55,11 +57,17 @@ export function phase06_narrative(world: WorldState): StateImpact {
   // the overwhelmingly common case — the phase attribution is preserved
   // rather than degenerating to "merged".
   const danpatsuImpact = fireDueDanpatsu(world);
-  const danpatsuActive =
-    (danpatsuImpact.events?.length ?? 0) > 0 ||
-    danpatsuImpact.narrativeUpdates !== undefined;
+  // W AB12 — yokozuna belt coverage fires on the single weekly tick inside
+  // every pre_basho window (the phase spans exactly 7 days, so the
+  // continuous weekly cadence lands exactly once — no dedupe state).
+  const beltBuilder = createImpactBuilder("yokozunaBelt");
+  emitYokozunaBeltCoverage(world, beltBuilder);
+  const beltImpact = beltBuilder.build();
+  const mediaImpacts = [danpatsuImpact, beltImpact].filter(
+    (imp) => (imp.events?.length ?? 0) > 0 || imp.narrativeUpdates !== undefined
+  );
   const compose = (base: StateImpact): StateImpact =>
-    danpatsuActive ? mergeImpacts([base, danpatsuImpact]) : base;
+    mediaImpacts.length > 0 ? mergeImpacts([base, ...mediaImpacts]) : base;
   const deltas = world.transientContext?.deltas;
   if (!deltas) {
     return compose(builder.build());
@@ -135,63 +143,69 @@ export function phase06_narrative(world: WorldState): StateImpact {
   builder.merge(tickWeekEventChains(world));
 
   // ── Narrative Agent (player heya only) ──────────────────────────────────────
-  if (world.playerHeyaId && world.oyakata) {
-    const oyakata = getOyakataForHeya(world, world.playerHeyaId);
-    if (oyakata) {
-      const topRikishi = getHeyaRoster(world, world.playerHeyaId)
-        .filter((r) => isSekitoriDivision(r.division))
-        .slice(0, 3);
-      const { list: recentAchievements, subjects } = deriveRecentAchievements(world);
-      const narrativeResult = spawnNarrativeAgent({
-        oyakata,
-        topRikishi,
-        recentAchievements,
-        currentBashoPhase: world.cyclePhase,
-      });
-      if (narrativeResult.shouldTriggerEvent && narrativeResult.eventType) {
-        const mapEntry = narrativeEventMap[narrativeResult.eventType];
-        if (mapEntry) {
-          // Prefer the agent's roster pick; otherwise recover the real subject
-          // from the achievement's source data (yusho winner, kinboshi bout,
-          // retirement/deliberation event). Every mapped template requires
-          // %SHIKONA% (+ %HEYA%) — without a subject the event would render
-          // [MISSING: SHIKONA], so skip rather than emit a broken headline.
-          const subjectId =
-            narrativeResult.rikishiId ?? subjects[SUBJECT_BY_EVENT_TYPE[narrativeResult.eventType]];
-          const subject = subjectId ? getRikishiAnywhere(world, subjectId) : undefined;
-          const heya = getHeya(world, world.playerHeyaId);
-          if (!subject || !heya) return compose(builder.build());
-          const ctx: NarrativeContext = {
-            shikona: subject.shikona,
-            rikishiId: subject.id,
-            heya: heya.name,
-            heyaId: world.playerHeyaId,
-            SHIKONA: subject.shikona,
-            HEYA: heya.name,
-          };
-          const rng = rngForWorld(
-            world,
-            "narrative",
-            `event-${narrativeResult.eventType}-${world.week}`
-          );
-          const titleRes = BardEngine.resolve(rng, mapEntry.titlePath, ctx);
-          const summaryRes = BardEngine.resolve(rng, mapEntry.summaryPath, ctx);
-          builder.logEvent(
-            mapEntry.eventType,
-            "narrative",
-            { ...ctx, title: titleRes.text, summary: summaryRes.text },
-            {
-              rikishiId: narrativeResult.rikishiId,
-              heyaId: world.playerHeyaId,
-              importance: mapEntry.importance,
-            }
-          );
-        }
-      }
-    }
-  }
+  emitNarrativeAgentEvent(world, builder);
 
   return compose(builder.build());
+}
+
+/**
+ * Player-heya narrative-agent press events — extracted from the phase body
+ * to keep it under the function-length budget. The original early-return on
+ * an unresolvable subject was the phase's final section, so a plain skip
+ * here is behaviorally identical.
+ */
+function emitNarrativeAgentEvent(world: WorldState, builder: ImpactBuilder): void {
+  if (!world.playerHeyaId || !world.oyakata) return;
+  const oyakata = getOyakataForHeya(world, world.playerHeyaId);
+  if (!oyakata) return;
+  const topRikishi = getHeyaRoster(world, world.playerHeyaId)
+    .filter((r) => isSekitoriDivision(r.division))
+    .slice(0, 3);
+  const { list: recentAchievements, subjects } = deriveRecentAchievements(world);
+  const narrativeResult = spawnNarrativeAgent({
+    oyakata,
+    topRikishi,
+    recentAchievements,
+    currentBashoPhase: world.cyclePhase,
+  });
+  if (!narrativeResult.shouldTriggerEvent || !narrativeResult.eventType) return;
+  const mapEntry = narrativeEventMap[narrativeResult.eventType];
+  if (!mapEntry) return;
+  // Prefer the agent's roster pick; otherwise recover the real subject
+  // from the achievement's source data (yusho winner, kinboshi bout,
+  // retirement/deliberation event). Every mapped template requires
+  // %SHIKONA% (+ %HEYA%) — without a subject the event would render
+  // [MISSING: SHIKONA], so skip rather than emit a broken headline.
+  const subjectId =
+    narrativeResult.rikishiId ?? subjects[SUBJECT_BY_EVENT_TYPE[narrativeResult.eventType]];
+  const subject = subjectId ? getRikishiAnywhere(world, subjectId) : undefined;
+  const heya = getHeya(world, world.playerHeyaId);
+  if (!subject || !heya) return;
+  const ctx: NarrativeContext = {
+    shikona: subject.shikona,
+    rikishiId: subject.id,
+    heya: heya.name,
+    heyaId: world.playerHeyaId,
+    SHIKONA: subject.shikona,
+    HEYA: heya.name,
+  };
+  const rng = rngForWorld(
+    world,
+    "narrative",
+    `event-${narrativeResult.eventType}-${world.week}`
+  );
+  const titleRes = BardEngine.resolve(rng, mapEntry.titlePath, ctx);
+  const summaryRes = BardEngine.resolve(rng, mapEntry.summaryPath, ctx);
+  builder.logEvent(
+    mapEntry.eventType,
+    "narrative",
+    { ...ctx, title: titleRes.text, summary: summaryRes.text },
+    {
+      rikishiId: narrativeResult.rikishiId,
+      heyaId: world.playerHeyaId,
+      importance: mapEntry.importance,
+    }
+  );
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

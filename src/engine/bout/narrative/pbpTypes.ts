@@ -94,6 +94,7 @@ export type PbpTag =
   | "minor_illness"
   | "danpatsu"
   | "marriage_media"
+  | "yokozuna_belt"
   | "pledge"
   | "playoff"
   | "lower_division"
