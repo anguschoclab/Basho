@@ -81,7 +81,34 @@ jobs:
           "
 
       - name: Run mutation shard
-        run: bunx stryker run || echo "stryker exited $? — observe-only shard continues"
+        id: stryker
+        run: |
+          # Capture the exit code instead of swallowing it: observe-only means
+          # the JOB never fails on mutation results, but a refused/crashed run
+          # must stay distinguishable from refreshed coverage. The most common
+          # refusal is the dry run declining to mutate against a red test
+          # baseline — exactly when a green checkmark would be theater.
+          set +e
+          bunx stryker run
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ]; then
+            echo "stryker exited $code — observe-only shard continues"
+          fi
+
+      - name: Surface run status in the job summary
+        if: always()
+        run: |
+          if [ "${{ steps.stryker.outputs.exit_code }}" = "0" ]; then
+            echo "## Mutation coverage refreshed — ${{ steps.shard.outputs.shard }} shard" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## ⚠️ Mutation shard produced NO coverage — ${{ steps.shard.outputs.shard }} shard"
+              echo ""
+              echo "Stryker exited \`${{ steps.stryker.outputs.exit_code }}\` (or never ran). The most common cause is the dry run refusing to mutate against a red test baseline. **This green checkmark does not mean mutation coverage was refreshed** — inspect the run log before trusting the rotation."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Gate verdict (observe-only — never fails)
         env:
