@@ -1203,12 +1203,23 @@ passes nearly every bout. Levers: gate tightening, per-bout line caps, cap
 reduction — gameplay-texture decisions needing a product call, not pure
 retention policy.
 
-**R3 — basho ledger hot window** (500-cap binds at year 83; ~100k
-chars/entry from embedded full-PBP keyBouts; cold storage already archives
-the substrate at basho time): tighten `HISTORY_MAX_ENTRIES` to a year-scale
-window. Prerequisite noted in the audit: the one genuine deep consumer,
-`hofProjection`'s yusho-list scan, must be denormalized into HoF state at
-induction time first.
+**R3 — basho ledger hot window ✅ RESOLVED 2026-12-28** — shipped as
+`LEDGER_HOT_WINDOW_ENTRIES = 12` (two full basho years, double the deepest
+hot consumer read). The prerequisite turned out cheaper than forecast: no
+new denormalization was needed because the incrementally-maintained
+historyIndex already carries yusho/sanshō per-basho summaries verbatim —
+the three deep-scan consumers (hallOfFame processChampions/processTechnicians
+yearly induction counting, planOutcomes countYushoWins, hofProjection
+yushoList) were migrated from the windowed ledger to the persistent index,
+contract-tested red-first (4/4 reds: windowed-out yusho must still count).
+Cold storage verified to archive the full BashoResult substrate
+(`archiveAwards` per season with read-back), so the windowed tail loses
+nothing. Fixture repair followed the established pattern: pre-existing
+planOutcomes tests built ledger-only worlds that cannot exist in faithful
+play (every published basho is indexed); the makeWorld helper now mirrors
+the index in parallel. Autosim divergence documented: AutoSimService
+appends to the ledger without indexing — but neither migrated consumer
+runs in the bare autosim loop, so the divergence is inert.
 
 Cross-registered findings: **R5** oyakata.memory planHistory/decisionHistory
 unbounded (+200k chars/yr) — cognition-lane semantics, their call; **R6**

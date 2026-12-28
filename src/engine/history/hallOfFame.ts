@@ -15,7 +15,6 @@
 // =======================================================
 
 import type { WorldState } from "@/engine/types/world";
-import type { BashoResult } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import type { Rank } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -110,12 +109,14 @@ export function tryAddInductee(
 
 function processChampions(
   world: WorldState,
-  history: BashoResult[],
   hof: HallOfFameState,
   newInductees: HoFInductee[]
 ) {
+  // D27-R3 — read the incrementally-maintained history index, not the hot
+  // ledger window: the index carries every basho ever published (summary
+  // yusho copied verbatim at publish time) while the ledger is windowed.
   const yushoCounts = new Map<string, number>();
-  for (const br of history) {
+  for (const br of Object.values(world.history.historyIndex?.basho ?? {})) {
     if (br.yusho) {
       yushoCounts.set(br.yusho, (yushoCounts.get(br.yusho) || 0) + 1);
     }
@@ -149,12 +150,13 @@ function processIronMen(world: WorldState, hof: HallOfFameState, newInductees: H
 
 function processTechnicians(
   world: WorldState,
-  history: BashoResult[],
   hof: HallOfFameState,
   newInductees: HoFInductee[]
 ) {
+  // D27-R3 — same migration as processChampions: ginoSho arrays are copied
+  // verbatim into the persistent index summaries at publish time.
   const ginoCountsStats = new Map<string, number>();
-  for (const br of history) {
+  for (const br of Object.values(world.history.historyIndex?.basho ?? {})) {
     for (const id of br.ginoSho ?? []) {
       ginoCountsStats.set(id, (ginoCountsStats.get(id) || 0) + 1);
     }
@@ -181,12 +183,11 @@ export function processYearEndInduction(world: WorldState): HoFInductee[] {
 
   hof.lastProcessedYear = world.year;
 
-  const history: BashoResult[] = Array.isArray(world.history.ledger) ? world.history.ledger : [];
   const newInductees: HoFInductee[] = [];
 
-  processChampions(world, history, hof, newInductees);
+  processChampions(world, hof, newInductees);
   processIronMen(world, hof, newInductees);
-  processTechnicians(world, history, hof, newInductees);
+  processTechnicians(world, hof, newInductees);
 
   return newInductees;
 }

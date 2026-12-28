@@ -17,7 +17,7 @@ function makeAwardLogEntry(id: string): AwardLogEntry {
 }
 
 describe("History array bounding (B2.5)", () => {
-  it("bounds world.history to HISTORY_MAX_ENTRIES", () => {
+  it("bounds world.history to LEDGER_HOT_WINDOW_ENTRIES", () => {
     const history: BashoResult[] = [];
     for (let i = 0; i < 600; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
@@ -25,7 +25,7 @@ describe("History array bounding (B2.5)", () => {
     const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.ledger.length).toBeLessThanOrEqual(500);
+    expect(bounded.history.ledger.length).toBeLessThanOrEqual(12);
     // Most recent entries should be retained
     expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe("b599");
   });
@@ -43,16 +43,19 @@ describe("History array bounding (B2.5)", () => {
 
   it("does not truncate arrays under the cap", () => {
     const history: BashoResult[] = [];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 10; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
     }
     const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.ledger.length).toBe(100);
+    expect(bounded.history.ledger.length).toBe(10);
   });
 
   it("preserves most recent entries when truncating", () => {
+    // D27-R3 — the ledger hot window is LEDGER_HOT_WINDOW_ENTRIES (12 = two
+    // full basho years, double the deepest hot consumer read); the substrate
+    // of windowed-out entries is already in cold storage via archiveAwards.
     const history: BashoResult[] = [];
     for (let i = 0; i < 550; i++) {
       history.push(makeBashoResult(`b${i}`, 2020 + Math.floor(i / 6)));
@@ -60,10 +63,10 @@ describe("History array bounding (B2.5)", () => {
     const world = createWorldFixture({ history });
     const bounded = boundHistoryArrays(world);
 
-    // Should keep the last 500 entries
-    expect(bounded.history.ledger.length).toBe(500);
-    expect(bounded.history.ledger[0].id).toBe("b50");
-    expect(bounded.history.ledger[499].id).toBe("b549");
+    // Should keep the last 12 entries
+    expect(bounded.history.ledger.length).toBe(12);
+    expect(bounded.history.ledger[0].id).toBe("b538");
+    expect(bounded.history.ledger[11].id).toBe("b549");
   });
 
   it("returns world unchanged when arrays are small", () => {

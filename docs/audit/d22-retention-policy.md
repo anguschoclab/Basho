@@ -252,10 +252,12 @@ duplicates archived content. Consumer audit: nearly all readers take `ledger[len
 could be denormalized into the HoF state at induction time. Registered as workstream
 candidate with the denormalization prerequisite noted.
 
-**R4 — MatchResultLog per-rikishi history: bounded at career equilibrium, deprioritized.**
-Uncapped per-career but dropped at retirement summarization; consumers read aggregates
-already denormalized in `h2h` or the last-5 meetings window. Linear growth during the
-measurement window is the young-roster fill-in, not a true unbounded channel.
+**R4 — MatchResultLog per-rikishi history: bounded, deprioritized.** Hard-capped at a
+500-entry rolling window per rikishi (`RIKISHI_BOUT_HISTORY_MAX` ≈ 5.5 years of bouts —
+corrected here; the revisit initially misread it as uncapped) and dropped entirely at
+retirement summarization; consumers read aggregates already denormalized in `h2h` or
+the last-5 meetings window. Linear growth during the measurement window is the
+young-roster fill-in, not a true unbounded channel.
 
 **R5 — oyakata.memory planHistory/decisionHistory: minor unbounded, foreign-lane.**
 +200k chars/yr; observations are capped at 10 but plan/decision history arrays are not.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { worldCodec } from "@/engine/persistence/codec/worldCodec";
 import { NON_PERSISTED_WORLD_FIELDS } from "@/engine/types/save";
-import { boundHistoryArrays, HISTORY_MAX_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
+import { boundHistoryArrays, LEDGER_HOT_WINDOW_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture } from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -340,10 +340,10 @@ describe("L4.9: save/load integrity — field parity", () => {
 });
 
 describe("L4.9: save/load integrity — unbounded growth", () => {
-  it("boundHistoryArrays caps world.history to HISTORY_MAX_ENTRIES (production code)", () => {
+  it("boundHistoryArrays caps world.history to LEDGER_HOT_WINDOW_ENTRIES (production code)", () => {
     const world = makeMockWorld();
     world.history.ledger = [];
-    for (let i = 0; i < HISTORY_MAX_ENTRIES + 200; i++) {
+    for (let i = 0; i < LEDGER_HOT_WINDOW_ENTRIES + 200; i++) {
       world.history.ledger.push({
         id: `b${i}`,
         year: 2020 + Math.floor(i / 6),
@@ -357,16 +357,16 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
 
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.ledger.length).toBeLessThanOrEqual(HISTORY_MAX_ENTRIES);
+    expect(bounded.history.ledger.length).toBeLessThanOrEqual(LEDGER_HOT_WINDOW_ENTRIES);
     expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe(
-      `b${HISTORY_MAX_ENTRIES + 199}`
+      `b${LEDGER_HOT_WINDOW_ENTRIES + 199}`
     );
   });
 
   it("boundHistoryArrays is idempotent — serializing a bounded world round-trips correctly", () => {
     const world = makeMockWorld();
     world.history.ledger = [];
-    for (let i = 0; i < HISTORY_MAX_ENTRIES + 100; i++) {
+    for (let i = 0; i < LEDGER_HOT_WINDOW_ENTRIES + 100; i++) {
       world.history.ledger.push({
         id: `b${i}`,
         year: 2020 + Math.floor(i / 6),
@@ -382,7 +382,7 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
     const serialized = SerializationService.serializeWorld(bounded);
     const deserialized = SerializationService.deserializeWorld(serialized);
 
-    expect(deserialized.history.ledger.length).toBe(HISTORY_MAX_ENTRIES);
+    expect(deserialized.history.ledger.length).toBe(LEDGER_HOT_WINDOW_ENTRIES);
   });
 
   it("serialization handles large world without throwing", () => {

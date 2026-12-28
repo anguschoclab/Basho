@@ -26,12 +26,21 @@
  *
  * Usage: bun scripts/measure/probe-retention-decomposition.ts <years> <outfile>
  */
-import { heapStats } from "bun:jsc";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFaithful } from "../lib/faithfulAdvance";
 import { isDurableEvent } from "@/engine/events/events";
 import type { WorldState } from "@/engine/types/world";
+
+interface HeapStats {
+  heapSize: number;
+  heapCapacity: number;
+  extraMemorySize: number;
+  objectCount: number;
+  objectTypeCounts: Record<string, number>;
+}
+const heapStats = (process.getBuiltinModule("bun:jsc") as { heapStats: () => HeapStats }).heapStats;
+const bunGc = (globalThis as { Bun?: { gc: (force: boolean) => void } }).Bun?.gc;
 
 const years = Number(process.argv[2] ?? "4");
 const outPath = process.argv[3] ?? "scratch/measure/d22/retention-decomp.jsonl";
@@ -189,7 +198,7 @@ function censusPairs(world: WorldState): PairCensus {
 }
 
 function snapshot(world: WorldState, simWeek: number): void {
-  Bun.gc(true);
+  bunGc?.(true);
   const hs = heapStats();
   const counts = hs.objectTypeCounts as Record<string, number>;
   const segments = walkWorld(world);
@@ -210,8 +219,8 @@ function snapshot(world: WorldState, simWeek: number): void {
     tag: "quarterly",
     simWeek,
     rssMiB: Math.round(process.memoryUsage().rss / 1048576),
-    heapSizeMiB: Math.round((hs.heapSize as number) / 1048576),
-    heapCapacityMiB: Math.round((hs.heapCapacity as number) / 1048576),
+    heapSizeMiB: Math.round(hs.heapSize / 1048576),
+    heapCapacityMiB: Math.round(hs.heapCapacity / 1048576),
     heapStrings: counts.string ?? -1,
     heapObjects: counts.Object ?? -1,
     heapArrays: counts.Array ?? -1,

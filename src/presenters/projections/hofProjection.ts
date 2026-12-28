@@ -62,9 +62,14 @@ export function projectHOFUIDigest(world: WorldState): { inductees: UIHofInducte
       greatestFights.reverse();
     }
 
-    // Yusho list projection — single-pass collect
+    // Yusho list projection — single-pass collect over the persistent
+    // history index (D27-R3: complete for every published basho, unlike the
+    // windowed ledger); sorted chronologically as the ledger scan was.
     const yushoList: Array<{ year: number; bashoName: string }> = [];
-    for (const br of world.history.ledger) {
+    const summaries = Object.values(world.history.historyIndex?.basho ?? {}).sort(
+      (a, b) => a.year - b.year || a.bashoNumber - b.bashoNumber
+    );
+    for (const br of summaries) {
       if (br.yusho === ind.rikishiId) {
         yushoList.push({ year: br.year, bashoName: br.bashoName });
       }

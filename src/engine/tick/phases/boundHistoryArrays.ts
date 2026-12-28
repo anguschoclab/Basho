@@ -16,6 +16,18 @@ import type { WorldState } from "@/engine/types/world";
 export const HISTORY_MAX_ENTRIES = 500;
 
 /**
+ * D27-R3 — hot-window cap for the basho ledger specifically. The shared 500
+ * cap binds at year 83, decorative at any real horizon, while every hot
+ * consumer reads at most one year of depth (UI slice(-6); current-year
+ * filters; last-entry lookups) and career-depth consumers were migrated to
+ * the persistently complete historyIndex. Cold storage archives the full
+ * BashoResult substrate (keyBouts/PBP included) at basho time
+ * (`archiveAwards`), so the windowed tail loses nothing. 12 entries = two
+ * full years of basho — double the deepest hot read.
+ */
+export const LEDGER_HOT_WINDOW_ENTRIES = 12;
+
+/**
  * Maximum number of almanac snapshots to retain in world.almanacSnapshots.
  * One year = 6 bashos, so 6 snapshots ≈ one year of hot almanac data.
  * Older snapshots remain in cold storage (archiveBanzuke) for on-demand access.
@@ -36,7 +48,7 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   const councilHistoryLen = world.economy.rikishiCouncil?.history.length ?? 0;
 
   if (
-    historyLen <= HISTORY_MAX_ENTRIES &&
+    historyLen <= LEDGER_HOT_WINDOW_ENTRIES &&
     awardLogLen <= HISTORY_MAX_ENTRIES &&
     almanacLen <= ALMANAC_SNAPSHOTS_MAX &&
     governanceLen <= HISTORY_MAX_ENTRIES &&
@@ -49,8 +61,8 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   const updates: Partial<WorldState> = {};
   const historyUpdates: Partial<WorldState["history"]> = {};
 
-  if (historyLen > HISTORY_MAX_ENTRIES) {
-    historyUpdates.ledger = world.history.ledger.slice(historyLen - HISTORY_MAX_ENTRIES);
+  if (historyLen > LEDGER_HOT_WINDOW_ENTRIES) {
+    historyUpdates.ledger = world.history.ledger.slice(historyLen - LEDGER_HOT_WINDOW_ENTRIES);
   }
 
   if (awardLogLen > HISTORY_MAX_ENTRIES && world.history.awardLog) {

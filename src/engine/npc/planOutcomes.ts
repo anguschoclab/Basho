@@ -60,9 +60,12 @@ function maxRivalryHeat(world: WorldState, ids: Set<Id>): number {
 }
 
 function countYushoWins(world: WorldState, ids: Set<Id>): number {
+  // D27-R3 — read the persistent history index, not the windowed ledger:
+  // yusho summaries are copied verbatim at publish time and the index is
+  // complete for every basho ever published in a faithful world.
   let wins = 0;
-  for (const basho of world.history.ledger ?? []) {
-    if (ids.has(basho.yusho)) wins++;
+  for (const basho of Object.values(world.history.historyIndex?.basho ?? {})) {
+    if (basho.yusho && ids.has(basho.yusho)) wins++;
   }
   return wins;
 }

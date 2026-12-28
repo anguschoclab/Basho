@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createRikishiFixture, createHeyaFixture, createWorldFixture, createBashoFixture, mockBashoResult } from "@tests/helpers/utils/factoryCore";
 import { evaluatePlanOutcome, computePlanBaseline } from "@/engine/npc/planOutcomes";
+import { createEmptyHistoryIndex, makeBashoKey } from "@/engine/history/historyIndex";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { AIPlan } from "@/engine/npc/types";
 import type { WorldState } from "@/engine/types/world";
@@ -60,10 +61,33 @@ function makeWorld(opts: WorldOpts = {}): WorldState {
     ...opts.heyaOverrides,
   });
   const basho = opts.standings ? createBashoFixture({ standings: opts.standings }) : undefined;
+  // Production semantics: every published basho is indexed at publish time,
+  // so the history index carries whatever the ledger carries. Fixtures that
+  // populate the ledger must populate the parallel index or they describe a
+  // world that cannot exist in faithful play.
+  const historyIndex = createEmptyHistoryIndex();
+  for (const br of opts.history ?? []) {
+    const key = makeBashoKey(br.year, br.bashoNumber);
+    historyIndex.basho[key] = {
+      bashoKey: key,
+      year: br.year,
+      bashoNumber: br.bashoNumber,
+      bashoName: br.bashoName,
+      yusho: br.yusho,
+      junYusho: br.junYusho,
+      ginoSho: br.ginoSho,
+      kantosho: br.kantosho,
+      shukunsho: br.shukunsho,
+      hasBanzukeSnapshot: false,
+      sortKey: `${br.year}-${br.bashoNumber}`,
+    };
+    historyIndex.bashoKeys.push(key);
+  }
   return createWorldFixture({
     rikishi,
     heyas: new Map([["heya-a", heya]]),
     history: opts.history ?? [],
+    historyIndex,
     rivalriesState: opts.rivalriesState,
     currentBasho: basho,
   });
