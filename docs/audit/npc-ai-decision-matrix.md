@@ -45,19 +45,19 @@
 | `rivalHeyaMap` spite targeting | maps every heya to vacancy-batch targets[0]/[1] | literally meaningless rival context | **DONE (L4A)** — synthetic map deleted; real heya-rivalry pairs via `rivalriesState` |
 | Scouting missions | player-only canonical path; `npcScoutingPriorities` write-only | dead channel confirmed | **DONE (L4A)** — canonical `sendScout` dispatch + coverage-band cognition; write-only channel extinct |
 | Foreign-slot pursuit | well-developed policy — quirks canonized in the generation pool at L1 but behaviorally dead (no consumer) | quirk reachability | **DONE (L4A)** — `sleeper_scout`/`regional_loyalist`/`prospect_hoarder` consumed in mission cognition; blocking quirks bar foreign bids/missions |
-| Transfer market | `transferListed` flag written on grant, zero consumers | dead-end confirmed | kernel-target — full market (C10, L4B signoff gate) |
+| Transfer market | canonical market state machine, both directions | dead-end confirmed | **DONE (L4B)** — full market: interest caps, year caps, same-batch composition, effective-view revalidation |
 
 ## Rivalry, governance, crisis
 
 | Decision family | Current architecture | Validated defect | Target status |
 |---|---|---|---|
-| Rivalry agent input | league-wide unfiltered pair table per heya | pairs usually don't involve the heya at all | kernel-target — scoped portfolio (C11) |
-| Rivalry execution | ignores agent's chosen pair; shifts hottest heya-level pair | reasoning/execution decoupled | kernel-target |
-| `targetRivalForMatchmaking` | mixes pair keys and raw heya ids in one array | type confusion confirmed; no torikumi consumer exists | kernel-target — typed channel + legal influence only |
+| Rivalry agent input | heya-involving pairs scoped exactly once in the assessment layer | pairs usually don't involve the heya at all | **DONE (L5)** — fixture-pinned exact input sizing; agents never re-filter |
+| Rivalry execution | typed `RivalryTarget` union end-to-end agent→decisions→execution | reasoning/execution decoupled | **DONE (L5)** — execution shifts exactly the addressed target; invalid targets count as confusion telemetry |
+| `targetRivalForMatchmaking` | abolished — replaced by the C11.4 torikumi influence channel | type confusion confirmed; no torikumi consumer exists | **DONE (L5)** — legal-reordering-only influence, exact 8-capital/bout cost, pairing invariants 541/541, zero confusion measured |
 | Crisis response | archetype/persona tables, executes real impact generators | functional but not portfolio reasoning; mood tables dead (no mood movement) | kernel-target |
 | Insolvency rescue | bridge grant + faction appeal + sponsor drive injections | free cash, no obligation entities; parity-relevant | kernel-target — obligation-modeled (C12) |
 | `seek_pardon` crisis response | costs rep/capital, never addresses cash insolvency | non-causal response confirmed | kernel-target — governance-relief only |
-| Political favors | execution exists | not integrated as unified capital portfolio | kernel-target (L5) |
+| Political favors | unified political-capital portfolio across favors/pardons/influence/elections | not integrated as unified capital portfolio | **DONE (L5)** — exact-cost influence registration incl. player parity channel |
 
 ## Memory, mood, meta, succession
 
@@ -67,9 +67,9 @@
 | Observations | written, importance-capped at 10 | zero decision consumers | kernel-target — consume or delete per C8 |
 | Plan outcome feedback | baseline vs current aggregate metrics | correlational — execution failure indistinguishable from bad plan | kernel-target — action-level attribution (C7) |
 | Opponent tactic models | per-rikishi family/tactic counts feeding bout prep | **the one working causal-learning channel** | keep — reuse pattern |
-| Meta adaptation | canon-compliant lag/confirmation, posture commits | only 3 of 6 canon levers influenced; gambler re-rolls posture weekly | kernel-target — all six levers + commitment windows (L5) |
+| Meta adaptation | all six canon levers through the single derivation point; commitment windows hold | only 3 of 6 canon levers influenced; gambler re-rolls posture weekly | **DONE (L5)** — flip-flop defect fixed; lever diversity measured in probe |
 | Succession inheritance | partial canon logic in old 0–100 scale; hardcoded `traditionalist` archetype | foreign-career inheritance missing; scale wrong | kernel-target — C1b exact contract |
-| Legacy modifier | plan-family bias only, 3 basho | staff-loyalty + cultural-momentum canon effects missing | kernel-target (C1b/L5) |
+| Legacy modifier | canon §16.4 exact: inertia clamp + champion threshold; consumers wired | staff-loyalty + cultural-momentum canon effects missing | **DONE (L5)** — staff-continuity shield + philosophy drift-resistance ladder; predecessor-instead-of-successor defect fixed |
 
 ## Surfacing & player parity
 
