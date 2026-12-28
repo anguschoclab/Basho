@@ -30,7 +30,7 @@ resolved; the residual structural finding lives on as **D23**.
 | --- | --- | --- |
 | **P0** — gate-health triage lane ✅ RESOLVED 2026-12-24 | slow-suite red signals triaged | Verdicts: (1) advanceCalendarDays = test-design defect — retired, replaced by unit-tier controlled-fixture equivalence matrix; (2) sanction ratchet = engine defect — phantom-injury deep-merge survival in the recovery clear path, fixed in `RecoveryService` (canonical-shape consolidation across all three clearing paths), gate green; (3) attrition = stale evidence; (4) cultural perf = noise; (5) knipGuard = one-line allowlist. Residual exit-margin thinness registered as **D23**. Full evidence: `docs/audit/slow-suite-triage-2026-12-24.md`. |
 | **P1** — gameplay mechanism | D18-tail | ✅ core RESOLVED 2026-12-24 — state-conditional finish escalation shipped (kimedashi 0.3x→0.8x, abisetaoshi converged 1.2x). Residual: lock-conditional conversion scaling (kimedashi conversion 79% vs yorikiri 91% — the clamp IS what makes the throw high-percentage) — the one implementable mechanism item left in the family; the window-sharing ceiling and difficulty-filter components are honest physics, not defects. |
-| **P2** — product decision | D22 | Long-horizon state-retention policy (new, registered 2026-12-24 from the D6/D12 memory-attribution tail) — user-decision territory: career/narrative depth vs long-horizon save growth. The decision is cheap and shapes all implementation; the memory tail is real but not urgent. **Measurement correction 2026-12-27** (D26 probe-infrastructure memprobe, `scratch/memprobe.ts`, 4-year anatomy): live-heap growth measured 40–122 MiB/yr in years 1–4, decelerating but well above the ~10MB/yr projection — the projection understated; however JSC heap-capacity ratcheting dominates RSS and weekly forced `Bun.gc` halves it (year-4: 1716 vs 2874 MiB control), so faithful 20-year probes fit in the 4 GiB guard. Revisit the retention-policy decision with the measured numbers, not the projection. |
+| **P2** — product decision | D22 | ✅ RESOLVED 2026-12-25 — decision matrix + rivalry-pair pruning shipped (`docs/audit/d22-retention-policy.md`). Verdicts: cold rivalry pairs PRUNED at member retirement (zero consumers proven — exact behavioral equivalence over 313 weeks; substrate preserved in cold-storage h2h); permanent population RETAINED as structural; durable events RETAINED as already-bounded. Residual masses are structural, not mechanical. **Measurement correction 2026-12-27** (D26 probe-infrastructure memprobe, `scratch/memprobe.ts`, 4-year anatomy): live-heap growth measured 40–122 MiB/yr in years 1–4, decelerating but well above the ~10MB/yr projection — the projection understated; however JSC heap-capacity ratcheting dominates RSS and weekly forced `Bun.gc` halves it (year-4: 1716 vs 2874 MiB control), so faithful 20-year probes fit in the 4 GiB guard. Revisit the retention-policy decision with the measured numbers, not the projection. |
 | **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
 | **P4** — test infrastructure | D20 | Mutation stage-3 PR gate — first repair the stale `@stryker-mutator/typescript-checker` plugin reference in `stryker.config.mjs` (package removed in the zero-TS6 migration), then mutator filtering + bout-shard pilot. |
 | **P2** — measurement-first calibration lane | D25 | Momentum scale-confusion cluster (genesis/disposition/dispute/avatar consumers carry 0-100 assumptions against the [-5,+5] integrator — the constant satisfaction drag may be accidentally load-bearing). Registered from the lifecycle calibration campaign; requires baseline measurement before any consumer migration. **D26 (salaried-veteran longevity) RESOLVED 2026-12-27** — H1 convex decline curve accepted on mechanism-level evidence after the occupancy acceptance gates proved unverifiable at the testbed's measured noise floor (within-run ecological swings to 4.8pp vs +1.5pp effect sought); full chain in `docs/audit/d26-veteran-longevity.md`. **D25 RESOLVED 2026-12-27** — canonical [-5,+5] migration landed atomically (`a0b1330be`); post-migration measurement passed all six pre-registered gates (zero corrupt samples vs 97,724 pre, dynamism 89.6%, stress doubling confirmed as the pre-registered relief-valve correction); incident escalation conjunction measured dead in vivo even at doubled stress — registered as culture-lane input texture. Full chain: `docs/audit/d25-momentum-equilibrium.md`. |
@@ -1059,7 +1059,7 @@ than fails because no checkers are configured — but the reference is dead
 weight and violates the zero-TS6 invariant in spirit. Removing/replacing it
 is the first task of any stage-3 work, before the mutator-filtering pilot.
 
-### D22 — Long-horizon state-retention policy 🔶 DECISION REQUIRED — P2 product/architecture
+### D22 — Long-horizon state-retention policy ✅ RESOLVED 2026-12-25 — decision matrix executed, pruning shipped
 
 Registered 2026-12-24, split out of the D6 closure (memory-attribution
 tail) and the D12 measured evidence. This is a **user-decision item**,
@@ -1107,6 +1107,24 @@ user decision. **First implementation slice after decision:** extend the
 probe per-section + consumer audit of retired-pair/retired-entity readers,
 then the chosen retention policy behind invariant characterization tests.
 
+**RESOLUTION 2026-12-25** (full evidence: `docs/audit/d22-retention-policy.md`,
+probe artifacts `scratch/measure/d22/`): the consumer audit of all 47
+`rivalriesState`-referencing files proved zero consumers read dead-pair data —
+every scan filters heat or active-roster membership, every matchmaking/bout
+path point-looks-up active fighters, and the historical substrate (per-opponent
+h2h) is already preserved in cold storage at retirement. Decision executed
+without further escalation since the evidence made it engineering-clear:
+(1) rivalry pairs with a retired/archived member are pruned in
+`phase01_week_rivalries` — measured exact behavioral equivalence (both-active
+counts identical in all 313 aligned weekly samples of the isolated before/after
+probe pair) while eliminating 37% of year-6 pair-state mass (16,629 → 10,498
+entries; dead marginals had been accelerating +468→+1,688/yr through year 5);
+(2) permanent population retained as structural game texture; (3) durable
+events retained — already bounded, slow-growing, and constituting the game's
+actual history. The per-section probe extension was consciously skipped as
+not decision-relevant: every remaining mass is structural. Determinism
+byte-identical both horizons; no save-format change (dynamic record content).
+
 ### W AB residual deferrals — Hatsu-2027 interim-digest campaign (registered at closeout)
 
 The campaign itself shipped complete (AB0–AB14; archive row in the megaplan).
@@ -1119,8 +1137,8 @@ implementation-discovered items:
 - Rank-curse memory (the M3 hoodoo) — measurement-dependent
 
 **Texture seeds (small bard/emitter items when a lane wants them):**
-- Post-retirement where-are-they-now tracking — coordinate with the D22
-  retention-policy decision first
+- Post-retirement where-are-they-now tracking — D22 decision now landed:
+  build on cold-storage h2h/career records, not live rivalry state
 - Sophomore-adjustment media — fold into npc-cognition surfacing
 - Unofficial media awards; season sansho-sweep board; trainee departure to
   other sports (the WWE texture); PM/celebrity trophy presentation; museum

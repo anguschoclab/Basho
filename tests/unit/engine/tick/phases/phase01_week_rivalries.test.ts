@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { phase01_week_rivalries } from "@/engine/tick/phases/phase01_week_rivalries";
-import { createWorldFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
+import { createWorldFixture, createRikishiFixture, mockEngineEvent } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
   RIVALRY_DECAY_RATES,
@@ -48,6 +48,10 @@ describe("phase01_week_rivalries", () => {
     it("decays heat, closeness, and spite for a recently met pair (SHORT_TERM)", () => {
       const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 10, currentDay: 1 };
+      world.rikishi = new Map([
+        ["id1", createRikishiFixture("id1")],
+        ["id2", createRikishiFixture("id2")],
+      ]);
       world.narrative.rivalriesState = {
         version: "1.0.0",
         pairs: {
@@ -76,6 +80,10 @@ describe("phase01_week_rivalries", () => {
     it("applies MEDIUM_TERM and LONG_TERM decay rates and clamps to zero", () => {
       const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
+      world.rikishi = new Map([
+        ["id1", createRikishiFixture("id1")],
+        ["id2", createRikishiFixture("id2")],
+      ]);
       world.narrative.rivalriesState = {
         version: "1.0.0",
         pairs: {
@@ -115,6 +123,10 @@ describe("phase01_week_rivalries", () => {
     it("skips decay for cold pairs", () => {
       const world = createWorldFixture();
       world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
+      world.rikishi = new Map([
+        ["id1", createRikishiFixture("id1")],
+        ["id2", createRikishiFixture("id2")],
+      ]);
 
       const heatThreshold = RIVALRY_PRUNING.MIN_HEAT;
       const meetingThreshold = RIVALRY_PRUNING.MIN_MEETINGS;
@@ -210,5 +222,131 @@ describe("phase01_week_rivalries", () => {
       expect(nextLog.map((e) => e.id)).toContain("old3");
       expect(nextLog.map((e) => e.id)).toContain("recent1");
     });
+  });
+});
+
+describe("retired-member pair pruning (D22)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  function worldWithRikishi(
+    entries: Array<{ id: string; isRetired?: boolean }>
+  ): ReturnType<typeof createWorldFixture> {
+    const world = createWorldFixture();
+    world.calendar = { month: 1, currentWeek: 30, currentDay: 1 };
+    world.rikishi = new Map();
+    for (const e of entries) {
+      world.rikishi.set(e.id, createRikishiFixture(e.id, { isRetired: e.isRetired ?? false }));
+    }
+    return world;
+  }
+
+  it("culls a pair when one member is retired, even with high meetings and heat", () => {
+    const world = worldWithRikishi([
+      { id: "id1", isRetired: true },
+      { id: "id2" },
+    ]);
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {
+        legendary: rivalryPair({
+          aId: "id1",
+          bId: "id2",
+          heat: 95,
+          meetings: 40, // far above the cull floor — the legacy triple-condition never culls this
+          lastMetWeek: 29, // met last week — zero decay tail elapsed
+        }),
+      },
+    };
+
+    const impact = phase01_week_rivalries(world);
+    const nextWorld = resolveImpacts(world, [impact]);
+
+    expect(
+      assertDefined(nextWorld.narrative.rivalriesState).pairs["legendary"]
+    ).toBeUndefined();
+  });
+
+  it("culls a pair when one member is absent from the active rikishi population", () => {
+    const world = worldWithRikishi([{ id: "id2" }]); // id1 already summarized out
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {
+        archived: rivalryPair({
+          aId: "id1",
+          bId: "id2",
+          heat: 80,
+          meetings: 25,
+          lastMetWeek: 20,
+        }),
+      },
+    };
+
+    const impact = phase01_week_rivalries(world);
+    const nextWorld = resolveImpacts(world, [impact]);
+
+    expect(
+      assertDefined(nextWorld.narrative.rivalriesState).pairs["archived"]
+    ).toBeUndefined();
+  });
+
+  it("keeps a pair when both members are active, even at high meetings", () => {
+    const world = worldWithRikishi([{ id: "id1" }, { id: "id2" }]);
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {
+        active_rivalry: rivalryPair({
+          aId: "id1",
+          bId: "id2",
+          heat: 90,
+          meetings: 30,
+          lastMetWeek: 29,
+        }),
+      },
+    };
+
+    const impact = phase01_week_rivalries(world);
+    const nextWorld = resolveImpacts(world, [impact]);
+
+    const pair = assertDefined(nextWorld.narrative.rivalriesState).pairs["active_rivalry"];
+    expect(pair).toBeDefined();
+    expect(pair.meetings).toBe(30);
+  });
+
+  it("keeps the surviving pairs' decay arithmetic unchanged when a sibling is culled", () => {
+    const world = worldWithRikishi([
+      { id: "id1", isRetired: true },
+      { id: "id2" },
+      { id: "id3" },
+      { id: "id4" },
+    ]);
+    world.narrative.rivalriesState = {
+      version: "1.0.0",
+      pairs: {
+        culled: rivalryPair({
+          aId: "id1",
+          bId: "id2",
+          heat: 90,
+          meetings: 30,
+          lastMetWeek: 29,
+        }),
+        surviving: rivalryPair({
+          key: "id3|id4",
+          aId: "id3",
+          bId: "id4",
+          heat: 50,
+          meetings: 6,
+          lastMetWeek: 28, // 2 weeks ago -> SHORT_TERM decay
+        }),
+      },
+    };
+
+    const impact = phase01_week_rivalries(world);
+    const nextWorld = resolveImpacts(world, [impact]);
+
+    const pairs = assertDefined(nextWorld.narrative.rivalriesState).pairs;
+    expect(pairs["culled"]).toBeUndefined();
+    expect(pairs["surviving"].heat).toBe(50 - RIVALRY_DECAY_RATES.HEAT.SHORT);
   });
 });

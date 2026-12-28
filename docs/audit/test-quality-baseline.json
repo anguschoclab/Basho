@@ -21,9 +21,9 @@
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 50,
+    "toBeDefined": 51,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21293,
+    "expectCalls": 21299,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -27553,9 +27553,9 @@
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "invocationAnyMatcher": 0,
-      "toBeDefined": 0,
+      "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 20,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

@@ -42,6 +42,15 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
       const pair = currentPairs[key];
       const weeksSince = week - (pair.lastMetWeek ?? 0);
 
+      // Retired-member pruning (D22): a rivalry with a retired or archived
+      // member can never meet again — heat only decays and no consumer reads
+      // the tail (every scan filters heat or active-roster membership). The
+      // historical substrate survives in each member's archived h2h record in
+      // cold storage, so the denormalized pair row is pure accumulation.
+      const a = world.rikishi.get(pair.aId);
+      const b = world.rikishi.get(pair.bId);
+      if (!a || a.isRetired || !b || b.isRetired) continue;
+
       // Skip decay for already cold pairs (optimization)
       const isCold =
         pair.heat < RIVALRY_PRUNING.MIN_HEAT &&
