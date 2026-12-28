@@ -16,7 +16,9 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { PbpLine, PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import type { BashoName } from "@/engine/types/basho";
 import { rngForWorld } from "@/engine/core/rng";
+import { getBashoInfo } from "@/engine/calendar/calendar";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { getRikishi } from "@/engine/core/queries";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
@@ -162,7 +164,7 @@ export function emitInterimTexture(world: WorldState, builder: ImpactBuilder): v
   );
 }
 
-const TOKYO_BASHO = new Set(["hatsu", "natsu", "aki"]);
+
 /** Buddhist memorial cadence — the years stables actually observe. */
 const MEMORIAL_CADENCE_YEARS = new Set([1, 3, 7, 13]);
 /** Museum exhibitions honor the recently retired while memory is warm. */
@@ -200,7 +202,9 @@ export function emitTrophyPresentation(world: WorldState, builder: ImpactBuilder
   if (world.cyclePhase !== "post_basho") return;
   const latest = latestBashoAwards(world);
   const yusho = latest.find((e) => e.type === "yusho");
-  if (!yusho || !TOKYO_BASHO.has(yusho.bashoName)) return;
+  // Tokyo gating reads the canonical calendar metadata — hatsu/natsu/aki
+  // are the Kokugikan bashos where the full presentation ceremony happens.
+  if (!yusho || getBashoInfo(yusho.bashoName as BashoName)?.location !== "Tokyo") return;
   const winner = getRikishi(world, yusho.winnerId);
   if (!winner) return;
   const rng = rngForWorld(world, "media", `trophy_${world.year}_${world.week}`);
@@ -364,17 +368,14 @@ export function emitRevengeKeiko(world: WorldState, builder: ImpactBuilder): voi
   const candidates: Array<{ visitor: Rikishi; hostShikona: string }> = [];
   for (const report of reports) {
     for (const pairing of [...report.pairings].sort((a, b) => a.aId.localeCompare(b.aId))) {
-      for (const [visitorId, hostId] of [
-        [pairing.aId, pairing.bId],
-        [pairing.bId, pairing.aId],
-      ] as const) {
-        const visitor = getRikishi(world, visitorId);
-        const host = getRikishi(world, hostId);
-        if (!visitor || !host) continue;
-        const record = visitor.h2h?.[hostId];
-        if (!record || record.streak >= -1) continue;
-        candidates.push({ visitor, hostShikona: host.shikona });
-      }
+      // aId is always the visitor in degeiko reports — the revenge framing
+      // ("sought out") only fits the man who chose to travel.
+      const visitor = getRikishi(world, pairing.aId);
+      const host = getRikishi(world, pairing.bId);
+      if (!visitor || !host) continue;
+      const record = visitor.h2h?.[pairing.bId];
+      if (!record || record.streak >= -1) continue;
+      candidates.push({ visitor, hostShikona: host.shikona });
     }
   }
   if (candidates.length === 0) return;
