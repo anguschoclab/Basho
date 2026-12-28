@@ -1203,6 +1203,19 @@ implementation-discovered items:
   and the pre-audit anchors extended to cover the full banzuke-digest /
   interim-texture media surface so future transcript passes audit against it.
 
+**Implementation-discovered engine gap closed during the sweep (2026-12-28):**
+headless autosim never wrote basho-end award entries (yusho/jun-yusho/sansho)
+into `world.history.awardLog` — `recordBashoHistory` runs inside
+`concludeBashoCompetition` at endBasho, which the autosim loop bypasses, so
+the log carried only bout-level kinboshi outside interactive play and every
+award-reading texture was dark in measurement lanes. Parity write landed in
+`publishBanzukeForSim` (validation: `tests/slow/engine/simulation/
+autoSimAwardLog.test.ts`, determinism byte-identical year horizon). NOTE —
+attribution hazard: the transfers workstream's broad commit `e123b21ca`
+swept the in-progress fix and its test into "Add transfer market and NPC
+trading"; the explanatory commit `63ce7f3c5` carries only the rng-marker
+remainder. Content verified in-tree either way.
+
 ## Horizon expansions (deliberately out of the actionable backlog)
 
 ### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
