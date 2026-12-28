@@ -1107,6 +1107,44 @@ user decision. **First implementation slice after decision:** extend the
 probe per-section + consumer audit of retired-pair/retired-entity readers,
 then the chosen retention policy behind invariant characterization tests.
 
+### W AB residual deferrals — Hatsu-2027 interim-digest campaign (registered at closeout)
+
+The campaign itself shipped complete (AB0–AB14; archive row in the megaplan).
+These are the consciously deferred residuals from the plan's §5 plus the
+implementation-discovered items:
+
+**Measurement-first questions (sim lane, not texture):**
+- Venue/calendar-month performance affinity ("11 wins in four successive
+  Januaries") — a measurement question before any mechanic
+- Rank-curse memory (the M3 hoodoo) — measurement-dependent
+
+**Texture seeds (small bard/emitter items when a lane wants them):**
+- Post-retirement where-are-they-now tracking — coordinate with the D22
+  retention-policy decision first
+- Sophomore-adjustment media — fold into npc-cognition surfacing
+- Unofficial media awards; season sansho-sweep board; trainee departure to
+  other sports (the WWE texture); PM/celebrity trophy presentation; museum
+  exhibitions; master-death anniversaries; revenge-visit planning texture
+
+**Implementation-discovered residuals:**
+- Keiko cross-writer collision hazard: the degeiko session recorder and the
+  intra-heya scanner each read-modify-write `world.training.keikoReports`
+  wholesale; if both fire in one weekly batch, array wholesale-replace can
+  drop one writer's session entries. Cosmetic-only (a capped ring buffer of
+  practice color) — fix by funnelling both writers through one accumulator
+  when a lane next touches practice reporting.
+- Offer-time trainee transparency: a player offering a foreign recruit while
+  the slot is occupied gets no pre-signing warning that the recruit will
+  join as a trainee. The post-signing state is honest (roster TRAINEE badge)
+  but the offer dialog should preview the queueing. Small presenter+
+  dialog item.
+- NPC trainee-queue cognition: NPCs never deliberately sign foreign trainees
+  (ForeignSlotPolicy still gates their scouting to open slots) — spec'd out
+  of scope, but a future cognition lane could teach high-prestige NPC stables
+  the queueing strategy deliberately.
+- `sumo-transcript` skill refresh: name-mangle additions (archived plan §6)
+  and digest-format coverage — separate small task, previously requested.
+
 ## Horizon expansions (deliberately out of the actionable backlog)
 
 ### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
