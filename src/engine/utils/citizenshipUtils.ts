@@ -69,7 +69,8 @@ export function yearsUntilNaturalization(rikishi: Rikishi, currentYear: number):
 export function getHeyaForeignUsage(rikishiList: Rikishi[], currentYear: number): number {
   let count = 0;
   for (const r of rikishiList) {
-    if (countsAsForeign(r, currentYear)) {
+    // W AB5 — trainees wait for the slot rather than consuming it.
+    if (!r.isTrainee && countsAsForeign(r, currentYear)) {
       count++;
     }
   }

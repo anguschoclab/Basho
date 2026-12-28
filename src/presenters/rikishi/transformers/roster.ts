@@ -71,6 +71,7 @@ export function projectRosterEntry(
     careerLosses: r.careerLosses,
     careerAbsences: r.careerAbsences ?? 0,
     isInjured: r.injured,
+    isTrainee: r.isTrainee === true ? true : undefined,
     condition: r.condition,
     fatigue: r.fatigue,
     powerBand: NarrativeService.getStatLabelForValue(rng, r.stats.power),

@@ -122,6 +122,19 @@ export function RosterTab({
                               </Badge>
                             </TooltipWrap>
                           )}
+                          {r.isTrainee && (
+                            <TooltipWrap
+                              content="Foreign-slot trainee — awaiting registration; trains but cannot yet enter maezumo"
+                              side="top"
+                            >
+                              <Badge
+                                variant="outline"
+                                className="text-[10px] px-1.5 h-4 cursor-help"
+                              >
+                                TRAINEE
+                              </Badge>
+                            </TooltipWrap>
+                          )}
                           {isHighRisk && (
                             <TooltipWrap
                               content="High injury risk — low condition or elevated fatigue"

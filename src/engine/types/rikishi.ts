@@ -456,6 +456,12 @@ export interface Rikishi {
   // Citizenship & Tenure (J1)
   joinedHeyaDate?: string; // ISO year string e.g. "2025"
   citizenshipStatus?: "native" | "foreign" | "naturalized" | "dual";
+  /** W AB5 — foreign-slot trainee: signed but waiting for the stable's
+   *  foreign slot to free. Excluded from maezumo/banzuke/torikumi and
+   *  foreign-slot usage; counts toward roster size; trains at half rate. */
+  isTrainee?: boolean;
+  /** Year the trainee signed — drives the departure clock + long-wait media. */
+  traineeSinceYear?: number;
 
   // Body type derived from height/weight ratio — affects physics modifiers
   bodyType?: "tower" | "barrel" | "compact" | "lanky";

@@ -101,10 +101,13 @@ describe("resolveCandidateSuitor — P4 sign-chance resolution", () => {
     expect(strongWins).toBeGreaterThan(weeks * 0.6);
   });
 
-  it("returns the candidate to market when no suitor can legally sign", () => {
+  it("W AB5 — slot-blocked suitors still compete: signing resolves normally", () => {
+    // Pre-AB5 a slot-consuming candidate whose suitors were all foreign-blocked
+    // returned to market unsigned. The trainee queue retired that hard block:
+    // every suitor competes on the merits and a blocked winner materializes
+    // as a trainee downstream.
     const world = worldWith({ week: 2 });
     const foreign = { ...inTalksCandidate(SUITORS), nationality: "Mongolia" };
-    // Both stables already hold a foreign rikishi → no eligible suitor.
     const strong = world.heyas.get("strong")!;
     const weak = world.heyas.get("weak")!;
     strong.rikishiIds = ["fs"];
@@ -118,8 +121,7 @@ describe("resolveCandidateSuitor — P4 sign-chance resolution", () => {
       createRikishiFixture("fw", { heyaId: "weak", nationality: "Mongolia" })
     );
     const result = resolveCandidateSuitor(world, foreign);
-    expect(result.signed).toBe(false);
-    expect(result.candidate.availabilityState).toBe("available");
-    expect(result.candidate.competingSuitors).toHaveLength(0);
+    expect(result.signed).toBe(true);
+    expect(result.candidate.availabilityState).toBe("signed");
   });
 });

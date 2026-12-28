@@ -30,6 +30,15 @@ export const INVESTMENT_BONUS: Record<ScoutingInvestment, number> = {
 
 // Talent Pool Constants (merged from TalentPoolConstants.ts)
 export const FOREIGN_RIKISHI_LIMIT_PER_HEYA = 1;
+
+/** W AB5 — foreign-slot trainees (the Asahifuji queue): a foreign recruit
+ *  signed while the slot is occupied waits as a trainee — not banzuke-
+ *  registered, excluded from foreign usage, training at reduced rate. */
+export const TRAINEE_GROWTH_MULT = 0.5;
+/** Years of waiting before the annual give-up-and-leave roll begins. */
+export const TRAINEE_DEPARTURE_YEARS = 4;
+/** Annual departure probability once the waiting years threshold passes. */
+export const TRAINEE_DEPARTURE_BASE = 0.25;
 /**
  * JSA new-apprentice eligibility: a standard recruit must be under 23 at the
  * shindeshi kensa (debut exam). The under-25 exception applies only to

@@ -122,7 +122,9 @@ export function getForeignCountsByHeya(world: WorldState): Map<Id, number> {
     // Post-2010 binding (§5.2): every rikishi who debuted as a foreign
     // national consumes the slot until retirement; only pre-debut citizens
     // (dual/native) are exempt.
-    if (r && countsAsForeign(r, world.year)) {
+    // W AB5 — trainees are not banzuke-registered: they wait for the
+    // slot rather than consuming it (matches the real shindeshi-kensa rule).
+    if (r && !r.isTrainee && countsAsForeign(r, world.year)) {
       counts.set(r.heyaId, (counts.get(r.heyaId) ?? 0) + 1);
     }
   }
@@ -220,7 +222,9 @@ export function isCandidateForeignBlocked(
 export function isCandidateSignable(
   world: WorldState,
   candidate: TalentCandidate,
-  heyaId: Id
+  // W AB5 — foreign-slot state no longer gates signability (trainee routing);
+  // the parameter stays for call-site stability and future gate evolution.
+  _heyaId: Id
 ): boolean {
   // WS-2 — a tsukedashi credential expires one year after it is earned
   // (JSA: the debut-priority window does not stay open indefinitely).
@@ -231,5 +235,8 @@ export function isCandidateSignable(
   if (candidate.availabilityState !== "available" && candidate.availabilityState !== "in_talks") {
     return false;
   }
-  return !isCandidateForeignBlocked(world, candidate, heyaId);
+  // W AB5 — a blocked foreign slot no longer hard-blocks the signing: the
+  // recruit routes to the trainee queue instead (real stables sign foreign
+  // trainees knowing they wait — the Asahifuji path).
+  return true;
 }

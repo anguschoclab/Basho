@@ -41,6 +41,7 @@ import { boundHistoryArrays } from "@/engine/tick/phases/boundHistoryArrays";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
 import { evaluateObjectives, issueYearlyObjectives } from "@/engine/objectives/ObjectivesService";
 import { checkYearlyAchievements } from "@/engine/achievements/AchievementService";
+import { processTraineeDepartures } from "@/engine/recruitment/foreignTrainees";
 
 export function phase06_yearly_boundary(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase06_yearly_boundary");
@@ -158,6 +159,10 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   // retirement time via processRetirements / governanceReview). Idempotent — entries
   // already marked isSummary are skipped.
   builder.merge(runRetiredRikishiSummarization(world));
+
+    // W AB5 — foreign-slot trainees past the waiting-years threshold face the
+  // annual give-up roll; departures funnel through the canonical removal.
+  processTraineeDepartures(world, builder);
 
   return builder.build();
 }

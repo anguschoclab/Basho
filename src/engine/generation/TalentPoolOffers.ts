@@ -14,7 +14,6 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { ensureTalentPoolState } from "@/engine/generation/TalentPoolStateService";
 import {
   isCandidateAgeEligible,
-  isCandidateForeignBlocked,
 } from "@/engine/generation/talentPoolReads";
 import { getHeya } from "@/engine/core/queries";
 import { EventBus } from "@/engine/events/events";
@@ -47,14 +46,9 @@ export function offerCandidate(
     };
   }
 
-  // 1. Validation: Foreigner limit — §5.3/5.4: only slot-consuming candidates
-  // are gated; dual citizens are exempt and may always be recruited.
-  if (isCandidateForeignBlocked(world, candidate, heyaId)) {
-    return {
-      ok: false,
-      reason: BardEngine.resolve(rng, "ui.labels.scouting.reasons.foreigner_limit").text,
-    };
-  }
+  // W AB5 — the foreigner limit no longer rejects the offer: a slot-consuming
+  // recruit signing into an occupied stable joins as a trainee and waits for
+  // registration (the Asahifuji queue). Dual citizens remain exempt.
 
   // 2. Validation: Already signed or unavailable
   if (candidate.availabilityState !== "available" && candidate.availabilityState !== "in_talks") {
@@ -122,13 +116,9 @@ export function resolveCandidateSuitor(
     };
   }
 
-  // §5.4: a slot-consuming candidate can only be won by a suitor whose heya
-  // has a free foreign slot — ineligible suitors are dropped before ranking.
-  const eligibleSuitors = candidate.competingSuitors.filter(
-    (s) => !isCandidateForeignBlocked(world, candidate, s.heyaId)
-  );
-  // No suitor can legally sign — the talks collapse and the candidate goes
-  // back on the market rather than re-resolving the same deadline weekly.
+  // W AB5 — slot state no longer drops suitors: a blocked winner simply
+  // materializes as a trainee. Every suitor competes on the merits.
+  const eligibleSuitors = candidate.competingSuitors;
   if (!eligibleSuitors.length) {
     return {
       signed: false,

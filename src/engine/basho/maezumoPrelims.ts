@@ -37,7 +37,8 @@ export function isEphemeralMaezumoEntrant(r: Rikishi): boolean {
 export function pendingTsukedashiDebutants(world: WorldState): Rikishi[] {
   const out: Rikishi[] = [];
   for (const r of world.rikishi.values()) {
-    if (r.isMaezumo === true && r.maezumoCompleted === true) out.push(r);
+    // W AB5 — trainees wait for registration even with a credential.
+    if (r.isTrainee !== true && r.isMaezumo === true && r.maezumoCompleted === true) out.push(r);
   }
   return out;
 }
@@ -46,6 +47,8 @@ export function pendingTsukedashiDebutants(world: WorldState): Rikishi[] {
 export function isPendingShinDeshi(r: Rikishi): boolean {
   if (r.isRetired || isEphemeralMaezumoEntrant(r)) return false;
   if (r.isBanzukeGai === true) return true;
+  // W AB5 — foreign-slot trainees wait for registration: no prelims.
+  if (r.isTrainee === true) return false;
   return r.isMaezumo === true && r.maezumoCompleted !== true;
 }
 

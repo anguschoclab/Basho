@@ -31,6 +31,7 @@ export function toStatusDTO(r: Rikishi, rng: SeededRNG, world?: WorldState): Rik
   return {
     isRetired: r.isRetired ?? false,
     isInjured: r.injured,
+    isTrainee: r.isTrainee === true ? true : undefined,
     injurySummary: calculateInjurySummary(rng, r),
     condition: r.condition,
     motivation: r.motivation,

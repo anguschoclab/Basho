@@ -23,6 +23,7 @@ import {
   isPopulationCatastrophic,
   computeRescueVacancies,
 } from "@/engine/generation/RecruitmentController";
+import { scanTraineeSlotClearing } from "@/engine/recruitment/foreignTrainees";
 
 export function phase01_week_recruitment(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_recruitment");
@@ -160,6 +161,11 @@ export function phase01_week_recruitment(world: WorldState): StateImpact {
       }
     }
   }
+
+  // W AB5 — foreign-slot trainees: a freed slot registers the longest-waiting
+  // trainee. Cause-agnostic by design — retirement, transfer, whatever dropped
+  // the usage count is invisible here by construction.
+  scanTraineeSlotClearing(world, builder);
 
   return builder.build();
 }

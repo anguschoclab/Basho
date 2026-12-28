@@ -67,6 +67,8 @@ export interface RikishiStyleDTO {
 export interface RikishiStatusDTO {
   isRetired: boolean;
   isInjured: boolean;
+  /** W AB5 — foreign-slot trainee awaiting registration (badge surface). */
+  isTrainee?: boolean;
   injurySummary: string;
   condition: number;
   motivation: number;
@@ -317,6 +319,8 @@ export interface UIRosterEntry {
   careerLosses: number;
   careerAbsences: number;
   isInjured: boolean;
+  /** W AB5 — foreign-slot trainee awaiting registration (badge surface). */
+  isTrainee?: boolean;
   condition: number;
   fatigue: number;
   powerBand: string;

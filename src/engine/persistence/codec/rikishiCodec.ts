@@ -436,6 +436,8 @@ export const rikishiCodec = obj<Rikishi>()({
   injuryStatus: opt(injuryStatusCodec),
   isKyujo: bool,
   isMaezumo: optBool,
+  isTrainee: optBool,
+  traineeSinceYear: optNum,
   isEphemeralMaezumo: optBool,
   isBanzukeGai: optBool,
   banzukeGaiReason: opt(enumOf(["kyujo", "overflow"] as const)),

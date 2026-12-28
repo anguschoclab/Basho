@@ -12,6 +12,7 @@ import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import {
   candidateConsumesForeignSlot,
   isCandidateAgeEligible,
+  isCandidateForeignBlocked,
 } from "@/engine/generation/talentPoolReads";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
 import { emitSigningAnnouncement } from "@/engine/media/signingAnnouncement";
@@ -130,6 +131,16 @@ export function materializeCandidateToRikishiInternal(
     }
 
     applyDebutPlacement(rikishi, candidate, world);
+
+    // W AB5 — the foreign-slot queue: a slot-consuming recruit materializing
+    // into an occupied stable waits as a trainee rather than being turned
+    // away. Trainees are not banzuke-registered — the slot frees them, not
+    // the other way round. Read AFTER debut placement so the count reflects
+    // only already-registered foreigners (the signee never counts himself).
+    if (candidateConsumesForeignSlot(candidate) && isCandidateForeignBlocked(world, candidate, heyaId)) {
+      rikishi.isTrainee = true;
+      rikishi.traineeSinceYear = world.year;
+    }
 
     const { familyAnchorBirthYear, familyBirthPlace } = mintFamilyBonds(
       world,

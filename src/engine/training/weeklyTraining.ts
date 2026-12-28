@@ -14,6 +14,7 @@ import type { CombatArchetype } from "@/engine/types/combat";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import { STAT_GROUP } from "@/constants/engine/development";
+import { TRAINEE_GROWTH_MULT } from "@/constants/engine/recruitment";
 import {
   calculateFatigueDelta,
   calculateGains,
@@ -340,8 +341,13 @@ function computeFinalGrowth(
     growth[k] *= effortMult * culturalMult;
   }
 
+  // W AB5 — foreign-slot trainees train at reduced rate (TRAINEE_GROWTH_MULT
+  // = 0.5): not yet registered, their keiko is foundational-only. Scaling the
+  // FINAL vector keeps the halving exact across drill/staff/infra components.
+  const traineeMult = rikishi.isTrainee === true ? TRAINEE_GROWTH_MULT : 1.0;
+
   // Apply staff bonuses + Drill Vector + Infrastructure Buffs + effort
-  return {
+  const finalVector = {
     power: (growth.power + drillVector.power) * staffBonuses.conditioning * infra.statBuffs.power,
     speed: (growth.speed + drillVector.speed) * staffBonuses.conditioning * infra.statBuffs.speed,
     technique:
@@ -354,6 +360,16 @@ function computeFinalGrowth(
       (growth.stamina + drillVector.stamina) * staffBonuses.conditioning * infra.statBuffs.stamina,
     adaptability: growth.adaptability * infra.statBuffs.adaptability,
     mental: (growth.mental + drillVector.mental) * staffBonuses.technique * infra.statBuffs.mental,
+  };
+  if (traineeMult === 1.0) return finalVector;
+  return {
+    power: finalVector.power * traineeMult,
+    speed: finalVector.speed * traineeMult,
+    technique: finalVector.technique * traineeMult,
+    balance: finalVector.balance * traineeMult,
+    stamina: finalVector.stamina * traineeMult,
+    adaptability: finalVector.adaptability * traineeMult,
+    mental: finalVector.mental * traineeMult,
   };
 }
 

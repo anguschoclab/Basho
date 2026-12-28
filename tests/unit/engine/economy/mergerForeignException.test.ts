@@ -57,7 +57,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
     expect(next.rikishi.get("f2")?.isRetired).toBeFalsy();
   });
 
-  it("an over-cap stable from merger still cannot recruit new foreigners", () => {
+  it("W AB5 — an over-cap stable from merger signs foreigners only as trainees", () => {
     const world = createWorldFixture({ year: 2026 });
     world.playerHeyaId = "heya-player";
 
@@ -78,8 +78,10 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
       executeMerger(world, "heya-source", "heya-target", "test merger"),
     ]);
 
-    // Post-merger the target holds two foreign-slot rikishi — so the
-    // recruitment freeze applies (cannot sign another foreigner).
+    // Post-merger the target holds two foreign-slot rikishi. Pre-AB5 the
+    // recruitment freeze hard-blocked the offer; the trainee queue retired
+    // hard blocks — the offer succeeds and the recruit waits as a trainee
+    // until BOTH registered foreigners are gone (usage must drop below 1).
     const tp = createTalentPoolFixture({});
     const cand = createCandidate("cand-f", {
       nationality: "Georgia",
@@ -91,7 +93,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
     merged.recruitment.talentPool = tp;
 
     const offer = offerCandidate(merged, "cand-f", "heya-target", "standard", "high");
-    expect(offer.ok).toBe(false);
+    expect(offer.ok).toBe(true);
   });
 });
 
