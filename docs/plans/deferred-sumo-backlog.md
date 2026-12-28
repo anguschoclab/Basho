@@ -30,7 +30,7 @@ resolved; the residual structural finding lives on as **D23**.
 | --- | --- | --- |
 | **P0** — gate-health triage lane ✅ RESOLVED 2026-12-24 | slow-suite red signals triaged | Verdicts: (1) advanceCalendarDays = test-design defect — retired, replaced by unit-tier controlled-fixture equivalence matrix; (2) sanction ratchet = engine defect — phantom-injury deep-merge survival in the recovery clear path, fixed in `RecoveryService` (canonical-shape consolidation across all three clearing paths), gate green; (3) attrition = stale evidence; (4) cultural perf = noise; (5) knipGuard = one-line allowlist. Residual exit-margin thinness registered as **D23**. Full evidence: `docs/audit/slow-suite-triage-2026-12-24.md`. |
 | **P1** — gameplay mechanism | D18-tail | ✅ FULLY RESOLVED 2026-12-25 — escalation shipped 2026-12-24 (kimedashi 0.3x→0.8x, abisetaoshi converged 1.2x) plus the conversion-scaling residual 2026-12-25 (`5c6b05421`: lock-conditional conversion interpolation — measured conversion 79%→84.3% in vivo, gap vs yorikiri narrowed ~12pp→~8.4pp, guardrails unchanged). The remaining production ceiling is honest physics (window-sharing; yorikiri itself runs 8.6% vs 29.6% target in the same windows), not a defect. Family closed. |
-| **P2** — product decision | D22 | ✅ RESOLVED 2026-12-25 — decision matrix + rivalry-pair pruning shipped (`docs/audit/d22-retention-policy.md`). Verdicts: cold rivalry pairs PRUNED at member retirement (zero consumers proven — exact behavioral equivalence over 313 weeks; substrate preserved in cold-storage h2h); permanent population RETAINED as structural; durable events RETAINED as already-bounded. Residual masses are structural, not mechanical. **Measurement correction 2026-12-27** (D26 probe-infrastructure memprobe, `scratch/memprobe.ts`, 4-year anatomy): live-heap growth measured 40–122 MiB/yr in years 1–4, decelerating but well above the ~10MB/yr projection — the projection understated; however JSC heap-capacity ratcheting dominates RSS and weekly forced `Bun.gc` halves it (year-4: 1716 vs 2874 MiB control), so faithful 20-year probes fit in the 4 GiB guard. Revisit the retention-policy decision with the measured numbers, not the projection. **REVISIT COMPLETE 2026-12-28** (`docs/audit/d22-retention-revisit.md`): matrix STANDS — all three verdicts are structural/consumer-driven, not projection-driven. Correction registered: gc-halving is probe-harness-only, not production; capacity planning must use the measured 40–122 MiB/yr range. Residual watch: interactive long-campaign memory never measured. |
+| **P2** — product decision | D22 | ✅ RESOLVED 2026-12-25 — decision matrix + rivalry-pair pruning shipped (`docs/audit/d22-retention-policy.md`). Verdicts: cold rivalry pairs PRUNED at member retirement (zero consumers proven — exact behavioral equivalence over 313 weeks; substrate preserved in cold-storage h2h); permanent population RETAINED as structural; durable events RETAINED as already-bounded. Residual masses are structural, not mechanical. **Measurement correction 2026-12-27** (D26 probe-infrastructure memprobe, `scratch/memprobe.ts`, 4-year anatomy): live-heap growth measured 40–122 MiB/yr in years 1–4, decelerating but well above the ~10MB/yr projection — the projection understated; however JSC heap-capacity ratcheting dominates RSS and weekly forced `Bun.gc` halves it (year-4: 1716 vs 2874 MiB control), so faithful 20-year probes fit in the 4 GiB guard. Revisit the retention-policy decision with the measured numbers, not the projection. **REVISIT COMPLETE 2026-12-28** (`docs/audit/d22-retention-revisit.md`): matrix STANDS — all three verdicts are structural/consumer-driven, not projection-driven. Correction registered: gc-halving is probe-harness-only, not production; capacity planning must use the measured 40–122 MiB/yr range. Residual watch: interactive long-campaign memory never measured. **Measured decomposition addendum 2026-12-28** (`docs/audit/d22-retention-policy.md` revisit section — segment-attributed walker census + drop test, instruments the parallel revisit did not run): durable-events growth is +4.3k→+5.5k entries/yr accelerating, not ~1.2k/yr, and the deep tail is write-only (zero consumers scan beyond recent windows) — the retention question is hot-memory-vs-cold-archive, not deletion; dominant static mass is notableBouts (2/3 of world string mass). Follow-up workstream registered as D27. |
 | **P3** — cheap enabling work | D19 | Type-erasure migration tail — 3 files/5 occurrences with concrete per-file plans. |
 | **P4** — test infrastructure | D20 | Mutation stage-3 PR gate — first repair the stale `@stryker-mutator/typescript-checker` plugin reference in `stryker.config.mjs` (package removed in the zero-TS6 migration), then mutator filtering + bout-shard pilot. |
 | **P2** — measurement-first calibration lane | D25 | Momentum scale-confusion cluster (genesis/disposition/dispute/avatar consumers carry 0-100 assumptions against the [-5,+5] integrator — the constant satisfaction drag may be accidentally load-bearing). Registered from the lifecycle calibration campaign; requires baseline measurement before any consumer migration. **D26 (salaried-veteran longevity) RESOLVED 2026-12-27** — H1 convex decline curve accepted on mechanism-level evidence after the occupancy acceptance gates proved unverifiable at the testbed's measured noise floor (within-run ecological swings to 4.8pp vs +1.5pp effect sought); full chain in `docs/audit/d26-veteran-longevity.md`. **D25 RESOLVED 2026-12-27** — canonical [-5,+5] migration landed atomically (`a0b1330be`); post-migration measurement passed all six pre-registered gates (zero corrupt samples vs 97,724 pre, dynamism 89.6%, stress doubling confirmed as the pre-registered relief-valve correction); incident escalation conjunction measured dead in vivo even at doubled stress — registered as culture-lane input texture. Full chain: `docs/audit/d25-momentum-equilibrium.md`. |
@@ -1156,6 +1156,69 @@ events retained — already bounded, slow-growing, and constituting the game's
 actual history. The per-section probe extension was consciously skipped as
 not decision-relevant: every remaining mass is structural. Determinism
 byte-identical both horizons; no save-format change (dynamic record content).
+
+**MEASURED REVISIT 2026-12-28** (full evidence: `docs/audit/d22-retention-policy.md`
+revisit section; instruments `scripts/measure/probe-retention-decomposition.ts` +
+`scratch/droptest.ts`): the register-mandated re-adjudication against measured
+numbers landed three corrections. (a) Verdict (3)'s premise was **measured false** —
+durable events are not bounded: exempt from all trimming by design, they accumulate
+linearly forever (3,875→18,345 over 4 years, accelerating to +5.5k/yr) while every
+consumer reads only recent windows (limit 20/120) — a write-only hot-memory tail.
+The values frame stands (they are the game's history — nothing argues deletion);
+the question is hot-memory versus cold-archive. (b) The dominant
+retention masses were classes the matrix never evaluated: `almanacRecord`
+notableBouts carry ~2/3 of the entire world's string mass (ephemeral PBP narrative
+copied into permanent records, notability gate passing nearly every bout —
+structurally capped, not a growth driver, but a static save-weight driver);
+the basho ledger's 500-entry cap binds at year 83 while keyBouts embed full-PBP
+BoutResults (~100k chars/entry) whose substrate cold storage already archives.
+(c) The leak hypothesis is dead: the drop test proves ~234/279 MiB of in-scope
+heap is world-descendant and releases on frame unwind — no permanent module
+leak; residual non-world accumulation ~17 MiB/yr. Verdicts (1) and (2) confirmed
+quantitatively (zero dead pairs at all 17 quarterly samples; population growth
+noise-scale at +11k chars/yr). The corrections are registered as workstream
+**D27** below.
+
+### D27 — Retention-policy workstream: write-only tails + hot-window calibration 📋 REGISTERED 2026-12-28 — measured, unscheduled
+
+Registered from the D22 measured revisit (full evidence:
+`docs/audit/d22-retention-policy.md` revisit section). Three independent
+slices, in measured priority order:
+
+**R1 — durable-events write-only tail** (largest unbounded world-graph
+channel, +1.3M chars/yr accelerating): durability semantics exempt
+headline + career/basho/milestone/discipline/promotion events from all
+trimming; the tail grows linearly forever and no consumer reads it (every
+reader uses limit-20/120 recent windows; the historical substrate is
+denormalized into ledger/historyIndex/HoF at event time). Fix direction:
+age-cap durable events at a multi-year hot horizon or cold-archive them at
+year-end alongside basho archival — the exact retention horizon is a
+product decision (folk-memory depth) but the write-only finding means any
+horizon beyond the year scale is currently indistinguishable from infinity.
+
+**R2 — notableBouts narrativeLines structural mass** (dominant static mass:
+~39M chars plateau, ~2/3 of world string mass): ephemeral PBP narrative is
+copied into permanent records and the `excitementScore > 30` notability leg
+passes nearly every bout. Levers: gate tightening, per-bout line caps, cap
+reduction — gameplay-texture decisions needing a product call, not pure
+retention policy.
+
+**R3 — basho ledger hot window** (500-cap binds at year 83; ~100k
+chars/entry from embedded full-PBP keyBouts; cold storage already archives
+the substrate at basho time): tighten `HISTORY_MAX_ENTRIES` to a year-scale
+window. Prerequisite noted in the audit: the one genuine deep consumer,
+`hofProjection`'s yusho-list scan, must be denormalized into HoF state at
+induction time first.
+
+Cross-registered findings: **R5** oyakata.memory planHistory/decisionHistory
+unbounded (+200k chars/yr) — cognition-lane semantics, their call; **R6**
+allocation churn — `ImpactResolver` copies the full events log per
+event-appending batch (27k entries at year 4), plausibly half the measured
+heap growth via pinned transients, and a tick-cost finding as much as a
+memory one — cross-registered to the perf lane.
+
+Constraints inherited from D22: test-first, determinism-preserving,
+save-format-versioned; cold-storage infrastructure already exists.
 
 ### W AB residual deferrals — Hatsu-2027 interim-digest campaign (registered at closeout)
 

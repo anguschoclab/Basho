@@ -133,3 +133,150 @@ transfers test, architectureBaseline foreign TRANSFER_* command additions).
 - Memory impact is real but modest: pairs are ~300-500 serialized bytes each; at measured rates the
   pruning removes a mid-single-digit-MB-per-decade accumulation. The dominant retention masses
   (career accumulation in active years, permanent population) are structural and untouched by design.
+
+---
+
+## Measured-numbers revisit (2026-12-28) — the register-mandated re-adjudication
+
+The priority table directed: "Revisit the retention-policy decision with the measured
+numbers, not the projection." The D26 memprobe anatomy measured 40–122 MiB/yr live-heap
+growth against the ~10MB/yr projection the verdicts above were made under — but that
+anatomy was (a) pre-pruning and (b) unattributed: the counted collections are thousands
+of entries while the heap holds millions of strings, so no verdict could be re-tested
+against it directly. Two instruments closed the gap:
+
+- `scripts/measure/probe-retention-decomposition.ts` — 4-year faithful sim post-pruning
+  (seed "memprobe", same as the pre-pruning baseline), quarterly forced-GC snapshots:
+  heapStats plus a recursive world-graph walker attributing object/string/array mass to
+  depth-2 segment paths, with exact censuses of the decision classes (durable vs
+  non-durable events by the production `isDurableEvent` derivation; pair liveness by the
+  exact pruning predicate).
+- `scratch/droptest.ts` — the leak-discrimination experiment: heap measured with the
+  2-year world alive in-scope, then after the reference drops and frames unwind.
+
+### The leak question is settled first: there is no leak class
+
+| measurement | heap | strings |
+| --- | --- | --- |
+| baseline (post-setup, no sim) | 10 MiB | 21k |
+| in-scope, 2-year world alive | 279 MiB | 2.83M |
+| **post-drop same-tick** | **45 MiB** | **178k** |
+| after drain / after allocation churn | 45 MiB | 172k |
+
+~234 MiB of the in-scope heap dies with the world reference — the growth is
+world-descendant logical retention plus pinned-transient churn that releases on frame
+unwind (JSC conservative-stack behavior under allocation pressure), not permanent
+module-level accumulation. The genuine non-world residual is ~17 MiB/yr — real but an
+order of magnitude below the world mass, and partly one-time interning. Consequence:
+the retention policy's true stake is the world graph, which is also exactly what gets
+serialized into save files — **save weight, not just heap** (67M string chars in the
+world at year 4 ≈ 60–70 MB of save JSON).
+
+### Measured decomposition (post-pruning, years 1→4)
+
+Heap 152→432 MiB (~93 MiB/yr). World-graph string chars 32M→67M (~+12M chars/yr);
+the remainder of heap growth is allocation-churn pinned transients (see findings).
+Per-class string-chars trajectory, year-end snapshots:
+
+| segment | y1 | y2 | y3 | y4 | shape |
+| --- | --- | --- | --- | --- | --- |
+| rikishi.almanacRecord | 21.1M | 31.3M | 36.4M | 38.8M | decelerating — cap fill-in |
+| narrative.events | 3.8M | 4.7M | 6.4M | 7.7M | **linear, accelerating** |
+| historicalRikishi.almanacRecord | 0.9M | 3.2M | 3.3M | 4.7M | cohort-aging fill-in |
+| rikishi.history (MatchResultLog) | 1.0M | 2.0M | 2.9M | 3.8M | linear fill-in |
+| history.ledger | 0.5M | 1.0M | 1.7M | 2.4M | **linear** |
+| rikishi.h2h | 0.7M | 1.3M | 1.7M | 2.2M | fill-in toward equilibrium |
+| oyakata.memory | 0.65M | 0.9M | 1.1M | 1.3M | linear, modest |
+| narrative.rivalriesState | 0.5M | 0.7M | 0.7M | 0.9M | **flat — pruning holds** |
+| personIdentities | 45k | 57k | 69k | 81k | noise-scale |
+
+### Re-adjudication of the three verdicts
+
+**Cold rivalry pairs — PRUNED verdict CONFIRMED, quantitatively.** Zero dead pairs at
+every one of 17 quarterly samples across 4 years; both-active counts oscillate
+7k–12k with seasonal texture; segment mass stable under 1M chars. The pruning is live
+and the eliminated class stays eliminated.
+
+**Permanent population — RETAINED verdict CONFIRMED.** +11k chars/yr is noise-scale;
+the population was never the mass. No action.
+
+**Durable events — premise falsified; re-adjudicated as a cold-archive question.**
+The original matrix retained durable events as "already bounded by design." The
+measurement falsifies that premise: durable entries are exempt from all trimming by
+design (`isDurableEvent` — headline importance plus career/basho/milestone/discipline/
+promotion categories), so they accumulate linearly forever — 3,875 → 8,179 → 12,822 →
+18,345 over four years, and accelerating (+4.3k/+4.6k/+5.5k per year). Meanwhile the
+consumer audit is unambiguous: every reader of the events log uses small recent windows
+(limit 20/120 — holiday narrative, selector recency, digest projections); zero consumers
+in history/media/narrative scan the deep tail. The durable tail is **write-only
+accumulation** in hot memory.
+
+*Reconciliation with the parallel revisit (`docs/audit/d22-retention-revisit.md`,
+committed concurrently with this measurement):* that document reaffirmed RETAIN on
+values grounds — durable events are the game's actual history, and the D4 closure ruled
+exact historical prose part of the game's soul — and corrected the gc-comfort argument
+(forced `Bun.gc` is probe-harness-only, nothing in production forces it; adopted here).
+Two of its factual premises do not survive measurement, however: the durable growth rate
+is not "~1.2k entries/yr" but **+4.3k→+5.5k entries/yr and accelerating** (direct
+quarterly census), and the verdict was reached without the consumer audit — the
+write-only finding is new evidence. The synthesis both documents support: nothing here
+argues for *deleting* history — the question is hot-memory/save-weight retention versus
+cold-archival. Cold storage exists and already archives basho substrate; extending it to
+aged durable events bounds hot mass while deleting nothing and losing no soul. The
+retention horizon remains a product decision (folk-memory depth), but it is now
+correctly informed: at +5.5k entries/yr accelerating, a 25-year campaign carries
+~100k+ durable events in the save file under the status quo. Registered as retention
+workstream candidate R1 below.
+
+### New classes the original matrix never evaluated
+
+**R2 — almanacRecord notableBouts: the dominant static mass.** Two-thirds of the entire
+world's string mass at year 1. Mechanism, measured per-field: `notableBouts` is 9.2M of
+10.3M chars in a sample decomposition; each entry copies the bout's ephemeral PBP
+`narrativeLines` (~1,200 chars) into the permanent record, and the notability gate
+passes nearly every bout (`excitementScore > 30` is the loose leg — the heaviest sample
+rikishi carried 40 entries after ~2.5 bashos ≈ every bout fought). Caps (50 bouts/100
+highlights) bound per-rikishi mass at ~60k chars, so the ACTIVE roster plateaus near
+~39M chars and retirement summarization drops the field entirely — verified in
+`buildRetiredRikishiSummary`. This is not a growth driver; it is a structural-mass
+driver sitting in every save file. The levers (gate tightening, per-bout line caps,
+cap reduction) are gameplay-texture decisions, not pure retention policy — registered,
+not prescribed.
+
+**R3 — basho ledger hot window miscalibrated.** `HISTORY_MAX_ENTRIES = 500` binds at
+year 83 — decorative at any real horizon. Each ledger entry is heavy (~100k chars):
+`keyBouts` embed full BoutResult objects including PBP. Cold storage already archives
+the basho substrate at basho time (`archiveBanzuke`), so the hot window's deep tail
+duplicates archived content. Consumer audit: nearly all readers take `ledger[len-1]` or
+`slice(-6)`; the one genuine deep-read is `hofProjection`'s yusho list scan — data that
+could be denormalized into the HoF state at induction time. Registered as workstream
+candidate with the denormalization prerequisite noted.
+
+**R4 — MatchResultLog per-rikishi history: bounded at career equilibrium, deprioritized.**
+Uncapped per-career but dropped at retirement summarization; consumers read aggregates
+already denormalized in `h2h` or the last-5 meetings window. Linear growth during the
+measurement window is the young-roster fill-in, not a true unbounded channel.
+
+**R5 — oyakata.memory planHistory/decisionHistory: minor unbounded, foreign-lane.**
++200k chars/yr; observations are capped at 10 but plan/decision history arrays are not.
+Flagged to the cognition lane — their call, their semantics.
+
+**R6 — allocation churn is the hidden second driver.** `ImpactResolver` copies the
+entire events log (`[...result.narrative.events.log]`) for every event-appending batch
+— at year 4 that is a 27k-entry array copy per logging impact, multiple impacts per
+week. Combined with JSC conservative pinning, this churn plausibly explains the heap
+growth not attributable to world-graph mass growth (world +12M chars/yr vs heap
++93 MiB/yr). The EventsState type's own comment already flags the aging-drift cost
+class. Cross-registered to the perf lane — it is a tick-cost finding as much as a
+memory finding.
+
+### Where this leaves the policy
+
+The original three-verdict matrix was directionally right but evidentially incomplete:
+it evaluated the classes it could see and missed the ones that matter. The measured
+hierarchy of retention concern is now, in order: (1) write-only durable events tail,
+(2) ledger hot-window miscalibration, (3) notableBouts structural mass (product
+decision), everything else noise. R1/R2/R3 are registered in the backlog as a single
+retention-policy workstream with the measured evidence inline; the pruning shipped in
+this document stands confirmed as the correct template — consumer-proven, substrate-
+preserving, exact.
