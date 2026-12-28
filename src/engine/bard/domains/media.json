@@ -448,7 +448,7 @@
     ],
     "sophomore_surge": [
       "The second-year leap is the one that matters, and %SHIKONA% is making it — stronger, calmer, and plainly ahead of last year's version of himself.",
-      "Whatever was raw in %SHIKONA%'s first year has been planed smooth. His second season is a different class of sumo.",
+      "Whatever was raw in %SHIKONA%'s first year has been honed smooth. His second season is a different class of sumo.",
       "Coaches watch the sophomore year closest. %SHIKONA% has answered every question the league asked of him."
     ],
     "press_corps_award": [
@@ -460,6 +460,46 @@
       "%SHIKONA% leaves with both arms full — a multi-prize sweep that brings his season tally to %SEASON_COUNT% sansho. The special prizes are becoming a habit.",
       "Another sweep for %SHIKONA%. The sansho committee might as well engrave his name in advance — %SEASON_COUNT% prizes already this season.",
       "They hand out three prizes and %SHIKONA% collected two of them — the season tally already at %SEASON_COUNT%, and the year is not done."
+    ],
+    "trophy_presentation": [
+      "The Emperor's Cup raised overhead, %SHIKONA% accepted the tournament hardware before a full house — the dignitaries' row standing in applause.",
+      "Presentation time: %SHIKONA% cradled the cup as the prime minister's certificate was read out — the champion's slow walk around the ring drawing out the ovation.",
+      "The trophies kept coming for %SHIKONA% — the cup, the certificates, the ceremonial gifts — until the champion needed help carrying it all."
+    ],
+    "museum_exhibition": [
+      "The Sumo Museum announced its spring exhibition: the life and career of %SHIKONA% — the belts, the portraits, the moments that built a legend.",
+      "A career in glass cases: the museum's new exhibition traces %SHIKONA%'s years in the ring, and old fans are already queuing.",
+      "The curators rarely hurry, but the %SHIKONA% exhibition has opened to full rooms — the memorabilia of a career that deserved preserving."
+    ],
+    "memorial_anniversary": [
+      "The stable gathered for the memorial anniversary of %SHIKONA% — incense, flowers, and the quiet retelling of how much he meant.",
+      "It has been %YEARS% years since sumo lost %SHIKONA%. The memorial service drew old stablemates and young rikishi who know him only as a photograph.",
+      "The anniversary of %SHIKONA%'s passing was observed with a small ceremony — the years do not thin the memory."
+    ],
+    "revenge_keiko": [
+      "There was an edge to practice this week: %SHIKONA% sought out the man who has beaten him in their recent meetings and made the sessions personal.",
+      "Revenge is a training motivator like any other — %SHIKONA% took extra reps against his recent tormentor, and the intensity did not go unnoticed.",
+      "Watchers at practice noted %SHIKONA% going again and again at the opponent who holds the recent edge over him — the ledger is being answered in sweat."
+    ],
+    "trainee_other_sport": [
+      "%SHIKONA% gave up the wait for a foreign slot and left the sport — word is he will try his luck in %SPORT%. The strength was never the question.",
+      "The trainee years are over for %SHIKONA%: he departs for %SPORT%, where more than one sumo dropout has built a second career.",
+      "%SHIKONA% is done waiting. He leaves for %SPORT% — the stable wished him well; the tools were always there, only the slot was missing."
+    ],
+    "where_are_they_now_master": [
+      "Where are they now: %SHIKONA% — these days he answers to %ELDER% and runs %HEYA%, the next generation already filling his practice ring.",
+      "The year-end columns catch up with %SHIKONA%: stablemaster of %HEYA% now — the belt traded for the quiet authority of the practice ring.",
+      "%SHIKONA% watch: the former fan favorite is %HEYA%'s master these days, and his recruits speak of him the way he once spoke of his own stablemaster."
+    ],
+    "where_are_they_now_coach": [
+      "Where are they now: %SHIKONA% — still in the sport as %ELDER%, coaching in a tracksuit where he once fought in silk.",
+      "The year-end columns find %SHIKONA% exactly where the sport keeps its own: elder stock in hand, coaching the men who came after.",
+      "%SHIKONA% remains inside the ring's orbit — %ELDER% now, teaching what his body can no longer do."
+    ],
+    "where_are_they_now_departed": [
+      "Where are they now: %SHIKONA% — the sport no longer sees him. He left the sumo world entirely, and the columns admit they have little to report.",
+      "The year-end columns note %SHIKONA% with honesty: he has departed the sumo world, and whatever came next belongs to a life outside it.",
+      "%SHIKONA% watch: no elder stock, no stable, no commentary booth — he simply left, and sumo wishes him well from a distance."
     ]
   }
 }

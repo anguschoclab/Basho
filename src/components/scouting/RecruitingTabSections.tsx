@@ -140,7 +140,7 @@ export function QuotaFilterRow({ state }: { state: State }) {
         </div>
         {state.limitReached && (
           <div
-            className="flex items-center gap-1.5 text-[10px] text-amber-700 dark:text-amber-400 font-medium"
+            className="flex items-center gap-1.5 text-[10px] text-warning font-medium"
             title="Your single foreign slot is occupied. Foreign signings are never rejected — they join as trainees until the slot opens."
           >
             <AlertCircle className="h-3 w-3" />

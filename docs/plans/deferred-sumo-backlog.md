@@ -1131,37 +1131,45 @@ The campaign itself shipped complete (AB0–AB14; archive row in the megaplan).
 These are the consciously deferred residuals from the plan's §5 plus the
 implementation-discovered items:
 
-**Measurement-first questions (sim lane, not texture):**
-- Venue/calendar-month performance affinity ("11 wins in four successive
-  Januaries") — a measurement question before any mechanic
-- Rank-curse memory (the M3 hoodoo) — measurement-dependent
+**Measurement-first questions — RESOLVED AS MEASURED-NULL (2026-12-28, probe
+`scripts/sim/probe-venue-rank-memory.ts`, 22,259 rikishi-basho snapshots over
+6 autosim years):**
+- Venue/calendar-month performance affinity — **NULL.** 733 rikishi with
+  multi-month samples: z-score mean −0.070 (null ≈ 0), variance 1.533,
+  z>2 share 5.3% (null ≈ 2.3%) — no emergent affinity worth a mechanic.
+  The texture, if ever wanted, would be pure fiction over noise — rejected.
+- Rank-curse memory (the M3 hoodoo) — **NULL, inverse-signed.** 28
+  komusubi/sekiwake debut cohorts: debut-basho win rate 64.5% vs 56.0% for
+  the same rikishi's later bashos at the same rank; only 7.1% underperform
+  their own baseline by >10pp. There is no curse in the sim to remember —
+  fabricating folk-memory media about one would violate UI honesty.
 
-**Texture seeds (small bard/emitter items when a lane wants them):**
-- Post-retirement where-are-they-now tracking — D22 decision now landed:
-  build on cold-storage h2h/career records, not live rivalry state
-- Sophomore-adjustment media — fold into npc-cognition surfacing
+**Texture seeds — ALL SHIPPED (2026-12-28, DF wave):**
+- Post-retirement where-are-they-now tracking — shipped as the year-end
+  column in `emitYearTurnTexture` (personId-traced real roles: stablemaster,
+  coaching elder, or honestly departed; obscure lower-division retirees
+  correctly never get one)
+- Sophomore-adjustment media — shipped in `emitInterimTexture` (second-year
+  sekitori deviation from own debut-year baseline)
 - Unofficial media awards; season sansho-sweep board; trainee departure to
-  other sports (the WWE texture); PM/celebrity trophy presentation; museum
-  exhibitions; master-death anniversaries; revenge-visit planning texture
+  other sports; trophy presentation; museum exhibitions; master-death
+  anniversaries; revenge-visit keiko texture — all shipped across
+  `interimTexture.ts` + `foreignTrainees.ts`
 
-**Implementation-discovered residuals:**
-- Keiko cross-writer collision hazard: the degeiko session recorder and the
-  intra-heya scanner each read-modify-write `world.training.keikoReports`
-  wholesale; if both fire in one weekly batch, array wholesale-replace can
-  drop one writer's session entries. Cosmetic-only (a capped ring buffer of
-  practice color) — fix by funnelling both writers through one accumulator
-  when a lane next touches practice reporting.
-- Offer-time trainee transparency: a player offering a foreign recruit while
-  the slot is occupied gets no pre-signing warning that the recruit will
-  join as a trainee. The post-signing state is honest (roster TRAINEE badge)
-  but the offer dialog should preview the queueing. Small presenter+
-  dialog item.
-- NPC trainee-queue cognition: NPCs never deliberately sign foreign trainees
-  (ForeignSlotPolicy still gates their scouting to open slots) — spec'd out
-  of scope, but a future cognition lane could teach high-prestige NPC stables
-  the queueing strategy deliberately.
-- `sumo-transcript` skill refresh: name-mangle additions (archived plan §6)
-  and digest-format coverage — separate small task, previously requested.
+**Implementation-discovered residuals — RESOLVED:**
+- Keiko cross-writer collision hazard — investigated: the collision is
+  already extinct (both writers funnel through the progressively-resolved
+  weekly sequence). Regression invariant pinned in
+  `tests/unit/engine/media/interimTexture.test.ts`.
+- Offer-time trainee transparency — shipped: RecruitSigningDialog previews
+  the trainee queueing with queue depth; foreign-signing copy honest at both
+  offer surfaces.
+- NPC trainee-queue cognition — shipped: queue-capable NPC stables admit one
+  exceptional slot-consuming prospect per pass; scouting posture extended.
+- `sumo-transcript` skill refresh — shipped 2026-12-28: §6 name-mangles
+  merged into the normalization table with the unresolved-garbles caution,
+  and the pre-audit anchors extended to cover the full banzuke-digest /
+  interim-texture media surface so future transcript passes audit against it.
 
 ## Horizon expansions (deliberately out of the actionable backlog)
 

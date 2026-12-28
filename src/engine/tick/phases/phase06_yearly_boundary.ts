@@ -18,6 +18,7 @@ import {
   worldWithQueuedFields,
 } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { emitYearTurnTexture } from "@/engine/media/interimTexture";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { processYearEndInduction, createEmptyHallOfFame } from "@/engine/history/hallOfFame";
 import { tickYear } from "@/engine/npc/ticks";
@@ -59,6 +60,11 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   // 0. Era Drift & Meta Evolution (E6)
   const eraImpact = processYearlyEraDrift(world);
   builder.merge(eraImpact);
+
+  // DF11/DF12 — year-turn institutional texture: museum exhibitions for
+  // recently retired legends, memorial anniversaries on the Buddhist
+  // cadence. The phase cadence guarantees exactly one emission per year.
+  emitYearTurnTexture(world, builder);
 
   // 0.0 Youth Academy — yearly intake generation
   for (const heya of world.heyas.values()) {

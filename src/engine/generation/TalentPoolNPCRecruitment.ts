@@ -280,6 +280,46 @@ export function rankAttentionPortfolio(
  * past its organic roster target writes `shouldBid: false` and the controller
  * starves — this is the persistent-deficit stall observed in long sims.
  */
+/**
+ * Legality filter for one heya's bid pass: the §5.4 hard slot gate (with the
+ * DF3 single exceptional queue-admission), then the V20-E15 age gate.
+ * Returns the survivors plus whether the queue slot was consumed this pass.
+ */
+function filterBidEligibleCandidates(
+  world: WorldState,
+  heyaId: Id,
+  allVisibleCandidates: TalentCandidate[],
+  opts: { slotOccupied: boolean; queueCapable: boolean }
+): { candidates: TalentCandidate[]; queueCandidateAdmitted: boolean } {
+  const candidates: TalentCandidate[] = [];
+  let queueCandidateAdmitted = false;
+  for (const candidate of allVisibleCandidates) {
+    // §5.4 hard gate: slot occupied → slot-consuming candidates are invisible.
+    // Dual citizens are exempt and may always appear.
+    if (opts.slotOccupied && candidateConsumesForeignSlot(candidate)) {
+      if (
+        opts.queueCapable &&
+        !queueCandidateAdmitted &&
+        perceivedTalentSeed(world, heyaId, candidate) >= NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT &&
+        isCandidateAgeEligible(world, candidate)
+      ) {
+        queueCandidateAdmitted = true;
+        diag("b_queue_consider");
+      } else {
+        diag("b_skip_slot");
+        continue;
+      }
+    }
+    // Age gate (V20-E15): NPCs can't bid on over-age candidates.
+    if (!isCandidateAgeEligible(world, candidate)) {
+      if (isForeign({ nationality: candidate.nationality })) diag("b_skip_age");
+      continue;
+    }
+    candidates.push(candidate);
+  }
+  return { candidates, queueCandidateAdmitted };
+}
+
 export function fillVacanciesForNPCWithBidding(
   world: WorldState,
   targetHeyas: Record<string, number>,
@@ -343,35 +383,14 @@ export function fillVacanciesForNPCWithBidding(
     // posture, no trainee already waiting) may consider ONE exceptional
     // slot-consuming prospect per pass despite the occupied slot.
     const queueCapable = slotOccupied && npcQueueCapableHeya(world, heya, oyakata);
-    let queueCandidateAdmitted = false;
 
     // Legality filters run BEFORE attention allocation — a candidate the
     // stable cannot sign never consumes attention.
-    const eligibleCandidates: TalentCandidate[] = [];
-    for (const candidate of allVisibleCandidates) {
-      // §5.4 hard gate: slot occupied → slot-consuming candidates are invisible.
-      // Dual citizens are exempt and may always appear.
-      if (slotOccupied && candidateConsumesForeignSlot(candidate)) {
-        if (
-          queueCapable &&
-          !queueCandidateAdmitted &&
-          perceivedTalentSeed(world, heyaId, candidate) >= NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT &&
-          isCandidateAgeEligible(world, candidate)
-        ) {
-          queueCandidateAdmitted = true;
-          diag("b_queue_consider");
-        } else {
-          diag("b_skip_slot");
-          continue;
-        }
-      }
-      // Age gate (V20-E15): NPCs can't bid on over-age candidates.
-      if (!isCandidateAgeEligible(world, candidate)) {
-        if (isForeign({ nationality: candidate.nationality })) diag("b_skip_age");
-        continue;
-      }
-      eligibleCandidates.push(candidate);
-    }
+    const eligibility = filterBidEligibleCandidates(world, heyaId, allVisibleCandidates, {
+      slotOccupied,
+      queueCapable,
+    });
+    const eligibleCandidates = eligibility.candidates;
 
     // L4A attention portfolio: at most NPC_ATTENTION_PORTFOLIO_CAP (8)
     // candidates evaluated per heya per pass, ranked by perceived value ×

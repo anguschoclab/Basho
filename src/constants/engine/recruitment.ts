@@ -83,6 +83,10 @@ export const DUAL_CITIZEN_BID_PREFERENCE = 0.25; // dual citizens are exempt —
 export const NPC_TRAINEE_QUEUE_MIN_REPUTATION = 70;
 export const NPC_TRAINEE_QUEUE_MIN_AGGRESSION = 1.15;
 export const NPC_TRAINEE_QUEUE_MIN_PERCEIVED_TALENT = 75;
+/** DF9 — share of departing foreign trainees who leave for another sport
+ *  (pro wrestling/MMA/judo) rather than vanishing quietly — the real-world
+ *  combat-sport pipeline out of sumo's lower rungs. */
+export const TRAINEE_OTHER_SPORT_CHANCE = 0.35;
 /** Real scouting prefers youth at equal ability — a 16-year-old posting the
  *  same amateur results is the better prospect. Bounded multipliers keep the
  *  debut-age median honest without letting raw children outbid proven men. */

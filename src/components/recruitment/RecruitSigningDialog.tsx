@@ -70,6 +70,61 @@ const POOL_ICONS: Record<string, React.ReactNode> = {
 /**
  * Renders the recruit signing dialog.
  */
+/** Candidate-identity presentation block — avatar, pool/nationality badges, scout estimate. */
+function CandidateIdentity({
+  candidate,
+  name,
+  playerHeyaName,
+}: {
+  candidate: NonNullable<RecruitSigningDialogProps["candidate"]>;
+  name: string;
+  playerHeyaName?: string;
+}) {
+  const poolLabel = candidate.poolType?.replace("_", " ") ?? "recruit";
+  const stars = Math.max(0, Math.min(5, Math.round(((candidate.perceivedSeed ?? 0) / 100) * 5)));
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <SumoAvatar
+          avatar={candidate.visibilityBand === "hidden" ? undefined : candidate.avatar}
+          size="xl"
+          fallback={name}
+          className="border border-border"
+        />
+        <p className="text-sm text-foreground/80">
+          Submit a formal offer to recruit <strong>{name}</strong> to{" "}
+          <strong>{playerHeyaName || "your stable"}</strong>.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {candidate.poolType && (
+          <Badge variant="outline" className="gap-1 capitalize">
+            {POOL_ICONS[candidate.poolType]}
+            {poolLabel}
+          </Badge>
+        )}
+        {candidate.nationality && <Badge variant="outline">{candidate.nationality}</Badge>}
+      </div>
+
+      {/* Scout-estimated ceiling — ★s on the 0–200 equivalent scale,
+          confidence widens with scouting familiarity. */}
+      {candidate.visibilityBand !== "hidden" && candidate.perceivedSeed !== undefined && (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-gold tracking-tight">
+            {"★".repeat(stars)}
+            <span className="text-muted-foreground/40">{"☆".repeat(5 - stars)}</span>
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Scout estimate
+            {candidate.scoutLevel !== undefined && candidate.scoutLevel < 2 ? " (low confidence)" : ""}
+          </span>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function RecruitSigningDialog({
   open,
   onConfirm,
@@ -91,8 +146,6 @@ export function RecruitSigningDialog({
       ? "Unknown Prospect"
       : candidate.shikona || candidate.candidateId.slice(0, 8);
 
-  const poolLabel = candidate.poolType?.replace("_", " ") ?? "recruit";
-
   // W AB5/DF2 — mirror the engine's slot semantics: a foreign signing with
   // the slot occupied is never rejected; the recruit joins as a trainee.
   const countsAsForeign =
@@ -112,52 +165,7 @@ export function RecruitSigningDialog({
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <SumoAvatar
-                  avatar={candidate.visibilityBand === "hidden" ? undefined : candidate.avatar}
-                  size="xl"
-                  fallback={name}
-                  className="border border-border"
-                />
-                <p className="text-sm text-foreground/80">
-                  Submit a formal offer to recruit <strong>{name}</strong> to{" "}
-                  <strong>{playerHeyaName || "your stable"}</strong>.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {candidate.poolType && (
-                  <Badge variant="outline" className="gap-1 capitalize">
-                    {POOL_ICONS[candidate.poolType]}
-                    {poolLabel}
-                  </Badge>
-                )}
-                {candidate.nationality && <Badge variant="outline">{candidate.nationality}</Badge>}
-              </div>
-
-              {/* Scout-estimated ceiling — ★s on the 0–200 equivalent scale,
-                  confidence widens with scouting familiarity. */}
-              {candidate.visibilityBand !== "hidden" && candidate.perceivedSeed !== undefined && (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-gold tracking-tight">
-                    {"★".repeat(
-                      Math.max(0, Math.min(5, Math.round((candidate.perceivedSeed / 100) * 5)))
-                    )}
-                    <span className="text-muted-foreground/40">
-                      {"☆".repeat(
-                        5 -
-                          Math.max(0, Math.min(5, Math.round((candidate.perceivedSeed / 100) * 5)))
-                      )}
-                    </span>
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Scout estimate
-                    {candidate.scoutLevel !== undefined && candidate.scoutLevel < 2
-                      ? " (low confidence)"
-                      : ""}
-                  </span>
-                </div>
-              )}
+              <CandidateIdentity candidate={candidate} name={name} playerHeyaName={playerHeyaName} />
 
               {/* Offer Controls */}
               <div className="space-y-4 pt-4 border-t border-border/50">
@@ -211,7 +219,7 @@ export function RecruitSigningDialog({
               {queuesAsTrainee && (
                 <p
                   data-testid="trainee-queue-notice"
-                  className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 p-2 rounded"
+                  className="text-[11px] text-warning bg-warning/5 border border-warning/30 p-2 rounded"
                 >
                   Your stable's foreign slot is occupied. If {name} signs, he joins as a{" "}
                   <strong>trainee</strong> — he trains at half rate and cannot enter maezumo until

@@ -31,7 +31,11 @@ import {
   FOREIGN_RIKISHI_LIMIT_PER_HEYA,
   TRAINEE_DEPARTURE_YEARS,
   TRAINEE_DEPARTURE_BASE,
+  TRAINEE_OTHER_SPORT_CHANCE,
 } from "@/constants/engine/recruitment";
+
+/** DF9 — the real-world dropout destinations, weighted by plausibility. */
+const OTHER_SPORTS = ["pro wrestling", "pro wrestling", "MMA", "judo", "american football"];
 
 /** Waits at least this long are newsworthy — the Asahifuji texture. */
 const TRAINEE_MEDIA_WAIT_YEARS = 2;
@@ -102,6 +106,18 @@ export function processTraineeDepartures(world: WorldState, builder: ImpactBuild
       if (!rng.bool(TRAINEE_DEPARTURE_BASE)) continue;
       // He gave up waiting. The canonical removal path keeps roster cleanup
       // exact; the media note is small because the story is small.
+      // DF9 — a seeded share leave for another combat sport (the real-world
+      // pipeline out of sumo's lower rungs) rather than vanishing quietly.
+      const otherSport = rng.bool(TRAINEE_OTHER_SPORT_CHANCE)
+        ? OTHER_SPORTS[Math.floor(rng.next() * OTHER_SPORTS.length)]
+        : undefined;
+      const text = otherSport
+        ? BardEngine.resolve(rng, "media.interim_texture.trainee_other_sport", {
+            SHIKONA: trainee.shikona,
+            SPORT: otherSport,
+          }).text ||
+          `${trainee.shikona} gave up waiting for a foreign slot and left for ${otherSport}.`
+        : `${trainee.shikona} gave up waiting for a foreign slot and left the sport after ${waitYears} years as a trainee.`;
       builder.logEvent(
         "RECRUIT_DISCOVERED",
         "media",
@@ -110,9 +126,10 @@ export function processTraineeDepartures(world: WorldState, builder: ImpactBuild
           rikishiId: trainee.id,
           heyaId: trainee.heyaId,
           waitYears,
+          destination: otherSport,
           narrative: [
             {
-              text: `${trainee.shikona} gave up waiting for a foreign slot and left the sport after ${waitYears} years as a trainee.`,
+              text,
               id: `trainee-departure-${trainee.id}`,
               phase: "post_bout" as const,
               tags: ["signing" as const],

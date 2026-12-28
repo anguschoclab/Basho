@@ -61,6 +61,22 @@ canonical shikona before auditing. Verified mangles:
 | Gonoyama / Koyama | Gonoyama |
 | Asasu | Asagyokusei/henka-user — resolve by context |
 | Oshova | Oshoma |
+| Asanofuji | Asanoyama |
+| Asahiryu / Asahi Fuji | Asahifuji |
+| Hakunofuji | Hakuofuji |
+| Hiradomi | Hiradoumi |
+| Waka no Sho | Wakanosho |
+| Kazekeo / Kazakeno | Kazekeno |
+| Kitamofuji | Kitanofuji |
+| Kotogahama | Kotogaume |
+| Sadatake | Sadogatake |
+| Takakuma | Takekuma |
+| Shikohyama | Shikoroyama |
+| Hono Saro | Onosato |
+
+Unresolved garbles — never key logic on these; resolve by bout context or
+drop the extraction: mustiru, Asasuiryu/Asasuidyu, Gojinyu/Gorjinu,
+Matsunosato, Chiyosoma, Fujizakura/Fujiseun, Daisezan.
 
 Also normalize kimarite and jargon: "Hataki Ki"→hatakikomi,
 "Hiko Toshi"→hikotoshi, "Tsukio Toshi"→tsukiotoshi,
@@ -127,6 +143,19 @@ spontaneous-henka stigma; `beatPullCharm`+`pullWins`;
 (former-sanyaku gate only); `beatAgeNarrative`/`beatBodyType`;
 iron-man/oldest-division/origin-first; hometown/birthday/bonds;
 `generateDayRecapHeadline`; venue/dohyo conditions.
+
+The **interim/post-basho digest surface** is shipped — audit against it
+before proposing any media/digest item: banzuke-day analysis digest
+(`media/banzukeDigest.ts` — movement/milestone analysis lines),
+`banzuke/publish/{debutMilestones,movements,newRanks,performance,
+sekitoriPresser}`, signing announcements with legacy texture
+(`recruitment` materialization), practice/keiko media
+(`training/practiceReports` + degeiko), danpatsu scheduling + coverage
+(`narrative` `pendingDanpatsu`), notability-gated tribute coverage,
+marriage-chain press, yokozuna belt-renewal lines, committee pressers +
+season pledges (`media/`), gyoji-scandal pipeline, post-basho reflection
+texture + press-corps awards + sansho-sweep board + trophy presentation +
+museum/memorial/revenge-keiko (`media/interimTexture.ts` — DF wave).
 
 Also grep the `PbpTag` union in `narrative/pbpTypes.ts` and the `beatX`
 inventory across `narrative/{prelude,context,stakes,frames,resolution,
