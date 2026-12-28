@@ -26,7 +26,7 @@ function makeDecisions(overrides: Partial<AgentDecisions> = {}): AgentDecisions 
       shouldSabotageRival: false,
     },
     recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
-    rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
+    rivalry: { escalateRivalry: false, deescalateRivalry: false },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
     ...overrides,
   };
@@ -539,7 +539,6 @@ describe("executeAgentDecisions — rivalry", () => {
         rivalry: {
           escalateRivalry: true,
           deescalateRivalry: false,
-          targetRivalForMatchmaking: [],
         },
       }),
       world.oyakata.get("oya-a")!
@@ -558,7 +557,6 @@ describe("executeAgentDecisions — rivalry", () => {
         rivalry: {
           escalateRivalry: false,
           deescalateRivalry: true,
-          targetRivalForMatchmaking: [],
         },
       }),
       world.oyakata.get("oya-a")!

@@ -18,7 +18,6 @@ import type { GovernanceAgentResult } from "@/engine/npc/agents/GovernanceAgent"
 import type { RecruitmentAgentResult } from "@/engine/npc/agents/RecruitmentAgent";
 import type { RivalryAgentResult } from "@/engine/npc/agents/RivalryAgent";
 import type { AgentDecisions, NPCWeeklyDecision } from "@/engine/npc/npcTypes";
-import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 
 export interface CoordinationInput {
   trainingProposal: TrainingWorkerResult;
@@ -128,7 +127,6 @@ export function applyPlanConstraints(
 
   // Built lazily on the first focus_rival constraint — most plans never
   // carry one, and the array it mirrors stays the output shape.
-  let rivalTargetsSet: Set<string> | undefined;
 
   for (const constraint of plan.constraints) {
     switch (constraint.type) {
@@ -157,15 +155,11 @@ export function applyPlanConstraints(
         input.agentDecisions.rivalry.deescalateRivalry = false;
         const rivalHeya = typeof constraint.value === "string" ? constraint.value : undefined;
         if (rivalHeya) {
-          rivalTargetsSet ??= new Set(input.agentDecisions.rivalry.targetRivalForMatchmaking);
-          if (!rivalTargetsSet.has(rivalHeya)) {
-            npcDiag("focus_rival_target"); // probe telemetry — raw heya id in pair-key channel
-            rivalTargetsSet.add(rivalHeya);
-            input.agentDecisions.rivalry.targetRivalForMatchmaking = [
-              ...input.agentDecisions.rivalry.targetRivalForMatchmaking,
-              rivalHeya,
-            ];
-          }
+          // C11.2 — the plan directive addresses the rival stable as a typed
+          // institutional target. The mixed pair-key array is abolished;
+          // there is no longer a type-confusion channel to measure.
+          input.rivalryResult.target = { kind: "heya", heyaId: rivalHeya };
+          input.agentDecisions.rivalry.target = { kind: "heya", heyaId: rivalHeya };
         }
         reasoning.push(`[Plan Directive] Rivalry focus mandated by active plan.`);
         break;

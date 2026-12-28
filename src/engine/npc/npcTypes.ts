@@ -79,7 +79,16 @@ export interface AgentDecisions {
   rivalry: {
     escalateRivalry: boolean;
     deescalateRivalry: boolean;
-    targetRivalForMatchmaking: string[];
+    /** C11.2 — exactly one typed target the escalation/de-escalation addresses. */
+    target?: import("@/engine/narrative/rivalry/targets").RivalryTarget;
+    /** Heat of the addressed target at decision time — C11.5 urgency distortion input. */
+    targetHeat?: number;
+    /** C11.4 — torikumi influence registration intent for the upcoming/current basho. */
+    influenceRegistration?: {
+      direction: "attract" | "avoid";
+      target: import("@/engine/narrative/rivalry/targets").RivalryTarget;
+      boutsTotal: number;
+    };
     /** Escalation was driven by a personal grudge (WS7 surfacing flag). */
     vendetta?: boolean;
   };

@@ -22,6 +22,7 @@ import {
 } from "@/engine/matchmaking/MatchmakingPhases";
 import { applyDramaBudget } from "@/engine/matchmaking/DramaMatchmaker";
 import { pairKey, buildFacedSet, tryPair } from "@/engine/matchmaking/swissShared";
+import { pickWithInfluence } from "@/engine/matchmaking/torikumiInfluence";
 import {
   swissBanzukeOrdinal,
   pairByProximity,
@@ -70,7 +71,11 @@ function phase1(
   facedSet: Set<string>,
   day: number,
   rivalriesState?: RivalriesState,
-  rules?: Partial<MatchmakingRules>
+  rules?: Partial<MatchmakingRules>,
+  torikumiInfluence?: {
+    registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+    consumption: Map<string, number>;
+  }
 ): MatchPairing[] {
   const paired = new Set<string>();
   const pairings: MatchPairing[] = [];
@@ -95,16 +100,33 @@ function phase1(
       isYokozuna && day < YOKOZUNA_BACKLOAD_WEEK1_SPLIT_DAY ? [...upperJoi].reverse() : upperJoi;
 
     let matchedElite = false;
-    for (const joi of joiOrder) {
-      if (paired.has(joi.id)) continue;
-      const p = tryPair(basho, e, joi, facedSet, paired, { rivalriesState, day });
+    // C11.4 — the joi scan is first-legal over a fixed preference order;
+    // a registered influence may reorder that preference within the window.
+    const scanJoi = (ordered: readonly Rikishi[]): Rikishi | undefined => {
+      for (const joi of ordered) {
+        if (paired.has(joi.id)) continue;
+        if (tryPair(basho, e, joi, facedSet, paired, { rivalriesState, day })) return joi;
+      }
+      return undefined;
+    };
+    const joiWindow = joiOrder.filter((j) => !paired.has(j.id));
+    const { pick: chosenJoi, influenced: joiInfluenced } = torikumiInfluence
+      ? pickWithInfluence(joiWindow, (r) => r, scanJoi, {
+          registrations: torikumiInfluence.registrations,
+          influencingHeyaId: e.heyaId,
+          day,
+          consumption: torikumiInfluence.consumption,
+        })
+      : { pick: scanJoi(joiWindow), influenced: false };
+    if (chosenJoi) {
+      const p = tryPair(basho, e, chosenJoi, facedSet, paired, { rivalriesState, day });
       if (p) {
         const extra = isYokozuna ? ["gauntlet", "yokozuna_joi_backload"] : ["gauntlet"];
+        if (joiInfluenced) extra.push("torikumi_influence");
         pairings.push({ ...p, reasons: [...p.reasons, ...extra] });
         paired.add(e.id);
-        paired.add(joi.id);
+        paired.add(chosenJoi.id);
         matchedElite = true;
-        break;
       }
     }
 
@@ -127,7 +149,12 @@ function phase1(
     if (!paired.has(r.id)) remaining.push(r);
   }
   pairings.push(
-    ...pairByProximity(basho, remaining, facedSet, paired, { rivalriesState, day, rules })
+    ...pairByProximity(basho, remaining, facedSet, paired, {
+      rivalriesState,
+      day,
+      rules,
+      torikumiInfluence,
+    })
   );
 
   return pairings;
@@ -166,7 +193,11 @@ function pairYokozunaBackloaded(
   day: number,
   facedSet: Set<string>,
   paired: Set<string>,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  torikumiInfluence?: {
+    registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+    consumption: Map<string, number>;
+  }
 ): MatchPairing[] {
   const pairings: MatchPairing[] = [];
   const standings = basho.standings;
@@ -219,10 +250,38 @@ function pairYokozunaBackloaded(
       return swissBanzukeOrdinal(a.opp) - swissBanzukeOrdinal(b.opp);
     });
 
-    const chosen = candidates[0];
+    // C11.4 — the sorted candidate list IS the committee's preference order
+    // among legal opponents; influence may reorder it, never the legality.
+    let orderedCandidates = candidates;
+    let influenced = false;
+    if (torikumiInfluence) {
+      // Every candidate is already legal (tryPair-filtered above), so the
+      // first-legal scan over the ordered list is simply its head.
+      const result = pickWithInfluence(
+        candidates.map((c) => ({ rikishi: c.opp, cand: c })),
+        (w) => w.rikishi,
+        (items) => items[0],
+        {
+          registrations: torikumiInfluence.registrations,
+          influencingHeyaId: y.heyaId,
+          day,
+          consumption: torikumiInfluence.consumption,
+        }
+      );
+      if (result.pick && result.influenced) {
+        const chosenCand = result.pick.cand;
+        orderedCandidates = [chosenCand, ...candidates.filter((c) => c !== chosenCand)];
+        influenced = true;
+      }
+    }
+    const chosen = orderedCandidates[0];
     pairings.push({
       ...chosen.pairing,
-      reasons: [...chosen.pairing.reasons, "yokozuna_backload"],
+      reasons: [
+        ...chosen.pairing.reasons,
+        "yokozuna_backload",
+        ...(influenced ? ["torikumi_influence"] : []),
+      ],
     });
     paired.add(y.id);
     paired.add(chosen.opp.id);
@@ -237,7 +296,11 @@ function phase2(
   facedSet: Set<string>,
   day: number,
   rivalriesState?: RivalriesState,
-  rules?: Partial<MatchmakingRules>
+  rules?: Partial<MatchmakingRules>,
+  torikumiInfluence?: {
+    registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+    consumption: Map<string, number>;
+  }
 ): MatchPairing[] {
   const standings = basho.standings;
   const paired = new Set<string>();
@@ -267,11 +330,16 @@ function phase2(
 
   // Yokozuna back-loading in Week 2 (only during Phase 2 days 8..14, not Phase 3 fallback).
   if (day < SWISS_PHASE3_DAY) {
-    pairings.push(...pairYokozunaBackloaded(basho, pool, day, facedSet, paired, rivalriesState));
+    pairings.push(...pairYokozunaBackloaded(basho, pool, day, facedSet, paired, rivalriesState, torikumiInfluence));
   }
 
   pairings.push(
-    ...pairWinBuckets(basho, pool, facedSet, paired, pulledUp, day, { rivalriesState, day, rules })
+    ...pairWinBuckets(basho, pool, facedSet, paired, pulledUp, day, {
+      rivalriesState,
+      day,
+      rules,
+      torikumiInfluence,
+    })
   );
 
   return pairings;
@@ -567,6 +635,11 @@ export function buildSwissTorikumi(
     division?: Division;
     rules?: Partial<MatchmakingRules>;
     rivalriesState?: RivalriesState;
+    /** C11.4 — active influence registrations + consumption accumulator. */
+    torikumiInfluence?: {
+      registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+      consumption: Map<string, number>;
+    };
   }
 ): MatchPairing[] {
   const pool: Rikishi[] = [];
@@ -582,14 +655,15 @@ export function buildSwissTorikumi(
   const facedSet = buildFacedSet(basho);
   const day = options.day ?? basho.day ?? 1;
 
+  const influence = options.torikumiInfluence;
   let raw: MatchPairing[];
   if (day <= SWISS_PHASE1_END_DAY)
-    raw = phase1(basho, pool, facedSet, day, options.rivalriesState, options.rules);
+    raw = phase1(basho, pool, facedSet, day, options.rivalriesState, options.rules, influence);
   else if (day === SWISS_PHASE3_DAY)
     raw = phase3(basho, pool, facedSet, day, options.rivalriesState, options.rules);
   else if (day >= SWISS_KOREYORI_START_DAY)
     raw = phaseContenders(basho, pool, facedSet, day, options.rivalriesState, options.rules);
-  else raw = phase2(basho, pool, facedSet, day, options.rivalriesState, options.rules);
+  else raw = phase2(basho, pool, facedSet, day, options.rivalriesState, options.rules, influence);
 
   // Apply drama budget post-processing to maximize narrative value
   const rikishiMap = toIdMap(rikishi);

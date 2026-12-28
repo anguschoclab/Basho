@@ -157,7 +157,6 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
       rivalry: {
         escalateRivalry: true,
         deescalateRivalry: false,
-        targetRivalForMatchmaking: [],
         vendetta: true,
       },
     } as AgentDecisions;

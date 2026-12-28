@@ -118,6 +118,7 @@ export const narrativeCodec: Codec<Narrative> = obj<Narrative>()({
 type Competition = WorldState["competition"];
 export const competitionCodec: Codec<Competition> = obj<Competition>()({
   bashoName: opt(bashoNameCodec),
+  torikumiInfluence: opt(opaque()),
   banzuke: opt(opaque()),
   basho: opt(bashoStateCodec),
   yokozunaVacancyStreak: optNum,

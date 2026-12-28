@@ -47,18 +47,22 @@ describe("grudge consumption", () => {
     };
     const res = spawnRivalryAgent({
       oyakata: oya(["h-grudged"]),
-      activeRivalries: rivalries,
+      scopedPairs: rivalries,
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
       grudgeRivalryKeys: ["ra1|rb1"],
     });
     expect(res.escalateRivalry).toBe(true);
-    expect(res.rivalryId).toBe("ra1|rb1");
+    expect(res.target).toEqual({ kind: "pair", pairKey: "ra1|rb1" });
     expect(res.reasoning.join(" ")).toMatch(/vendetta|grudge/i);
   });
 
   it("without a grudge, the same oyakata does not escalate low heat", () => {
     const res = spawnRivalryAgent({
       oyakata: oya(),
-      activeRivalries: { "ra1|rb1": pair("ra1|rb1", 45) },
+      scopedPairs: { "ra1|rb1": pair("ra1|rb1", 45) },
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
       grudgeRivalryKeys: [],
     });
     expect(res.escalateRivalry).toBe(false);

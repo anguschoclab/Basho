@@ -71,7 +71,6 @@ function makeInput(): Parameters<typeof applyPlanConstraints>[1] {
     escalateRivalry: true,
     escalateStrategy: "aggressive",
     deescalateRivalry: false,
-    targetRivalForMatchmaking: [],
     reasoning: [],
   };
   const agentDecisions: AgentDecisions = {
@@ -81,7 +80,6 @@ function makeInput(): Parameters<typeof applyPlanConstraints>[1] {
     rivalry: {
       escalateRivalry: true,
       deescalateRivalry: false,
-      targetRivalForMatchmaking: [],
     },
     narrative: { shouldTriggerEvent: false, eventType: undefined, narrativeTone: "neutral" },
   };

@@ -535,7 +535,7 @@ function emptyAgentDecisions(): AgentDecisions {
       relationshipStrength: 1,
     },
     recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
-    rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
+    rivalry: { escalateRivalry: false, deescalateRivalry: false },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
   };
 }

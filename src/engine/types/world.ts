@@ -450,6 +450,8 @@ export interface NarrativeState {
 export interface CompetitionState {
   bashoName?: BashoName;
   basho?: BashoState;
+  /** C11.4 — active torikumi-influence registrations for the current basho. */
+  torikumiInfluence?: import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceState;
   banzuke?: BanzukeSnapshot;
   /** Consecutive basho with no active yokozuna — used for prestige promotion. */
   yokozunaVacancyStreak?: number;

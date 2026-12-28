@@ -37,7 +37,6 @@ function facilityOnlyDecisions(): AgentDecisions {
     rivalry: {
       escalateRivalry: false,
       deescalateRivalry: false,
-      targetRivalForMatchmaking: [],
     },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
   };

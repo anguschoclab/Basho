@@ -146,16 +146,17 @@ console.log();
 console.log("--- RivalryAgent ---");
 const rivalryCtx = {
   oyakata,
-  activeRivalries: {} as Record<
+  scopedPairs: {} as Record<
     string,
     import("../../src/constants/engine/rivalry").RivalryPairState
   >,
+  scopedHeyaPairs: {},
+  heyaId: "heya-test",
   currentMood: "content",
 };
 const rivalryResult = spawnRivalryAgent(rivalryCtx);
 console.log(`Escalate Rivalry: ${rivalryResult.escalateRivalry}`);
 console.log(`De-escalate Rivalry: ${rivalryResult.deescalateRivalry}`);
-console.log(`Target for Matchmaking: ${rivalryResult.targetRivalForMatchmaking.length} rivalries`);
 console.log(`Reasoning: ${rivalryResult.reasoning.slice(0, 2).join(" | ")}`);
 console.log();
 

@@ -13,6 +13,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { ManagerialIntent } from "@/engine/npc/cognition/intents";
+import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
 import type { TrainingIntensity } from "@/engine/types/training";
 import {
   INTENT_UTILITY,
@@ -470,14 +471,23 @@ function favorExecutionCost(heya: Heya): number {
 function rivalryIntents(decisions: AgentDecisions): ManagerialIntent[] {
   if (!decisions.rivalry.escalateRivalry && !decisions.rivalry.deescalateRivalry) return [];
   const vendetta = decisions.rivalry.vendetta === true;
+  // C11.2 — the typed target identity rides the intent for attribution/audit;
+  // execution re-reads the decision's typed target directly.
+  const target = decisions.rivalry.target;
+  const targetRef =
+    target?.kind === "heya" ? `heya:${target.heyaId}` : target?.kind === "pair" ? `pair:${target.pairKey}` : undefined;
+  // C11.5 — heated+ rivalries (heat ≥ 40) escalate decision salience: +10 urgency.
+  const heatedBoost = (decisions.rivalry.targetHeat ?? 0) >= RIVALRY_HEAT_SIMMERING_MAX ? 10 : 0;
   const intent = baseIntent(
     "rivalry",
     decisions.rivalry.escalateRivalry ? "escalate" : "deescalate",
-    undefined,
+    targetRef,
     INTENT_UTILITY.rivalry_shift,
     Math.min(
       100,
-      INTENT_URGENCY.rivalry_shift + (vendetta ? INTENT_URGENCY.rivalry_shift_vendetta_bonus : 0)
+      INTENT_URGENCY.rivalry_shift +
+        (vendetta ? INTENT_URGENCY.rivalry_shift_vendetta_bonus : 0) +
+        heatedBoost
     ),
     0,
     [decisions.rivalry.escalateRivalry ? "The rivalry demands pressure." : "The feud has run its course."]

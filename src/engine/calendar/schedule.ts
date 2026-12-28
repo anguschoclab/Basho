@@ -29,6 +29,7 @@ import {
   needsScheduleForDay,
 } from "@/engine/calendar/scheduleHelpers";
 import { scheduleMaezumoDay } from "@/engine/basho/maezumoPrelims";
+import { torikumiBashoKey } from "@/engine/matchmaking/torikumiInfluence";
 import {
   extractDramaContext,
   byTopRank,
@@ -79,6 +80,14 @@ export function scheduleDivisionDay(args: {
   extraBouts?: MatchSchedule[];
   /** W L — callups joining this division's Swiss pool (juryo only). */
   extraPoolIds?: readonly string[];
+  /**
+   * C11.4 — the day-shared influence consumption accumulator. Owned and
+   * written back ONCE by the outer torikumi-day scheduler — never here:
+   * division impacts merge into a single batch, and per-division write-backs
+   * of the registrations array would wholesale-replace each other (the
+   * cross-division batch-collision defect class).
+   */
+  influenceConsumption?: Map<string, number>;
 }): { scheduled: MatchSchedule[]; impact: StateImpact } {
   const { world, basho, division, day, config } = args;
 
@@ -99,6 +108,14 @@ export function scheduleDivisionDay(args: {
   let finalPairings: MatchPairing[] = [];
   const bashoForDay: BashoState = basho.day === day ? basho : { ...basho, day, currentDay: day };
 
+  // C11.4 — influence registrations ride the makuuchi swiss build; the
+  // consumption accumulator is shared across all divisions scheduling today
+  // and written back once by the outer scheduler.
+  const rawInfluence = world.competition?.torikumiInfluence;
+  const influenceState =
+    rawInfluence && rawInfluence.bashoId === torikumiBashoKey(world) ? rawInfluence : undefined;
+  const influenceConsumption = args.influenceConsumption ?? new Map<string, number>();
+
   if (division === "makuuchi") {
     // ── JSA Swiss path (TDD §2.2–2.4) ─────────────────────────────────────
     if (pool.length >= 2) {
@@ -107,6 +124,9 @@ export function scheduleDivisionDay(args: {
         division: "makuuchi",
         day,
         rivalriesState: world.narrative.rivalriesState,
+        torikumiInfluence: influenceState
+          ? { registrations: influenceState.registrations, consumption: influenceConsumption }
+          : undefined,
       });
     }
   } else if (["makushita", "sandanme", "jonidan", "jonokuchi"].includes(division)) {
@@ -125,6 +145,7 @@ export function scheduleDivisionDay(args: {
       day,
       excludeIds: args.excludeIds,
       callupIds: args.extraPoolIds,
+      influenceConsumption: args.influenceConsumption,
     });
 
     builder.merge(crossoverImpact);
@@ -249,6 +270,18 @@ export function scheduleAllDivisionsDay(args: {
     }
   }
 
+  // C11.4 — one consumption accumulator shared by every division scheduling
+  // today; written back exactly once below so cross-division consumption of
+  // the same registration can never wholesale-replace itself in the merge.
+  // Registrations are basho-scoped: a stale state from a prior basho (key
+  // mismatch) is inert rather than cleared, so no reset pass is needed.
+  const influenceConsumption = new Map<string, number>();
+  const rawInfluenceState = args.world.competition?.torikumiInfluence;
+  const influenceState =
+    rawInfluenceState && rawInfluenceState.bashoId === torikumiBashoKey(args.world)
+      ? rawInfluenceState
+      : undefined;
+
   const out: MatchSchedule[] = [];
   for (const div of divisions) {
     const { scheduled, impact } = scheduleDivisionDay({
@@ -260,9 +293,23 @@ export function scheduleAllDivisionsDay(args: {
       excludeIds: plan.excludeIds.get(div),
       extraBouts: plan.fixedBouts.get(div),
       extraPoolIds: plan.includePool.get(div)?.map((r) => r.id),
+      influenceConsumption,
     });
     out.push(...scheduled);
     builder.merge(impact);
+  }
+
+  if (influenceConsumption.size > 0 && influenceState) {
+    builder.updateCompetition({
+      torikumiInfluence: {
+        ...influenceState,
+        registrations: influenceState.registrations.map((r) =>
+          influenceConsumption.has(r.id)
+            ? { ...r, boutsApplied: r.boutsApplied + (influenceConsumption.get(r.id) ?? 0) }
+            : r
+        ),
+      },
+    });
   }
 
   // W L — cross-division leftover pass: the hard bars (no stablemates,
@@ -311,6 +358,8 @@ export function scheduleJuryoWithCrossover(
     day?: number;
     excludeIds?: ReadonlySet<string>;
     callupIds?: readonly string[];
+    /** C11.4 — the day-shared consumption accumulator (see scheduleDivisionDay). */
+    influenceConsumption?: Map<string, number>;
   }
 ): { scheduled: MatchSchedule[]; impact: StateImpact } {
   const builder = createImpactBuilder("scheduleJuryoWithCrossover");
@@ -389,11 +438,23 @@ export function scheduleJuryoWithCrossover(
   // `rivalriesState` is forwarded here (and by the makuuchi path) but NOT by
   // the true lower-division call — juryo is sekitori, so heat-aware pairing
   // applies; the lower-division absence stays a documented design choice.
+  // C11.4 — juryo is sekitori: the influence channel applies here exactly
+  // as in makuuchi, consuming the same day-shared accumulator.
+  const rawJuryoInfluence = world.competition?.torikumiInfluence;
+  const juryoInfluenceState =
+    rawJuryoInfluence && rawJuryoInfluence.bashoId === torikumiBashoKey(world)
+      ? rawJuryoInfluence
+      : undefined;
+  const juryoInfluenceConsumption = options.influenceConsumption ?? new Map<string, number>();
   let finalPairings = buildLowerDivisionSwiss(basho, pool, {
     seed: `${options.seed}-juryo-crossover-day${day}`,
     day,
     rivalriesState: world.narrative.rivalriesState,
+    torikumiInfluence: juryoInfluenceState
+      ? { registrations: juryoInfluenceState.registrations, consumption: juryoInfluenceConsumption }
+      : undefined,
   });
+
 
   // ── Political favor: matchmaking_avoid (day 1, one-shot) ──────────────
   // Same rule as the makuuchi/lower-division path — without it a

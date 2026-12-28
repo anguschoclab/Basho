@@ -49,6 +49,16 @@ export interface TryPairOptions {
   day?: number;
   /** Matchmaking rule overrides forwarded to scorePairing. */
   rules?: Partial<MatchmakingRules>;
+  /**
+   * C11.4 torikumi influence: active registrations plus the basho-scoped
+   * consumption accumulator the builder mutates as influenced bouts land.
+   * Preference-reordering among already-legal candidates only — hard rules
+   * are never affected.
+   */
+  torikumiInfluence?: {
+    registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+    consumption: Map<string, number>;
+  };
 }
 
 /**

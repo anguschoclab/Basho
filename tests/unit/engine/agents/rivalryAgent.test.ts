@@ -36,7 +36,9 @@ describe("spawnRivalryAgent", () => {
       oyakata: makeOyakata({
         traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
-      activeRivalries: {},
+      scopedPairs: {},
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
     });
     expect(result.escalateRivalry).toBe(false);
   });
@@ -46,10 +48,12 @@ describe("spawnRivalryAgent", () => {
       oyakata: makeOyakata({
         traits: { starBias: 0.8, riskTolerance: 0.5, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
-      activeRivalries: { "r1-r2": makePair(50) },
+      scopedPairs: { "r1-r2": makePair(50) },
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
     });
     expect(result.escalateRivalry).toBe(true);
-    expect(result.rivalryId).toBe("r1-r2");
+    expect(result.target).toEqual({ kind: "pair", pairKey: "r1-r2" });
   });
 
   it("de-escalates when compassionate and too many high-heat rivalries", () => {
@@ -63,7 +67,9 @@ describe("spawnRivalryAgent", () => {
       oyakata: makeOyakata({
         traits: { starBias: 0.3, riskTolerance: 0.2, identityRigidity: 0.5, welfareSensitivity: 0.8, patience: 0.8, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
-      activeRivalries,
+      scopedPairs: activeRivalries,
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
     });
     expect(result.deescalateRivalry).toBe(true);
   });
@@ -73,7 +79,9 @@ describe("spawnRivalryAgent", () => {
       oyakata: makeOyakata({
         traits: { starBias: 0.8, riskTolerance: 0.8, identityRigidity: 0.2, welfareSensitivity: 0.2, patience: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
       }),
-      activeRivalries: { "r1-r2": makePair(50) },
+      scopedPairs: { "r1-r2": makePair(50) },
+      scopedHeyaPairs: {},
+      heyaId: "h-self",
       currentMood: "anxious",
     });
     expect(result.escalateRivalry).toBe(false);

@@ -18,6 +18,7 @@ import { TOP_RIKISHI_COUNT,
 } from "@/constants/engine/npcStrategy";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { perceivedTalentSeed, scoutNoiseSpreadForHeya } from "@/engine/recruitment/perceivedTalent";
+import { buildRelationshipAssessment } from "@/engine/npc/cognition/relationshipAssessment";
 import {
   spawnFinanceAgent,
   spawnGovernanceAgent,
@@ -140,9 +141,14 @@ export function runAgentLayer(
   const governanceResult = spawnGovernanceAgent(governanceCtx);
   reasoning.push(...governanceResult.reasoning);
 
+  // C11.1 — the exact filter is applied ONCE here in the assessment layer;
+  // the agent consumes the scoped portfolio and never re-filters.
+  const relationshipAssessment = buildRelationshipAssessment(world, heyaId);
   const rivalryCtx: RivalryAgentContext = {
     oyakata,
-    activeRivalries: world.narrative.rivalriesState?.pairs || {},
+    scopedPairs: relationshipAssessment.rivalryPortfolio.pairs,
+    scopedHeyaPairs: relationshipAssessment.rivalryPortfolio.heyaPairs,
+    heyaId,
     currentMood: persona.mood,
     grudgeRivalryKeys: grudgeRivalryKeys(world, oyakata),
   };
@@ -349,7 +355,9 @@ function assembleAgentDecisions(
     rivalry: {
       escalateRivalry: r.rivalryResult.escalateRivalry,
       deescalateRivalry: r.rivalryResult.deescalateRivalry,
-      targetRivalForMatchmaking: r.rivalryResult.targetRivalForMatchmaking,
+      target: r.rivalryResult.target,
+      targetHeat: r.rivalryResult.targetHeat,
+      influenceRegistration: r.rivalryResult.influenceRegistration,
       vendetta: r.rivalryResult.escalatedViaGrudge,
     },
     narrative: {

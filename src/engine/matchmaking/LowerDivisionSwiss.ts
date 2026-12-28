@@ -231,6 +231,11 @@ export function buildLowerDivisionSwiss(
     rules?: Partial<MatchmakingRules>;
     day?: number;
     rivalriesState?: RivalriesState;
+    /** C11.4 — sekitori-only influence channel (juryo crossover path). */
+    torikumiInfluence?: {
+      registrations: readonly import("@/engine/matchmaking/torikumiInfluence").TorikumiInfluenceRegistration[];
+      consumption: Map<string, number>;
+    };
   }
 ): MatchPairing[] {
   const pool: Rikishi[] = [];
@@ -247,6 +252,7 @@ export function buildLowerDivisionSwiss(
     rivalriesState: options.rivalriesState,
     day,
     rules: options.rules,
+    torikumiInfluence: options.torikumiInfluence,
   };
 
   let raw: MatchPairing[];

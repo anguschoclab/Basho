@@ -77,7 +77,7 @@ function emptyDecisions(): AgentDecisions {
       shouldSabotageRival: false,
     },
     recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
-    rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
+    rivalry: { escalateRivalry: false, deescalateRivalry: false },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
     infrastructure: {
       shouldHireStaff: false,
@@ -129,7 +129,6 @@ function coordInput(agentDecisions: AgentDecisions): CoordinationInput {
       escalateRivalry: false,
       escalateStrategy: "calculated",
       deescalateRivalry: false,
-      targetRivalForMatchmaking: [],
       reasoning: [],
     },
     agentDecisions,

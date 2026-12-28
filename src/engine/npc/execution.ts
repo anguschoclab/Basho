@@ -28,6 +28,11 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
+import { makeRivalryKey } from "@/engine/narrative/rivalry/state";
+import {
+  applyRivalryEscalation,
+  validateRivalryTarget,
+} from "@/engine/narrative/rivalry/targets";
 import {
   buildFinanceAssessment,
   L1_INTERIM_RESERVE_TARGET_MONTHS,
@@ -480,7 +485,13 @@ function tryScoutMissionDispatch(
   return true;
 }
 
-/** Rivalry: shift heat on the hottest heya rivalry involving this heya. */
+/**
+ * Rivalry: shift heat on EXACTLY the typed target the agent addressed (C11.2).
+ * The pre-L5 execution re-selected "the hottest heya rivalry involving this
+ * heya" — discarding the agent's choice entirely. Now the decision carries
+ * the typed target through; execution validates it against the escalating
+ * heya's portfolio and applies the shift with C11.3 bounded propagation.
+ */
 function tryRivalryShift(
   world: WorldState,
   heyaId: Id,
@@ -495,46 +506,50 @@ function tryRivalryShift(
   ) {
     return false;
   }
-  const delta = decisions.rivalry.escalateRivalry ? RIVALRY_HEAT_DELTA : -RIVALRY_HEAT_DELTA;
   const rivalriesState = world.narrative.rivalriesState;
-  const heyaPairs = rivalriesState?.heyaRivalryPairs;
-  if (!rivalriesState || !heyaPairs) return false;
+  if (!rivalriesState) return false;
+  const target = decisions.rivalry.target;
+  if (!target) return false;
 
-  // Hottest heya rivalry involving this heya. Single pass preserves
-  // sort-then-first semantics: strict `>` keeps the first pair among ties.
-  let top: (typeof heyaPairs)[string] | undefined;
-  let maxHeat = -Infinity;
-  const pairs = Object.values(heyaPairs);
-  for (let i = 0; i < pairs.length; i++) {
-    const p = pairs[i];
-    if (p.heyaAId === heyaId || p.heyaBId === heyaId) {
-      if (p.heat > maxHeat) {
-        maxHeat = p.heat;
-        top = p;
-      }
+  // C11.2 — runtime validation: the target must exist and involve this heya.
+  // An invalid target is a type-confusion event — counted in probe telemetry,
+  // never silently re-targeted.
+  if (!validateRivalryTarget(world, heyaId, target)) {
+    npcDiag("focus_rival_target");
+    return false;
+  }
+
+  const delta = decisions.rivalry.escalateRivalry ? RIVALRY_HEAT_DELTA : -RIVALRY_HEAT_DELTA;
+  const nextState = applyRivalryEscalation(rivalriesState, heyaId, target, delta, world);
+  if (nextState === rivalriesState) return false;
+  builder.updateNarrative({
+    rivalriesState: nextState,
+  });
+
+  // Surfacing: read the post-shift heat of the exact target for the event.
+  let postHeat = 0;
+  let rivalHeyaId: Id | undefined;
+  if (target.kind === "heya") {
+    const key = makeRivalryKey(heyaId, target.heyaId);
+    postHeat = nextState.heyaRivalryPairs?.[key]?.heat ?? 0;
+    rivalHeyaId = target.heyaId;
+  } else {
+    postHeat = nextState.pairs[target.pairKey]?.heat ?? 0;
+    const pair = nextState.pairs[target.pairKey];
+    if (pair) {
+      const aHeya = world.rikishi.get(pair.aId)?.heyaId;
+      rivalHeyaId = aHeya === heyaId ? world.rikishi.get(pair.bId)?.heyaId : aHeya;
     }
   }
-  if (!top) return false;
-
-  const updated = {
-    ...heyaPairs,
-    [top.id]: { ...top, heat: Math.min(100, Math.max(0, top.heat + delta)) },
-  };
-  builder.updateNarrative({
-    rivalriesState: {
-      version: rivalriesState.version,
-      pairs: rivalriesState.pairs,
-      heyaRivalryPairs: updated,
-    },
-  });
   builder.logEvent(
     "RIVAL_POSTURE",
     "ai_rival_posture",
     {
       heyaId,
       posture: delta > 0 ? "aggressive" : "conciliatory",
-      rivalHeyaId: top.heyaAId === heyaId ? top.heyaBId : top.heyaAId,
-      heat: updated[top.id].heat,
+      rivalHeyaId,
+      targetKind: target.kind,
+      heat: postHeat,
       vendetta: delta > 0 && decisions.rivalry.vendetta === true,
     },
     { heyaId, importance: "minor" }

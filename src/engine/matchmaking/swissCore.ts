@@ -27,6 +27,10 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { scorePairing, type MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { tryPair, type TryPairOptions } from "@/engine/matchmaking/swissShared";
+import {
+  pickWithInfluence,
+  pickBestWithInfluence,
+} from "@/engine/matchmaking/torikumiInfluence";
 import { rankSeniority } from "@/constants/engine/rankDisplay";
 import {
   SWISS_RANK_DEFAULT,
@@ -93,21 +97,46 @@ export function pairByProximity(
     const a = sorted[i];
     if (paired.has(a.id)) continue;
 
-    let matched = false;
+    // C11.4 — the legal scan window is exactly the proximity offsets; a
+    // registered influence may reorder preference within that window but
+    // never widen it. Both picks run through the same tryPair legality.
+    const window: Rikishi[] = [];
     for (
       let offset = PROXIMITY_OFFSET_START;
       offset <= PROXIMITY_OFFSET_MAX && i + offset < sorted.length;
       offset++
     ) {
       const b = sorted[i + offset];
-      if (paired.has(b.id)) continue;
-      const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
+      if (!paired.has(b.id)) window.push(b);
+    }
+    const scanLegality = (ordered: readonly Rikishi[]): Rikishi | undefined => {
+      for (const b of ordered) {
+        if (paired.has(b.id)) continue;
+        if (tryPair(basho, a, b, facedSet, paired, tryOpts)) return b;
+      }
+      return undefined;
+    };
+    const influence = tryOpts?.torikumiInfluence;
+    const { pick: chosenB, influenced } = influence
+      ? pickWithInfluence(window, (r) => r, scanLegality, {
+          registrations: influence.registrations,
+          influencingHeyaId: a.heyaId,
+          day,
+          consumption: influence.consumption,
+        })
+      : { pick: scanLegality(window), influenced: false };
+
+    let matched = false;
+    if (chosenB) {
+      const p = tryPair(basho, a, chosenB, facedSet, paired, tryOpts);
       if (p) {
-        pairings.push({ ...p, reasons: [...p.reasons, "rank_proximity"] });
+        pairings.push({
+          ...p,
+          reasons: [...p.reasons, "rank_proximity", ...(influenced ? ["torikumi_influence"] : [])],
+        });
         paired.add(a.id);
-        paired.add(b.id);
+        paired.add(chosenB.id);
         matched = true;
-        break;
       }
     }
 
@@ -202,21 +231,44 @@ export function pairWinBuckets(
     for (let idx = 0; idx < bucket.length; idx++) {
       const a = bucket[idx];
       if (paired.has(a.id)) continue;
-      let bestPartner: Rikishi | undefined;
-      let bestPairing: MatchPairing | undefined;
-      for (let j = idx + 1; j < bucket.length; j++) {
-        const b = bucket[j];
-        if (paired.has(b.id)) continue;
-        const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
-        if (p && (!bestPairing || p.score > bestPairing.score)) {
-          bestPartner = b;
-          bestPairing = p;
+      // C11.4 — the legal candidate set is the unpaired remainder of the
+      // bucket; best-score selection runs inside whatever partition a
+      // registered influence prefers. Hard rules never move.
+      const scanBest = (items: readonly Rikishi[]): Rikishi | undefined => {
+        let bestPartner: Rikishi | undefined;
+        let bestPairing: MatchPairing | undefined;
+        for (const b of items) {
+          if (paired.has(b.id)) continue;
+          if (b.id === a.id) continue;
+          const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
+          if (p && (!bestPairing || p.score > bestPairing.score)) {
+            bestPartner = b;
+            bestPairing = p;
+          }
         }
-      }
-      if (bestPartner && bestPairing) {
-        pairings.push(bestPairing);
-        paired.add(a.id);
-        paired.add(bestPartner.id);
+        return bestPartner;
+      };
+      const legalSet = bucket.slice(idx + 1).filter((b) => !paired.has(b.id));
+      const influence = tryOpts?.torikumiInfluence;
+      const { pick: bestPartner, influenced } = influence
+        ? pickBestWithInfluence(legalSet, (r) => r, scanBest, {
+            registrations: influence.registrations,
+            influencingHeyaId: a.heyaId,
+            day,
+            consumption: influence.consumption,
+          })
+        : { pick: scanBest(legalSet), influenced: false };
+      if (bestPartner) {
+        const finalPairing = tryPair(basho, a, bestPartner, facedSet, paired, tryOpts);
+        if (finalPairing) {
+          pairings.push(
+            influenced
+              ? { ...finalPairing, reasons: [...finalPairing.reasons, "torikumi_influence"] }
+              : finalPairing
+          );
+          paired.add(a.id);
+          paired.add(bestPartner.id);
+        }
       }
     }
   }
