@@ -18,12 +18,17 @@ export function generateGyoji(seed: string, rank: Gyoji["rank"], index: number):
   const surname = surnames[Math.floor(rng.next() * surnames.length)];
   const id = rng.uuid("GY");
   const yearsActive = Math.floor(rng.next() * 15) + 1;
+  // W AB13 — personal integrity, seeded in-step with the rest of the
+  // generation stream. 30–95: nobody is incorruptible, nobody is rotten
+  // by construction.
+  const integrity = rng.int(30, 95);
 
   return {
     id,
     name: `${surname} ${givenName}`,
     rank,
     accuracy,
+    integrity,
     yearsActive,
     age: 28 + yearsActive + Math.floor(rng.next() * 5),
     avatarConfig: generateAvatarIdentity({ seed: id, nationality: "Japan", role: "gyoji" }),

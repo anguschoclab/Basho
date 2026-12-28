@@ -38,6 +38,7 @@ import { assignYokozunaAttendants } from "@/engine/governance/ceremonies/yokozun
 import { rngForWorld } from "@/engine/core/rng";
 import { PLEDGE_CHANCE } from "@/constants/engine/narrative";
 import { getRikishi } from "@/engine/core/queries";
+import { weeklyGyojiScandalScan } from "@/engine/officials/gyojiIntegrity";
 
 /**
  * Weekly governance phase — JSA rulings, sanctions, elections, and NPC myoseki purchases.
@@ -61,6 +62,11 @@ export function phase01_week_governance(world: WorldState): StateImpact {
   if (isElectionWeek) {
     logElectionParticipation(builder, world);
   }
+
+  // W AB13 — officials integrity: weekly incidence + concealment countdown
+  // + discovery pipeline. Runs inside the main builder: nothing else in this
+  // phase touches gyojiPool, so the wholesale pool write cannot collide.
+  weeklyGyojiScandalScan(world, builder);
 
   // Apply ongoing scandal pressure to media state (scandalScore → heyaPressure bump).
   // Each producer below computes read-modify-write world-field snapshots, so

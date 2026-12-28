@@ -94,7 +94,7 @@ export function scanTraineeSlotClearing(world: WorldState, builder: ImpactBuilde
 }
 
 export function processTraineeDepartures(world: WorldState, builder: ImpactBuilder): void {
-  const rng = rngForWorld(world, "recruitment", `trainee_departure_${world.year}`);
+  const rng = rngForWorld(world, "recruitment", `trainee_departure_${world.year}_${world.week}`);
   for (const [, trainees] of traineesByHeya(world)) {
     for (const trainee of trainees) {
       const waitYears = world.year - (trainee.traineeSinceYear ?? world.year);

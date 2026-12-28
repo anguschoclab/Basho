@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1500
+    "fileCount": 1501
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 122,
+    "assertionNever": 123,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -21,9 +21,9 @@
     "cardinalityOnlyInvocation": 177,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 49,
+    "toBeDefined": 50,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21255,
+    "expectCalls": 21278,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 215
   },
@@ -22798,6 +22798,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/officials/gyojiIntegrity.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 1,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 23,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/officials/shimpanPersonnel.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -34529,5 +34552,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T01:02:05.939Z"
+  "generatedAt": "2026-12-28T01:24:04.319Z"
 }

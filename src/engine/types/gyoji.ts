@@ -47,6 +47,18 @@ export interface Gyoji {
   salaryCutPending?: boolean;
   /** WS-9 — >9 yearly reversals below makuuchi → promotion freeze until year. */
   frozenUntilYear?: number;
+  /** W AB13 — personal integrity 30–95, seeded at generation. Lower values
+   *  drive the scandal-incident weighting; the top ranks are exempt
+   *  regardless (the exposure pattern lives below them). */
+  integrity?: number;
+  /** W AB13 — a concealed scandal in progress (hidden state). The weekly
+   *  scan decrements; discovery at zero triggers the dismissal pipeline. */
+  concealedScandal?: {
+    type: "embezzlement";
+    weeksRemaining: number;
+    onsetYear: number;
+    onsetWeek: number;
+  };
 }
 
 /** Defines the structure for a shimpan (judge) entity. */

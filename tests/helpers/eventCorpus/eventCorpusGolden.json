@@ -5,7 +5,7 @@
     "event-corpus-beta"
   ],
   "generatedAtNote": "Deterministic regeneration — content is a pure function of the seeds and engine code. Regenerate with UPDATE_EVENT_CORPUS=1.",
-  "totalEvents": 3698,
+  "totalEvents": 3703,
   "combos": {
     "AWARD_CONFERRED/kensho": {
       "count": 198,
@@ -742,6 +742,44 @@
           "summary": "The hatsu basho begins.",
           "dataJson": "{\"basho\":\"hatsu\",\"from\":\"pre_basho\",\"to\":\"active_basho\"}",
           "importance": "minor"
+        }
+      ]
+    },
+    "RECRUIT_DISCOVERED/signing": {
+      "count": 5,
+      "chain": "2be039b3",
+      "samples": [
+        {
+          "title": "Recruit Discovered",
+          "summary": "Recruit Discovered: Hanasei.",
+          "dataJson": "{\"_names\":{\"HY-BFEAA11A\":\"Oshima\",\"PS-F4F08BDE\":\"Hanasei\"},\"heya\":\"Oshima\",\"heyaId\":\"HY-BFEAA11A\",\"heyaname\":\"Oshima\",\"incident\":\"Signing Announcement\",\"narrative\":[{\"id\":\"signing-PS-F4F08BDE-goal\",\"phase\":\"post_bout\",\"tags\":[\"signing\"],\"text\":\"“I want to reach makuuchi as fast as I can,” says new Oshima recruit Hanasei. “That is the only goal.”\"}],\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-F54E93ED\",\"rikishiId\":\"PS-F4F08BDE\",\"shikona\":\"Hanasei\",\"stableId\":\"HY-BFEAA11A\",\"status\":\"signing\"}",
+          "heyaId": "HY-BFEAA11A",
+          "rikishiId": "PS-F4F08BDE",
+          "importance": "notable"
+        },
+        {
+          "title": "Recruit Discovered",
+          "summary": "Recruit Discovered: Ichitake.",
+          "dataJson": "{\"_names\":{\"HY-BFEAA11A\":\"Oshima\",\"PS-F2F088B8\":\"Ichitake\"},\"heya\":\"Oshima\",\"heyaId\":\"HY-BFEAA11A\",\"heyaname\":\"Oshima\",\"incident\":\"Signing Announcement\",\"narrative\":[{\"id\":\"signing-PS-F2F088B8-master\",\"phase\":\"post_bout\",\"tags\":[\"signing\"],\"text\":\"Miyagino does not praise lightly, but of Ichitake the Oshima master is plain: “This one is worth building around.”\"}],\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-F54E93ED\",\"rikishiId\":\"PS-F2F088B8\",\"shikona\":\"Ichitake\",\"stableId\":\"HY-BFEAA11A\",\"status\":\"signing\"}",
+          "heyaId": "HY-BFEAA11A",
+          "rikishiId": "PS-F2F088B8",
+          "importance": "notable"
+        },
+        {
+          "title": "Recruit Discovered",
+          "summary": "Recruit Discovered: Natsusho.",
+          "dataJson": "{\"_names\":{\"HY-BFEAA11A\":\"Oshima\",\"PS-F9F093BD\":\"Natsusho\"},\"heya\":\"Oshima\",\"heyaId\":\"HY-BFEAA11A\",\"heyaname\":\"Oshima\",\"incident\":\"Signing Announcement\",\"narrative\":[{\"id\":\"signing-PS-F9F093BD-goal\",\"phase\":\"post_bout\",\"tags\":[\"signing\"],\"text\":\"“I will not waste a single day,” Natsusho says as he joins Oshima. “I came here to fight the best.”\"}],\"oyakata\":\"Miyagino\",\"oyakataId\":\"OY-F54E93ED\",\"rikishiId\":\"PS-F9F093BD\",\"shikona\":\"Natsusho\",\"stableId\":\"HY-BFEAA11A\",\"status\":\"signing\"}",
+          "heyaId": "HY-BFEAA11A",
+          "rikishiId": "PS-F9F093BD",
+          "importance": "minor"
+        },
+        {
+          "title": "Recruit Discovered",
+          "summary": "Recruit Discovered: Kensei.",
+          "dataJson": "{\"_names\":{\"HY-C0EAA2AD\":\"Asahiyama\",\"PS-0B1764F9\":\"Kensei\"},\"heya\":\"Asahiyama\",\"heyaId\":\"HY-C0EAA2AD\",\"heyaname\":\"Asahiyama\",\"incident\":\"Signing Announcement\",\"narrative\":[{\"id\":\"signing-PS-0B1764F9-master\",\"phase\":\"post_bout\",\"tags\":[\"signing\"],\"text\":\"“He has the frame and the fire,” says Asahiyama stablemaster Tamanoi of new recruit Kensei. “I expect him in the salaried ranks before long.”\"}],\"oyakata\":\"Tamanoi\",\"oyakataId\":\"OY-F44E925A\",\"rikishiId\":\"PS-0B1764F9\",\"shikona\":\"Kensei\",\"stableId\":\"HY-C0EAA2AD\",\"status\":\"signing\"}",
+          "heyaId": "HY-C0EAA2AD",
+          "rikishiId": "PS-0B1764F9",
+          "importance": "notable"
         }
       ]
     },

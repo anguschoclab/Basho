@@ -21,6 +21,28 @@
       "Heya Restored to Full Compliance Status"
     ]
   },
+  "gyoji_scandal": {
+    "emergency_meeting": [
+      "The association convened an emergency board meeting — referee %NAME% suspended pending investigation.",
+      "Emergency session at the association: the board moved within hours of learning about %NAME%."
+    ],
+    "dismissal": [
+      "%NAME% has been dismissed — the board's decision unanimous, effective immediately.",
+      "The verdict came down inside the day: %NAME% is no longer an official of the association."
+    ],
+    "institutional_response": [
+      "The association announced a strengthening of official oversight — expense audits now quarterly, with external review.",
+      "\"We will rebuild trust,\" the chairman said — new oversight procedures take effect before the next tournament."
+    ],
+    "no_charges": [
+      "No criminal charges will be filed, the association confirmed — consistent with its handling of past cases.",
+      "The matter stays internal: no police referral, as has been the association's custom."
+    ],
+    "pay_forfeited": [
+      "Retirement pay is forfeited in full — the cost of the office betrayed.",
+      "There will be no severance: the dismissal notice strips every benefit of the years served."
+    ]
+  },
   "governance": {
     "scandal": [
       "Scandal Rocks %HEYA%: Authorities Investigate",
