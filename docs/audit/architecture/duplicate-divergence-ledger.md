@@ -1,19 +1,18 @@
 # Duplicate and Divergence Ledger
 
-> Status: GENERATED, hand-corrected 2026-12-22 (rows verified against current truth with dated evidence; six of seven rows closed; rivalry-heat-bands row correctly awaits the active foreign refactor lane)
-> **STALENESS NOTICE:** row verdicts are point-in-time bounded-sample verdicts (grep/import-graph scans as disclosed per row, not exhaustive behavior diffs) and may be superseded by later refactors — re-verify a row before acting on it if its date is old.
-> Generated: 2026-12-05
-> Commit: 4ea055fe6
+> Status: GENERATED
+> Generated: 2026-12-28
+> Commit: f880fecea
 > Methodology: Seeded from validated plan evidence. Literal duplicate exports are already zero; this ledger tracks semantic review work.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
 
 | Candidate | Current verdict | Required next step |
 | --- | --- | --- |
-| sponsor tier labels/economics | ✅ FALSE POSITIVE 2026-12-22 (bounded-sample verification) — economics are single-source: the `SPONSOR_TIER_INCOME*` constant family lives in `constants/engine/economyExtended.ts` and all five consumers (FinanceCalculator, SponsorshipService, sponsorshipQueries, sponsorProjection) import it, no reimplementation found. SponsorGenerator's `TIER_TRAIT_RANGES`/`INITIAL_SPONSOR_TIER_DISTRIBUTION` are generation-time trait rolling, a disjoint concern from payout economics, not a divergent copy. Sampling depth disclosed: import-graph scan + consumer grep, not exhaustive behavior diff | none — row closed pending any future evidence of a second payout path |
-| rank/division ordering/display | ✅ FALSE POSITIVE 2026-12-22 (bounded-sample verification) — canonical ordering exists and is consumed: `RANK_HIERARCHY` (banzuke/rankHierarchy) + `RANKS_ASCENDING` + display helpers in `constants/engine/rankDisplay.ts`; sampled inline `"yokozuna","ozeki",…` lists in history.ts/media.ts/retireeOyakataConversion.ts are order-irrelevant membership tests (`.some()`/`.includes()`), not divergent orderings; the one divergent-looking local ordering table (`GyojiService.ts:99`) is the GYOJI referee-rank domain (tate/fuku-tate/sanyaku-gyoji), not rikishi ranks — a different entity type entirely. Sampling depth disclosed: 8 files grepped, 3 read in context | none — row closed |
-| rivalry heat bands | OPEN — unverified since 2026-12-05 seed; surface check 2026-12-22 shows a single canonical `toRivalryHeatBand` export in descriptorBands.ts but the rivalry lane is under active refactor — verify after it settles | equivalence-test before consolidation |
-| kachi-koshi/kachi-nokori logic | ✅ CANONICALIZED 2026-12-22 — the three literal `wins > losses` re-implementations now route through the canonical `isKachiKoshi` in banzukeHelpers (almanac/career.ts, governance/services/YokozunaService.ts, economy/KachiNokoriService.ts). DISCLOSED edge-case delta: literal and canonical are mathematically identical when absences count against the record (canonical `wins >= floor(fights/2)+1` ⟺ `wins > losses+absences` under complete accounting), so the change is behavior-preserving except in the partial-participation edge (e.g. 7-2-6), where canonical is STRICTER — the real-world-correct direction (kyujo cannot credit kachi-koshi on a majority of completed bouts only). Verified: typecheck exit 0, owning suites 159/159 green (ydcAccountability, kachiNokori, almanac, governance-surface, serviceObjects). | none — row closed |
-| finance/NPC parity calculators | ✅ CLOSED 2026-12-22 on architecture evidence — single canonical breakdown source (`FinanceCalculator`/`calculateHeyaWeeklyFinances`); `NPCFinanceCalculator` is a wrapper around it, not a parallel implementation; `tests/unit/engine/npc/npcFinanceParity.test.ts` parity infrastructure exists and is current (updated 2026-12-22) | none — row closed |
-| uiDigest/engineAccess/worldAccess overlap | ✅ MOOT 2026-12-22 — the question is factually obsolete: `engineAccess.ts`, `worldAccess.ts`, `uiModels.ts` and the other grab-bag barrels were deleted in the Wave-7 presenter restructure (`37b67bd97`, 2026-12-05), replaced by seven intentional modules (types/format/constants/reads/interactive/actions/utils) | none — row closed |
-| test factories/mock builders | ✅ RESOLVED 2026-12-22 — the factory migration program completed with the deletion endgame (`631cfc0dc`): legacy facades MockFactory.ts/utils.ts deleted, canonical factoryCore+fixtureResidents finalized, anti-backsliding ratchet `8151bc482` in place | none — row closed |
+| sponsor tier labels/economics | OPEN | characterize both paths; merge unique behavior; migrate consumers |
+| rank/division ordering/display | OPEN | inventory canonical helpers and UI display variants |
+| rivalry heat bands | OPEN | equivalence-test before consolidation |
+| kachi-koshi/kachi-nokori logic | OPEN | verify V22-26 and canonicalize |
+| finance/NPC parity calculators | OPEN | compare player/NPC calculations; shared-rule calculator where required |
+| uiDigest/engineAccess/worldAccess overlap | OPEN | narrow presenter API after boundary decision |
+| test factories/mock builders | OPEN | migrate through sanctioned helpers after characterization |

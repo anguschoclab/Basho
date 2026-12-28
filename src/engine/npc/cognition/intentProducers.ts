@@ -90,6 +90,65 @@ function myosekiTargetCost(world: WorldState, myosekiId: string | undefined): nu
  * Translate the agent layer's boolean decisions into intents. Pure — no RNG,
  * no mutation. `runwayBand` is the exact own-ledger assessment band.
  */
+/**
+ * L4B/C10 — transfer market intents: market pursuit (sealed offer — the cost
+ * is debited only if the seller accepts, but the arbiter reserves it because
+ * acceptance is the base case the stable must afford), proactive listing of
+ * expendable/miserable rikishi, cold-feet withdrawal of a pending grant.
+ */
+function transferIntents(decisions: AgentDecisions): ManagerialIntent[] {
+  const intents: ManagerialIntent[] = [];
+
+  if (decisions.transfers?.offerListingId && decisions.transfers.offerAmountYen) {
+    const intent = baseIntent(
+      "recruitment",
+      "transfer_offer",
+      decisions.transfers.offerRikishiId ?? decisions.transfers.offerListingId,
+      // Raw utility units compose need+value+fit−pressure; 2.0 is a glaring
+      // hole plus a prime asset. ×20 maps: strong pursuit 40 (competes with
+      // scouting), opportunistic 20, marginal <10 self-filters in arbitration.
+      (decisions.transfers.offerUtility ?? 0.5) * 20,
+      INTENT_URGENCY.transfer_offer,
+      decisions.transfers.offerAmountYen,
+      ["A marketable rikishi fills a roster need the intake pipeline cannot — the stable enters the market."]
+    );
+    intent.cooldownKey = "transfer_offer";
+    intent.reversibility = "low";
+    intent.horizonWeeks = 26;
+    intents.push(intent);
+  }
+
+  if (decisions.transfers?.proactiveListRikishiId) {
+    const intent = baseIntent(
+      "recruitment",
+      "transfer_list",
+      decisions.transfers.proactiveListRikishiId,
+      INTENT_UTILITY.transfer_list,
+      INTENT_URGENCY.transfer_list,
+      0,
+      ["An expendable or miserable rikishi is worth more as a sale than as a roster place."]
+    );
+    intent.reversibility = "medium";
+    intents.push(intent);
+  }
+
+  if (decisions.transfers?.coldFeetWithdrawRikishiId) {
+    const intent = baseIntent(
+      "personnel",
+      "transfer_withdraw",
+      decisions.transfers.coldFeetWithdrawRikishiId,
+      INTENT_UTILITY.transfer_withdraw,
+      INTENT_URGENCY.transfer_withdraw,
+      0,
+      ["The squad cannot spare this departure — the manager reconsiders the grant, at a cost."]
+    );
+    intent.reversibility = "high";
+    intents.push(intent);
+  }
+
+  return intents;
+}
+
 export function produceActionIntents(
   world: WorldState,
   heya: Heya,
@@ -103,6 +162,7 @@ export function produceActionIntents(
   intents.push(...governanceIntents(heya, decisions));
   intents.push(...rivalryIntents(decisions));
   intents.push(...personnelIntents(decisions, runwayBand));
+  intents.push(...transferIntents(decisions));
 
   // ── Infrastructure: staff hire ─────────────────────────────────────────
   if (decisions.infrastructure?.shouldHireStaff) {
@@ -282,56 +342,6 @@ function financeIntents(
     intent.cooldownKey = "scouting";
     intent.reversibility = "high";
     intent.horizonWeeks = 8;
-    intents.push(intent);
-  }
-
-  if (decisions.transfers?.offerListingId && decisions.transfers.offerAmountYen) {
-    // L4B/C10 — market pursuit: the cost IS the sealed offer, debited at
-    // execution only if the seller accepts; the arbiter reserves it because
-    // acceptance is the base case the stable must afford.
-    const intent = baseIntent(
-      "recruitment",
-      "transfer_offer",
-      decisions.transfers.offerRikishiId ?? decisions.transfers.offerListingId,
-      // Raw utility units compose need+value+fit−pressure; 2.0 is a glaring
-      // hole plus a prime asset. ×20 maps: strong pursuit 40 (competes with
-      // scouting), opportunistic 20, marginal <10 self-filters in arbitration.
-      (decisions.transfers.offerUtility ?? 0.5) * 20,
-      INTENT_URGENCY.transfer_offer,
-      decisions.transfers.offerAmountYen,
-      ["A marketable rikishi fills a roster need the intake pipeline cannot — the stable enters the market."]
-    );
-    intent.cooldownKey = "transfer_offer";
-    intent.reversibility = "low";
-    intent.horizonWeeks = 26;
-    intents.push(intent);
-  }
-
-  if (decisions.transfers?.proactiveListRikishiId) {
-    const intent = baseIntent(
-      "recruitment",
-      "transfer_list",
-      decisions.transfers.proactiveListRikishiId,
-      INTENT_UTILITY.transfer_list,
-      INTENT_URGENCY.transfer_list,
-      0,
-      ["An expendable or miserable rikishi is worth more as a sale than as a roster place."]
-    );
-    intent.reversibility = "medium";
-    intents.push(intent);
-  }
-
-  if (decisions.transfers?.coldFeetWithdrawRikishiId) {
-    const intent = baseIntent(
-      "personnel",
-      "transfer_withdraw",
-      decisions.transfers.coldFeetWithdrawRikishiId,
-      INTENT_UTILITY.transfer_withdraw,
-      INTENT_URGENCY.transfer_withdraw,
-      0,
-      ["The squad cannot spare this departure — the manager reconsiders the grant, at a cost."]
-    );
-    intent.reversibility = "high";
     intents.push(intent);
   }
 

@@ -1,8 +1,8 @@
 # Presenter Boundary Matrix
 
 > Status: GENERATED
-> Generated: 2026-12-05
-> Commit: 4ea055fe6
+> Generated: 2026-12-28
+> Commit: f880fecea
 > Methodology: Import scan of components/pages importing @/engine modules; type-only imports are separated from runtime/value candidates.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -11,7 +11,7 @@ Runtime/value import candidates are the boundary review queue; type-only imports
 
 | Kind | Count |
 | --- | --- |
-| type-only | 218 |
+| type-only | 222 |
 | runtime/value candidates | 3 |
 
 

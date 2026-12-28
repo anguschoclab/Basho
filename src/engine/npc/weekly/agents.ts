@@ -208,6 +208,37 @@ export function runAgentLayer(
     heya?.governanceStatus
   );
 
+  applyAgentReviewPasses(
+    plan,
+    { trainingProposal, personnelProposal },
+    { financeResult, governanceResult, recruitmentResult, rivalryResult },
+    agentDecisions,
+    financeAssessment?.runwayMonths ?? 999,
+    reasoning
+  );
+
+  return agentDecisions;
+}
+
+/** Post-assembly review passes: agent overrides on the worker proposals plus
+ *  plan-constraint application. Runs after the decisions DTO is assembled so
+ *  overrides and constraints read the same assembled truth. */
+function applyAgentReviewPasses(
+  plan: AIPlan | undefined,
+  proposals: Pick<WorkerProposals, "trainingProposal" | "personnelProposal">,
+  results: {
+    financeResult: ReturnType<typeof spawnFinanceAgent>;
+    governanceResult: ReturnType<typeof spawnGovernanceAgent>;
+    recruitmentResult: RecruitmentAgentResult;
+    rivalryResult: ReturnType<typeof spawnRivalryAgent>;
+  },
+  agentDecisions: AgentDecisions,
+  runwayMonths: number,
+  reasoning: string[]
+): void {
+  const { trainingProposal, personnelProposal } = proposals;
+  const { financeResult, governanceResult, recruitmentResult, rivalryResult } = results;
+
   if (
     financeResult.riskLevel === "conservative" &&
     trainingProposal.trainingIntensity === "punishing"
@@ -239,12 +270,10 @@ export function runAgentLayer(
         rivalryResult,
         agentDecisions,
       },
-      financeAssessment?.runwayMonths ?? 999,
+      runwayMonths,
       reasoning
     );
   }
-
-  return agentDecisions;
 }
 
 /** Assemble the AgentDecisions DTO from the five agent results. */

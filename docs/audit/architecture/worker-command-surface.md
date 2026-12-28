@@ -1,8 +1,8 @@
 # Worker Command Surface
 
 > Status: GENERATED
-> Generated: 2026-12-05
-> Commit: 4ea055fe6
+> Generated: 2026-12-28
+> Commit: f880fecea
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
@@ -36,8 +36,10 @@
 | `INVEST_IN_FACILITY` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId, if (! |
 | `ISSUE_RULING` | HAS_EXACT_DISPATCH | 1 | `src/components/governance/GovernanceOverviewTab.tsx`<br>`src/state/game/provider/useCommandActions.ts` | `src/components/governance/GovernanceOverviewTab.tsx`<br>`src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |
 | `LEASE_MYOSEKI` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useMyosekiMarket.ts` | `src/hooks/useMyosekiMarket.ts` | 0 | playerHeyaId |
+| `LIST_FOR_TRANSFER` | HAS_EXACT_DISPATCH | 2 | `src/hooks/useTransferMarket.ts` | `src/hooks/useTransferMarket.ts` | 0 | playerHeyaId, if (! |
 | `LIST_MYOSEKI_FOR_SALE` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useMyosekiMarket.ts` | `src/hooks/useMyosekiMarket.ts` | 0 | playerHeyaId |
 | `LOAD_WORLD` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useWorkerSync.ts` | `src/state/game/provider/useWorkerSync.ts` | 0 | playerHeyaId |
+| `MAKE_TRANSFER_OFFER` | HAS_EXACT_DISPATCH | 2 | `src/hooks/useTransferMarket.ts` | `src/hooks/useTransferMarket.ts` | 0 | playerHeyaId, if (! |
 | `MANAGE_ACADEMY` | HAS_EXACT_DISPATCH | 1 | `src/pages/RegionalHubPage.tsx` | `src/pages/RegionalHubPage.tsx` | 0 | playerHeyaId |
 | `OFFER_CONTRACT` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `PAUSE_SIM` | HAS_EXACT_DISPATCH | 1 | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | 0 | playerHeyaId |
@@ -85,4 +87,5 @@
 | `UPGRADE_YOUTH_ACADEMY` | HAS_EXACT_DISPATCH | 1 | `src/components/stable/StablePageTabs.tsx`<br>`src/pages/YouthAcademyPage.tsx` | `src/components/stable/StablePageTabs.tsx`<br>`src/pages/YouthAcademyPage.tsx` | 0 | playerHeyaId |
 | `VOTE_COUNCIL_MOTION` | HAS_EXACT_DISPATCH | 1 | `src/components/governance/RikishiCouncilPanel.tsx` | `src/components/governance/RikishiCouncilPanel.tsx` | 0 | playerHeyaId |
 | `WITHDRAW_RIKISHI` | HAS_EXACT_DISPATCH | 2 | `src/components/training/InjuryRecoveryPanel.tsx`<br>`src/hooks/useRosterData.ts` | `src/components/training/InjuryRecoveryPanel.tsx`<br>`src/hooks/useRosterData.ts` | 0 | playerHeyaId, if (! |
+| `WITHDRAW_TRANSFER` | HAS_EXACT_DISPATCH | 2 | `src/hooks/useTransferMarket.ts` | `src/hooks/useTransferMarket.ts` | 0 | playerHeyaId, if (! |
 | `WORLD_SYNCED` | HAS_INDIRECT_DISPATCH_CANDIDATE | 2 | — | `src/state/stores/gameStore.ts` | 0 | playerHeyaId, if (! |

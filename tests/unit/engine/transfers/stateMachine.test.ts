@@ -20,12 +20,13 @@ import {
   createTransferListing,
   evaluateSellerAcceptance,
   isTransferWindowOpen,
+  transferCareerBasho,
   type TransferMarketState,
 } from "@/engine/transfers/stateMachine";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
-function makeWorld(rikishi: Rikishi, heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {}): WorldState {
+function assembleWorld(rikishi: Rikishi, heyaOverrides: Parameters<typeof createHeyaFixture>[1] = {}): WorldState {
   const heya = createHeyaFixture(rikishi.heyaId, {
     funds: 50_000_000,
     rikishiIds: [rikishi.id],
@@ -87,7 +88,7 @@ describe("computeAskingPriceYen — exact formula (base ¥2M × rankMult × ageM
 describe("listing creation validation (C10.1 / C10.7)", () => {
   it("yokozuna are never listable — institutional bar", () => {
     const r = createRikishiFixture("r1", { heyaId: "heya_a", rank: "yokozuna", careerBashoCount: 30 });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.reason).toMatch(/yokozuna/i);
@@ -95,7 +96,7 @@ describe("listing creation validation (C10.1 / C10.7)", () => {
 
   it("first-year rikishi (careerBashoCount < 6) are not listable", () => {
     const r = createRikishiFixture("r1", { heyaId: "heya_a", rank: "maegashira", careerBashoCount: 5 });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.reason).toMatch(/first-year|debut/i);
@@ -108,9 +109,64 @@ describe("listing creation validation (C10.1 / C10.7)", () => {
       careerBashoCount: 6,
       agency: { satisfaction: 30, restlessness: 60, loyaltyBand: "discontent", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
     expect(res.ok).toBe(true);
+  });
+
+  // Genesis-population regression pins — worldgen veterans debut mid-career
+  // with empty careerHistory and an UNSEEDED publish counter (verified: at
+  // worldgen 588/588 rostered rikishi carry zero career evidence). Without
+  // the debut-year floor, the entire genesis population reads as first-year
+  // and the market is dead for the first real-time year of play.
+  it("transferCareerBasho — genesis veteran with zero counter but debut 3+ years ago reads as listable", () => {
+    const r = createRikishiFixture("r1", {
+      heyaId: "heya_a",
+      rank: "maegashira",
+      careerBashoCount: 0,
+      careerHistory: [],
+      debutYear: 2027, // world year is 2030 — 3 years since debut
+    });
+    expect(transferCareerBasho(r, 2030)).toBeGreaterThanOrEqual(6);
+  });
+
+  it("a genesis veteran IS listable end-to-end when debut >= 2 years ago despite zero counter evidence", () => {
+    const r = createRikishiFixture("r1", {
+      heyaId: "heya_a",
+      rank: "maegashira",
+      careerBashoCount: 0,
+      careerHistory: [],
+      debutYear: 2028, // 2 years before the 2030 world — the floor's exact boundary
+      agency: { satisfaction: 30, restlessness: 60, loyaltyBand: "discontent", deniedCount: 0 },
+    });
+    const world = assembleWorld(r);
+    const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
+    expect(res.ok).toBe(true);
+  });
+
+  it("the floor does NOT rescue a genuine rookie who debuted last year — protective direction preserved", () => {
+    const r = createRikishiFixture("r1", {
+      heyaId: "heya_a",
+      rank: "maegashira",
+      careerBashoCount: 2, // exact live-play counter: two real basho in
+      careerHistory: [],
+      debutYear: 2029, // 1 year before the 2030 world — inside the precision-danger window
+    });
+    expect(transferCareerBasho(r, 2030)).toBeLessThan(6);
+    const world = assembleWorld(r);
+    const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
+    expect(res.ok).toBe(false);
+  });
+
+  it("an exact live counter always dominates — a 6-basho rookie listable regardless of debut recency", () => {
+    const r = createRikishiFixture("r1", {
+      heyaId: "heya_a",
+      rank: "maegashira",
+      careerBashoCount: 6,
+      careerHistory: [],
+      debutYear: 2030, // debuted THIS year — possible only because the counter is exact
+    });
+    expect(transferCareerBasho(r, 2030)).toBeGreaterThanOrEqual(6);
   });
 
   it("league-wide active-listing cap 12 is enforced exactly — 13th rejected", () => {
@@ -120,7 +176,7 @@ describe("listing creation validation (C10.1 / C10.7)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 30, restlessness: 60, loyaltyBand: "discontent", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const market = emptyMarket();
     for (let i = 0; i < 12; i++) {
       market.listings.push({
@@ -150,7 +206,7 @@ describe("listing creation validation (C10.1 / C10.7)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 30, restlessness: 60, loyaltyBand: "discontent", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const market = emptyMarket();
     for (let i = 0; i < 12; i++) {
       market.listings.push({
@@ -181,7 +237,7 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 40, restlessness: 20, loyaltyBand: "wavering", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: false });
     expect(res.ok).toBe(true);
   });
@@ -193,7 +249,7 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 100, restlessness: 20, loyaltyBand: "loyal", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: false });
     expect(res.ok).toBe(false);
     if (!res.ok) {
@@ -209,8 +265,8 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 70, restlessness: 20, loyaltyBand: "wavering", deniedCount: 0 },
     });
-    const worldA = makeWorld(r);
-    const worldB = makeWorld(r);
+    const worldA = assembleWorld(r);
+    const worldB = assembleWorld(r);
     const resA = createTransferListing(worldA, r.id, emptyMarket(), { consentPreGranted: false });
     const resB = createTransferListing(worldB, r.id, emptyMarket(), { consentPreGranted: false });
     expect(resA.ok).toBe(resB.ok);
@@ -223,7 +279,7 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 100, restlessness: 20, loyaltyBand: "loyal", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
     expect(res.ok).toBe(true);
   });
@@ -235,7 +291,7 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 39, restlessness: 20, loyaltyBand: "wavering", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     // consentGranted false irrelevant — consent not required at all.
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: false });
     expect(res.ok).toBe(true);
@@ -248,7 +304,7 @@ describe("consent rules (C10.1)", () => {
       careerBashoCount: 10,
       agency: { satisfaction: 65, restlessness: 10, loyaltyBand: "loyal", deniedCount: 0 },
     });
-    const world = makeWorld(r);
+    const world = assembleWorld(r);
     const res = createTransferListing(world, r.id, emptyMarket(), { consentPreGranted: true });
     expect(res.ok).toBe(true);
     if (res.ok) {

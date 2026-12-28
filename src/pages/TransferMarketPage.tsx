@@ -32,7 +32,7 @@ export default function TransferMarketPage() {
     <AppLayout pageTitle="Transfer Market" subNavTabs={OFFICE_TABS} activeSubTab="transfers">
       <div className="space-y-6">
         <PageHeader
-          eyebrow="STABLE OFFICE"
+          eyebrow="OFFICE"
           title="Transfer Market"
           lede="Contracted rikishi changing stables. Terms are private to the parties; the market hears only rumors of scale."
           actions={

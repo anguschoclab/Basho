@@ -6,7 +6,7 @@
  * impact composition. Parity pin: NPC sellers and player-facing sellers
  * evaluate acceptance through the IDENTICAL function.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createHeyaFixture,
   createRikishiFixture,
@@ -246,5 +246,112 @@ describe("parity — identical acceptance function for NPC and player-facing sal
       { type: "WITHDRAW_TRANSFER" as const, heyaId: "heya_player", listingId: "transfer:r1:1" },
     ];
     for (const cmd of cmds) expect(typeof cmd.type).toBe("string");
+  });
+});
+
+// ── Worker command-handler path (C10.8 end-to-end) ─────────────────────────
+// The stateMachine-level pins above prove the rules; these prove the
+// CANONICAL PATH the UI actually dispatches — ownership gates at the worker
+// boundary, impact composition through resolveImpacts, syncAndDigest on
+// application, and the consent-refusal conversion (rejected-as-listing but
+// applied-as-incident).
+import { transferCommands } from "@/engine/worker/commands/transfers";
+import type { WorkerRuntime } from "@/engine/worker/runtime";
+
+function makeRt(world: WorldState): WorkerRuntime {
+  return {
+    world,
+    worldVersion: 0,
+    digestRevision: 0,
+    simPaused: false,
+    tickDepth: 0,
+    post: vi.fn(),
+    emitDigest: vi.fn(),
+    syncWorld: vi.fn(),
+    syncAndDigest: vi.fn(),
+  };
+}
+
+describe("worker handler path — LIST_FOR_TRANSFER end-to-end", () => {
+  it("a valid player listing applies: syncAndDigest fires, the listing exists in the re-resolved world", async () => {
+    const world = playerWorld({ satisfaction: 30 });
+    const rt = makeRt(world);
+    const handlers = transferCommands(rt);
+    const result = await handlers.LIST_FOR_TRANSFER?.({
+      type: "LIST_FOR_TRANSFER",
+      heyaId: "heya_player",
+      rikishiId: "r1",
+    } as never);
+    expect(result?.status).toBe("applied");
+    expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
+    // State evidence — the listing materialized through resolveImpacts, not a spurious sync.
+    const listings = rt.world!.economy?.transferMarket?.listings ?? [];
+    expect(listings.some((l) => l.rikishiId === "r1")).toBe(true);
+  });
+
+  it("ownership gate: the same command for an NPC heya is rejected with no state change and no sync", async () => {
+    const world = playerWorld({ satisfaction: 30 });
+    const rt = makeRt(world);
+    const worldBefore = rt.world;
+    const handlers = transferCommands(rt);
+    const result = await handlers.LIST_FOR_TRANSFER?.({
+      type: "LIST_FOR_TRANSFER",
+      heyaId: "heya_npc",
+      rikishiId: "r1",
+    } as never);
+    expect(result?.status).toBe("rejected");
+    if (result?.status === "rejected") expect(result.reason).toMatch(/player-owned/);
+    expect(rt.syncAndDigest).not.toHaveBeenCalled();
+    expect(rt.world).toBe(worldBefore);
+    expect(rt.world!.economy?.transferMarket?.listings ?? []).toHaveLength(0);
+  });
+
+  it("consent refusal applies the incident but produces no listing — the contractual conversion", async () => {
+    // satisfaction 100 → refusal certain. The handler converts the refusal
+    // into an applied result because the agency incident (+15 restlessness)
+    // is a real state change the player must see in the digest.
+    const world = playerWorld({ satisfaction: 100 });
+    const rt = makeRt(world);
+    const handlers = transferCommands(rt);
+    const result = await handlers.LIST_FOR_TRANSFER?.({
+      type: "LIST_FOR_TRANSFER",
+      heyaId: "heya_player",
+      rikishiId: "r1",
+    } as never);
+    expect(result?.status).toBe("applied");
+    expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
+    const listings = rt.world!.economy?.transferMarket?.listings ?? [];
+    expect(listings).toHaveLength(0);
+    const agency = rt.world!.rikishi.get("r1")?.agency;
+    expect(agency?.restlessness).toBe(65); // 50 + TRANSFER_CONSENT_REFUSAL_RESTLESSNESS(15)
+  });
+
+  it("MAKE_TRANSFER_OFFER validation failure rejects with the exact reason and no sync", async () => {
+    const world = playerWorld({});
+    const rt = makeRt(world);
+    const handlers = transferCommands(rt);
+    const result = await handlers.MAKE_TRANSFER_OFFER?.({
+      type: "MAKE_TRANSFER_OFFER",
+      heyaId: "heya_player",
+      listingId: "nonexistent-listing",
+      amountYen: 1_000_000,
+    } as never);
+    expect(result?.status).toBe("rejected");
+    if (result?.status === "rejected") expect(typeof result.reason).toBe("string");
+    expect(rt.syncAndDigest).not.toHaveBeenCalled();
+  });
+
+  it("WITHDRAW_TRANSFER on a foreign heya is ownership-rejected before any market logic", async () => {
+    const world = playerWorld({});
+    const rt = makeRt(world);
+    const handlers = transferCommands(rt);
+    const result = await handlers.WITHDRAW_TRANSFER?.({
+      type: "WITHDRAW_TRANSFER",
+      heyaId: "heya_npc",
+      listingId: "transfer:r1:1",
+    } as never);
+    expect(result?.status).toBe("rejected");
+    if (result?.status === "rejected") expect(result.reason).toMatch(/player-owned/);
+    expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 });

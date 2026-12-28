@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-05",
-  "commit": "4ea055fe6",
+  "generated": "2026-12-28",
+  "commit": "f880fecea",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -646,6 +646,31 @@
       "status": "HAS_EXACT_DISPATCH"
     },
     {
+      "type": "LIST_FOR_TRANSFER",
+      "references": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts",
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
       "type": "LIST_MYOSEKI_FOR_SALE",
       "references": [
         "src/engine/worker/types.ts",
@@ -686,6 +711,31 @@
       "presenterFiles": [],
       "validationSignals": [
         "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "MAKE_TRANSFER_OFFER",
+      "references": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts",
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
       ],
       "status": "HAS_EXACT_DISPATCH"
     },
@@ -1812,6 +1862,31 @@
       "exactDispatchFiles": [
         "src/components/training/InjuryRecoveryPanel.tsx",
         "src/hooks/useRosterData.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "WITHDRAW_TRANSFER",
+      "references": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts",
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/transfers.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useTransferMarket.ts"
       ],
       "npcFiles": [],
       "presenterFiles": [],

@@ -119,6 +119,7 @@ export const RIKISHI_IDENTITY_COVERAGE_MANIFEST: Record<string, RikishiIdentityM
   "src/components/economy/GlobalCupBracket.tsx": target(),
   "src/components/economy/SponsorDrawCard.tsx": target("dom"),
   "src/components/myoseki/MyosekiMarketSections.tsx": target("dom", { requiresAvatarLink: false }),
+  "src/components/transfers/TransferMarketSections.tsx": target("dom", { requiresAvatarLink: false }),
 
   // Rikishi/profile/reusable cards and pre-game dossiers
   "src/components/rikishi/RikishiLineage.tsx": target(),

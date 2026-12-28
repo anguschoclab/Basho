@@ -116,6 +116,36 @@ describe("completion — exact money movement and single-owner invariant", () =>
     expect(buyerLedger.some((e) => e.amount === -9_000_000 && /transfer/i.test(e.category + e.description))).toBe(true);
   });
 
+  it("a rikishi injured AFTER agreement never completes — the agreement voids, no money moves, roster untouched", () => {
+    // The health-uncertainty bar (C10.7) holds end-to-end: offer-time rejection
+    // alone leaves a hole when injury strikes between agreement and completion.
+    const market: TransferMarketState = {
+      listings: [
+        listedFixture({
+          state: "agreed",
+          agreedWithHeyaId: "heya_buyer",
+          agreedPriceYen: 9_000_000,
+        }),
+      ],
+      completedLog: [],
+    };
+    const world = twoHeyaWorld({
+      rikishi: { id: "r1", injured: true, injuryWeeksRemaining: 2 },
+      market,
+    });
+    const impact = advanceTransferMarket(world);
+    const next = resolveImpacts(world, [impact]);
+
+    expect(mustHeya(next, "heya_seller").funds).toBe(20_000_000);
+    expect(mustHeya(next, "heya_buyer").funds).toBe(60_000_000);
+    expect(mustHeya(next, "heya_seller").rikishiIds).toContain("r1");
+    expect(mustHeya(next, "heya_buyer").rikishiIds ?? []).not.toContain("r1");
+    expect(mustRikishi(next, "r1").heyaId).toBe("heya_seller");
+    // No completed entry — the void agreement never reaches the log.
+    const log = next.economy?.transferMarket?.completedLog ?? [];
+    expect(log).toHaveLength(0);
+  });
+
   it("the rikishi moves exactly once — no duplicated ids anywhere, no orphan", () => {
     const market: TransferMarketState = {
       listings: [

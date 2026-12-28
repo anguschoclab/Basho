@@ -310,8 +310,9 @@ function validateListability(
  * satisfaction: (satisfaction − 40) / 60, so satisfaction 40 never refuses
  * and 100 always does. `consentPreGranted` is true ONLY when the rikishi
  * asked to leave (agency conversion) — consent is inherent there and no
- * roll is consumed. Refusal produces no listing; the caller applies the
- * restlessness incident (+15) through the returned delta.
+ * roll is consumed. Refusal produces no listing; the restlessness incident
+ * (+15) is intrinsic to the refusal outcome — carried on the returned impact
+ * alongside the incident event, no caller obligation.
  */
 export function createTransferListing(
   world: WorldState,

@@ -8,10 +8,13 @@
  */
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
-import type { TransferListingState } from "@/engine/transfers/stateMachine";
+import { transferCareerBasho, type TransferListingState } from "@/engine/transfers/stateMachine";
+import { TRANSFER_MIN_CAREER_BASHO } from "@/constants/engine/transfers";
 
 export interface TransferListingProjection {
   listingId: string;
+  /** Public fact — identity in a market listing is visible at every tier. */
+  rikishiId: string;
   shikona: string;
   division: string;
   rank: string;
@@ -64,6 +67,7 @@ export function projectTransferMarket(world: WorldState, viewerHeyaId: Id): Tran
 
     rows.push({
       listingId: listing.listingId,
+      rikishiId: rikishi.id,
       shikona: rikishi.shikona ?? rikishi.name ?? "Unknown",
       division: rikishi.division,
       rank: rikishi.rank,
@@ -79,4 +83,48 @@ export function projectTransferMarket(world: WorldState, viewerHeyaId: Id): Tran
     });
   }
   return { listings: rows };
+}
+
+export interface ListableRikishiRow {
+  rikishiId: string;
+  shikona: string;
+  division: string;
+  rank: string;
+}
+
+/**
+ * Own-roster members eligible to list — mirrors the state machine's hard
+ * gates so the UI never offers an action that always fails. Own-roster
+ * information is fog-free by construction; the worker revalidates regardless
+ * (honest surfacing, not authorization). Injured rikishi remain listable per
+ * contract — the injury bar is purchase-side, and the UI copy says so.
+ */
+export function projectListableRikishi(world: WorldState, heyaId: Id): ListableRikishiRow[] {
+  const heya = world.heyas.get(heyaId);
+  if (!heya) return [];
+  const rows: ListableRikishiRow[] = [];
+  for (const id of heya.rikishiIds ?? []) {
+    const r = world.rikishi.get(id);
+    if (!r) continue;
+    if (r.rank === "yokozuna") continue;
+    if (transferCareerBasho(r, world.year) < TRANSFER_MIN_CAREER_BASHO) continue;
+    const activeListing = (world.economy?.transferMarket?.listings ?? []).some(
+      (l) =>
+        l.rikishiId === r.id &&
+        l.state !== "completed" &&
+        l.state !== "withdrawn" &&
+        l.state !== "expired"
+    );
+    if (activeListing) continue;
+    // Granted seek_transfer conversions are pending listing already — the
+    // rikishi asked to leave and the answer was yes; manual re-listing is noise.
+    if (r.transferListed) continue;
+    rows.push({
+      rikishiId: r.id,
+      shikona: r.shikona || r.name || "Unknown",
+      division: r.division,
+      rank: r.rank,
+    });
+  }
+  return rows;
 }

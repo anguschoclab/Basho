@@ -12,9 +12,8 @@ import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { toast } from "sonner";
 import { getPlayerHeya } from "@/presenters/reads";
-import { transferCareerBasho } from "@/engine/transfers/stateMachine";
-import { TRANSFER_MIN_CAREER_BASHO } from "@/constants/engine/transfers";
 import {
+  projectListableRikishi,
   projectTransferMarket,
   type TransferListingProjection,
 } from "@/presenters/projections/transferMarketProjections";
@@ -42,37 +41,14 @@ export function useTransferMarket() {
     [projection.listings]
   );
 
-  /** Own roster members eligible to list — mirrors the state machine's hard
-   *  gates so the UI never offers an action that always fails. The worker
-   *  revalidates regardless; this is honest-surfacing, not authorization. */
-  const listableRikishi = useMemo(() => {
-    if (!world || !playerHeya) return [];
-    const rows: Array<{ rikishiId: string; shikona: string; division: string; rank: string }> = [];
-    for (const id of playerHeya.rikishiIds ?? []) {
-      const r = world.rikishi.get(id);
-      if (!r) continue;
-      if (r.rank === "yokozuna") continue;
-      if (transferCareerBasho(r, world.year) < TRANSFER_MIN_CAREER_BASHO) continue;
-      // Exact own-stable lookup — no fog on own roster. The projection's
-      // shikona is display-shaped, so identity matching goes through the
-      // canonical market state by rikishi id.
-      const activeListing = (world.economy?.transferMarket?.listings ?? []).some(
-        (l) =>
-          l.rikishiId === r.id &&
-          l.state !== "completed" &&
-          l.state !== "withdrawn" &&
-          l.state !== "expired"
-      );
-      if (activeListing || r.transferListed) continue;
-      rows.push({
-        rikishiId: r.id,
-        shikona: r.shikona ?? r.name ?? "Unknown",
-        division: r.division,
-        rank: r.rank,
-      });
-    }
-    return rows;
-  }, [world, playerHeya]);
+  /** Own roster members eligible to list — computed in the projection layer
+   *  (the engine boundary); mirrors the state machine's hard gates so the UI
+   *  never offers an action that always fails. The worker revalidates
+   *  regardless; this is honest-surfacing, not authorization. */
+  const listableRikishi = useMemo(
+    () => (world && playerHeya ? projectListableRikishi(world, playerHeya.id) : []),
+    [world, playerHeya]
+  );
 
   const windowOpen = world ? world.cyclePhase !== "active_basho" : false;
 

@@ -252,6 +252,8 @@
                   "@/engine/tick/**/*",
                   "@/engine/training",
                   "@/engine/training/**/*",
+                  "@/engine/transfers",
+                  "@/engine/transfers/**/*",
                   "@/engine/tutorial",
                   "@/engine/tutorial/**/*",
                   "@/engine/uranai",

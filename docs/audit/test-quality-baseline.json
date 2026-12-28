@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1512
+    "fileCount": 1513
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 167,
+    "assertionNever": 172,
     "assertionUnknown": 0,
     "unknownDoubleAssertion": 34,
     "anyParameter": 0,
@@ -15,17 +15,17 @@
     "anyTypeReference": 0,
     "tsExpectError": 3,
     "tsExpectErrorWithoutReason": 0,
-    "nonNullAssertion": 2071,
+    "nonNullAssertion": 2075,
     "positiveBareToHaveBeenCalled": 9,
-    "negativeBareToHaveBeenCalled": 103,
-    "cardinalityOnlyInvocation": 177,
+    "negativeBareToHaveBeenCalled": 106,
+    "cardinalityOnlyInvocation": 179,
     "argumentCheckedInvocation": 315,
     "invocationAnyMatcher": 0,
-    "toBeDefined": 53,
+    "toBeDefined": 54,
     "toBeDefinedRedundantNarrowing": 5,
-    "expectCalls": 21521,
+    "expectCalls": 21554,
     "soleToBeDefinedFile": 0,
-    "localFactoryDefinitions": 216
+    "localFactoryDefinitions": 215
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -1474,6 +1474,29 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 9,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/slow/engine/simulation/autoSimAwardLog.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 4,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -28866,7 +28889,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 35,
+      "expectCalls": 41,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -28912,9 +28935,9 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 46,
+      "expectCalls": 51,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 1
+      "localFactoryDefinitions": 0
     },
     "tests/unit/engine/types/banzuke.test.ts": {
       "assertionAny": 0,
@@ -30298,7 +30321,7 @@
     },
     "tests/unit/engine/worker/transferCommands.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 0,
+      "assertionNever": 5,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -30307,15 +30330,15 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
+      "nonNullAssertion": 4,
       "positiveBareToHaveBeenCalled": 0,
-      "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
+      "negativeBareToHaveBeenCalled": 3,
+      "cardinalityOnlyInvocation": 2,
       "argumentCheckedInvocation": 0,
       "invocationAnyMatcher": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 35,
+      "expectCalls": 53,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -34805,5 +34828,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-28T07:19:17.731Z"
+  "generatedAt": "2026-12-28T12:53:34.218Z"
 }

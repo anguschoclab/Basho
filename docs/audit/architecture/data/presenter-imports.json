@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-05",
-  "commit": "4ea055fe6",
+  "generated": "2026-12-28",
+  "commit": "f880fecea",
   "imports": [
     {
       "file": "src/components/academy/AcademyStaffList.tsx",
@@ -59,7 +59,7 @@
     {
       "file": "src/components/basho/BashoStandingsEvolution.tsx",
       "specifier": "@/engine/types/basho",
-      "clause": "type { BoutResult }",
+      "clause": "type { MatchSchedule }",
       "typeOnly": true
     },
     {
@@ -153,6 +153,12 @@
       "typeOnly": true
     },
     {
+      "file": "src/components/basho/boutReplay/BoutReplayShell.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
       "file": "src/components/basho/boutReplay/ReplayChrome.tsx",
       "specifier": "@/engine/types/basho",
       "clause": "type { BoutResult }",
@@ -209,7 +215,7 @@
     {
       "file": "src/components/basho/computeStandingsEvolution.ts",
       "specifier": "@/engine/types/basho",
-      "clause": "type { BoutResult }",
+      "clause": "type { MatchSchedule }",
       "typeOnly": true
     },
     {
@@ -285,6 +291,12 @@
       "typeOnly": true
     },
     {
+      "file": "src/components/dashboard/SponsorRecruitmentWidget.tsx",
+      "specifier": "@/engine/types/sponsors",
+      "clause": "type { SponsorTier }",
+      "typeOnly": true
+    },
+    {
       "file": "src/components/dashboard/YushoRaceWidget.tsx",
       "specifier": "@/engine/types/rikishi",
       "clause": "type { Rikishi }",
@@ -324,6 +336,12 @@
       "file": "src/components/economy/SponsorDrawCard.tsx",
       "specifier": "@/engine/types/index",
       "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/SponsorSatisfactionChart.tsx",
+      "specifier": "@/engine/types/sponsors",
+      "clause": "type { SponsorTier }",
       "typeOnly": true
     },
     {
@@ -947,7 +965,7 @@
     {
       "file": "src/components/stable/StableHealthPanel.tsx",
       "specifier": "@/engine/types/oyakata",
-      "clause": "type { Oyakata, OyakataTraits }",
+      "clause": "type { Oyakata, ManagerTraits }",
       "typeOnly": true
     },
     {
@@ -959,7 +977,7 @@
     {
       "file": "src/components/stable/StableHealthPanelSections.tsx",
       "specifier": "@/engine/types/oyakata",
-      "clause": "type { Oyakata, OyakataArchetype, OyakataTraits }",
+      "clause": "type { Oyakata, ManagerTraits, ManagerQuirkId }",
       "typeOnly": true
     },
     {
@@ -1101,6 +1119,12 @@
       "typeOnly": true
     },
     {
+      "file": "src/components/training/StableCultureCard.tsx",
+      "specifier": "@/engine/types/dynasty",
+      "clause": "type { TrainingPhilosophy }",
+      "typeOnly": true
+    },
+    {
       "file": "src/components/training/TrainingAdvisorySections.tsx",
       "specifier": "@/engine/types/rikishi",
       "clause": "type { Rikishi }",
@@ -1199,7 +1223,7 @@
     {
       "file": "src/pages/BashoPage.tsx",
       "specifier": "@/engine/types/basho",
-      "clause": "type { BashoName }",
+      "clause": "type {  }",
       "typeOnly": true
     },
     {
@@ -1235,7 +1259,7 @@
     {
       "file": "src/pages/HistoryDashboard.tsx",
       "specifier": "@/engine/types/banzuke",
-      "clause": "type { Rank }",
+      "clause": "type {  }",
       "typeOnly": true
     },
     {
@@ -1313,7 +1337,7 @@
     {
       "file": "src/pages/TrainingPage.tsx",
       "specifier": "@/engine/types/training",
-      "clause": "type { TrainingIntensity }",
+      "clause": "type {  }",
       "typeOnly": true
     },
     {
