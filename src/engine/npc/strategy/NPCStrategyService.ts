@@ -135,9 +135,20 @@ export function decideTrainingIntensity(input: IntensityDecisionInput): Training
   const baseline = TRADITION_INTENSITY_BASELINE[bias] ?? "balanced";
 
   // ── 2. Personality deviation scaled by imprint weight ──
+  // L6/C8 — the mood weighting enters exactly here as effective risk
+  // posture: furious/obsessed shifts trainingRiskPosture +0.15 (the canon
+  // weighting rule), which flows through the deviation machinery in the
+  // same units as trait risk appetite. This replaces the pre-L6 hard
+  // override (furious → punishing) — mood affects weighting only, never
+  // outcomes directly.
+  const effectiveRiskAppetite = clamp(
+    riskAppetite + (mood === "furious" || mood === "obsessed" ? 0.15 : 0),
+    0,
+    1
+  );
   const deviation =
     (ARCHETYPE_INTENSITY_DEVIATION[archetype] ?? 0) +
-    (riskAppetite - RISK_APPETITE_NEUTRAL_POINT) * RISK_APPETITE_DEVIATION_SCALE;
+    (effectiveRiskAppetite - RISK_APPETITE_NEUTRAL_POINT) * RISK_APPETITE_DEVIATION_SCALE;
   // Validation amplifies imprinting only when results confirm the master's OWN
   // deviation direction: drift positive (results validate harsher practice)
   // emboldens a harsh-deviating master but erodes a mild-deviating one's
@@ -188,10 +199,11 @@ export function decideTrainingIntensity(input: IntensityDecisionInput): Training
     // Revolt response — pragmatic control, applies regardless of care orientation.
     if (rank(intensity) > rank("balanced")) intensity = "balanced";
     reason = BardEngine.resolve(rng, "npc.strategy.intensity.balanced_friction").text;
-  } else if (mood === "furious" || mood === "obsessed") {
-    intensity = "punishing";
-    reason = BardEngine.resolve(rng, "npc.strategy.intensity.punishing_emotional").text;
   }
+  // NOTE — no furious/obsessed hard override here: pre-L6 the mood forced
+  // punishing intensity outright, a violation of the C8 weighting-only
+  // contract. The canon weighting (+0.15 effective training risk posture)
+  // is applied in the deviation term above.
 
   if (complianceCap && rank(intensity) > rank(complianceCap)) {
     intensity = complianceCap;

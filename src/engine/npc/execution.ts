@@ -817,8 +817,14 @@ function persistCooldownsAndSurface(
   const memory = getMemory(oyakata, week);
   const lastExecutedAt = { ...(memory.lastExecutedAt ?? {}) };
   for (const d of executedDomains) lastExecutedAt[d] = week;
+  // Minimal-patch write (impact composition discipline): the full-memory
+  // snapshot this replaced clobbered same-review memory writes at batch
+  // merge — the L6 attribution records/learningStats written after dispatch
+  // were silently reset by this stale snapshot every executing week. Deep
+  // union composes disjoint nested subfields, so the cooldown leaf is the
+  // only thing this write may carry.
   builder.updateOyakata(oyakata.id, {
-    memory: { ...memory, lastExecutedAt },
+    memory: { lastExecutedAt },
   });
   // One canonical decision event per executed domain — feeds the NPC agent
   // feed and keeps the NPC_MANAGER_DECISION audit contract.

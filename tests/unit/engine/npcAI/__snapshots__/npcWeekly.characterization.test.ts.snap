@@ -1,17 +1,17 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing override 1`] = `
+exports[`makeNPCWeeklyDecision — golden master > furious oyakata — weighting lean, never an override (C8 canon) 1`] = `
 "{
   "heyaId": "heya-1",
   "archetype": "strategist",
-  "trainingIntensity": "punishing",
+  "trainingIntensity": "balanced",
   "trainingFocus": "speed",
   "recovery": "low",
   "individualProtects": [],
   "individualDevelops": [],
   "individualPushes": [],
   "reasoning": [
-    "[Training Worker] Oyakata's emotional state is driving punishing demands on the roster.",
+    "[Training Worker] The stable way cycle — maintaining steady upward trajectory.",
     "[Focus Worker] Innovator philosophy — speed & agility focus",
     "[Recovery Worker] Healthy roster — minimal recovery allocation",
     "[Finance Agent] Balanced financial approach",
@@ -58,15 +58,6 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
             "oya-fury",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -199,6 +190,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -221,7 +213,8 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -298,15 +291,6 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -439,6 +423,7 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -461,7 +446,8 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -569,15 +555,6 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -710,6 +687,7 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -732,7 +710,8 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -812,15 +791,6 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -953,6 +923,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -975,7 +946,8 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -1083,15 +1055,6 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -1224,6 +1187,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -1246,7 +1210,8 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -1326,15 +1291,6 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -1467,6 +1423,7 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -1489,7 +1446,8 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,
@@ -1569,15 +1527,6 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
             "oya-1",
             {
               "memory": {
-                "observations": [],
-                "coreDirectives": [
-                  "Maintain the excellence of stable",
-                  "Prioritize strategist values"
-                ],
-                "lastConsolidationTick": 6,
-                "planHistory": [],
-                "decisionHistory": [],
-                "opponentModels": {},
                 "lastExecutedAt": {
                   "staff": 6
                 }
@@ -1710,6 +1659,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     },
     "governance": {
       "shouldReduceScandal": false,
+      "memoryIncidentUtility": 0,
       "shouldUsePoliticalFavor": false,
       "shouldSabotageRival": false
     },
@@ -1732,7 +1682,8 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "rivalry": {
       "escalateRivalry": false,
       "deescalateRivalry": false,
-      "vendetta": false
+      "vendetta": false,
+      "memoryIncidentUtility": 0
     },
     "narrative": {
       "shouldTriggerEvent": false,

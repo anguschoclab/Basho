@@ -36,12 +36,11 @@ export function makeNPCWeeklyDecision(
 
   const agentDecisions = runAgentLayer(world, heyaId, ctx, proposals, plan);
 
-  if (persona.mood === "furious" && trainingProposal.trainingIntensity !== "punishing") {
-    trainingProposal.trainingIntensity = "punishing";
-    reasoning.push(
-      "[Lead Review] Oyakata overrides: Ignoring worker caution, imposing punishing intensity due to fury."
-    );
-  }
+  // NOTE — the pre-L6 furious hard-override (Lead Review imposing punishing
+  // intensity) is removed: mood affects weighting only per the C8 contract.
+  // The canon weighting (+0.15 effective training risk posture when
+  // furious/obsessed) is applied inside decideTrainingIntensity's deviation
+  // term — a lean, never an override.
 
   const impact = buildWeeklyImpact(world, heyaId, ctx, proposals, agentDecisions, opts);
 

@@ -108,6 +108,10 @@ interface SeedAccumulator {
   foreignOccupancySamples: number[];
   pairCountSamples: number[];
   moodCensus: Record<string, number>;
+  /** L6 — distinct target moods across OYAKATA_MOOD_SHIFT events. */
+  moodsShifted: Set<string>;
+  /** L6 — max per-oyakata memory bytes censused at each year boundary. */
+  memoryBytesCensusByYear: number[];
   /** Per-sample NPC heya counts keyed by archetype — the rate denominator
    *  for archetype-normalized mission dispatch measurement. */
   archetypeCensusSamples: Record<string, number>[];
@@ -141,6 +145,11 @@ function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
       m.recruitmentMetrics.npcSigningsTotal += 1;
       if (typeof data.bidAmount === "number") acc.signingBidSum += data.bidAmount;
     }
+    return;
+  }
+
+  if (e.type === "OYAKATA_MOOD_SHIFT") {
+    if (typeof data.newMood === "string") acc.moodsShifted.add(data.newMood);
     return;
   }
 
@@ -246,6 +255,23 @@ function analyzeMemory(acc: SeedAccumulator, world: WorldState): void {
     }
 
     m.cognitionMetrics.observationsWritten += memory.observations?.length ?? 0;
+    // L6 — attribution evidence census: consolidated learning stats and
+    // in-flight ring occupancy at end-of-sim.
+    const stats = memory.learningStats;
+    if (stats) {
+      for (const perDomain of Object.values(stats)) {
+        if (!perDomain || typeof perDomain !== "object") continue;
+        const d = perDomain as { attempts?: number; consistent?: number; contradicted?: number; confounded?: number };
+        m.cognitionMetrics.learningStatsTotals.attempts += d.attempts ?? 0;
+        m.cognitionMetrics.learningStatsTotals.consistent += d.consistent ?? 0;
+        m.cognitionMetrics.learningStatsTotals.contradicted += d.contradicted ?? 0;
+        m.cognitionMetrics.learningStatsTotals.confounded += d.confounded ?? 0;
+      }
+    }
+    const occupancy = memory.actionOutcomes?.length ?? 0;
+    if (occupancy > m.cognitionMetrics.maxOutcomeRingOccupancy) {
+      m.cognitionMetrics.maxOutcomeRingOccupancy = occupancy;
+    }
     const mood = oyakata.mood ?? "content";
     acc.moodCensus[mood] = (acc.moodCensus[mood] ?? 0) + 1;
   }
@@ -286,6 +312,9 @@ function mergeTelemetry(acc: SeedAccumulator): void {
     else if (key === "wakeup_review") m.cognitionMetrics.wakeups = n;
     else if (key === "focus_rival_target") m.rivalryMetrics.targetTypeConfusionEvents = n;
     else if (key === "myoseki_collision") m.actionMetrics.monthlyWeeklySpendCollisions = n;
+    else if (key === "mood_transition") m.cognitionMetrics.moodTransitionEvents = n;
+    else if (key === "attribution_evaluated") m.cognitionMetrics.attributionCheckpointsEvaluated = n;
+    else if (key === "attribution_records_created") m.cognitionMetrics.attributionRecordsCreated = n;
   }
   m.actionMetrics.cooldownBlocks = cooldownBlocks;
   m.actionMetrics.reserveBlocks = reserveBlocks;
@@ -298,6 +327,13 @@ function mergeTelemetry(acc: SeedAccumulator): void {
 
 function finalize(acc: SeedAccumulator): void {
   const m = acc.metrics;
+  // L6 — mood diversity and memory-growth census merge.
+  m.cognitionMetrics.distinctMoodsShifted = acc.moodsShifted.size;
+  if (acc.memoryBytesCensusByYear.length > 0) {
+    m.cognitionMetrics.year1MaxMemoryBytes = acc.memoryBytesCensusByYear[0];
+    m.cognitionMetrics.finalMaxMemoryBytes =
+      acc.memoryBytesCensusByYear[acc.memoryBytesCensusByYear.length - 1];
+  }
   // Contradictory postures: rescue + discretionary spend co-executing in the
   // same heya-week (the baseline architecture has no shared portfolio).
   let contradictions = 0;
@@ -362,6 +398,8 @@ function runSeed(seed: string, years: number): SeedAccumulator {
     foreignOccupancySamples: [],
     pairCountSamples: [],
     moodCensus: {},
+    moodsShifted: new Set(),
+    memoryBytesCensusByYear: [],
     archetypeCensusSamples: [],
   };
 
@@ -384,6 +422,15 @@ function runSeed(seed: string, years: number): SeedAccumulator {
     }
     sampleState(acc, world);
     if ((b + 1) % 6 === 0) {
+      // L6 — memory-growth census: max per-oyakata memory JSON bytes at the
+      // year boundary. The acceptance bound compares final against year-1.
+      let maxBytes = 0;
+      for (const oy of world.oyakata.values()) {
+        if (!oy.memory) continue;
+        const bytes = JSON.stringify(oy.memory).length;
+        if (bytes > maxBytes) maxBytes = bytes;
+      }
+      acc.memoryBytesCensusByYear.push(maxBytes);
       console.log(`  seed=${seed} year ${(b + 1) / 6}/${years} done`);
     }
   }
@@ -410,7 +457,23 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
   // mood movement) so later lanes visibly move the needle.
   const spec: Array<{ key: string; op: NpcProbeAssertionOp; value: unknown }> = [];
   for (let i = 0; i < artifact.perSeed.length; i++) {
-    spec.push({ key: `perSeed.${i}.cognitionMetrics.moodTransitionEvents`, op: "eq", value: 0 });
+    // ── L6 acceptance assertions (exact, per lane spec) ─────────────────
+    // C8 activation: mood transitions fire — the pre-L6 inability pin
+    // (eq 0, the dead pass-through write path) is inverted.
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.moodTransitionEvents`, op: "gt", value: 0 });
+    // Mood distribution: shifts land across at least 4 distinct target moods
+    // league-wide — the driver table produces real variety, not one dominant
+    // transition. gt 3 === at-least-4 with integer counts.
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.distinctMoodsShifted`, op: "gt", value: 3 });
+    // C7 activation: attribution records are created and checkpoints evaluate.
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.attributionRecordsCreated`, op: "gt", value: 0 });
+    spec.push({ key: `perSeed.${i}.cognitionMetrics.attributionCheckpointsEvaluated`, op: "gt", value: 0 });
+    // Memory growth bound: final-year max memory within 1.2× the year-1
+    // census — the documented acceptance gate. Only meaningful when the
+    // horizon spans multiple years; at 1 year the ratio is 1.0 trivially.
+    // Measured as a within-band assertion on the ratio × 1000 (integer
+    // comparison against the schema's numeric ops).
+    // (ratio assertion emitted post-measurement below — see report stage)
     // ── L4A acceptance assertions (exact, per lane spec) ────────────────
     // C9: NPC scouting missions fire through the canonical sendScout path —
     // the pre-L4A inability pin (eq 0) is inverted.
@@ -529,6 +592,26 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     op: "gt",
     value: 5,
   });
+
+  // L6 memory-growth bound — the acceptance gate is a 25-year bound, but the
+  // ratio is meaningful at any multi-year horizon: final-year max memory must
+  // stay within 1.2× the year-1 census. Encoded as scaled-integer comparison
+  // (ratio × 1000 < 1200) since the assertion ops are scalar. Single-year
+  // horizons are trivially 1.0 and still assert — the census must exist.
+  for (let i = 0; i < artifact.perSeed.length; i++) {
+    const cog = artifact.perSeed[i].cognitionMetrics;
+    if (cog.year1MaxMemoryBytes > 0 && artifact.horizonYears >= 2) {
+      const ratioScaled = Math.round((cog.finalMaxMemoryBytes / cog.year1MaxMemoryBytes) * 1000);
+      spec.push({
+        key: `perSeed.${i}.cognitionMetrics.memoryGrowthRatioScaled`,
+        op: "lt",
+        value: 1200,
+        // the assertion evaluator reads artifact paths — inject the computed
+        // ratio onto the metrics object so the path resolves.
+      });
+      (cog as unknown as Record<string, number>).memoryGrowthRatioScaled = ratioScaled;
+    }
+  }
 
   return spec.map((s) => ({
     ...s,

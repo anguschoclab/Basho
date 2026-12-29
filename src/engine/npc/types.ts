@@ -103,9 +103,9 @@ export interface AIContext {
 /** A single historical observation stored in oyakata memory. */
 export interface OyakataObservation {
   tick: number;
-  type: "perception" | "incident" | "alignment" | "plan_change";
-  /** Hand-written observation text — present on perception/alignment/
-   *  plan_change observations. Incident observations carry the structured
+  type: "perception" | "incident" | "alignment";
+  /** Hand-written observation text — present on perception/alignment
+   *  observations. Incident observations carry the structured
    *  event reference instead (D4 narrative relocation: event text resolution
    *  does not run worker-side, and this memory is never displayed). */
   summary?: string;
@@ -150,6 +150,10 @@ export interface OyakataMemory {
     endedWeek?: number;
     outcome?: "success" | "partial" | "abandoned";
     summary?: string;
+    /** L6 — context fingerprint at failure time (runway band + scandal/
+     *  governance states); the willingness penalty weights by overlap with
+     *  the current context. Absent on pre-L6 legacy records. */
+    contextTags?: string[];
   }[];
   /** Recent weekly decisions for outcome learning. */
   decisionHistory: {
@@ -158,6 +162,10 @@ export interface OyakataMemory {
     planId?: string;
     /** Ordinal of the active plan's primary metric that week (higher = better). */
     metricOrdinal?: number;
+    /** L6 — count of portfolio-selected intents executed that week. Stall
+     *  evidence requires execution; undefined on legacy entries (treated
+     *  as executed — conservative continuity). */
+    executedCount?: number;
     summary: string;
   }[];
   /** Learned opponent tactic models keyed by rikishi id. */
@@ -176,6 +184,13 @@ export interface OyakataMemory {
     /** L5 — commitment window floor: posture never re-rolls while week < this. */
     committedUntilWeek?: number;
   };
+  /** C8/L6 — hidden mood-pressure accumulator + vendetta/scan bookkeeping.
+   *  The active mood lives on the oyakata entity; this is the transition
+   *  function's persistent state. */
+  moodState?: import("@/engine/npc/cognition/moodTransitions").MoodState;
+  /** C7/L6 — action-outcome attribution ring (cap 40) + aggregate counters. */
+  actionOutcomes?: import("@/engine/npc/cognition/attribution").ActionOutcomeRecord[];
+  learningStats?: import("@/engine/npc/cognition/attribution").LearningStats;
 }
 
 /** Promotion / demotion pressure snapshot for one division. */

@@ -405,7 +405,8 @@ function governanceIntents(heya: Heya, decisions: AgentDecisions): ManagerialInt
       "governance",
       "reduce_scandal",
       undefined,
-      INTENT_UTILITY.reduce_scandal,
+      // L6/C8 — remembered governance incidents sustain response salience.
+      INTENT_UTILITY.reduce_scandal + (decisions.governance.memoryIncidentUtility ?? 0),
       Math.min(100, INTENT_URGENCY.reduce_scandal_base + scandal * SCANDAL_URGENCY_PER_POINT),
       usesPardon ? 0 : SCANDAL_PR_COST,
       ["Scandal pressure threatens the stable's standing."]
@@ -484,7 +485,8 @@ function rivalryIntents(decisions: AgentDecisions): ManagerialIntent[] {
     "rivalry",
     decisions.rivalry.escalateRivalry ? "escalate" : "deescalate",
     targetRef,
-    INTENT_UTILITY.rivalry_shift,
+    // L6/C8 — remembered incidents add salience exactly (capped upstream).
+    INTENT_UTILITY.rivalry_shift + (decisions.rivalry.memoryIncidentUtility ?? 0),
     Math.min(
       100,
       INTENT_URGENCY.rivalry_shift +

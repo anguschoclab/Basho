@@ -123,6 +123,26 @@ export interface NpcProbeCognitionMetrics {
   /** Urgency-triggered reviews of rotation-skipped heyas (the C6 wakeup
    *  mechanism; zero in the pre-L2 baseline, which had no wakeup mechanism). */
   wakeups: number;
+  /** L6 — distinct target moods across OYAKATA_MOOD_SHIFT events league-wide. */
+  distinctMoodsShifted: number;
+  /** L6 — attribution evidence: portfolio-selected intents with declared
+   *  expectations recorded into the outcome ring. */
+  attributionRecordsCreated: number;
+  /** L6 — checkpoint evaluations performed across the horizon. */
+  attributionCheckpointsEvaluated: number;
+  /** L6 — evidence consolidated into learningStats, by classification. */
+  learningStatsTotals: {
+    attempts: number;
+    consistent: number;
+    contradicted: number;
+    confounded: number;
+  };
+  /** L6 — in-flight outcome records at end-of-sim (max across oyakata). */
+  maxOutcomeRingOccupancy: number;
+  /** L6 — max per-oyakata memory JSON bytes at the year-1 boundary census. */
+  year1MaxMemoryBytes: number;
+  /** L6 — max per-oyakata memory JSON bytes at end-of-sim. */
+  finalMaxMemoryBytes: number;
 }
 
 export interface NpcProbeSeedMetrics {
@@ -225,6 +245,13 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
       observationsWritten: 0,
       rotationSkips: 0,
       wakeups: 0,
+      distinctMoodsShifted: 0,
+      attributionRecordsCreated: 0,
+      attributionCheckpointsEvaluated: 0,
+      learningStatsTotals: { attempts: 0, consistent: 0, contradicted: 0, confounded: 0 },
+      maxOutcomeRingOccupancy: 0,
+      year1MaxMemoryBytes: 0,
+      finalMaxMemoryBytes: 0,
     },
   };
 }
@@ -417,6 +444,12 @@ export function validateNpcProbeArtifact(input: unknown): { valid: boolean; erro
         num(f, "observationsWritten", path, errors);
         num(f, "rotationSkips", path, errors);
         num(f, "wakeups", path, errors);
+        num(f, "distinctMoodsShifted", path, errors);
+        num(f, "attributionRecordsCreated", path, errors);
+        num(f, "attributionCheckpointsEvaluated", path, errors);
+        num(f, "maxOutcomeRingOccupancy", path, errors);
+        num(f, "year1MaxMemoryBytes", path, errors);
+        num(f, "finalMaxMemoryBytes", path, errors);
       }, errors);
     }
   }

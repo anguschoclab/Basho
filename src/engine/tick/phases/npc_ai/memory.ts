@@ -10,6 +10,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { getMemory, addObservation } from "@/engine/npc/MemoryStore";
 import { stableStringify } from "@/engine/events/events";
+import { boundOpponentModels } from "@/engine/npc/opponentLearning";
 
 export function consolidateOyakataMemoryPure(
   world: WorldState,
@@ -83,6 +84,38 @@ export function consolidateOyakataMemoryPure(
         tick
       );
     }
+  }
+
+  // L6 — opponent-model re-bounding at the consolidation seam. The per-write
+  // cap in opponentLearning is structurally defeated by batch composition:
+  // disjoint writes deep-union their keys at merge, so the map grows past
+  // MAX_OPPONENT_MODELS across a basho day. The weekly consolidation is the
+  // one per-oyakata seam that reads the merged state — re-bounding here makes
+  // the cap real and bounds memory growth (the L6 acceptance gate).
+  //
+  // Eviction requires explicit undefined tombstones: entity-patch merge
+  // honors undefined-as-deletion, but deep-union composition NEVER deletes
+  // by omission — a capped object written without tombstones unions the
+  // evicted keys straight back in at apply time (the measured 570-key
+  // growth defect). diffToPatch emits undefined only for keys present in
+  // the patch object itself, so the tombstones must live on the object.
+  if (memory.opponentModels && Object.keys(memory.opponentModels).length > 0) {
+    // Compact first: previously-applied tombstones persist in-memory as
+    // undefined-valued keys (deep-merge overwrite semantics) — they are
+    // logically deleted and must not feed the bounding arithmetic.
+    const liveEntries = Object.entries(memory.opponentModels).filter(
+      ([, v]) => v !== undefined
+    ) as [string, NonNullable<(typeof memory.opponentModels)[string]>][];
+    const live = Object.fromEntries(liveEntries) as typeof memory.opponentModels;
+    const bounded = boundOpponentModels(live);
+    const tombstoned: Record<string, unknown> = { ...bounded };
+    for (const key of Object.keys(live)) {
+      if (!(key in bounded)) tombstoned[key] = undefined;
+    }
+    memory = {
+      ...memory,
+      opponentModels: tombstoned as typeof memory.opponentModels,
+    };
   }
 
   memory = { ...memory, lastConsolidationTick: tick };

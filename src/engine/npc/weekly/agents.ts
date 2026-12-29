@@ -150,6 +150,7 @@ export function runAgentLayer(
     scopedPairs: relationshipAssessment.rivalryPortfolio.pairs,
     scopedHeyaPairs: relationshipAssessment.rivalryPortfolio.heyaPairs,
     heyaId,
+    currentWeek: world.week,
     currentMood: persona.mood,
     grudgeRivalryKeys: grudgeRivalryKeys(world, oyakata),
   };
@@ -325,6 +326,7 @@ function assembleAgentDecisions(
     },
     governance: {
       shouldReduceScandal: r.governanceResult.shouldReduceScandal,
+      memoryIncidentUtility: r.governanceResult.memoryIncidentUtility,
       shouldUsePoliticalFavor: r.governanceResult.shouldUsePoliticalFavor,
       // WS6 — sanctioned/probation heya keep low visibility: sabotage is off
       // the table entirely while governance scrutiny is active.
@@ -372,6 +374,7 @@ function assembleAgentDecisions(
       targetHeat: r.rivalryResult.targetHeat,
       influenceRegistration: r.rivalryResult.influenceRegistration,
       vendetta: r.rivalryResult.escalatedViaGrudge,
+      memoryIncidentUtility: r.rivalryResult.memoryIncidentUtility,
     },
     narrative: {
       shouldTriggerEvent: r.narrativeResult.shouldTriggerEvent,

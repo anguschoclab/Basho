@@ -188,7 +188,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/systems/generation/talentPoolScouting.test.ts",
   "unit/engine/tick/phase01_week_staff.integration.test.ts",
   "unit/engine/tick/phases/npc_ai/memory.test.ts",
-  "unit/engine/tick/phases/npc_ai/mood.test.ts",
   "unit/pages/CandidatePoolPage.test.tsx",
   "unit/pages/StaffPage.test.tsx",
   "unit/pages/TalentPoolPage.test.tsx",

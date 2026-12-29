@@ -11,7 +11,7 @@ import type { AIContext, AIPlan, AIGoal, AIConstraint } from "@/engine/npc/types
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import type { LeaguePerception } from "@/engine/npc/types";
 import { getHeya } from "@/engine/core/queries";
-import { computePlanBaseline, computeStallPenalty } from "@/engine/npc/planOutcomes";
+import { computePlanBaseline, computeStallPenalty, computeContextualFailurePenalty, planContextTags } from "@/engine/npc/planOutcomes";
 import { factionPlanBonus } from "@/engine/npc/factions";
 import { LEGACY_PLAN_BONUS, GRUDGE_PLAN_BONUS } from "@/constants/engine/succession";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
@@ -340,16 +340,22 @@ const PLAN_CATALOG: PlanTemplate[] = [
 
 /** Adjust a template score based on memory of past plan outcomes. */
 function scoreWithMemory(template: PlanTemplate, ctx: AIContext, baseScore: number): number {
-  const history = ctx.memory?.planHistory ?? [];
-  let failures = 0;
-  for (const h of history) {
-    if (h.planId === template.planId && (h.outcome === "abandoned" || h.outcome === "partial")) {
-      failures++;
-    }
-  }
+  // L6 — context-specific failure memory replaces the flat failures×8: a
+  // past failure weighs in proportion to the overlap between the context it
+  // failed in and the current one. A consolidation failure during scandal
+  // does not poison post-scandal scoring identically.
+  const heya = ctx.world.heyas.get(ctx.heyaId);
+  const currentTags = planContextTags({
+    runwayBand: heya?.runwayBand ?? "tight",
+    scandalActive: (heya?.scandalScore ?? 0) > 0,
+    governanceStatus: heya?.governanceStatus ?? "good_standing",
+  });
+  const failurePenalty = ctx.memory
+    ? computeContextualFailurePenalty(template.planId, ctx.memory, currentTags)
+    : 0;
   const stall = ctx.memory ? computeStallPenalty(template.planId, ctx.memory) : 0;
   if (stall > 0) npcDiag("stall_penalty"); // probe telemetry — non-behavioral
-  return baseScore - failures * 8 - stall;
+  return baseScore - failurePenalty - stall;
 }
 
 /**

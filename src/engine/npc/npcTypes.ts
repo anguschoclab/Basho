@@ -22,6 +22,8 @@ export interface AgentDecisions {
     shouldSabotageRival: boolean;
     /** Rival heya id the sabotage evaluation selected as the leak target. */
     sabotageTargetId?: Id;
+    /** L6/C8 — incident-observation memory weight feeding scandal-response utility. */
+    memoryIncidentUtility?: number;
   };
   /** Sponsor courtship folded in from the retired monthly stack (L2
    *  convergence): the archetype-strategy dry evaluation, arbitrated by the
@@ -91,6 +93,8 @@ export interface AgentDecisions {
     };
     /** Escalation was driven by a personal grudge (WS7 surfacing flag). */
     vendetta?: boolean;
+    /** L6/C8 — incident-observation memory weight feeding escalation utility. */
+    memoryIncidentUtility?: number;
   };
   narrative: {
     shouldTriggerEvent: boolean;
@@ -127,6 +131,9 @@ export interface NPCWeeklyDecision {
   individualPushes: Id[];
   reasoning: string[];
   mood?: OyakataMood;
+  /** L6 — portfolio-selected intent count for this review (stall semantics
+   *  execution evidence). */
+  executedIntentCount?: number;
   impact: StateImpact;
   agentDecisions?: AgentDecisions;
 }

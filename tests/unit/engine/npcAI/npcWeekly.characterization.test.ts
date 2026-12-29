@@ -154,7 +154,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 
-  it("furious oyakata → punishing override", () => {
+  it("furious oyakata — weighting lean, never an override (C8 canon)", () => {
     const oya = mockOyakata("oya-fury", { mood: "furious" });
     const world = worldWithHeya([], {}, oya);
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();

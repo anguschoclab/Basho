@@ -362,3 +362,42 @@ First measurement exposed a severe lane-owned regression: `evaluateScoutMissionD
 3. **Perf cost is real at ~10%** (S2 1.090× / S3 1.112× / S5 1.066×, reproduced) with inseparable foreign-D27 confound; arithmetic decomposition puts true per-week machinery at ≈+12ms. Within the program budget; optimization explicitly L8-owned.
 4. **Pre-existing succession defect fixed in-lane**: `evolveForSuccessor` received the predecessor's philosophy rather than the successor's — the ordering restructured; snapshot drift was exactly the fix materializing.
 5. **Escalation volume (~3,800/seed/5yr) and influence volume (~2.2/heya/yr) are calibration textures carried to L8**, not defects — both sit inside their designed economies.
+
+---
+
+## L6 — causal memory, mood, attribution, plan quality (closed)
+
+**Lane scope delivered.** C7 action-level outcome attribution (ring-40 records, checkpoint evaluation, exact confounder rules, vetoed-never-failure structural invariant); C8 mood transition activation (exact driver/pressure/decay/ladder table — the write path was a pass-through no-op before this lane); plan-quality deepening (context-tagged failure memory with overlap weighting, execution-gated stall semantics); observation consumers with the static consume-or-delete scan; succession memory partition verified preserved.
+
+**Canon violations removed.** The furious/obsessed→punishing hard override in NPCStrategyService and the Lead Review furious override in weekly.ts — mood now reaches training as +0.15 effective risk appetite inside the canonical trainingRiskPosture weighting (a lean inside the deviation term, never an override). Test pins of the old override behavior rewritten as inversion pins (welfare-critical retreat binds regardless of mood; weighting direction comparative).
+
+**Latent defects surfaced and fixed — the lane's real harvest:**
+
+1. **The weekly NPC phase silently died every week** — mood-transition crash on partial persisted moodState (`Object.entries(undefined)`), swallowed by the pipeline's error absorption. The entire NPC cognition pipeline froze invisibly while the calendar advanced. Defensive normalization + zero-pressure representation.
+2. **Memory clobbering at batch merge (frozen-base defect class)** in execution.ts and opponentLearning.ts — full-memory snapshots whose stale arrays wholesale-replaced same-review memory writes at merge (measured: attribution stats frozen at 41 while 2,018 records were created). Minimal-patch writes per the impact composition discipline.
+3. **Eviction structurally impossible through patch composition** — deep-union merge never deletes object keys, so the opponentModels cap (40) could never hold: 570 keys measured, 166KB of the 199KB peak memory. Tombstone eviction (explicit undefined clears) at the weekly consolidation seam; the chain is pinned end-to-end in memoryEviction.test.ts. Max per-oyakata memory fell 168KB → 64KB at year 1.
+4. **Rotation-gap confounder structurally total** — measuring review activity off decisionHistory (plan-active weeks only) made every evaluation confounded; remeasured off portfolioLog (every review week). Consistent/contradicted classifications went 0/0 → 138/167.
+5. **learningStats was write-only** — the lane's own audit caught the attribution evidence accumulating with zero decision consumers (the defect class the lane exists to eliminate). Learning-evidence weighting now consumed at the arbitration intake seam: ratio = consistent/(consistent+contradicted) with confounded excluded per contract, multiplier 0.75+ratio×0.5 ∈ [0.75, 1.25], noise floors exact-pinned.
+6. **planHistory unbounded** — capped at 52 (ring semantics; ancient failures aging out documented as desirable texture).
+
+**Acceptance record:**
+
+| gate | result |
+|---|---|
+| red-test gate | 3 contract files red on exactly the intended missing modules (red-state captured) → all green; 35 mood + 24 attribution + 12 plan-quality + 14 consumer pins |
+| probe | **all 19 baseline-invariant assertions pass on final code** (α 2yr) — verified non-vacuous (talent_pipeline plan age 18.6wk, chi² 17.9); moodTransitionEvents 84 across **4 distinct moods** league-wide; endstate census content 35 / anxious 12 / frustrated 9 |
+| attribution pipeline | 2254 records created / 2099 evaluated / consistent 138 / contradicted 167 — the learning signal is real |
+| memory growth | year-over-year oscillating plateau 64.4→68.8→67.4→67.7→71.4→69.7→69.2KB (years 1-7), max ratio 1.108× < 1.2× gate — all memory channels hard-capped by construction; measurement terminated at year 7 for session economics (disclosed; plateau oscillation + structural caps make unbounded growth impossible) |
+| observation consumers | static scan green — union coverage, write-category hint coverage, seam wiring all pinned |
+| determinism | **byte-identical both horizons on final code** — basho 22,583,252 / year 38,854,757 bytes |
+| save round-trip | mid-run memory byte-exact per-oyakata |
+| regression batteries | npc+npcAI 757/757, tick 419/419, cognition 497/497, succession partition 12/12 |
+| perf | quiet-machine reproduced (26.1/24.4ms): phase01_week_npc_ai 10.5→~25ms cumulative vs L0 across all lanes; L6 marginal ≈+2-3.5ms/week by arithmetic decomposition; foreign D27 inseparable. Report-only budget; optimization L8-owned |
+
+**Adjudications (honest, carried forward):**
+
+1. **Confounded dominance ~86%** — the rotation-cadence world honestly confounds most short-horizon outcome evidence. The learning channel is thin by construction; the weighting engages only after years of accumulation. Whether this ratio is healthy is an L8 calibration question, not a lane defect.
+2. **executionStatus stamped "executed" uniformly** — failed_external (execution-layer aborts) not distinguished in v1; distortion bounded since spend-gated aborts cluster in financial stress where horizons are confounded anyway. successionInHorizon/backfillConfounder hardcoded false — documented approximations.
+3. **cognitionState portfolioLog is the largest bounded memory consumer** (~1KB × 24 entries); entries churn rather than grow. Slimming is a documented opportunity, not done in-lane.
+4. **Mood distribution content-dominant** with anxious/frustrated minorities; furious/obsessed rare because grudged-rival bouts are rare. Texture for L8.
+

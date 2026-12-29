@@ -27,6 +27,7 @@ import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
 import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { evaluatePlanOutcome, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
 import { scorePlanTemplates } from "@/engine/npc/StrategicPlanner";
+import { learningEvidenceMultiplier } from "@/engine/npc/cognition/attribution";
 import { REPLAN_EXTENSION_FRACTION, REPLAN_ROSTER_COLLAPSE_MARGIN } from "@/constants/engine/cognition";
 
 /* ── Cadence input derivation ──────────────────────────────────────────── */
@@ -395,6 +396,17 @@ function buildArbitrationInput(
       scoutCount++;
     }
   }
+  // C7 learning-evidence consumption — intents in domains whose executed
+  // outcomes consistently contradicted expectations are weighted down (×0.75
+  // floor), consistent evidence reinforces (×1.25 ceiling). Confounded is
+  // excluded from evidence per the contract; weighting only, never legality.
+  const learningStats = oyakata.memory?.learningStats;
+  const weightedIntents = intents.map((intent) => {
+    const mult = learningEvidenceMultiplier(learningStats, intent.domain);
+    if (mult === 1.0) return intent;
+    return { ...intent, utility: intent.utility * mult };
+  });
+
   return {
     heyaId: heya.id,
     oyakataId: oyakata.id,
@@ -408,7 +420,7 @@ function buildArbitrationInput(
     foreignSlotOccupied: foreignCount > 0,
     freeScoutCount: scoutCount,
     riskBudget: policy.riskAppetite * 100,
-    intents,
+    intents: weightedIntents,
     cooldowns: oyakata.memory?.lastExecutedAt ?? {},
     incumbentPostures: oyakata.memory?.cognitionState?.lastPostures ?? {},
     rotationSkipped: cadence.rotationSkipped,

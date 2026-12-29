@@ -8,6 +8,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
+import { incidentMemoryWeights } from "@/engine/npc/cognition/observationMemory";
 
 export interface GovernanceAgentContext {
   heya: Heya;
@@ -26,6 +27,9 @@ export interface GovernanceAgentResult {
   favorTarget?: string;
   shouldSabotageRival: boolean;
   rivalTarget?: string;
+  /** L6/C8 — incident-observation memory weight (0..12): remembered
+   *  governance/discipline incidents sustain scandal-response salience. */
+  memoryIncidentUtility?: number;
   reasoning: string[];
 }
 
@@ -138,7 +142,15 @@ export function spawnGovernanceAgent(ctx: GovernanceAgentContext): GovernanceAge
 
   reasoning.push("[Governance Agent] Final strategy determined");
 
+  // L6/C8 — incident-observation consumer: remembered discipline/scandal
+  // incidents keep the response salient after the live score decays.
+  const memoryIncidentUtility = incidentMemoryWeights(
+    oyakata.memory?.observations,
+    world.week
+  ).governanceUtility;
+
   return {
+    memoryIncidentUtility,
     shouldReduceScandal,
     scandalReductionMethod,
     shouldUsePoliticalFavor,

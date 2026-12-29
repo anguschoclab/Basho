@@ -274,14 +274,13 @@ describe("NPC Weekly Decisions — mood override", () => {
   const heyaId = "heya-3" as Id;
   const oyakataId = "oyakata-3" as Id;
 
-  it("furious mood overrides conservative to punishing", () => {
+  it("furious mood cannot override the critical-welfare retreat — the C8 canon", () => {
+    // The pre-L6 canon violation pinned here: furious overrode the retreat
+    // straight to punishing via Lead Review. The exact contract: mood affects
+    // weighting only — the critical-welfare retreat is an upstream constraint
+    // and binds regardless of mood. This is the inversion of the old pin.
     vi.mocked(PersonaService.getManagerPersona).mockReturnValue({
       ...basePersona,
-      // High discipline: post-W6 the critical-band retreat is discipline-gated,
-      // and the override scenario this test pins requires the retreat to fire
-      // first (conservative → furious override punishing). At exactly-0.5 the
-      // gate excludes the retreat and the furious branch inside the strategy
-      // chain produces punishing directly, bypassing the override path.
       welfareDiscipline: 0.9,
       mood: "furious",
       perception: {
@@ -297,8 +296,9 @@ describe("NPC Weekly Decisions — mood override", () => {
     world.oyakata.set(oyakataId, oyakata);
 
     const decision = makeNPCWeeklyDecision(world, heyaId);
-    expect(decision.trainingIntensity).toBe("punishing");
-    expect(decision.reasoning.some((r) => r.includes("[Lead Review]"))).toBe(true);
+    expect(decision.trainingIntensity).not.toBe("punishing");
+    // no Lead Review override exists anymore — the channel is deleted
+    expect(decision.reasoning.some((r) => r.includes("[Lead Review]"))).toBe(false);
   });
 });
 

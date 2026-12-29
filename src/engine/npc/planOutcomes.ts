@@ -147,26 +147,84 @@ function kadobanCount(world: WorldState, ids: Set<Id>): number {
 }
 
 /**
- * Score decay for a plan that has run ≥4 consecutive weeks without moving
- * its primary metric. Only the trailing same-plan run counts.
+ * Score decay for a plan that has run ≥4 EXECUTED consecutive weeks without
+ * moving its primary metric. Only the trailing same-plan run counts.
+ *
+ * L6 execution-gating (exact contract): never-executed plans produce no
+ * stall penalty — weeks with zero executions are not evidence of
+ * ineffectiveness (the metric never had its causal chance) and do not count
+ * toward the stall run. Legacy entries without executedCount are treated
+ * as executed — conservative continuity with pre-L6 memory.
  */
 export function computeStallPenalty(planId: string, memory: OyakataMemory): number {
   const history = memory.decisionHistory ?? [];
-  let run = 0;
+  let executedRun = 0;
   let firstOrdinal: number | undefined;
   let lastOrdinal: number | undefined;
   for (let i = history.length - 1; i >= 0; i--) {
     const entry = history[i];
     if (entry.planId !== planId) break;
-    run++;
+    const executed = entry.executedCount === undefined || entry.executedCount > 0;
+    if (!executed) continue; // vacant weeks are not evidence — skip, don't break
+    executedRun++;
     if (lastOrdinal === undefined) lastOrdinal = entry.metricOrdinal;
     firstOrdinal = entry.metricOrdinal;
   }
-  if (run < 4) return 0;
+  if (executedRun < 4) return 0;
   if (firstOrdinal !== undefined && lastOrdinal !== undefined && lastOrdinal > firstOrdinal) {
     return 0;
   }
-  return Math.min(run - 3, 4) * 4;
+  return Math.min(executedRun - 3, 4) * 4;
+}
+
+/**
+ * L6 — the canonical context fingerprint for failure memory. Tags are
+ * stable comparable strings: runway band always, scandal/governance states
+ * when present. The vocabulary is deliberately small — every tag must be
+ * decision-relevant, or the similarity weighting dilutes.
+ */
+export function planContextTags(input: {
+  runwayBand: string;
+  scandalActive: boolean;
+  governanceStatus: string;
+}): string[] {
+  const tags = [`runway:${input.runwayBand}`];
+  if (input.scandalActive) tags.push("scandal");
+  if (input.governanceStatus === "sanctioned" || input.governanceStatus === "probation") {
+    tags.push("sanctioned");
+  }
+  return tags;
+}
+
+/**
+ * L6 — context-specific failure memory, exact weighting: each failure of
+ * the template's family contributes its base penalty (8 abandoned / 4
+ * partial) scaled by the fraction of its context tags shared with the
+ * current context. Untagged legacy failures count at full weight in every
+ * context. Zero overlap means the failure teaches nothing about THIS
+ * situation — the exact inversion of flat failure memory.
+ */
+export function computeContextualFailurePenalty(
+  planId: string,
+  memory: OyakataMemory,
+  currentContextTags: string[]
+): number {
+  const history = memory.planHistory ?? [];
+  const current = new Set(currentContextTags);
+  let penalty = 0;
+  for (const h of history) {
+    if (h.planId !== planId) continue;
+    const base = h.outcome === "abandoned" ? 8 : h.outcome === "partial" ? 4 : 0;
+    if (base === 0) continue;
+    const tags = h.contextTags;
+    if (!tags || tags.length === 0) {
+      penalty += base; // legacy untagged — full weight everywhere
+      continue;
+    }
+    const shared = tags.filter((t) => current.has(t)).length;
+    penalty += base * (shared / tags.length);
+  }
+  return penalty;
 }
 
 /** Classify a completed/replaced plan by comparing baseline to current state. */

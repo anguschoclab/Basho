@@ -131,7 +131,11 @@ describe("spawnTrainingWorker", () => {
     expect(result.trainingIntensity).toBe("punishing");
   });
 
-  it("returns punishing when mood is furious", () => {
+  it("furious mood never jumps directly to punishing — the C8 weighting canon", () => {
+    // The pre-L6 canon violation: furious unconditionally forced punishing.
+    // The exact contract: mood affects weighting only (+0.15 effective risk
+    // appetite inside the deviation term) — a low-base-input fixture must
+    // not reach punishing even when furious.
     const ctx: TrainingWorkerContext = {
       perception: makePerception({ welfareRiskBand: "safe", rosterStrengthBand: "weak" }),
       riskAppetite: 0.3,
@@ -141,7 +145,26 @@ describe("spawnTrainingWorker", () => {
       ...SYNTH_DEFAULTS,
     };
     const result = spawnTrainingWorker(ctx);
-    expect(result.trainingIntensity).toBe("punishing");
+    expect(result.trainingIntensity).not.toBe("punishing");
+  });
+
+  it("furious mood leans harsher than content with identical inputs — weighting direction", () => {
+    // The canon weighting applied comparatively: same fixture, mood swapped.
+    // intensity(furious) must sit at-or-above intensity(content) on the
+    // ladder — mood is a lean in the deviation term, in exactly one direction.
+    const LADDER = ["conservative", "balanced", "intensive", "punishing"];
+    const base = {
+      perception: makePerception({ welfareRiskBand: "safe", rosterStrengthBand: "weak" }),
+      riskAppetite: 0.5,
+      welfareDiscipline: 0.5,
+      tradition: 0.5,
+      ...SYNTH_DEFAULTS,
+    };
+    const furious = spawnTrainingWorker({ ...base, mood: "furious" });
+    const content = spawnTrainingWorker({ ...base, mood: "content" });
+    expect(LADDER.indexOf(furious.trainingIntensity)).toBeGreaterThanOrEqual(
+      LADDER.indexOf(content.trainingIntensity)
+    );
   });
 
   it("caps intensity at complianceCap when set", () => {

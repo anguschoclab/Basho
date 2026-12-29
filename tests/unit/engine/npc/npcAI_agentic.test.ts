@@ -94,13 +94,14 @@ describe("NPC AI Agentic Refactor", () => {
   });
 
   describe("Phase 2 & 3: Delegation & Lead Review", () => {
-    it("should override worker caution with punishing intensity when furious", () => {
+    it("furious mood cannot override the welfare-critical retreat — the C8 weighting canon", () => {
+      // The pre-L6 canon violation pinned here: furious overrode worker
+      // caution straight to punishing via Lead Review. The exact contract:
+      // mood affects weighting only — with critical welfare risk the
+      // conservative retreat still binds, because the welfare guard is an
+      // upstream constraint mood must never command past.
       (PersonaService.getManagerPersona as ReturnType<typeof vi.fn>).mockReturnValue({
         ...mockPersona,
-        // High discipline: post-W6 the critical-band retreat is discipline-gated,
-        // so the override scenario needs the retreat to fire first. At the
-        // fixture's default exactly-0.5 the gate excludes the retreat and the
-        // furious branch produces punishing directly, bypassing Lead Review.
         welfareDiscipline: 0.9,
         perception: {
           ...mockPersona.perception,
@@ -111,8 +112,7 @@ describe("NPC AI Agentic Refactor", () => {
 
       const decision = makeNPCWeeklyDecision(world, heyaId);
       expect(decision.mood).toBe("furious");
-      expect(decision.trainingIntensity).toBe("punishing");
-      expect(decision.reasoning.some((r) => r.includes("[Lead Review]"))).toBe(true);
+      expect(decision.trainingIntensity).not.toBe("punishing");
     });
   });
 });

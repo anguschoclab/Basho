@@ -20,7 +20,7 @@ import type { Id } from "@/engine/types/common";
 import { TACTIC_TO_FAMILY, type BoutTactic, type TacticalFamily } from "@/engine/types/combat";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { getMemory, getOpponentModel, recordOpponentModel } from "@/engine/npc/MemoryStore";
+import { getMemory, getOpponentModel } from "@/engine/npc/MemoryStore";
 import {
   buildOpponentModel,
   familyFromStyle,
@@ -43,10 +43,12 @@ interface BoutLearningCtx {
  * Bound an opponentModels map to MAX_OPPONENT_MODELS by evicting the
  * stalest entries (lowest lastUpdated; id order breaks ties).
  */
-function boundOpponentModels(
+export function boundOpponentModels(
   models: Record<Id, OpponentTacticModel>
 ): Record<Id, OpponentTacticModel> {
-  const keys = Object.keys(models);
+  // Undefined-valued keys are composition tombstones (logically deleted
+  // entries not yet re-serialized) — excluded from the bounding arithmetic.
+  const keys = Object.keys(models).filter((k) => models[k] !== undefined);
   if (keys.length <= MAX_OPPONENT_MODELS) return models;
   const sorted = keys.sort((a, b) => {
     const diff = (models[a].lastUpdated ?? 0) - (models[b].lastUpdated ?? 0);
@@ -106,9 +108,14 @@ export function onBoutResolvedOpponentModels(world: WorldState, ctx: BoutLearnin
       model = observeOpponentFamily(model, observed.id, family, week, resolvedTactic);
     }
 
-    const withModel = recordOpponentModel(memory, model);
+    // Minimal-patch write (impact composition discipline): disjoint opponent
+    // keys deep-union at batch merge, so multiple bout-learning writes in one
+    // batch compose exactly. The full-memory snapshot this replaced was the
+    // frozen-base defect class — sibling writes in the same batch clobbered
+    // each other's model updates wholesale. Cap enforcement lives at the
+    // weekly consolidation re-bounding seam — this write upserts one key.
     builder.updateOyakata(oyakata.id, {
-      memory: { ...withModel, opponentModels: boundOpponentModels(withModel.opponentModels) },
+      memory: { opponentModels: { [model.rikishiId]: model } },
     });
   }
 

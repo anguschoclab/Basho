@@ -33,14 +33,13 @@ import {
   archiveActivePlan,
   recordDecision,
 } from "@/engine/npc/MemoryStore";
-import { evaluatePlanOutcome, planPrimaryMetricOrdinal } from "@/engine/npc/planOutcomes";
+import { evaluatePlanOutcome, planPrimaryMetricOrdinal, planContextTags } from "@/engine/npc/planOutcomes";
 import { evaluateAdaptation, COUNTER_FAMILY } from "@/engine/npc/ArchetypeAdaptation";
 import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
 import type { AIContext, AIPlan } from "@/engine/npc/types";
 import { handleNPCMediaEvent, resolveNPCCrisis } from "@/engine/npc/handlers";
 import {
-  processOyakataMood,
   consolidateOyakataMemoryPure,
   applyNPCDecisionPure,
   collectManagementDecisionEvents,
@@ -71,6 +70,18 @@ import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { electFactionPostures } from "@/engine/npc/factions";
 import type { IchimonName, FactionPosture } from "@/engine/types/economy";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
+import { queryEvents } from "@/engine/events/events";
+import { evaluateMoodForReview } from "@/engine/npc/cognition/moodTransitions";
+import { confirmTrajectoryWithMemory } from "@/engine/npc/cognition/observationMemory";
+import {
+  evaluateAttributionCheckpoints,
+  emptyLearningStats,
+  evictOutcomeRing,
+  createOutcomeRecord,
+  recordAttempt,
+  resolveMetricValue,
+  INTENT_EXPECTATIONS,
+} from "@/engine/npc/cognition/attribution";
 
 /**
  * Fold an impact's segment-channel writes into an overlay world — copy-on-write,
@@ -246,6 +257,64 @@ function processReviewingHeya(
   const nextOya = { ...oyakata };
   nextOya.memory = consolidateOyakataMemoryPure(world, nextOya, perception);
 
+  // C2/C4 — one exact finance assessment per review, hoisted here so both
+  // the mood driver scan and the kernel review read the identical truth.
+  const financeAssessment = buildFinanceAssessment(world, heya.id, {
+    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+  });
+
+  // L6/C8 — the mood transition recomputes at the START of the review from
+  // the current mood + drivers (canon ordering), replacing the dead
+  // pass-through write path. The fresh mood must reach this review's own
+  // cognition: the canonical weighting channel (projectHeyaPolicy) reads
+  // nextOya directly, and the persona reads inside the decision pipeline
+  // read the overlay — propagate copy-on-write when the mood changed.
+  applyMoodReviewTransition(world, overlay, heya, nextOya, financeAssessment, builder);
+
+  // L6/C7 — outcome attribution checkpoints evaluate at review start: due
+  // records classify their metric movement (consistent/contradicted/
+  // confounded exactly), evidence consolidates into learningStats, and
+  // completed records retire out of the in-flight ring.
+  {
+    const memory = nextOya.memory ?? getMemory(nextOya, world.week);
+    const outcomes = memory.actionOutcomes ?? [];
+    if (outcomes.length > 0) {
+      // The rotation-gap input measures actual review activity in the window:
+      // portfolioLog entries exist for every review week regardless of plan
+      // state (decisionHistory only records plan-active weeks — measuring off
+      // it made the gap structurally total and every outcome confounded).
+      // Entries carry cyclic week+year — absolute encoding for cross-year.
+      const reviewWeeksInHorizon = (selectedAbs: number, nowAbs: number): number => {
+        let count = 0;
+        const seen = new Set<number>();
+        for (const entry of memory.cognitionState?.portfolioLog ?? []) {
+          const abs = entry.year * 64 + entry.week;
+          if (abs > selectedAbs && abs <= nowAbs && !seen.has(abs)) {
+            seen.add(abs);
+            count++;
+          }
+        }
+        return count;
+      };
+      const evalResult = evaluateAttributionCheckpoints(
+        world,
+        heya,
+        outcomes,
+        memory.learningStats ?? emptyLearningStats(),
+        financeAssessment.runwayMonths,
+        reviewWeeksInHorizon
+      );
+      if (evalResult.evaluatedCount > 0) {
+        npcDiag("attribution_evaluated", evalResult.evaluatedCount);
+        nextOya.memory = {
+          ...memory,
+          actionOutcomes: evalResult.records,
+          learningStats: evalResult.stats,
+        };
+      }
+    }
+  }
+
   const aiCtx: AIContext = buildAIContext(world, heya.id, nextOya, leaguePerception, perception);
 
   const { decision, adaptation, currentPlan } = runKernelReview(
@@ -261,7 +330,8 @@ function processReviewingHeya(
     agencyRequests,
     resolvedRequestIds,
     builder,
-    mergeAbsorb
+    mergeAbsorb,
+    financeAssessment
   );
 
   // The decision carries the side-effect layer (npcBidPolicies, exhibition
@@ -316,13 +386,26 @@ function runKernelReview(
   agencyRequests: RikishiRequest[],
   resolvedRequestIds: Set<string>,
   builder: ReturnType<typeof createImpactBuilder>,
-  mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void
+  mergeAbsorb: (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact) => void,
+  hoistedFinanceAssessment?: ReturnType<typeof buildFinanceAssessment>
 ): { decision: NPCWeeklyDecision; adaptation: MetaAdaptation; currentPlan: AIPlan | undefined } {
   // C2/C4 — one exact finance assessment per review; the policy projection
   // reads its runway/trajectory and the arbiter enforces the policy floor.
-  const financeAssessment = buildFinanceAssessment(world, heya.id, {
-    reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
-  });
+  // Hoisted by the caller since L6 — the mood driver scan reads the same
+  // truth before the review begins.
+  const financeAssessment =
+    hoistedFinanceAssessment ??
+    buildFinanceAssessment(world, heya.id, {
+      reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+    });
+  // L6/C8 — perception-observation consumer: remembered runway distress
+  // blocks premature trajectory confirmation. One improving week does not
+  // read as "improving" while the memory of the crisis persists.
+  financeAssessment.trajectory = confirmTrajectoryWithMemory(
+    financeAssessment.trajectory,
+    nextOya.memory?.observations,
+    world.week
+  );
   const policy = projectHeyaPolicy(world, heya, nextOya, financeAssessment, crisisTriggerActive);
 
   const currentPlan = resolveActivePlan(world, heya, nextOya, aiCtx, builder, financeAssessment);
@@ -356,11 +439,59 @@ function runKernelReview(
   });
   // Posture persistence: unselected posture intents mean no change.
   decision.trainingIntensity = review.trainingIntensity;
+  // L6 — the selected-intent count feeds decisionHistory execution-gated
+  // stall semantics.
+  decision.executedIntentCount = review.portfolio.selected.length;
 
   applyNPCDecisionPure(world, builder, decision);
 
   // Dispatch: only portfolio-selected agent decisions execute.
   mergeAbsorb(builder, executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya));
+
+  // L6/C7 — outcome attribution record creation: selected intents whose
+  // action kinds declare metric expectations join the in-flight ring with
+  // baselines captured NOW. Vetoed/deferred intents never produce records —
+  // the vetoed invariant is structural (nothing to evaluate because nothing
+  // ran), and the classification layer guards it again exactly.
+  {
+    const memory = nextOya.memory ?? getMemory(nextOya, world.week);
+    const ring = [...(memory.actionOutcomes ?? [])];
+    let stats = memory.learningStats ?? emptyLearningStats();
+    let created = 0;
+    for (const sel of review.portfolio.selected) {
+      const intent = sel.intent;
+      const declared = INTENT_EXPECTATIONS[intent.actionKind];
+      if (!declared || declared.length === 0) continue;
+      const deltas = declared.map((d) => ({
+        metricKey: d.metricKey,
+        baseline: resolveMetricValue(world, heya.id, d.metricKey, financeAssessment.runwayMonths),
+      }));
+      if (deltas.every((d) => d.baseline === undefined)) continue; // unmeasurable — no evidence possible
+      ring.push(
+        createOutcomeRecord({
+          correlationId: review.portfolio.correlationId,
+          intentId: intent.intentId,
+          domain: intent.domain,
+          actionKind: intent.actionKind,
+          targetRef: intent.targetRef,
+          week: world.week,
+          year: world.year,
+          executionStatus: "executed",
+          expectedMetricDeltas: deltas,
+        })
+      );
+      stats = recordAttempt(stats, intent.domain, true);
+      created++;
+    }
+    if (created > 0) {
+      npcDiag("attribution_records_created", created); // probe telemetry — non-behavioral
+      nextOya.memory = {
+        ...memory,
+        actionOutcomes: evictOutcomeRing(ring),
+        learningStats: stats,
+      };
+    }
+  }
 
   // C5/C6 persistence — portfolio log, posture records, cadence anchor.
   nextOya.memory = {
@@ -422,7 +553,14 @@ function resolveActivePlan(
         nextOya.memory ?? getMemory(nextOya, world.week),
         outcome.outcome,
         outcome.summary,
-        world.week
+        world.week,
+        // L6 — the failure-context fingerprint: future scoring weights this
+        // outcome by overlap with the then-current context.
+        planContextTags({
+          runwayBand: finance.band,
+          scandalActive: (heya.scandalScore ?? 0) > 0,
+          governanceStatus: heya.governanceStatus ?? "good_standing",
+        })
       );
       aiCtx.memory = nextOya.memory;
     }
@@ -840,12 +978,17 @@ function applyPostDecisionBookkeeping(
       world.week,
       `Plan ${currentPlan.planId}: intensity ${decision.trainingIntensity}`,
       currentPlan.planId,
-      planPrimaryMetricOrdinal(world, heya.id, currentPlan.planId)
+      planPrimaryMetricOrdinal(world, heya.id, currentPlan.planId),
+      // L6 — stall evidence requires execution: the count of portfolio-
+      // selected intents this review (execution-gate approximation —
+      // documented; per-intent execution feedback does not exist yet).
+      decision.executedIntentCount ?? 0
     );
   }
 
-  const newMood = processOyakataMood(nextOya, decision, heya.id, builder);
-  nextOya.mood = newMood;
+  // L6/C8 — mood is written at the START of the review by the real
+  // transition function (applyMoodReviewTransition); the dead pass-through
+  // that used to copy decision.mood here is gone.
   collectManagementDecisionEvents(heya.id, decision, builder);
   collectStrategyShiftEvents(heya.id, decision, builder);
 
@@ -897,6 +1040,74 @@ function writeOyakataMinimalPatch(
   const oyaPatch = diffToPatch(nextOya, baseOyakata);
   if (oyaPatch !== undefined) {
     builder.updateOyakata(nextOya.id, oyaPatch as DeepPartial<Oyakata>);
+  }
+}
+
+/**
+ * L6/C8 — evaluate the mood transition for one reviewing heya and write the
+ * result onto the per-review oyakata copy. Emits OYAKATA_MOOD_SHIFT on
+ * change (the event the dead pass-through never produced) and propagates
+ * the copy into the overlay — copy-on-write per the overlay discipline — so
+ * the same review's decision pipeline reads the fresh mood.
+ */
+function applyMoodReviewTransition(
+  world: WorldState,
+  overlay: WorldState,
+  heya: Heya,
+  nextOya: Oyakata,
+  financeAssessment: ReturnType<typeof buildFinanceAssessment>,
+  builder: ReturnType<typeof createImpactBuilder>
+): void {
+  // grudges may name heyas or oyakatas — resolve to stables (same algebra
+  // as the rivalry agent's grudge keys).
+  const grudgedHeyaIds = new Set<Id>();
+  for (const g of nextOya.grudges ?? []) {
+    if (world.heyas.has(g)) grudgedHeyaIds.add(g);
+    else {
+      const oya = world.oyakata.get(g);
+      if (oya?.heyaId) grudgedHeyaIds.add(oya.heyaId);
+    }
+  }
+  // scandal-major driver: a major scandal event for this heya this week.
+  const scandalMajorThisWindow = queryEvents(world, {
+    heyaId: heya.id,
+    minImportance: "major",
+    limit: 30,
+  }).some((e) => e.type.includes("SCANDAL") && e.week === world.week && e.year === world.year);
+
+  const result = evaluateMoodForReview(world, heya, nextOya, nextOya.memory?.moodState, {
+    financeBand: financeAssessment.band,
+    financeTrajectory: financeAssessment.trajectory,
+    grudgedHeyaIds,
+    scandalMajorThisWindow,
+  });
+
+  const oldMood = nextOya.mood ?? "content";
+  nextOya.mood = result.mood;
+  nextOya.memory = {
+    ...(nextOya.memory ?? getMemory(nextOya, world.week)),
+    moodState: result.state,
+  };
+
+  if (result.mood !== oldMood) {
+    npcDiag("mood_transition"); // probe telemetry — non-behavioral
+    builder.logEvent(
+      "OYAKATA_MOOD_SHIFT",
+      "narrative",
+      {
+        oldMood,
+        newMood: result.mood,
+        drivers: result.driversFired.map((d) => d.kind).join(","),
+      },
+      { heyaId: heya.id }
+    );
+    // propagate so the same review's persona reads the fresh mood — the
+    // overlay's oyakata Map is shared with the base world, so copy-on-write
+    // first (once per phase; later writes reuse the copy).
+    if (!(overlay.oyakata instanceof Map) || overlay.oyakata === world.oyakata) {
+      overlay.oyakata = new Map(overlay.oyakata);
+    }
+    overlay.oyakata.set(nextOya.id, nextOya);
   }
 }
 

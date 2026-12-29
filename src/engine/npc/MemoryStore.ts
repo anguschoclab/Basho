@@ -67,6 +67,15 @@ export function addObservation(
   return next;
 }
 
+/**
+ * Cap on archived plan history per oyakata — ring-buffer semantics. The
+ * failure-memory consumer scans this list wholesale; uncapped growth was an
+ * unbounded memory channel (the L6 memory-growth gate). 52 entries ≈ a year
+ * of replans — ancient failures aging out is desirable texture, not loss:
+ * a failure twenty years ago should not penalize today's planning.
+ */
+export const PLAN_HISTORY_CAP = 52;
+
 /** Store an active plan and archive any previous plan. */
 export function setActivePlan(
   memory: OyakataMemory,
@@ -75,16 +84,14 @@ export function setActivePlan(
 ): OyakataMemory {
   const next = { ...memory, activePlan: plan };
   if (memory.activePlan && memory.activePlan.planId !== plan.planId) {
-    next.planHistory = [
-      ...(memory.planHistory ?? []),
-      {
-        planId: memory.activePlan.planId,
-        startedWeek: memory.activePlan.startedWeek,
-        endedWeek: currentWeek,
-        outcome: "abandoned",
-        summary: `Replaced by ${plan.planId}`,
-      },
-    ];
+    const archived: NonNullable<OyakataMemory["planHistory"]>[number] = {
+      planId: memory.activePlan.planId,
+      startedWeek: memory.activePlan.startedWeek,
+      endedWeek: currentWeek,
+      outcome: "abandoned",
+      summary: `Replaced by ${plan.planId}`,
+    };
+    next.planHistory = [...(memory.planHistory ?? []), archived].slice(-PLAN_HISTORY_CAP);
   }
   return next;
 }
@@ -94,7 +101,8 @@ export function archiveActivePlan(
   memory: OyakataMemory,
   outcome: "success" | "partial" | "abandoned",
   summary: string,
-  currentWeek: number
+  currentWeek: number,
+  contextTags?: string[]
 ): OyakataMemory {
   if (!memory.activePlan) return memory;
   const next = { ...memory, activePlan: undefined };
@@ -106,8 +114,9 @@ export function archiveActivePlan(
       endedWeek: currentWeek,
       outcome,
       summary,
+      ...(contextTags ? { contextTags } : {}),
     },
-  ];
+  ].slice(-PLAN_HISTORY_CAP);
   return next;
 }
 
@@ -118,13 +127,14 @@ export function recordDecision(
   week: number,
   summary: string,
   planId?: string,
-  metricOrdinal?: number
+  metricOrdinal?: number,
+  executedCount?: number
 ): OyakataMemory {
   return {
     ...memory,
     decisionHistory: [
       ...(memory.decisionHistory ?? []),
-      { year, week, summary, planId, metricOrdinal },
+      { year, week, summary, planId, metricOrdinal, ...(executedCount !== undefined ? { executedCount } : {}) },
     ].slice(-52),
   };
 }

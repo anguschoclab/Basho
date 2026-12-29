@@ -6,6 +6,7 @@ import type { Id } from "@/engine/types/common";
 import type { CulturalRitualKind } from "@/engine/types/uranai";
 import type { UranaiTradition } from "@/engine/types/person";
 import { rngForWorld } from "@/engine/core/rng";
+import { cultureMemoryWeight } from "@/engine/npc/cognition/observationMemory";
 import { calculateYakudoshi } from "@/engine/uranai/calculations";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 
@@ -36,7 +37,15 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
   const { world, heya, oyakata } = ctx;
   const reasoning: string[] = [];
   const week = currentWeek(world);
-  const tradition = oyakata.traits?.identityRigidity ?? 0.5;
+  const rawTradition = oyakata.traits?.identityRigidity ?? 0.5;
+  // L6/C8 — alignment-observation consumer: remembered morale-collapse
+  // instability lowers the cultural-intervention threshold. The memory is
+  // the oyakata's own consolidation output — observed misalignment persists
+  // as unease even after the immediate band recovers.
+  const tradition = Math.min(
+    1,
+    rawTradition + cultureMemoryWeight(oyakata.memory?.observations, week)
+  );
 
   if ((heya.rikishiIds ?? []).length === 0) {
     return {

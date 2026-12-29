@@ -14,6 +14,7 @@
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { RivalryTarget } from "@/engine/narrative/rivalry/targets";
+import { incidentMemoryWeights } from "@/engine/npc/cognition/observationMemory";
 
 type HeyaPair = {
   id: string;
@@ -33,6 +34,10 @@ export interface RivalryAgentContext {
   scopedHeyaPairs: Record<string, HeyaPair>;
   /** This heya's own id — needed to read the other side of heya pairs. */
   heyaId: string;
+  /** Current week — observation-memory windows are week-indexed. Optional:
+   *  absent in legacy/test fixtures means no memory weighting (window math
+   *  needs a clock); the production wiring always supplies it. */
+  currentWeek?: number;
   currentMood?: string;
   /** WS5 — rivalry keys involving stables/oyakata on this oyakata's grudge list. */
   grudgeRivalryKeys?: string[];
@@ -58,6 +63,10 @@ export interface RivalryAgentResult {
   /** WS5/WS7 — the escalation was driven by an oyakata grudge, not ambition. */
   escalatedViaGrudge?: boolean;
   escalateStrategy: "aggressive" | "calculated" | "defensive";
+  /** L6/C8 — incident-observation memory weight (0..15): remembered rivalry
+   *  incidents sustain escalation salience after the live heat decays. The
+   *  producer adds it to the escalation intent's utility. */
+  memoryIncidentUtility?: number;
   reasoning: string[];
 }
 
@@ -275,6 +284,19 @@ export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult 
   );
   const influenceRegistration = evaluateInfluenceAppetite(ctx, heyaPairsByHeat, reasoning);
 
+  // L6/C8 — incident-observation consumer: remembered rivalry incidents
+  // (scrolled off the live event scan) weight the escalation salience. The
+  // memory utility rides the result; the producer adds it exactly.
+  const memoryIncidentUtility = incidentMemoryWeights(
+    ctx.oyakata.memory?.observations,
+    ctx.currentWeek ?? 0
+  ).rivalryUtility;
+  if (memoryIncidentUtility > 0) {
+    reasoning.push(
+      `[Rivalry Agent] Remembered incidents sustain the feud (+${memoryIncidentUtility} salience)`
+    );
+  }
+
   return {
     escalateRivalry: course.escalateRivalry,
     deescalateRivalry: course.deescalateRivalry,
@@ -283,6 +305,7 @@ export function spawnRivalryAgent(ctx: RivalryAgentContext): RivalryAgentResult 
     escalatedViaGrudge: course.escalatedViaGrudge,
     escalateStrategy: course.escalateStrategy,
     influenceRegistration,
+    memoryIncidentUtility,
     reasoning,
   };
 }
