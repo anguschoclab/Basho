@@ -84,4 +84,74 @@ describe("NPCAgentFeed", () => {
     render(<NPCAgentFeed projection={makeProjection(decisions)} />);
     expect(screen.getByTestId("npc-agent-feed").textContent).toContain("Wk 12");
   });
+
+  it("renders the four-question explanation when the row carries one", () => {
+    const decisions = [
+      {
+        heyaId: "h1",
+        heyaName: "Dewanoumi",
+        category: "sponsorship",
+        decision: "Recruited sponsor Kesho-Mawashi Corp",
+        reasoning: "",
+        week: 5,
+        explanation: {
+          perceived: "finances critical and declining",
+          attempted: "Recruited sponsor Kesho-Mawashi Corp",
+          constraint: "the reserve floor held discretionary spending back",
+          outcomeSince: "too early to tell what it has changed",
+          visibilityTier: 1 as const,
+        },
+      },
+    ];
+    render(<NPCAgentFeed projection={makeProjection(decisions)} />);
+    const feed = screen.getByTestId("npc-agent-feed");
+    expect(feed.textContent).toContain("finances critical and declining");
+    expect(feed.textContent).toContain("the reserve floor held discretionary spending back");
+    expect(feed.textContent).toContain("too early to tell");
+  });
+
+  it("renders insider rationale only when the explanation carries it", () => {
+    const decisions = [
+      {
+        heyaId: "h1",
+        heyaName: "Dewanoumi",
+        category: "sponsorship",
+        decision: "Recruited sponsor",
+        reasoning: "",
+        week: 5,
+        explanation: {
+          perceived: "finances tight",
+          attempted: "Recruited sponsor",
+          outcomeSince: "too early to tell what it has changed",
+          visibilityTier: 2 as const,
+          rationale: "they say the pressure is eating at him",
+        },
+      },
+    ];
+    render(<NPCAgentFeed projection={makeProjection(decisions)} />);
+    const feed = screen.getByTestId("npc-agent-feed");
+    expect(feed.textContent).toContain("Insider word");
+    expect(feed.textContent).toContain("they say the pressure is eating at him");
+  });
+
+  it("aggregate marker rows render without an explanation block", () => {
+    const decisions = [
+      {
+        heyaId: "h1",
+        heyaName: "Dewanoumi",
+        category: "routine_aggregate",
+        decision: "Further routine adjustments ticked over (2)",
+        reasoning: "",
+        week: 5,
+        aggregated: true,
+        aggregatedCount: 2,
+      },
+    ];
+    render(<NPCAgentFeed projection={makeProjection(decisions)} />);
+    const feed = screen.getByTestId("npc-agent-feed");
+    expect(feed.textContent).toContain("Further routine adjustments ticked over (2)");
+    expect(feed.textContent).toContain("Routine");
+    expect(feed.textContent).not.toContain("Read of the house");
+  });
+
 });

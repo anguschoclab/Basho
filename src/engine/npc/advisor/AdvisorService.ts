@@ -2,15 +2,22 @@
  * AdvisorService.ts
  * =================
  * Generates a prioritized list of player-facing recommendations from the
- * current world state. All recommendations are derived from banded perception
- * and public data; no hidden AI state is exposed.
+ * current world state. Visibility follows the C13 contract: the player's own
+ * stable is exact (the finance channel consumes the byte-identical assessment
+ * the NPC evaluators use), other stables are banded perception and public
+ * data; no hidden AI state is exposed. Recommendations frame tradeoffs —
+ * considerationsFor/considerationsAgainst — never a single optimal answer.
  */
 
 import { primitiveText } from "@/engine/utils/formatters";
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 import type { AIRecommendation, AIGoalDomain } from "@/engine/npc/types";
-import { buildPerceptionSnapshot } from "@/engine/npc/perception";
+import {
+  buildFinanceAssessment,
+  L1_INTERIM_RESERVE_TARGET_MONTHS,
+  type FinanceAssessment,
+} from "@/engine/npc/cognition/stateAssessment";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import { getAdvice } from "@/engine/bout/CornerAdvice";
 import { getRikishi, getHeya, getOyakataForHeya } from "@/engine/core/queries";
@@ -51,33 +58,78 @@ function rec(
   };
 }
 
-function financialRecommendations(world: WorldState, heyaId: Id): AIRecommendation[] {
-  const perception = buildPerceptionSnapshot(world, heyaId);
+/**
+ * C13.3 advisor parity (L7) — the advisor's assessment-building seam.
+ * Byte-identical inputs to the NPC evaluators: same builder, same reserve
+ * policy constant, same world. The shared-truth contract test asserts the
+ * objects are exactly equal, so this seam must never diverge — no rounding,
+ * no re-derivation, no perception-snapshot substitute.
+ */
+export interface AdvisorAssessments {
+  /** undefined only in degenerate edge worlds where the heya entity itself
+   *  is absent — the evaluator path never sees those (NPC heyas always
+   *  exist), but the player-facing digest can. */
+  finance: FinanceAssessment | undefined;
+}
+
+export function buildAdvisorAssessments(world: WorldState, heyaId: Id): AdvisorAssessments {
+  if (!getHeya(world, heyaId)) return { finance: undefined };
+  return {
+    finance: buildFinanceAssessment(world, heyaId, {
+      reserveTargetMonths: L1_INTERIM_RESERVE_TARGET_MONTHS,
+    }),
+  };
+}
+
+function financialRecommendations(
+  heyaId: Id,
+  assessments: AdvisorAssessments
+): AIRecommendation[] {
+  const { finance } = assessments;
   const recs: AIRecommendation[] = [];
-  if (perception.runwayBand === "desperate" || perception.runwayBand === "critical") {
-    recs.push(
-      rec(
-        "finance-emergency",
-        "finance",
-        "critical",
-        "Critical runway",
-        `The stable has ${perception.runwayBand} finances. Suspend discretionary spending and prioritize prize-money events.`,
-        "Open finances panel",
-        heyaId
-      )
+  if (!finance) return recs;
+  // Own-stable truth is exact per the visibility contract — the runway
+  // figure is the ledger fact the player is entitled to.
+  const runwayText =
+    finance.runwayMonths >= 100
+      ? "an effectively unlimited runway"
+      : `about ${finance.runwayMonths.toFixed(1)} months of runway at the current burn`;
+  if (finance.band === "desperate" || finance.band === "critical") {
+    const r = rec(
+      "finance-emergency",
+      "finance",
+      "critical",
+      "Critical runway",
+      `The stable has ${runwayText}. Suspending discretionary spending and prioritizing prize-money income is the austerity path.`,
+      "Open finances panel",
+      heyaId
     );
-  } else if (perception.runwayBand === "tight") {
-    recs.push(
-      rec(
-        "finance-tight",
-        "finance",
-        "high",
-        "Tight runway",
-        "Stable funds are tight. Consider a conservative training budget until the next basho payout.",
-        "Open finances panel",
-        heyaId
-      )
+    r.considerationsFor = [
+      "Every week of preserved runway keeps the stable solvent until the next basho payout",
+      "Prize money and sponsor income can still reverse the slide before creditors circle",
+    ];
+    r.considerationsAgainst = [
+      "Cutting training investment slows rikishi development — and future prize earnings with it",
+      "A stable that only retrenches can sink deeper as results decline",
+    ];
+    recs.push(r);
+  } else if (finance.band === "tight") {
+    const r = rec(
+      "finance-tight",
+      "finance",
+      "high",
+      "Tight runway",
+      `The stable has ${runwayText}. A conservative budget until the next basho payout is the cautious path.`,
+      "Open finances panel",
+      heyaId
     );
+    r.considerationsFor = [
+      "A conservative budget now avoids emergency borrowing at punitive terms later",
+    ];
+    r.considerationsAgainst = [
+      "Tightening too far costs development momentum in a competitive window",
+    ];
+    recs.push(r);
   }
   return recs;
 }
@@ -392,8 +444,9 @@ export function generateRecommendations(world: WorldState, playerHeyaId?: Id): A
   const heyaId = playerHeyaId ?? world.playerHeyaId;
   if (!heyaId) return [];
 
+  const assessments = buildAdvisorAssessments(world, heyaId);
   const recs: AIRecommendation[] = [
-    ...financialRecommendations(world, heyaId),
+    ...financialRecommendations(heyaId, assessments),
     ...rosterRecommendations(world, heyaId),
     ...rivalryRecommendations(world, heyaId),
     ...bashoRecommendations(world, heyaId),

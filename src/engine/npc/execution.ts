@@ -805,13 +805,110 @@ function tryNarrativeEvent(
   return true;
 }
 
+/**
+ * L7/C13 — the explanation context threaded from the kernel review into the
+ * decision events: what was perceived (qualitative band language only),
+ * what constraint mattered (plain-language), and the correlation id that
+ * joins the decision to its outcome-attribution record. Everything here is
+ * composed at the arbitration seam — execution never re-derives it.
+ */
+export interface DecisionExplanationContext {
+  perceived?: string;
+  constraint?: string;
+  correlationId?: string;
+  /** tier-2 insider motive texture — visibility-gated at projection time. */
+  rationale?: string;
+}
+
+/** Plain-language constraint vocabulary — the C13 constraint answers. */
+const CONSTRAINT_LANGUAGE: Record<string, string> = {
+  cooldown: "the domain was still cooling down from the last move",
+  insufficient_funds: "the reserve floor held discretionary spending back",
+  insufficient_resource: "a needed resource was already spoken for",
+  attention_budget: "the oyakata's attention was spread across other matters",
+  excluded_alternative: "a rival course of action won out instead",
+  hysteresis: "the standing posture had not yet shifted far enough",
+  below_threshold: "the situation had not yet crossed the line for action",
+  sanctions: "governance sanctions tied the stable's hands",
+};
+
+export function constraintLanguage(reason: string): string {
+  return CONSTRAINT_LANGUAGE[reason] ?? "circumstances constrained the stable's room to move";
+}
+
+/**
+ * Tier-2 insider motive texture, keyed by the oyakata's mood at decision
+ * time — the one motive signal that is causally true, because the mood
+ * shaped the cognition weights that produced the decision (L6/C8). The
+ * register is rumor ("they say") — insider knowledge is texture, not
+ * telemetry. No trait numbers ever enter these strings.
+ */
+const RATIONALE_BY_MOOD: Record<string, string> = {
+  content: "they say the house is at ease — the moves are patience, not worry",
+  determined: "they say the oyakata has set his jaw — a course is chosen and he means to hold it",
+  anxious: "they say the pressure is eating at him — the moves of a man looking over his shoulder",
+  frustrated: "they say results have soured his temper — the patience wears thin in that house",
+  furious: "they say he is furious — the kind of anger that makes for rash calls",
+  obsessed: "they say he can think of nothing else — one fixed idea drives every call",
+  defeated: "they say the fight has gone out of him — a man managing the inevitable",
+  inspired: "they say something has lit a fire in that house — ambition beyond the ledger",
+};
+
+/**
+ * Compose the C13 explanation context for one kernel review. Qualitative
+ * only: band labels and plain-language constraints — never a number.
+ * `perceived` answers "what was perceived"; the constraint is the portfolio's
+ * dominant deferral reason (the constraint that actually bound this cycle),
+ * omitted when nothing was constrained; the rationale is mood texture,
+ * tier-2 gated at read time by the visibility projection.
+ */
+export function composeDecisionExplanation(
+  finance: { band: string; trajectory: string },
+  portfolio: {
+    correlationId: string;
+    deferred: Array<{ intentId: string; reason: string }>;
+    vetoed: Array<{ intentId: string; violations: string[] }>;
+  },
+  mood?: string
+): DecisionExplanationContext {
+  const perceived =
+    finance.trajectory === "stable"
+      ? `finances ${finance.band}`
+      : `finances ${finance.band} and ${finance.trajectory}`;
+  const ctx: DecisionExplanationContext = { perceived, correlationId: portfolio.correlationId };
+  if (portfolio.deferred.length > 0) {
+    // the dominant constraint — most frequent deferral reason this review
+    const counts = new Map<string, number>();
+    for (const d of portfolio.deferred) counts.set(d.reason, (counts.get(d.reason) ?? 0) + 1);
+    let dominant = portfolio.deferred[0].reason;
+    let best = 0;
+    for (const [reason, n] of counts) {
+      if (n > best) {
+        best = n;
+        dominant = reason;
+      }
+    }
+    ctx.constraint = constraintLanguage(dominant);
+  } else if (portfolio.vetoed.length > 0) {
+    // Veto violations name the action they blocked ("insufficient political
+    // capital for sabotage") — quoting them verbatim would leak covert
+    // intent into a tier-1 answer. The honest tier-1 statement is generic:
+    // a move the stable weighed had no legal path. (Rare edge — deferral
+    // reasons cover the common constraint cases.)
+    ctx.constraint = "the rules of the game left no legal path for one of the moves it weighed";
+  }
+  if (mood && RATIONALE_BY_MOOD[mood]) ctx.rationale = RATIONALE_BY_MOOD[mood];
+  return ctx;
+}
+
 /** Persist per-domain cooldowns and emit one NPC_MANAGER_DECISION event each. */
 function persistCooldownsAndSurface(
   oyakata: Oyakata,
   heyaId: Id,
   week: number,
   executedDomains: string[],
-  builder: ReturnType<typeof createImpactBuilder>
+  builder: ReturnType<typeof createImpactBuilder>,
+  explanationContext?: DecisionExplanationContext
 ): void {
   if (executedDomains.length === 0) return;
   const memory = getMemory(oyakata, week);
@@ -833,7 +930,29 @@ function persistCooldownsAndSurface(
     builder.logEvent(
       "NPC_MANAGER_DECISION",
       "ai_decision",
-      { heyaId, category, decision, domain: d, executed: true, archetype: oyakata.archetype },
+      {
+        heyaId,
+        category,
+        decision,
+        domain: d,
+        executed: true,
+        archetype: oyakata.archetype,
+        // C13 — the four-question explanation context. Tier-3 internals
+        // (trait values, exact utility, exact reserve targets) never enter
+        // this payload: perceived is band language, constraint plain text.
+        ...(explanationContext
+          ? {
+              explanation: {
+                ...(explanationContext.perceived ? { perceived: explanationContext.perceived } : {}),
+                ...(explanationContext.constraint ? { constraint: explanationContext.constraint } : {}),
+                ...(explanationContext.correlationId
+                  ? { correlationId: explanationContext.correlationId }
+                  : {}),
+                ...(explanationContext.rationale ? { rationale: explanationContext.rationale } : {}),
+              },
+            }
+          : {}),
+      },
       { heyaId }
     );
   }
@@ -893,7 +1012,8 @@ export function executeAgentDecisions(
   world: WorldState,
   heyaId: Id,
   decisions: AgentDecisions,
-  oyakata: Oyakata
+  oyakata: Oyakata,
+  explanationContext?: DecisionExplanationContext
 ): StateImpact {
   const builder = createImpactBuilder("executeAgentDecisions");
   const heya = getHeya(world, heyaId);
@@ -1033,7 +1153,7 @@ export function executeAgentDecisions(
   }
 
   // ── Cooldown persistence + decision surfacing ──────────────────────────
-  persistCooldownsAndSurface(oyakata, heyaId, week, executedDomains, builder);
+  persistCooldownsAndSurface(oyakata, heyaId, week, executedDomains, builder, explanationContext);
 
   return builder.build();
 }

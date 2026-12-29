@@ -64,7 +64,7 @@ import {
   updateCognitionState,
 } from "@/engine/npc/cognition/kernel";
 import { buildFinanceAssessment, L1_INTERIM_RESERVE_TARGET_MONTHS } from "@/engine/npc/cognition/stateAssessment";
-import { executeAgentDecisions } from "@/engine/npc/execution";
+import { composeDecisionExplanation, executeAgentDecisions } from "@/engine/npc/execution";
 import { resolveNPCRequest, applyRequestOutcome } from "@/engine/npc/agency/requests";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { electFactionPostures } from "@/engine/npc/factions";
@@ -445,8 +445,19 @@ function runKernelReview(
 
   applyNPCDecisionPure(world, builder, decision);
 
-  // Dispatch: only portfolio-selected agent decisions execute.
-  mergeAbsorb(builder, executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya));
+  // Dispatch: only portfolio-selected agent decisions execute. The C13
+  // explanation context — what was perceived, what constraint mattered, and
+  // the correlation id joining the decision to its outcome attribution —
+  // rides into the emitted decision events (L7).
+  const explanationContext = composeDecisionExplanation(
+    financeAssessment,
+    review.portfolio,
+    nextOya.mood
+  );
+  mergeAbsorb(
+    builder,
+    executeAgentDecisions(overlay, heya.id, review.filteredAgentDecisions, nextOya, explanationContext)
+  );
 
   // L6/C7 — outcome attribution record creation: selected intents whose
   // action kinds declare metric expectations join the in-flight ring with

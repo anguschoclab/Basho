@@ -80,6 +80,13 @@ export interface AIRecommendation {
   relatedEntityId?: string;
   suggestedAction?: string;
   reasoning: string[];
+  /**
+   * C13.3 tradeoff framing (L7) — qualitative considerations on each side.
+   * Present wherever a genuine tradeoff exists; never a single "optimal"
+   * answer. Pure intel rows may carry neither.
+   */
+  considerationsFor?: string[];
+  considerationsAgainst?: string[];
 }
 
 /** Context object passed to all advanced AI decision modules. */

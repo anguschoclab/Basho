@@ -35,6 +35,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   rikishi_agency: "Rikishi Agency",
   rescue: "Rescue",
   culture: "Culture",
+  // C13.4 — noise-budget marker for collapsed routine volume.
+  routine_aggregate: "Routine",
 };
 
 export function NPCAgentFeed({ projection }: { projection: NPCAgentProjection }) {
@@ -93,6 +95,26 @@ function DecisionRow({ decision }: { decision: NPCDecisionDTO }) {
       {decision.decision && <div className="text-xs text-foreground">{decision.decision}</div>}
       {decision.reasoning && (
         <div className="text-xs text-muted-foreground mt-0.5">{decision.reasoning}</div>
+      )}
+      {decision.explanation && !decision.aggregated && (
+        <div className="mt-1 space-y-0.5 border-l-2 border-muted/40 pl-2">
+          <div className="text-[11px] text-muted-foreground/90">
+            Read of the house: {decision.explanation.perceived}
+          </div>
+          {decision.explanation.constraint && (
+            <div className="text-[11px] text-muted-foreground/90">
+              Constraint: {decision.explanation.constraint}
+            </div>
+          )}
+          <div className="text-[11px] text-muted-foreground/80 italic">
+            {decision.explanation.outcomeSince}
+          </div>
+          {decision.explanation.rationale && (
+            <div className="text-[11px] text-muted-foreground/90">
+              Insider word: {decision.explanation.rationale}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

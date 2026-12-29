@@ -1,12 +1,14 @@
 # Player↔NPC Parity Audit
 
 > Generated 2026-12-08 by the `player-npc-parity` skill — **first full sweep** (75-command union enumerated from `src/engine/worker/types.ts`; prior content was seeded structure). Point-in-time snapshot — rows may be superseded; re-verify before acting on them.
+>
+> **L7 re-verification (2026-12-29):** gates re-swept green at 7 files / 35 tests — `npcFinanceParity` no longer exists as a distinct file (deliberately deleted at the L2 closeout: monthly NPC finance converged into the weekly cognition kernel, so parity is now structurally enforced by shared calculators rather than a parallel-path test). Advisor-invariant language updated for the C13 shared-truth contract: the advisor finance channel consumes `buildFinanceAssessment` byte-identically to NPC evaluators (enforced by the new `sharedTruth` gate), strictly stronger than the pre-L7 banded-only sharing. No new parity violations classified as unfair NPC advantage.
 
 ## Method
 
 Every `EngineCommand` union member was classified by tracing its handler in `src/engine/worker/commands/*.ts` and searching the canonical NPC surface for an equivalent reach path: the 8 agents (`src/engine/npc/agents/`), the decision executor (`src/engine/npc/execution.ts` — 7 domains: finance, governance, infrastructure, recruitment, rivalry, narrative, culture), decision workers (`npcAIWorkers.ts`, `weekly/workers.ts`), strategy calculators (`npc/strategy/`), in-phase behaviors (`phase01_week_npc_ai.ts`: `maybeAssignNPCMentors`, `maybeAssignNPCSparringPairs`, `electFactionPostures`, `resolveAgencyRequests`), and NPC recruitment (`TalentPoolNPCRecruitment.ts`).
 
-Gates green at sweep time (8 files / 37 tests): `npcFinanceParity`, `player-advisor-integration`, `npc-legacy-path`, `npc-wiring`, `npcFog`, `aiSurfacing`, `isPlayerOwned`, `npc-ai-integration`.
+Gates green at sweep time (8 files / 37 tests — see the L7 re-verification note above for the current 7-file inventory): `npcFinanceParity` (deleted in L2 — convergence made it obsolete), `player-advisor-integration`, `npc-legacy-path`, `npc-wiring`, `npcFog`, `aiSurfacing`, `isPlayerOwned`, `npc-ai-integration`.
 
 Statuses: `symmetric` · `player-only-justified` · `npc-only-justified` · `GAP`. Directions: `player→NPC` (player lever, NPC reach) and `npc→player` (NPC capability, player lever/visibility).
 
@@ -53,7 +55,7 @@ The `aiSurfacing` gate enforces that NPC agent activity emits canonical events m
 
 ## Sweep C — shared rules + fog symmetry
 
-Enforced by green gates: `npcFinanceParity` (same calculators), `npcFog` (perceived-channel only — `talentSeed`/`potentialStats` never reach agents), `player-advisor-integration` (advisor builds through the same perception builders), `isPlayerOwned` (ownership derives from `world.playerHeyaId` only). `selectNPCHeyasForWeek` rotation (~1/3 skip per interim week) verified as a perf lever, not structural unreachability — skipped heyas are re-evaluated on subsequent weeks.
+Enforced by green gates: `npcFinanceParity` (same calculators), `npcFog` (perceived-channel only — `talentSeed`/`potentialStats` never reach agents), `player-advisor-integration` + `sharedTruth` (advisor finance consumes `buildFinanceAssessment` byte-identically to NPC evaluators post-L7; league/meta intel through the shared perception builders), `isPlayerOwned` (ownership derives from `world.playerHeyaId` only). `selectNPCHeyasForWeek` rotation (~1/3 skip per interim week) verified as a perf lever, not structural unreachability — skipped heyas are re-evaluated on subsequent weeks.
 
 ## Follow-ups
 

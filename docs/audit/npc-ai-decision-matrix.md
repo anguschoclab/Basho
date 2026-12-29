@@ -75,8 +75,8 @@
 
 | Decision family | Current architecture | Validated defect | Target status |
 |---|---|---|---|
-| `NPC_MANAGER_DECISION` feed | per-domain surfacing with category/decision strings | sound base; no rationale/constraints/outcomes | kernel-target — C13 projections (L7) |
-| Player advisor | consumes same banded perception builders | independent hardcoded rules, not shared assessments | kernel-target — shared truth (C13) |
+| `NPC_MANAGER_DECISION` feed | four-question explanation projection (perceived/attempted/constraint/outcome) with tiered visibility and noise budget | sound base; no rationale/constraints/outcomes | **DONE (L7)** — C13 projection live; mood-driven tier-2 rationale; volume capped at exactly 3 routine items/heya/week measured over 52 autosim weeks |
+| Player advisor | consumes same banded perception builders | independent hardcoded rules, not shared assessments | **DONE (L7)** — finance channel byte-identical to evaluator `buildFinanceAssessment` (direct equality pin); considerationsFor/Against tradeoff framing; league/meta intel still through shared perception builders |
 | Fog symmetry | perceived seeds, banded perception — substantively strong | league-wide rivalry table input is the notable violation | kernel-target — heya-scoped |
 
 ## Validation corrections integrated into this inventory
@@ -401,3 +401,43 @@ First measurement exposed a severe lane-owned regression: `evaluateScoutMissionD
 3. **cognitionState portfolioLog is the largest bounded memory consumer** (~1KB × 24 entries); entries churn rather than grow. Slimming is a documented opportunity, not done in-lane.
 4. **Mood distribution content-dominant** with anxious/frustrated minorities; furious/obsessed rare because grudged-rival bouts are rare. Texture for L8.
 
+## L7 — legibility, feed, rival projections, advisor (closed)
+
+**Scope:** C13 decision-explanation projection (the four questions in qualitative language), visibility tiers with read-time enforcement, advisor rebuild on byte-identical shared assessments with tradeoff framing, feed noise budgeting. Emission wiring: `composeDecisionExplanation(finance, portfolio, mood)` at the kernel dispatch seam → `executeAgentDecisions` → `persistCooldownsAndSurface` attaches `{perceived, constraint?, correlationId, rationale?}` to every kernel-path NPC_MANAGER_DECISION event.
+
+**Design notes:**
+
+1. **The four questions** — perceived: assessment band labels + trajectory, qualitative only (`finances critical and declining`); attempted: action + target in world vocabulary (surfaced row text as canonical fallback); constraint: plain-language vocabulary mapped from the portfolio's dominant deferral reason; outcomeSince: READ-TIME resolution through correlationId into the oyakata's actionOutcomes ring — outcomes evolve after emission, so emission never stamps them. Honest uncertainty verbatim: "too early to tell" (pending), "hard to isolate the cause" (confounded).
+2. **Visibility tiers** — tier 2 requires insider access: shared ichimon OR heya-rivalry heat ≥ 40 (the heated-band boundary, RIVALRY_HEAT_SIMMERING_MAX). Rationale is emitted in payloads but gated at read time — verified live through the real pipeline: tier-1 withholds, tier-2 surfaces. `numericLeakScan` guards tier-3 (trait values/exact utility/exact reserve targets); scan clean over the serialized feed end-to-end.
+3. **Tier-2 rationale is causally true** — keyed by the oyakata's mood at decision time (the motive signal that actually shaped the cognition weights), rumor register ("they say…"), never telemetry.
+4. **Advisor parity** — `buildAdvisorAssessments` consumes `buildFinanceAssessment` with byte-identical inputs (same builder, same reserve constant); direct-equality + JSON-serialized equality pins. The pre-L7 divergence (banded perception substitute) is deleted. considerationsFor/considerationsAgainst qualitative arrays wherever the tradeoff is real; never a single optimal answer. Degenerate edge worlds (missing heya entity) degrade gracefully.
+5. **Noise budget** — exactly-3 routine items per heya per week; material categories (crisis, succession, rescue, foreign_signing, vendetta) exempt; overflow collapses to one aggregate marker row, never silently dropped; consecutive duplicated reasoning collapses per-heya.
+
+**Defects found and fixed in-lane:**
+
+1. **Domain-blind attribution join (self-review catch)** — the correlation id is per-REVIEW, with several intents executing in one review each writing their own outcome record. The initial resolution matched correlationId alone — a sponsor decision's outcome answer could read a training intent's attribution, a wrong-answer leak worse than uncertainty. Now domain-aware, pinned non-vacuously (contradicted vs consistent inversion fixture).
+2. **Veto-constraint covert-intent leak (self-review catch)** — veto violations name the action they blocked ("insufficient political capital for sabotage"); quoting them verbatim would leak covert intent into a tier-1 answer. Tier-1 veto constraints use intent-neutral generic language.
+3. **Advisor crash on degenerate worlds** — buildFinanceAssessment throws on missing heya (correct for evaluators); the digest pipeline feeds it edge fixtures where the player heya entity is absent. 24 digest tests caught it; graceful degradation at the assessments seam.
+
+**Acceptance record:**
+
+| gate | result |
+|---|---|
+| red-test gate | 3 contract files red on exactly the intended missing modules/exports (red-state captured) → all green |
+| contract tests | cognitionLegibility 14/14 (4 end-to-end pipeline pins + domain-join pin), noiseBudget 9/9, sharedTruth 4/4 |
+| component tests | NPCAgentFeed 8/8 (3 new explanation-rendering pins) |
+| parity sweep | aiSurfacing/npcFog/npc-wiring/player-advisor-integration/isPlayerOwned/npc-legacy-path/npc-ai-integration green — 7 files/35 tests (npcFinanceParity deleted in L2 by design: kernel convergence made it obsolete) |
+| volume measurement | max routine rows per heya-week **exactly 3 across 52 autosim weeks, zero violations**; aggregate markers active 52/52 weeks; 1,717 raw surfaced events/year pre-budget stream |
+| determinism | **byte-identical both horizons** — basho 4,254,988 / year 36,977,974 bytes |
+| fast suite | 1,455 files / 13,937 tests green — meta baselines regenerated |
+| e2e smoke | green-or-explained — golden-path PASS on quiet machine, interactive-bout PASS in isolation (19.1s); the two loaded-run failures were world-progression wedges under CPU starvation (concurrent year-determinism measurement), failure signature reproduced only under load |
+| typecheck/lint | clean — zero lane-file warnings |
+
+**Adjudications (honest, carried forward):**
+
+1. **Rationale is mood-texture, not decision-specific motive narrative** — "they say the pressure is eating at him" attaches to whatever the oyakata did while anxious. Causally true (the mood shaped the weights) but not a causal narrative of the specific decision. Richer motive composition is L8 texture territory.
+2. **Constraint is portfolio-dominant, not decision-specific** — the constraint answer reports the dominant deferral reason of the whole review cycle. Per-decision binding-constraint attribution would require per-intent constraint capture the arbiter doesn't currently record.
+3. **perceived is finance-only in v1** — the hoisted exact assessment at the kernel seam. Roster/welfare/rivalry perception channels exist in kernel input but aren't composed into the explanation yet.
+4. **tier-2 access paths** — the canon's "scout coverage of that heya" is unrealizable in v1 because no heya-level scouting mechanic exists (scout missions target talent pools, not stables). Insider access is exactly the two realizable channels.
+5. **Legacy emission paths** (sponsor-strategy helpers) don't flow through executeAgentDecisions — those events project with honest generic fallback language rather than captured context.
+6. **e2e infrastructure sensitivity** — parallel smoke workers plus concurrent measurement workloads starve the worker tick into wedge signatures. Not a lane defect; documented for future measurement discipline (never measure while e2e runs).

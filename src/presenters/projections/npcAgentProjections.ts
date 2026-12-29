@@ -12,6 +12,11 @@ import type { WorldState } from "@/engine/types/world";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { resolveAvatar, oyakataStageInput } from "@/engine/generation/avatarGenerator";
 import { formatYen } from "@/lib/engineUtils";
+import {
+  explainSurfacedDecision,
+  type DecisionExplanation,
+} from "@/presenters/projections/cognitionLegibility";
+import { applyNoiseBudget, collapseDuplicateReasoning } from "@/presenters/projections/noiseBudget";
 
 export interface NPCDecisionDTO {
   heyaId: string;
@@ -24,6 +29,11 @@ export interface NPCDecisionDTO {
   week: number;
   /** Strategic plan associated with the entry, when applicable. */
   planId?: string;
+  /** C13 four-question explanation — qualitative, visibility-tiered (L7). */
+  explanation?: DecisionExplanation;
+  /** noise-budget aggregate marker rows (C13.4). */
+  aggregated?: boolean;
+  aggregatedCount?: number;
 }
 
 export interface NPCAgentProjection {
@@ -316,6 +326,13 @@ export function projectNPCAgentActivity(world: WorldState): NPCAgentProjection {
     const heya = world.heyas.get(heyaId);
     const oyakata = heya?.oyakataId ? world.oyakata.get(heya.oyakataId) : undefined;
 
+    // C13 — the four-question explanation rides the row when the event
+    // carries decision content. Viewer is the player stable; without one
+    // (observer tooling) the tier defaults to public.
+    const explanation = world.playerHeyaId
+      ? explainSurfacedDecision(world, e as never, world.playerHeyaId, row.decision) ?? undefined
+      : undefined;
+
     npcDecisions.push({
       heyaId,
       heyaName: heya?.name ?? (txt(data.heyaName) || (heyaId ? "Unknown" : "Kyokai")),
@@ -332,17 +349,24 @@ export function projectNPCAgentActivity(world: WorldState): NPCAgentProjection {
       reasoning: row.reasoning,
       week: Number(e.week ?? data.week ?? 0),
       planId: row.planId,
+      ...(explanation ? { explanation } : {}),
     });
   }
 
+  // C13.4 noise discipline: collapse duplicated reasoning strings first
+  // (they carry no information past the first occurrence), then apply the
+  // per-heya-per-week routine budget — material rows always survive.
+  const budgeted = applyNoiseBudget(collapseDuplicateReasoning(npcDecisions));
+
   const decisionsByHeya: Record<string, number> = {};
-  for (const d of npcDecisions) {
+  for (const d of budgeted) {
+    if (d.aggregated) continue;
     decisionsByHeya[d.heyaId] = (decisionsByHeya[d.heyaId] ?? 0) + 1;
   }
 
   return {
-    decisions: npcDecisions,
-    hasRecentActivity: npcDecisions.length > 0,
+    decisions: budgeted,
+    hasRecentActivity: budgeted.length > 0,
     decisionsByHeya,
   };
 }
