@@ -63,9 +63,9 @@
 
 | Decision family | Current architecture | Validated defect | Target status |
 |---|---|---|---|
-| Mood | full subsystem exists; write path is a pass-through no-op | every mood-override table is dead code in practice | kernel-target — transition function (C8, L6) |
-| Observations | written, importance-capped at 10 | zero decision consumers | kernel-target — consume or delete per C8 |
-| Plan outcome feedback | baseline vs current aggregate metrics | correlational — execution failure indistinguishable from bad plan | kernel-target — action-level attribution (C7) |
+| Mood | transition function live at review start (exact driver/pressure/decay/ladder table) | canon violations removed — hard overrides replaced by weighting leans | **DONE (L6)** — 84 transitions across 4 distinct moods measured; weighting-only canon enforced |
+| Observations | perception→trajectory confirmation, alignment→culture threshold, incident→rivalry/governance provenance | write-only defect inverted | **DONE (L6)** — static consume-or-delete scan enforced; welfare_compliance wired to governance channel |
+| Plan outcome feedback | action-level attribution ring + per-domain learningStats; learning evidence weighting consumed at arbitration intake | correlational defect inverted — vetoed never counts as failure | **DONE (L6)** — consistent/contradicted nonzero in measurement; confounded dominance documented as rotation-cadence texture |
 | Opponent tactic models | per-rikishi family/tactic counts feeding bout prep | **the one working causal-learning channel** | keep — reuse pattern |
 | Meta adaptation | all six canon levers through the single derivation point; commitment windows hold | only 3 of 6 canon levers influenced; gambler re-rolls posture weekly | **DONE (L5)** — flip-flop defect fixed; lever diversity measured in probe |
 | Succession inheritance | partial canon logic in old 0–100 scale; hardcoded `traditionalist` archetype | foreign-career inheritance missing; scale wrong | kernel-target — C1b exact contract |
