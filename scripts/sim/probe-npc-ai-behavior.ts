@@ -145,6 +145,8 @@ interface SeedAccumulator {
   }>;
   /** year → transfer-domain executions league-wide. */
   transferExecsByYear: Map<number, number>;
+  /** transfer completions by year — read from the append-only completedLog at end-of-run. */
+  transferCompletionsByYear: Map<number, number>;
   /** explanation-carrying vs total NPC_MANAGER_DECISION events. */
   explainedDecisions: number;
   totalDecisions: number;
@@ -599,6 +601,15 @@ function finalize(acc: SeedAccumulator): void {
     for (const n of acc.transferExecsByYear.values()) sum += n;
     l8.transferExecutionsPerYearMean = sum / acc.transferExecsByYear.size;
   }
+  if (acc.transferCompletionsByYear.size > 0) {
+    let sum = 0;
+    for (const n of acc.transferCompletionsByYear.values()) sum += n;
+    // Mean over the HORIZON years, not just years with completions — a
+    // zero-completion year is texture, not missing data.
+    // Horizon derivation: memoryBytesCensusByYear pushes exactly once per
+    // year boundary — its length is the completed-years count.
+    l8.transferCompletionsPerYearMean = sum / Math.max(1, acc.memoryBytesCensusByYear.length);
+  }
 
   // Failure-mode episodes (canon §15) — assemble per-heya-year records and
   // run the pure analyzer. materialExecutions semantics: all executions are
@@ -775,6 +786,7 @@ function runSeed(seed: string, years: number): SeedAccumulator {
     heyaPresenceYears: new Map(),
     heyaYearCensus: new Map(),
     transferExecsByYear: new Map(),
+    transferCompletionsByYear: new Map(),
     explainedDecisions: 0,
     totalDecisions: 0,
     materialExplainedDecisions: 0,
@@ -822,6 +834,11 @@ function runSeed(seed: string, years: number): SeedAccumulator {
     }
   }
 
+  // Transfer completions: the completedLog is append-only with exact year
+  // stamps — the end-of-run world carries the entire completion history.
+  for (const c of world.economy?.transferMarket?.completedLog ?? []) {
+    acc.transferCompletionsByYear.set(c.year, (acc.transferCompletionsByYear.get(c.year) ?? 0) + 1);
+  }
   analyzeMemory(acc, world);
   mergeTelemetry(acc);
   finalize(acc);

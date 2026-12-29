@@ -447,7 +447,17 @@ export function fillVacanciesForNPCWithBidding(
           : "domestic";
       diag(`b_bid_${bidClass}`);
       diag(`b_amt_${bidClass}`, bidAmount);
-      bids.push({ heyaId, candidateId: candidate.candidateId, bidAmount, oyakata });
+      // L8 iteration-3 — zero bids never enter resolution. A zero amount IS
+      // non-participation: the stable evaluated the candidate and declined
+      // (posture below the selectivity floor zeroes the aggression
+      // multiplier; a worthless or over-roster candidate zeroes the raw
+      // bid). Pre-fix, zero bids entered the sorted list and WON any
+      // uncontested candidate — foreign-averse heyas absorbed foreigners
+      // for free, saturating occupancy to ~0.7 against a ~0.4 willing
+      // share. Canon texture: a recruit nobody bids on stays unsigned.
+      if (bidAmount > 0) {
+        bids.push({ heyaId, candidateId: candidate.candidateId, bidAmount, oyakata });
+      }
       // §5.4 pursuit reservation: only ABOVE-parity pursuit (pipeline,
       // believer quirk, bold persona) earns a held vacancy — a fresh stable
       // at base parity isn't compelled (foreignPipeline.test pins this).
@@ -672,8 +682,15 @@ function assignWinningBids(
     // read (pipeline establishment, slot scarcity); constraint carries the
     // competition the bid beat, when there was any. Domestic routine intake
     // stays unexplained by design — noise-budget aggregate texture.
+    // Explanation covers every foreign-channel signing — including dual
+    // citizens, who are foreign for feed/visibility purposes (§5.3–5.4)
+    // even though they do not consume the slot.
     const slotConsumer = candidateConsumesForeignSlot(candidate);
-    const foreignExplanation = slotConsumer
+    const foreignChannel =
+      slotConsumer ||
+      isForeign({ nationality: candidate.nationality }) ||
+      candidate.dualCitizen === true;
+    const foreignExplanation = foreignChannel
       ? {
           perceived: (world.heyas.get(bid.heyaId)?.hadForeigner === true
             ? "an established foreign pipeline and a scarce prospect"

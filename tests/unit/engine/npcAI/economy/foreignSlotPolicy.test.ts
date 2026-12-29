@@ -116,7 +116,7 @@ describe("foreignSlotBidAggression", () => {
     );
     const meekHighFsa = foreignSlotBidAggression(
       makeOyakata({
-        traits: { ...shared, starBias: 0.2, riskTolerance: 0.1, foreignSlotAggression: 0.7 },
+        traits: { ...shared, starBias: 0.2, riskTolerance: 0.1, foreignSlotAggression: 0.8 },
         quirks: [],
       })
     );
@@ -138,15 +138,17 @@ describe("foreignSlotBidAggression", () => {
     const traits = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
     const at = (fsa: number, pipelineOpen = false) =>
       foreignSlotBidAggression(makeOyakata({ traits: { ...traits, foreignSlotAggression: fsa }, quirks: [] }), { pipelineOpen });
-    // clamp01((posture − 0.35) / 0.35): zero at/below 0.35, full at ≥ 0.70.
-    expect(at(0.35)).toBe(0);
+    // clamp01((posture − 0.45) / 0.3): zero at/below 0.45, full at ≥ 0.75 —
+    // the recalibrated floor realizes the documented C1a anchor semantics
+    // (at 0.35 the measured willing-bidder share was 76% of the league).
+    expect(at(0.45)).toBe(0);
     expect(at(0.2)).toBe(0);
-    expect(at(0.525)).toBeCloseTo(0.5, 5);
-    expect(at(0.7)).toBeCloseTo(1.0, 5);
+    expect(at(0.6)).toBeCloseTo(0.5, 5);
+    expect(at(0.75)).toBeCloseTo(1.0, 5);
     expect(at(0.9)).toBeCloseTo(1.0, 5);
     // dual-citizen fluency adds 0.2×dualCitizenPreference when the channel is
-    // live: 0.35 + 0.1 = 0.45 posture → (0.45−0.35)/0.35 ≈ 0.2857.
-    expect(at(0.35, true)).toBeCloseTo((0.35 + 0.2 * 0.5 - 0.35) / 0.35, 5);
+    // live: 0.45 + 0.1 = 0.55 posture → (0.55−0.45)/0.3 ≈ 0.333.
+    expect(at(0.45, true)).toBeCloseTo((0.45 + 0.2 * 0.5 - 0.45) / 0.3, 5);
   });
 
   it("the 'Foreign Talent Believer' quirk boosts aggression", () => {

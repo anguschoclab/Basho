@@ -82,6 +82,14 @@ and re-downloads dataless entries). If the tree ever needs recreating:
 - Before pushing, check `git log origin/main..HEAD` so you know exactly which
   commits ride along.
 
+## Devin workflow automation
+
+- Run `bun run devin:doctor` when environment verification is suspect.
+- Run `bun run devin:preflight` before staging/committing in the shared tree.
+- Run `bun run plans:audit` for plan-state reconciliation.
+- Use `bun run plans:closeout -- <plan-id>` dry-run before any `--apply`.
+- Never sweep foreign files.
+
 ## Impact composition rules (§3 defect-class extinction)
 
 - Batch composition is **deep union**: entity updates and segment-channel

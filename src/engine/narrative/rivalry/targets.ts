@@ -27,6 +27,30 @@ function clampHeat(heat: number): number {
 }
 
 /**
+ * Compose a possibly-sparse escalation patch over a base rivalries state,
+ * key-by-key — the exact semantics batch deep-union merge produces. Shared
+ * by the npc-phase overlay absorption and the phase-end materialization so
+ * intra-phase reads and batch output can never diverge: a shallow spread of
+ * the sparse patch would clobber every unpatched pair (measured regression:
+ * validation read a 1-entry registry, hundreds of legitimate escalations
+ * silently rejected per year).
+ */
+export function composeRivalriesStatePatch(
+  base: RivalriesState | undefined,
+  patch: Partial<RivalriesState>
+): RivalriesState {
+  return {
+    ...base,
+    ...patch,
+    pairs: { ...(base?.pairs ?? {}), ...(patch.pairs ?? {}) },
+    heyaRivalryPairs: {
+      ...(base?.heyaRivalryPairs ?? {}),
+      ...(patch.heyaRivalryPairs ?? {}),
+    },
+  } as RivalriesState;
+}
+
+/**
  * Runtime validation: the target must exist in world state and must involve
  * the escalating heya. Self-targeting is invalid. Pair targets are valid
  * only when one of the pair's rikishi belongs to the escalating heya.

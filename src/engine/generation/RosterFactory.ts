@@ -26,6 +26,7 @@ import {
 } from "@/constants/engine/recruitment";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
+import { foreignPursuitOf } from "@/engine/npc/cognition/policyProfile";
 
 /**
  * Draws the genesis foreign-host set (~`GENESIS_FOREIGN_HEYA_OCCUPANCY`
@@ -36,7 +37,8 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 function markGenesisForeignHosts(
   heyaList: Heya[],
   heyaByTier: Heya[],
-  worldRng: SeededRNG
+  worldRng: SeededRNG,
+  oyakataMap?: Map<string, Oyakata>
 ): { markedForForeign: Set<string>; foreignDivisionByHeya: Map<string, Division> } {
   const markedForForeign = new Set<string>();
   {
@@ -48,7 +50,22 @@ function markGenesisForeignHosts(
       fragile: 1,
       new: 1,
     };
-    const pool = heyaByTier.map((h) => ({ h, w: tierWeight[h.statureBand] ?? 1 }));
+    // L8 iteration-2 — willingness-aligned genesis: the initial condition is
+    // a league at equilibrium, so foreign occupancy concentrates in heyas
+    // whose oyakata actually pursue the slot (their foreignPursuit posture).
+    // Random-across-the-league seeding manufactured an artificial churn
+    // transient — unwilling hosts shed their foreigners while willing
+    // unoccupied heyas scrambled — polluting every calibration measurement
+    // with a year-1 gold rush the canon world would never produce. Tier
+    // texture retained multiplicatively: powerful foreign-positive stables
+    // dominate the host set, powerful domestic-only stables stay domestic.
+    const pool = heyaByTier.map((h) => {
+      const oya = oyakataMap?.get(h.oyakataId ?? "");
+      const posture = oya
+        ? foreignPursuitOf(oya.traits, false)
+        : 0.3;
+      return { h, w: (tierWeight[h.statureBand] ?? 1) * (0.15 + 2 * posture) };
+    });
     const target = Math.round(heyaList.length * GENESIS_FOREIGN_HEYA_OCCUPANCY);
     while (markedForForeign.size < target && pool.length > 0) {
       const total = pool.reduce((a, p) => a + p.w, 0);
@@ -202,7 +219,8 @@ export function createRosters(
   const { markedForForeign, foreignDivisionByHeya } = markGenesisForeignHosts(
     heyaList,
     heyaByTier,
-    worldRng
+    worldRng,
+    oyakataMap
   );
 
   /** Stamp a generated rikishi as a foreign slot-consumer. */

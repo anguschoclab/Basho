@@ -53,11 +53,16 @@ export function createDefaultPoolState(
   };
 }
 
-/** Talent pool capacities — the full national pipeline, incl. big hidden reserves. */
+/** Talent pool capacities — the full national pipeline, incl. big hidden reserves.
+ *  L8 — the foreign reserve is deliberately thin (30 deep vs 150): quality foreign
+ *  amateurs are scarce in reality, and a deep fortnightly refill let 76%-willing
+ *  bidder demand convert into 2-7 signings/yr — against a near-absorbing occupancy
+ *  stock that pins the league above the [15%, 45%] band. Parity-symmetric: the
+ *  player's international scouting draws the same visible window. */
 const TALENT_POOL_CAPS: Record<TalentPoolType, PoolCapacitySpec> = {
   high_school: { populationCap: 450, hiddenReserveCap: 400 },
   university: { populationCap: 300, hiddenReserveCap: 250 },
-  foreign: { populationCap: 200, hiddenReserveCap: 150 },
+  foreign: { populationCap: 50, hiddenReserveCap: 30 },
 };
 
 /**

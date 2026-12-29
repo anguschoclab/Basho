@@ -443,7 +443,10 @@ export function createPlan(ctx: AIContext): AIPlan | undefined {
   let runnerUpScore = 0;
   for (const p of PLAN_CATALOG) {
     if (p.planId !== chosen.planId) {
-      const s = p.score(ctx, perception, league);
+      // Same adjustment pipeline as selection — the reasoning text otherwise
+      // compares raw runner-up scores against the winner's adjusted score
+      // and can read as a selection inversion in the feed.
+      const s = scoreWithSituation(p, ctx, scoreWithMemory(p, ctx, p.score(ctx, perception, league)));
       if (s > runnerUpScore) {
         runnerUpScore = s;
       }

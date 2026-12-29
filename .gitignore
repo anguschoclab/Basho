@@ -41,6 +41,7 @@ simulation-diagnostics.db
 
 # ─── AI tool local settings ────────────────────────────────────────────────────
 .claude/settings.local.json
+.devin/local/
 
 # ─── Editor directories and files ──────────────────────────────────────────────
 .vscode/*

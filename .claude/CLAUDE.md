@@ -227,6 +227,16 @@ Invoke the matching skill before starting work — they carry repo-specific trap
 | `system-surfacing` | Full-repo wired → surfaced → usable sweep — dead services, write-only state, unrouted UI, dead commands |
 | `more-better` | High-throughput feature work — route mechanical steps through command skills, protect craft loops |
 
+## Workflow skills (.devin/skills/)
+
+Workflow skills govern how Devin sessions, plans, and shared-tree commits are operated. They complement — and do not replace — the domain/verification skills above.
+
+| Skill | Use when |
+| ----- | -------- |
+| `session-contract` | Starting or closing any non-trivial implementation, validation, measurement, or audit session |
+| `shared-tree-lanes` | Before staging/committing or interpreting owned versus foreign state in the shared tree |
+| `plan-lifecycle` | Creating, checkpointing, auditing, resuming, or closing Devin execution plans |
+
 ## Agents (.claude/agents/)
 
 The repo's coding personas — each ships ONE small, verified improvement in its lane and commits directly to `main`. Journals live in `docs/agent-journals/`.

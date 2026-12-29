@@ -37,6 +37,7 @@ import { evaluatePlanOutcome, planPrimaryMetricOrdinal, planContextTags } from "
 import { evaluateAdaptation, COUNTER_FAMILY } from "@/engine/npc/ArchetypeAdaptation";
 import { metaLeverDirectives } from "@/engine/npc/metaLeverDirectives";
 import { RIVALRY_HEAT_SIMMERING_MAX } from "@/constants/engine/generation";
+import { composeRivalriesStatePatch } from "@/engine/narrative/rivalry/targets";
 import type { AIContext, AIPlan } from "@/engine/npc/types";
 import { handleNPCMediaEvent, resolveNPCCrisis } from "@/engine/npc/handlers";
 import {
@@ -111,10 +112,24 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
     overlay.decisions = { ...(overlay.decisions ?? {}), ...impact.decisionsUpdates };
   }
   if (impact.narrativeUpdates) {
+    // L8 — capture the pre-absorption rivalriesState BEFORE the shallow
+    // spread: escalation writes are sparse per-key patches, and replacing
+    // the overlay registry with just the patched keys would leave every
+    // subsequent intra-phase portfolio build and target validation reading
+    // a near-empty registry (measured: 483 rejected escalations/yr). The
+    // key-by-key composition below mirrors batch deep-union exactly.
+    const rivBaseBefore = (overlay.narrative ?? {}).rivalriesState;
     overlay.narrative = {
       ...(overlay.narrative ?? {}),
       ...impact.narrativeUpdates,
     };
+    const rivPatch = impact.narrativeUpdates.rivalriesState;
+    if (rivPatch) {
+      overlay.narrative = {
+        ...overlay.narrative,
+        rivalriesState: composeRivalriesStatePatch(rivBaseBefore, rivPatch),
+      };
+    }
   }
 }
 
@@ -240,12 +255,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   if (rivPatch && rivBase) {
     built.narrativeUpdates = {
       ...built.narrativeUpdates,
-      rivalriesState: {
-        ...rivBase,
-        ...rivPatch,
-        pairs: { ...rivBase.pairs, ...(rivPatch.pairs ?? {}) },
-        heyaRivalryPairs: { ...rivBase.heyaRivalryPairs, ...(rivPatch.heyaRivalryPairs ?? {}) },
-      },
+      rivalriesState: composeRivalriesStatePatch(rivBase, rivPatch),
     };
   }
   return built;

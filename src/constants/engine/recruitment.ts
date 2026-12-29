@@ -77,9 +77,13 @@ export const FOREIGN_SLOT_BELIEVER_QUIRK_BONUS = 0.35;
  * nurturer rarely, traditionalist/strict/indulgent never — foreign signing
  * concentrates in foreign-positive postures instead of saturating the
  * league (the pre-L8 floor-at-0.4 legacy lens measured 0.90 occupancy).
+ * Floor 0.45/range 0.3 realizes those anchors against the realized trait
+ * distribution: at 0.35 the measured willing-bidder share was 76% of the
+ * league — structurally above the [15%, 45%] occupancy band no matter how
+ * deep supply throttling bit, because occupancy is a near-absorbing stock.
  */
-export const FOREIGN_PURSUIT_SELECTIVITY_FLOOR = 0.35;
-export const FOREIGN_PURSUIT_SELECTIVITY_RANGE = 0.35;
+export const FOREIGN_PURSUIT_SELECTIVITY_FLOOR = 0.45;
+export const FOREIGN_PURSUIT_SELECTIVITY_RANGE = 0.3;
 /** Minimum posture for the established-channel replacement bonus: a
  *  foreign-cool heya does not re-up the pipeline out of mere incumbency.
  *  Canon §9.3 sunk-cost texture is RETENTION of the active foreigner (the
