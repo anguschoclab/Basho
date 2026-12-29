@@ -70,7 +70,6 @@ import type { RikishiRequest } from "@/engine/npc/agency/types";
 import { electFactionPostures } from "@/engine/npc/factions";
 import type { IchimonName, FactionPosture } from "@/engine/types/economy";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
-import { queryEvents } from "@/engine/events/events";
 import { evaluateMoodForReview } from "@/engine/npc/cognition/moodTransitions";
 import { confirmTrajectoryWithMemory } from "@/engine/npc/cognition/observationMemory";
 import {
@@ -226,8 +225,30 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
     },
   });
 
-
-  return builder.build();
+  // L8 perf — rivalry escalations write MINIMAL patches inside this phase so
+  // deep-union merge composes small objects instead of recursively walking
+  // the ~9k-key registry per escalation. Segment-channel APPLICATION is
+  // shallow field replacement, so the merged channel must be materialized
+  // back into complete snapshots here — otherwise every unpatched pair
+  // would be dropped at apply time. Exactness: pairs entries are complete
+  // per-key objects in every write, so base-overlay composition is
+  // identical to what batch deep-union would have produced from full
+  // snapshots (no deletions ever occur inside this phase).
+  const built = builder.build();
+  const rivPatch = built.narrativeUpdates?.rivalriesState;
+  const rivBase = world.narrative.rivalriesState;
+  if (rivPatch && rivBase) {
+    built.narrativeUpdates = {
+      ...built.narrativeUpdates,
+      rivalriesState: {
+        ...rivBase,
+        ...rivPatch,
+        pairs: { ...rivBase.pairs, ...(rivPatch.pairs ?? {}) },
+        heyaRivalryPairs: { ...rivBase.heyaRivalryPairs, ...(rivPatch.heyaRivalryPairs ?? {}) },
+      },
+    };
+  }
+  return built;
 }
 
 /**
@@ -538,6 +559,22 @@ function resolveActivePlan(
   // the enumerated interruption triggers.
   const replanCtx = buildReplanContext(world, heya, nextOya, aiCtx, finance);
   const { transition } = evaluatePlanTransition(replanCtx);
+  // Probe telemetry — non-behavioral. L8 plan-churn forensics: attribute every
+  // replan to its exact cause so overreaction-episode triage measures the
+  // trigger composition instead of guessing.
+  if (transition.action === "replan") {
+    if (!replanCtx.activePlan) npcDiag("replan_cause:no_plan");
+    else if (
+      replanCtx.runwayCriticalOrDesperate &&
+      replanCtx.activePlan.planId !== "financial_consolidation"
+    ) npcDiag("replan_cause:runway");
+    else if (replanCtx.rosterBelowDemographicFloor) npcDiag("replan_cause:roster_floor");
+    else if (replanCtx.sanctionedOrProbation) npcDiag("replan_cause:governance");
+    else if (replanCtx.forcedSuccessionRisk) npcDiag("replan_cause:succession");
+    else npcDiag("replan_cause:horizon_or_displacement");
+  } else if (transition.action === "extend") {
+    npcDiag("replan_cause:extended");
+  }
 
   if (transition.action === "extend" && activePlan) {
     const extended: AIPlan = {
@@ -1080,11 +1117,27 @@ function applyMoodReviewTransition(
     }
   }
   // scandal-major driver: a major scandal event for this heya this week.
-  const scandalMajorThisWindow = queryEvents(world, {
-    heyaId: heya.id,
-    minImportance: "major",
-    limit: 30,
-  }).some((e) => e.type.includes("SCANDAL") && e.week === world.week && e.year === world.year);
+  // Perf: events are chronological — scan backwards with early exit at the
+  // week boundary instead of a full-log queryEvents scan per heya-review.
+  // Semantics identical: same type/importance/heya/week predicate.
+  const scandalMajorThisWindow = (() => {
+    const log = world.narrative.events?.log;
+    if (!log?.length) return false;
+    const wk = world.week;
+    const yr = world.year;
+    for (let i = log.length - 1; i >= 0; i--) {
+      const e = log[i];
+      if (e.year < yr || (e.year === yr && (e.week ?? 0) < wk)) break;
+      if (
+        e.heyaId === heya.id &&
+        e.year === yr &&
+        e.week === wk &&
+        (e.importance === "major" || e.importance === "headline") &&
+        e.type.includes("SCANDAL")
+      ) return true;
+    }
+    return false;
+  })();
 
   const result = evaluateMoodForReview(world, heya, nextOya, nextOya.memory?.moodState, {
     financeBand: financeAssessment.band,

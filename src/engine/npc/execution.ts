@@ -31,9 +31,10 @@ import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { npcDiag } from "@/engine/npc/decisionDiagnostics";
 import { makeRivalryKey } from "@/engine/narrative/rivalry/state";
 import {
-  applyRivalryEscalation,
+  computeRivalryEscalationPatch,
   validateRivalryTarget,
 } from "@/engine/narrative/rivalry/targets";
+import type { RivalriesState } from "@/constants/engine/rivalry";
 import {
   registerTorikumiInfluence,
   torikumiBashoKey,
@@ -364,7 +365,8 @@ function trySponsorRecruitment(
   decisions: AgentDecisions,
   week: number,
   canSpend: (cost: number) => boolean,
-  builder: ReturnType<typeof createImpactBuilder>
+  builder: ReturnType<typeof createImpactBuilder>,
+  explanationContext?: DecisionExplanationContext
 ): boolean {
   const sponsor = decisions.sponsor;
   if (!sponsor?.shouldRecruitSponsor || !sponsor.sponsorId) return false;
@@ -384,7 +386,7 @@ function trySponsorRecruitment(
       costYen: sponsor.costYen,
       relationshipStrength: sponsor.relationshipStrength,
       reasoning: sponsor.reasoning ?? "Standard sponsor recruitment",
-    })
+    }, explanationContext)
   );
   return true;
 }
@@ -612,8 +614,17 @@ function tryRivalryShift(
   }
 
   const delta = decisions.rivalry.escalateRivalry ? RIVALRY_HEAT_DELTA : -RIVALRY_HEAT_DELTA;
-  const nextState = applyRivalryEscalation(rivalriesState, heyaId, target, delta, world);
-  if (nextState === rivalriesState) return false;
+  // L8 perf — write the minimal escalation patch, not the full-registry
+  // snapshot: deep-union merge composes disjoint pair rows exactly, and the
+  // ~9k-key copy per escalation was measured write amplification. The patch
+  // is structurally a valid sparse RivalriesState (version carried).
+  const patch = computeRivalryEscalationPatch(rivalriesState, heyaId, target, delta, world);
+  if (!patch) return false;
+  const nextState = {
+    version: rivalriesState.version,
+    pairs: patch.pairs,
+    heyaRivalryPairs: patch.heyaRivalryPairs,
+  } as RivalriesState;
   builder.updateNarrative({
     rivalriesState: nextState,
   });
@@ -1064,7 +1075,7 @@ export function executeAgentDecisions(
     executedDomains.push("facilities");
   }
 
-  if (trySponsorRecruitment(world, heyaId, heya, oyakata, decisions, week, canSpend, builder)) {
+  if (trySponsorRecruitment(world, heyaId, heya, oyakata, decisions, week, canSpend, builder, explanationContext)) {
     executedDomains.push("sponsor");
   }
 

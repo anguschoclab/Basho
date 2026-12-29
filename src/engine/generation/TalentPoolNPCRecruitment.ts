@@ -396,6 +396,10 @@ export function fillVacanciesForNPCWithBidding(
     const slotOccupied = foreignOccupied.get(heyaId) ?? false;
     const slotAggression = foreignSlotBidAggression(oyakata, {
       heyaHadForeigner: heya.hadForeigner,
+      // The dual-citizen fluency term keys off a live channel: an occupied
+      // slot IS the established pipeline (first acquisition is deliberately
+      // harder than replacement — the canon established-channel texture).
+      pipelineOpen: slotOccupied,
     });
     const recruitmentStrat = getRecruitmentStrategy(oyakata.archetype);
     // Candidate-independent scouting terms hoist out of the H×C bid loop.
@@ -662,6 +666,24 @@ function assignWinningBids(
       continue;
     }
 
+    // C13/L8 — four-question explanation for foreign-channel signings, the
+    // player-visible texture the noise budget does not aggregate away. The
+    // perceived answer is the channel texture the bid decision actually
+    // read (pipeline establishment, slot scarcity); constraint carries the
+    // competition the bid beat, when there was any. Domestic routine intake
+    // stays unexplained by design — noise-budget aggregate texture.
+    const slotConsumer = candidateConsumesForeignSlot(candidate);
+    const foreignExplanation = slotConsumer
+      ? {
+          perceived: (world.heyas.get(bid.heyaId)?.hadForeigner === true
+            ? "an established foreign pipeline and a scarce prospect"
+            : "a first deliberate venture into foreign recruiting"),
+          ...((candidate.competingSuitors?.length ?? 0) > 0
+            ? { constraint: "other stables were circling the same prospect" }
+            : {}),
+        }
+      : undefined;
+
     builder.logEvent(
       "NPC_MANAGER_DECISION",
       "narrative",
@@ -676,6 +698,7 @@ function assignWinningBids(
         // distinct feed items per the slot-policy contract (§5.3–5.4).
         isForeign: isForeign({ nationality: candidate.nationality }),
         dualCitizen: candidate.dualCitizen === true,
+        ...(foreignExplanation ? { explanation: foreignExplanation } : {}),
       },
       { heyaId: bid.heyaId, importance: isRecruitmentPlayerRelevant(world, candidate) }
     );

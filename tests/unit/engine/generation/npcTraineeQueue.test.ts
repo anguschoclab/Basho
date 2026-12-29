@@ -48,6 +48,9 @@ function makeQueueWorld(opts: {
         traits: {
           riskTolerance: opts.aggression?.riskTolerance ?? 0.9,
           starBias: opts.aggression?.starBias ?? 0.9,
+          // L8 calibration — the canonical pursuit driver is the C1 trait;
+          // the legacy risk/star proxy no longer feeds aggression.
+          foreignSlotAggression: 0.9,
         } as never,
         quirks: (opts.quirks ?? ["foreign_talent_believer"]) as never,
       }),

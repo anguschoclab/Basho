@@ -175,7 +175,8 @@ export function emitSponsorRecruitmentEvent(
   oyakataArchetype: string,
   sponsorDisplayName: string,
   sponsorTier: string,
-  reasoning: string
+  reasoning: string,
+  explanationContext?: import("@/engine/npc/execution").DecisionExplanationContext
 ): StateImpact {
   const builder = createImpactBuilder("emitSponsorRecruitmentEvent");
   const importance = isSponsorPlayerRelevant(sponsorTier);
@@ -189,6 +190,21 @@ export function emitSponsorRecruitmentEvent(
       sponsor: sponsorDisplayName,
       tier: sponsorTier,
       reasoning,
+      // C13 — the kernel-path explanation context threaded through execution;
+      // the sponsor channel executes inside kernel arbitration like every
+      // other domain, so its events answer the four questions identically.
+      ...(explanationContext
+        ? {
+            explanation: {
+              ...(explanationContext.perceived ? { perceived: explanationContext.perceived } : {}),
+              ...(explanationContext.constraint ? { constraint: explanationContext.constraint } : {}),
+              ...(explanationContext.correlationId
+                ? { correlationId: explanationContext.correlationId }
+                : {}),
+              ...(explanationContext.rationale ? { rationale: explanationContext.rationale } : {}),
+            },
+          }
+        : {}),
     },
     { heyaId, importance }
   );
@@ -317,7 +333,8 @@ export function executeSponsorRecruitment(
   world: WorldState,
   heya: Heya,
   oyakata: Oyakata,
-  evaluation: SponsorRecruitmentEvaluation
+  evaluation: SponsorRecruitmentEvaluation,
+  explanationContext?: import("@/engine/npc/execution").DecisionExplanationContext
 ): StateImpact {
   const builder = createImpactBuilder("executeSponsorRecruitment");
   if (!evaluation.shouldRecruit || !evaluation.sponsorId) return builder.build();
@@ -338,7 +355,8 @@ export function executeSponsorRecruitment(
       oyakata.archetype,
       evaluation.sponsorDisplayName ?? "",
       evaluation.sponsorTier ?? "",
-      evaluation.reasoning
+      evaluation.reasoning,
+      explanationContext
     )
   );
 

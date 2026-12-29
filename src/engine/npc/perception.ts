@@ -26,6 +26,7 @@ import type {
 import { NarrativeService } from "@/engine/narrative/NarrativeService";
 import type { ComplianceState } from "@/engine/types/economy";
 import type { RivalriesState } from "@/constants/engine/rivalry";
+import { maxHeatForRoster } from "@/engine/narrative/rivalry/pairIndex";
 import { getHeyaRoster, getHeya } from "@/engine/core/queries";
 import {
   CONDITION_PEAK_THRESHOLD,
@@ -202,18 +203,12 @@ function bandRivalry(world: WorldState, heyaId: Id): RivalryPerceptionBand {
   const rivalriesState: RivalriesState | undefined = world.narrative.rivalriesState;
   if (!rivalriesState?.pairs) return "dormant";
 
-  let maxHeat = 0;
   const rIds = heya.rikishiIds || [];
   if (rIds.length === 0) return "dormant";
 
-  const rIdSet = new Set(rIds);
-  for (const key in rivalriesState.pairs) {
-    if (!Object.prototype.hasOwnProperty.call(rivalriesState.pairs, key)) continue;
-    const pair = rivalriesState.pairs[key];
-    if (rIdSet.has(pair.aId) || rIdSet.has(pair.bId)) {
-      if (pair.heat > maxHeat) maxHeat = pair.heat;
-    }
-  }
+  // Perf: WeakMap-cached reverse index — identical max-heat aggregation,
+  // O(roster-pairs) instead of O(all-pairs) per heya.
+  const maxHeat = maxHeatForRoster(rivalriesState.pairs, rIds);
 
   if (maxHeat >= HEAT_BLAZING_THRESHOLD) return "fierce";
   if (maxHeat >= HEAT_HOT_THRESHOLD) return "heated";

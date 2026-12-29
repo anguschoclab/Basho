@@ -14,6 +14,8 @@ import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import { makeRivalryKey } from "@/engine/narrative/rivalry/state";
+import type { RivalryPairState } from "@/constants/engine/rivalry";
+import { rivalryPairIndex } from "@/engine/narrative/rivalry/pairIndex";
 
 /** Discriminated escalation target — exactly one rivalry object. */
 export type RivalryTarget =
@@ -61,6 +63,80 @@ export function validateRivalryTarget(
  * The target must be pre-validated (validateRivalryTarget) — unknown or
  * foreign targets return the input state unchanged rather than fabricating.
  */
+/**
+ * Minimal-patch core of the escalation — returns ONLY the entries that
+ * change, shaped as a sparse RivalriesState-valid partial. The impact-write
+ * path composes this patch through deep-union merge instead of copying the
+ * full ~9k-key pair registry per escalation (L8 perf: measured write
+ * amplification). Undefined when the target is invalid or nothing moves.
+ */
+export function computeRivalryEscalationPatch(
+  state: RivalriesState,
+  heyaId: Id,
+  target: RivalryTarget,
+  delta: number,
+  world?: WorldState
+): { pairs: Record<string, RivalryPairState>; heyaRivalryPairs: Record<string, NonNullable<RivalriesState["heyaRivalryPairs"]>[string]> } | undefined {
+  if (target.kind === "pair") {
+    const pair = state.pairs[target.pairKey];
+    if (!pair) return undefined;
+    return {
+      pairs: { [target.pairKey]: { ...pair, heat: clampHeat(pair.heat + delta) } },
+      heyaRivalryPairs: {},
+    };
+  }
+
+  // kind: "heya"
+  const key = makeRivalryKey(heyaId, target.heyaId);
+  const heyaPair = state.heyaRivalryPairs?.[key];
+  if (!heyaPair) return undefined;
+  const propagatedDelta = Math.round(delta / 2);
+
+  // C11.3 — up to 2 highest-heat rikishi-level pairs between the two
+  // stables. Membership is by rikishi heya assignment read from the world
+  // when available; fall back to no propagation when the world is absent
+  // (the escalation still applies exactly to the heya pair).
+  const pairsPatch: Record<string, RivalryPairState> = {};
+  if (world && propagatedDelta !== 0) {
+    // Perf: reverse-index lookup over the two stables' rosters instead of a
+    // full-registry scan — same inter-stable pair set, then identical
+    // heat-ordered top-2 selection.
+    const idx = rivalryPairIndex(state.pairs);
+    const rosterA = world.heyas.get(heyaId)?.rikishiIds ?? [];
+    const rosterB = world.heyas.get(target.heyaId)?.rikishiIds ?? [];
+    const seen = new Set<string>();
+    const interStable: Array<{ key: string; heat: number }> = [];
+    for (const rid of [...rosterA, ...rosterB]) {
+      const list = idx.get(rid);
+      if (!list) continue;
+      for (const [k, p] of list) {
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const aHeya = world.rikishi.get(p.aId)?.heyaId;
+        const bHeya = world.rikishi.get(p.bId)?.heyaId;
+        if (!aHeya || !bHeya) continue;
+        const links =
+          (aHeya === heyaId && bHeya === target.heyaId) ||
+          (aHeya === target.heyaId && bHeya === heyaId);
+        if (links) interStable.push({ key: k, heat: p.heat });
+      }
+    }
+    interStable.sort((x, y) => (y.heat !== x.heat ? y.heat - x.heat : x.key < y.key ? -1 : 1));
+    const affected = interStable.slice(0, 2);
+    for (const { key: k } of affected) {
+      const p = state.pairs[k];
+      pairsPatch[k] = { ...p, heat: clampHeat(p.heat + propagatedDelta) };
+    }
+  }
+
+  return {
+    pairs: pairsPatch,
+    heyaRivalryPairs: {
+      [key]: { ...heyaPair, heat: clampHeat(heyaPair.heat + delta) },
+    },
+  };
+}
+
 export function applyRivalryEscalation(
   state: RivalriesState,
   heyaId: Id,
@@ -68,57 +144,11 @@ export function applyRivalryEscalation(
   delta: number,
   world?: WorldState
 ): RivalriesState {
-  if (target.kind === "pair") {
-    const pair = state.pairs[target.pairKey];
-    if (!pair) return state;
-    return {
-      ...state,
-      pairs: {
-        ...state.pairs,
-        [target.pairKey]: { ...pair, heat: clampHeat(pair.heat + delta) },
-      },
-    };
-  }
-
-  // kind: "heya"
-  const key = makeRivalryKey(heyaId, target.heyaId);
-  const heyaPair = state.heyaRivalryPairs?.[key];
-  if (!heyaPair) return state;
-  const propagatedDelta = Math.round(delta / 2);
-
-  // C11.3 — up to 2 highest-heat rikishi-level pairs between the two
-  // stables. Membership is by rikishi heya assignment read from the world
-  // when available; fall back to no propagation when the world is absent
-  // (the escalation still applies exactly to the heya pair).
-  let propagatedPairs = state.pairs;
-  if (world && propagatedDelta !== 0) {
-    const interStable: Array<{ key: string; heat: number }> = [];
-    for (const [k, p] of Object.entries(state.pairs)) {
-      const aHeya = world.rikishi.get(p.aId)?.heyaId;
-      const bHeya = world.rikishi.get(p.bId)?.heyaId;
-      if (!aHeya || !bHeya) continue;
-      const links =
-        (aHeya === heyaId && bHeya === target.heyaId) ||
-        (aHeya === target.heyaId && bHeya === heyaId);
-      if (links) interStable.push({ key: k, heat: p.heat });
-    }
-    interStable.sort((x, y) => (y.heat !== x.heat ? y.heat - x.heat : x.key < y.key ? -1 : 1));
-    const affected = interStable.slice(0, 2);
-    if (affected.length > 0) {
-      propagatedPairs = { ...state.pairs };
-      for (const { key: k } of affected) {
-        const p = propagatedPairs[k];
-        propagatedPairs[k] = { ...p, heat: clampHeat(p.heat + propagatedDelta) };
-      }
-    }
-  }
-
+  const patch = computeRivalryEscalationPatch(state, heyaId, target, delta, world);
+  if (!patch) return state;
   return {
     ...state,
-    pairs: propagatedPairs,
-    heyaRivalryPairs: {
-      ...state.heyaRivalryPairs,
-      [key]: { ...heyaPair, heat: clampHeat(heyaPair.heat + delta) },
-    },
+    pairs: { ...state.pairs, ...patch.pairs },
+    heyaRivalryPairs: { ...state.heyaRivalryPairs, ...patch.heyaRivalryPairs },
   };
 }

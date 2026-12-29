@@ -70,6 +70,10 @@ describe("foreign pipeline — open-slot pursuit", () => {
   it("established-pipeline heya signs the competitive foreigner over equal domestics", () => {
     const world = buildWorld({
       heyaOverrides: { hadForeigner: true },
+      // L8 — the pursuit texture requires foreign-positive posture now: the
+      // pipeline mechanism is exercised at high foreignSlotAggression, the
+      // canon driver of the selectivity curve.
+      oyakataOverrides: { traits: { foreignSlotAggression: 0.75 } },
       candidates: [foreigner("f-1", 85), domestic("d-1", 85), domestic("d-2", 80)],
     });
     const impact = fillVacanciesForNPCWithBidding(world, { [HEYA]: 1 }, { systemBackfill: true });
@@ -104,11 +108,32 @@ describe("foreign pipeline — open-slot pursuit", () => {
   });
 
   it("pipeline bonus raises an established channel's aggression above the base", () => {
-    const o = createOyakataFixture("oy-x", { age: 50 });
+    // L8 exact arithmetic: posture 0.75 → base clamp01((0.75−0.35)/0.35) = 1.0
+    // (capped); the posture gate (≥0.4) passes, so the established channel
+    // multiplies ×1.25 → 1.25.
+    const o = createOyakataFixture("oy-x", {
+      age: 50,
+      traits: { foreignSlotAggression: 0.75 },
+    });
     const base = foreignSlotBidAggression(o);
     const pipelined = foreignSlotBidAggression(o, { heyaHadForeigner: true });
+    expect(base).toBeCloseTo(1.0, 5);
+    expect(pipelined).toBeCloseTo(1.25, 5);
     expect(pipelined).toBeGreaterThan(base);
-    expect(pipelined).toBeGreaterThanOrEqual(1);
+  });
+
+  it("L8 — the pipeline bonus is posture-gated: foreign-cool heyas do not re-up", () => {
+    // posture 0.3 → below the selectivity floor AND below the 0.4 pipeline
+    // gate: the established channel earns nothing. Canon §9.3 sunk-cost is
+    // retention of the active foreigner, not automatic replacement.
+    const o = createOyakataFixture("oy-x", {
+      age: 50,
+      traits: { foreignSlotAggression: 0.3 },
+    });
+    const base = foreignSlotBidAggression(o);
+    const pipelined = foreignSlotBidAggression(o, { heyaHadForeigner: true });
+    expect(base).toBe(0);
+    expect(pipelined).toBe(0);
   });
 
   it("signing a slot-consuming foreigner marks the heya's pipeline established", () => {

@@ -8,7 +8,7 @@
  * NPC_PROBE_SCHEMA_VERSION and updating the lane specs that consume it.
  */
 
-export const NPC_PROBE_SCHEMA_VERSION = 2;
+export const NPC_PROBE_SCHEMA_VERSION = 3;
 
 // === Metric families ==========================================================
 
@@ -145,6 +145,63 @@ export interface NpcProbeCognitionMetrics {
   finalMaxMemoryBytes: number;
 }
 
+
+// === L8 — calibration, hardening, closure metric family =======================
+
+export interface NpcProbeL8Metrics {
+  /** Heyas present 10+ census-years with zero executed decisions — spec: count = 0. */
+  zombieStableCount: number;
+  /** Longest consecutive presence-year run with zero decisions, any heya. */
+  maxDecisionFreeRunYears: number;
+  /** Active rikishi population at the first census. */
+  initialActivePopulation: number;
+  /** Active rikishi population at the final census. */
+  finalActivePopulation: number;
+  /** final / initial — demographic collapse guard (E6 floor 0.85). */
+  populationRatio: number;
+  /** Max share of heyas with negative funds across censuses. */
+  maxNegativeFundsShare: number;
+  /** Share of heyas with negative funds at the final census. */
+  finalNegativeFundsShare: number;
+  /** Transfer-domain intent executions per year, league-wide mean (L4B band reference). */
+  transferExecutionsPerYearMean: number;
+  /** Transfer completions per year league-wide — the canonical L4B band unit. */
+  transferCompletionsPerYearMean: number;
+  /** canon §15 failure-mode episodes — counts, unbounded (>= 4yr) counts, longest runs. */
+  overreactionEpisodes: number;
+  overreactionUnbounded: number;
+  overreactionMaxRunYears: number;
+  stagnationEpisodes: number;
+  stagnationUnbounded: number;
+  stagnationMaxRunYears: number;
+  foreignDeadlockEpisodes: number;
+  foreignDeadlockUnbounded: number;
+  foreignDeadlockMaxRunYears: number;
+  delayedAusterityEpisodes: number;
+  delayedAusterityUnbounded: number;
+  delayedAusterityMaxRunYears: number;
+  /** Share of NPC_MANAGER_DECISION events carrying L7 explanation context. */
+  explanationCoverageShare: number;
+  /** Coverage over MATERIAL events (non-minor / foreign signings) — the contract's object. */
+  materialExplanationCoverageShare: number;
+  /** Distinct plan families started in the final two years — sustained diversity. */
+  distinctPlanFamiliesFinalYears: number;
+  /** Per-archetype execution volume per census heya-year — fingerprint dimension. */
+  archetypeExecPerHeyaYear: Record<string, number>;
+  /** Per-archetype domain shares (archetype -> domain -> share of executions). */
+  archetypeDomainShares: Record<string, Record<string, number>>;
+  /** Per-archetype mean plan starts per census heya-year — strategic tempo dimension. */
+  archetypePlanStartsPerHeyaYear: Record<string, number>;
+  /** Census heya-year denominators per archetype. */
+  archetypeHeyaYears: Record<string, number>;
+  /** Occupancy at the FINAL year census — the equilibrium read. */
+  finalYearForeignOccupancyShare: number;
+  /** Foreign rikishi headcount league-wide at the final year census. */
+  finalYearForeignHeadcount: number;
+  /** Count of archetype pairs whose fingerprint vectors are inseparable — spec: 0. */
+  inseparableArchetypePairs: number;
+}
+
 export interface NpcProbeSeedMetrics {
   seed: string;
   planMetrics: NpcProbePlanMetrics;
@@ -154,6 +211,7 @@ export interface NpcProbeSeedMetrics {
   rivalryMetrics: NpcProbeRivalryMetrics;
   cognitionMetrics: NpcProbeCognitionMetrics;
   metaMetrics: NpcProbeMetaMetrics;
+  l8Metrics: NpcProbeL8Metrics;
 }
 
 // === Artifact =================================================================
@@ -252,6 +310,39 @@ export function createEmptySeedMetrics(seed: string): NpcProbeSeedMetrics {
       maxOutcomeRingOccupancy: 0,
       year1MaxMemoryBytes: 0,
       finalMaxMemoryBytes: 0,
+    },
+    l8Metrics: {
+      zombieStableCount: 0,
+      maxDecisionFreeRunYears: 0,
+      initialActivePopulation: 0,
+      finalActivePopulation: 0,
+      populationRatio: 0,
+      maxNegativeFundsShare: 0,
+      finalNegativeFundsShare: 0,
+      transferExecutionsPerYearMean: 0,
+      transferCompletionsPerYearMean: 0,
+      overreactionEpisodes: 0,
+      overreactionUnbounded: 0,
+      overreactionMaxRunYears: 0,
+      stagnationEpisodes: 0,
+      stagnationUnbounded: 0,
+      stagnationMaxRunYears: 0,
+      foreignDeadlockEpisodes: 0,
+      foreignDeadlockUnbounded: 0,
+      foreignDeadlockMaxRunYears: 0,
+      delayedAusterityEpisodes: 0,
+      delayedAusterityUnbounded: 0,
+      delayedAusterityMaxRunYears: 0,
+      explanationCoverageShare: 0,
+      materialExplanationCoverageShare: 0,
+      distinctPlanFamiliesFinalYears: 0,
+      finalYearForeignOccupancyShare: 0,
+      finalYearForeignHeadcount: 0,
+      archetypeExecPerHeyaYear: {},
+      archetypeDomainShares: {},
+      archetypePlanStartsPerHeyaYear: {},
+      archetypeHeyaYears: {},
+      inseparableArchetypePairs: 0,
     },
   };
 }
@@ -450,6 +541,34 @@ export function validateNpcProbeArtifact(input: unknown): { valid: boolean; erro
         num(f, "maxOutcomeRingOccupancy", path, errors);
         num(f, "year1MaxMemoryBytes", path, errors);
         num(f, "finalMaxMemoryBytes", path, errors);
+      }, errors);
+
+      checkFamily(seedEntry, "l8Metrics", (f, path) => {
+        for (const key of [
+          "zombieStableCount", "maxDecisionFreeRunYears",
+          "initialActivePopulation", "finalActivePopulation", "populationRatio",
+          "maxNegativeFundsShare", "finalNegativeFundsShare",
+          "transferExecutionsPerYearMean", "transferCompletionsPerYearMean",
+          "overreactionEpisodes", "overreactionUnbounded", "overreactionMaxRunYears",
+          "stagnationEpisodes", "stagnationUnbounded", "stagnationMaxRunYears",
+          "foreignDeadlockEpisodes", "foreignDeadlockUnbounded", "foreignDeadlockMaxRunYears",
+          "delayedAusterityEpisodes", "delayedAusterityUnbounded", "delayedAusterityMaxRunYears",
+          "explanationCoverageShare", "materialExplanationCoverageShare", "distinctPlanFamiliesFinalYears",
+          "inseparableArchetypePairs",
+          "finalYearForeignOccupancyShare", "finalYearForeignHeadcount",
+        ]) {
+          num(f, key, path, errors);
+        }
+        checkNumberRecord(f.archetypeExecPerHeyaYear, `${path}.archetypeExecPerHeyaYear`, errors);
+        checkNumberRecord(f.archetypePlanStartsPerHeyaYear, `${path}.archetypePlanStartsPerHeyaYear`, errors);
+        checkNumberRecord(f.archetypeHeyaYears, `${path}.archetypeHeyaYears`, errors);
+        if (!isRecord(f.archetypeDomainShares)) {
+          errors.push(`${path}.archetypeDomainShares: expected object`);
+        } else {
+          for (const [arch, shares] of Object.entries(f.archetypeDomainShares)) {
+            checkNumberRecord(shares, `${path}.archetypeDomainShares.${arch}`, errors);
+          }
+        }
       }, errors);
     }
   }

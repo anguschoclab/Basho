@@ -102,22 +102,51 @@ describe("foreignSlotOccupied", () => {
 });
 
 describe("foreignSlotBidAggression", () => {
-  it("daring, ambitious managers bid harder for foreign talent", () => {
-    const bold = foreignSlotBidAggression(
+  it("L8 lens unification — foreignSlotAggression drives; risk/star are inert", () => {
+    // The pre-L8 formula keyed off riskTolerance+starBias and never read the
+    // canonical trait. Pin the inversion: at identical foreignSlotAggression,
+    // risk/star variation changes nothing; foreignSlotAggression variation
+    // changes everything.
+    const shared = { patience: 0.5, identityRigidity: 0.2, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
+    const daringLowFsa = foreignSlotBidAggression(
       makeOyakata({
-        traits: { starBias: 0.9, patience: 0.5, riskTolerance: 0.9, identityRigidity: 0.2, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+        traits: { ...shared, starBias: 0.9, riskTolerance: 0.9, foreignSlotAggression: 0.3 },
         quirks: [],
       })
     );
-    const meek = foreignSlotBidAggression(
+    const meekHighFsa = foreignSlotBidAggression(
       makeOyakata({
-        traits: { starBias: 0.2, patience: 0.5, riskTolerance: 0.1, identityRigidity: 0.9, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 },
+        traits: { ...shared, starBias: 0.2, riskTolerance: 0.1, foreignSlotAggression: 0.7 },
         quirks: [],
       })
     );
-    expect(bold).toBeGreaterThan(meek);
-    expect(bold).toBeGreaterThan(1);
-    expect(meek).toBeLessThanOrEqual(1);
+    // the daring/meek inversion: high risk+star with low pursuit posture
+    // never opens a pipeline; low risk+star with high posture pursues fully.
+    expect(daringLowFsa).toBe(0);
+    expect(meekHighFsa).toBeCloseTo(1.0, 5);
+    // risk/star alone is exactly inert — same fsa, opposite risk/star poles.
+    const poleA = foreignSlotBidAggression(
+      makeOyakata({ traits: { ...shared, starBias: 0.9, riskTolerance: 0.9, foreignSlotAggression: 0.55 }, quirks: [] })
+    );
+    const poleB = foreignSlotBidAggression(
+      makeOyakata({ traits: { ...shared, starBias: 0.1, riskTolerance: 0.1, foreignSlotAggression: 0.55 }, quirks: [] })
+    );
+    expect(poleA).toBeCloseTo(poleB, 10);
+  });
+
+  it("L8 selectivity curve — exact posture mapping", () => {
+    const traits = { riskTolerance: 0.5, patience: 0.5, starBias: 0.5, identityRigidity: 0.5, welfareSensitivity: 0.5, pipelineBias: 0.5, recoveryBias: 0.5, financeDiscipline: 0.5, facilityAmbition: 0.5, scoutingConfidence: 0.5, upsideChasing: 0.5, varianceAversion: 0.5, loyalty: 0.5, foreignSlotAggression: 0.5, dualCitizenPreference: 0.5, governanceDeference: 0.5 };
+    const at = (fsa: number, pipelineOpen = false) =>
+      foreignSlotBidAggression(makeOyakata({ traits: { ...traits, foreignSlotAggression: fsa }, quirks: [] }), { pipelineOpen });
+    // clamp01((posture − 0.35) / 0.35): zero at/below 0.35, full at ≥ 0.70.
+    expect(at(0.35)).toBe(0);
+    expect(at(0.2)).toBe(0);
+    expect(at(0.525)).toBeCloseTo(0.5, 5);
+    expect(at(0.7)).toBeCloseTo(1.0, 5);
+    expect(at(0.9)).toBeCloseTo(1.0, 5);
+    // dual-citizen fluency adds 0.2×dualCitizenPreference when the channel is
+    // live: 0.35 + 0.1 = 0.45 posture → (0.45−0.35)/0.35 ≈ 0.2857.
+    expect(at(0.35, true)).toBeCloseTo((0.35 + 0.2 * 0.5 - 0.35) / 0.35, 5);
   });
 
   it("the 'Foreign Talent Believer' quirk boosts aggression", () => {

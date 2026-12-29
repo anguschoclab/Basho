@@ -37,15 +37,20 @@ const isForeign = (r: Rikishi) =>
 const consumesSlot = (r: Rikishi) => isForeign(r) && r.citizenshipStatus !== "dual";
 
 describe("genesis foreign occupancy", () => {
-  it("~69% of heyas carry a foreign-slot consumer", () => {
+  it("genesis occupancy seeds inside the canonical L8 band", () => {
+    // L8 calibration (iteration-2): the canonical foreign-occupancy band is
+    // [0.15, 0.45] of heyas. Genesis previously seeded 0.6-0.78 — far above
+    // band, and with career-length persistence the stock alone saturated
+    // the league for a decade. Genesis now seeds mid-band; the pin brackets
+    // the calibrated target with draw variance.
     const { rikishi } = genesis();
     const foreignHeyas = new Set<string>();
     for (const r of rikishi.values()) {
       if (isForeign(r)) foreignHeyas.add(r.heyaId);
     }
     const occupancy = foreignHeyas.size / HEYA_COUNT;
-    expect(occupancy).toBeGreaterThanOrEqual(0.6);
-    expect(occupancy).toBeLessThanOrEqual(0.78);
+    expect(occupancy).toBeGreaterThanOrEqual(0.2);
+    expect(occupancy).toBeLessThanOrEqual(0.4);
   });
 
   it("no heya holds more than one foreign-slot rikishi at genesis", () => {

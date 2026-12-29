@@ -49,6 +49,11 @@ import {
   type NpcProbeAssertion,
   type NpcProbeAssertionOp,
 } from "./lib/npcProbeSchema";
+import {
+  analyzeFailureModes,
+  type HeyaYearRecord,
+} from "./lib/failureModes";
+import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");
 await BardEngine.loadDomains();
@@ -115,6 +120,55 @@ interface SeedAccumulator {
   /** Per-sample NPC heya counts keyed by archetype — the rate denominator
    *  for archetype-normalized mission dispatch measurement. */
   archetypeCensusSamples: Record<string, number>[];
+  // ── L8 accumulators ──────────────────────────────────────────────────
+  /** `${heyaId}|${year}` → execution count (all domains). */
+  heyaYearExecs: Map<string, number>;
+  /** `${heyaId}|${year}` → plan starts (STRATEGY_SHIFT ai_plan_change). */
+  heyaYearPlanStarts: Map<string, number>;
+  /** `${heyaId}|${year}` → distinct plan families started. */
+  heyaYearPlanFamilies: Map<string, Set<string>>;
+  /** `${heyaId}|${year}` → austerity actions (rescue/prepayment/release + fincons starts). */
+  heyaYearAusterity: Map<string, number>;
+  /** heyaId → set of years with ≥ 1 executed decision. */
+  heyaDecisionYears: Map<string, Set<number>>;
+  /** heyaId → set of years present at any census. */
+  heyaPresenceYears: Map<string, Set<number>>;
+  /** `${heyaId}|${year}` → longitudinal census rollup. */
+  heyaYearCensus: Map<string, {
+    distressCensuses: number;
+    presentCensuses: number;
+    foreignEmptyCensuses: number;
+    rosterSize: number;
+    rosterTarget: number;
+    foreignSlotAggression: number;
+    archetype: string;
+  }>;
+  /** year → transfer-domain executions league-wide. */
+  transferExecsByYear: Map<number, number>;
+  /** explanation-carrying vs total NPC_MANAGER_DECISION events. */
+  explainedDecisions: number;
+  totalDecisions: number;
+  /** material (non-minor / foreign-signing) subset — the contract's object. */
+  materialExplainedDecisions: number;
+  materialDecisions: number;
+  /** Active rikishi population per census (first/last give the ratio). */
+  populationSamples: number[];
+  /** Share of heyas with negative funds per census. */
+  negativeFundsShareSamples: number[];
+  /** archetype → domain → executions (fingerprint vectors). */
+  archetypeDomainExecs: Map<string, Map<string, number>>;
+  /** archetype → census heya-year denominators. */
+  archetypeHeyaYears: Map<string, number>;
+  /** archetype → plan starts (tempo fingerprint). */
+  archetypePlanStarts: Map<string, number>;
+  /** year → slot-consuming foreign signings (inflow). */
+  foreignSigningsByYear: Map<number, number>;
+  /** year → occupancy/headcount census rollup. */
+  foreignOccupancyByYear: Map<number, { samples: number; shareSum: number; headcountSum: number; heyaCountSum: number }>;
+  /** Distinct plan families started in the final two years of the horizon. */
+  planFamiliesFinalYears: Set<string>;
+  /** horizon end year — set at runtime for final-years filtering. */
+  finalYearThreshold: number;
 }
 
 function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
@@ -131,6 +185,26 @@ function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
         const set = acc.weeklyDomains.get(key) ?? new Set<string>();
         set.add(domain);
         acc.weeklyDomains.set(key, set);
+
+        // ── L8 per-heya-year tracking ──────────────────────────────────
+        const hyKey = `${data.heyaId}|${e.year}`;
+        acc.heyaYearExecs.set(hyKey, (acc.heyaYearExecs.get(hyKey) ?? 0) + 1);
+        const decYears = acc.heyaDecisionYears.get(data.heyaId) ?? new Set<number>();
+        decYears.add(e.year);
+        acc.heyaDecisionYears.set(data.heyaId, decYears);
+        if (domain === "rescue" || domain === "loan_prepayment" || domain === "staff_release" || domain === "exodus") {
+          acc.heyaYearAusterity.set(hyKey, (acc.heyaYearAusterity.get(hyKey) ?? 0) + 1);
+        }
+        if (domain === "transfers") {
+          acc.transferExecsByYear.set(e.year, (acc.transferExecsByYear.get(e.year) ?? 0) + 1);
+        }
+        // fingerprint dimension — the payload carries the deciding oyakata's
+        // archetype directly (emission-time truth, succession-safe).
+        if (typeof data.archetype === "string") {
+          const perArch = acc.archetypeDomainExecs.get(data.archetype) ?? new Map<string, number>();
+          perArch.set(domain, (perArch.get(domain) ?? 0) + 1);
+          acc.archetypeDomainExecs.set(data.archetype, perArch);
+        }
       }
       if (domain === "rivalry") m.rivalryMetrics.escalations += 1;
       if (domain === "scouting") {
@@ -141,9 +215,47 @@ function processEvent(acc: SeedAccumulator, e: EngineEvent): void {
         }
       }
     }
+    // L7 legibility coverage, L8 operationalization: measured over MATERIAL
+    // events — the contract's object is the surfaced feed, and minor events
+    // are exactly what the noise budget collapses into aggregate rows (which
+    // make no per-decision explanatory claim). Material = notable+ importance
+    // or explicitly player-relevant foreign-signing texture. The full raw
+    // share is retained as a secondary texture metric.
+    acc.totalDecisions += 1;
+    const expl = data.explanation as Record<string, unknown> | undefined;
+    const explained = expl !== undefined && typeof expl.perceived === "string";
+    if (explained) acc.explainedDecisions += 1;
+    const material =
+      e.importance !== "minor" ||
+      (typeof data.candidateId === "string" && data.isForeign === true);
+    if (material) {
+      acc.materialDecisions += 1;
+      if (explained) acc.materialExplainedDecisions += 1;
+    }
     if (typeof data.candidateId === "string") {
       m.recruitmentMetrics.npcSigningsTotal += 1;
       if (typeof data.bidAmount === "number") acc.signingBidSum += data.bidAmount;
+      // L8 — foreign inflow decomposition: slot-consuming signings per year.
+      if (data.isForeign === true && data.dualCitizen !== true) {
+        acc.foreignSigningsByYear.set(e.year, (acc.foreignSigningsByYear.get(e.year) ?? 0) + 1);
+      }
+    }
+    return;
+  }
+
+  // L8 — plan lifecycle: STRATEGY_SHIFT with ai_plan_change category is the
+  // canonical plan-start surface (carries planId + previousPlanId).
+  if (e.type === "STRATEGY_SHIFT" && e.category === "ai_plan_change") {
+    if (typeof data.heyaId === "string" && typeof data.planId === "string") {
+      const hyKey = `${data.heyaId}|${e.year}`;
+      acc.heyaYearPlanStarts.set(hyKey, (acc.heyaYearPlanStarts.get(hyKey) ?? 0) + 1);
+      const fams = acc.heyaYearPlanFamilies.get(hyKey) ?? new Set<string>();
+      fams.add(data.planId);
+      acc.heyaYearPlanFamilies.set(hyKey, fams);
+      if (data.planId === "financial_consolidation") {
+        acc.heyaYearAusterity.set(hyKey, (acc.heyaYearAusterity.get(hyKey) ?? 0) + 1);
+      }
+      if (e.year >= acc.finalYearThreshold) acc.planFamiliesFinalYears.add(data.planId);
     }
     return;
   }
@@ -178,9 +290,15 @@ function sampleState(acc: SeedAccumulator, world: WorldState): void {
   const funds: number[] = [];
   let foreignOccupied = 0;
   let heyaCount = 0;
+  let negativeFunds = 0;
+  let activePopulation = 0;
+  for (const r of world.rikishi.values()) {
+    if (r.heyaId && !r.isRetired) activePopulation += 1;
+  }
   for (const heya of world.heyas.values()) {
     heyaCount += 1;
     funds.push(heya.funds);
+    if (heya.funds < 0) negativeFunds += 1;
     let hasForeign = false;
     for (const rid of heya.rikishiIds ?? []) {
       const r = world.rikishi.get(rid);
@@ -190,10 +308,61 @@ function sampleState(acc: SeedAccumulator, world: WorldState): void {
       }
     }
     if (hasForeign) foreignOccupied += 1;
+
+    // ── L8 per-heya longitudinal census rollup ─────────────────────────
+    const hyKey = `${heya.id}|${world.year}`;
+    const roll = acc.heyaYearCensus.get(hyKey) ?? {
+      distressCensuses: 0,
+      presentCensuses: 0,
+      foreignEmptyCensuses: 0,
+      rosterSize: 0,
+      rosterTarget: 0,
+      foreignSlotAggression: 0,
+      archetype: "",
+    };
+    roll.presentCensuses += 1;
+    const band = heya.runwayBand;
+    if (band === "critical" || band === "desperate") roll.distressCensuses += 1;
+    if (!hasForeign) roll.foreignEmptyCensuses += 1;
+    roll.rosterSize = heya.rikishiIds?.length ?? 0;
+    roll.rosterTarget = getHeyaRosterTarget(heya);
+    const oy = world.oyakata.get(heya.oyakataId);
+    if (oy) {
+      roll.foreignSlotAggression = oy.traits?.foreignSlotAggression ?? 0;
+      roll.archetype = oy.archetype;
+    }
+    acc.heyaYearCensus.set(hyKey, roll);
+    const presYears = acc.heyaPresenceYears.get(heya.id) ?? new Set<number>();
+    presYears.add(world.year);
+    acc.heyaPresenceYears.set(heya.id, presYears);
+    if (roll.archetype) {
+      // census heya-year denominator — count once per heya-year (first census).
+      if (roll.presentCensuses === 1) {
+        acc.archetypeHeyaYears.set(
+          roll.archetype,
+          (acc.archetypeHeyaYears.get(roll.archetype) ?? 0) + 1
+        );
+      }
+    }
   }
   acc.giniSamples.push(computeGini(funds));
   acc.foreignOccupancySamples.push(heyaCount > 0 ? foreignOccupied / heyaCount : 0);
   acc.pairCountSamples.push(Object.keys(world.narrative?.rivalriesState?.pairs ?? {}).length);
+  acc.populationSamples.push(activePopulation);
+  acc.negativeFundsShareSamples.push(heyaCount > 0 ? negativeFunds / heyaCount : 0);
+  // L8 — foreign population headcount + occupancy trajectory per year.
+  {
+    let foreignHeadcount = 0;
+    for (const r of world.rikishi.values()) {
+      if (r.heyaId && !r.isRetired && countsAsForeign(r, world.year)) foreignHeadcount += 1;
+    }
+    const yr = acc.foreignOccupancyByYear.get(world.year) ?? { samples: 0, shareSum: 0, headcountSum: 0, heyaCountSum: 0 };
+    yr.samples += 1;
+    yr.shareSum += heyaCount > 0 ? foreignOccupied / heyaCount : 0;
+    yr.headcountSum += foreignHeadcount;
+    yr.heyaCountSum += heyaCount;
+    acc.foreignOccupancyByYear.set(world.year, yr);
+  }
   const census: Record<string, number> = {};
   for (const heya of world.heyas.values()) {
     if (heya.id === world.playerHeyaId) continue;
@@ -377,6 +546,203 @@ function finalize(acc: SeedAccumulator): void {
   m.financeMetrics.meanWealthGini = mean(acc.giniSamples);
   m.recruitmentMetrics.foreignSlotOccupancyShare = mean(acc.foreignOccupancySamples);
   m.rivalryMetrics.meanPairsConsideredPerReview = mean(acc.pairCountSamples);
+
+  // ══ L8 aggregation ═══════════════════════════════════════════════════
+  const l8 = m.l8Metrics;
+
+  // Zombie stables: present 10+ census-years with zero executed decisions.
+  // Also the longest consecutive presence-year decision-free run anywhere.
+  let zombieCount = 0;
+  let maxFreeRun = 0;
+  for (const [heyaId, presence] of acc.heyaPresenceYears) {
+    const decYears = acc.heyaDecisionYears.get(heyaId) ?? new Set<number>();
+    const years = [...presence].sort((a, b) => a - b);
+    if (years.length >= 10 && decYears.size === 0) zombieCount += 1;
+    // longest consecutive run of presence years without a decision — the run
+    // ends at a decision year or a presence gap (closure/merger censors).
+    let run = 0;
+    let prevYear: number | null = null;
+    for (const y of years) {
+      const continues = prevYear !== null && y === prevYear + 1;
+      if (!continues) run = 0;
+      if (!decYears.has(y)) {
+        run += 1;
+        if (run > maxFreeRun) maxFreeRun = run;
+      } else {
+        run = 0;
+      }
+      prevYear = y;
+    }
+  }
+  l8.zombieStableCount = zombieCount;
+  l8.maxDecisionFreeRunYears = maxFreeRun;
+
+  // Demographics + bankruptcy texture.
+  if (acc.populationSamples.length > 0) {
+    l8.initialActivePopulation = acc.populationSamples[0];
+    l8.finalActivePopulation = acc.populationSamples[acc.populationSamples.length - 1];
+    l8.populationRatio =
+      l8.initialActivePopulation > 0
+        ? l8.finalActivePopulation / l8.initialActivePopulation
+        : 0;
+  }
+  l8.maxNegativeFundsShare = acc.negativeFundsShareSamples.length > 0
+    ? Math.max(...acc.negativeFundsShareSamples)
+    : 0;
+  l8.finalNegativeFundsShare = acc.negativeFundsShareSamples.length > 0
+    ? acc.negativeFundsShareSamples[acc.negativeFundsShareSamples.length - 1]
+    : 0;
+
+  // Transfer volume — mean league-wide transfer executions per year.
+  if (acc.transferExecsByYear.size > 0) {
+    let sum = 0;
+    for (const n of acc.transferExecsByYear.values()) sum += n;
+    l8.transferExecutionsPerYearMean = sum / acc.transferExecsByYear.size;
+  }
+
+  // Failure-mode episodes (canon §15) — assemble per-heya-year records and
+  // run the pure analyzer. materialExecutions semantics: all executions are
+  // material at the domain granularity — the maintenance-only texture the
+  // distinction reserves does not exist as an execution domain (training
+  // culture/diet adjustments surface through other channels), so a totally
+  // quiet year is the stagnation signal.
+  const records: HeyaYearRecord[] = [];
+  for (const [hyKey, census] of acc.heyaYearCensus) {
+    const sep = hyKey.lastIndexOf("|");
+    const heyaId = hyKey.slice(0, sep);
+    const year = Number(hyKey.slice(sep + 1));
+    if (census.presentCensuses < 2) continue; // partial-year texture is noise
+    records.push({
+      heyaId,
+      year,
+      planStarts: acc.heyaYearPlanStarts.get(hyKey) ?? 0,
+      distinctPlanFamilies: acc.heyaYearPlanFamilies.get(hyKey)?.size ?? 0,
+      materialExecutions: acc.heyaYearExecs.get(hyKey) ?? 0,
+      distressShare: census.presentCensuses > 0 ? census.distressCensuses / census.presentCensuses : 0,
+      foreignSlotAggression: census.foreignSlotAggression,
+      foreignSlotEmptyAtAllCensuses: census.foreignEmptyCensuses === census.presentCensuses,
+      rosterBelowTargetFloor: census.rosterSize < census.rosterTarget,
+      austerityActions: acc.heyaYearAusterity.get(hyKey) ?? 0,
+    });
+  }
+  const surviving = new Set<string>();
+  {
+    let finalCensusYear = 0;
+    for (const hyKey of acc.heyaYearCensus.keys()) {
+      const y = Number(hyKey.slice(hyKey.lastIndexOf("|") + 1));
+      if (y > finalCensusYear) finalCensusYear = y;
+    }
+    for (const hyKey of acc.heyaYearCensus.keys()) {
+      if (Number(hyKey.slice(hyKey.lastIndexOf("|") + 1)) === finalCensusYear) {
+        surviving.add(hyKey.slice(0, hyKey.lastIndexOf("|")));
+      }
+    }
+  }
+  const fm = analyzeFailureModes(records, surviving);
+  l8.overreactionEpisodes = fm.overreaction.episodeCount;
+  l8.overreactionUnbounded = fm.overreaction.unboundedCount;
+  l8.overreactionMaxRunYears = fm.overreaction.maxRunYears;
+  l8.stagnationEpisodes = fm.stagnation.episodeCount;
+  l8.stagnationUnbounded = fm.stagnation.unboundedCount;
+  l8.stagnationMaxRunYears = fm.stagnation.maxRunYears;
+  l8.foreignDeadlockEpisodes = fm.foreignDeadlock.episodeCount;
+  l8.foreignDeadlockUnbounded = fm.foreignDeadlock.unboundedCount;
+  l8.foreignDeadlockMaxRunYears = fm.foreignDeadlock.maxRunYears;
+  l8.delayedAusterityEpisodes = fm.delayedAusterity.episodeCount;
+  l8.delayedAusterityUnbounded = fm.delayedAusterity.unboundedCount;
+  l8.delayedAusterityMaxRunYears = fm.delayedAusterity.maxRunYears;
+
+  // Foreign flow decomposition — per-year inflow, occupancy, headcount.
+  {
+    const signings: Record<string, number> = {};
+    for (const [yr, n] of acc.foreignSigningsByYear) signings[String(yr)] = n;
+    (l8 as unknown as Record<string, unknown>).foreignSigningsByYear = signings;
+    const occupancy: Record<string, number> = {};
+    const headcount: Record<string, number> = {};
+    for (const [yr, roll] of acc.foreignOccupancyByYear) {
+      if (roll.samples > 0) {
+        occupancy[String(yr)] = roll.shareSum / roll.samples;
+        headcount[String(yr)] = roll.headcountSum / roll.samples;
+      }
+    }
+    (l8 as unknown as Record<string, unknown>).foreignOccupancyShareByYear = occupancy;
+    (l8 as unknown as Record<string, unknown>).foreignHeadcountByYear = headcount;
+    // final-year occupancy — the equilibrium read, genesis-contamination-free.
+    const years = [...acc.foreignOccupancyByYear.keys()].sort((a, b) => a - b);
+    const finalYr = years[years.length - 1];
+    if (finalYr !== undefined) {
+      const roll = acc.foreignOccupancyByYear.get(finalYr);
+      if (roll && roll.samples > 0) {
+        l8.finalYearForeignOccupancyShare = roll.shareSum / roll.samples;
+        l8.finalYearForeignHeadcount = roll.headcountSum / roll.samples;
+      }
+    }
+  }
+
+  // Legibility coverage — L7 structural surface. The material share is the
+  // contract-facing metric; the raw share is texture.
+  l8.explanationCoverageShare = acc.totalDecisions > 0 ? acc.explainedDecisions / acc.totalDecisions : 0;
+  l8.materialExplanationCoverageShare =
+    acc.materialDecisions > 0 ? acc.materialExplainedDecisions / acc.materialDecisions : 1;
+  l8.distinctPlanFamiliesFinalYears = acc.planFamiliesFinalYears.size;
+
+  // Archetype fingerprints — volume, domain mix, strategic tempo. The tempo
+  // join must complete BEFORE derivation: plan starts are recorded per
+  // heya-year and joined to archetypes through the completed census rollup.
+  for (const [hyKey, starts] of acc.heyaYearPlanStarts) {
+    const census = acc.heyaYearCensus.get(hyKey);
+    if (census?.archetype) {
+      acc.archetypePlanStarts.set(
+        census.archetype,
+        (acc.archetypePlanStarts.get(census.archetype) ?? 0) + starts
+      );
+    }
+  }
+  for (const [arch, heyaYears] of acc.archetypeHeyaYears) {
+    const domExecs = acc.archetypeDomainExecs.get(arch);
+    let total = 0;
+    if (domExecs) for (const n of domExecs.values()) total += n;
+    l8.archetypeHeyaYears[arch] = heyaYears;
+    if (heyaYears > 0) {
+      l8.archetypeExecPerHeyaYear[arch] = total / heyaYears;
+      l8.archetypePlanStartsPerHeyaYear[arch] =
+        (acc.archetypePlanStarts.get(arch) ?? 0) / heyaYears;
+    }
+    if (domExecs && total > 0) {
+      const shares: Record<string, number> = {};
+      for (const [dom, n] of domExecs) shares[dom] = n / total;
+      l8.archetypeDomainShares[arch] = shares;
+    }
+  }
+  // Separability: two archetypes are inseparable when EVERY fingerprint
+  // dimension agrees within epsilon — volume, tempo, and each shared domain
+  // share. Only compare archetypes with enough exposure to measure.
+  const EPS = 0.02;
+  const MIN_EXPOSURE = 3;
+  const measured = Object.keys(l8.archetypeHeyaYears).filter(
+    (a) => (l8.archetypeHeyaYears[a] ?? 0) >= MIN_EXPOSURE
+  );
+  let inseparable = 0;
+  for (let i = 0; i < measured.length; i++) {
+    for (let j = i + 1; j < measured.length; j++) {
+      const a = measured[i];
+      const b = measured[j];
+      let separable = false;
+      if (Math.abs((l8.archetypeExecPerHeyaYear[a] ?? 0) - (l8.archetypeExecPerHeyaYear[b] ?? 0)) > EPS * 10) separable = true;
+      if (Math.abs((l8.archetypePlanStartsPerHeyaYear[a] ?? 0) - (l8.archetypePlanStartsPerHeyaYear[b] ?? 0)) > EPS) separable = true;
+      const da = l8.archetypeDomainShares[a] ?? {};
+      const db = l8.archetypeDomainShares[b] ?? {};
+      const domains = new Set([...Object.keys(da), ...Object.keys(db)]);
+      for (const dom of domains) {
+        if (Math.abs((da[dom] ?? 0) - (db[dom] ?? 0)) > EPS) {
+          separable = true;
+          break;
+        }
+      }
+      if (!separable) inseparable += 1;
+    }
+  }
+  l8.inseparableArchetypePairs = inseparable;
 }
 
 // === Seed runner ==============================================================
@@ -401,6 +767,27 @@ function runSeed(seed: string, years: number): SeedAccumulator {
     moodsShifted: new Set(),
     memoryBytesCensusByYear: [],
     archetypeCensusSamples: [],
+    heyaYearExecs: new Map(),
+    heyaYearPlanStarts: new Map(),
+    heyaYearPlanFamilies: new Map(),
+    heyaYearAusterity: new Map(),
+    heyaDecisionYears: new Map(),
+    heyaPresenceYears: new Map(),
+    heyaYearCensus: new Map(),
+    transferExecsByYear: new Map(),
+    explainedDecisions: 0,
+    totalDecisions: 0,
+    materialExplainedDecisions: 0,
+    materialDecisions: 0,
+    populationSamples: [],
+    negativeFundsShareSamples: [],
+    archetypeDomainExecs: new Map(),
+    archetypeHeyaYears: new Map(),
+    archetypePlanStarts: new Map(),
+    foreignSigningsByYear: new Map(),
+    foreignOccupancyByYear: new Map(),
+    planFamiliesFinalYears: new Set(),
+    finalYearThreshold: world.year + years - 2,
   };
 
   const seenEventIds = new Set<string>();
@@ -582,6 +969,38 @@ function buildAssertions(artifact: Omit<NpcProbeArtifact, "assertions">): NpcPro
     // A count of zero is expected in quiet endstates; nonzero small counts are
     // publication lag, not lens divergence.
   }
+  for (let i = 0; i < artifact.perSeed.length; i++) {
+    // ── L8 acceptance assertions (exact, per lane spec) ────────────────
+    // Zombie-stables: heyas stuck 10+ years with zero decisions — count = 0.
+    // Vacuously true below 10-year horizons; binding at the 25-year matrix.
+    spec.push({ key: `perSeed.${i}.l8Metrics.zombieStableCount`, op: "eq", value: 0 });
+    // No demographic collapse, no explosion — E6 floor carries.
+    spec.push({ key: `perSeed.${i}.l8Metrics.populationRatio`, op: "within", value: [0.85, 1.5] });
+    // Foreign occupancy in the real-league-plausible band — THE calibration
+    // target of the lane; expected red on the pre-calibration tree (~0.9).
+    spec.push({
+      key: `perSeed.${i}.recruitmentMetrics.foreignSlotOccupancyShare`,
+      op: "within",
+      value: [0.15, 0.45],
+    });
+    // canon §15 texture must be bounded — zero unbounded episodes per mode.
+    spec.push({ key: `perSeed.${i}.l8Metrics.overreactionUnbounded`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.l8Metrics.stagnationUnbounded`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.l8Metrics.foreignDeadlockUnbounded`, op: "eq", value: 0 });
+    spec.push({ key: `perSeed.${i}.l8Metrics.delayedAusterityUnbounded`, op: "eq", value: 0 });
+    // Plan diversity sustained into the final years — not just cumulative.
+    spec.push({ key: `perSeed.${i}.l8Metrics.distinctPlanFamiliesFinalYears`, op: "gt", value: 3 });
+    // Archetype fingerprints distinct — every measured pair separable.
+    spec.push({ key: `perSeed.${i}.l8Metrics.inseparableArchetypePairs`, op: "eq", value: 0 });
+    // No universal bankruptcy — half the league negative is the crisis line.
+    spec.push({ key: `perSeed.${i}.l8Metrics.finalNegativeFundsShare`, op: "lt", value: 0.5 });
+    // L7 legibility is structural — kernel-path decisions carry explanations.
+    spec.push({ key: `perSeed.${i}.l8Metrics.materialExplanationCoverageShare`, op: "gt", value: 0.9 });
+    // Transfer completions within the L4B band — 1-8/year healthy in the
+    // spec, hard halt outside [0, 20]. Executions retained as texture only.
+    spec.push({ key: `perSeed.${i}.l8Metrics.transferCompletionsPerYearMean`, op: "within", value: [0, 20] });
+  }
+
   // Archetype variance — the L4A "chi-square-ish shape assertion with seeded
   // tolerance": pooled across seeds, the dispatch distribution must measurably
   // deviate from the population-proportional null. A uniform world (every

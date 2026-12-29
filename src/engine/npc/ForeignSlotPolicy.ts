@@ -23,17 +23,20 @@ import {
   candidateConsumesForeignSlot,
 } from "@/engine/generation/talentPoolReads";
 import {
-  FOREIGN_SLOT_BASE_AGGRESSION,
-  FOREIGN_SLOT_AGGRESSION_TRAIT_WEIGHT,
   FOREIGN_SLOT_BELIEVER_QUIRK_BONUS,
   FOREIGN_PIPELINE_BONUS_MULT,
   FOREIGN_SUNK_COST_RETENTION_MULT,
   FOREIGN_BID_BLOCKING_QUIRKS,
   FOREIGN_BID_TAPER_START_AGE,
   FOREIGN_BID_TAPER_END_AGE,
+  FOREIGN_PURSUIT_SELECTIVITY_FLOOR,
+  FOREIGN_PURSUIT_SELECTIVITY_RANGE,
+  FOREIGN_PIPELINE_POSTURE_GATE,
+  FOREIGN_SLOT_AGGRESSION_CAP,
   NPC_TRAINEE_QUEUE_MIN_REPUTATION,
   NPC_TRAINEE_QUEUE_MIN_AGGRESSION,
 } from "@/constants/engine/recruitment";
+import { foreignPursuitOf } from "@/engine/npc/cognition/policyProfile";
 
 export { candidateConsumesForeignSlot };
 
@@ -58,38 +61,46 @@ export function foreignSlotOccupied(world: WorldState, heyaId: Id): boolean {
  */
 export function foreignSlotBidAggression(
   oyakata: Oyakata,
-  opts?: { heyaHadForeigner?: boolean }
+  opts?: { heyaHadForeigner?: boolean; pipelineOpen?: boolean }
 ): number {
-  // Domestic-only pipelines: these oyakata never take a foreigner — the
-  // 0.4 trait floor must not rescue them.
+  // Domestic-only pipelines: these oyakata never take a foreigner.
   if (FOREIGN_BID_BLOCKING_QUIRKS.some((q) => oyakata.quirks?.includes(q))) return 0;
   // Late-tenure taper: no new foreign pipeline opens near retirement.
   const age = oyakata.age ?? 50;
   if (age >= FOREIGN_BID_TAPER_END_AGE) return 0;
-  const t = oyakata.traits;
-  // L1 scale conversion: risk→riskTolerance, ambition→starBias, both [0,1].
-  // The legacy formula summed 0–100 values and subtracted 100; the [0,1] sum
-  // minus 1 is the identical quantity at 1/100 scale, so ×100 restores exact
-  // behavior before applying the per-point weight.
-  const traitEdge =
-    (t.riskTolerance + t.starBias - 1) * 100 * FOREIGN_SLOT_AGGRESSION_TRAIT_WEIGHT;
+  // L8 — the canonical lens: bid aggression derives from the foreignPursuit
+  // posture (foreignSlotAggression + dual-citizen fluency when the channel
+  // is live), the C1 trait written for exactly this decision. The pre-L8
+  // formula keyed off riskTolerance+starBias with a 0.4 floor — even the
+  // most foreign-averse master bid 40%, and the league saturated at 0.90
+  // occupancy against the real-league-plausible [0.15, 0.45] band.
+  const posture = foreignPursuitOf(oyakata.traits, opts?.pipelineOpen ?? false);
+  const base = Math.min(
+    1,
+    Math.max(0, (posture - FOREIGN_PURSUIT_SELECTIVITY_FLOOR) / FOREIGN_PURSUIT_SELECTIVITY_RANGE)
+  );
   const quirkBonus = oyakata.quirks.includes("foreign_talent_believer")
     ? FOREIGN_SLOT_BELIEVER_QUIRK_BONUS
     : 0;
-  const pipelineMult = opts?.heyaHadForeigner ? FOREIGN_PIPELINE_BONUS_MULT : 1;
-  const base = Math.max(
-    0.4,
-    Math.min(1.5, (FOREIGN_SLOT_BASE_AGGRESSION + traitEdge + quirkBonus) * pipelineMult)
-  );
+  // Established-channel replacement: the network effect is posture-gated —
+  // a foreign-cool heya does not re-up out of mere incumbency (canon §9.3
+  // sunk-cost texture is retention of the active foreigner, not automatic
+  // replacement — that channel lives in foreignRetentionMultiplier).
+  const pipelineMult =
+    opts?.heyaHadForeigner && posture >= FOREIGN_PIPELINE_POSTURE_GATE
+      ? FOREIGN_PIPELINE_BONUS_MULT
+      : 1;
+  const aggression = Math.min(FOREIGN_SLOT_AGGRESSION_CAP, (base + quirkBonus) * pipelineMult);
+  if (aggression <= 0) return 0;
   if (age >= FOREIGN_BID_TAPER_START_AGE) {
     return (
-      base *
+      aggression *
       (1 -
         (age - FOREIGN_BID_TAPER_START_AGE) /
           (FOREIGN_BID_TAPER_END_AGE - FOREIGN_BID_TAPER_START_AGE))
     );
   }
-  return base;
+  return aggression;
 }
 
 /**

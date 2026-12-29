@@ -348,6 +348,7 @@ export const INTENT_EXPECTATIONS: Record<
 
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { maxHeatForRoster } from "@/engine/narrative/rivalry/pairIndex";
 import { getHeya } from "@/engine/core/queries";
 import type { Id } from "@/engine/types/common";
 
@@ -387,12 +388,9 @@ export function resolveMetricValue(
     case "politicalCapital":
       return heya.politicalCapital ?? 0;
     case "maxRivalryHeat": {
-      let max = 0;
-      const roster = new Set(heya.rikishiIds ?? []);
-      for (const pair of Object.values(world.narrative.rivalriesState?.pairs ?? {})) {
-        if ((roster.has(pair.aId) || roster.has(pair.bId)) && pair.heat > max) max = pair.heat;
-      }
-      return max;
+      // Perf: WeakMap-cached reverse index — the registry is ~9k pairs at sim
+      // scale and this resolution runs per intent per heya-review.
+      return maxHeatForRoster(world.narrative.rivalriesState?.pairs ?? {}, heya.rikishiIds ?? []);
     }
     case "avgMomentum": {
       let sum = 0;

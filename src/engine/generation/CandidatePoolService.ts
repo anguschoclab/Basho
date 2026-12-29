@@ -43,7 +43,13 @@ import { candidateConsumesForeignSlot, foreignSlotOccupied } from "@/engine/npc/
 const CANDIDATE_POOL_CAPS: Record<TalentPoolType, PoolCapacitySpec> = {
   high_school: { populationCap: 50, hiddenReserveCap: 50 },
   university: { populationCap: 40, hiddenReserveCap: 40 },
-  foreign: { populationCap: 30, hiddenReserveCap: 30 },
+  // L8 calibration (iteration-2): foreign supply scarcity — real foreign
+  // recruitment is a trickle (0-3 credible signings/year league-wide), not
+  // a 30-deep always-available board. Deep supply meant every interested
+  // heya eventually signed, mathematically saturating the league at any
+  // demand level above ~1 signing/year. A thin visible window plus shallow
+  // reserve makes bidding heyas compete over scarce candidates.
+  foreign: { populationCap: 6, hiddenReserveCap: 12 },
 };
 
 function createDefaultCandidatePoolState(world: WorldState): TalentPoolWorldState {

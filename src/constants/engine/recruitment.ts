@@ -67,9 +67,26 @@ export const FOREIGN_SUNK_COST_RETENTION_MULT = 1.6;
 // would on an equal domestic. 0.8 systematically lost vacancy budgets to
 // domestics, collapsing steady-state foreign occupancy (measured +0 intake
 // for 4+ consecutive years once all genesis slots filled).
-export const FOREIGN_SLOT_BASE_AGGRESSION = 1.0;
-export const FOREIGN_SLOT_AGGRESSION_TRAIT_WEIGHT = 0.006; // per point of risk+ambition over 100 combined
 export const FOREIGN_SLOT_BELIEVER_QUIRK_BONUS = 0.35;
+/**
+ * L8 calibration — foreign pursuit selectivity curve. The canonical
+ * foreignPursuit posture maps to bid aggression as
+ * clamp01((posture − FLOOR) / RANGE): zero at or below FLOOR (the posture
+ * never opens a pipeline), full aggression at FLOOR+RANGE. At the C1a
+ * anchors: gambler/tyrant pursue fully, scientist/strategist selectively,
+ * nurturer rarely, traditionalist/strict/indulgent never — foreign signing
+ * concentrates in foreign-positive postures instead of saturating the
+ * league (the pre-L8 floor-at-0.4 legacy lens measured 0.90 occupancy).
+ */
+export const FOREIGN_PURSUIT_SELECTIVITY_FLOOR = 0.35;
+export const FOREIGN_PURSUIT_SELECTIVITY_RANGE = 0.35;
+/** Minimum posture for the established-channel replacement bonus: a
+ *  foreign-cool heya does not re-up the pipeline out of mere incumbency.
+ *  Canon §9.3 sunk-cost texture is RETENTION of the active foreigner (the
+ *  separate foreignRetentionMultiplier), not automatic replacement. */
+export const FOREIGN_PIPELINE_POSTURE_GATE = 0.4;
+/** Cap on total aggression after quirk/pipeline multipliers (unchanged). */
+export const FOREIGN_SLOT_AGGRESSION_CAP = 1.5;
 /** Established channel bonus: a heya that has fielded a foreigner before
  *  has the relationship pipeline to re-sign one (real-world amateur-network
  *  durability). Multiplies the aggression score for open-slot pursuit. */
@@ -129,8 +146,15 @@ export const FOREIGN_ORIGIN_TABLE: ReadonlyArray<readonly [string, number]> = [
   ["Brazil", 0.01],
 ];
 
-/** Genesis: share of active heyas seeded with one foreign-slot rikishi. */
-export const GENESIS_FOREIGN_HEYA_OCCUPANCY = 0.68;
+/**
+ * Genesis: share of active heyas seeded with one foreign-slot rikishi.
+ * L8 calibration (iteration-2): 0.68 seeded the league far above the
+ * canonical occupancy band [0.15, 0.45] — with career-length persistence
+ * and near-zero early outflow, genesis stock alone saturated the league
+ * for a decade regardless of demand-side discipline. Mid-band genesis
+ * plus supply scarcity is the measured equilibrium path.
+ */
+export const GENESIS_FOREIGN_HEYA_OCCUPANCY = 0.3;
 
 /**
  * Genesis: division composition for the seeded foreigner — sekitori-skewed

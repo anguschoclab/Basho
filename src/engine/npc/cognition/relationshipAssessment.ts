@@ -13,6 +13,7 @@
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
+import { rivalryPairIndex } from "@/engine/narrative/rivalry/pairIndex";
 
 type HeyaPair = NonNullable<
   import("@/constants/engine/rivalry").RivalriesState["heyaRivalryPairs"]
@@ -39,15 +40,23 @@ export function buildRelationshipAssessment(world: WorldState, heyaId: Id): Rela
   const heyaPairs: Record<string, HeyaPair> = {};
 
   if (state) {
-    // Heya membership snapshot — one pass over the pair registry, each pair
-    // tested by its members' CURRENT heya assignment.
-    const membership = new Map<Id, Id | undefined>();
-    const heyaOf = (rikishiId: Id): Id | undefined => {
-      if (!membership.has(rikishiId)) membership.set(rikishiId, world.rikishi.get(rikishiId)?.heyaId);
-      return membership.get(rikishiId);
-    };
-    for (const [key, pair] of Object.entries(state.pairs ?? {})) {
-      if (heyaOf(pair.aId) === heyaId || heyaOf(pair.bId) === heyaId) pairs[key] = pair;
+    // Perf: WeakMap-cached reverse index — the full-registry scan was
+    // O(all-pairs) per heya per review; indexed lookup is O(roster-pairs).
+    // Membership is still tested by CURRENT heya assignment, unchanged.
+    const heya = world.heyas.get(heyaId);
+    const idx = rivalryPairIndex(state.pairs ?? {});
+    const seen = new Set<string>();
+    for (const rid of heya?.rikishiIds ?? []) {
+      const list = idx.get(rid);
+      if (!list) continue;
+      for (const [key, pair] of list) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (
+          world.rikishi.get(pair.aId)?.heyaId === heyaId ||
+          world.rikishi.get(pair.bId)?.heyaId === heyaId
+        ) pairs[key] = pair;
+      }
     }
     for (const [key, hp] of Object.entries(state.heyaRivalryPairs ?? {})) {
       if (hp.heyaAId === heyaId || hp.heyaBId === heyaId) heyaPairs[key] = hp;
